@@ -18,7 +18,7 @@ const LOOKBACK_OPTIONS = [
   { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
 ];
 
-export default ({ id, scoreOverTime = [] }) => {
+export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime = [] }) => {
   const [lookback, setLookback] = useState(30);
   const [frequency, setFrequency] = useState([]);
   const [adoptionRate, setAdoptionRate] = useState([]);
@@ -53,15 +53,19 @@ export default ({ id, scoreOverTime = [] }) => {
   };
 
   const getMetrics = () => {
-    const lastScore = find(scoreOverTime, { days_ago: 0 });
+    const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
 
     const currentScore = lastScore ? lastScore.score : 0;
     const currentActiveUsers = lastScore ? lastScore.active_users : 0;
+    const currentAdoptionRate = currentAdoption.rate || 0;
+    const currentFrequencyCount = currentFrequency.count || 0;
 
     const previousScore = lookbackScore ? lookbackScore.score : 0;
     const previousActiveUsers = lookbackScore ? lookbackScore.active_users : 0;
+    const previousAdoptionRate = currentAdoption.changed || 0;
+    const previousFrequencyCount = currentAdoption.changed || 0;
 
     return [
       {
@@ -99,10 +103,10 @@ export default ({ id, scoreOverTime = [] }) => {
       {
         key: 'adoption',
         name: 'Adoption',
-        metric: currentActiveUsers,
-        // current: round(currentScore * 100, 1),
-        // previous: round(previousScore * 100, 1),
-        // deltaLabel: lookbackText,
+        metric: currentAdoptionRate,
+        current: currentAdoptionRate,
+        previous: previousAdoptionRate,
+        deltaLabel: lookbackText,
         render: () => buildGraph({
           data: adoptionRate,
           dataKey: 'adoptionRate',
@@ -112,10 +116,10 @@ export default ({ id, scoreOverTime = [] }) => {
       {
         key: 'frequency',
         name: 'Frequency',
-        metric: currentActiveUsers,
-        // current: round(currentScore * 100, 1),
-        // previous: round(previousScore * 100, 1),
-        // deltaLabel: lookbackText,
+        metric: currentFrequencyCount,
+        current: currentFrequencyCount,
+        previous: previousFrequencyCount,
+        deltaLabel: lookbackText,
         render: () => buildGraph({
           data: frequency,
           dataKey: 'count',
