@@ -47,7 +47,7 @@ class TabbedMetric extends Component {
     return findWhere(tabs, { key: activeTab });
   }
 
-  _renderTab ({ key, name, ...tab }) {
+  _renderTab ({ key, name, onClick, ...tab }) {
     const { activeTab } = this.state;
 
     const metrics = [{
@@ -60,11 +60,19 @@ class TabbedMetric extends Component {
       [styles.active]: activeTab === key,
     });
 
+    const handleClick = () => {
+      if (onClick) {
+        onClick();
+      }
+
+      this._tabTo(key)
+    };
+
     return (
       <div
         key={key}
+        onClick={handleClick}
         className={styles.tabContainer}
-        onClick={() => this._tabTo(key)}
       >
         <MetricsCard
           metrics={metrics}
