@@ -161,6 +161,10 @@ Rails.application.routes.draw do
     root to: 'users#index'
   end
 
+  namespace :intercom do
+    resource :start, only: :create
+  end
+
   namespace 'billing' do
     resources :events, only: :create
   end

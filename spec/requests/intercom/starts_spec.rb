@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe 'intercom/start' do
+  let(:default_request_body) do
+    {
+      workspace_id: '123',
+      admin: { email: user.email },
+      customer: { user_id: 'test@example.com' }
+    }
+  end
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:product) { user.products.first }
+  let(:request_body) { default_request_body }
+  let(:url) { '/intercom/start' }
+  let!(:score) { create(:score, product: product, lookback: 1) }
+  let!(:tracked_user) { fixtures.user('test@example.com', 1).profiles(score.id) }
+  let!(:user) { create :user, :registered }
+
+  before do
+    post url, params: request_body, as: :json
+  end
+
+  it 'returns a 200 status' do
+    expect(response.status).to eq 200
+  end
+
+  it 'returns a `canvas` key' do
+    expect(json.keys).to include :canvas
+  end
+
+  describe 'the first component' do
+    subject { json[:canvas][:content][:components][0] }
+
+    it 'is a dropdown' do
+      expect(subject[:type]).to eq('dropdown')
+    end
+  end
+
+  describe 'the `View in Sherlock` link' do
+    subject { json[:canvas][:content][:components].last }
+
+    it 'uses the correct user ID' do
+      expect(subject[:action][:url]).to eq "https://app.sherlockscore.com/scores/#{score.id}/users/#{tracked_user.id}"
+    end
+  end
+end
