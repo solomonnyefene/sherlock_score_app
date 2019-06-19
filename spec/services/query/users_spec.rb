@@ -245,6 +245,54 @@ RSpec.describe Query::Users do
     end
   end
 
+  describe 'profile_list' do
+    let(:default_params) do
+      { user_id: user.id, include: { profile_list: true } }
+    end
+    let(:params) { default_params }
+    let(:profile) { fixtures.profile(1) }
+    let(:user) { fixtures.user(1) }
+
+    subject { factory.users(params).first }
+
+    describe 'when a user matches 1 profile' do
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      end
+
+      it 'returns one profile ID' do
+        is_expected.to eq({ "profile_ids" => "1" })
+      end
+    end
+
+    describe 'when a user matches 2 profiles' do
+      let(:profile_2) { fixtures.profile(2) }
+
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        fixtures.insert(:profile_users, { profile_id: profile_2.id, user_id: user.id })
+      end
+
+      it 'returns both profile IDs' do
+        is_expected.to eq({ "profile_ids" => "1,2" })
+      end
+    end
+
+    describe 'with a user with no matching profiles' do
+      it 'returns nil' do
+        is_expected.to eq({ "profile_ids" => nil })
+      end
+    end
+
+    describe 'without passing a user_id' do
+      let(:params) { default_params.merge(user_id: nil) }
+
+      it 'raises an error' do
+        expect { subject }.to raise_error('user_id is required')
+      end
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do
