@@ -178,6 +178,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
 
   return (
     <TabbedMetric
+      fullWidth
       lookback={7}
       tabs={getMetrics()}
     />
