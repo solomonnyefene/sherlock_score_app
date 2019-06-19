@@ -9,19 +9,19 @@ module App
 
       account_columns = {
         id: true,
-        tracking_id: true,
-        name: true,
-        total_users: mask.include?(:total_users),
-        active_users: mask.include?(:active_users),
+        activation_rate: mask.include?(:activation_rate),
         active_user_percentage: mask.include?(:active_user_percentage),
-        segments: mask.include?(:segments),
+        active_users: mask.include?(:active_users),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
         first_seen: mask.include?(:first_seen),
         last_seen: mask.include?(:last_seen),
+        name: true,
         score: true,
         score_change: true,
-        activation_rate: mask.include?(:activation_rate),
-        adoption_rate_recent: mask.include?(:adoption_rate_recent),
-        adoption_rate_overall: mask.include?(:adoption_rate_overall)
+        segments: mask.include?(:segments),
+        total_users: mask.include?(:total_users),
+        tracking_id: true
       }
 
       @score.product.query do |query|
@@ -41,10 +41,10 @@ module App
             @account_list = account_list.all
 
             @total = query.group_summary(
-              profile_only: true,
-              profile_id: @score.id,
-              segment_id: @segment_id,
               active: @active_groups,
+              profile_id: @score.id,
+              profile_only: true,
+              segment_id: @segment_id,
               include: {
                 total_groups: true
               }
@@ -73,24 +73,24 @@ module App
 
       @score.product.query do |query|
         @account = query.groups(
-          profile_only: false,
-          profile_id: @score.id,
-          group_id: group_id,
           adoption_lookback: @score.lookback,
+          group_id: group_id,
+          profile_id: @score.id,
+          profile_only: false,
           respect_group_blacklist: false,
           include: {
-            name: true,
-            blacklisted: true,
-            profile_users: true,
+            activation_rate: true,
+            activation_steps: true,
             active_users: true,
+            blacklisted: true,
             first_seen: true,
             last_seen: true,
+            name: true,
             overall_scored_events: true,
+            profile_users: true,
             recently_scored_events: true,
             scoring_profile_events: true,
-            segments: true,
-            activation_rate: true,
-            activation_steps: true
+            segments: true
           }
         ).first&.symbolize_keys
 
@@ -139,41 +139,41 @@ module App
 
       @score.product.query do |query|
         @summary = query.group_summary(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
           active: @active_groups,
           adoption_lookback: @score.lookback,
+          profile_id: @score.id,
+          profile_only: true,
+          segment_id: @segment_id,
           include: {
-            total_groups: true,
             active_groups: true,
             active_groups_last_period: true,
-            avg_score: true,
-            avg_score_last_period: true,
+            avg_activation_rate: true,
             avg_active_users: true,
             avg_active_users_last_period: true,
             avg_active_users_percentage: true,
             avg_active_users_percentage_last_period: true,
             avg_adoption_rate: true,
             avg_overall_adoption_rate: true,
-            avg_activation_rate: true,
+            avg_score: true,
+            avg_score_last_period: true,
+            total_groups: true
           }
         ).first&.symbolize_keys
 
         @default_summary = if @segment_id
                              query.group_summary(
-                               profile_only: true,
-                               profile_id: @score.id,
                                adoption_lookback: @score.lookback,
+                               profile_id: @score.id,
+                               profile_only: true,
                                include: {
-                                 total_groups: true,
                                  active_groups: true,
-                                 avg_score: true,
+                                 avg_activation_rate: true,
                                  avg_active_users: true,
                                  avg_active_users_percentage: true,
                                  avg_adoption_rate: true,
                                  avg_overall_adoption_rate: true,
-                                 avg_activation_rate: true,
+                                 avg_score: true,
+                                 total_groups: true
                                }
                              ).first&.symbolize_keys
                            else
@@ -187,11 +187,11 @@ module App
 
       @score.product.query do |query|
         @summary = query.group_summary(
-          profile_only: true,
           profile_id: @score.id,
+          profile_only: true,
           include: {
-            total_groups: true,
-            active_groups: true
+            active_groups: true,
+            total_groups: true
           }
         ).first&.symbolize_keys
 
