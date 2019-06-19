@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import find from 'lodash/find';
 
 import styles from './graph.scss';
-import useFetch from 'util/hooks/use_fecth';
+import * as requestHelper from 'util/request_helpers';
 import ScoreGraph from './graph';
 import GenericGraph from 'components/charts/line';
 import Select from 'components/km_select';
@@ -22,6 +22,27 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
   const [lookback, setLookback] = useState(30);
   const [frequency, setFrequency] = useState([]);
   const [adoptionRate, setAdoptionRate] = useState([]);
+
+  const [frequencyFetched, setFrequencyFetched] = useState(false);
+  const [adoptionRateFetched, setAdoptionRateFetched] = useState(false);
+
+  const [request, setRequest] = useState({
+    url: null,
+    callback: null,
+  });
+
+  useEffect(() => {
+    const { url, callback } = request;
+
+    const call = async () => {
+      const response = await requestHelper.get(url);
+      callback(response);
+    };
+
+    if (url) {
+      call();
+    }
+  }, [request]);
 
   const buildGraph = ({ title, data, dataKey, domain }) => {
     return (
@@ -107,6 +128,17 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         current: currentAdoptionRate,
         previous: previousAdoptionRate,
         deltaLabel: lookbackText,
+        onClick: () => {
+          if (!adoptionRateFetched) {
+            setRequest({
+              url: `/app/scores/11/accounts/${id}/adoptions`,
+              callback: ({ over_time }) => {
+                setAdoptionRate(over_time);
+                setAdoptionRateFetched(true);
+              },
+            });
+          } 
+        },
         render: () => buildGraph({
           data: adoptionRate,
           dataKey: 'adoptionRate',
@@ -120,6 +152,17 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         current: currentFrequencyCount,
         previous: previousFrequencyCount,
         deltaLabel: lookbackText,
+        onClick: () => {
+          if (!frequencyFetched) {
+            setRequest({
+              url: `/app/scores/11/accounts/${id}/frequencies`,
+              callback: ({ over_time }) => {
+                setFrequency(over_time);
+                setFrequencyFetched(true);
+              },
+            });
+          } 
+        },
         render: () => buildGraph({
           data: frequency,
           dataKey: 'count',
@@ -128,18 +171,6 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       },
     ];
   };
-
-  useFetch({
-    method: 'get',
-    url: `/app/scores/11/accounts/${id}/frequencies`,
-    callback: ({ over_time }) => setFrequency(over_time),
-  });
-
-  useFetch({
-    method: 'get',
-    url: `/app/scores/11/accounts/${id}/adoptions`,
-    callback: ({ over_time }) => setAdoptionRate(over_time),
-  });
 
   return (
     <TabbedMetric
