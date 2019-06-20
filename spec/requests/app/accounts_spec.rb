@@ -80,6 +80,10 @@ RSpec.describe 'app/accounts' do
         it 'returns the lookback that was used' do
           expect(subject[:lookback]).to eq score.lookback
         end
+
+        it 'returns the previous count' do
+          expect(subject[:previous]).to eq 0
+        end
       end
 
       describe '->adoption' do
@@ -87,6 +91,10 @@ RSpec.describe 'app/accounts' do
 
         it 'returns the change percentage' do
           expect(subject[:changed]).to eq 100
+        end
+
+        it 'returns the previous rate' do
+          expect(subject[:previous]).to eq 0
         end
 
         it 'returns the adoption rate' do

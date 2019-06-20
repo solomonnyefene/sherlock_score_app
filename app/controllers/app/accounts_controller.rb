@@ -122,8 +122,13 @@ module App
             profile_id: @score.id
           ).all
           @adoption_rate = adoption.first["adoption_rate"]
-          last = adoption.last["adoption_rate"]
-          @adoption_changed = last.zero? ? @adoption_rate : (@adoption_rate - last / last)
+          @last_adoption_rate = adoption.last["adoption_rate"]
+          @adoption_changed =
+            if @last_adoption_rate.zero?
+              @adoption_rate
+            else
+              (@adoption_rate - @last_adoption_rate / @last_adoption_rate)
+            end
         end
       end
 

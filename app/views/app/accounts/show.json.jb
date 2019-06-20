@@ -4,6 +4,7 @@
   adoption: {
     changed: @adoption_changed,
     lookback: lookback,
+    previous: @last_adoption_rate,
     rate: @adoption_rate
   },
   excluded: @account[:blacklisted],
@@ -11,7 +12,8 @@
   frequency: {
     changed: @frequency_change["changed"].round(),
     count: @frequency_change["days_active"],
-    lookback: lookback
+    lookback: lookback,
+    previous: @frequency_change["previous_days_active"]
   },
   last_seen: @account[:last_seen],
   name: @account[:name],
