@@ -209,6 +209,10 @@ module Query
       if include?(:frequency)
         raise 'a lookback is required' unless @options[:lookback]
       end
+
+      if include?(:profile_list)
+        raise 'user_id is required' unless user_id?
+      end
     end
 
     def select
@@ -348,6 +352,10 @@ module Query
 
       if include?(:frequency)
         select << "CONCAT(days_active, '/#{@options[:lookback]}') AS frequency"
+      end
+
+      if include?(:profile_list)
+        select << "profile_ids"
       end
 
       select
@@ -538,6 +546,8 @@ module Query
         joins << frequency_join
       end
 
+      joins << profile_list_join if include?(:profile_list)
+
       joins
     end
 
@@ -685,6 +695,16 @@ module Query
 
     def user_id?
       @options[:user_id].present?
+    end
+
+    def profile_list_join
+      @args << user_id
+      %[LEFT JOIN (
+        SELECT GROUP_CONCAT(DISTINCT profile_id) profile_ids, user_id
+        FROM profile_users
+        WHERE user_id = ?
+        GROUP BY user_id
+      ) profiles ON users.id = profiles.user_id]
     end
   end
 end
