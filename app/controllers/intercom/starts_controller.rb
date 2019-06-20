@@ -4,8 +4,8 @@ module Intercom
 
     def create
       @product = User.find_by_email(params[:admin][:email]).products.first
-
       @score = @product.scores.first
+
       @product.query do |query|
         @user = query.users(
           lookback: @score.lookback,
@@ -18,11 +18,31 @@ module Intercom
             display_name: true,
             frequency: true,
             id: true,
+            profile_list: true,
             score: true,
             tracking_id: true
           }
         ).first&.symbolize_keys
+        @scores = @product.scores.where(id: @user[:profile_ids]&.split(','))
       end
     end
+
+    private
+
+    def current_score_id
+      @scores.first&.id
+    end
+    helper_method :current_score_id
+
+    def score_options
+      @scores.map do |score|
+        {
+          "id": score.id,
+          "text": score.name,
+          "type": "option"
+        }
+      end
+    end
+    helper_method :score_options
   end
 end

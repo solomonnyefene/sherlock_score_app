@@ -14,7 +14,7 @@ RSpec.describe 'intercom/start' do
   let(:product) { user.products.first }
   let(:request_body) { default_request_body }
   let(:url) { '/intercom/start' }
-  let!(:score) { create(:score, product: product) }
+  let!(:score) { create(:score, name: 'Trial', product: product) }
   let!(:tracked_user) { fixtures.user('test@example.com', 1).profiles(score.id) }
   let!(:user) { create :user, :registered }
 
@@ -36,6 +36,21 @@ RSpec.describe 'intercom/start' do
 
     it 'is a dropdown' do
       expect(subject[:type]).to eq('dropdown')
+    end
+
+    describe 'when the user matches 2 profiles' do
+      let(:score_2) { create :score, name: 'Paid', product: product }
+
+      before do
+        fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+        fixtures.insert(:profile_users, { profile_id: score_2.id, user_id: tracked_user.id })
+        post url, params: request_body, as: :json
+      end
+
+      it 'adds both scores to the dropdown' do
+        expect(subject[:options].map { |option| option[:text] })
+          .to eq %w[Trial Paid]
+      end
     end
   end
 
