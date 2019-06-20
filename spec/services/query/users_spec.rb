@@ -276,19 +276,19 @@ RSpec.describe Query::Users do
       it 'returns both profile IDs' do
         is_expected.to eq({ "profile_ids" => "1,2" })
       end
+
+      describe 'and the query has a profile_id filter' do
+        let(:params) { default_params.merge(profile_id: profile_2.id) }
+
+        it 'returns both profile IDs' do
+          is_expected.to eq({ "profile_ids" => "1,2" })
+        end
+      end
     end
 
     describe 'with a user with no matching profiles' do
       it 'returns nil' do
         is_expected.to eq({ "profile_ids" => nil })
-      end
-    end
-
-    describe 'without passing a user_id' do
-      let(:params) { default_params.merge(user_id: nil) }
-
-      it 'raises an error' do
-        expect { subject }.to raise_error('user_id is required')
       end
     end
   end

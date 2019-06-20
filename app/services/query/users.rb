@@ -209,10 +209,6 @@ module Query
       if include?(:frequency)
         raise 'a lookback is required' unless @options[:lookback]
       end
-
-      if include?(:profile_list)
-        raise 'user_id is required' unless user_id?
-      end
     end
 
     def select
@@ -698,11 +694,9 @@ module Query
     end
 
     def profile_list_join
-      @args << user_id
       %[LEFT JOIN (
         SELECT GROUP_CONCAT(DISTINCT profile_id) profile_ids, user_id
         FROM profile_users
-        WHERE user_id = ?
         GROUP BY user_id
       ) profiles ON users.id = profiles.user_id]
     end
