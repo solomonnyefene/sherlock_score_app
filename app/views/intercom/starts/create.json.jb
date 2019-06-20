@@ -63,8 +63,8 @@ components = if @user
 else
   [
     {
-      align: "center",
-      style: "header",
+      align: "left",
+      style: "muted",
       text: "Can't find this user in Sherlock.",
       type: "text"
     }
