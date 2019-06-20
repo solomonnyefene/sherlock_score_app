@@ -4,13 +4,12 @@ module Intercom
 
     def create
       @product = User.find_by_email(params[:admin][:email]).products.first
-      @score = @product.scores.first
 
       @product.query do |query|
         @user = query.users(
-          lookback: @score.lookback,
+          lookback: score.lookback,
           matches: params[:customer][:user_id],
-          profile_id: @score.id,
+          profile_id: score.id,
           respect_blacklist: false,
           include: {
             activation_rate: true,
@@ -44,5 +43,13 @@ module Intercom
       end
     end
     helper_method :score_options
+
+    def score
+      @score = if params[:input_values]
+                 @product.scores.find_by(id: params[:input_values][:profile_id])
+               else
+                 @product.scores.first
+               end
+    end
   end
 end
