@@ -36,7 +36,7 @@ components = if @user
         {
           "field": "Frequency",
           "type": "field-value",
-          "value": @user[:frequency] || 0
+          "value": "#{@user[:frequency] || 0} days"
         },
         {
           "field": "Activation",

@@ -65,6 +65,6 @@ RSpec.describe 'intercom/start' do
   describe 'frequency' do
     subject { json[:canvas][:content][:components][2][:items][3] }
 
-    it { is_expected.to match(a_hash_including(value: "1/7")) }
+    it { is_expected.to match(a_hash_including(value: "1/7 days")) }
   end
 end
