@@ -1,67 +1,80 @@
+components = if @user
+  [
+    {
+      "id": "score-profiles",
+      "options": score_options,
+      "type": "dropdown",
+      "value": current_score_id.to_s
+    },
+    {
+      "id": "update-profile",
+      "label": "Update Profile",
+      "style": "secondary",
+      "type": "button",
+      "action": {
+        "type": "submit"
+      }
+    },
+    {
+      "type": "data-table",
+      "items": [
+        {
+          "field": "User",
+          "type": "field-value",
+          "value": @user[:display_name]
+        },
+        {
+          "field": "Score",
+          "type": "field-value",
+          "value": ((@user[:score] || 0) * 100).to_i
+        },
+        {
+          "field": "Adoption",
+          "type": "field-value",
+          "value": "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%"
+        },
+        {
+          "field": "Frequency",
+          "type": "field-value",
+          "value": @user[:frequency] || 0
+        },
+        {
+          "field": "Activation",
+          "type": "field-value",
+          "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"
+        }
+      ]
+    },
+    {
+      "type": "spacer",
+      "size": "s"
+    },
+    {
+      "id": "view-sherlock",
+      "label": "View in Sherlock",
+      "style": "secondary",
+      "type": "button",
+      "action": {
+        "type": "url",
+        "url": "https://app.sherlockscore.com/scores/#{@score.id}/users/#{@user[:id]}"
+      }
+    }
+  ]
+else
+  [
+    {
+      align: "center",
+      style: "header",
+      text: "Can't find this user in Sherlock.",
+      type: "text"
+    }
+  ]
+end
+
 {
   canvas: {
     content: {
-      components: [
-        {
-          "id": "score-profiles",
-          "type": "dropdown",
-          "value": current_score_id,
-          "options": score_options
-        },
-        {
-          "id": "update-profile",
-          "label": "Update Profile",
-          "style": "secondary",
-          "type": "button",
-          "action": {
-            "type": "submit"
-          }
-        },
-        {
-          "type": "data-table",
-          "items": [
-            {
-              "field": "User",
-              "type": "field-value",
-              "value": @user[:display_name]
-            },
-            {
-              "field": "Score",
-              "type": "field-value",
-              "value": ((@user[:score] || 0) * 100).to_i
-            },
-            {
-              "field": "Adoption",
-              "type": "field-value",
-              "value": "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%"
-            },
-            {
-              "field": "Frequency",
-              "type": "field-value",
-              "value": @user[:frequency]
-            },
-            {
-              "field": "Activation",
-              "type": "field-value",
-              "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"
-            }
-          ]
-        },
-        {
-          "type": "spacer",
-          "size": "s"
-        },
-        {
-          "id": "view-sherlock",
-          "label": "View in Sherlock",
-          "style": "secondary",
-          "type": "button",
-          "action": {
-            "type": "url",
-            "url": "https://app.sherlockscore.com/scores/#{@score.id}/users/#{@user[:id]}"
-          }
-        }
-      ]
+      components: components
     }
   }
 }

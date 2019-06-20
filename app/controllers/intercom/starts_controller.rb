@@ -23,7 +23,7 @@ module Intercom
             tracking_id: true
           }
         ).first&.symbolize_keys
-        @scores = @product.scores.where(id: @user[:profile_ids]&.split(','))
+        @scores = @product.scores.where(id: @user[:profile_ids]&.split(',')) if @user
       end
     end
 
@@ -37,7 +37,7 @@ module Intercom
     def score_options
       @scores.map do |score|
         {
-          "id": score.id,
+          "id": score.id.to_s,
           "text": score.name,
           "type": "option"
         }
