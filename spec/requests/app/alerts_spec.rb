@@ -19,16 +19,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
   let!(:alert) do
     create(:alert,
-      product: product,
-      score: score,
       connection_authorization: connection_authorization,
-      segment: segment,
-      name: 'My Alert',
-      type: 'segment',
-      scope: scope,
-      slack_channel_id: '12345',
-      refreshed_at: Time.now,
-      delivered_at: Time.now,
       custom_filter: {
         type: 'and',
         operands: [
@@ -37,7 +28,16 @@ RSpec.describe '/app/products/:product_id/alerts' do
             event: 'visited site'
           }
         ]
-      })
+      },
+      delivered_at: Time.now,
+      name: 'My Alert',
+      product: product,
+      refreshed_at: Time.now,
+      scope: scope,
+      score: score,
+      segment: segment,
+      slack_channel_id: '12345',
+      type: 'segment')
   end
 
   let(:scope) { 'user' }
@@ -52,19 +52,10 @@ RSpec.describe '/app/products/:product_id/alerts' do
         expect(response.status).to eq 200
         expect(json).to_not be_empty
         expect(json[0]).to eq(
-          id: alert.id,
-          product_id: product.id,
-          score_id: score.id,
-          segment_id: segment.id,
+          activation_filter: nil,
           activation_id: nil,
-          connection_authorization_id: connection_authorization.id,
-          name: 'My Alert',
-          live: false,
-          type: 'segment',
           channel: 'slack',
-          slack_channel_id: '12345',
-          frequency: 'realtime',
-          scope: 'user',
+          connection_authorization_id: connection_authorization.id,
           custom_filter: {
             type: 'and',
             operands: [
@@ -74,9 +65,19 @@ RSpec.describe '/app/products/:product_id/alerts' do
               }
             ]
           },
-          activation_filter: nil,
+          display_traits: nil,
+          frequency: 'realtime',
+          id: alert.id,
+          live: false,
+          name: 'My Alert',
+          new_user_action: alert.new_user_action,
+          product_id: product.id,
+          scope: 'user',
           score_filter: nil,
-          display_traits: nil
+          score_id: score.id,
+          segment_id: segment.id,
+          slack_channel_id: '12345',
+          type: 'segment'
         )
       end
     end
@@ -87,19 +88,10 @@ RSpec.describe '/app/products/:product_id/alerts' do
 
         expect(response.status).to eq 200
         expect(json).to eq(
-          id: alert.id,
-          product_id: product.id,
-          score_id: score.id,
-          segment_id: segment.id,
+          activation_filter: nil,
           activation_id: nil,
-          connection_authorization_id: connection_authorization.id,
-          name: 'My Alert',
-          live: false,
-          type: 'segment',
           channel: 'slack',
-          slack_channel_id: '12345',
-          frequency: 'realtime',
-          scope: 'user',
+          connection_authorization_id: connection_authorization.id,
           custom_filter: {
             type: 'and',
             operands: [
@@ -109,9 +101,19 @@ RSpec.describe '/app/products/:product_id/alerts' do
               }
             ]
           },
-          activation_filter: nil,
+          display_traits: nil,
+          frequency: 'realtime',
+          id: alert.id,
+          live: false,
+          name: 'My Alert',
+          new_user_action: alert.new_user_action,
+          product_id: product.id,
+          scope: 'user',
           score_filter: nil,
-          display_traits: nil
+          score_id: score.id,
+          segment_id: segment.id,
+          slack_channel_id: '12345',
+          type: 'segment'
         )
       end
     end
@@ -119,15 +121,15 @@ RSpec.describe '/app/products/:product_id/alerts' do
     context 'create' do
       let(:params) do
         {
-          score_id: score.id,
+          channel: 'slack',
           connection_authorization_id: connection_authorization.id,
-          segment_id: segment.id,
-          type: 'segment',
+          frequency: 'realtime',
           name: 'Best alert',
           scope: 'user',
-          channel: 'slack',
+          score_id: score.id,
+          segment_id: segment.id,
           slack_channel_id: '12345',
-          frequency: 'realtime'
+          type: 'segment'
         }
       end
 
@@ -223,15 +225,15 @@ RSpec.describe '/app/products/:product_id/alerts' do
     context 'preview' do
       let(:params) do
         {
-          score_id: score.id,
+          channel: 'slack',
           connection_authorization_id: connection_authorization.id,
-          segment_id: segment.id,
-          type: 'segment',
+          frequency: 'realtime',
           name: 'Best alert',
           scope: scope,
-          channel: 'slack',
+          score_id: score.id,
+          segment_id: segment.id,
           slack_channel_id: '12345',
-          frequency: 'realtime'
+          type: 'segment'
         }
       end
 
