@@ -1,7 +1,7 @@
 components = if @user
   [
     {
-      "id": "score-profiles",
+      "id": "profile_id",
       "options": score_options,
       "type": "dropdown",
       "value": current_score_id.to_s
@@ -56,7 +56,7 @@ components = if @user
       "type": "button",
       "action": {
         "type": "url",
-        "url": "https://app.sherlockscore.com/scores/#{@score.id}/users/#{@user[:id]}"
+        "url": "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
       }
     }
   ]
