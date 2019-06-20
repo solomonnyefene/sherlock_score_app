@@ -5,19 +5,8 @@
         {
           "id": "score-profiles",
           "type": "dropdown",
-          "value": "all-users",
-          "options": [
-            {
-              "id": "all-users",
-              "text": "All Users",
-              "type": "option"
-            },
-            {
-              "id": "paid",
-              "text": "Paid Users",
-              "type": "option"
-            }
-          ]
+          "value": current_score_id,
+          "options": score_options
         },
         {
           "id": "update-profile",
