@@ -13,6 +13,7 @@ RSpec.describe 'intercom/start' do
   let!(:tracked_user) do
     fixtures
       .user('test@example.com', 1)
+      .group(group.id)
       .profiles(score.id)
       .segment(score.id, segment.id)
       .segment(score.id, segment_2.id)
@@ -27,6 +28,7 @@ RSpec.describe 'intercom/start' do
     }
   end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:group) { fixtures.group('acme') }
   let(:product) { user.products.first }
   let(:request_body) { default_request_body }
   let(:url) { '/intercom/start' }
@@ -76,7 +78,7 @@ RSpec.describe 'intercom/start' do
   end
 
   describe 'the `View in Sherlock` link' do
-    subject { json[:canvas][:content][:components].last }
+    subject { json[:canvas][:content][:components][-2] }
 
     it 'uses the correct user ID' do
       expect(subject[:action][:url])
@@ -93,12 +95,53 @@ RSpec.describe 'intercom/start' do
   describe 'tenure' do
     subject { json[:canvas][:content][:components][1][:items][4] }
 
-    it { should match(a_hash_including(field: "Tenure", value: 'about 1 month')) }
+    it { should match(a_hash_including(field: 'Tenure', value: 'about 1 month')) }
   end
 
   describe 'segments' do
     subject { json[:canvas][:content][:components][1][:items][5] }
 
-    it { should match(a_hash_including(field: "Segments", value: 'My Custom Segment, Another Segment')) }
+    it { should match(a_hash_including(field: 'Segments', value: 'My Custom Segment, Another Segment')) }
+  end
+
+  describe 'the `Show account details` link' do
+    subject { json[:canvas][:content][:components].last }
+
+    it 'is present' do
+      expect(subject[:label]).to eq 'Show account details'
+    end
+  end
+
+  describe 'when requesting the extended view of the widget' do
+    let(:request_body) { default_request_body.merge(component_id: 'view-more') }
+
+    subject { json[:canvas][:content][:components][6] }
+
+    it { should match(a_hash_including(type: 'data-table')) }
+
+    it 'displays total users' do
+      expect(subject[:items][1])
+        .to match(a_hash_including(field: 'Total Users', value: '1'))
+    end
+
+    it 'displays active users' do
+      expect(subject[:items][2])
+        .to match(a_hash_including(field: 'Active Users', value: '0'))
+    end
+
+    it 'displays the account score' do
+      expect(subject[:items][3])
+        .to match(a_hash_including(field: 'Score', value: '0'))
+    end
+
+    it 'displays the adoption' do
+      expect(subject[:items][4])
+        .to match(a_hash_including(field: 'Adoption', value: '0%'))
+    end
+
+    it 'displays the activation' do
+      expect(subject[:items][5])
+        .to match(a_hash_including(field: 'Activation', value: '0%'))
+    end
   end
 end

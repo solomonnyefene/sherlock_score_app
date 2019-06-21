@@ -17,6 +17,7 @@ module Intercom
             display_name: true,
             first_seen: true,
             frequency: true,
+            group_id: true,
             id: true,
             profile_list: true,
             score: true,
@@ -25,6 +26,24 @@ module Intercom
           }
         ).first&.symbolize_keys
         @scores = @product.scores.where(id: @user[:profile_ids]&.split(',')) if @user
+        if extended?
+          @group = query.groups(
+            adoption_lookback: score.lookback,
+            group_id: @user[:group_id],
+            profile_id: score.id,
+            respect_blacklist: false,
+            include: {
+              activation_rate: true,
+              active_users: true,
+              adoption_rate_overall: true,
+              first_seen: true,
+              name: true,
+              score: true,
+              segments: true,
+              total_users: true
+            }
+          ).first&.symbolize_keys
+        end
       end
     end
 
@@ -64,5 +83,10 @@ module Intercom
       @tenure ||= Time.at(@user[:first_seen] / 1000)
     end
     helper_method :tenure
+
+    def extended?
+      params[:component_id] == 'view-more'
+    end
+    helper_method :extended?
   end
 end
