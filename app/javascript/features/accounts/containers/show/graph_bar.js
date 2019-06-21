@@ -70,7 +70,7 @@ export default ({
           {`${count} user${count > 1 ? 's' : ''} active`}
         </p>
         {map(displayedEmails, email => (
-          <div className={styles.user}>
+          <div key={email} className={styles.user}>
             <Avatar email={email} />
             <span>{email}</span>
           </div>
