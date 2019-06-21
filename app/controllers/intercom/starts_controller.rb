@@ -29,7 +29,7 @@ module Intercom
     private
 
     def current_score_id
-      @scores.first&.id
+      score.id
     end
     helper_method :current_score_id
 
