@@ -20,6 +20,7 @@ module Intercom
             id: true,
             profile_list: true,
             score: true,
+            segments: true,
             tracking_id: true
           }
         ).first&.symbolize_keys
@@ -30,12 +31,12 @@ module Intercom
     private
 
     def current_score_id
-      score.id
+      @current_score_id ||= score.id
     end
     helper_method :current_score_id
 
     def score_options
-      @scores.map do |score|
+      @score_options ||= @scores.map do |score|
         {
           "id": score.id.to_s,
           "text": score.name,
@@ -46,15 +47,20 @@ module Intercom
     helper_method :score_options
 
     def score
-      @score = if params[:input_values]
-                 @product.scores.find_by(id: params[:input_values][:profile_id])
-               else
-                 @product.scores.first
-               end
+      @score ||= if params[:input_values]
+                   @product.scores.find_by(id: params[:input_values][:profile_id])
+                 else
+                   @product.scores.first
+                 end
     end
 
+    def segments
+      @segments ||= score.segments.where(id: @user[:segments]&.split(',')).pluck(:name)
+    end
+    helper_method :segments
+
     def tenure
-      Time.at(@user[:first_seen] / 1000)
+      @tenure ||= Time.at(@user[:first_seen] / 1000)
     end
     helper_method :tenure
   end

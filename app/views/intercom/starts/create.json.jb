@@ -42,7 +42,12 @@ components = if @user
           "field": "Tenure",
           "type": "field-value",
           "value": tenure ? time_ago_in_words(tenure) : 'Unknown'
-        }
+        },
+        {
+          "field": "Segments",
+          "type": "field-value",
+          "value": segments.join(', ')
+        },
       ]
     },
     {
