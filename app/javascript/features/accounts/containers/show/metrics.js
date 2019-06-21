@@ -89,8 +89,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
 
     const previousScore = lookbackScore ? lookbackScore.score : 0;
     const previousActiveUsers = lookbackScore ? lookbackScore.active_users : 0;
-    const previousAdoptionRate = currentAdoption.changed || 0;
-    const previousFrequencyCount = currentAdoption.changed || 0;
+    const previousAdoptionRate = currentAdoption.previous || 0;
+    const previousFrequencyCount = currentAdoption.previous || 0;
 
     return [
       {
