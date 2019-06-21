@@ -15,6 +15,7 @@ module Intercom
             activation_rate: true,
             adoption_rate_overall: true,
             display_name: true,
+            first_seen: true,
             frequency: true,
             id: true,
             profile_list: true,
@@ -51,5 +52,10 @@ module Intercom
                  @product.scores.first
                end
     end
+
+    def tenure
+      Time.at(@user[:first_seen] / 1000)
+    end
+    helper_method :tenure
   end
 end

@@ -15,7 +15,12 @@ RSpec.describe 'intercom/start' do
   let(:request_body) { default_request_body }
   let(:url) { '/intercom/start' }
   let!(:score) { create(:score, name: 'Trial', product: product) }
-  let!(:tracked_user) { fixtures.user('test@example.com', 1).profiles(score.id) }
+  let!(:tracked_user) do
+    fixtures
+      .user('test@example.com', 1)
+      .profiles(score.id)
+      .traits(created_at: 1.month.ago.iso8601)
+  end
   let!(:user) { create :user, :registered }
 
   before do
@@ -63,8 +68,14 @@ RSpec.describe 'intercom/start' do
   end
 
   describe 'frequency' do
-    subject { json[:canvas][:content][:components][2][:items][3] }
+    subject { json[:canvas][:content][:components][2][:items][2] }
 
     it { is_expected.to match(a_hash_including(value: "1/7 days")) }
+  end
+
+  describe 'tenure' do
+    subject { json[:canvas][:content][:components][2][:items][4] }
+
+    it { is_expected.to match(a_hash_including(field: "Tenure", value: 'about 1 month')) }
   end
 end
