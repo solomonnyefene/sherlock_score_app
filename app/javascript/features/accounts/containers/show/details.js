@@ -13,6 +13,7 @@ import PageHeader from "components/page_header";
 import Metrics from "./metrics";
 import Segments from "components/segments";
 import Button from "components/button_with_icon";
+import GraphBar from "features/accounts/containers/show/graph_bar";
 import GlobalSearch from "features/global_search/containers/index";
 import UsersTable from "features/users/containers/index/users_table";
 import ActivityTable from "features/users/containers/show/activity_table";
@@ -169,6 +170,12 @@ export default class AccountDetails extends Component {
                     id={id}
                     scope="accounts"
                     entityName={nameLabel}
+                  />
+                </TabbedView.View>
+                <TabbedView.View tab="days_active" label="Days active">
+                  <GraphBar
+                    id={id}
+                    lookback={lookback}
                   />
                 </TabbedView.View>
               </TabbedView>
