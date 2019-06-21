@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import moment from 'moment';
+import map from 'lodash/map';
 import find from 'lodash/find';
 import {
   BarChart,
@@ -12,12 +13,14 @@ import {
 } from 'recharts';
 
 import styles from './graph_bar.scss';
+import Avatar from 'components/avatar';
 import { numeric } from 'util/format';
 import useFetch from 'util/hooks/use_fecth';
 import { accountFrequenciesPath } from 'features/accounts/routes/helpers';
 
 moment.locale();
 
+const MAX_DISPLAYED_EMAILS = 6;
 const LOOKBACK_OPTIONS = [
   { name: "Today", ago: "today", short: "today", key: 0 },
   { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
@@ -50,22 +53,33 @@ export default ({
       {
         payload: {
           count,
-          emails,
+          emails = [],
           days_ago,
         }
       }
     ] = props.payload;
 
-    console.log('A', count,
-    emails,
-    days_ago);
+    const emailsList = emails.split(',');
+    const displayedEmails = emailsList.slice(0, MAX_DISPLAYED_EMAILS);
+    const notDisplayed = count - MAX_DISPLAYED_EMAILS;
 
     return (
       <div className={styles.tootip}>
-        <h6>{days_ago}</h6>
-        <p>
-          teste
+        <p className={styles.tooltipTitle}>{days_ago}</p>
+        <p className={styles.tooltipDescription}>
+          {`${count} user${count > 1 ? 's' : ''} active`}
         </p>
+        {map(displayedEmails, email => (
+          <div className={styles.user}>
+            <Avatar email={email} />
+            <span>{email}</span>
+          </div>
+        ))}
+        {notDisplayed > 0 && (
+          <p className={styles.tooltipDescription}>
+            {`...and ${notDisplayed} more.`}
+          </p>
+        )}
       </div>
     );
   };
@@ -77,7 +91,7 @@ export default ({
 
     return {
       ..._item,
-      days_ago
+      days_ago,
     };
   };
 

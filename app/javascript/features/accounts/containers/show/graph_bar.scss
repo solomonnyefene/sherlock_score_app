@@ -109,23 +109,32 @@ $graphMargin: 30;
 }
 
 .tootip {
+  padding: 18px;
+  min-width: 110px;
   border: 1px solid #ddd;
   border-radius: 2px;
   background-color: #fff;
-  display: flex;
-  flex-flow: column nowrap;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 18px;
-  min-width: 110px;
 
-  > h6 {
-    margin-bottom: 5px;
+  .tooltipTitle {
+    font-size: 18px;
+    font-weight: bold;
   }
 
-  > p {
-    font-size: 14px;
+  .tooltipDescription {
+    font-size: 16px;
     font-weight: 400;
+    margin: 10px 0;
+  }
+
+  .user {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+
+    > span {
+      font-size: 14px;
+      font-weight: 400;
+    }
   }
 }
 
