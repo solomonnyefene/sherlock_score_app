@@ -5,11 +5,17 @@ require 'rails_helper'
 RSpec.describe 'intercom/start' do
   let!(:score) { create(:score, name: 'Trial', product: product) }
   let!(:segment) { create :segment, product: product, score: score }
+  let!(:segment_2) do
+    create :segment, name: 'Another Segment',
+                     product: product,
+                     score: score
+  end
   let!(:tracked_user) do
     fixtures
       .user('test@example.com', 1)
       .profiles(score.id)
       .segment(score.id, segment.id)
+      .segment(score.id, segment_2.id)
       .traits(created_at: 1.month.ago.iso8601)
   end
   let!(:user) { create :user, :registered }
@@ -27,6 +33,7 @@ RSpec.describe 'intercom/start' do
 
   before do
     tracked_user.events_by_day("visited site" => [-1, -7])
+    fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
     post url, params: request_body, as: :json
   end
 
@@ -41,17 +48,24 @@ RSpec.describe 'intercom/start' do
   describe 'the first component' do
     subject { json[:canvas][:content][:components][0] }
 
-    it 'is a dropdown' do
-      expect(subject[:type]).to eq('dropdown')
+    it 'displays the scoring profile as text' do
+      expect(subject[:type]).to eq 'text'
+    end
+
+    it 'renders the profile name' do
+      expect(subject[:text]).to eq score.name
     end
 
     describe 'when the user matches 2 profiles' do
       let(:score_2) { create :score, name: 'Paid', product: product }
 
       before do
-        fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
         fixtures.insert(:profile_users, { profile_id: score_2.id, user_id: tracked_user.id })
         post url, params: request_body, as: :json
+      end
+
+      it 'is a dropdown' do
+        expect(subject[:type]).to eq('dropdown')
       end
 
       it 'adds both scores to the dropdown' do
@@ -71,20 +85,20 @@ RSpec.describe 'intercom/start' do
   end
 
   describe 'frequency' do
-    subject { json[:canvas][:content][:components][2][:items][2] }
+    subject { json[:canvas][:content][:components][1][:items][2] }
 
     it { should match(a_hash_including(value: "1/7 days")) }
   end
 
   describe 'tenure' do
-    subject { json[:canvas][:content][:components][2][:items][4] }
+    subject { json[:canvas][:content][:components][1][:items][4] }
 
     it { should match(a_hash_including(field: "Tenure", value: 'about 1 month')) }
   end
 
   describe 'segments' do
-    subject { json[:canvas][:content][:components][2][:items][5] }
+    subject { json[:canvas][:content][:components][1][:items][5] }
 
-    it { should match(a_hash_including(field: "Segments", value: 'My Custom Segment')) }
+    it { should match(a_hash_including(field: "Segments", value: 'My Custom Segment, Another Segment')) }
   end
 end
