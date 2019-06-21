@@ -36,7 +36,7 @@ module Intercom
     helper_method :current_score_id
 
     def score_options
-      @score_options ||= @scores.map do |score|
+      @score_options ||= @scores&.map do |score|
         {
           "id": score.id.to_s,
           "text": score.name,
@@ -53,6 +53,7 @@ module Intercom
                    @product.scores.first
                  end
     end
+    helper_method :score
 
     def segments
       @segments ||= score.segments.where(id: @user[:segments]&.split(',')).pluck(:name)

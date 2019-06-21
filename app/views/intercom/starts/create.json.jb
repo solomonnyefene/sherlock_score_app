@@ -1,10 +1,10 @@
-components = if @user
+profiles = if score_options.size > 1
   [
     {
-      "id": "profile_id",
-      "options": score_options,
-      "type": "dropdown",
-      "value": current_score_id.to_s
+      id: "profile_id",
+      options: score_options,
+      type: "dropdown",
+      value: current_score_id.to_s
     },
     {
       "id": "update-profile",
@@ -14,7 +14,19 @@ components = if @user
       "action": {
         "type": "submit"
       }
-    },
+    }
+  ]
+else
+  [{
+    align: "left",
+    style: "header",
+    text: score.name,
+    type: "text"
+  }]
+end
+
+components = if @user
+  profiles + [
     {
       "type": "data-table",
       "items": [
@@ -52,7 +64,7 @@ components = if @user
     },
     {
       "type": "spacer",
-      "size": "s"
+      "size": "xs"
     },
     {
       "id": "view-sherlock",
