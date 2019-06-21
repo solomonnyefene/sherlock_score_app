@@ -19,11 +19,6 @@ components = if @user
       "type": "data-table",
       "items": [
         {
-          "field": "User",
-          "type": "field-value",
-          "value": @user[:display_name]
-        },
-        {
           "field": "Score",
           "type": "field-value",
           "value": ((@user[:score] || 0) * 100).to_i
@@ -42,6 +37,11 @@ components = if @user
           "field": "Activation",
           "type": "field-value",
           "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"
+        },
+        {
+          "field": "Tenure",
+          "type": "field-value",
+          "value": tenure ? time_ago_in_words(tenure) : 'Unknown'
         }
       ]
     },
