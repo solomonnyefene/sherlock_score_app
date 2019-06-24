@@ -15,18 +15,39 @@ const LOOKBACK_OPTIONS = [
 
 export default class ActivityTableContainer extends React.Component {
   state = {
-    lookback: 7
+    lookback: 7,
+    scoredEvents: 0,
+    totalEvents: 0,
   };
+
+  setTitle = ({ scoredEvents, totalEvents }) => (
+    this.setState({
+      scoredEvents,
+      totalEvents,
+    })
+  );
 
   onLookbackChange = ({ key }) => {
     this.setState({ lookback: key })
   };
 
   render() {
+    const {
+      scoredEvents,
+      totalEvents,
+    } = this.state;
+
     return (
       <div>
         <div className={styles.tableTitle}>
-          <h5>Activity breakdown</h5>
+          <div>
+            <span className={styles.titlePrimary}>
+              {`${scoredEvents} scored events adopted`}
+            </span>
+            <span className={styles.titleSecondary}>
+              {` / ${totalEvents} total`}
+            </span>
+          </div>
           <div className={styles.selectContainer}>
             <Select
               options={LOOKBACK_OPTIONS}
@@ -41,6 +62,7 @@ export default class ActivityTableContainer extends React.Component {
             scope={this.props.scope}
             lookback={this.state.lookback}
             entityName={this.props.entityName}
+            setTitle={this.setTitle}
           />
         </div>
       </div>

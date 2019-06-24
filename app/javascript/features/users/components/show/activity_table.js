@@ -43,8 +43,16 @@ export default class ActivityTableContainer extends React.Component {
   state = {
     showUnscored: false,
     openExpandModal: false,
-    expandModalEvent: null
+    expandModalEvent: null,
   };
+
+  componentDidUpdate(prevProps) {
+    const { lookup } = this.props;
+
+    if (prevProps.lookup !== lookup) {
+      this.buildTitle();
+    }
+  }
 
   getColumns() {
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -112,6 +120,25 @@ export default class ActivityTableContainer extends React.Component {
   closeExpandModal = () => {
     this.setState({
       openExpandModal: false
+    });
+  };
+
+  buildTitle = () => {
+    const {
+      lookup,
+      setTitle,
+    } = this.props;
+
+    const data = lookup
+      ? lookup.results.filter(event => event.total_events)
+      : [];
+
+    const scoredEvents = data.filter(event => event.weight).length;
+    const totalEvents = data.length;
+
+    setTitle({
+      scoredEvents,
+      totalEvents,
     });
   };
 
