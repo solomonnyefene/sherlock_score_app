@@ -112,7 +112,7 @@ module App
             group_id: group_id,
             profile_id: @score.id,
             lookback: lookback
-          ).first
+          ).first || {}
 
           adoption = query.adoption_over_time(
             days_ago: lookback,
@@ -121,6 +121,7 @@ module App
             lookback: @score.lookback,
             profile_id: @score.id
           ).all
+
           @adoption_rate = adoption.first["adoption_rate"]
           @last_adoption_rate = adoption.last["adoption_rate"]
           @adoption_changed =
