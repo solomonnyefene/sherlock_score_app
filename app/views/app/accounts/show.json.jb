@@ -10,7 +10,7 @@
   excluded: @account[:blacklisted],
   first_seen: @account[:first_seen],
   frequency: {
-    changed: @frequency_change["changed"].round(),
+    changed: @frequency_change["changed"]&.round(),
     count: @frequency_change["days_active"],
     lookback: lookback,
     previous: @frequency_change["previous_days_active"]

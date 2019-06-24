@@ -16,7 +16,7 @@ module App
           profile_id: @score.id,
           lookback: lookback,
           user_id: params[:user_id]
-        ).first
+        ).first || {}
       end
     end
 
