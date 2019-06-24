@@ -165,7 +165,7 @@ export default class AccountDetails extends Component {
                 <TabbedView.View tab="users" label="Users">
                   <UsersTable account={id} />
                 </TabbedView.View>
-                <TabbedView.View tab="activity" label="Activity breakdown">
+                <TabbedView.View tab="activity" label="Activity">
                   <ActivityTable
                     id={id}
                     scope="accounts"
