@@ -139,18 +139,23 @@ RSpec.describe 'intercom/start' do
         .to match(a_hash_including(field: 'Adoption', value: '0%'))
     end
 
-    it 'displays the activation' do
+    it 'displays the frequency' do
       expect(subject[:items][5])
+        .to match(a_hash_including(field: 'Frequency', value: '1/7 days'))
+    end
+
+    it 'displays the activation' do
+      expect(subject[:items][6])
         .to match(a_hash_including(field: 'Activation', value: '0%'))
     end
 
     it 'displays the tenure' do
-      expect(subject[:items][6])
+      expect(subject[:items][7])
         .to match(a_hash_including(field: 'Tenure', value: 'about 1 month'))
     end
 
     it 'displays the account segments' do
-      expect(subject[:items][7])
+      expect(subject[:items][8])
         .to match(
           a_hash_including(field: 'Segments', value: 'My Custom Segment')
         )

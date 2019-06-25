@@ -128,7 +128,12 @@ if extended?
         {
           "field": "Adoption",
           "type": "field-value",
-        "value": "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%"
+          "value": "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%"
+        },
+        {
+          "field": "Frequency",
+          "type": "field-value",
+          "value": "#{@group[:frequency] || 0} days"
         },
         {
           "field": "Activation",

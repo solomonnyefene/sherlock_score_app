@@ -30,6 +30,7 @@ module Intercom
           @group = query.groups(
             adoption_lookback: score.lookback,
             group_id: @user[:group_id],
+            lookback: score.lookback,
             profile_id: score.id,
             respect_blacklist: false,
             include: {
@@ -37,6 +38,7 @@ module Intercom
               active_users: true,
               adoption_rate_overall: true,
               first_seen: true,
+              frequency: true,
               name: true,
               score: true,
               segments: true,
