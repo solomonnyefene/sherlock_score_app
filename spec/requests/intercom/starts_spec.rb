@@ -143,5 +143,10 @@ RSpec.describe 'intercom/start' do
       expect(subject[:items][5])
         .to match(a_hash_including(field: 'Activation', value: '0%'))
     end
+
+    it 'displays the tenure' do
+      expect(subject[:items][6])
+        .to match(a_hash_including(field: 'Tenure', value: 'about 1 month'))
+    end
   end
 end

@@ -134,6 +134,11 @@ if extended?
           "field": "Activation",
           "type": "field-value",
           "value": "#{((@group[:activation_rate] || 0) * 100).to_i}%"
+        },
+        {
+          "field": "Tenure",
+          "type": "field-value",
+          "value": group_tenure ? time_ago_in_words(group_tenure) : 'Unknown'
         }
       ]
     }

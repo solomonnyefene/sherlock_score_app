@@ -54,6 +54,11 @@ module Intercom
     end
     helper_method :current_score_id
 
+    def group_tenure
+      @group_tenure ||= Time.at(@group[:first_seen] / 1000)
+    end
+    helper_method :group_tenure
+
     def score_options
       @score_options ||= @scores&.map do |score|
         {
