@@ -46,7 +46,15 @@ RSpec.describe 'scores/frequencies' do
         subject { json[:over_time] }
 
         it 'contains an Array of the count of user per day' do
-          should eq [{ days_ago: 0, count: 1, emails: 'user1@example.com' }]
+          should eq [
+            { days_ago: 0, count: 1, emails: 'user1@example.com' },
+            { days_ago: 1, count: 0, emails: nil },
+            { days_ago: 2, count: 0, emails: nil },
+            { days_ago: 3, count: 0, emails: nil },
+            { days_ago: 4, count: 0, emails: nil },
+            { days_ago: 5, count: 0, emails: nil },
+            { days_ago: 6, count: 0, emails: nil }
+          ]
         end
       end
 
@@ -74,6 +82,12 @@ RSpec.describe 'scores/frequencies' do
         it 'returns data within that period' do
           expect(json[:over_time]).to eq [
             { days_ago: 0, count: 1, emails: 'user1@example.com' },
+            { days_ago: 1, count: 0, emails: nil },
+            { days_ago: 2, count: 0, emails: nil },
+            { days_ago: 3, count: 0, emails: nil },
+            { days_ago: 4, count: 0, emails: nil },
+            { days_ago: 5, count: 0, emails: nil },
+            { days_ago: 6, count: 0, emails: nil },
             { days_ago: 7, count: 1, emails: 'user1@example.com' }
           ]
         end
@@ -113,7 +127,13 @@ RSpec.describe 'scores/frequencies' do
 
       it 'returns data for that user' do
         expect(json[:over_time]).to eq [
-          { days_ago: 0, count: 1, emails: 'user2@example.com' }
+          { days_ago: 0, count: 1, emails: 'user2@example.com' },
+          { days_ago: 1, count: 0, emails: nil },
+          { days_ago: 2, count: 0, emails: nil },
+          { days_ago: 3, count: 0, emails: nil },
+          { days_ago: 4, count: 0, emails: nil },
+          { days_ago: 5, count: 0, emails: nil },
+          { days_ago: 6, count: 0, emails: nil }
         ]
       end
     end
