@@ -3,91 +3,71 @@ module Query
     protected
 
     FIELDS_THAT_NEED_PROFILE = %i[
-      active
-      score
-      score_yesterday
-      score_last_period
-      score_change
-      score_trend_slope_7d
-      score_trend_slope_30d
-      score_trend_intercept_7d
-      score_trend_intercept_30d
-      score_change_1d
-      score_change_7d
-      score_change_30d
-      segments
-      overall_scored_events
-      recently_scored_events
-      scoring_profile_events
-      adoption_rate_recent
-      adoption_rate_overall
-      event_count
-      activation_steps
       activation_rate
+      activation_steps
+      active
+      adoption_rate_overall
+      adoption_rate_recent
+      event_count
       last_seen
       last_seen_days_ago
+      overall_scored_events
+      recently_scored_events
+      score
+      score_change
+      score_change_1d
+      score_change_30d
+      score_change_7d
+      score_last_period
+      score_trend_intercept_30d
+      score_trend_intercept_7d
+      score_trend_slope_30d
+      score_trend_slope_7d
+      score_yesterday
+      scoring_profile_events
+      segments
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
-      total_users
-      profile_users
-      new_users
-      active_users
-      active_users_yesterday
-      active_users_last_period
       active_user_percentage
-      active_user_percentage_yesterday
       active_user_percentage_last_period
+      active_user_percentage_yesterday
+      active_users
+      active_users_last_period
+      active_users_yesterday
       first_seen
+      new_users
+      profile_users
+      total_users
     ].freeze
 
     FIELDS_THAT_NEED_CALCULATIONS = %i[
-      score
-      score_yesterday
-      score_last_period
-      score_change
-      score_trend_slope_7d
-      score_trend_slope_30d
-      score_trend_intercept_7d
-      score_trend_intercept_30d
-      score_change_1d
-      score_change_7d
-      score_change_30d
       active
       last_seen
       last_seen_days_ago
+      score
+      score_change
+      score_change_1d
+      score_change_30d
+      score_change_7d
+      score_last_period
+      score_trend_intercept_30d
+      score_trend_intercept_7d
+      score_trend_slope_30d
+      score_trend_slope_7d
+      score_yesterday
     ].freeze
 
     def defaults
       {
-        # Whether to filter out groups that aren't part of the profile. A group is part of the
-        # profile if it has at least one non-blacklisted user that's part of the profile. If this
-        # is false, groups outside the profile are included but have NULL scores
-        profile_only: false,
+        # Factory for activations
+        activation_factory: nil,
 
         # Only include active groups (with at least one active user)
         active: false,
 
-        # Only include new groups (where all *profile* users are new)
-        new: false,
-
-        # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
-        profile_id: nil,
-
-        # Only include groups that are part of this segment
-        segment_id: nil,
-
-        # Only include the following group(s). The value can be a single group ID or array of group IDs
-        group_id: nil,
-
-        # The trait to use when determining the group's name
-        name_trait: nil,
-        name_trait_scope: nil, # user/group
-
-        # Whether to omit blacklisted users/groups
-        respect_blacklist: true, # takes precedence over the following two flags
-        respect_user_blacklist: true,
-        respect_group_blacklist: true,
+        # Lookback to use when calculating adoption rate
+        adoption_lookback: nil,
 
         # Only include groups that did the specified event, over the specified lookback.
         # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
@@ -95,77 +75,95 @@ module Query
         event_id: nil,
         event_lookback: nil,
 
-        # Match groups with a tracking ID or name that matches this search term
-        matches: nil,
-
-        # Only include groups that are present in the specified semijoin query
-        # FIXME: accept a filter instance, rather than raw subquery
-        semijoin: nil,
-        semijoin_args: nil,
-
-        # Lookback to use when calculating adoption rate
-        adoption_lookback: nil,
-
-        # Optional field to order by
-        order_by: nil,
-        desc: true,
+        # Only include the following group(s). The value can be a single group ID or array of group IDs
+        group_id: nil,
 
         # Whether to secondary sort by group ID
         implicit_sort: true,
 
         # Optional pagination options
-        limit: nil,
-        offset: nil,
+        limit: nil, offset: nil,
 
-        # Factory for activations
-        activation_factory: nil,
+        # Match groups with a tracking ID or name that matches this search term
+        matches: nil,
+
+        # The trait to use when determining the group's name
+        name_trait: nil,
+        name_trait_scope: nil, # user/group
+
+        # Only include new groups (where all *profile* users are new)
+        new: false,
+
+        # Optional field to order by
+        order_by: nil, desc: true,
+
+        # Whether to filter out groups that aren't part of the profile. A group is part of the
+        # profile if it has at least one non-blacklisted user that's part of the profile. If this
+        # is false, groups outside the profile are included but have NULL scores
+        profile_only: false,
+
+        # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
+        profile_id: nil,
+
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_user_blacklist: true,
+        respect_group_blacklist: true,
+
+        # Only include groups that are part of this segment
+        segment_id: nil,
+
+        # Only include groups that are present in the specified semijoin query
+        # FIXME: accept a filter instance, rather than raw subquery
+        semijoin: nil, semijoin_args: nil,
 
         # Fields to include in the output
         include: {
-          id: true,
-          tracking_id: false,
-          name: false,
-          total_users: false,
-          profile_users: false,
-          active_users: false,
-          new_users: false,
+          # A boolean column for each activation step (e.g.
+          # activation_step_0, activation_step_1, ..., activation_step_N)
+          # indicating whether the group has completed the step
+          activation_steps: false,
+
+          # A ratio indicating how many activation steps the group has completed [0.0, 1.0]
+          activation_rate: false,
           active: false,
-          active_users_yesterday: false,
-          active_users_last_period: false,
           active_user_percentage: false,
-          active_user_percentage_yesterday: false,
           active_user_percentage_last_period: false,
-          score: false,
-          score_yesterday: false,
-          score_last_period: false,
-          score_change: false,
-          score_trend_slope_7d: false,
-          score_trend_slope_30d: false,
-          score_trend_intercept_7d: false,
-          score_trend_intercept_30d: false,
+          active_user_percentage_yesterday: false,
+          active_users: false,
+          active_users_last_period: false,
+          active_users_yesterday: false,
+          adoption_rate_overall: false,
+          adoption_rate_recent: false,
+          blacklisted: false,
+          event_count: false,
           first_seen: false,
+          id: true,
           last_seen: false,
           last_seen_days_ago: false,
-          event_count: false,
-          scoring_profile_events: false,
+          name: false,
+          new_users: false,
           overall_scored_events: false,
+          profile_users: false,
           recently_scored_events: false,
-          adoption_rate_recent: false,
-          adoption_rate_overall: false,
-          segments: false,
-          blacklisted: false,
+          score: false,
+          score_change: false,
 
           # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
           score_change_1d: false,
           score_change_7d: false,
           score_change_30d: false,
 
-          # A boolean column for each activation step (e.g. activation_step_0, activation_step_1, ..., activation_step_N)
-          # indicating whether the group has completed the step
-          activation_steps: false,
-
-          # A ratio indicating how many activation steps the group has completed [0.0, 1.0]
-          activation_rate: false,
+          score_last_period: false,
+          score_trend_intercept_30d: false,
+          score_trend_intercept_7d: false,
+          score_trend_slope_30d: false,
+          score_trend_slope_7d: false,
+          score_yesterday: false,
+          scoring_profile_events: false,
+          segments: false,
+          total_users: false,
+          tracking_id: false
         }
       }
     end
@@ -193,7 +191,11 @@ module Query
       end
 
       if @options[:traits]
-        raise 'invalid trait IDs' unless @options[:traits].all? { |t| t.to_i.positive? rescue false }
+        raise 'invalid trait IDs' unless @options[:traits].all? do |t|
+                                           t.to_i.positive?
+                                         rescue StandardError
+                                           false
+                                         end
       end
 
       order_by = @options[:order_by]
@@ -322,10 +324,8 @@ module Query
                   end
       end
 
-      if @options[:traits]
-        @options[:traits].each do |trait|
-          select << "group_trait_#{trait}.value AS group_trait_#{trait}"
-        end
+      @options[:traits]&.each do |trait|
+        select << "group_trait_#{trait}.value AS group_trait_#{trait}"
       end
 
       select
@@ -349,25 +349,25 @@ module Query
 
       if include?(*FIELDS_THAT_NEED_USERS) || options?(:profile_only) || user_scoped_name?
         user_summary = UserSummary.new(
-          profile_only: @options[:profile_only],
-          profile_id: @options[:profile_id],
-          group_id: @options[:group_id],
-          respect_blacklist: @options[:respect_blacklist],
-          respect_user_blacklist: @options[:respect_user_blacklist],
-          respect_group_blacklist: false, # handled elsewhere
-          user_name_trait: @options[:name_trait],
-          timezone: @options[:timezone],
           activation_factory: @options[:activation_factory],
           group_by: :group_id,
+          group_id: @options[:group_id],
+          profile_id: @options[:profile_id],
+          profile_only: @options[:profile_only],
+          respect_blacklist: @options[:respect_blacklist],
+          respect_group_blacklist: false, # handled elsewhere
+          respect_user_blacklist: @options[:respect_user_blacklist],
+          timezone: @options[:timezone],
+          user_name_trait: @options[:name_trait],
           include: {
-            total_users: include?(:total_users),
-            profile_users: include?(:profile_users) || options?(:profile_only, :new),
-            new_users: include?(:new_users) || @options[:new],
             active_users: include?(:active_users, :active_user_percentage),
-            active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
             active_users_last_period: include?(:active_users_last_period, :active_user_percentage_last_period),
+            active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
+            first_seen: include?(:first_seen),
             name: user_scoped_name? && (include?(:name) || @options[:matches]),
-            first_seen: include?(:first_seen)
+            new_users: include?(:new_users) || @options[:new],
+            profile_users: include?(:profile_users) || options?(:profile_only, :new),
+            total_users: include?(:total_users)
           }
         )
 
@@ -412,37 +412,21 @@ module Query
         @args << @options[:event_id]
         event_lookback = @options[:event_lookback].to_i
 
-        if event_lookback
-          @args << event_lookback
-          joins << %(
-            LEFT JOIN (
-              SELECT group_id, SUM(count) AS count
-              FROM user_event_counts_by_day
-              INNER JOIN user_groups USING (user_id)
-              INNER JOIN profile_users USING (user_id)
-              WHERE profile_id = ?
-                AND event_id = ?
-                AND days_since_epoch >= #{today} - ?
-                #{inline_group_filter}
-                #{inline_user_blacklist_antijoin}
-              GROUP BY 1
-            ) event_count ON event_count.group_id = groups.id
-          )
-        else
-          joins << %(
-            LEFT JOIN (
-              SELECT group_id, SUM(count) AS count
-              FROM user_event_counts_all_time
-              INNER JOIN user_groups USING (user_id)
-              INNER JOIN profile_users USING (user_id)
-              WHERE profile_id = ?
-                AND event_id = ?
-                #{inline_group_filter}
-                #{inline_user_blacklist_antijoin}
-              GROUP BY 1
-            ) event_count ON event_count.group_id = groups.id
-          )
-        end
+        @args << event_lookback if event_lookback
+        joins << %(
+          LEFT JOIN (
+            SELECT group_id, SUM(count) AS count
+            FROM user_event_counts_#{event_lookback ? 'by_day' : 'all_time'}
+            INNER JOIN user_groups USING (user_id)
+            INNER JOIN profile_users USING (user_id)
+            WHERE profile_id = ?
+              AND event_id = ?
+              #{"AND days_since_epoch >= #{today} - ?" if event_lookback}
+              #{inline_group_filter}
+              #{inline_user_blacklist_antijoin}
+            GROUP BY 1
+          ) event_count ON event_count.group_id = groups.id
+        )
       end
 
       if include?(:overall_scored_events, :adoption_rate_overall)
@@ -494,10 +478,8 @@ module Query
         end
       end
 
-      if @options[:traits]
-        @options[:traits].each do |trait|
-          joins << trait_join_by_id(:group, trait, as: "group_trait_#{trait}")
-        end
+      @options[:traits]&.each do |trait|
+        joins << trait_join_by_id(:group, trait, as: "group_trait_#{trait}")
       end
 
       joins
