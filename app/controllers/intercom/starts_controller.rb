@@ -54,6 +54,11 @@ module Intercom
     end
     helper_method :current_score_id
 
+    def group_segments
+      @group_segments ||= score.segments.where(id: @group[:segments]&.split(',')).pluck(:name)
+    end
+    helper_method :group_segments
+
     def group_tenure
       @group_tenure ||= Time.at(@group[:first_seen] / 1000)
     end

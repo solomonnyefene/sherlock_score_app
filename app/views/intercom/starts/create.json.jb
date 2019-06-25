@@ -58,7 +58,7 @@ user_data = [
         "field": "Segments",
         "type": "field-value",
         "value": segments.join(', ')
-      },
+      }
     ]
   }
 ]
@@ -139,6 +139,11 @@ if extended?
           "field": "Tenure",
           "type": "field-value",
           "value": group_tenure ? time_ago_in_words(group_tenure) : 'Unknown'
+        },
+        {
+          "field": "Segments",
+          "type": "field-value",
+          "value": group_segments.join(', ')
         }
       ]
     }

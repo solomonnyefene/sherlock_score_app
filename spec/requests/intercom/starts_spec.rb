@@ -3,6 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'intercom/start' do
+  let!(:group) { fixtures.group('acme').segment(score.id, segment.id) }
   let!(:score) { create(:score, name: 'Trial', product: product) }
   let!(:segment) { create :segment, product: product, score: score }
   let!(:segment_2) do
@@ -13,7 +14,7 @@ RSpec.describe 'intercom/start' do
   let!(:tracked_user) do
     fixtures
       .user('test@example.com', 1)
-      .group(group.id)
+      .group('acme')
       .profiles(score.id)
       .segment(score.id, segment.id)
       .segment(score.id, segment_2.id)
@@ -28,7 +29,6 @@ RSpec.describe 'intercom/start' do
     }
   end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:group) { fixtures.group('acme') }
   let(:product) { user.products.first }
   let(:request_body) { default_request_body }
   let(:url) { '/intercom/start' }
@@ -147,6 +147,13 @@ RSpec.describe 'intercom/start' do
     it 'displays the tenure' do
       expect(subject[:items][6])
         .to match(a_hash_including(field: 'Tenure', value: 'about 1 month'))
+    end
+
+    it 'displays the account segments' do
+      expect(subject[:items][7])
+        .to match(
+          a_hash_including(field: 'Segments', value: 'My Custom Segment')
+        )
     end
   end
 end
