@@ -13,21 +13,39 @@ module Query
 
     def select
       [
-        "#{today} - days_since_epoch AS days_ago",
-        "COUNT(DISTINCT events_by_user.user_id) count",
-        "GROUP_CONCAT(DISTINCT email.value) emails"
+        'days_ago',
+        'IFNULL(COUNT(DISTINCT events_by_user.user_id), 0) count',
+        'GROUP_CONCAT(DISTINCT email.value) emails'
       ]
     end
 
     def from
-      events_by_user
+      days_in_period
     end
 
     def joins
       conditions = []
-      conditions << "LEFT JOIN users ON users.id = user_id"
+      conditions <<
+        "LEFT JOIN #{events_by_user} ON #{today} - days_since_epoch - days_ago = 0"
+      conditions << 'LEFT JOIN users ON users.id = user_id'
       conditions << trait_join(:user, :email, as: :email)
       conditions
+    end
+
+    def group
+      ['days_ago']
+    end
+
+    def order
+      ['days_ago']
+    end
+
+    def days_in_period
+      days = Array.new(lookback + 1) do |day|
+        %(SELECT #{day} days_ago)
+      end
+
+      %[(#{days.join(' UNION ALL ')}) days]
     end
 
     def events_by_user
@@ -38,7 +56,6 @@ module Query
       %[(
         SELECT
           days_since_epoch,
-          event_id,
           user_id,
           group_id
         FROM user_event_counts_by_day
@@ -51,10 +68,6 @@ module Query
           #{'AND group_id = ?' if group_id?}
           #{'AND user_id = ?' if user_id?}
       ) events_by_user]
-    end
-
-    def group
-      ['days_ago']
     end
 
     def group_id
