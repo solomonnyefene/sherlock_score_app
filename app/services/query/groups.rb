@@ -9,6 +9,7 @@ module Query
       adoption_rate_overall
       adoption_rate_recent
       event_count
+      frequency
       last_seen
       last_seen_days_ago
       overall_scored_events
@@ -83,6 +84,9 @@ module Query
 
         # Optional pagination options
         limit: nil, offset: nil,
+
+        # Lookback used to calculate the frequency. Should be the score lookback.
+        lookback: nil,
 
         # Match groups with a tracking ID or name that matches this search term
         matches: nil,
@@ -200,6 +204,10 @@ module Query
 
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
+
+      if include?(:frequency)
+        raise 'a lookback is required' unless @options[:lookback]
+      end
     end
 
     def select
@@ -326,6 +334,10 @@ module Query
 
       @options[:traits]&.each do |trait|
         select << "group_trait_#{trait}.value AS group_trait_#{trait}"
+      end
+
+      if include?(:frequency)
+        select << "CONCAT(days_active, '/#{@options[:lookback]}') AS frequency"
       end
 
       select
@@ -482,6 +494,8 @@ module Query
         joins << trait_join_by_id(:group, trait, as: "group_trait_#{trait}")
       end
 
+      joins << frequency_join if include?(:frequency)
+
       joins
     end
 
@@ -583,6 +597,37 @@ module Query
       return [] unless activation
 
       Array.new(activation.steps.length) { |i| "activation_step_#{i}.group_id IS NOT NULL" }
+    end
+
+    def frequency_join
+      @args << @options[:profile_id]
+      @args << today - lookback
+      @args << today
+      @args << group_id if group_id?
+      %[LEFT JOIN (
+        SELECT
+          COUNT(DISTINCT #{today} - days_since_epoch) AS days_active,
+          group_id
+        FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
+          INNER JOIN user_groups USING (user_id)
+        WHERE profile_id = ?
+          AND days_since_epoch BETWEEN ? AND ?
+          #{'AND group_id = ?' if group_id?}
+        GROUP BY group_id
+      ) frequency ON frequency.group_id = groups.id]
+    end
+
+    def lookback
+      @options[:lookback] - 1
+    end
+
+    def group_id
+      @options[:group_id]
+    end
+
+    def group_id?
+      @options[:group_id].present?
     end
   end
 end

@@ -1257,7 +1257,7 @@ RSpec.describe Query::Groups do
             end
           end
 
-          context'when the users are active' do
+          context 'when the users are active' do
             before do
               user1.profiles(profile).calculations(profile, raw_score: 1000, score: 1.0)
               user2.profiles(profile).calculations(profile, raw_score: 500, score: 0.5)
@@ -2241,6 +2241,45 @@ RSpec.describe Query::Groups do
               end
             end
           end
+        end
+      end
+    end
+  end
+
+  describe 'frequency' do
+    describe 'with a single event in the score lookback period and 2 in the previous one' do
+      let(:default_params) do
+        {
+          group_id: group.id,
+          lookback: score.lookback,
+          profile_id: profile.id,
+          include: {
+            frequency: true
+          }
+        }
+      end
+      let(:group) { fixtures.group('acme') }
+      let(:params) { default_params }
+      let(:profile) { fixtures.profile(score.id) }
+      let(:score) { create :score }
+      let(:user) { fixtures.user(1).group(group) }
+
+      before do
+        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        user.events_by_day(visited_site: [-1, -7, -8, -14])
+      end
+
+      subject { factory.groups(params).first }
+
+      it 'returns the active_days for this period' do
+        is_expected.to match(a_hash_including("frequency" => "1/7"))
+      end
+
+      describe 'without a lookback parameter' do
+        let(:params) { default_params.merge(lookback: nil) }
+
+        it 'raises an error' do
+          expect { subject }.to raise_error('a lookback is required')
         end
       end
     end
