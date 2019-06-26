@@ -7,15 +7,11 @@ if @user
         type: "dropdown",
         value: current_score_id.to_s
       },
-      {
-        "id": "update-profile",
-        "label": "Update Profile",
-        "style": "secondary",
-        "type": "button",
-        "action": {
-          "type": "submit"
-        }
-      }
+      Intercom::Button.new(
+        id: 'update-profile',
+        label: 'Update Profile',
+        style: 'secondary'
+      ).render
     ]
   else
     [{
@@ -35,37 +31,22 @@ if @user
     { segments: segments.join(', ') }
   ]).render
 
-  view_more = [{
-    "id": "view-more",
-    "label": "Show account details",
-    "style": "link",
-    "type": "button",
-    "action": {
-      "type": "submit"
-    }
-  }]
+  view_more = Intercom::Button.new(
+    id: 'view-more',
+    label: 'Show account details'
+  ).render
 
-  user_link = [{
-    id: "view-sherlock",
-    label: "View in Sherlock",
-    style: "secondary",
-    type: "button",
-    action: {
-      type: "url",
-      url: "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
-    }
-  }]
+  user_link = Intercom::Button.new(
+    id: 'view-sherlock',
+    label: 'View in Sherlock',
+    style: 'secondary',
+    url: "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
+  ).render
 
-
-  view_less = [{
-    "id": "view-less",
-    "label": "Hide account details",
-    "style": "link",
-    "type": "button",
-    "action": {
-      "type": "submit"
-    }
-  }]
+  view_less = Intercom::Button.new(
+    id: 'view-less',
+    label: 'Hide account details'
+  ).render
 
   divider = [{ type: "divider" }]
 
@@ -83,30 +64,26 @@ if @user
     ]).render
   end
 
-  account_link = [{
-    id: "view-account-link",
-    label: "View account in Sherlock",
-    style: "secondary",
-    type: "button",
-    action: {
-      type: "url",
-      url: "https://app.sherlockscore.com/scores/#{current_score_id}/accounts/#{@user[:group_id]}"
-    }
-  }]
+  account_link = Intercom::Button.new(
+    id: 'view-account-link',
+    label: 'View account in Sherlock',
+    style: 'secondary',
+    url: "https://app.sherlockscore.com/scores/#{current_score_id}/accounts/#{@user[:group_id]}"
+  ).render
 end
 
 components = if @user
-  all = profiles + [user_data] + [Intercom::Spacer.new('xs').render] + user_link
+  all = profiles + [user_data] + [Intercom::Spacer.new('xs').render] + [user_link]
   if extended?
     all.concat([Intercom::Spacer.new.render])
     all.concat(divider)
     all.concat([account_details])
     all.concat([Intercom::Spacer.new('xs').render])
-    all.concat(account_link)
+    all.concat([account_link])
     all.concat([Intercom::Spacer.new('xs').render])
-    all.concat(view_less)
+    all.concat([view_less])
   else
-    all.concat(view_more)
+    all.concat([view_more])
   end
   all
 else
