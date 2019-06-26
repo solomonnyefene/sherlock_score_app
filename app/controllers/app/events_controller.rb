@@ -28,56 +28,58 @@ module App
         end
 
         @events = query.events(
-          profile_id: @score.id,
-          lookback: params[:lookback] || DEFAULT_LOOKBACK,
-          user_id: params[:user_id],
-          group_id: params[:account_id],
-          user_segment: params[:user_segment],
-          group_segment: params[:account_segment],
           active_users: !!params[:active_users],
-          profile_only: params[:scope] == 'scored',
+          desc: sort_params[:order].casecmp('desc').zero?,
+          group_id: params[:account_id],
+          group_segment: params[:account_segment],
+          limit: sort_params[:limit],
+          lookback: params[:lookback] || DEFAULT_LOOKBACK,
           non_profile_only: params[:scope] == 'nonscored',
-          respect_user_blacklist: params[:user_id].nil?,
+          offset: sort_params[:offset],
+          order_by: by,
+          profile_id: @score.id,
+          profile_only: params[:scope] == 'scored',
           respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
+          respect_user_blacklist: params[:user_id].nil?,
+          user_id: params[:user_id],
+          user_segment: params[:user_segment],
           include: {
+            avg_group_score: true,
+            avg_times_per_group: true,
+            avg_times_per_user: true,
+            avg_user_score: true,
+            count: true,
+            group_count: true,
             id: true,
             name: true,
-            weight: true,
-            count: true,
-            user_count: true,
-            group_count: true,
+            percentage_of_total_score: true,
             score: true,
-            avg_user_score: true,
-            avg_group_score: true,
-            avg_times_per_user: true,
-            avg_times_per_group: true,
-            percentage_of_total_score: true
-          },
-          order_by: by,
-          desc: sort_params[:order].casecmp('desc').zero?,
-          limit: sort_params[:limit],
-          offset: sort_params[:offset]
-        ).map do |row|
-          # FIXME
-          row['percentage_of_total_score'] /= 100.0
-          adoption = query.misc.event_adoption_rate_for_lookback(
-            event_id: row['id'],
-            lookback: params[:lookback] || @score.lookback.to_i,
-            score_id: @score.id
-          )
-          row['adoption_rate_over_time'] = adoption['adoption_rate']
-          row['adoption_rate_growth'] = adoption['adoption_rate_growth']
-          row['group_adoption_rate'] = adoption['group_adoption_rate']
-          row['group_adoption_rate_growth'] = adoption['group_adoption_rate_growth']
-          row
-        end
+            user_count: true,
+            weight: true
+          }
+        ).all
 
-        @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
-        @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
-        @average_group_adoption_rate = @events.map { |event| event['group_adoption_rate'] }.inject(&:+).to_f / @events.size
-        @average_group_adoption_rate_growth = @events.map { |event| event['group_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
-        @average_user_score = @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size
-        @average_group_score = @events.map { |event| event['avg_group_score'] }.inject(&:+).to_f / @events.size
+        if need_adoption?
+          @events = @events.map do |row|
+            adoption = query.misc.event_adoption_rate_for_lookback(
+              event_id: row['id'],
+              lookback: params[:lookback] || @score.lookback.to_i,
+              score_id: @score.id
+            )
+            row['adoption_rate_over_time'] = adoption['adoption_rate']
+            row['adoption_rate_growth'] = adoption['adoption_rate_growth']
+            row['group_adoption_rate'] = adoption['group_adoption_rate']
+            row['group_adoption_rate_growth'] = adoption['group_adoption_rate_growth']
+            row
+          end
+
+          @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
+          @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+          @average_group_adoption_rate = @events.map { |event| event['group_adoption_rate'] }.inject(&:+).to_f / @events.size
+          @average_group_adoption_rate_growth = @events.map { |event| event['group_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+          @average_user_score = @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size
+          @average_group_score = @events.map { |event| event['avg_group_score'] }.inject(&:+).to_f / @events.size
+        end
       end
     end
 
@@ -86,31 +88,30 @@ module App
 
       @score.product.query do |query|
         @event = query.events(
-          profile_id: @score.id,
           event_id: params[:id],
-          user_id: params[:user_id],
           group_id: params[:account_id],
-          respect_user_blacklist: params[:user_id].nil?,
+          profile_id: @score.id,
           respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
+          respect_user_blacklist: params[:user_id].nil?,
+          user_id: params[:user_id],
           include: {
+            count: true,
             id: true,
             name: true,
-            weight: true,
-            count: true,
-            score: true
+            score: true,
+            weight: true
           }
         ).first&.symbolize_keys || {}
 
         over_time = query.events_over_time(
-          profile_id: @score.id,
           event_id: params[:id],
-          user_id: params[:user_id],
-          group_id: params[:account_id],
-          respect_user_blacklist: params[:user_id].nil?,
+          group_id: params[:account_id], profile_id: @score.id,
           respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
+          respect_user_blacklist: params[:user_id].nil?,
+          user_id: params[:user_id],
           include: {
-            days_ago: true,
-            count: true
+            count: true,
+            days_ago: true
           }
         ).all
 
@@ -137,12 +138,16 @@ module App
 
     private
 
+    def need_adoption?
+      !params[:user_id] && !params[:account_id]
+    end
+
     def sort_params
       @sort_params ||= {
         by: params[:by] || DEFAULT_BY,
-        order: params[:order] || DEFAULT_ORDER,
         limit: params[:limit],
-        offset: params[:offset] || DEFAULT_OFFSET
+        offset: params[:offset] || DEFAULT_OFFSET,
+        order: params[:order] || DEFAULT_ORDER
       }
     end
   end

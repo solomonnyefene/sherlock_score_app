@@ -11,18 +11,18 @@ RSpec.describe Query::Events do
 
       subject do
         factory.events(
-          profile_id: profile.id,
           event_id: event.id,
           lookback: lookback,
+          profile_id: profile.id,
           timezone: 'UTC',
           include: {
+            avg_times_per_user: true,
+            avg_user_score: true,
+            count: true,
             id: true,
             name: true,
-            count: true,
-            user_count: true,
-            avg_times_per_user: true,
             score: true,
-            avg_user_score: true
+            user_count: true
           }
         ).first&.symbolize_keys
       end
@@ -41,13 +41,13 @@ RSpec.describe Query::Events do
         context 'when there are no users' do
           it 'is event details' do
             expect(subject).to eq(
-              id: 1,
-              name: 'page_view',
-              user_count: 0,
-              count: 0,
               avg_times_per_user: 0.0,
               avg_user_score: 0.0,
-              score: 0.0
+              count: 0,
+              id: 1,
+              name: 'page_view',
+              score: 0.0,
+              user_count: 0
             )
           end
         end
@@ -60,13 +60,13 @@ RSpec.describe Query::Events do
           context 'when the users are inactive' do
             it 'is event details' do
               expect(subject).to eq(
-                id: 1,
-                name: 'page_view',
-                user_count: 0,
-                count: 0,
                 avg_times_per_user: 0.0,
                 avg_user_score: 0.0,
-                score: 0.0
+                count: 0,
+                id: 1,
+                name: 'page_view',
+                score: 0.0,
+                user_count: 0
               )
             end
           end
@@ -505,7 +505,7 @@ RSpec.describe Query::Events do
                       group_count: 2,
                       avg_times_per_group: 7.0/2,
                       avg_group_score: 0.625,
-                      percentage_of_total_score: 87.5,
+                      percentage_of_total_score: 0.875,
                     },
                     {
                       id: 1,
@@ -533,7 +533,7 @@ RSpec.describe Query::Events do
                       group_count: 1,
                       avg_times_per_group: 4.0,
                       avg_group_score: 0.25,
-                      percentage_of_total_score: 12.5
+                      percentage_of_total_score: 0.125
                     }
                   ]
                 end
@@ -569,7 +569,7 @@ RSpec.describe Query::Events do
                         group_count: 1,
                         avg_times_per_group: 4.0,
                         avg_group_score: 0.25,
-                        percentage_of_total_score: 50.0
+                        percentage_of_total_score: 0.5
                       },
                       {
                         id: 3,
@@ -583,7 +583,7 @@ RSpec.describe Query::Events do
                         group_count: 0,
                         avg_times_per_group: 0.0,
                         avg_group_score: 0.0,
-                        percentage_of_total_score: 50.0
+                        percentage_of_total_score: 0.5
                       }
                     ]
                   end
@@ -624,7 +624,7 @@ RSpec.describe Query::Events do
                             group_count: 1,
                             avg_times_per_group: 4.0,
                             avg_group_score: 0.25,
-                            percentage_of_total_score: 50.0
+                            percentage_of_total_score: 0.5
                           }
                         ]
                       end
@@ -647,7 +647,7 @@ RSpec.describe Query::Events do
                             group_count: 1,
                             avg_times_per_group: 4.0,
                             avg_group_score: 0.25,
-                            percentage_of_total_score: 50.0
+                            percentage_of_total_score: 0.5
                           },
                           {
                             id: 3,
@@ -661,7 +661,7 @@ RSpec.describe Query::Events do
                             group_count: 0,
                             avg_times_per_group: 0.0,
                             avg_group_score: 0.0,
-                            percentage_of_total_score: 50.0
+                            percentage_of_total_score: 0.5
                           }
                         ]
                       end
@@ -705,7 +705,7 @@ RSpec.describe Query::Events do
                               group_count: 0,
                               avg_times_per_group: 0.0,
                               avg_group_score: 0.0,
-                              percentage_of_total_score: 50.0
+                              percentage_of_total_score: 0.5
                             },
                             {
                               id: 2,
@@ -719,7 +719,7 @@ RSpec.describe Query::Events do
                               group_count: 1,
                               avg_times_per_group: 4.0,
                               avg_group_score: 0.25,
-                              percentage_of_total_score: 50.0
+                              percentage_of_total_score: 0.5
                             }
                           ]
                         end
@@ -742,7 +742,7 @@ RSpec.describe Query::Events do
                               group_count: 1,
                               avg_times_per_group: 4.0,
                               avg_group_score: 0.25,
-                              percentage_of_total_score: 50.0
+                              percentage_of_total_score: 0.5
                             },
                             {
                               id: 3,
@@ -756,7 +756,7 @@ RSpec.describe Query::Events do
                               group_count: 0,
                               avg_times_per_group: 0.0,
                               avg_group_score: 0.0,
-                              percentage_of_total_score: 50.0
+                              percentage_of_total_score: 0.5
                             },
                             {
                               id: 1,
@@ -795,7 +795,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 4.0,
                           avg_group_score: 0.25,
-                          percentage_of_total_score: 50.0
+                          percentage_of_total_score: 0.5
                         },
                         {
                           id: 3,
@@ -809,7 +809,7 @@ RSpec.describe Query::Events do
                           group_count: 0,
                           avg_times_per_group: 0.0,
                           avg_group_score: 0.0,
-                          percentage_of_total_score: 50.0
+                          percentage_of_total_score: 0.5
                         }
                       ]
                     end
@@ -869,7 +869,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 4.0,
                           avg_group_score: 0.25,
-                          percentage_of_total_score: 100.0
+                          percentage_of_total_score: 1
                         },
                         {
                           id: 3,
@@ -920,7 +920,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 4.0,
                           avg_group_score: 0.25,
-                          percentage_of_total_score: 100.0
+                          percentage_of_total_score: 1
                         },
                         {
                           id: 3,
@@ -972,7 +972,7 @@ RSpec.describe Query::Events do
                         group_count: 2,
                         avg_times_per_group: 3.0,
                         avg_group_score: 0.625,
-                        percentage_of_total_score: round(120.0/190.0*100.0)
+                        percentage_of_total_score: round(120.0/190.0)
                       },
                       {
                         id: 2,
@@ -986,7 +986,7 @@ RSpec.describe Query::Events do
                         group_count: 1,
                         avg_times_per_group: 14.0,
                         avg_group_score: 0.25,
-                        percentage_of_total_score: round(70.0/190.0*100.0)
+                        percentage_of_total_score: round(70.0/190.0)
                       }
                     ]
                   end
@@ -1022,7 +1022,7 @@ RSpec.describe Query::Events do
                           group_count: 2,
                           avg_times_per_group: 3.0,
                           avg_group_score: 0.625,
-                          percentage_of_total_score: round(120.0/190.0*100.0)
+                          percentage_of_total_score: round(120.0/190.0)
                         },
                         {
                           id: 2,
@@ -1036,7 +1036,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 14.0,
                           avg_group_score: 0.25,
-                          percentage_of_total_score: round(70.0/190.0*100.0)
+                          percentage_of_total_score: round(70.0/190.0)
                         }
                       ]
                     end
@@ -1078,7 +1078,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 3.0,
                           avg_group_score: 1.0,
-                          percentage_of_total_score: round(60.0/110.0*100.0)
+                          percentage_of_total_score: round(60.0/110.0)
                         },
                         {
                           id: 2,
@@ -1092,7 +1092,7 @@ RSpec.describe Query::Events do
                           group_count: 0,
                           avg_times_per_group: 0.0,
                           avg_group_score: 0.0,
-                          percentage_of_total_score: round(50.0/110.0*100.0)
+                          percentage_of_total_score: round(50.0/110.0)
                         }
                       ]
                     end
@@ -1131,7 +1131,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 1.0,
                           avg_group_score: 1.0,
-                          percentage_of_total_score: 100.0
+                          percentage_of_total_score: 1
                         },
                         {
                           id: 2,
@@ -1194,7 +1194,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 1.0,
                           avg_group_score: 1.0,
-                          percentage_of_total_score: 100.0
+                          percentage_of_total_score: 1
                         },
                         {
                           id: 2,
@@ -1267,7 +1267,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 1.0,
                           avg_group_score: 1.0,
-                          percentage_of_total_score: 100.0
+                          percentage_of_total_score: 1
                         },
                         {
                           id: 2,
@@ -1562,7 +1562,7 @@ RSpec.describe Query::Events do
                   weight: 6.0,
                   count: 20,
                   score: 120.0,
-                  percentage_of_total_score: 75.0
+                  percentage_of_total_score: 0.75
                 }
               end
 
@@ -1573,7 +1573,7 @@ RSpec.describe Query::Events do
                   weight: 4.0,
                   count: 10,
                   score: 40.0,
-                  percentage_of_total_score: 25.0
+                  percentage_of_total_score: 0.25
                 }
               end
 
@@ -1696,7 +1696,7 @@ RSpec.describe Query::Events do
                   weight: 6.0,
                   count: 2,
                   score: 12.0,
-                  percentage_of_total_score: 75.0
+                  percentage_of_total_score: 0.75
                 }
               end
 
@@ -1707,7 +1707,7 @@ RSpec.describe Query::Events do
                   weight: 4.0,
                   count: 1,
                   score: 4.0,
-                  percentage_of_total_score: 25.0
+                  percentage_of_total_score: 0.25
                 }
               end
 
@@ -1842,7 +1842,7 @@ RSpec.describe Query::Events do
                   weight: 6.0,
                   count: 3,
                   score: 18.0,
-                  percentage_of_total_score: 18.0/26.0*100
+                  percentage_of_total_score: 18.0/26.0
                 }
               end
 
@@ -1853,7 +1853,7 @@ RSpec.describe Query::Events do
                   weight: 4.0,
                   count: 2,
                   score: 8.0,
-                  percentage_of_total_score: 8.0/26.0*100
+                  percentage_of_total_score: 8.0/26.0
                 }
               end
 
