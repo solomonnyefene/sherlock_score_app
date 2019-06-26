@@ -35,8 +35,6 @@ if @user
     { segments: segments.join(', ') }
   ]).render
 
-  xs_spacer = [{ type: "spacer", size: "xs" }]
-
   view_more = [{
     "id": "view-more",
     "label": "Show account details",
@@ -58,7 +56,6 @@ if @user
     }
   }]
 
-  small_spacer = [{ type: "spacer", size: "s" }]
 
   view_less = [{
     "id": "view-less",
@@ -99,14 +96,14 @@ if @user
 end
 
 components = if @user
-  all = profiles + [user_data] + xs_spacer + user_link
+  all = profiles + [user_data] + [Intercom::Spacer.new('xs').render] + user_link
   if extended?
-    all.concat(small_spacer)
+    all.concat([Intercom::Spacer.new.render])
     all.concat(divider)
     all.concat([account_details])
-    all.concat(xs_spacer)
+    all.concat([Intercom::Spacer.new('xs').render])
     all.concat(account_link)
-    all.concat(xs_spacer)
+    all.concat([Intercom::Spacer.new('xs').render])
     all.concat(view_less)
   else
     all.concat(view_more)
