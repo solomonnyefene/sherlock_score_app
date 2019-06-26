@@ -17,6 +17,10 @@ $metricFontSize: 38;
 .deltaContainer {
   margin-left: 12px;
   font-size: 12px;
+
+  &.breakLine {
+    margin: 7px 0 0;
+  }
 }
 
 .delta {
