@@ -27,10 +27,9 @@
   flex-direction: column;
   justify-content: space-around;
 
-  min-width: 220px;
-  height: 80px;
+  height: 90px;
   margin-bottom: 0;
-  padding: 25px;
+  padding: 20px;
   font-size: 16px;
   font-weight: bold;
   background-color: $black05;
@@ -41,6 +40,10 @@
   &.active {
     background-color: $white;
     border-bottom: none;
+  }
+
+  &.minWidth {
+    min-width: 220px;
   }
 }
 
