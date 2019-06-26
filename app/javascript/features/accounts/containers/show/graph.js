@@ -166,6 +166,7 @@ export default class GraphContainer extends React.Component {
                   data={graphData}
                   lineStroke={metric.color}
                   hideDate
+                  domain={[0, 100]}
                   animationDuration={1000}
                   domain={[0, metric.getMaxRange]}
                 />

@@ -117,6 +117,7 @@ export default class GraphContainer extends React.Component {
                   data={mappedGraphData}
                   lineStroke={theme.carribbeanGreen}
                   hideDate
+                  domain={[0, 100]}
                   animationDuration={1000}
                 />
               )}
