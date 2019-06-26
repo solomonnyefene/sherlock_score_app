@@ -149,6 +149,7 @@ export default ({
               dataKey="count"
               axisLine={false}
               tickLine={false}
+              allowDecimals={false}
               tick={<YAxisTick />}
             />
             <Tooltip cursor={false} content={CustomTooltip} />
