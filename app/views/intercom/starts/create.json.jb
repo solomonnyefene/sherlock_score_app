@@ -1,170 +1,172 @@
-profiles = if score_options.size > 1
-  [
-    {
-      id: "profile_id",
-      options: score_options,
-      type: "dropdown",
-      value: current_score_id.to_s
-    },
-    {
-      "id": "update-profile",
-      "label": "Update Profile",
-      "style": "secondary",
-      "type": "button",
-      "action": {
-        "type": "submit"
-      }
-    }
-  ]
-else
-  [{
-    align: "left",
-    style: "header",
-    text: score.name,
-    type: "text"
-  }]
-end
-
-user_data = [
-  {
-    "type": "data-table",
-    "items": [
+if @user
+  profiles = if score_options.size > 1
+    [
       {
-        "field": "Score",
-        "type": "field-value",
-        "value": ((@user[:score] || 0) * 100).to_i
+        id: "profile_id",
+        options: score_options,
+        type: "dropdown",
+        value: current_score_id.to_s
       },
       {
-        "field": "Adoption",
-        "type": "field-value",
-        "value": "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%"
-      },
-      {
-        "field": "Frequency",
-        "type": "field-value",
-        "value": "#{@user[:frequency] || 0} days"
-      },
-      {
-        "field": "Activation",
-        "type": "field-value",
-        "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"
-      },
-      {
-        "field": "Tenure",
-        "type": "field-value",
-        "value": tenure ? time_ago_in_words(tenure) : 'Unknown'
-      },
-      {
-        "field": "Segments",
-        "type": "field-value",
-        "value": segments.join(', ')
+        "id": "update-profile",
+        "label": "Update Profile",
+        "style": "secondary",
+        "type": "button",
+        "action": {
+          "type": "submit"
+        }
       }
     ]
-  }
-]
+  else
+    [{
+      align: "left",
+      style: "header",
+      text: score.name,
+      type: "text"
+    }]
+  end
 
-xs_spacer = [{ type: "spacer", size: "xs" }]
-
-view_more = [{
-  "id": "view-more",
-  "label": "Show account details",
-  "style": "link",
-  "type": "button",
-  "action": {
-    "type": "submit"
-  }
-}]
-
-user_link = [{
-  id: "view-sherlock",
-  label: "View in Sherlock",
-  style: "secondary",
-  type: "button",
-  action: {
-    type: "url",
-    url: "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
-  }
-}]
-
-small_spacer = [{ type: "spacer", size: "s" }]
-
-view_less = [{
-  "id": "view-less",
-  "label": "Hide account details",
-  "style": "link",
-  "type": "button",
-  "action": {
-    "type": "submit"
-  }
-}]
-
-divider = [{ type: "divider" }]
-
-if extended?
-  account_details = [
+  user_data = [
     {
       "type": "data-table",
       "items": [
         {
-          "field": "Account",
-          "type": "field-value",
-          "value": @group[:name]
-        },
-        {
-          "field": "Total Users",
-          "type": "field-value",
-          "value": @group[:total_users].to_s
-        },
-        {
-          "field": "Active Users",
-          "type": "field-value",
-          "value": @group[:active_users].to_s
-        },
-        {
           "field": "Score",
           "type": "field-value",
-          "value": (@group[:score] * 100).round().to_s
+          "value": ((@user[:score] || 0) * 100).to_i
         },
         {
           "field": "Adoption",
           "type": "field-value",
-          "value": "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%"
+          "value": "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%"
         },
         {
           "field": "Frequency",
           "type": "field-value",
-          "value": "#{@group[:frequency] || 0} days"
+          "value": "#{@user[:frequency] || 0} days"
         },
         {
           "field": "Activation",
           "type": "field-value",
-          "value": "#{((@group[:activation_rate] || 0) * 100).to_i}%"
+          "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"
         },
         {
           "field": "Tenure",
           "type": "field-value",
-          "value": group_tenure ? time_ago_in_words(group_tenure) : 'Unknown'
+          "value": tenure ? time_ago_in_words(tenure) : 'Unknown'
         },
         {
           "field": "Segments",
           "type": "field-value",
-          "value": group_segments.join(', ')
+          "value": segments.join(', ')
         }
       ]
     }
   ]
-end
 
-account_link = [{
-  id: "view-account-link",
-  label: "View account in Sherlock",
-  style: "secondary",
-  type: "button",
-  action: {
-    type: "url",
-    url: "https://app.sherlockscore.com/scores/#{current_score_id}/accounts/#{@user[:group_id]}"
-  }
-}]
+  xs_spacer = [{ type: "spacer", size: "xs" }]
+
+  view_more = [{
+    "id": "view-more",
+    "label": "Show account details",
+    "style": "link",
+    "type": "button",
+    "action": {
+      "type": "submit"
+    }
+  }]
+
+  user_link = [{
+    id: "view-sherlock",
+    label: "View in Sherlock",
+    style: "secondary",
+    type: "button",
+    action: {
+      type: "url",
+      url: "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
+    }
+  }]
+
+  small_spacer = [{ type: "spacer", size: "s" }]
+
+  view_less = [{
+    "id": "view-less",
+    "label": "Hide account details",
+    "style": "link",
+    "type": "button",
+    "action": {
+      "type": "submit"
+    }
+  }]
+
+  divider = [{ type: "divider" }]
+
+  if extended?
+    account_details = [
+      {
+        "type": "data-table",
+        "items": [
+          {
+            "field": "Account",
+            "type": "field-value",
+            "value": @group[:name]
+          },
+          {
+            "field": "Total Users",
+            "type": "field-value",
+            "value": @group[:total_users].to_s
+          },
+          {
+            "field": "Active Users",
+            "type": "field-value",
+            "value": @group[:active_users].to_s
+          },
+          {
+            "field": "Score",
+            "type": "field-value",
+            "value": (@group[:score] * 100).round().to_s
+          },
+          {
+            "field": "Adoption",
+            "type": "field-value",
+            "value": "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%"
+          },
+          {
+            "field": "Frequency",
+            "type": "field-value",
+            "value": "#{@group[:frequency] || 0} days"
+          },
+          {
+            "field": "Activation",
+            "type": "field-value",
+            "value": "#{((@group[:activation_rate] || 0) * 100).to_i}%"
+          },
+          {
+            "field": "Tenure",
+            "type": "field-value",
+            "value": group_tenure ? time_ago_in_words(group_tenure) : 'Unknown'
+          },
+          {
+            "field": "Segments",
+            "type": "field-value",
+            "value": group_segments.join(', ')
+          }
+        ]
+      }
+    ]
+  end
+
+  account_link = [{
+    id: "view-account-link",
+    label: "View account in Sherlock",
+    style: "secondary",
+    type: "button",
+    action: {
+      type: "url",
+      url: "https://app.sherlockscore.com/scores/#{current_score_id}/accounts/#{@user[:group_id]}"
+    }
+  }]
+end
 
 components = if @user
   all = profiles + user_data + xs_spacer + user_link
