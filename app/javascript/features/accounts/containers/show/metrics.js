@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import moment from 'moment';
+import map from 'lodash/map';
 import find from 'lodash/find';
 
 import styles from './graph.scss';
@@ -49,6 +51,15 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
   }, [request]);
 
   const buildGraph = ({ title, data, dataKey, domain }) => {
+    const mapData = data => (
+      map(data, item => ({
+        ...item,
+        date: moment()
+          .subtract(item.days_ago, 'days')
+          .format('ll'),
+      }))
+    );
+
     return (
       <div className={styles.chartContainer}>
         <div className={styles.chartTitle}>
@@ -65,7 +76,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
           {data && (
             <GenericGraph
               id={id}
-              data={data}
+              hideDate
+              data={mapData(data)}
               domain={domain}
               yDataKey={dataKey}
               lookback={lookback}
