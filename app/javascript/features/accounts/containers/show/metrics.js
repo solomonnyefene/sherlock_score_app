@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
@@ -104,6 +104,15 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const previousAdoptionRate = currentAdoption.previous || 0;
     const previousFrequencyCount = currentAdoption.previous || 0;
 
+    const frequencyTitle = (
+      <Fragment>
+        <span>{currentFrequencyCount}</span>
+        <span style={{ fontSize: '24px' }}>
+          {` / ${lookback}`}
+        </span>
+      </Fragment>
+    );
+
     return [
       {
         key: 'activeUsers',
@@ -164,7 +173,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       {
         key: 'frequency',
         name: 'Frequency',
-        metric: currentFrequencyCount,
+        metric: frequencyTitle,
         current: currentFrequencyCount,
         previous: previousFrequencyCount,
         deltaLabel: lookbackText,
