@@ -130,7 +130,6 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
           data: scoreOverTime,
           dataKey: 'active_users',
           title: 'Active users',
-          domain: [0, 20],
         }),
       },
       {
