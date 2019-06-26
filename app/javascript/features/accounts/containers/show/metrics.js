@@ -14,6 +14,7 @@ import {
   accountAdoptionsPath,
   accountFrequenciesPath,
 } from 'features/accounts/routes/helpers';
+import ScoresStore from 'features/score/stores/stores';
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", ago: "today", short: "today", key: 0 },
@@ -90,6 +91,10 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
   };
 
   const getMetrics = () => {
+    const {
+      currentScore: storeScore,
+    } = ScoresStore;
+
     const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
@@ -108,7 +113,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       <Fragment>
         <span>{currentFrequencyCount}</span>
         <span style={{ fontSize: '24px' }}>
-          {` / ${lookback}`}
+          {` / ${storeScore.lookback}`}
         </span>
       </Fragment>
     );
