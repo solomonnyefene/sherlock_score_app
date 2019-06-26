@@ -134,12 +134,12 @@ module Query
 
       if include?(:percentage_of_total_score)
         select << %(
-          IFNULL(count * weight * 100 / (
+          IFNULL((count * weight * 100 / (
             SELECT SUM(count * weight)
             FROM (#{user_event_metrics_source}) user_event_metrics_source
             INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
-          ), 0.0) AS percentage_of_total_score
+          ) / 100), 0.0) AS percentage_of_total_score
         )
         @args << @options[:profile_id]
       end
