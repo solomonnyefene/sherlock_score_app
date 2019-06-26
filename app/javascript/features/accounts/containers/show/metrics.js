@@ -196,6 +196,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
           data: frequency,
           dataKey: 'count',
           title: 'Frequency',
+          domain: [0, storeScore.lookback],
         }),
       },
     ];
