@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
+import filter from 'lodash/filter';
 import {
   BarChart,
   Bar,
@@ -53,13 +54,13 @@ export default ({
       {
         payload: {
           count,
-          emails = [],
+          emails,
           days_ago,
         }
       }
     ] = props.payload;
 
-    const emailsList = emails.split(',');
+    const emailsList = emails ? emails.split(',') : [];
     const displayedEmails = emailsList.slice(0, MAX_DISPLAYED_EMAILS);
     const notDisplayed = count - MAX_DISPLAYED_EMAILS;
 
@@ -96,12 +97,13 @@ export default ({
   };
 
   const Title = () => {
-    const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
+    const active = filter(frequency, ({ count }) => (count > 0));
+    const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).name;
 
     return (
       <React.Fragment>
-        <span className={styles.primary}>{`${frequency.length} days active`}</span>
-        <span className={styles.secondary}>{` / vs ${lookbackText}`}</span>
+        <span className={styles.primary}>{`${active ? active.length : 0} days active`}</span>
+        <span className={styles.secondary}>{` / ${lookbackText.toLowerCase()}`}</span>
       </React.Fragment>
     );
   };
