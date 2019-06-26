@@ -26,43 +26,14 @@ if @user
     }]
   end
 
-  user_data = [
-    {
-      "type": "data-table",
-      "items": [
-        {
-          "field": "Score",
-          "type": "field-value",
-          "value": ((@user[:score] || 0) * 100).to_i
-        },
-        {
-          "field": "Adoption",
-          "type": "field-value",
-          "value": "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%"
-        },
-        {
-          "field": "Frequency",
-          "type": "field-value",
-          "value": "#{@user[:frequency] || 0} days"
-        },
-        {
-          "field": "Activation",
-          "type": "field-value",
-          "value": "#{((@user[:activation_rate] || 0) * 100).to_i}%"
-        },
-        {
-          "field": "Tenure",
-          "type": "field-value",
-          "value": tenure ? time_ago_in_words(tenure) : 'Unknown'
-        },
-        {
-          "field": "Segments",
-          "type": "field-value",
-          "value": segments.join(', ')
-        }
-      ]
-    }
-  ]
+  user_data = Intercom::DataTable.new([
+    { score: ((@user[:score] || 0) * 100).to_i },
+    { adoption: "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%" },
+    { frequency: "#{@user[:frequency] || 0} days" },
+    { activation: "#{((@user[:activation_rate] || 0) * 100).to_i}%" },
+    { tenure: tenure ? time_ago_in_words(tenure) : 'Unknown' },
+    { segments: segments.join(', ') }
+  ]).render
 
   xs_spacer = [{ type: "spacer", size: "xs" }]
 
@@ -102,58 +73,17 @@ if @user
   divider = [{ type: "divider" }]
 
   if extended?
-    account_details = [
-      {
-        "type": "data-table",
-        "items": [
-          {
-            "field": "Account",
-            "type": "field-value",
-            "value": @group[:name]
-          },
-          {
-            "field": "Total Users",
-            "type": "field-value",
-            "value": @group[:total_users].to_s
-          },
-          {
-            "field": "Active Users",
-            "type": "field-value",
-            "value": @group[:active_users].to_s
-          },
-          {
-            "field": "Score",
-            "type": "field-value",
-            "value": (@group[:score] * 100).round().to_s
-          },
-          {
-            "field": "Adoption",
-            "type": "field-value",
-            "value": "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%"
-          },
-          {
-            "field": "Frequency",
-            "type": "field-value",
-            "value": "#{@group[:frequency] || 0} days"
-          },
-          {
-            "field": "Activation",
-            "type": "field-value",
-            "value": "#{((@group[:activation_rate] || 0) * 100).to_i}%"
-          },
-          {
-            "field": "Tenure",
-            "type": "field-value",
-            "value": group_tenure ? time_ago_in_words(group_tenure) : 'Unknown'
-          },
-          {
-            "field": "Segments",
-            "type": "field-value",
-            "value": group_segments.join(', ')
-          }
-        ]
-      }
-    ]
+    account_details = Intercom::DataTable.new([
+      { account: @group[:name] },
+      { total_users: @group[:total_users] },
+      { active_users: @group[:active_users] },
+      { score: (@group[:score] * 100).round().to_s },
+      { adoption: "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%" },
+      { frequency: "#{@group[:frequency] || 0} days" },
+      { activation: "#{((@group[:activation_rate] || 0) * 100).to_i}%" },
+      { tenure: group_tenure ? time_ago_in_words(group_tenure) : 'Unknown' },
+      { segments: group_segments.join(', ') }
+    ]).render
   end
 
   account_link = [{
@@ -169,11 +99,11 @@ if @user
 end
 
 components = if @user
-  all = profiles + user_data + xs_spacer + user_link
+  all = profiles + [user_data] + xs_spacer + user_link
   if extended?
     all.concat(small_spacer)
     all.concat(divider)
-    all.concat(account_details)
+    all.concat([account_details])
     all.concat(xs_spacer)
     all.concat(account_link)
     all.concat(xs_spacer)

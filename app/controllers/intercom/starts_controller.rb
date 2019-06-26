@@ -59,6 +59,11 @@ module Intercom
     end
     helper_method :current_score_id
 
+    def extended?
+      params[:component_id] == 'view-more'
+    end
+    helper_method :extended?
+
     def group_segments
       @group_segments ||= score.segments.where(id: @group[:segments]&.split(',')).pluck(:name)
     end
@@ -98,10 +103,5 @@ module Intercom
       @tenure ||= Time.at(@user[:first_seen] / 1000)
     end
     helper_method :tenure
-
-    def extended?
-      params[:component_id] == 'view-more'
-    end
-    helper_method :extended?
   end
 end
