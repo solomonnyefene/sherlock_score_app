@@ -34,7 +34,7 @@ const Chart = ({
   hideDate = false,
   lineStroke = theme.carribbeanGreen,
   animationDuration = 1500,
-  domain = [0, 100],
+  domain = null,
   yDataKey = 'score',
   ...props
 }) => (
