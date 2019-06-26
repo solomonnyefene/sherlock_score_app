@@ -3,7 +3,10 @@ module Intercom
     skip_before_action :verify_authenticity_token
 
     def create
-      @product = User.find_by_email(params[:admin][:email]).products.first
+      user = User.find_by_email(params[:admin][:email])
+      return unless user
+
+      @product = user.products.first
 
       @product.query do |query|
         @user = query.users(
@@ -73,7 +76,7 @@ module Intercom
           "text": score.name,
           "type": "option"
         }
-      end
+      end || []
     end
     helper_method :score_options
 
