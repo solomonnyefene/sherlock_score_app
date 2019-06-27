@@ -56,14 +56,14 @@ module Query
     end
 
     def group
-      ['days_ago']
+      %w[days_ago]
     end
 
     def events_by_user(from:, name: 'events_by_user', to:)
       @args << profile_id
       @args << from
       @args << to
-      @args << event_names
+      @args.concat(event_names)
       @args << group_id if group_id?
       @args << user_id if user_id?
       %[(
@@ -80,7 +80,7 @@ module Query
             AND group_id IS NULL OR group_id NOT IN (#{blacklisted_groups})
           )
           AND days_since_epoch BETWEEN ? AND ?
-          AND events.name IN (?)
+          AND events.name IN (#{Array.new(scored_events_count) { '?' }.join(', ')})
           #{'AND group_id = ?' if group_id?}
           #{'AND user_id = ?' if user_id?}
       ) #{name}]
@@ -91,7 +91,7 @@ module Query
     end
 
     def event_names
-      @options[:events].join(', ')
+      @options[:events]
     end
 
     def group_id
