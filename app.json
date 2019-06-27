@@ -1,0 +1,34 @@
+{
+  "name": "sherlock-score",
+  "scripts": {},
+  "env": {
+    "APP_ROOT": {},
+    "APP_SENDGRID_DOMAIN": {},
+    "APP_SENDGRID_FROM_ADDRESS": { "value": "support@sherlockscore.com" },
+    "APP_SENDGRID_PASSWORD": {},
+    "APP_SENDGRID_USERNAME": {},
+    "CLEARDB_DATABASE_URL": {},
+    "CLEARDB_HOST": {},
+    "CLEARDB_READ_TIMEOUT": { "value": 300 },
+    "CLEARDB_USERNAME": {},
+    "CLEARDB_WRITE_TIMEOUT": { "value": 300 },
+    "FACEBOOK_APP_ID": {},
+    "FACEBOOK_APP_SECRET": {},
+    "INTERCOM_KEY": {},
+    "INTERCOM_SECRET": {},
+    "OAUTH_FULL_HOST": {},
+    "PASSWORD_PEPPER": {},
+    "REDIS_URL": {},
+    "SCORE_APP_USER_AGENT": { "value": "Score application v1.0" },
+    "SLACK_OAUTH_CLIENT_ID": {},
+    "SLACK_OAUTH_CLIENT_SECRET": {},
+    "STRIPE_PUBLISHABLE_API_KEY": {},
+    "STRIPE_SECRET_API_KEY": {},
+    "STRIPE_WEBHOOK_SECRET": {},
+    "TASKS_AUTH_KEY": {}
+  },
+  "addons": [
+    "cleardb:ignite",
+    "heroku-redis"
+  ]
+}

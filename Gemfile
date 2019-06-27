@@ -8,9 +8,11 @@ gem 'mysql2'
 gem 'rails', '~> 5.2'
 
 gem 'administrate'
+gem 'anbt-sql-formatter'
 gem 'api-ai-ruby'
 gem 'bootsnap', require: false
 gem 'cancancan'
+gem 'colorize'
 gem 'devise'
 gem 'devise-argon2'
 gem 'devise-encryptable'
@@ -48,8 +50,6 @@ group :development do
 end
 
 group :development, :test do
-  gem 'anbt-sql-formatter'
-  gem 'colorize'
   gem 'factory_bot_rails'
   gem 'pry'
   gem 'rspec-rails'
