@@ -25,12 +25,14 @@ class TabbedMetric extends Component {
     })).isRequired,
     fullWidth: PropTypes.bool,
     breakLine: PropTypes.bool,
+    smallTitle: PropTypes.bool,
     onChangeLookback: PropTypes.func,
   };
 
   static defaultProps = {
     fullWidth: false,
     breakLine: false,
+    smallTitle: false,
   };
 
   constructor ({ tabs, activeIndex }) {
@@ -56,7 +58,11 @@ class TabbedMetric extends Component {
 
   _renderTab ({ key, name, onClick, ...tab }) {
     const { activeTab } = this.state;
-    const { fullWidth, breakLine } = this.props;
+    const {
+      fullWidth,
+      breakLine,
+      smallTitle,
+    } = this.props;
 
     const metrics = [{
       key,
@@ -91,6 +97,7 @@ class TabbedMetric extends Component {
           metrics={metrics}
           breakLine={breakLine}
           containerClassnames={classname}
+          titleClassnames={smallTitle ? styles.metricTitle : undefined}
         />
       </div>
     );
