@@ -61,6 +61,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       }))
     );
 
+    const mappedData = mapData(data);
+
     return (
       <div className={styles.chartContainer}>
         <div className={styles.chartTitle}>
@@ -78,7 +80,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
             <GenericGraph
               id={id}
               hideDate
-              data={mapData(data)}
+              data={mappedData.reverse()}
               domain={domain}
               yDataKey={dataKey}
               lookback={lookback}
