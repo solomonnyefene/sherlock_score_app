@@ -100,6 +100,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
+    const scoreLookbackName = find(LOOKBACK_OPTIONS, { key: storeScore.lookback }).name;
 
     const currentScore = lastScore ? lastScore.score : 0;
     const currentActiveUsers = lastScore ? lastScore.active_users : 0;
@@ -123,7 +124,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     return [
       {
         key: 'activeUsers',
-        name: 'Active users',
+        name: 'Monthly active users',
         metric: currentActiveUsers,
         current: currentActiveUsers,
         previous: previousActiveUsers,
@@ -154,7 +155,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       },
       {
         key: 'adoption',
-        name: 'Adoption',
+        name: `Adoption - ${scoreLookbackName}`,
         metric: currentAdoptionRate,
         current: currentAdoptionRate,
         previous: previousAdoptionRate,
@@ -208,6 +209,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     <TabbedMetric
       fullWidth
       breakLine
+      smallTitle
       lookback={7}
       tabs={getMetrics()}
     />
