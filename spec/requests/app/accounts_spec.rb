@@ -78,7 +78,7 @@ RSpec.describe 'app/accounts' do
         end
 
         it 'returns the lookback that was used' do
-          expect(subject[:lookback]).to eq score.lookback
+          expect(subject[:lookback]).to eq 30
         end
 
         it 'returns the previous count' do
@@ -102,7 +102,7 @@ RSpec.describe 'app/accounts' do
         end
 
         it 'returns the lookback that was used' do
-          expect(subject[:lookback]).to eq score.lookback
+          expect(subject[:lookback]).to eq 30
         end
       end
     end
