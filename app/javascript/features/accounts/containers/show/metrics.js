@@ -123,19 +123,6 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
 
     return [
       {
-        key: 'activeUsers',
-        name: 'Monthly active users',
-        metric: currentActiveUsers,
-        current: currentActiveUsers,
-        previous: previousActiveUsers,
-        deltaLabel: lookbackText,
-        render: () => buildGraph({
-          data: scoreOverTime,
-          dataKey: 'active_users',
-          title: 'Active users',
-        }),
-      },
-      {
         key: 'score',
         name: 'Score',
         percentage: Number(currentScore),
@@ -200,6 +187,19 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
           dataKey: 'count',
           title: 'Frequency',
           domain: [0, storeScore.lookback],
+        }),
+      },
+      {
+        key: 'activeUsers',
+        name: 'Monthly active users',
+        metric: currentActiveUsers,
+        current: currentActiveUsers,
+        previous: previousActiveUsers,
+        deltaLabel: lookbackText,
+        render: () => buildGraph({
+          data: scoreOverTime,
+          dataKey: 'active_users',
+          title: 'Active users',
         }),
       },
     ];
