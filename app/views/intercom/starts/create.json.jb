@@ -33,19 +33,20 @@ if @user
 
   view_more = Intercom::Button.new(
     id: 'view-more',
-    label: 'Show account details'
+    label: 'Show account details',
+    style: 'secondary'
   ).render
 
   user_link = Intercom::Button.new(
     id: 'view-sherlock',
     label: 'View in Sherlock',
-    style: 'secondary',
     url: "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
   ).render
 
   view_less = Intercom::Button.new(
     id: 'view-less',
-    label: 'Hide account details'
+    label: 'Hide account details',
+    style: 'secondary'
   ).render
 
   divider = [{ type: "divider" }]
@@ -67,7 +68,6 @@ if @user
   account_link = Intercom::Button.new(
     id: 'view-account-link',
     label: 'View account in Sherlock',
-    style: 'secondary',
     url: "https://app.sherlockscore.com/scores/#{current_score_id}/accounts/#{@user[:group_id]}"
   ).render
 end
