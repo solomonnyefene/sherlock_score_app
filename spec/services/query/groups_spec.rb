@@ -132,6 +132,36 @@ RSpec.describe Query::Groups do
     end
   end
 
+  describe 'score_changed' do
+    let(:default_params) do
+      {
+        profile_id: profile.id,
+        score_changed: true,
+        include: {
+          id: true,
+          score_change: true
+        }
+      }
+    end
+    let(:group) { fixtures.group('acme') }
+    let(:group_2) { fixtures.group('test') }
+    let(:params) { default_params }
+    let(:profile) { fixtures.profile(1) }
+
+    subject { factory.groups(params).all }
+
+    before do
+      group.calculations(profile, {
+        score: 1.0,
+        score_change: 0.5
+      })
+    end
+
+    it 'only returns groups with a score change' do
+      is_expected.to eq [{ 'id' => group.id, 'score_change' => 0.5 }]
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do

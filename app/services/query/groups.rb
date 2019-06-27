@@ -114,6 +114,8 @@ module Query
         respect_user_blacklist: true,
         respect_group_blacklist: true,
 
+        score_changed: false,
+
         # Only include groups that are part of this segment
         segment_id: nil,
 
@@ -538,6 +540,8 @@ module Query
       end
 
       where << 'event_count.count > 0' if @options[:event_id]
+
+      where << 'score_change > 0' if @options[:score_changed]
 
       where
     end

@@ -9,7 +9,7 @@ module Connections
       appcues: AppcuesWorker,
       intercom: IntercomFanoutWorker,
       salesforce: SalesforceFanoutWorker,
-      segment: SegmentWorker,
+      segment: SegmentWorker
     }.freeze
 
     attr_reader :score_id
@@ -118,48 +118,50 @@ module Connections
     concerning :DownstreamWorkerParameterEnrichment do
       def all_users
         @all_users ||= @query.users(
-          profile_only: true,
-          profile_id: score.id,
           adoption_lookback: score.lookback,
+          profile_id: score.id,
+          profile_only: true,
+          score_changed: true,
           include: {
-            id: true,
-            tracking_id: true,
-            score: true,
-            score_yesterday: true,
-            score_last_period: true,
-            score_change: true,
-            email: true,
-            group_id: true,
-            segments: true,
             activation_rate: true,
             adoption_rate_overall: true,
             adoption_rate_recent: true,
-            last_seen: true
+            email: true,
+            group_id: true,
+            id: true,
+            last_seen: true,
+            score: true,
+            score_change: true,
+            score_last_period: true,
+            score_yesterday: true,
+            segments: true,
+            tracking_id: true
           }
         ).all
       end
 
       def all_groups
         @all_groups ||= @query.groups(
-          profile_only: true,
-          profile_id: score.id,
           adoption_lookback: score.lookback,
+          profile_id: score.id,
+          profile_only: true,
+          score_changed: true,
           include: {
-            id: true,
-            tracking_id: true,
-            name: true,
-            total_users: true,
-            active_users: true,
-            active_user_percentage: true,
-            segments: true,
-            score: true,
-            score_yesterday: true,
-            score_last_period: true,
-            score_change: true,
             activation_rate: true,
+            active_user_percentage: true,
+            active_users: true,
             adoption_rate_overall: true,
             adoption_rate_recent: true,
-            last_seen: true
+            id: true,
+            last_seen: true,
+            name: true,
+            score: true,
+            score_change: true,
+            score_last_period: true,
+            score_yesterday: true,
+            segments: true,
+            total_users: true,
+            tracking_id: true
           }
         ).all
       end
@@ -178,20 +180,20 @@ module Connections
       def shared_params(connection)
         {
           connection_authorization_id: connection.connection_authorization_id,
+          groups: enrich_with_segment_names(all_groups),
           score_id: score_id,
           score_name: score.name,
           # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
           #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
-          users: enrich_with_segment_names(all_users),
-          groups: enrich_with_segment_names(all_groups)
+          users: enrich_with_segment_names(all_users)
         }
       end
 
       def slack_params_for(connection)
         {
+          config: connection.config,
           connection_authorization_id: connection.connection_authorization_id,
-          score_id: score_id,
-          config: connection.config
+          score_id: score_id
         }
       end
 
