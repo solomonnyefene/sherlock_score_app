@@ -1,15 +1,11 @@
 if @user
   profiles = if score_options.size > 1
     [
-      {
-        id: "profile_id",
+      Intercom::Dropdown.new(
+        id: 'profile_id',
         options: score_options,
-        type: "dropdown",
-        value: current_score_id.to_s,
-        action: {
-          type: 'submit'
-        }
-      }
+        value: current_score_id
+      ).render
     ]
   else
     [{

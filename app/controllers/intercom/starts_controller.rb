@@ -77,9 +77,8 @@ module Intercom
     def score_options
       @score_options ||= @scores&.map do |score|
         {
-          "id": score.id.to_s,
-          "text": score.name,
-          "type": "option"
+          id: score.id,
+          text: score.name
         }
       end || []
     end
