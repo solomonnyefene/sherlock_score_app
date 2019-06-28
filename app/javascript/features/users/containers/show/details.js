@@ -9,8 +9,8 @@ import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import GlobalSearch from 'features/global_search/containers/index';
-import Graph from './graph';
 import Traits from './traits';
+import Metrics from './metrics';
 import ActivityTable from './activity_table';
 import Segments from 'components/segments';
 import DetailAvatarBox from 'components/detail_avatar_box';
@@ -110,6 +110,8 @@ export default class UserDetails extends Component {
       recently_scored_events,
       activation_rate = 0,
       activation_steps = [],
+      frequency,
+      adoption,
     } = this.props.lookup;
 
     if (status && status === 404) {
@@ -170,10 +172,11 @@ export default class UserDetails extends Component {
           </div>
           <div className={styles.right}>
             <Card className={styles.chartCard}>
-              <Graph
+              <Metrics
+                id={id}
+                currentAdoption={adoption}
+                currentFrequency={frequency}
                 scoreOverTime={scoreOverTime}
-                score={score}
-                lookback={lookback}
               />
             </Card>
             <Card className={styles.tableCard}>
