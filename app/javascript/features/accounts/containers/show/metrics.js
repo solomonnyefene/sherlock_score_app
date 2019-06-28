@@ -166,7 +166,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       {
         key: 'adoption',
         name: `Adoption - ${scoreLookbackName}`,
-        metric: currentAdoptionRate,
+        metric: `${currentAdoptionRate}%`,
         current: currentAdoptionRate,
         previous: previousAdoptionRate,
         deltaLabel: lookbackText,
