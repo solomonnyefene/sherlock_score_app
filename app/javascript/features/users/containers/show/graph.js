@@ -2,6 +2,7 @@ import React from 'react';
 import moment from 'moment';
 import createRange from 'lodash/range';
 import last from 'lodash/last';
+import isFunction from 'lodash/isFunction';
 
 import Select from 'components/km_select';
 import theme from '../../../../lib/ui_common/score_theme.scss';
@@ -30,7 +31,15 @@ export default class GraphContainer extends React.Component {
   };
 
   handleChangePeriod = ({ key }) => {
+    const {
+      onChangeLookback,
+    } = this.props;
+
     this.setState({ period: key });
+
+    if (isFunction(onChangeLookback)) {
+      onChangeLookback(key);
+    }
   };
 
   getGraphData = (scoreOverTime, range, lastExport) => {
@@ -52,7 +61,7 @@ export default class GraphContainer extends React.Component {
   };
 
   render() {
-    const { lookback, scoreOverTime } = this.props;
+    const { lookback, scoreOverTime, lite = false } = this.props;
 
     let score;
     let last_period;
@@ -77,29 +86,33 @@ export default class GraphContainer extends React.Component {
 
     return (
       <React.Fragment>
-        <div className={styles.chartHeader}>
-          Score
-        </div>
+        {!lite && (
+          <div className={styles.chartHeader}>
+            Score
+          </div>
+        )}
         <div className={styles.chartBody}>
-          <div className={styles.chartMetrics}>
-            <div className={styles.pieAndLabel}>
-              <div className={styles.donutWrapper}>
-                <Donut
-                  percent={score}
-                  text={score ? score : '-'}
-                  fillColor={donutColor}
-                  textColor={donutColor}
-                  bottomLabel="Score"
-                  radius={70}
-                  strokeWidth={10}
-                  bottomTextColor={theme.lightTextColor}
-                />
-              </div>
-              <div className={styles.numberWrapper}>
-                <Delta current={score} previous={last_period} period={period} />
+          {!lite && (
+            <div className={styles.chartMetrics}>
+              <div className={styles.pieAndLabel}>
+                <div className={styles.donutWrapper}>
+                  <Donut
+                    percent={score}
+                    text={score ? score : '-'}
+                    fillColor={donutColor}
+                    textColor={donutColor}
+                    bottomLabel="Score"
+                    radius={70}
+                    strokeWidth={10}
+                    bottomTextColor={theme.lightTextColor}
+                  />
+                </div>
+                <div className={styles.numberWrapper}>
+                  <Delta current={score} previous={last_period} period={period} />
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <div className={styles.chartContainer}>
             <div className={styles.chartTitle}>
               <h6>Score over time</h6>
