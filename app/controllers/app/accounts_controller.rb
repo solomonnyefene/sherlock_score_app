@@ -216,7 +216,7 @@ module App
     end
 
     def lookback
-      params[:lookback]&.to_i || @score.lookback
+      params[:lookback]&.to_i || 30
     end
     helper_method :lookback
   end
