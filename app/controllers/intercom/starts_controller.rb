@@ -39,7 +39,7 @@ module Intercom
             include: {
               activation_rate: true,
               active_users: true,
-              adoption_rate_overall: true,
+              adoption_rate_recent: true,
               first_seen: true,
               frequency: true,
               name: true,
