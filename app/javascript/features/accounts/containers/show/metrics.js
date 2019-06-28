@@ -2,6 +2,7 @@ import React, { useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
+import filter from 'lodash/filter';
 
 import styles from './graph.scss';
 import * as requestHelper from 'util/request_helpers';
@@ -96,6 +97,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const {
       currentScore: storeScore,
     } = ScoresStore;
+    const activeUsers = filter(scoreOverTime, ({ days_ago }) => days_ago < lookback);
 
     const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
@@ -197,7 +199,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         previous: previousActiveUsers,
         deltaLabel: lookbackText,
         render: () => buildGraph({
-          data: scoreOverTime,
+          data: activeUsers,
           dataKey: 'active_users',
           title: 'Active users',
         }),
