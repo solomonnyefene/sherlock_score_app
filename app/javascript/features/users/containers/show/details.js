@@ -102,7 +102,6 @@ export default class UserDetails extends Component {
       last_seen,
       account,
       score_over_time,
-      score,
       excluded,
       status,
       scoring_profile_events,
