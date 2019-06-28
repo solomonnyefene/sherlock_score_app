@@ -2,7 +2,6 @@ import React, { useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
-import filter from 'lodash/filter';
 
 import styles from './graph.scss';
 import * as requestHelper from 'util/request_helpers';
@@ -12,9 +11,9 @@ import Select from 'components/km_select';
 import TabbedMetric from 'components/tabbed_metric';
 import { round } from 'util/format';
 import {
-  accountAdoptionsPath,
-  accountFrequenciesPath,
-} from 'features/accounts/routes/helpers';
+  userAdoptionsPath,
+  userFrequenciesPath,
+} from 'features/users/routes/helpers';
 import ScoresStore from 'features/score/stores/stores';
 
 const LOOKBACK_OPTIONS = [
@@ -58,8 +57,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       callback(response);
     };
 
-    const adoptionsUrl = `${accountAdoptionsPath(id)}?lookback=${lookback}`;
-    const frequenciesUrl =  `${accountFrequenciesPath(id)}?lookback=${lookback}`;
+    const adoptionsUrl = `${userAdoptionsPath(id)}?lookback=${lookback}`;
+    const frequenciesUrl =  `${userFrequenciesPath(id)}?lookback=${lookback}`;
 
     call(adoptionsUrl, ({ over_time }) => {
       setAdoptionRate(over_time);
@@ -162,14 +161,14 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       {
         key: 'adoption',
         name: `Adoption - ${scoreLookbackName}`,
-        metric: currentAdoptionRate,
+        metric: `${currentAdoptionRate}%`,
         current: currentAdoptionRate,
         previous: previousAdoptionRate,
         deltaLabel: lookbackText,
         onClick: () => {
           if (!adoptionRateFetched) {
             setRequest({
-              url: `${accountAdoptionsPath(id)}?lookback=${lookback}`,
+              url: `${userAdoptionsPath(id)}?lookback=${lookback}`,
               callback: ({ over_time }) => {
                 setAdoptionRate(over_time);
                 setAdoptionRateFetched(true);
@@ -193,7 +192,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         onClick: () => {
           if (!frequencyFetched) {
             setRequest({
-              url: `${accountFrequenciesPath(id)}?lookback=${lookback}`,
+              url: `${userFrequenciesPath(id)}?lookback=${lookback}`,
               callback: ({ over_time }) => {
                 setFrequency(over_time);
                 setFrequencyFetched(true);
