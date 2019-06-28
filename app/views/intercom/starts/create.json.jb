@@ -22,7 +22,7 @@ if @user
 
   user_data = Intercom::DataTable.new([
     { score: ((@user[:score] || 0) * 100).to_i },
-    { adoption: "#{((@user[:adoption_rate_overall] || 0) * 100).to_i}%" },
+    { adoption: "#{((@user[:adoption_rate_recent] || 0) * 100).to_i}%" },
     { frequency: "#{@user[:frequency] || 0} days" },
     { activation: "#{((@user[:activation_rate] || 0) * 100).to_i}%" },
     { tenure: tenure ? time_ago_in_words(tenure) : 'Unknown' },
