@@ -1,5 +1,6 @@
 import React from 'react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
+import startCase from 'lodash/startCase';
 
 import styles from './line.scss';
 import theme from '../../lib/ui_common/score_theme.scss';
@@ -19,6 +20,29 @@ const YAxisTick = ({ x, y, stroke, payload }) => {
     </g>
   );
 }
+
+const CustomTooltip = props => {
+  if (!props.payload || !props.payload.length) {
+    return null;
+  }
+
+  const [
+    {
+      dataKey,
+      payload,
+    }
+  ] = props.payload;
+
+  const { date } = payload;
+  const data = payload[dataKey];
+
+  return (
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipTitle}>{date}</div>
+      <div>{`${startCase(dataKey)}: ${data}`}</div>
+    </div>
+  );
+};
 
 const Chart = ({
   data,
@@ -58,7 +82,7 @@ const Chart = ({
         tickLine={false}
         tickSize={25}
       />
-      <Tooltip />
+      <Tooltip content={CustomTooltip} />
       <Line
         type="monotone"
         dataKey={yDataKey}
