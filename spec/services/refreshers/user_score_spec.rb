@@ -425,6 +425,8 @@ RSpec.describe Refreshers::UserScore do
       end
 
       before do
+        time = Time.local(2019, 6, 18, 11, 0)
+        Timecop.travel(time)
         over_time_rows =
           Array.new(lookback) do |i|
             {
@@ -441,6 +443,10 @@ RSpec.describe Refreshers::UserScore do
 
         fixtures.insert(:user_calculations_over_time, *without_zeros)
         refresher.calculate_trend(score.lookback)
+      end
+
+      after do
+        Timecop.return
       end
 
       subject do
