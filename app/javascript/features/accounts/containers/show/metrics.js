@@ -52,6 +52,26 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     }
   }, [request]);
 
+  useEffect(() => {
+    const call = async (url, callback) => {
+      const response = await requestHelper.get(url);
+      callback(response);
+    };
+
+    const adoptionsUrl = `${accountAdoptionsPath(id)}?lookback=${lookback}`;
+    const frequenciesUrl =  `${accountFrequenciesPath(id)}?lookback=${lookback}`;
+
+    call(adoptionsUrl, ({ over_time }) => {
+      setAdoptionRate(over_time);
+      setAdoptionRateFetched(true);
+    });
+
+    call(frequenciesUrl, ({ over_time }) => {
+      setFrequency(over_time);
+      setFrequencyFetched(true);
+    });
+  }, [lookback]);
+
   const buildGraph = ({ title, data, dataKey, domain }) => {
     const mapData = data => (
       map(data, item => ({
@@ -97,6 +117,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const {
       currentScore: storeScore,
     } = ScoresStore;
+
     const activeUsers = filter(scoreOverTime, ({ days_ago }) => days_ago < lookback);
 
     const lastScore = find(scoreOverTime, { days_ago: 1 });
@@ -152,7 +173,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         onClick: () => {
           if (!adoptionRateFetched) {
             setRequest({
-              url: accountAdoptionsPath(id),
+              url: `${accountAdoptionsPath(id)}?lookback=${lookback}`,
               callback: ({ over_time }) => {
                 setAdoptionRate(over_time);
                 setAdoptionRateFetched(true);
@@ -176,7 +197,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         onClick: () => {
           if (!frequencyFetched) {
             setRequest({
-              url: accountFrequenciesPath(id),
+              url: `${accountFrequenciesPath(id)}?lookback=${lookback}`,
               callback: ({ over_time }) => {
                 setFrequency(over_time);
                 setFrequencyFetched(true);
