@@ -293,6 +293,38 @@ RSpec.describe Query::Users do
     end
   end
 
+  describe 'score_changed' do
+    let(:default_params) do
+      {
+        profile_id: profile.id,
+        score_changed: true,
+        include: {
+          id: true,
+          score_change: true
+        }
+      }
+    end
+    let(:params) { default_params }
+    let(:profile) { fixtures.profile(1) }
+    let(:user) { fixtures.user(1) }
+    let(:user_2) { fixtures.user(2) }
+
+    subject { factory.users(params).all }
+
+    before do
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user_2.id })
+      user.calculations(profile, {
+        score: 1.0,
+        score_change: 0.5
+      })
+    end
+
+    it 'only returns users with a score change' do
+      is_expected.to eq [{ 'id' => user.id, 'score_change' => 0.5 }]
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do

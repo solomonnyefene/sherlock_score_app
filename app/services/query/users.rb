@@ -118,6 +118,8 @@ module Query
         # Factory for activations
         activation_factory: nil,
 
+        score_changed: false,
+
         # Fields to include in the output
         include: {
           # A boolean column for each activation step
@@ -593,6 +595,8 @@ module Query
 
         where << "(#{clauses.join(' OR ')})"
       end
+
+      where << 'score_change > 0' if @options[:score_changed]
 
       where
     end
