@@ -115,4 +115,28 @@ RSpec.describe Query::AdoptionOverTime do
       end
     end
   end
+
+  describe 'when the lookback is smaller than the viewing window' do
+    let(:params) { default_params.merge(days_ago: 3, lookback: 2) }
+    let(:user) { fixtures.user('1234') }
+
+    describe 'and there are overlapping events tracked' do
+      before do
+        user.profiles(profile)
+        user.events_by_day(page_view: [-2], signed_up: [-3])
+      end
+
+      it 'counts the overlapping events for the whole lookback period' do
+        expect(subject[2]).to eq({ "days_ago" => 2, "adoption_rate" => 100 })
+      end
+
+      it 'calculates the parts where the overlap starts correctly' do
+        expect(subject[1]).to eq({ "days_ago" => 1, "adoption_rate" => 50 })
+      end
+
+      it 'calculates the parts where the overlap ends correctly' do
+        expect(subject[3]).to eq({ "days_ago" => 3, "adoption_rate" => 50 })
+      end
+    end
+  end
 end

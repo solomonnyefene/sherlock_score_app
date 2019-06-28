@@ -36,7 +36,7 @@ module Query
       conditions = []
       conditions << %(
         LEFT JOIN #{events_by_user(from: today - days_ago - lookback, to: today)}
-          ON #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{days_ago}
+          ON #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{lookback}
       )
       conditions
     end
