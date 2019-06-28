@@ -5,13 +5,11 @@ if @user
         id: "profile_id",
         options: score_options,
         type: "dropdown",
-        value: current_score_id.to_s
-      },
-      Intercom::Button.new(
-        id: 'update-profile',
-        label: 'Update Profile',
-        style: 'secondary'
-      ).render
+        value: current_score_id.to_s,
+        action: {
+          type: 'submit'
+        }
+      }
     ]
   else
     [{
