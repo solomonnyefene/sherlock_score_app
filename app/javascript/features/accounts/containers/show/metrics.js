@@ -19,9 +19,9 @@ import ScoresStore from 'features/score/stores/stores';
 
 const LOOKBACK_OPTIONS = [
   { name: "Today", ago: "today", short: "today", key: 0 },
-  { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
-  { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
-  { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
+  { name: "Yesterday", ago: "yesterday", short: "yesterday", score: "Daily", key: 1 },
+  { name: "Last 7 days", ago: "7 days ago", short: "7-days", score: "Weekly", key: 7 },
+  { name: "Last 30 days", ago: "30 days ago", short: "30-days", score: "Monthly", key: 30 },
   { name: "Last 60 days", ago: "60 days ago", short: "60-days", key: 60 },
   { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
 ];
@@ -123,7 +123,12 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
-    const scoreLookbackName = find(LOOKBACK_OPTIONS, { key: storeScore.lookback }).name;
+    const scoreLookback = find(LOOKBACK_OPTIONS, { key: storeScore.lookback });
+
+    const {
+      name: scoreLookbackName,
+      score: scoreLookbackRelative,
+    } = scoreLookback;
 
     const currentScore = lastScore ? lastScore.score : 0;
     const currentActiveUsers = lastScore ? lastScore.active_users : 0;
@@ -214,7 +219,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       },
       {
         key: 'activeUsers',
-        name: 'Monthly active users',
+        name: `${scoreLookbackRelative} active users`,
         metric: currentActiveUsers,
         current: currentActiveUsers,
         previous: previousActiveUsers,
