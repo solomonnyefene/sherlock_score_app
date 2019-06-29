@@ -5,6 +5,12 @@
   },
   activation_rate: @user[:activation_rate].to_f,
   activation_steps: @activation_steps,
+  adoption: {
+    changed: @adoption_changed,
+    lookback: lookback,
+    previous: @last_adoption_rate,
+    rate: @adoption_rate
+  },
   email: @user[:email],
   excluded: @user[:blacklisted],
   first_seen: @user[:first_seen],

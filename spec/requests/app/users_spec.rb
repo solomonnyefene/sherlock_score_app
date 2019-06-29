@@ -7,7 +7,7 @@ RSpec.describe 'GET /app/scores/:score_id/users/:id' do
     fixtures
       .user('foo@bar.com', id = 1)
       .profiles(score.id)
-      .events_by_day({ event => -1 })
+      .events_by_day({ event => 0 })
   end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:app_user) { create(:user, :registered) }
@@ -77,6 +77,7 @@ RSpec.describe 'GET /app/scores/:score_id/users/:id' do
           subject { json.keys }
 
           it { should include :account }
+          it { should include :adoption }
           it { should include :email }
           it { should include :excluded }
           it { should include :first_seen }
@@ -107,6 +108,26 @@ RSpec.describe 'GET /app/scores/:score_id/users/:id' do
 
           it 'returns the previous count' do
             expect(subject[:previous]).to eq 0
+          end
+        end
+
+        describe '->adoption' do
+          subject { json[:adoption] }
+
+          it 'returns the change percentage' do
+            expect(subject[:changed]).to eq 100
+          end
+
+          it 'returns the previous rate' do
+            expect(subject[:previous]).to eq 0
+          end
+
+          it 'returns the adoption rate' do
+            expect(subject[:rate]).to eq 100
+          end
+
+          it 'returns the lookback that was used' do
+            expect(subject[:lookback]).to eq 30
           end
         end
       end
