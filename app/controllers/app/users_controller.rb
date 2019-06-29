@@ -129,6 +129,23 @@ module App
             profile_id: @score.id,
             user_id: user_id
           ).first || {}
+
+          adoption = query.adoption_over_time(
+            days_ago: lookback,
+            events: @score.events,
+            lookback: @score.lookback,
+            profile_id: @score.id,
+            user_id: user_id
+          ).all
+
+          @adoption_rate = adoption.first["adoption_rate"]
+          @last_adoption_rate = adoption.last["adoption_rate"]
+          @adoption_changed =
+            if @last_adoption_rate.zero?
+              @adoption_rate
+            else
+              (@adoption_rate - @last_adoption_rate / @last_adoption_rate)
+            end
         end
       end
 
