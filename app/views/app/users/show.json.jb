@@ -1,13 +1,27 @@
 {
-  id: @user[:id],
+  account: {
+    id: @user[:group_id],
+    name: @user_group_name,
+  },
+  activation_rate: @user[:activation_rate].to_f,
+  activation_steps: @activation_steps,
   email: @user[:email],
-  tracking_id: @user[:tracking_id],
-  last_seen: @user[:last_seen],
+  excluded: @user[:blacklisted],
   first_seen: @user[:first_seen],
+  frequency: {
+    changed: @frequency_change["changed"]&.round(),
+    count: @frequency_change["days_active"],
+    lookback: lookback,
+    previous: @frequency_change["previous_days_active"]
+  },
+  id: @user[:id],
+  last_seen: @user[:last_seen],
+  overall_scored_events: @user[:overall_scored_events].to_i,
+  recently_scored_events: @user[:recently_scored_events].to_i,
   score: @user[:score],
   score_change: @user[:score_change],
-  excluded: @user[:blacklisted],
   score_over_time: @score_over_time,
+  scoring_profile_events: @user[:scoring_profile_events].to_i,
   segments: @segments.map do |segment|
     {
       id: segment.id,
@@ -15,14 +29,6 @@
       default: segment.default,
     }
   end,
-  traits: @traits,
-  account: {
-    id: @user[:group_id],
-    name: @user_group_name,
-  },
-  overall_scored_events: @user[:overall_scored_events].to_i,
-  recently_scored_events: @user[:recently_scored_events].to_i,
-  scoring_profile_events: @user[:scoring_profile_events].to_i,
-  activation_rate: @user[:activation_rate].to_f,
-  activation_steps: @activation_steps
+  tracking_id: @user[:tracking_id],
+  traits: @traits
 }
