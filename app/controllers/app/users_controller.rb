@@ -123,6 +123,12 @@ module App
           ).all
 
           @score_over_time = query.misc.score_over_time_for_user(@score.id, user_id)
+
+          @frequency_change = query.frequency_change(
+            lookback: lookback,
+            profile_id: @score.id,
+            user_id: user_id
+          ).first || {}
         end
       end
 
@@ -207,6 +213,11 @@ module App
     end
 
     private
+
+    def lookback
+      params[:lookback]&.to_i || 30
+    end
+    helper_method :lookback
 
     def map_active_users_segment
       @segment_id = params[:segment] == '-1' ? nil : params[:segment]
