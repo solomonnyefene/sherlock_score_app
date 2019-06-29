@@ -20,7 +20,7 @@ RSpec.describe Query::FrequencyOverTime do
 
   describe 'with a single event in the score lookback period' do
     before do
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
     end
 
@@ -34,9 +34,9 @@ RSpec.describe Query::FrequencyOverTime do
 
   describe 'with two users completing the same event in the score lookback period' do
     before do
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.profiles(profile)
       another_user.events_by_day(visited_site: [-1])
     end
 
@@ -54,9 +54,9 @@ RSpec.describe Query::FrequencyOverTime do
 
   describe 'with two users completing the same event on different days' do
     before do
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.profiles(profile)
       another_user.events_by_day(visited_site: [0])
     end
 
@@ -98,9 +98,9 @@ RSpec.describe Query::FrequencyOverTime do
     before do
       user.group(group)
       another_user.group('another-group')
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: another_user.id })
+      another_user.profiles(profile)
       another_user.events_by_day(visited_site: [-1])
     end
 
