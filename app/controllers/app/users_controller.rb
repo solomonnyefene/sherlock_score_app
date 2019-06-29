@@ -10,34 +10,34 @@ module App
       mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
 
       user_columns = {
-        id: true,
-        tracking_id: true,
-        name: true,
-        email: true,
+        activation_rate: mask.include?(:activation_rate),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
         display_name: true,
         display_name_with_group: mask.include?(:display_name_with_group),
+        email: true,
+        first_seen: mask.include?(:first_seen),
+        group_id: mask.include?(:group_name), # not a typo; this is so we can turn the name into a link
+        group_name: mask.include?(:group_name),
+        id: true,
+        last_seen: mask.include?(:last_seen),
+        name: true,
         score: true,
         score_change: true,
-        group_name: mask.include?(:group_name),
-        group_id: mask.include?(:group_name), # not a typo; this is so we can turn the name into a link
-        first_seen: mask.include?(:first_seen),
-        last_seen: mask.include?(:last_seen),
-        adoption_rate_recent: mask.include?(:adoption_rate_recent),
-        adoption_rate_overall: mask.include?(:adoption_rate_overall),
-        activation_rate: mask.include?(:activation_rate)
+        tracking_id: true
       }
 
       @score.product.query do |query|
         user_list = query.users(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
-          group_id: group_id,
-          respect_group_blacklist: group_id.nil?,
           active: @active_users,
           adoption_lookback: @score.lookback,
-          include: user_columns,
+          group_id: group_id,
+          profile_id: @score.id,
+          profile_only: true,
+          respect_group_blacklist: group_id.nil?,
+          segment_id: @segment_id,
           traits: params[:traits],
+          include: user_columns,
           **sort_params
         )
 
@@ -46,11 +46,11 @@ module App
             @user_list = user_list.all
 
             @total = query.user_summary(
-              profile_only: true,
-              profile_id: @score.id,
-              segment_id: @segment_id,
-              group_id: group_id,
               active: @active_users,
+              group_id: group_id,
+              profile_id: @score.id,
+              profile_only: true,
+              segment_id: @segment_id,
               include: {
                 total_users: true
               }
@@ -79,27 +79,27 @@ module App
 
       @score.product.query do |query|
         @user = query.users(
-          profile_only: false,
-          profile_id: @score.id,
-          user_id: user_id,
-          respect_blacklist: false,
           adoption_lookback: @score.lookback,
+          profile_id: @score.id,
+          profile_only: false,
+          respect_blacklist: false,
+          user_id: user_id,
           include: {
-            id: true,
-            tracking_id: true,
-            score: true,
-            score_change: true,
+            activation_rate: true,
+            activation_steps: true,
+            blacklisted: true,
             email: true,
             first_seen: true,
+            group_id: true,
+            id: true,
             last_seen: true,
             overall_scored_events: true,
             recently_scored_events: true,
+            score: true,
+            score_change: true,
             scoring_profile_events: true,
-            group_id: true,
-            blacklisted: true,
             segments: true,
-            activation_rate: true,
-            activation_steps: true
+            tracking_id: true
           }
         ).first&.symbolize_keys
 
@@ -107,15 +107,15 @@ module App
 
         if @user
           @user_group_name = query.groups(
-            profile_only: false,
             group_id: @user[:group_id],
+            profile_only: false,
             respect_blacklist: false,
             include: { name: true }
           ).pluck_first('name')
 
           @traits = query.traits(
-            scope: :user,
             id: user_id,
+            scope: :user,
             include: {
               name: true,
               value: true
@@ -138,36 +138,36 @@ module App
 
       @score.product.query do |query|
         @summary = query.user_summary(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
           active: @active_users,
           adoption_lookback: @score.lookback,
+          profile_id: @score.id,
+          profile_only: true,
+          segment_id: @segment_id,
           include: {
-            total_users: true,
             active_users: true,
             active_users_last_period: true,
+            avg_activation_rate: true,
+            avg_adoption_rate: true,
+            avg_overall_adoption_rate: true,
             avg_score: true,
             avg_score_last_period: true,
             avg_unique_events: true,
-            avg_overall_adoption_rate: true,
-            avg_adoption_rate: true,
-            avg_activation_rate: true,
+            total_users: true
           }
         ).first&.symbolize_keys
 
         @default_summary = if @segment_id
                              query.user_summary(
-                               profile_only: true,
-                               profile_id: @score.id,
                                adoption_lookback: @score.lookback,
+                               profile_id: @score.id,
+                               profile_only: true,
                                include: {
-                                 total_users: true,
                                  active_users: true,
-                                 avg_score: true,
-                                 avg_overall_adoption_rate: true,
-                                 avg_adoption_rate: true,
                                  avg_activation_rate: true,
+                                 avg_adoption_rate: true,
+                                 avg_overall_adoption_rate: true,
+                                 avg_score: true,
+                                 total_users: true
                                }
                              ).first&.symbolize_keys
                            else
@@ -181,11 +181,11 @@ module App
 
       @score.product.query do |query|
         @summary = query.user_summary(
-          profile_only: true,
           profile_id: @score.id,
+          profile_only: true,
           include: {
-            total_users: true,
-            active_users: true
+            active_users: true,
+            total_users: true
           }
         ).first&.symbolize_keys
 
