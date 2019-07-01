@@ -125,7 +125,7 @@ module App
           @score_over_time = query.misc.score_over_time_for_user(@score.id, user_id)
 
           @frequency_change = query.frequency_change(
-            lookback: lookback,
+            lookback: @score.lookback,
             profile_id: @score.id,
             user_id: user_id
           ).first || {}
