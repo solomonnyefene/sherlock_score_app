@@ -190,6 +190,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
           data: adoptionRate,
           dataKey: 'adoption_rate',
           title: 'Adoption Rate',
+          domain: [0, 100],
         }),
       },
       {
