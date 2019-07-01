@@ -80,6 +80,7 @@ const Chart = ({
         domain={domain}
         axisLine={false}
         tickLine={false}
+        allowDecimals={false}
         tickSize={25}
       />
       <Tooltip content={CustomTooltip} />
