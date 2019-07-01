@@ -2,6 +2,7 @@ import React, { useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
+import maxBy from 'lodash/maxBy';
 import filter from 'lodash/filter';
 
 import styles from './graph.scss';
@@ -119,6 +120,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     } = ScoresStore;
 
     const activeUsers = filter(scoreOverTime, ({ days_ago }) => days_ago < lookback);
+    const maxActiveUsers = maxBy(activeUsers, 'active_users');
+    const activeUsersDomain = maxActiveUsers ? [0, maxActiveUsers.active_users + 2] : null;
 
     const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
@@ -229,6 +232,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
           data: activeUsers,
           dataKey: 'active_users',
           title: 'Active users',
+          domain: activeUsersDomain,
         }),
       },
     ];
