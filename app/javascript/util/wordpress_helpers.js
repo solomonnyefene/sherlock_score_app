@@ -1,4 +1,5 @@
 import get from 'lodash/get';
+import isObject from 'lodash/isObject';
 
 const BASE_CONFIG = {
   method: 'GET',
@@ -34,12 +35,13 @@ export const getPost = postId => {
       postData.link = get(post, 'link');
       postData.title = get(post, 'title.rendered');
 
+      const jetpackImage = get(post, 'jetpack_featured_media_url', null);
       const imageUrl = get(post, '_links[wp:featuredmedia][0].href', null);
 
-      return imageUrl ? getPostImage(imageUrl) : null;
+      return jetpackImage || (imageUrl && getPostImage(imageUrl));
     })
     .then(image => {
-      postData.image = image ? image.source_url : null;
+      postData.image = isObject(image) ? get(image, 'source_url', null) : image;
       return postData;
     });
 };
