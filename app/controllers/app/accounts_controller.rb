@@ -111,7 +111,7 @@ module App
           @frequency_change = query.frequency_change(
             group_id: group_id,
             profile_id: @score.id,
-            lookback: lookback
+            lookback: @score.lookback
           ).first || {}
 
           adoption = query.adoption_over_time(
