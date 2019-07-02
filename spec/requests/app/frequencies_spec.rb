@@ -1,30 +1,33 @@
 require 'rails_helper'
 
 RSpec.describe 'scores/frequencies' do
+  let!(:profile) { fixtures.profile(score.id).weights(visited_site: 1) }
+  let!(:score) { create(:score, product: product) }
+  let(:another_tracked_user) do
+    fixtures
+      .user('2')
+      .traits(email: 'user2@example.com')
+      .group(group)
+      .profiles(profile)
+  end
   let(:group) { fixtures.group('acme') }
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
-  let!(:profile) do
-    fixtures.profile(score.id).weights(visited_site: 1)
-  end
-  let!(:score) do
-    create(:score, product: product)
-  end
   let(:user) { create(:user, :registered) }
+  let(:tracked_user) do
+    fixtures
+      .user('1')
+      .traits(email: 'user1@example.com')
+      .group(group)
+      .profiles(profile)
+  end
 
   describe '/app/scores/{id}/accounts/{account_id}/frequencies' do
-    let(:another_tracked_user) do
-      fixtures.user('2').traits(email: 'user2@example.com').group('another-group')
-    end
-    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
     let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}/frequencies" }
 
     before do
-      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
-      tracked_user.events_by_day(signed_up: [0, -7, -8])
-
-      fixtures.insert(:profile_users, { profile_id: score.id, user_id: another_tracked_user.id })
-      another_tracked_user.events_by_day(visited_site: [0])
+      tracked_user.events_by_day("visited site" => [0, -7, -30])
+      another_tracked_user.events_by_day("visited site" => [-7, -30])
     end
 
     describe 'when signed in' do
@@ -45,16 +48,12 @@ RSpec.describe 'scores/frequencies' do
       describe '->over_time' do
         subject { json[:over_time] }
 
-        it 'contains an Array of the count of user per day' do
-          should eq [
-            { days_ago: 0, count: 1, emails: 'user1@example.com' },
-            { days_ago: 1, count: 0, emails: nil },
-            { days_ago: 2, count: 0, emails: nil },
-            { days_ago: 3, count: 0, emails: nil },
-            { days_ago: 4, count: 0, emails: nil },
-            { days_ago: 5, count: 0, emails: nil },
-            { days_ago: 6, count: 0, emails: nil }
-          ]
+        it 'contains an Array of the count of users per day' do
+          expect(json[:over_time].size).to eq 31
+        end
+
+        it do
+          should match(a_hash_including({ days_ago: 0, count: 1, emails: 'user1@example.com' }))
         end
       end
 
@@ -67,7 +66,7 @@ RSpec.describe 'scores/frequencies' do
       describe '->lookback' do
         subject { json[:lookback] }
 
-        it { should eq score.lookback }
+        it { should eq 30 }
       end
 
       describe '->changed' do
@@ -77,40 +76,28 @@ RSpec.describe 'scores/frequencies' do
       end
 
       describe 'when passing a lookback value as a URI param' do
-        before { get "#{url}?lookback=8" }
+        before { get url, params: { lookback: 2 } }
 
         it 'returns data within that period' do
           expect(json[:over_time]).to eq [
             { days_ago: 0, count: 1, emails: 'user1@example.com' },
-            { days_ago: 1, count: 0, emails: nil },
-            { days_ago: 2, count: 0, emails: nil },
-            { days_ago: 3, count: 0, emails: nil },
-            { days_ago: 4, count: 0, emails: nil },
-            { days_ago: 5, count: 0, emails: nil },
-            { days_ago: 6, count: 0, emails: nil },
-            { days_ago: 7, count: 1, emails: 'user1@example.com' }
+            { days_ago: 1, count: 2, emails: 'user1@example.com,user2@example.com' },
+            { days_ago: 2, count: 2, emails: 'user1@example.com,user2@example.com' }
           ]
         end
 
         it 'returns the provided lookback value' do
-          expect(json[:lookback]).to eq 8
+          expect(json[:lookback]).to eq 2
         end
       end
     end
   end
 
   describe '/app/scores/{id}/users/{user_id}/frequencies' do
-    let(:another_tracked_user) do
-      fixtures.user('2').traits(email: 'user2@example.com').group('another-group')
-    end
-    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
     let(:url) { "/app/scores/#{score.id}/users/#{another_tracked_user.id}/frequencies" }
 
     before do
-      fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
       tracked_user.events_by_day(signed_up: [0])
-
-      fixtures.insert(:profile_users, { profile_id: score.id, user_id: another_tracked_user.id })
       another_tracked_user.events_by_day(visited_site: [0])
     end
 
@@ -126,15 +113,8 @@ RSpec.describe 'scores/frequencies' do
       end
 
       it 'returns data for that user' do
-        expect(json[:over_time]).to eq [
-          { days_ago: 0, count: 1, emails: 'user2@example.com' },
-          { days_ago: 1, count: 0, emails: nil },
-          { days_ago: 2, count: 0, emails: nil },
-          { days_ago: 3, count: 0, emails: nil },
-          { days_ago: 4, count: 0, emails: nil },
-          { days_ago: 5, count: 0, emails: nil },
-          { days_ago: 6, count: 0, emails: nil }
-        ]
+        expect(json[:over_time].first)
+          .to eq({ days_ago: 0, count: 1, emails: 'user2@example.com' })
       end
     end
   end
