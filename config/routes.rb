@@ -85,6 +85,7 @@ Rails.application.routes.draw do
         resources :users, only: :index
         resources :events, only: %i[index show]
         resource :adoptions, only: :show
+        resource :days_active, only: :show, controller: :days_active
         resource :frequencies, only: :show
       end
 
@@ -92,6 +93,7 @@ Rails.application.routes.draw do
 
       resources :users, only: %i[index show] do
         resource :adoptions, only: :show
+        resource :days_active, only: :show, controller: :days_active
         resources :events, only: %i[index show]
         resource :frequencies, only: :show
 
