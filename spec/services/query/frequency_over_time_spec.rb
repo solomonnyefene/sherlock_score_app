@@ -14,8 +14,8 @@ RSpec.describe Query::FrequencyOverTime do
   describe 'with no events tracked' do
     it 'returns a list of 0 days' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "emails" => nil },
-        { "days_ago" => 1, "count" => 0, "emails" => nil }
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+        { "days_ago" => 1, "count" => 0, "days_active" => 0, "emails" => nil }
       ]
     end
   end
@@ -27,8 +27,8 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "emails" => nil },
-        { "days_ago" => 1, "count" => 1, "emails" => 'test1@example.com' }
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' }
       ]
     end
 
@@ -39,8 +39,8 @@ RSpec.describe Query::FrequencyOverTime do
 
       it 'only counts events in the lookback period' do
         is_expected.to eq [
-          { "days_ago" => 0, "count" => 0, "emails" => nil },
-          { "days_ago" => 1, "count" => 1, "emails" => 'test1@example.com' }
+          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+          { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' }
         ]
       end
     end
@@ -54,10 +54,11 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "emails" => nil },
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
         {
           "days_ago" => 1,
           "count" => 2,
+          "days_active" => 1,
           "emails" => 'test1@example.com,test2@example.com'
         }
       ]
@@ -75,11 +76,13 @@ RSpec.describe Query::FrequencyOverTime do
         {
           "days_ago" => 0,
           "count" => 1,
+          "days_active" => 1,
           "emails" => 'test2@example.com'
         },
         {
           "days_ago" => 1,
           "count" => 1,
+          "days_active" => 1,
           "emails" => 'test1@example.com'
         }
       ]
@@ -90,10 +93,11 @@ RSpec.describe Query::FrequencyOverTime do
 
       it 'only returns data for the matching user' do
         is_expected.to eq [
-          { "days_ago" => 0, "count" => 0, "emails" => nil },
+          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
           {
             "days_ago" => 1,
             "count" => 1,
+            "days_active" => 1,
             "emails" => 'test1@example.com'
           }
         ]
@@ -114,8 +118,8 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'only returns the matching group data' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "emails" => nil },
-        { "days_ago" => 1, "count" => 1, "emails" => "test1@example.com" }
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => "test1@example.com" }
       ]
     end
 
@@ -126,8 +130,8 @@ RSpec.describe Query::FrequencyOverTime do
 
       it 'ignores the group and returns the matching user data' do
         is_expected.to eq [
-          { "days_ago" => 0, "count" => 0, "emails" => nil },
-          { "days_ago" => 1, "count" => 1, "emails" => "test2@example.com" }
+          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+          { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => "test2@example.com" }
         ]
       end
     end
@@ -143,9 +147,26 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 1, "emails" => 'test1@example.com' },
-        { "days_ago" => 1, "count" => 1, "emails" => 'test1@example.com' },
-        { "days_ago" => 2, "count" => 1, "emails" => 'test2@example.com' }
+        { "days_ago" => 0, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' },
+        { "days_ago" => 2, "count" => 1, "days_active" => 1, "emails" => 'test2@example.com' }
+      ]
+    end
+  end
+
+  describe 'with multiple users triggering events on the same day' do
+    let(:params) { default_params.merge(days_ago: 2, lookback: 2) }
+
+    before do
+      user.events_by_day(visited_site: [0, -2, -3])
+      another_user.events_by_day(visited_site: [0])
+    end
+
+    it 'returns the count per day, along with a list of emails' do
+      is_expected.to eq [
+        { "days_ago" => 0, "count" => 2, "days_active" => 1, "emails" => 'test1@example.com,test2@example.com' },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' },
+        { "days_ago" => 2, "count" => 1, "days_active" => 2, "emails" => 'test1@example.com' }
       ]
     end
   end
