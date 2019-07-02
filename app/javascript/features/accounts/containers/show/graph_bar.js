@@ -17,7 +17,7 @@ import styles from './graph_bar.scss';
 import Avatar from 'components/avatar';
 import { numeric } from 'util/format';
 import useFetch from 'util/hooks/use_fecth';
-import { accountFrequenciesPath } from 'features/accounts/routes/helpers';
+import { accountDaysActivePath } from 'features/accounts/routes/helpers';
 
 moment.locale();
 
@@ -39,8 +39,8 @@ export default ({
 
   useFetch({
     method: 'get',
-    url: accountFrequenciesPath(id),
-    callback: ({ over_time }) => {
+    url: `${accountDaysActivePath(id)}?lookback=${lookback}`,
+    callback: (over_time) => {
       setFrequency(over_time);
     }
   });
