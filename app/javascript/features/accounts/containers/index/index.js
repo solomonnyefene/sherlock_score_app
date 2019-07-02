@@ -319,12 +319,6 @@ class Accounts extends React.Component {
           id={`${this.selectedSegmentId}`}
           product={this.props.product}
           onSave={this.onCreateSegment}
-          titleComponent={
-            <SegmentTitle
-              title={this.getSelectedSegmentName()}
-              actions={this.getActions()}
-            />
-          }
         />
       );
     }
