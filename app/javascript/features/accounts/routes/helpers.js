@@ -15,3 +15,7 @@ export const accountAdoptionsPath = id => (
 export const accountFrequenciesPath = id => (
   `${accountDetailPath(id)}/frequencies`
 );
+
+export const accountDaysActivePath = id => (
+  `${accountDetailPath(id)}/days_active`
+);
