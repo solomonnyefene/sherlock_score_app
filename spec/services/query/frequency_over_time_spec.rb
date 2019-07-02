@@ -1,11 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Query::FrequencyOverTime do
-  let(:another_user) { fixtures.user(2).traits(email: 'test2@example.com') }
-  let(:default_params) { { lookback: 2, profile_id: profile.id } }
+  let(:another_user) do
+    fixtures.user(2).traits(email: 'test2@example.com').profiles(profile)
+  end
+  let(:default_params) { { days_ago: 2, lookback: 1, profile_id: profile.id } }
   let(:params) { default_params }
   let(:profile) { fixtures.profile(1) }
-  let(:user) { fixtures.user(1).traits(email: 'test1@example.com') }
+  let(:user) { fixtures.user(1).traits(email: 'test1@example.com').profiles(profile) }
 
   subject { factory.frequency_over_time(params).all }
 
@@ -20,7 +22,6 @@ RSpec.describe Query::FrequencyOverTime do
 
   describe 'with a single event in the score lookback period' do
     before do
-      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
     end
 
@@ -30,13 +31,24 @@ RSpec.describe Query::FrequencyOverTime do
         { "days_ago" => 1, "count" => 1, "emails" => 'test1@example.com' }
       ]
     end
+
+    describe 'and another event outside the lookback period' do
+      before do
+        user.events_by_day(visited_site: [-2])
+      end
+
+      it 'only counts events in the lookback period' do
+        is_expected.to eq [
+          { "days_ago" => 0, "count" => 0, "emails" => nil },
+          { "days_ago" => 1, "count" => 1, "emails" => 'test1@example.com' }
+        ]
+      end
+    end
   end
 
   describe 'with two users completing the same event in the score lookback period' do
     before do
-      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
-      another_user.profiles(profile)
       another_user.events_by_day(visited_site: [-1])
     end
 
@@ -54,9 +66,7 @@ RSpec.describe Query::FrequencyOverTime do
 
   describe 'with two users completing the same event on different days' do
     before do
-      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
-      another_user.profiles(profile)
       another_user.events_by_day(visited_site: [0])
     end
 
@@ -98,9 +108,7 @@ RSpec.describe Query::FrequencyOverTime do
     before do
       user.group(group)
       another_user.group('another-group')
-      user.profiles(profile)
       user.events_by_day(visited_site: [-1])
-      another_user.profiles(profile)
       another_user.events_by_day(visited_site: [-1])
     end
 
@@ -122,6 +130,23 @@ RSpec.describe Query::FrequencyOverTime do
           { "days_ago" => 1, "count" => 1, "emails" => "test2@example.com" }
         ]
       end
+    end
+  end
+
+  describe 'with events that are in the score lookback period but exceed the days_ago window' do
+    let(:params) { default_params.merge(days_ago: 2, lookback: 2) }
+
+    before do
+      user.events_by_day(visited_site: [-1])
+      another_user.events_by_day(visited_site: [-3])
+    end
+
+    it 'returns the count per day, along with a list of emails' do
+      is_expected.to eq [
+        { "days_ago" => 0, "count" => 1, "emails" => 'test1@example.com' },
+        { "days_ago" => 1, "count" => 1, "emails" => 'test1@example.com' },
+        { "days_ago" => 2, "count" => 1, "emails" => 'test2@example.com' }
+      ]
     end
   end
 end

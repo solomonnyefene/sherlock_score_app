@@ -1,6 +1,6 @@
 {
-  changed: @change["changed"]&.round(),
-  frequency: @change["days_active"],
+  changed: @changed&.round(),
+  frequency: @first,
   lookback: lookback,
   over_time: @over_time
 }

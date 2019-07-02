@@ -6,17 +6,15 @@ module App
       authorize! :read, @score
       @score.product.query do |query|
         @over_time = query.frequency_over_time(
+          days_ago: lookback,
           group_id: params[:account_id],
           profile_id: @score.id,
-          lookback: lookback,
+          lookback: @score.lookback,
           user_id: params[:user_id]
         ).all
-        @change = query.frequency_change(
-          group_id: params[:account_id],
-          profile_id: @score.id,
-          lookback: lookback,
-          user_id: params[:user_id]
-        ).first || {}
+        @first = @over_time.first['count']
+        last = @over_time.last['count']
+        @changed = ((@first - last) / last.to_f) * 100 if last.positive?
       end
     end
 
@@ -25,7 +23,7 @@ module App
     private
 
     def lookback
-      params[:lookback]&.to_i || @score.lookback
+      params[:lookback]&.to_i || 30
     end
   end
 end
