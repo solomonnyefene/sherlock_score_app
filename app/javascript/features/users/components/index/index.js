@@ -205,14 +205,14 @@ class Index extends React.Component {
         product={this.props.product}
         onSave={this.onCreateSegment}
         nameSegment={nameSegment}
-        titleComponent={
-          <SegmentTitle
-            title={this.getSelectedSegmentName()}
-            isEditable={showFilters}
-            actions={this.getActions()}
-            onChangeName={this.onChangeName}
-          />
-        }
+        // titleComponent={
+        //   <SegmentTitle
+        //     title={this.getSelectedSegmentName()}
+        //     isEditable={showFilters}
+        //     actions={this.getActions()}
+        //     onChangeName={this.onChangeName}
+        //   />
+        // }
       />
     );
   }
