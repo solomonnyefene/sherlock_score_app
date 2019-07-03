@@ -43,9 +43,16 @@ RSpec.describe 'scores/days_active' do
       end
 
       it do
-        should match(a_hash_including(
-          { days_ago: 0, count: 2, emails: 'user1@example.com,user2@example.com' }
-        ))
+        should match(
+          a_hash_including(
+            {
+              days_ago: 0,
+              count: 2,
+              days_active: 1,
+              emails: 'user1@example.com,user2@example.com'
+            }
+          )
+        )
       end
 
       describe 'when passing a lookback value as a URI param' do
@@ -53,9 +60,9 @@ RSpec.describe 'scores/days_active' do
 
         it 'returns data within that period' do
           should eq [
-            { days_ago: 0, count: 2, emails: 'user1@example.com,user2@example.com' },
-            { days_ago: 1, count: 0, emails: nil },
-            { days_ago: 2, count: 1, emails: 'user2@example.com' }
+            { days_ago: 0, count: 2, days_active: 1, emails: 'user1@example.com,user2@example.com' },
+            { days_ago: 1, count: 0, days_active: 0, emails: nil },
+            { days_ago: 2, count: 1, days_active: 1, emails: 'user2@example.com' }
           ]
         end
       end
@@ -78,7 +85,7 @@ RSpec.describe 'scores/days_active' do
 
       it 'returns data for that user' do
         expect(json.first)
-          .to eq({ days_ago: 0, count: 1, emails: 'user2@example.com' })
+          .to eq({ days_ago: 0, count: 1, days_active: 1, emails: 'user2@example.com' })
       end
     end
   end

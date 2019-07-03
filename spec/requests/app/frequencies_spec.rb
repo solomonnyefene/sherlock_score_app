@@ -53,7 +53,7 @@ RSpec.describe 'scores/frequencies' do
         end
 
         it do
-          should match(a_hash_including({ days_ago: 0, count: 1, emails: 'user1@example.com' }))
+          should match(a_hash_including({ days_ago: 0, count: 1, days_active: 1, emails: 'user1@example.com' }))
         end
       end
 
@@ -80,9 +80,9 @@ RSpec.describe 'scores/frequencies' do
 
         it 'returns data within that period' do
           expect(json[:over_time]).to eq [
-            { days_ago: 0, count: 1, emails: 'user1@example.com' },
-            { days_ago: 1, count: 2, emails: 'user1@example.com,user2@example.com' },
-            { days_ago: 2, count: 2, emails: 'user1@example.com,user2@example.com' }
+            { days_ago: 0, count: 1, days_active: 1, emails: 'user1@example.com' },
+            { days_ago: 1, count: 2, days_active: 1, emails: 'user1@example.com,user2@example.com' },
+            { days_ago: 2, count: 2, days_active: 1, emails: 'user1@example.com,user2@example.com' }
           ]
         end
 
@@ -114,7 +114,9 @@ RSpec.describe 'scores/frequencies' do
 
       it 'returns data for that user' do
         expect(json[:over_time].first)
-          .to eq({ days_ago: 0, count: 1, emails: 'user2@example.com' })
+          .to eq(
+            { days_ago: 0, count: 1, days_active: 1, emails: 'user2@example.com' }
+          )
       end
     end
   end
