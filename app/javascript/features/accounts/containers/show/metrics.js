@@ -216,7 +216,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         },
         render: () => buildGraph({
           data: frequency,
-          dataKey: 'count',
+          dataKey: 'days_active',
           title: 'Frequency',
           domain: [0, storeScore.lookback],
         }),
