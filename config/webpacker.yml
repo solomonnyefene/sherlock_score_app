@@ -6,6 +6,8 @@ default: &default
   public_root_path: public
   public_output_path: packs
   cache_path: tmp/cache/webpacker
+  check_yarn_integrity: false
+  webpack_compile_output: false
 
   # Additional paths webpack should lookup modules
   # ['app/assets', 'engine/foo/app/assets']
@@ -14,6 +16,7 @@ default: &default
   # Reload manifest.json on all requests so we reload latest compiled packs
   cache_manifest: false
 
+  # Extract and emit a css file
   extract_css: false
 
   static_assets_extensions:
@@ -44,9 +47,6 @@ default: &default
     - .gif
     - .jpeg
     - .jpg
-    - .erb
-    - .jsx
-    - .ts
 
 development:
   <<: *default
@@ -54,7 +54,7 @@ development:
 
   # Verifies that correct packages and versions are installed by inspecting package.json, yarn.lock, and node_modules
   check_yarn_integrity: true
-  #
+
   # Reference: https://webpack.js.org/configuration/dev-server/
   dev_server:
     https: false
@@ -73,7 +73,7 @@ development:
       'Access-Control-Allow-Origin': '*'
     watch_options:
       ignored: '**/node_modules/**'
-    poll: true
+
 
 test:
   <<: *default
@@ -88,6 +88,7 @@ production:
   # Production depends on precompilation of packs prior to booting for performance.
   compile: false
 
+  # Extract and emit a css file
   extract_css: true
 
   # Cache manifest.json for performance

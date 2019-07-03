@@ -1,7 +1,5 @@
-const environment = require('./environment');
-const UglifyJSPlugin = require('uglifyjs-webpack-plugin');
+process.env.NODE_ENV = process.env.NODE_ENV || 'production'
 
-environment.plugins.delete('UglifyJs');
-environment.plugins.append('UglifyJs', new UglifyJSPlugin());
+const environment = require('./environment')
 
 module.exports = environment.toWebpackConfig()
