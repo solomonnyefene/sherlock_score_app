@@ -18,7 +18,7 @@ before_script:
   - bin/rake db:create
   - bin/rake db:migrate
 script:
-  - bin/rspec
+  - bin/bundle exec rspec
 
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
