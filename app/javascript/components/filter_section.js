@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import classnames from 'classnames';
 
 import FilterButton from 'components/filter_button';
-import styles from './filter_section.scss';
+import styles from './filter_section.module.scss';
 
 class FilterSection extends React.Component {
   state = {

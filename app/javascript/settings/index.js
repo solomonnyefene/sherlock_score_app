@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import styles from './index.scss';
+import styles from './index.module.scss';
 
 import Heading from 'components/layout/heading';
 

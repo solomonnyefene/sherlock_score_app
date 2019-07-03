@@ -3,7 +3,7 @@ import Select from 'react-select';
 
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
 import AddToSlackButton from 'features/alerts/assets/add-to-slack.svg';
-import styles from './slack.scss';
+import styles from './slack.module.scss';
 import channelService from './channel_service';
 
 const Loading = () => (

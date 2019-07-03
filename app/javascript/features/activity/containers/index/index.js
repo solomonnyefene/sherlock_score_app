@@ -16,7 +16,7 @@ import TooltipButton from 'components/core/tooltip_button';
 import TabbedMetric from 'components/tabbed_metric';
 import Index from 'features/activity/components/index/index';
 import GraphBar from 'features/activity/components/index/events_graph_bar';
-import styles from './index.scss';
+import styles from './index.module.scss';
 import lookup from 'decorators/simple_lookup';
 import { round, percentage } from 'util/format';
 

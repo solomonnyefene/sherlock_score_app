@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import map from 'lodash/map';
 
-import styles from './external_resource.scss';
+import styles from './external_resource.module.scss';
 import ExternalResource from 'components/external_resource/components/external_resource';
 
 class ExternalResourceList extends React.Component {

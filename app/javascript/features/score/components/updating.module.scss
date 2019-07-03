@@ -1,0 +1,37 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding-top: 100px;
+  text-align: center;
+  background-color: $contentBackground;
+}
+
+.icon {
+  height: 100px;
+}
+
+.headline {
+  margin: 10px 0 20px;
+  font-size: 2em;
+  color: $darkTextColor;
+}
+
+.quote, .description {
+  font-size: 1.2em;
+  line-height: 1.7em;
+  color: $lightTextColor;
+  margin-bottom: 7px;
+}
+
+.quote {
+  font-style: italic;
+}
+
+.loading {
+  padding: 50px 0 150px;
+}

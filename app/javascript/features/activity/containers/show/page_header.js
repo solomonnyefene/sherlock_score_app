@@ -6,7 +6,7 @@ import { withRouter } from "react-router-dom";
 import GlobalSearch from "features/global_search/containers/index";
 import Button from "components/button_with_icon";
 import compose from "lib/compose";
-import styles from "./index.scss";
+import styles from "./index.module.scss";
 
 export default compose(withRouter)(({ product, history }) => {
   const {

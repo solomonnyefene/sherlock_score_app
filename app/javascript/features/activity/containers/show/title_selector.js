@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "./title_selector.scss";
+import styles from "./title_selector.module.scss";
 import Selector from "components/select";
 import useFetch from "util/hooks/use_fecth";
 import { eventsDetailPath } from "../../routes/helpers";

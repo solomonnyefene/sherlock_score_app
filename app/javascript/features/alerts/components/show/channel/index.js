@@ -5,7 +5,7 @@ import { Step, StepFlowSwitch, StepFlow } from 'features/alerts/components/show/
 import Slack from './slack.js';
 import Email from './email.js';
 import SlackLogo from 'features/alerts/assets/slack';
-import styles from './index.scss';
+import styles from './index.module.scss';
 import { IconText } from 'components/new_table/cells';
 import channelService from './channel_service';
 

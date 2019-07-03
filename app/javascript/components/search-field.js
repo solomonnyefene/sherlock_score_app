@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "./search-field.scss";
+import styles from "./search-field.module.scss";
 import Fuse from "fuse.js";
 import TextInput from './core/text_input'
 

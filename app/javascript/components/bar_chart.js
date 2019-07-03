@@ -1,6 +1,6 @@
 import React from 'react';
 import { BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, ResponsiveContainer } from 'recharts';
-import style from './bar_chart.scss';
+import style from './bar_chart.module.scss';
 
 const Chart = ({data, onClick, ...otherProps}) => (
   <ResponsiveContainer minWidth={400} minHeight={300} width="95%" height={400}>

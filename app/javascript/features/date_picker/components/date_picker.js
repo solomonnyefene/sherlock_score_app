@@ -9,7 +9,7 @@ import StaticInterval from 'features/date_picker/containers/static_interval';
 import RollingDate from 'features/date_picker/containers/rolling_date';
 import RollingInterval from 'features/date_picker/containers/rolling_interval';
 
-import styles from 'features/date_picker/components/date_picker.scss';
+import styles from 'features/date_picker/components/date_picker.module.scss';
 
 const DATE_EDITORS = {
   last: LastXDays,

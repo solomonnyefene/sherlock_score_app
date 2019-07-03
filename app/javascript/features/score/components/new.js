@@ -5,7 +5,7 @@ import Loading from 'components/loading';
 import Edit from 'features/score/containers/edit';
 import EmptyState from 'components/empty_state';
 
-import style from 'features/score/components/edit.scss';
+import style from 'features/score/components/edit.module.scss';
 
 const EMPTY_HEADLINE = "You don't have any tracked events yet";
 const EMPTY_DESCRIPTION = 'Come back later to configure your score.';

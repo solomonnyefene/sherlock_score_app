@@ -1,6 +1,6 @@
 import React from 'react';
 
-import styles from './connect_segment_loading.scss';
+import styles from './connect_segment_loading.module.scss';
 import segment_thumbnail from '../../assets/images/segment_thumbnail.png';
 import sherlock_thumbnail from '../../assets/images/sherlock_thumbnail.png';
 import LoadingDots from 'components/loading_dots';

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import Table from 'components/table/simple';
 import { round, numeric, titleize } from 'util/format';
 
-import styles from 'features/dashboard/components/event_breakdown.scss';
+import styles from 'features/dashboard/components/event_breakdown.module.scss';
 
 class EventBreakdown extends Component {
   static propTypes = {

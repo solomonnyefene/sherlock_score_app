@@ -4,7 +4,7 @@ import React, { Component } from "react";
 import { round } from "util/format";
 
 import EmptyState from "components/empty_state";
-import styles from "features/dashboard/components/top_accounts.scss";
+import styles from "features/dashboard/components/top_accounts.module.scss";
 import Table from "components/table/simple";
 
 const EMPTY_HEADLINE = "Missing something?";

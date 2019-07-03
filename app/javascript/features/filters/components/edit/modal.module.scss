@@ -1,0 +1,68 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../lib/ui_common/z_indices.module.scss';
+
+.container {
+  display: grid;
+  grid-template-columns: 160px 480px;
+  position: relative;
+  width: 640px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+
+  input[type="number"], input[type="text"] {
+    font-size: 16px;
+  }
+
+  .node {
+    grid-column: 1 / 2;
+    border-right: 1px solid $borderColor;
+  }
+
+  ul {
+    padding: 20px;
+  }
+
+  ul li {
+    padding: 8px 0;
+  }
+
+  ul li input[type="radio"] {
+    margin-right: 7px;
+  }
+
+  .filter {
+    grid-column: 2 / 2;
+    padding: 20px;
+    display: flex;
+    flex-flow: column nowrap;
+
+    > div:first-child {
+      flex: 1;
+    }
+  }
+
+  .footer {
+    display: flex;
+
+    .secondary {
+      margin-right: 5px;
+      background-color: $secondaryButton;
+      color: $darkTextColor;
+    }
+
+    .primary, .secondary {
+      width: 212px;
+    }
+  }
+}
+
+.edit {
+  position: absolute;
+  left: 0;
+  z-index: $modal;
+  background-color: $contentBackground;
+}
+
+.overlay {
+  background: transparent;
+}

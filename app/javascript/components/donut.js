@@ -1,8 +1,8 @@
 import React from 'react';
 import { PieChart, Pie } from 'recharts';
 
-import styles from './donut.scss';
-import theme from '../lib/ui_common/score_theme.scss';
+import styles from './donut.module.scss';
+import theme from '../lib/ui_common/score_theme.module.scss';
 
 const pieData = ({ percent, text, fillColor = null }) => {
   let color = theme.percent100;

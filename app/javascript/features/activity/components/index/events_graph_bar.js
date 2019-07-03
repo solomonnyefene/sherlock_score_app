@@ -15,7 +15,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
-import styles from './events_graph_bar.scss';
+import styles from './events_graph_bar.module.scss';
 import { round, titleize, percentage } from 'util/format';
 import Donut from 'components/donut';
 

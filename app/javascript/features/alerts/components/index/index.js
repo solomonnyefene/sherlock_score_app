@@ -5,7 +5,7 @@ import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
 import noop from 'lodash/noop';
 
-import styles from './index.scss';
+import styles from './index.module.scss';
 import Card from 'components/card';
 import Button from 'components/button_with_icon';
 import PageTitle from 'components/page_title';

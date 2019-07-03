@@ -6,7 +6,7 @@ import Table from 'components/table/simple';
 import EmptyState from 'components/empty_state';
 import { round } from 'util/format';
 
-import styles from 'features/dashboard/components/top_users.scss';
+import styles from 'features/dashboard/components/top_users.module.scss';
 
 const EMPTY_HEADLINE = 'Missing something?';
 const EMPTY_DESCRIPTION = 'No top users found.';

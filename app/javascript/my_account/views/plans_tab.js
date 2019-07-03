@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 import ButtonGroup from 'components/core/button_group';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';

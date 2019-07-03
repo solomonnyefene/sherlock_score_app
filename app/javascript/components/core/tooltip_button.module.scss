@@ -1,0 +1,264 @@
+@import '../../lib/utilities/mixins.module.scss';
+@import '../../lib/ui_common/theme.module.scss';
+@import '../../lib/ui_common/z_indices.module.scss';
+
+// Sizes
+$_minimalSize: 10px;
+$_smallSize: 24px;
+$_largeSize: 40px;
+
+$_arrowSize: 5px;
+$_arrowOffset: -$_arrowSize * 2;
+
+.tooltipButton {
+  position: relative;
+  border: 0;
+  outline: none;
+
+  &::after,
+  &::before {
+    @include hidden;
+    display: block;
+    position: absolute;
+    transition: all 0.25s;
+  }
+
+  &::after {
+    width: 0;
+    height: 0;
+    content: '';
+  }
+
+  &::before {
+    width: auto;
+    padding: 7px 10px 8px;
+    border-radius: 3px;
+    background: $tooltipBackground;
+    color: $tooltipTextColor;
+    font-size: 11px;
+    white-space: nowrap;
+    content: attr(data-title); // the element needs a data-title for this to work
+    z-index: $tooltip;
+  }
+
+  &:hover {
+    &::after,
+    &::before {
+      @include visible;
+    }
+  }
+}
+
+// Shapes
+
+.square {
+  border-radius: 4px;
+
+  &.large {
+    padding: 10px 12px;
+  }
+}
+
+.circle {
+  border-radius: 50%;
+
+  &.large {
+    padding: 6px;
+  }
+}
+
+// Sizes
+
+@mixin offsets($offset) {
+  &.above::before {
+    bottom: $offset;
+  }
+
+  &.below::before {
+    top: $offset;
+  }
+
+  &.left::before {
+    right: $offset;
+  }
+
+  &.right::before {
+    left: $offset;
+  }
+}
+
+.minimal {
+  $_offset: $_minimalSize + 6px;
+  @include offsets($_offset);
+
+  width: $_minimalSize;
+  height: $_minimalSize;
+  padding: 2px;
+  font-size: 9px;
+
+  &::before {
+    min-width: 100%;
+  }
+
+  &.above::after {
+    top: 0px;
+  }
+}
+
+.small {
+  $_offset: $_smallSize + 10px;
+  @include offsets($_offset);
+
+  width: $_smallSize;
+  height: $_smallSize;
+  padding: 3px;
+  font-size: 11px;
+}
+
+.large {
+  $_offset: $_largeSize + 10px;
+  @include offsets($_offset);
+
+  width: $_largeSize;
+  height: $_largeSize;
+  font-size: 20px;
+}
+
+.auto {
+  $_offset: $_smallSize + 10px;
+  @include offsets($_offset);
+
+  width: auto;
+  height: $_smallSize;
+  padding: 3px;
+}
+
+// Themes
+
+.gray {
+  border-color: $buttonTertiary;
+  background-color: $buttonTertiary;
+  color: $buttonTertiaryTextColor;
+
+  &:hover {
+    border-color: $buttonTertiaryActive;
+    background-color: $buttonTertiaryActive;
+    color: $buttonTertiaryTextColorActive;
+  }
+}
+
+.black {
+  border-color: $primaryTextColor;
+  background-color: $primaryTextColor;
+  color: $white;
+
+  &:hover {
+    border-color: $primaryTextColor;
+    background-color: $primaryTextColor;
+    color: $white;
+  }
+}
+
+.transparent {
+  border-color: transparent;
+  background-color: transparent;
+  color: $buttonPrimaryTextColor;
+
+  &:hover {
+    border-color: $buttonPrimary;
+    background-color: $buttonPrimary;
+  }
+}
+
+.none {
+  border-color: transparent;
+  background-color: transparent;
+  color: transparent;
+}
+
+.text {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+// Positioning
+
+.above,
+.below {
+  &::before,
+  &::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  &::after {
+    border-right: $_arrowSize solid transparent;
+    border-left: $_arrowSize solid transparent;
+  }
+}
+
+.above::after {
+  top: $_arrowOffset;
+  border-top: $_arrowSize solid $tooltipBackground;
+}
+
+.below::after {
+  bottom: $_arrowOffset;
+  border-bottom: $_arrowSize solid $tooltipBackground;
+}
+
+.below-left {
+  &::before,
+  &::after {
+    top: 150%;
+    left: 100%;
+    transform: translateY(150%);
+    transform: translateX(-100%);
+  }
+
+  &::after {
+    border-right: $_arrowSize solid transparent;
+    border-left: $_arrowSize solid transparent;
+  }
+}
+
+.below-left::after {
+  top: 120%;
+  border-bottom: $_arrowSize solid $tooltipBackground;
+}
+
+.left,
+.right {
+  &::before,
+  &::after {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  &::after {
+    border-top: $_arrowSize solid transparent;
+    border-bottom: $_arrowSize solid transparent;
+  }
+}
+
+.left {
+  &::before {
+    left: auto;
+  }
+
+  &::after {
+    left: $_arrowOffset;
+    border-left: $_arrowSize solid $tooltipBackground;
+  }
+}
+
+.right {
+  &::before {
+    right: auto;
+  }
+
+  &::after {
+    right: $_arrowOffset;
+    border-right: $_arrowSize solid $tooltipBackground;
+  }
+}

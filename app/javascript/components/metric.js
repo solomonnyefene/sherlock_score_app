@@ -2,10 +2,10 @@ import React from 'react';
 import classnames from 'classnames';
 import isNil from 'lodash/isNil';
 
-import theme from 'lib/ui_common/score_theme.scss';
+import theme from 'lib/ui_common/score_theme.module.scss';
 import Donut from 'components/donut';
 import Delta from 'components/delta';
-import styles from './metric.scss';
+import styles from './metric.module.scss';
 
 export default ({
   metric, percentage, current, previous, deltaLabel, color, breakLine = false,

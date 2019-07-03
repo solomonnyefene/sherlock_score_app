@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import styles from 'features/account_settings/components/header.scss';
+import styles from 'features/account_settings/components/header.module.scss';
 
 const INTERCOM_LINK = 'https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal';
 

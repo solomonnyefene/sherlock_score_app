@@ -1,0 +1,39 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.loading {
+  margin: 0 auto;
+}
+
+.container {
+  text-align: center;
+  width: 500px;
+  margin: 0 auto;
+  background-color: $contentBackground;
+  padding: 10px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 245px 245px;
+  grid-column-gap: 10px;
+}
+
+.label {
+  display: block;
+  padding: 10px 0;
+}
+
+.field {
+  padding-bottom: 20px;
+  line-height: 18px;
+
+  div {
+    text-align: left;
+  }
+}
+
+.info {
+  padding-top: 10px;
+  font-size: 12px;
+  color: $lightTextColor;
+}

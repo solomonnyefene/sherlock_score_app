@@ -5,7 +5,7 @@ import find from 'lodash/find';
 import noop from 'lodash/noop';
 import ReactSelect from 'react-select';
 
-import styles from './index.scss';
+import styles from './index.module.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
 import Loading from 'components/loading_dots';
 import Button from 'components/core/new_button';

@@ -12,7 +12,7 @@ import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { track } from 'util/track';
 
-import styles from 'features/segments/components/shared/edit.scss';
+import styles from 'features/segments/components/shared/edit.module.scss';
 
 const stores = {
   segmentsStore: 'segmentsStore',

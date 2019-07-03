@@ -1,0 +1,114 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.cell {
+  background: $white;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+}
+
+.header {
+  padding: 20px 25px;
+}
+
+.topUsers {
+  grid-row: 1;
+  grid-column: 1;
+  position: relative;
+  min-height: 300px;
+   header {
+    margin-bottom: 0;
+  }
+}
+
+.tableCell {
+  padding: 0 25px;
+  line-height: 40px;
+}
+
+.headerCell {
+  background: #f4f4f4;
+  border-bottom: 1px solid #dcdcdc;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.avatar {
+  display: inline-block;
+  vertical-align: middle;
+  width: 30px;
+  height: 30px;
+  background: #d8d8d8;
+  border-radius: 100%;
+  margin-right: 15px;
+}
+
+.identity {
+  width: 220px;
+  overflow: hidden;
+  position: relative;
+  display: inline-block;
+  text-overflow: ellipsis;
+  line-height: 18px;
+  vertical-align: middle;
+  color: #6f7687;
+}
+
+.blankMessage {
+  text-align: center;
+  padding: 75px 20px;
+
+  .icon {
+    font-size: 70px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+
+  p {
+    line-height: 1.4;
+  }
+}
+
+.blankIdentity {
+  line-height: 60px;
+
+  .avatar {
+    display: inline-block;
+    vertical-align: middle;
+    width: 30px;
+    height: 30px;
+    background: #d8d8d8;
+    border-radius: 100%;
+    margin-right: 15px;
+  }
+
+  .name {
+    display: inline-block;
+    vertical-align: middle;
+    width: 120px;
+    height: 8px;
+    background: #d8d8d8;
+  }
+}
+
+.blankScore {
+  line-height: 60px;
+
+  .score {
+    display: inline-block;
+    vertical-align: middle;
+    width: 30px;
+    height: 8px;
+    background: #d8d8d8;
+  }
+
+  .donut {
+    display: inline-block;
+    top: 8px;
+    margin-left: 8px;
+  }
+}

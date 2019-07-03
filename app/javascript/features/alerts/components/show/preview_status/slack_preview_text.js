@@ -5,7 +5,7 @@ import find from 'lodash/find';
 import differenceBy from 'lodash/differenceBy';
 import pullAt from 'lodash/pullAt';
 
-import styles from "./slack_preview.scss";
+import styles from "./slack_preview.module.scss";
 
 export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({

@@ -10,7 +10,7 @@ import { LIST_TYPES, AND, OR, NODE_TYPES, DEFAULT_SCOPE, SCOPES, } from 'feature
 import ErrorList from 'features/filters/components/error_list';
 import ListHeader from 'features/filters/components/list_header';
 
-import styles from 'features/filters/components/show/list.scss';
+import styles from 'features/filters/components/show/list.module.scss';
 
 const DEFAULT_OPTIONS = {
   operandSteps: false,

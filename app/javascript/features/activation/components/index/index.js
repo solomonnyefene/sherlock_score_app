@@ -5,7 +5,7 @@ import noop from 'lodash/noop';
 import capitalize from 'lodash/capitalize';
 import cx from 'classnames';
 
-import styles from './index.scss';
+import styles from './index.module.scss';
 import Heading from 'components/layout/heading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Help from 'features/activation/components/index/help';

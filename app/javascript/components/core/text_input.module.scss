@@ -1,0 +1,13 @@
+@import '../../lib/ui_common/score_theme.module.scss';
+
+.spinner {
+  position: relative;
+  color: $lightTextColor;
+  right: 45px;
+  top: 1px;
+
+  & svg {
+    position: absolute;
+    top: 2px;
+  }
+}

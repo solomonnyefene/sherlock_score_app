@@ -1,0 +1,19 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  text-align: center;
+  color: $darkTextColor;
+  padding: 50px 25px 25px;
+}
+
+.title {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.instructions {
+  font-size: 16px;
+  line-height: 1.4em;
+}

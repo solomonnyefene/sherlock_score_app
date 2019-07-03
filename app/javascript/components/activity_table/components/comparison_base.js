@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import isFunction from 'lodash/isFunction';
 
-import styles from './comparison_base.scss';
+import styles from './comparison_base.module.scss';
 import Select from 'components/km_select';
 
 @observer

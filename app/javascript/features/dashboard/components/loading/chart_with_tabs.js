@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import Tabs from 'components/tabs';
 import LoadingBarChart from 'features/dashboard/components/loading/bar_chart';
 
-import styles from 'features/dashboard/components/loading/chart_with_tabs.scss';
+import styles from 'features/dashboard/components/loading/chart_with_tabs.module.scss';
 
 const LABELS = [
   'Most engaged',

@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 
 import Icon from 'components/core/icon';
-import s from './editable_text.scss';
+import s from './editable_text.module.scss';
 
 class EditableText extends Component {
   static propTypes = {

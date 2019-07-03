@@ -9,7 +9,7 @@ import AddCondition from 'features/filters/components/edit/add_condition';
 import EditModal from 'features/filters/containers/edit/modal';
 import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
 
-import styles from 'features/filters/components/edit/add_condition.scss';
+import styles from 'features/filters/components/edit/add_condition.module.scss';
 
 const stores = {
   eventsStore: 'eventsStore',

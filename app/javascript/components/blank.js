@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 
-import styles from './blank.scss';
+import styles from './blank.module.scss';
 import ConnectSegmentLoading from 'components/connect_segment_loading';
 import ExternalResourceContainer from 'components/external_resource/containers';
 

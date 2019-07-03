@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { noop } from 'underscore';
 import MaterialIcon from 'material-icons-react'
 
-import styles from './header_row.scss';
+import styles from './header_row.module.scss';
 
 const ARROWS = {
   ASC: 'arrow_drop_up',

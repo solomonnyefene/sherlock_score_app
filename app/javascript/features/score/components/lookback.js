@@ -5,7 +5,7 @@ import { noop } from 'lodash';
 
 import Select from 'components/core/select';
 import TooltipButton from 'components/core/tooltip_button';
-import styles from 'features/score/components/lookback.scss';
+import styles from 'features/score/components/lookback.module.scss';
 
 @observer
 class Lookback extends Component {

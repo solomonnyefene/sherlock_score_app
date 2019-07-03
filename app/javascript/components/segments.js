@@ -3,7 +3,7 @@ import { Redirect } from 'react-router';
 import PropTypes from 'prop-types';
 
 import Badge from 'components/badge';
-import styles from './segments.scss';
+import styles from './segments.module.scss';
 import {
   usersSegmentPath,
   accountsSegmentPath,

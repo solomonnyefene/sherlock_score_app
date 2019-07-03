@@ -1,5 +1,5 @@
 import React from 'react';
-import style from './heading.scss';
+import style from './heading.module.scss';
 import classNames from 'classnames';
 
 const Heading = ({ size='medium', children }) => {

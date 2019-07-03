@@ -1,7 +1,7 @@
 import React from 'react';
 import BigButton from 'components/big_button';
 
-import styles from './big_button_list.scss';
+import styles from './big_button_list.module.scss';
 
 export default class BigButtonList extends React.Component {
   constructor(props) {

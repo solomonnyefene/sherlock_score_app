@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import map from 'lodash/map';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import styles from './sidebar.scss';
+import styles from './sidebar.module.scss';
 
 const SideBarItem = ({ checked, name }) => (
   <div key={name} className={styles.menuItem}>

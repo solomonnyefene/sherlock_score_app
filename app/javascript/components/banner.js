@@ -1,7 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import styles from 'components/banner.scss';
+import styles from 'components/banner.module.scss';
 
 export default ({ title, subtitle, icon, color, onClick }) => (
   <div className={styles.container} onClick={onClick} style={{borderRightColor: color}}>

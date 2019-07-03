@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './percent.scss';
+import styles from './percent.module.scss';
 
 const PercentChange = ({ cellData, rowData }) => {
   const current = cellData[0];

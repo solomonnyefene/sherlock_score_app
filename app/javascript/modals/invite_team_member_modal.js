@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import BaseModal from './base_modal';
-import modalStyles from './modal.scss';
+import modalStyles from './modal.module.scss';
 import TextInput from 'components/core/text_input';
-import styles from './invite_team_member_modal.scss'
+import styles from './invite_team_member_modal.module.scss'
 import Button from 'components/button'
 import { post } from 'util/request_helpers'
 

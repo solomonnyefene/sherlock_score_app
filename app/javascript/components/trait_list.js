@@ -5,7 +5,7 @@ import some from 'lodash/some';
 import startsWith from 'lodash/startsWith';
 
 import TruncatedText from './truncated_text';
-import styles from './trait_list.scss';
+import styles from './trait_list.module.scss';
 
 export default class TraitList extends React.Component {
   static propTypes = {

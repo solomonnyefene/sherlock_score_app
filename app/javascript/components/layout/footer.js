@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import styles from './footer.scss';
+import styles from './footer.module.scss';
 
 const Footer = () => (
   <footer className={styles.footer}>

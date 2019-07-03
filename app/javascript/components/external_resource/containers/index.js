@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import map from 'lodash/map';
 import extend from 'lodash/extend';
 
-import styles from './index.scss';
+import styles from './index.module.scss';
 import { getPost } from 'util/wordpress_helpers';
 import ExternalResourceList from 'components/external_resource/components/external_resource_list';
 

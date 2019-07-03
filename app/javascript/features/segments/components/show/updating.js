@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import icon from 'components/icon.png';
 import LoadingDots from 'components/loading_dots';
 
-import styles from 'features/segments/components/show/updating.scss';
+import styles from 'features/segments/components/show/updating.module.scss';
 
 class Updating extends Component {
   render () {

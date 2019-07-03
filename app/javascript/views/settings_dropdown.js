@@ -3,7 +3,7 @@ import React, { Component } from "react";
 
 import Avatar from "components/avatar";
 import Select from "components/select";
-import styles from "./settings_dropdown.scss";
+import styles from "./settings_dropdown.module.scss";
 
 class SettingsDropdown extends Component {
   static contextTypes = {

@@ -7,7 +7,7 @@ import Button from 'components/button_with_icon';
 import Overlay from 'components/core/overlay';
 import { SCOPES, DEFAULT_SCOPE } from 'features/filters/constants';
 
-import styles from 'features/filters/components/edit/modal.scss';
+import styles from 'features/filters/components/edit/modal.module.scss';
 
 const EditModal = ({ node, onCancel, onSave, isValid, children, options, changeText, scope }) => {
   const buttons = [

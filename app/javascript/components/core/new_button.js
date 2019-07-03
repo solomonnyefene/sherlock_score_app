@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import _ from 'underscore';
 
-import styles from './new_button.scss';
+import styles from './new_button.module.scss';
 
 const SIZES = [
   'small',

@@ -15,7 +15,7 @@ import Button from "components/button_with_icon";
 import Loading from "components/loading";
 import AccountSettings from "features/account_settings/containers/account_settings";
 import Card from "components/card";
-import styles from "./index.scss";
+import styles from "./index.module.scss";
 import TabbedView from "components/tabbed_view";
 import AccountsTable from "features/accounts/containers/index/accounts_table";
 import ActivityTable from "components/activity_table/containers/activity_table";

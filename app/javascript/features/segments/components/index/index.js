@@ -8,7 +8,7 @@ import { titleize } from 'util/format';
 import { segmentsNewPath, segmentsPath } from 'features/segments/routes/helpers';
 import { SCOPES } from 'features/filters/constants';
 
-import styles from 'features/segments/components/index/index.scss';
+import styles from 'features/segments/components/index/index.module.scss';
 
 const OPPOSITE_SCOPE = {
   user: 'account',

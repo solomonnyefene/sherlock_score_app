@@ -6,7 +6,7 @@ import Select from 'react-select';
 import AsyncCreatableSelect from 'react-select/lib/AsyncCreatable';
 import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
 
-import styles from 'features/filters/components/edit/comparison_editor.scss';
+import styles from 'features/filters/components/edit/comparison_editor.module.scss';
 
 const ComparisonEditor = props => {
   const {

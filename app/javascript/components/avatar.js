@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import Gravatar from 'react-gravatar';
 import { noop } from 'lodash';
 
-import styles from './avatar.scss';
+import styles from './avatar.module.scss';
 
 const DEFAULT_URL = 'https://cdn.sherlockscore.com/images/yello_circle_bug.png';
 

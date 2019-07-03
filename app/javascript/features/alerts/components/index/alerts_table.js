@@ -5,7 +5,7 @@ import noop from 'lodash/noop';
 import upperFirst from 'lodash/upperFirst'
 import { getIcon } from '../../util'
 
-import styles from './alerts_table.scss';
+import styles from './alerts_table.module.scss';
 import { numeric } from 'util/format';
 import Table from 'components/new_table';
 import PageTitle from 'components/page_title';

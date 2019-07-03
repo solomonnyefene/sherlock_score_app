@@ -1,0 +1,96 @@
+@import "../lib/ui_common/z_indices.module.scss";
+@import "../lib/ui_common/score_theme.module.scss";
+
+$inputFontSize: 20;
+:export {
+  inputFontSize: $inputFontSize;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+
+  .title input {
+    font-size: $inputFontSize * 1px;
+    font-weight: 800;
+    font-weight: bold;
+    font-family: 'Proxima Nova', Lato, sans-serif;
+    border: 1px solid transparent;
+    color: $darkTextColor;
+    background: transparent;
+    border-radius: 4px;
+    transition: background 300ms ease-in-out, padding 300ms ease-in-out, border 300ms ease-in-out;
+    padding: 8px;
+  }
+
+  .title.small {
+    input {
+      font-size: 16px;
+    }
+  }
+
+  .title.clickable {
+    input {
+      cursor: pointer;
+    }
+  }
+  .title.editable {
+    input {
+      &:hover {
+        background: $white;
+      }
+
+      &:focus {
+        background: $white;
+        border: 1px solid #ddd;
+      }
+    }
+  }
+
+  .extraContainer {
+    line-height: 20px;
+  }
+
+  .edit {
+    display: none;
+    font-weight: normal;
+    margin-left: 5px;
+    cursor: pointer;
+    color: $lightTextColor;
+    opacity: 1;
+    font-size: 20px;
+  }
+
+  .bagdesContainer {
+    display: inline;
+    margin-left: 4px;
+  }
+}
+
+.badge {
+  font-size: 10px;
+  line-height: 20px;
+  font-weight: normal;
+  padding: 4px 10px;
+  margin-left: 4px;
+  border: 1px solid black;
+  border-radius: 3px;
+
+  &.active {
+    color: $white;
+    border-color: $primaryButton;
+    background-color: $primaryButton;
+  }
+
+  &.inactive {
+    color: $darkTextColor;
+    border-color: $darkTextColor;
+    background-color: $black05;
+  }
+
+  &.inverted {
+    color: $white;
+    border-color: $grayMidnight;
+    background-color: $grayMidnight;
+  }
+}

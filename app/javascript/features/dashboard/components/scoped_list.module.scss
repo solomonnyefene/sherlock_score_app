@@ -1,0 +1,73 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  background: $white;
+  padding-top: 30px;
+  margin-bottom: 0;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+  font-size: 14px;
+
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: [title] 40px [table] auto [see-all] auto;
+}
+
+.title {
+  grid-column-start: span 6;
+  grid-row-start: title;
+  font-size: 16px;
+  font-weight: bold;
+  padding-left: 20px;
+}
+
+.toggle {
+  grid-column-start: span 6;
+  grid-row-start: title;
+  text-align: right;
+  font-weight: normal;
+  padding-right: 20px;
+}
+
+.tab {
+  color: $lightTextColor;
+  cursor: pointer;
+  
+  &:hover {
+    color: $linkColor;
+  }
+
+  &:not(:last-child) {
+    margin-right: 10px;
+  }
+
+  &:not(:last-child):after {
+    margin-left: 10px;
+    color: $lightTextColor;
+    content: '|';
+    cursor: default;
+  }
+}
+
+.active {
+  color: $linkColor;
+}
+
+.table {
+  grid-column-start: span 12;
+  grid-row-start: table;
+}
+
+.seeAll {
+  grid-column-start: span 12;
+  grid-row-start: see-all;
+  background: $appBackground;
+  text-align: center;
+  color: $darkTextColor;
+  cursor: pointer;
+  padding: 20px;
+
+  & a {
+    color: $darkTextColor;
+  }
+}

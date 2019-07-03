@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import cx from 'classnames';
 
-import styles from './rate_compare.scss';
+import styles from './rate_compare.module.scss';
 import RateCompareTooltip from './tooltip'
 
 const RateCompare = ({ id, name, value, baseComparison, baseComparisonName, segmentName }) => {

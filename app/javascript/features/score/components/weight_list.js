@@ -7,7 +7,7 @@ import EmptyState from 'components/empty_state';
 import Lookback from 'features/score/containers/lookback';
 import WeightItem from 'features/score/components/weight_item';
 
-import styles from './weight_list.scss';
+import styles from './weight_list.module.scss';
 
 const EMPTY_HEADLINE = 'Which are the important events in your product?';
 const EMPTY_DESCRIPTION = 'Don\'t worry about getting it perfect - you can change it later';

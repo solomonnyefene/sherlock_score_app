@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import classnames from "classnames";
 import last from "lodash/last";
 
-import styles from "./slack_preview.scss";
+import styles from "./slack_preview.module.scss";
 import Logo from "../../../../../../assets/images/yellowbug.png";
 import Button from 'components/button_with_icon';
 import SlackPreviewText from './slack_preview_text';

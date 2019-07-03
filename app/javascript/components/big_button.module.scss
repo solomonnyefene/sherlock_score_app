@@ -1,0 +1,55 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.container {
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: top;
+  text-align: center;
+  padding: 30px 0;
+  margin-right: 20px;
+  width: 270px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  transition: all 500ms ease;
+  background: #f9f9fc;
+
+  &:not(.selected):not(:hover) svg path,
+  &:hover.disabled svg path {
+    fill: #ccd9d9 !important;
+  }
+
+  &:not(.disabled):hover,
+  &:not(.disabled).selected {
+    border-color: $newBlue;
+    background: white;
+  }
+
+  &.disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+}
+
+.icon {
+  height: 50px;
+  font-size: 50px;
+  margin-bottom: 10px;
+
+  svg {
+    width: 50px;
+  }
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $darkTextColor;
+}
+
+.subtitle {
+  height: 14px;
+  overflow: visible;
+  font-size: 14px;
+  color: $lightTextColor;
+  margin-top: 10px;
+}

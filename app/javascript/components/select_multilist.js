@@ -7,7 +7,7 @@ import find from 'lodash/find';
 import noop from 'lodash/noop';
 
 import MaterialIcon from 'material-icons-react';
-import styles from './select_multilist.scss';
+import styles from './select_multilist.module.scss';
 
 export default class SelectMultilist extends Component {
   static propTypes = {

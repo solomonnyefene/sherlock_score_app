@@ -1,0 +1,45 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.container {
+  height: 66px;
+  display: flex;
+  align-items: center;
+}
+
+.button {
+  .avatar {
+    display: inline-block;
+  }
+
+  .buttonName {
+    color: $white;
+    vertical-align: top;
+    padding-top: 10px;
+    display: inline-block;
+  }
+}
+
+.user {
+  padding-bottom: 10px;
+  line-height: 1.7em;
+  font-size: 14px;
+  border-bottom: 1px solid #dcdcdc;
+
+  .name {
+    color: $darkTextColor;
+  }
+
+  .email {
+    color: $lightTextColor;
+  }
+}
+
+.links {
+  border-top: 1px solid $borderColor;
+  padding: 10px 20px 20px;
+  line-height: 2.2em;
+}
+
+.link :global(a) {
+  color: $darkTextColor !important;
+}

@@ -1,0 +1,39 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+
+}
+
+/* This seems silly */
+.headingButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  right: 32px;
+
+  button {
+    margin-left: 8px;
+  }
+}
+
+.conditions {
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  border-top: none;
+
+  :global(.filter-v2-list > p) {
+    display: none;
+  }
+}
+
+.results {
+  padding: 30px;
+}
+
+.preview {
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+}

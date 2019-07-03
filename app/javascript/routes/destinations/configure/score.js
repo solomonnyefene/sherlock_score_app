@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import MaterialIcon from 'material-icons-react'
 import Button from 'components/button'
 import Toggle from 'react-toggle'
-import styles from './index.scss'
+import styles from './index.module.scss'
 import Slack from './slack'
 
 class Score extends Component {

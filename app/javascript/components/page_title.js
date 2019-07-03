@@ -5,7 +5,7 @@ import noop from 'lodash/noop';
 import AutosizeInput from 'react-input-autosize';
 
 import Icon from 'components/core/icon';
-import styles from './page_title.scss';
+import styles from './page_title.module.scss';
 
 export const BADGE_TYPES =
 {

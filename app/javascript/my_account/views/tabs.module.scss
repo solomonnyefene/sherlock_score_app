@@ -1,0 +1,196 @@
+@import '../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  background: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  margin: 25px;
+  padding: 20px 50px 50px;
+  position: relative;
+
+  &.noPadding {
+    padding: 0!important;
+  }
+}
+
+.center {
+  text-align: center;
+}
+
+.category {
+  width: 50%;
+  display: inline-block;
+  vertical-align: top;
+  padding-bottom: 40px;
+}
+
+.header {
+  margin: 20px 0;
+  font-size: 1.2em;
+}
+
+.field {
+  font-weight: bold;
+  line-height: 1.7em;
+}
+
+.value {
+  padding-left: 10px;
+  line-height: 1.7em;
+  min-width: 20px;
+}
+
+.change {
+  padding-left: 10px;
+  color: $linkColor;
+  cursor: pointer;
+}
+
+.inputField {
+  padding-bottom: 10px;
+}
+
+.label {
+  display: block;
+  font-weight: bold;
+  line-height: 1.7em;
+}
+
+.input {
+  line-height: 1.7em;
+}
+
+.button,
+.primaryButton {
+  background-color: $secondaryButton;
+  padding: 10px 15px;
+  border-radius: 4px;
+  color: $lightTextColor;
+  border: 1px solid $borderColor;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background-color: $primaryButton;
+  color: $contentBackground;
+  width: 100%;
+}
+
+.tile {
+  margin: 0 10px;
+  padding: 0 0 20px;
+  display: inline-block;
+  width: 250px;
+  border: 1px solid $borderColor;
+  vertical-align: top;
+  border-radius: 4px;
+}
+
+.tiles {
+  margin-top: 20px;
+}
+
+.planName {
+  padding: 10px;
+  color: $contentBackground;
+}
+
+.tile .planName {
+  background-color: $detective;
+}
+
+.tile:first-child .planName {
+  background-color: $sherlock;
+}
+
+.tile:last-child .planName {
+  background-color: $apprentice;
+}
+
+.features {
+  border-top: 1px solid $borderColor;
+  padding: 10px 20px;
+}
+
+.feature {
+  line-height: 1.7em;
+}
+
+.tiny {
+  font-size: 0.7em;
+  font-weight: normal;
+  margin-bottom: 20px;
+}
+
+.price {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 2em;
+}
+
+.buttonGroup {
+  padding-top: 50px;
+}
+
+.inviteContainer {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+
+  a.inviteButton {
+    padding: 8px 15px;
+    border-color: #39C99C;
+    background: #39C99C;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+
+  }
+
+  .table {
+    overflow: visible !important;
+  }
+
+.dropdown {
+  height: 50px;
+
+  :global(.popup-container.blue.min) {
+    margin: -20px 0 0 -60px;
+  }
+}
+
+.rolesButton {
+  color: $darkTextColor;
+}
+
+.popupContainer {
+  border: 2px solid $borderColor;
+  border-radius: 4px;
+}
+
+.user {
+  padding: 10px 20px;
+  line-height: 1.7em;
+
+  .name {
+    color: $darkTextColor;
+  }
+
+  .email {
+    color: $lightTextColor;
+  }
+}
+
+.links {
+  border-top: 1px solid $borderColor;
+  padding: 10px 20px 20px;
+  line-height: 2.2em;
+}
+
+.link :global(a) {
+  color: $darkTextColor !important;
+}
+
+}

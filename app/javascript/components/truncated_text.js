@@ -4,7 +4,7 @@ import isNumber from 'lodash/isNumber';
 import PropTypes from 'prop-types';
 
 import TooltipButton from 'components/core/tooltip_button';
-import styles from './truncated_text.scss';
+import styles from './truncated_text.module.scss';
 
 export default class TruncatedText extends React.Component {
   static propTypes = {

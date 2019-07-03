@@ -11,7 +11,7 @@ import ComparisonBase from 'components/activity_table/containers/comparison_base
 import { NumberCell, RateCompare } from 'components/new_table/cells';
 import { round } from 'util/format';
 import { titleize } from 'util/format';
-import styles from './activity_table.scss';
+import styles from './activity_table.module.scss';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', key: 0 },

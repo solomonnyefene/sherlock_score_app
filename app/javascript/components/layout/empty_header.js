@@ -1,6 +1,6 @@
 import React from 'react';
 
-import style from './header.scss';
+import style from './header.module.scss';
 import logo from '../../../assets/images/sherlock.png';
 
 const EmptyHeader = () => (

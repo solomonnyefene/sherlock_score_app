@@ -4,7 +4,7 @@ import { observer } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
 
-import styles from 'features/filters/components/edit/trait_editor.scss';
+import styles from 'features/filters/components/edit/trait_editor.module.scss';
 
 const NEGATES = [
   { label: 'Has trait', value: false, },

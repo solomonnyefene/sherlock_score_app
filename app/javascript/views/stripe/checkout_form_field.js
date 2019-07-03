@@ -3,7 +3,7 @@ import classnames from 'classnames';
 import { noop } from 'underscore';
 import React, { Component } from 'react';
 
-import styles from './checkout_form_field.scss';
+import styles from './checkout_form_field.module.scss';
 
 class CheckoutFormField extends Component {
   static propTypes = {

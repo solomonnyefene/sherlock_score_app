@@ -1,0 +1,45 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    opacity: 1
+  }
+
+  60% {
+    transform: translateY(15px);
+    opacity: 0;
+  }
+}
+
+.dot {
+  border-radius: 50%;
+  background-color: $contrastBackground;
+  margin: 10px;
+  height: 25px;
+  width: 25px;
+  animation: bounce 1.5s infinite ease;
+}
+
+.dot.small {
+  height: 10px;
+  width: 10px;
+  background-color: $primaryButton;
+}
+
+.dot:nth-child(4) {
+  animation-delay: .4s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: .3s;
+}
+
+.dot:nth-child(2) {
+  animation-delay: .2s;
+}

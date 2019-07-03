@@ -8,7 +8,7 @@ import { pluralize, round } from 'util/format';
 import { segmentPath } from 'features/segments/routes/helpers';
 import LoadingTable from 'components/loading/table';
 
-import styles from 'features/segments/components/index/segments_table.scss';
+import styles from 'features/segments/components/index/segments_table.module.scss';
 
 @observer
 class SegmentsTable extends Component {

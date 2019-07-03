@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import styles from './expandable_link.scss';
+import styles from './expandable_link.module.scss';
 import { titleize } from 'util/format';
 
 class ExpandableLink extends Component {

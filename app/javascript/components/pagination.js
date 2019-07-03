@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import _ from 'underscore';
 import MaterialIcon from 'material-icons-react';
 
-import styles from './pagination.scss';
+import styles from './pagination.module.scss';
 
 const preventDefault = function (event) {
   event.preventDefault();

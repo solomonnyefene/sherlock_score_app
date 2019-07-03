@@ -1,0 +1,72 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.chartHeader {
+  padding: 30px;
+  font-weight: bold;
+  font-size: 18px;
+  border-bottom: 1px solid $borderColor;
+}
+
+.chartBody {
+  display: flex;
+  flex-direction: row;
+}
+
+.chartMetrics {
+  text-align: center;
+  display: flex;
+  flex: 1;
+
+  .pieAndLabel {
+    flex: 1;
+    align-self: center;
+  }
+
+  .donutWrapper {
+    & > div {
+      margin: 0 auto;
+    }
+  }
+
+  .numberWrapper {
+    margin-top: 20px;
+    color: $darkTextColor;
+    font-size: 12px;
+  }
+}
+
+.chartContainer {
+  flex: 3;
+  
+  .chartTitle {
+    padding: 20px 10px;
+    display: flex;
+
+    h6 {
+      flex: 1;
+      padding-left: 35px;
+    }
+  }
+  .chart {
+    min-height: 250px;
+    padding-bottom: 30px;
+  }
+}
+
+.selectContainer {	
+  margin-top: -6px;	
+  margin-right: 40px;
+}
+
+.metricSelectContainer {
+  width: auto;
+}
+
+.metricSelectValue {
+  font-size: 18px;
+  background: $white;
+
+  & > span {
+    overflow: visible!important;
+  }
+}

@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import classNames from 'classnames'
-import styles from './index.scss'
+import styles from './index.module.scss'
 import { Link } from 'react-router-dom'
 import Heading from 'components/layout/heading'
 import Notification from 'components/notification'

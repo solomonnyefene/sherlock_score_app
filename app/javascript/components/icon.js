@@ -1,7 +1,7 @@
 import { isObject, extend, isString } from 'underscore';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import styles from './icon.scss';
+import styles from './icon.module.scss';
 
 const ICONS = {
   ADD:                   'fa-plus',

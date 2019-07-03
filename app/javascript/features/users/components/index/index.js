@@ -24,7 +24,7 @@ import ToggleMenu from "components/toggle_menu";
 import { BreakdownTable } from "features/breakdown_table";
 import { track } from "util/track";
 
-import styles from "./index.scss";
+import styles from "./index.module.scss";
 
 @observer
 class Index extends React.Component {
