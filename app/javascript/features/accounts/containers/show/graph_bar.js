@@ -6,6 +6,7 @@ import filter from 'lodash/filter';
 import {
   BarChart,
   Bar,
+  Cell,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -36,12 +37,14 @@ export default ({
   lookback,
 }) => {
   const [frequency, setFrequency] = useState([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   useFetch({
     method: 'get',
     url: `${accountDaysActivePath(id)}?lookback=${lookback}`,
     callback: (over_time) => {
       setFrequency(over_time);
+      setSelectedIndex(over_time.length - 1);
     }
   });
 
@@ -96,6 +99,10 @@ export default ({
     };
   };
 
+  const handleClick = (data, index) => {
+    setSelectedIndex(index);
+  };
+
   const Title = () => {
     const active = filter(frequency, ({ count }) => (count > 0));
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).name;
@@ -125,38 +132,53 @@ export default ({
     );
   };
 
+  const data = frequency ? frequency.map(parseData).reverse() : [];
+
   return (
-    <div className={styles.container}>
-      <div className={styles.title}>
-        <Title />
-      </div>
-      <div className={styles.graph}>
-        <ResponsiveContainer
-          width="100%"
-          height={parseInt(styles.graphHeight)}
-        >
-          <BarChart
-            height={300}
-            data={frequency.map(parseData).reverse()}
+    <React.Fragment>
+      <div className={styles.container}>
+        <div className={styles.title}>
+          <Title />
+        </div>
+        <div className={styles.graph}>
+          <ResponsiveContainer
+            width="100%"
+            height={parseInt(styles.graphHeight)}
           >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              axisLine={false}
-            />
-            <XAxis dataKey="days_ago" axisLine={false} tickLine={false} />
-            <YAxis
-              dataKey="count"
-              axisLine={false}
-              tickLine={false}
-              allowDecimals={false}
-              tick={<YAxisTick />}
-            />
-            <Tooltip cursor={false} content={CustomTooltip} />
-            <Bar dataKey="count" fill="#053692" />
-          </BarChart>
-        </ResponsiveContainer>
+            <BarChart
+              data={data}
+              height={300}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                axisLine={false}
+              />
+              <XAxis dataKey="days_ago" axisLine={false} tickLine={false} />
+              <YAxis
+                dataKey="count"
+                axisLine={false}
+                tickLine={false}
+                allowDecimals={false}
+                tick={<YAxisTick />}
+              />
+              <Tooltip cursor={false} content={CustomTooltip} />
+              <Bar dataKey="count" onClick={handleClick}>
+                {data.map((entry, index) => (
+                  <Cell
+                    cursor="pointer"
+                    key={`cell-${index}`}
+                    fill={index === selectedIndex ? '#538fd8' : '#053692'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-    </div>
+      <div>
+        {/* Table goes here */}
+      </div>
+    </React.Fragment>
   );
 };
