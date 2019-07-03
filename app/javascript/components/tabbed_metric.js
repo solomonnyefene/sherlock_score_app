@@ -23,7 +23,16 @@ class TabbedMetric extends Component {
       name: PropTypes.string.isRequired,
       render: PropTypes.func.isRequired,
     })).isRequired,
+    fullWidth: PropTypes.bool,
+    breakLine: PropTypes.bool,
+    smallTitle: PropTypes.bool,
     onChangeLookback: PropTypes.func,
+  };
+
+  static defaultProps = {
+    fullWidth: false,
+    breakLine: false,
+    smallTitle: false,
   };
 
   constructor ({ tabs, activeIndex }) {
@@ -47,8 +56,13 @@ class TabbedMetric extends Component {
     return findWhere(tabs, { key: activeTab });
   }
 
-  _renderTab ({ key, name, ...tab }) {
+  _renderTab ({ key, name, onClick, ...tab }) {
     const { activeTab } = this.state;
+    const {
+      fullWidth,
+      breakLine,
+      smallTitle,
+    } = this.props;
 
     const metrics = [{
       key,
@@ -58,25 +72,46 @@ class TabbedMetric extends Component {
 
     const classname = classNames(styles.metricsContainer, {
       [styles.active]: activeTab === key,
+      [styles.minWidth]: !fullWidth,
     });
+
+    const tabContainerClassname = classNames(styles.tabContainer, {
+      [styles.fullWidth]: fullWidth,
+    });
+
+    const handleClick = () => {
+      if (onClick) {
+        onClick();
+      }
+
+      this._tabTo(key);
+    };
 
     return (
       <div
         key={key}
-        className={styles.tabContainer}
-        onClick={() => this._tabTo(key)}
+        onClick={handleClick}
+        className={tabContainerClassname}
       >
         <MetricsCard
           metrics={metrics}
+          breakLine={breakLine}
           containerClassnames={classname}
+          titleClassnames={smallTitle ? styles.metricTitle : undefined}
         />
       </div>
     );
   }
 
   renderTabs = tabs => {
+    const { fullWidth } = this.props;
+
+    const classnames = classNames(styles.tabs, {
+      [styles.fullWidth]: fullWidth,
+    });
+
     return Boolean(tabs.length) && (
-      <div className={styles.tabs}>
+      <div className={classnames}>
         { tabs.map(tab => this._renderTab(tab)) }
       </div>
     );

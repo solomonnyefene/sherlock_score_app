@@ -10,9 +10,10 @@ import TabbedView from "components/tabbed_view";
 import PageTitle from "components/page_title";
 import PageHeader from "components/page_header";
 
-import Graph from "./graph";
+import Metrics from "./metrics";
 import Segments from "components/segments";
 import Button from "components/button_with_icon";
+import GraphBar from "features/accounts/containers/show/graph_bar";
 import GlobalSearch from "features/global_search/containers/index";
 import UsersTable from "features/users/containers/index/users_table";
 import ActivityTable from "features/users/containers/show/activity_table";
@@ -93,7 +94,9 @@ export default class AccountDetails extends Component {
       overall_scored_events,
       recently_scored_events,
       activation_rate = 0,
-      activation_steps = []
+      activation_steps = [],
+      frequency,
+      adoption,
     } = this.props.lookup;
 
     const scoreId = this.props.scoresStore.currentScoreId;
@@ -150,10 +153,11 @@ export default class AccountDetails extends Component {
           </div>
           <div className={styles.right}>
             <Card className={styles.chartCard}>
-              <Graph
+              <Metrics
                 id={id}
+                currentAdoption={adoption}
+                currentFrequency={frequency}
                 scoreOverTime={scoreOverTime}
-                lookback={lookback}
               />
             </Card>
             <Card className={styles.tableCard}>
@@ -161,11 +165,17 @@ export default class AccountDetails extends Component {
                 <TabbedView.View tab="users" label="Users">
                   <UsersTable account={id} />
                 </TabbedView.View>
-                <TabbedView.View tab="activity" label="Activity breakdown">
+                <TabbedView.View tab="activity" label="Activity">
                   <ActivityTable
                     id={id}
                     scope="accounts"
                     entityName={nameLabel}
+                  />
+                </TabbedView.View>
+                <TabbedView.View tab="days_active" label="Days active">
+                  <GraphBar
+                    id={id}
+                    lookback={lookback}
                   />
                 </TabbedView.View>
               </TabbedView>
