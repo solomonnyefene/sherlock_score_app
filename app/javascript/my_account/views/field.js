@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextInput from 'components/core/text_input';
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 
 class Field extends Component {
   state = {

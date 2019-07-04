@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import Collapse, { Panel } from 'rc-collapse';
 import 'rc-collapse/assets/index.css';
 
-import styles from './index.scss';
+import styles from './index.module.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
 import Title from 'features/registration/components/shared/title';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';

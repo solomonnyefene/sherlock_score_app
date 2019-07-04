@@ -1,0 +1,20 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.select {
+  background: #eeeeee;
+  padding: 0 10px 0 20px;
+  line-height: 36px;
+  border: 1px solid $borderColor;
+  width: 110px;
+  border-radius: 1px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  
+  float: right;
+
+  select {
+    color: $grayMidnight;
+    font-weight: bold;
+  }
+}

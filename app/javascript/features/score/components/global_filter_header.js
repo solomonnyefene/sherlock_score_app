@@ -5,7 +5,7 @@ import { noop, find } from 'lodash';
 import ReactSelect from 'react-select';
 import cx from 'classnames';
 
-import styles from 'features/score/components/global_filter.scss';
+import styles from 'features/score/components/global_filter.module.scss';
 
 const OPTIONS = [
   { value: 'all', label: 'all users' },

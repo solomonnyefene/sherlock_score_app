@@ -13,7 +13,7 @@ import { SCOPES, LIST_TYPES } from "features/filters/constants";
 import { injectStores } from 'lib/stores';
 import isValid from 'lib/is_valid';
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
-import styles from './segment.scss';
+import styles from './segment.module.scss';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 export const mapToRequest = (trigger) => {

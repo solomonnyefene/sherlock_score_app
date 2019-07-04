@@ -13,7 +13,7 @@ import EventsAndWeights from 'features/score/components/events_and_weights';
 import GlobalFilter from 'features/score/containers/global_filter';
 import Loading from 'components/loading';
 
-import style from './edit.scss';
+import style from './edit.module.scss';
 
 @observer
 class Edit extends Component {

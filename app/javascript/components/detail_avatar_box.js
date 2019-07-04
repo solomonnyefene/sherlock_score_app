@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import isNil from 'lodash/isNil';
 
 import { post, destroy } from 'util/request_helpers';
-import styles from './detail_avatar_box.scss';
+import styles from './detail_avatar_box.module.scss';
 import AvatarBox from 'components/avatar_box';
 
 const REQUESTS = {

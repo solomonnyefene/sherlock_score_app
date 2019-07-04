@@ -2,8 +2,8 @@ import React from 'react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
 import startCase from 'lodash/startCase';
 
-import styles from './line.scss';
-import theme from '../../lib/ui_common/score_theme.scss';
+import styles from './line.module.scss';
+import theme from '../../lib/ui_common/score_theme.module.scss';
 
 const XAxisTick = ({ x, y, stroke, payload, hideDate }) => {
   return hideDate ? null : (

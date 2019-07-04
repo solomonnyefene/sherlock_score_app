@@ -3,7 +3,7 @@ import map from 'lodash/map';
 import find from 'lodash/find';
 import classNames from 'classnames';
 
-import styles from './tabbed_view.scss';
+import styles from './tabbed_view.module.scss';
 
 export default class TabbedView extends React.Component {
   static View = ({ children }) => <div>{children}</div>;

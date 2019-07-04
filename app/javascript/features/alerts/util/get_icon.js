@@ -1,7 +1,7 @@
 import React from "react";
 import SlackLogo from "features/alerts/assets/slack";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import styles from "./get_icon.scss";
+import styles from "./get_icon.module.scss";
 import classNames from "classnames";
 
 const All = type => {

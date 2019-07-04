@@ -1,0 +1,24 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.card {
+  background: $white;
+  margin: 30px;
+  margin-bottom: 0;
+  border: 1px solid $borderColor;
+  border-radius: 3px;
+  font-size: 14px;
+
+  h5 {
+    font-weight: bold;
+    font-size: 18px;
+  }
+
+  h6 {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  p {
+    font-size: 14px;
+  }
+}

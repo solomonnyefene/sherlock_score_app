@@ -1,0 +1,25 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  text-align: right;
+}
+
+.label {
+  font-size: 16px;
+  color: $darkTextColor;
+}
+
+.lookbackContainer {
+  display: inline-block;
+  margin: 0 10px;
+}
+
+.tooltip {
+  margin-left: 10px;
+}
+
+.tooltipContent {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}

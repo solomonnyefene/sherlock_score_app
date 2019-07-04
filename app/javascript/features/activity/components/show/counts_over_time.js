@@ -6,8 +6,8 @@ import { round } from 'util/format';
 import Select from 'components/km_select';
 import moment from 'moment';
 import classNames from 'classnames';
-import lineStyles from 'components/charts/line.scss';
-import styles from './counts_over_time.scss';
+import lineStyles from 'components/charts/line.module.scss';
+import styles from './counts_over_time.module.scss';
 
 const DATE_FORMAT = 'll';
 const DATA_X = 'Count';

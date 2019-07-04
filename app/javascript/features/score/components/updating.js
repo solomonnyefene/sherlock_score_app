@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import icon from '../../../../assets/images/sherlock_bug.png';
 import LoadingDots from 'components/loading_dots';
 
-import styles from 'features/score/components/updating.scss';
+import styles from 'features/score/components/updating.module.scss';
 
 class Updating extends Component {
   render () {

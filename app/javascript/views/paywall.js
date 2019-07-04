@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import EmptyHeader from 'components/layout/empty_header';
 import Footer from 'components/layout/footer';
 import PlansTab from 'my_account/views/plans_tab';
-import styles from 'my_account/views/tabs.scss';
+import styles from 'my_account/views/tabs.module.scss';
 
 class Paywall extends Component {
   render () {

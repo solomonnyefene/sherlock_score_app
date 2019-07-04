@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { noop } from 'underscore';
 
-import styles from './slider.scss';
+import styles from './slider.module.scss';
 
 class Slider extends Component {
   static propTypes = {

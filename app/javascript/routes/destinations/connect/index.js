@@ -1,8 +1,8 @@
 import React, { Component } from 'react'
 
 const PROVIDER_COMPONENTS = {
-  segment: () => System.import('./segment').then(module => module.default),
-  appcues: () => System.import('./appcues').then(module => module.default)
+  segment: () => import('./segment').then(module => module.default),
+  appcues: () => import('./appcues').then(module => module.default)
 }
 
 class Connect extends Component {

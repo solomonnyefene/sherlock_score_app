@@ -2,7 +2,7 @@ import React from "react";
 import PropTypes from "prop-types";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
 
-import styles from "./activity_table.scss";
+import styles from "./activity_table.module.scss";
 import Table from "components/new_table";
 import KpiModal from "components/kpi_modal/containers/kpi_modal";
 import {

@@ -1,0 +1,130 @@
+@import "lib/ui_common/score_theme.module.scss";
+
+$graphHeight: 300;
+$graphMargin: 30;
+
+:export {
+  graphHeight: $graphHeight;
+}
+
+.container {
+  background: $white;
+  padding: 30px;
+  padding-bottom: 1px;
+  margin-bottom: 0;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: [title] 40px [metric] auto [graph] (
+      ($graphHeight + $graphMargin) * 1px
+    ) [description] auto [expand] 30px;
+}
+.containerExpanded {
+  grid-template-rows: [title] 40px [metric] auto [graph] (
+      ($graphHeight + $graphMargin) * 2px
+    ) [description] auto [expand] 30px;
+
+  .graph {
+    margin-top: 20px;
+  }
+}
+
+.containerHover {
+  border-color: $linkColor;
+  border-width: 2px;
+  padding: 29px;
+  padding-bottom: 0;
+}
+
+.title {
+  grid-column-start: span 12;
+  grid-row-start: title;
+  display: flex;
+  justify-content: space-between;
+}
+
+.metric {
+  grid-column-start: span 12;
+  grid-row-start: metric;
+}
+
+.graph {
+  grid-column-start: span 12;
+  grid-row-start: graph;
+
+  & svg {
+    overflow: visible;
+  }
+
+  & text {
+    fill: $lightTextColor;
+  }
+}
+
+.description {
+  grid-column-start: span 12;
+  grid-row-start: description;
+  font-weight: normal;
+  color: $lightTextColor;
+}
+
+.expand {
+  grid-column-start: 12;
+  grid-row-start: expand;
+
+  position: relative;
+  left: 20px;
+  text-align: right;
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover {
+    color: $linkColor;
+  }
+}
+
+.popupWrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex !important;
+}
+
+.popupContainer {
+  margin: auto;
+  width: 80vw;
+}
+
+.tootip {
+  border: 1px solid #ddd;
+  border-radius: 2px;
+  background-color: #fff;
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 18px;
+  min-width: 110px;
+
+  > h6 {
+    margin-bottom: 5px;
+  }
+
+  > p {
+    font-size: 14px;
+    font-weight: 400;
+  }
+}
+
+:global {
+  .recharts-layer.recharts-bar-rectangle .recharts-rectangle:hover {
+    fill: $ligthBlue;
+  }
+}

@@ -10,7 +10,7 @@ import {
   faTimesCircle
 } from "start_up/FontAwesome";
 import Failure from "./error";
-import styles from "./index.scss";
+import styles from "./index.module.scss";
 import Success from "./success";
 
 const getIcon = {

@@ -6,7 +6,7 @@ import some from 'lodash/some';
 import { injectStores } from 'lib/stores';
 import { get } from 'util/request_helpers';
 import Results from 'features/global_search/components/results';
-import styles from './index.scss';
+import styles from './index.module.scss';
 import TextInput from 'components/core/text_input';
 import Popup from 'components/popup';
 

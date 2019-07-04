@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Table from 'components/table/simple';
 import lookup from 'decorators/lookup';
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 import cx from 'classnames'
 import moment from 'moment'
 import InviteTeamMemberModal from 'modals/invite_team_member_modal'

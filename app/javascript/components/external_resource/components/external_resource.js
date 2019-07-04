@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import styles from './external_resource.scss';
+import styles from './external_resource.module.scss';
 
 class ExternalResource extends React.Component {
   static propTypes = {

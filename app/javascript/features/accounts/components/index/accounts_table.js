@@ -6,7 +6,7 @@ import { noop } from "lodash";
 import Table from "components/new_table";
 import { round, numeric, lastActive, tenure, percentage } from "util/format";
 import LoadingTable from "components/loading/table";
-import styles from "./accounts_table.scss";
+import styles from "./accounts_table.module.scss";
 import {
   Company,
   Donut,

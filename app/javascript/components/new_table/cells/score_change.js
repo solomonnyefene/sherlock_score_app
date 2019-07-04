@@ -1,7 +1,7 @@
 import React from 'react';
 import { isNumber } from 'lodash';
 import { round } from 'util/format'
-import styles from './score_change.scss';
+import styles from './score_change.module.scss';
 
 const EMOJI_WORTHY = 0.10;
 

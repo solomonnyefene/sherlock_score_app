@@ -5,7 +5,7 @@ import TextInput from 'components/core/text_input';
 import Event from 'features/score/components/event';
 import SearchController from 'util/search_controller';
 
-import styles from './event_list.scss';
+import styles from './event_list.module.scss';
 
 @observer
 class EventList extends Component {

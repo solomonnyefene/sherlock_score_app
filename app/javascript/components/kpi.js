@@ -21,8 +21,8 @@ import { injectStores } from 'lib/stores';
 import Metric from 'components/metric';
 import IconToggle from 'components/icon_toggle';
 import Popup from 'components/popup';
-import theme from 'lib/ui_common/score_theme.scss';
-import styles from './kpi.scss';
+import theme from 'lib/ui_common/score_theme.module.scss';
+import styles from './kpi.module.scss';
 import LoadingDots from 'components/loading_dots';
 
 const RANGE_BUFFER = 0.1;

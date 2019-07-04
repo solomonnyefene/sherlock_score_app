@@ -4,7 +4,7 @@ import classnames from 'classnames'
 import { NavLink } from 'react-router-dom'
 import isNumber from 'lodash/isNumber'
 
-import styles from './page_header.scss'
+import styles from './page_header.module.scss'
 
 const PageHeader = props => {
   const { box, title, actions, className, scoreId, showNavigation } = props

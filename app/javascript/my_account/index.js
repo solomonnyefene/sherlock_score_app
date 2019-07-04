@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import classNames from 'classnames';
-import styles from './index.scss';
+import styles from './index.module.scss';
 import Tabs from 'users/components/tabs';
 
 import AccountTab from './views/account_tab';

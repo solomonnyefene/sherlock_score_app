@@ -7,7 +7,7 @@ import EditFilter from 'views/filters/edit';
 import Notice from 'components/core/notice';
 import FilterOptions from 'views/filters/filter_options';
 
-import styles from 'features/score/components/global_filter.scss';
+import styles from 'features/score/components/global_filter.module.scss';
 
 @observer
 class GlobalFilter extends Component {

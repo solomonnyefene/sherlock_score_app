@@ -9,7 +9,7 @@ import Notice from 'components/core/notice';
 import SegmentTitle from 'components/segment_title';
 import Preview from 'features/segments/containers/shared/preview';
 
-import styles from 'features/segments/components/shared/edit.scss';
+import styles from 'features/segments/components/shared/edit.module.scss';
 
 const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of custom segments';
 const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing custom segments.';

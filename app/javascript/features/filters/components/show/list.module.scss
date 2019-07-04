@@ -1,0 +1,18 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.operand {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: top;
+}
+
+.operandSteps {
+  width: 100%;
+  padding: 20px 0 15px 0;
+  border-bottom: 1px solid $borderColor;
+  box-sizing: border-box;
+
+  &:first-child {
+    padding-top: 0;
+  }
+}

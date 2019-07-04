@@ -9,7 +9,7 @@ import Results from 'features/segments/containers/show/results';
 import { titleize } from 'util/format';
 import { segmentsPath, segmentsEditPath } from 'features/segments/routes/helpers';
 
-import styles from 'features/segments/components/show/show.scss';
+import styles from 'features/segments/components/show/show.module.scss';
 
 @observer
 class Show extends Component {

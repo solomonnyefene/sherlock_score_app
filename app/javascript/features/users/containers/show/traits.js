@@ -11,7 +11,7 @@ import AdoptionRate from 'components/adoption_rate';
 import TraitList from 'components/trait_list';
 import { Link } from 'react-router-dom';
 import { lastActive, tenure } from 'util/format';
-import styles from 'components/trait_list.scss';
+import styles from 'components/trait_list.module.scss';
 
 
 export default ({

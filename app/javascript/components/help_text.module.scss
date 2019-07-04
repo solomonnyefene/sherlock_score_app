@@ -1,0 +1,13 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.tooltipBtnContainer {
+  overflow: visible;
+}
+
+.tooltipBtn {
+  margin-right: -6px;
+
+  & a {
+    color: $darkTextColor;
+  }
+}

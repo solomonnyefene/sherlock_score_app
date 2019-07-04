@@ -8,7 +8,7 @@ import {
   adoptionPath
 } from "features/activity/routes/helpers";
 import PageHeader from "./page_header";
-import styles from "./index.scss";
+import styles from "./index.module.scss";
 import first from "lodash/first";
 import last from "lodash/last";
 import capitalize from "lodash/capitalize";

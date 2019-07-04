@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import OutsideClickHandler from 'react-outside-click-handler';
 
-import styles from './kpi_modal.scss';
+import styles from './kpi_modal.module.scss';
 import Popup from 'components/popup';
 import Kpi from 'components/kpi';
 

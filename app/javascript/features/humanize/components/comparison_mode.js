@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
 import { find, } from 'lodash';
 
-import styles from 'features/humanize/components/humanize.scss';
+import styles from 'features/humanize/components/humanize.module.scss';
 
 const HumanizeComparisonMode = (props) => {
   const {

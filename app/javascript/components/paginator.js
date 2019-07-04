@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { noop } from 'lodash';
 import Pagination from 'components/pagination';
 
-import styles from './paginator.scss';
+import styles from './paginator.module.scss';
 
 const RESULTS_PER_PAGE = [
   { key: 10, name: '10' },

@@ -1,0 +1,17 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  display: grid;
+  grid-template-columns: 212px 212px;
+
+  input[type="text"],
+  input[type="number"] {
+    width: 35px;
+    border-radius: 5px;
+    border: 1px solid $borderColor;
+    font-size: 16px;
+    padding: 8px;
+    margin-right: 5px;
+    margin-left: 5px;
+  }
+}

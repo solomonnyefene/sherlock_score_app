@@ -1,0 +1,28 @@
+@import '../../lib/ui_common/theme.module.scss';
+
+.tabs {
+  position: absolute;
+  top: 185px;
+  left: 32px;
+  line-height: 20px;
+  font-size: 12px;
+  padding-bottom: 9px;
+
+  a {
+    color: $graySlate;
+    font-weight: normal;
+    text-transform: uppercase;
+    margin-right: 32px;
+    cursor: pointer;
+    padding-bottom: 8px;
+  }
+
+  a.active {
+    color: $blueMedium;
+    border-bottom: 4px solid $blueMedium;
+  }
+}
+
+.content {
+  padding: 32px;
+}

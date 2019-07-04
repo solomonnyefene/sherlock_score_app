@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import Button from 'components/button'
-import styles from './index.scss'
-import listStyles from './slack.scss'
+import styles from './index.module.scss'
+import listStyles from './slack.module.scss'
 import MaterialIcon from 'material-icons-react'
 import Select from 'components/km_select'
 import currentProductStore from 'features/current_product/store';

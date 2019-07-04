@@ -1,6 +1,6 @@
 import React from "react";
 import classnames from "classnames";
-import styles from "./group_button.scss";
+import styles from "./group_button.module.scss";
 import { noop } from "lodash";
 
 export default ({ buttons, onClick = noop, value }) => (

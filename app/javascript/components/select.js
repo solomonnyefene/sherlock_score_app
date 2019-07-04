@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import { Link } from 'react-router-dom'
 
 import MaterialIcon from 'material-icons-react';
-import styles from './select.scss';
+import styles from './select.module.scss';
 import SearchField from './search-field'
 
 export default class Select extends Component {

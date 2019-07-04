@@ -8,7 +8,7 @@ import ErrorList from 'features/filters/components/error_list';
 import EditModal from 'features/filters/containers/edit/modal';
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 
-import styles from 'features/filters/components/show/node.scss';
+import styles from 'features/filters/components/show/node.module.scss';
 
 @observer
 class Node extends Component {

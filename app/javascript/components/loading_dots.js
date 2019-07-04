@@ -1,7 +1,7 @@
 import React from 'react';
 import classnames from 'classnames';
 
-import styles from 'components/loading_dots.scss';
+import styles from 'components/loading_dots.module.scss';
 
 export default ({ small = false }) => {
   const dotClasses = classnames(styles.dot, {

@@ -5,11 +5,11 @@ import last from 'lodash/last';
 import isFunction from 'lodash/isFunction';
 
 import Select from 'components/km_select';
-import theme from '../../../../lib/ui_common/score_theme.scss';
+import theme from '../../../../lib/ui_common/score_theme.module.scss';
 import LineChart from 'components/charts/line';
 import Donut from 'components/donut';
 import Delta from 'components/delta';
-import styles from './graph.scss';
+import styles from './graph.module.scss';
 import { round } from 'util/format';
 import PercentageColors, { colors } from 'util/percentage_colors';
 

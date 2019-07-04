@@ -8,7 +8,7 @@ import Show from 'features/segments/components/show/show';
 import Updating from 'features/segments/containers/show/updating';
 import { track } from 'util/track';
 
-import styles from 'features/segments/components/shared/edit.scss';
+import styles from 'features/segments/components/shared/edit.module.scss';
 
 const stores = {
   segmentsStore: 'segmentsStore',

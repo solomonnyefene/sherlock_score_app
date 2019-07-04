@@ -15,7 +15,7 @@ import Channel from 'features/alerts/components/show/channel';
 import Trigger from 'features/alerts/components/show/trigger/trigger.view';
 import * as Triggers from 'features/alerts/components/show/trigger/index';
 import Frequency from 'features/alerts/components/show/frequency';
-import styles from './details.scss';
+import styles from './details.module.scss';
 import PreviewStatus from './preview_status/preview_status';
 import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';

@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import map from 'lodash/map';
 import isArray from 'lodash/isArray';
 
-import styles from './title.scss';
+import styles from './title.module.scss';
 
 const renderSubtitle = subtitle => {
   return isArray(subtitle)

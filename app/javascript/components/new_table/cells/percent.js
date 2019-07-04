@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './percent.scss';
+import styles from './percent.module.scss';
 import { round } from 'util/format';
 
 const Percent = ({ value }) => {

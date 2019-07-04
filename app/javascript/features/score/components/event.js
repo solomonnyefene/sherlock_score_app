@@ -7,7 +7,7 @@ import MaterialIcon from 'material-icons-react';
 import ReactTooltip from 'react-tooltip';
 import numeral from 'numeral';
 
-import styles from './event_list.scss';
+import styles from './event_list.module.scss';
 import { numeric } from 'util/format';
 
 @observer

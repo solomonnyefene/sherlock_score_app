@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import Table from 'components/table/simple';
 import { round } from 'util/format';
 
-import styles from './preview.scss';
+import styles from './preview.module.scss';
 
 const COLUMNS = {
   user: [

@@ -1,7 +1,7 @@
 import React from 'react';
 import classnames from 'classnames';
 
-import styles from './menu_dropdown.scss';
+import styles from './menu_dropdown.module.scss';
 
 export default class MenuDropdown extends React.Component {
   state = {

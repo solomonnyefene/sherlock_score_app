@@ -1,7 +1,7 @@
 import React from 'react';
 import capitalize from 'lodash/capitalize';
 
-import styles from './help.scss';
+import styles from './help.module.scss';
 import ActivationItem from 'features/activation/components/shared/activation_item';
 
 const STEPS = [

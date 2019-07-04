@@ -10,7 +10,7 @@ import NoTenure from "components/no_tenure";
 import TraitList from "components/trait_list";
 import AdoptionRate from "components/adoption_rate";
 import { lastActive, tenure } from "util/format";
-import styles from "components/trait_list.scss";
+import styles from "components/trait_list.module.scss";
 
 export default ({
   totaPeopleCount,

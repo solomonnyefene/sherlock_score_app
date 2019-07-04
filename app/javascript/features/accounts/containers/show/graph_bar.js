@@ -14,7 +14,7 @@ import {
   CartesianGrid
 } from 'recharts';
 
-import styles from './graph_bar.scss';
+import styles from './graph_bar.module.scss';
 import Avatar from 'components/avatar';
 import { numeric } from 'util/format';
 import useFetch from 'util/hooks/use_fecth';

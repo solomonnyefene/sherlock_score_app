@@ -2,7 +2,7 @@ import React from 'react';
 
 import Select from 'components/km_select';
 import ActivityTable from 'features/users/components/show/activity_table';
-import styles from './activity_table.scss';
+import styles from './activity_table.module.scss';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', key: 0 },

@@ -6,10 +6,10 @@ import last from "lodash/last";
 import { numeric, percentage, round } from "util/format";
 import MetricsCard from "components/metrics_card";
 import lookup from "decorators/simple_lookup";
-import theme from "lib/ui_common/score_theme.scss";
+import theme from "lib/ui_common/score_theme.module.scss";
 import PercentageColors, { colors } from "util/percentage_colors";
 import isNil from "lodash/isNil";
-import styles from './stats.scss';
+import styles from './stats.module.scss';
 import StatsBar from "components/stats_bar";
 
 export default class StatsContainer extends React.Component {

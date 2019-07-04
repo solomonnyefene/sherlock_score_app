@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './donut.scss';
+import styles from './donut.module.scss';
 
 import Donut from 'components/donut';
 

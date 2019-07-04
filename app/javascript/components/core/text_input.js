@@ -2,7 +2,7 @@ import React  from 'react';
 import PropTypes from 'prop-types';
 import { clone } from 'underscore';
 
-import styles from './text_input.scss';
+import styles from './text_input.module.scss';
 import Keycodes from 'util/keycodes';
 
 export default class TextInput extends React.Component {

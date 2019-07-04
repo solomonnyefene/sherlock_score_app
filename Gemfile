@@ -2,6 +2,8 @@
 
 source 'https://rubygems.org'
 
+ruby '2.6.3'
+
 gem 'mysql2'
 gem 'rails', '~> 5.2'
 
@@ -34,7 +36,7 @@ gem 'sentry-raven'
 gem 'sidekiq'
 gem 'sidekiq-unique-jobs'
 gem 'stripe'
-gem 'webpacker', '~> 3.2.0'
+gem 'webpacker', '~> 4.0'
 gem 'webpacker-react'
 
 group :development do

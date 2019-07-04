@@ -8,7 +8,7 @@ import noop from 'lodash/noop'
 
 import ColumnSelector from 'components/new_table/components/column_selector'
 import Paginator from 'components/new_table/components/paginator'
-import styles from './index.scss'
+import styles from './index.module.scss'
 
 export default class Table extends React.Component {
   static propTypes = {

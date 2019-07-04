@@ -7,7 +7,7 @@ import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
 import { put, destroy } from 'util/request_helpers';
 import { numeric, humanize, titleize } from 'util/format';
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 import Dialog from 'components/dialog'
 
 const YOU_SURE = 'Are you sure you want to cancel your account?';

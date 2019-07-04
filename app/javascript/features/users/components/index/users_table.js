@@ -5,7 +5,7 @@ import { observer } from "mobx-react";
 import Table from "components/new_table";
 import { round, numeric, lastActive, tenure, percentage } from "util/format";
 import LoadingTable from "components/loading/table";
-import styles from "./users_table.scss";
+import styles from "./users_table.module.scss";
 import {
   Identity,
   Donut,

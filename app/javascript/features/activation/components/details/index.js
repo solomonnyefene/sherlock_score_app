@@ -5,7 +5,7 @@ import filter from 'lodash/filter';
 import capitalize from 'lodash/capitalize';
 import MaterialIcon from 'material-icons-react';
 
-import styles from './details.scss';
+import styles from './details.module.scss';
 import { round } from 'util/format';
 import ActivationItem from 'features/activation/components/shared/activation_item';
 

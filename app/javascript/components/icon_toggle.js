@@ -2,7 +2,7 @@ import React from 'react';
 import classnames from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import styles from './icon_toggle.scss';
+import styles from './icon_toggle.module.scss';
 
 export default ({ icons, active, onClick }) => (
   <div className={styles.container}>

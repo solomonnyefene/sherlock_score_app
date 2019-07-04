@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import styles from './activation_item.scss';
+import styles from './activation_item.module.scss';
 import xIcon from '../../../../../assets/images/x.svg';
 
 const ActivationItem = ({ condition }) => {

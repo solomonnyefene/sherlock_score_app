@@ -4,7 +4,7 @@ import { findWhere } from 'underscore';
 import classNames from 'classnames';
 import Subheading from 'components/layout/subheading';
 
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 
 export default class Tabs extends Component {
   static propTypes = {

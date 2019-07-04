@@ -3,7 +3,7 @@ import classnames from 'classnames';
 import React, { Component } from 'react';
 import { CardElement } from 'react-stripe-elements';
 
-import styles from './checkout_form_field.scss';
+import styles from './checkout_form_field.module.scss';
 
 class CheckoutCardField extends Component {
   static propTypes = {
