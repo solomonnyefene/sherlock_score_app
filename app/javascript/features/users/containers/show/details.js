@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import find from 'lodash/find';
 
-import styles from './details.scss';
+import styles from './details.module.scss';
 import Card from 'components/card';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';

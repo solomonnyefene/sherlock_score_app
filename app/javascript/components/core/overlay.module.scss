@@ -1,0 +1,19 @@
+@import './../../lib/ui_common/theme.module.scss';
+@import './../../lib/ui_common/z_indices.module.scss';
+
+.absolute {
+  position: absolute;
+}
+
+.fixed {
+  position: fixed;
+}
+
+.overlay {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: $bodyOverlay;
+  z-index: $overlay;
+}

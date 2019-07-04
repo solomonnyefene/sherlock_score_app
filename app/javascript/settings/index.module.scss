@@ -1,0 +1,16 @@
+@import '../lib/ui_common/theme.module.scss';
+
+.cell {
+  background: $white;
+  border: 1px solid $black15;
+  border-radius: 5px;
+}
+
+.container {
+  margin: 25px;
+  padding: 50px;
+
+  h1 {
+    font-size: 24px;
+  }
+}

@@ -6,7 +6,7 @@ import unescape from 'unescape';
 import isString from 'lodash/isString';
 
 import Avatar from 'components/avatar';
-import styles from './avatar_box.scss';
+import styles from './avatar_box.module.scss';
 import MenuDropdown from './menu_dropdown';
 
 class AvatarBox extends Component {

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import Stat from 'features/dashboard/components/summary/stat';
 import { round, numeric } from 'util/format';
 
-import styles from 'features/dashboard/components/summary.scss';
+import styles from 'features/dashboard/components/summary.module.scss';
 
 const HUMANIZE = {
   1: 'Daily',

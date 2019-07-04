@@ -6,7 +6,7 @@ import moment from 'moment';
 import lookup from 'decorators/lookup';
 import { numeric, humanize, titleize } from 'util/format';
 import { put } from 'util/request_helpers';
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 
 @lookup({
   id: 'account',

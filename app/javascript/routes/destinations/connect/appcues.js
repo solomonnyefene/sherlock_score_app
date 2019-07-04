@@ -5,7 +5,7 @@ import Heading from 'components/layout/heading'
 import Button from 'components/button'
 import MaterialIcon from 'material-icons-react'
 import allProviders from '../providers'
-import styles from './appcues.scss'
+import styles from './appcues.module.scss'
 import { injectStores } from 'lib/stores'
 
 const stores = {

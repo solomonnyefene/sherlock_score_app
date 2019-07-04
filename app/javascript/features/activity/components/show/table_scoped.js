@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import classnames from "classnames";
 
 import { injectStores } from "lib/stores";
-import styles from "./table_scoped.scss";
+import styles from "./table_scoped.module.scss";
 import TableScopedList from "./table_scoped_list";
 
 const stores = {

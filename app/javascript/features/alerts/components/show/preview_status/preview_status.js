@@ -14,7 +14,7 @@ import {
   SectionTitle,
   SectionContent
 } from "features/alerts/components/show/step";
-import styles from "./preview_status.scss";
+import styles from "./preview_status.module.scss";
 import { Badge, BADGE_TYPES } from "components/page_title";
 import SlackMessagePreview from "./slack_preview";
 import { DISPLAY_TRAITS } from "../../../constants";

@@ -4,7 +4,7 @@ import classnames from 'classnames';
 import noop from 'lodash/noop';
 import ReactSelect from 'react-select';
 
-import styles from './index.scss';
+import styles from './index.module.scss';
 import plaid from '../../../../../assets/images/onboarding_plaid.png';
 import Button from 'components/core/new_button';
 import TextInput from 'components/core/text_input';

@@ -1,7 +1,7 @@
 import React from 'react';
 import Select from 'components/select';
 import SelectMultilist from 'components/select_multilist';
-import styles from './column_selector.scss';
+import styles from './column_selector.module.scss';
 
 const ColumnSelector = props => {
   const Selector = props.lists ? SelectMultilist : Select;

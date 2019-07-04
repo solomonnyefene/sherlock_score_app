@@ -8,7 +8,7 @@ import { titleize } from 'util/format';
 import lookup from 'decorators/simple_lookup';
 import KpiModal from 'components/kpi_modal/components/kpi_modal';
 import { eventOvertime } from 'components/kpi_modal/routes/helpers';
-import styles from 'components/kpi_modal/components/kpi_modal.scss';
+import styles from 'components/kpi_modal/components/kpi_modal.module.scss';
 
 const path = ({ scope, entityId, eventId }) => {
   return eventOvertime({

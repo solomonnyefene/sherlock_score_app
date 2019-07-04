@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
-import styles from './tooltip_button.scss';
+import styles from './tooltip_button.module.scss';
 
 /**
  * Renders a circular or square button with a tooltip

@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import OutsideClickHandler from "react-outside-click-handler";
-import styles from "./modal.scss";
+import styles from "./modal.module.scss";
 import ReactDOM from "react-dom";
 import Button from "components/button_with_icon.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";

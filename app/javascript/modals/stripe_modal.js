@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import BaseModal from './base_modal';
 import { Elements } from 'react-stripe-elements';
 import CheckoutForm from 'views/stripe/checkout_form';
-import styles from './modal.scss';
+import styles from './modal.module.scss';
 
 class StripeModal extends Component {
   static propTypes = {

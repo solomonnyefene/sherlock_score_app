@@ -1,0 +1,22 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.enableUserBtn {
+  color: $white;
+  background: $mandy;
+
+  &:after {
+    content: 'Excluded from score';
+  }
+
+  &:hover {
+    background: $carribbeanGreen;
+
+    &:after {
+      content: 'Include back in score';
+    }
+  }
+
+  span {
+    display: none;
+  }
+}

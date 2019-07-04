@@ -1,6 +1,6 @@
 import React from "react";
 import classnames from "classnames";
-import styles from "./big_button.scss";
+import styles from "./big_button.module.scss";
 
 export default ({ selected, onSelect, title, description, icon, disabled }) => (
   <a

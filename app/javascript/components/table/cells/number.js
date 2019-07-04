@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './number.scss';
+import styles from './number.module.scss';
 import Dash from './dash'
 
 const NumberCell = ({ cellData, rowData }) => (

@@ -2,7 +2,7 @@ import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 
-import styles from './show_filters_button.scss';
+import styles from './show_filters_button.module.scss';
 
 const FilterButton = ({
   label, active, onClick

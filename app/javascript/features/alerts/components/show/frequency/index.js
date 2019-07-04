@@ -2,7 +2,7 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconText } from 'components/new_table/cells';
 import { Step, StepFlowSwitch, StepFlow } from 'features/alerts/components/show/step';
-import styles from './index.scss';
+import styles from './index.module.scss';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {

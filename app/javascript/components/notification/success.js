@@ -2,7 +2,7 @@ import classnames from "classnames";
 import MaterialIcon from "material-icons-react";
 import React from "react";
 
-import styles from "./success.scss";
+import styles from "./success.module.scss";
 
 const Success = ({ message, className }) => (
   <div className={classnames(styles.success, className)}>

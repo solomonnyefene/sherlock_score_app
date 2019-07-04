@@ -1,0 +1,51 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.editContainer {
+  position: relative;
+  float: right;
+  width: 200px;
+}
+
+.scopeToggle {
+  font-size: 15px;
+  cursor: pointer;
+  margin-left: 12px;
+  font-weight: normal;
+}
+
+.button {
+  background: $primaryButton;
+  color: $contentBackground;
+  padding: 6px 15px 8px;;
+  border-radius: 4px;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+}
+
+.disabledButton {
+  cursor: not-allowed;
+  background: $primaryButton;
+  opacity: 0.5;
+  color: $contentBackground;
+  padding: 6px 15px 8px;
+  border-radius: 4px;
+  font-size: 15px;
+  border: none;
+}
+
+.content {
+  margin: 30px;
+  background-color: $contentBackground;
+  border: 1px solid $borderColor;
+  border-radius: 4px;
+}
+
+.loadingContainer {
+  padding-top: 20px;
+
+  img {
+    margin: 0 auto;
+    display: block;
+  }
+}

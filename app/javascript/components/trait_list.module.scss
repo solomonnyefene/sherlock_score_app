@@ -1,0 +1,50 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.traitsContainer {
+  padding: 14px 24px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: thin;
+}
+
+.overflow {
+  div:last-child {
+    overflow: visible!important;
+  }
+}
+
+.traits {
+  color: $darkTextColor;
+
+  .trait {
+    display: flex;
+    flex-direction: row;
+    margin: 20px 0;
+
+    & > div:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+
+    & > div:last-child {
+      text-align: right;
+      font-weight: bold;
+      flex: 1;
+      min-width: 0;
+    }
+
+    & a {
+      color: $darkTextColor;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .showMore {
+    font-weight: bold;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+}

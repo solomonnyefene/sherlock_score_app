@@ -11,7 +11,7 @@ import EmptyState from 'components/empty_state';
 import { segmentsPath } from 'features/segments/routes/helpers';
 import { track } from 'util/track';
 
-import styles from 'features/segments/components/shared/edit.scss';
+import styles from 'features/segments/components/shared/edit.module.scss';
 
 const stores = {
   segmentsStore: 'segmentsStore',

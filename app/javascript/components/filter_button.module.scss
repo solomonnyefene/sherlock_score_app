@@ -1,0 +1,33 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.buttonContainer {
+  cursor: pointer;
+  font-size: 14px;
+  color: $silverChalice;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 0 0 0 15%;
+
+  .buttonContent {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+  }
+
+  .activeFilter {
+    border: 1px solid $silverChalice;
+    border-radius: 4px;
+    background-color: $white;
+    color: $darkTextColor;
+    font-weight: bold;
+  }
+}
+
+.standaloneButton {
+  margin-top: 38px;
+  margin-bottom: 36px;
+}

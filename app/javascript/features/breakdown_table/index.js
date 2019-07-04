@@ -8,7 +8,7 @@ import API from "../../api";
 import LoadingTable from "components/loading/table";
 import Select from "components/km_select";
 import Table from "components/new_table";
-import styles from "./styles.scss";
+import styles from "./styles.module.scss";
 
 const useFetch = url => {
   const [data, setData] = useState({ rows: [] });

@@ -4,7 +4,7 @@ import classnames from 'classnames';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Button from 'components/button';
-import styles from './configure_accounts.scss';
+import styles from './configure_accounts.module.scss';
 import { injectStores } from 'lib/stores';
 
 const stores = {

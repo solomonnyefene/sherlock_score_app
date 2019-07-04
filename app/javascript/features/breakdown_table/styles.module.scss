@@ -1,0 +1,84 @@
+@import '../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  background: $contentBackground;
+  border-radius: 5px;
+  border: 1px solid $borderColor;
+  min-height: 300px;
+}
+
+.exportButton {
+  background: $white;
+  border-radius: 1px;
+  border: 1px solid $borderColor;
+  color: $grayMidnight;
+  cursor: pointer;
+  display: flex;
+  font-family: 'Proxima Nova', 'Lato', sans-serif;
+  font-size: .7rem;
+  margin-left: 20px;
+  padding: 8px 15px;
+
+  &:hover {
+    background: $black05;
+  }
+}
+
+.headerContainer {
+  display: flex;
+  flex-grow: 3;
+  justify-content: space-between;
+}
+
+.tableTitle {
+  display: flex;
+  padding: 22px 0 22px 34px;
+
+  h5 {
+    flex: 1;
+
+    i {
+      color: $lightTextColor;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: normal;
+      margin-left: 10px;
+      vertical-align: inherit;
+    }
+  }
+}
+
+.tableBody {
+  & > table {
+    text-align: left;
+    width: 100%;
+
+    & > thead {
+      background: $contrastBackground;
+      border-bottom: 1px solid $borderColor;
+      border-top: 1px solid $borderColor;
+      width: 100%;
+
+      & > tr > th {
+        border-bottom: 0;
+        color: $lightTextColor;
+        font-size: 12px;
+        height: 40px;
+        line-height: 40px;
+        text-transform: uppercase;
+      }
+    }
+
+    & > tbody {
+      & > tr > td {
+        color: $darkTextColor;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+.selectContainer select {
+  color: $darkTextColor;
+  font-size: 12px;
+}

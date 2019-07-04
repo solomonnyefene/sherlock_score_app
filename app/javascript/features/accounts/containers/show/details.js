@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
 import isUndefined from "lodash/isUndefined";
 
-import styles from "./details.scss";
+import styles from "./details.module.scss";
 import DetailAvatarBox from "components/detail_avatar_box";
 import Card from "components/card";
 import TabbedView from "components/tabbed_view";

@@ -1,0 +1,16 @@
+@import '../lib/ui_common/score_theme.module.scss';
+
+.segmentsContainer {
+  padding: 20px 30px;
+  border-top: 1px solid $borderColor;
+
+  .segments {
+    margin-top: 20px;
+
+    .segment {
+      cursor: pointer;
+      display: inline-block;
+      margin: 5px;
+    }
+  }
+}

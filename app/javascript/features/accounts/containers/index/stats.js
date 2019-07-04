@@ -6,7 +6,7 @@ import last from "lodash/last";
 import { numeric, percentage, round } from "util/format";
 import StatsBar from "components/stats_bar";
 import lookup from "decorators/simple_lookup";
-import theme from "lib/ui_common/score_theme.scss";
+import theme from "lib/ui_common/score_theme.module.scss";
 import PercentageColors, { colors } from "util/percentage_colors";
 import isNil from "lodash/isNil";
 

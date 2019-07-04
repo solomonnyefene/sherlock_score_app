@@ -8,7 +8,7 @@ import EmptyState from 'components/empty_state';
 import Paginator from 'components/paginator';
 import { titleize, pluralize, round } from 'util/format';
 
-import styles from 'features/segments/components/show/results.scss';
+import styles from 'features/segments/components/show/results.module.scss';
 
 const NON_EVENT_COLUMNS = [
   'id',

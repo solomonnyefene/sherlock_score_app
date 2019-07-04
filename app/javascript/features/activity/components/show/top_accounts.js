@@ -3,7 +3,7 @@ import React, { Component } from "react";
 import classNames from "classnames";
 
 import Table from "components/table/simple";
-import styles from "./top_accounts.scss";
+import styles from "./top_accounts.module.scss";
 import { numeric, round } from "util/format";
 
 const COLUMNS = [

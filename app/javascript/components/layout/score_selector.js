@@ -4,7 +4,7 @@ import { Link, withRouter } from 'react-router-dom';
 import Select from 'components/select';
 import MaterialIcon from 'material-icons-react';
 import { injectStores } from 'lib/stores';
-import styles from './header.scss';
+import styles from './header.module.scss';
 
 const stores = {
   scoresStore: 'scoresStore',

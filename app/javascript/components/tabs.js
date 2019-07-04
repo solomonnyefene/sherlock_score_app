@@ -4,7 +4,7 @@ import { findWhere } from 'underscore';
 import classNames from 'classnames';
 import remove from 'lodash/remove';
 
-import styles from './tabs.scss';
+import styles from './tabs.module.scss';
 
 class Tabs extends Component {
   static propTypes = {

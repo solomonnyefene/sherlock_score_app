@@ -9,7 +9,7 @@ import {
   Tooltip,
   CartesianGrid
 } from "recharts";
-import styles from "./graph_bar.scss";
+import styles from "./graph_bar.module.scss";
 import moment from "moment";
 import { numeric } from "util/format";
 moment.locale();

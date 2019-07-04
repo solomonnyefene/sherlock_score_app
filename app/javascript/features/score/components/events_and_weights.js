@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import EventList from 'features/score/containers/event_list';
 import WeightList from 'features/score/containers/weight_list';
 
-import styles from 'features/score/components/events_and_weights.scss';
+import styles from 'features/score/components/events_and_weights.module.scss';
 
 @observer
 class EventsAndWeights extends Component {

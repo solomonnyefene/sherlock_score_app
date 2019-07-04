@@ -3,7 +3,7 @@ import React from 'react';
 import { noop } from 'underscore';
 import classNames from 'classnames';
 
-import styles from './overlay.scss';
+import styles from './overlay.module.scss';
 
 const TYPES = [
   'absolute',

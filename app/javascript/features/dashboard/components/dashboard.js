@@ -18,8 +18,8 @@ import Banner from 'components/banner';
 import Button from 'components/button_with_icon';
 import { score } from 'util/format';
 
-import styles from 'features/dashboard/components/dashboard.scss';
-import theme from 'lib/ui_common/score_theme.scss';
+import styles from 'features/dashboard/components/dashboard.module.scss';
+import theme from 'lib/ui_common/score_theme.module.scss';
 
 @withRouter
 @observer

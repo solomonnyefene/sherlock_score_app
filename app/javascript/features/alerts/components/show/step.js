@@ -7,7 +7,7 @@ import { useStateful } from 'react-hanger';
 import classnames from 'classnames';
 
 import BigButtonList from 'components/big_button_list';
-import styles from './step.scss';
+import styles from './step.module.scss';
 
 export const Step = (
   { children, description, title, number, onFlowChange, done, initialFlow, isEdit, preview }

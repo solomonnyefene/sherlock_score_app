@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import BarChart from 'components/bar_chart';
 
-import styles from 'features/dashboard/components/loading/bar_chart.scss';
+import styles from 'features/dashboard/components/loading/bar_chart.module.scss';
 
 class LoadingBarChart extends Component {
   static propTypes = {

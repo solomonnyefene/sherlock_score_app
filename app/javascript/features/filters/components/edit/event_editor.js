@@ -6,7 +6,7 @@ import Select from 'react-select';
 import DatePicker from 'features/date_picker/containers/date_picker';
 import { pluralize } from 'util/format';
 
-import styles from 'features/filters/components/edit/event_editor.scss';
+import styles from 'features/filters/components/edit/event_editor.module.scss';
 
 const NEGATES = [
   { label: 'Did event', value: false, },

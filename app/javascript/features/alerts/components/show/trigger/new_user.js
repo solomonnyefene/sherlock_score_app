@@ -9,7 +9,7 @@ import {
 } from "features/alerts/components/show/step";
 import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { LIST_TYPES } from "features/filters/constants";
-import styles from "./new_user.scss";
+import styles from "./new_user.module.scss";
 import ConditionActivate from "features/activation/components/index";
 import isValid from 'lib/is_valid';
 import BigButtonList from "components/big_button_list";

@@ -1,6 +1,6 @@
 import React from "react";
 import classNames from "classnames";
-import styles from "./input.scss";
+import styles from "./input.module.scss";
 import NumberFormat from "react-number-format";
 
 export default ({ className, type, ...base }) =>

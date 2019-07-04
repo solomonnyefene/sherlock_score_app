@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import MaterialIcon from 'material-icons-react';
 
-import styles from './actions.scss';
+import styles from './actions.module.scss';
 import Dropdown from 'components/menu_dropdown';
 
 const Button = (

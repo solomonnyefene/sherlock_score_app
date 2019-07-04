@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
 
-import style from './header.scss';
+import style from './header.module.scss';
 import logo from '../../../assets/images/sherlock.png';
 import SettingsDropdown from 'views/settings_dropdown';
 import GlobalSearch from 'features/global_search/containers/index';

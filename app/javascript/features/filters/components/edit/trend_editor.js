@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
 
-import styles from 'features/filters/components/edit/trend_editor.scss';
+import styles from 'features/filters/components/edit/trend_editor.module.scss';
 
 const NEGATE_OPTIONS = [
   { value: false, label: 'Score has increased by' },

@@ -2,7 +2,7 @@ import classnames from "classnames";
 import MaterialIcon from "material-icons-react";
 import React from "react";
 
-import styles from "./error.scss";
+import styles from "./error.module.scss";
 
 const Error = ({ message, className }) => (
   <div className={classnames(styles.error, className)}>

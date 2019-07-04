@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { noop } from 'lodash';
 
-import styles from 'features/filters/components/edit/add_condition.scss';
+import styles from 'features/filters/components/edit/add_condition.module.scss';
 
 const AddCondition = ({ disabled, editable, isNested, onClick, }) => {
   if (!editable || isNested) {

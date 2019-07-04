@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { isNull, findWhere } from 'underscore';
 
-import styles from './actions.scss';
+import styles from './actions.module.scss';
 
 class Actions extends Component {
   static propTypes = {

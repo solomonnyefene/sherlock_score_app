@@ -1,4 +1,4 @@
-import theme from 'lib/ui_common/score_theme.scss';
+import theme from 'lib/ui_common/score_theme.module.scss';
 
 export const colors = [
   theme.percent0,

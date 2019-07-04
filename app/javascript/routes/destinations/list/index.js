@@ -6,7 +6,7 @@ import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Destination from './destination'
 import allProviders from '../providers'
-import styles from './index.scss'
+import styles from './index.module.scss'
 import Notification from 'components/notification'
 import currentProductStore from 'features/current_product/store';
 

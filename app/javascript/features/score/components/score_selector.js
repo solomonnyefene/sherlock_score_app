@@ -5,7 +5,7 @@ import classnames from 'classnames';
 import { noop } from 'lodash';
 
 import Select from 'components/select';
-import styles from 'features/score/components/score_selector.scss';
+import styles from 'features/score/components/score_selector.module.scss';
 
 @observer
 class ScoreSelector extends Component {

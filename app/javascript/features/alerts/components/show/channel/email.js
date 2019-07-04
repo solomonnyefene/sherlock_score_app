@@ -3,7 +3,7 @@ import { useStateful } from 'react-hanger';
 import CreatableSelect from 'react-select/lib/Creatable';
 
 import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
-import styles from './email.scss';
+import styles from './email.module.scss';
 
 const isEmailValid = email => email && email.match(/^\S+@\S+$/);
 const isAddKey = key => ['Enter', 'Tab', ',', ';'].indexOf(key) !== -1;

@@ -3,7 +3,7 @@ import React from 'react';
 import Icon from 'components/icon';
 import Well from 'components/well';
 
-import styles from './empty_state.scss';
+import styles from './empty_state.module.scss';
 
 const EmptyState = ({ icon, headline, description, children }) => {
   return (

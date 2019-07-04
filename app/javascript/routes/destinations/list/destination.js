@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import classNames from 'classnames'
-import styles from './destination.scss'
+import styles from './destination.module.scss'
 import { groupBy } from 'lodash'
 import MaterialIcon from 'material-icons-react'
 import Button from 'components/button'

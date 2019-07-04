@@ -1,0 +1,80 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  margin: -8px -21px;
+  max-width: 280px;
+
+  .section {
+    padding: 10px 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+
+    &.border {
+      border-bottom: 2px solid $darkTextColor;
+    }
+
+    &.normalLineHeight {
+      line-height: 23px;
+    }
+
+    &.content {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 15px;
+
+      .partial {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        max-width: 120px;
+
+        &:last-child {
+          margin-left: 10px;
+        }
+
+        .partialTitle {
+          font-size: 10px;
+          text-transform: uppercase; 
+          color: $lightTextColor;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          overflow: hidden;
+        }
+
+        .partialValue {
+          font-size: 16px;
+
+          &.better {
+            color: $mostEngaged;
+          }
+
+          &.worse {
+            color: $apprentice;
+          }
+        }
+      }
+    }
+
+    .title {
+      font-weight: bold;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .description {
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+
+      .better {
+        color: $mostEngaged;
+      }
+
+      .worse {
+        color: $apprentice;
+      }
+    }
+  }
+}

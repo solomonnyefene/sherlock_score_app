@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import ReactTooltip from 'react-tooltip';
 import cx from 'classnames';
 
-import styles from './tooltip.scss';
+import styles from './tooltip.module.scss';
 
 const ContentPartial = ({ title, value, isWorse, isBetter }) => {
   const partialValueClasses = cx(

@@ -16,7 +16,7 @@ import * as Triggers from './';
 import Custom from './custom';
 import Score from './score';
 import NewUsers from './new_user';
-import styles from "./trigger.view.scss";
+import styles from "./trigger.view.module.scss";
 import Activation from "./activation";
 import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 

@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import isNil from 'lodash/isNil';
 import { numeric } from 'util/format';
 
-import styles from './filter_button.scss';
+import styles from './filter_button.module.scss';
 
 const FilterButton = ({
   id, label, count, active, standalone, onClick, className

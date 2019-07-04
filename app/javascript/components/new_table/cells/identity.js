@@ -5,7 +5,7 @@ import Avatar from 'components/avatar';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 
-import styles from './identity.scss';
+import styles from './identity.module.scss';
 
 const stores = {
   scoresStore: 'scoresStore',

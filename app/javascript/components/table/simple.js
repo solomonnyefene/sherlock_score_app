@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './simple.scss';
+import styles from './simple.module.scss';
 import classNames from 'classnames';
 
 import { AutoSizer } from 'react-virtualized';

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
 import { pluralize, } from 'util/format';
 
-import styles from 'features/humanize/components/humanize.scss';
+import styles from 'features/humanize/components/humanize.module.scss';
 
 const HumanizePeriod = ({ presetOnly, label, date, unit, units, suffix }) => {
   const humanized = presetOnly ? label :

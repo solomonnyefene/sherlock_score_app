@@ -11,7 +11,7 @@ import {
 } from "features/alerts/components/show/step";
 import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
 import { SCOPES, LIST_TYPES } from "features/filters/constants";
-import styles from "./score.scss";
+import styles from "./score.module.scss";
 import ConditionActivate from "features/activation/components/index";
 import isValid from 'lib/is_valid';
 import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";

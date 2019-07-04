@@ -1,0 +1,21 @@
+@import '../../lib/ui_common/score_theme.module.scss';
+
+:global .recharts-rectangle {
+  cursor: pointer;
+}
+
+.label {
+  font-size: 12px;
+  fill: #999;
+}
+
+.tooltip {
+  padding: 15px;
+  background-color: $white;
+  border: 1px solid $borderColor;
+
+  .tooltipTitle {
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+}

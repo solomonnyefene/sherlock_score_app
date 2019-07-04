@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './blank.scss';
+import styles from './blank.module.scss';
 
 const Blank = () => (
   <div className={styles.container}>

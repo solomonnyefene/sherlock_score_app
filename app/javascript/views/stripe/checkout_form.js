@@ -4,7 +4,7 @@ import { injectStripe } from 'react-stripe-elements';
 import CheckoutFormField from './checkout_form_field';
 import CheckoutCardField from './checkout_card_field';
 
-import styles from './checkout_form.scss';
+import styles from './checkout_form.module.scss';
 
 class CheckoutForm extends Component {
   state = {

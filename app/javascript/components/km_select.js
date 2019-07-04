@@ -4,7 +4,7 @@ import React, { Component } from 'react';
 import MaterialIcon from 'material-icons-react';
 import { chain, result, omit } from 'underscore';
 
-import styles from './km_select.scss';
+import styles from './km_select.module.scss';
 
 class Select extends Component {
   static propTypes = {

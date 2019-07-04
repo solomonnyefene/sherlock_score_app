@@ -1,0 +1,92 @@
+@import '../lib/ui_common/z_indices.module.scss';
+@import '../lib/ui_common/score_theme.module.scss';
+
+.container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  width: 200px;
+
+  .value {
+    display: flex;
+    align-items: center;
+
+    span {
+      vertical-align: middle;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    i {
+      position: relative;
+      vertical-align: middle;
+      transition: all 200ms ease-in-out;
+      margin-left: auto;
+    }
+
+    &.active {
+      i {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  input[type=checkbox] {
+    margin: 0 5px 0 0;
+  }
+
+  .dropdown {
+    position: absolute;
+    bottom: -5px;
+    left: -9999px;
+    background: #fff;
+    padding: 0 20px;
+    border: 1px solid #dcdcdc;
+    box-shadow: 0 0 20px rgba(0,0,0,.1);
+    transition: opacity 200ms ease-in-out;
+    transition-property: opacity, transform;
+    opacity: 0;
+    transform: translate(0, 100%);
+    transform: translate(0, calc(100% + 20px)) scale(.9);
+    z-index: $selectDropdown;
+    width: 200px;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    overflow: hidden;
+
+    &.active {
+      left: -42px;
+      opacity: 1;
+      transform: translate(0, 100%) scale(1);
+      z-index: $activeSelectDropdown;
+      max-height: 300px;
+      overflow-y: scroll;
+    }
+
+    .option {
+      color: #767c8c;
+      font-size: 16px;
+      line-height: 14px;
+      padding: 0 10px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      text-decoration: none;
+      overflow: hidden;
+      margin: 12px 0;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .actions {
+      border-top: 1px solid #dcdcdc;
+    }
+  }
+}
+
+.dropdownHeader {
+  font-weight: bold;
+  padding: 15px 0 0;
+}

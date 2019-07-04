@@ -1,0 +1,123 @@
+@import '../lib/ui_common/z_indices.module.scss';
+@import '../lib/ui_common/score_theme.module.scss';
+
+.container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  width: auto;
+
+  .value {
+    display: flex;
+    align-items: center;
+
+    span {
+      vertical-align: middle;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    i {
+      position: relative;
+      vertical-align: middle;
+      transition: all 200ms ease-in-out;
+      margin-left: auto;
+    }
+
+    &.active {
+      i {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  input[type=checkbox] {
+    margin: 0 5px;
+  }
+
+  .dropdown {
+    display: none;
+    position: absolute;
+    bottom: -5px;
+    background: #fff;
+    padding: 0 20px;
+    border: 1px solid #dcdcdc;
+    box-shadow: 0 0 20px rgba(0,0,0,.1);
+    transition: opacity 200ms ease-in-out;
+    transition-property: opacity, transform;
+    opacity: 0;
+    transform: translate(0, 100%);
+    transform: translate(0, calc(100% + 20px)) scale(.9);
+    z-index: $selectDropdown;
+    width: 200px;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    overflow: hidden;
+
+    > ul {
+      max-height: 230px;
+      overflow: auto;
+      margin-right: -20px;
+    }
+
+    &.active {
+      display: block;
+      opacity: 1;
+      transform: translate(0, 100%) scale(1);
+      z-index: $activeSelectDropdown;
+    }
+
+    .option, .actions {
+      color: $black;
+      font-size: 14px;
+      line-height: 14px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      text-decoration: none;
+      overflow: hidden;
+      margin: 12px 0;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .action {
+      font-size: 14px;
+      padding: 16px 0;
+      border-top: 1px solid #dcdcdc;
+
+      & > a {
+        color: $darkerBlue;
+      }
+    }
+  }
+
+  .right {
+    left: -9999px;
+
+    &.active {
+      left: 0;
+    }
+  }
+
+  .left {
+    right: -9999px;
+    
+    &.active {
+      right: 0;
+    }
+  }
+
+}
+
+.searchBox {
+  margin-bottom: 10px;
+  width: 185px;
+}
+
+.dropdownHeader {
+  font-weight: bold;
+  padding: 15px 0 0;
+}

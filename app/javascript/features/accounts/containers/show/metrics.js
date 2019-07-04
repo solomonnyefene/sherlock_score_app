@@ -5,7 +5,7 @@ import find from 'lodash/find';
 import maxBy from 'lodash/maxBy';
 import filter from 'lodash/filter';
 
-import styles from './graph.scss';
+import styles from './graph.module.scss';
 import * as requestHelper from 'util/request_helpers';
 import ScoreGraph from './graph';
 import GenericGraph from 'components/charts/line';

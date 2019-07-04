@@ -6,7 +6,7 @@ import Loading from 'components/loading';
 import Index from 'features/segments/components/index/index';
 import { track } from 'util/track';
 
-import styles from 'features/segments/components/shared/edit.scss';
+import styles from 'features/segments/components/shared/edit.module.scss';
 
 const stores = {
   segmentsStore: 'segmentsStore',

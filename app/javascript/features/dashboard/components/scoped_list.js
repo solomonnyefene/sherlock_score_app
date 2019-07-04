@@ -4,7 +4,7 @@ import classnames from 'classnames';
 import { Link } from 'react-router-dom';
 
 import { injectStores } from 'lib/stores';
-import styles from './scoped_list.scss';
+import styles from './scoped_list.module.scss';
 import ScopedListView from './scoped_list_view';
 
 const stores = {

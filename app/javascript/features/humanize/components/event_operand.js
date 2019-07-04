@@ -4,7 +4,7 @@ import { observer, } from 'mobx-react';
 import { find, } from 'lodash';
 import { pluralize, } from 'util/format';
 
-import styles from 'features/humanize/components/humanize.scss';
+import styles from 'features/humanize/components/humanize.module.scss';
 
 const DID = 'Did event ';
 const NOT = 'Did not do event ';

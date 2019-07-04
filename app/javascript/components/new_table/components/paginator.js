@@ -4,7 +4,7 @@ import noop from 'lodash/noop';
 import last from 'lodash/last';
 
 import Pagination from './pagination';
-import styles from './paginator.scss';
+import styles from './paginator.module.scss';
 
 class Paginator extends Component {
   static propTypes = {

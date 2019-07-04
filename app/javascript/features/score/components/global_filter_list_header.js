@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
-import styles from 'features/filters/components/list_header.scss';
+import styles from 'features/filters/components/list_header.module.scss';
 
 const GlobalFilterListHeader = ({ children, editable }) => {
   const childClasses = cx({ [styles.select]: editable });
