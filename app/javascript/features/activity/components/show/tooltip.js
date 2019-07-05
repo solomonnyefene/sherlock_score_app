@@ -2,7 +2,7 @@ import React from "react";
 import { percentage } from "util/format";
 import styles from "./tooltip.module.scss";
 
-const Tooltip = props => {
+const Tooltip = (props = {}) => {
   if (!props.payload.length) {
     return null;
   }
