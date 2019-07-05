@@ -8,6 +8,7 @@ RSpec.describe 'GET /app/scores/:score_id/users/:id' do
       .user('foo@bar.com', id = 1)
       .profiles(score.id)
       .events_by_day({ event => 0 })
+      .traits(email: 'foo@bar.com')
   end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:app_user) { create(:user, :registered) }
@@ -130,8 +131,15 @@ RSpec.describe 'GET /app/scores/:score_id/users/:id' do
             expect(subject[:lookback]).to eq 30
           end
         end
+
+        describe '->traits' do
+          subject { json[:traits] }
+
+          it 'includes frequency' do
+            expect(subject).to include(a_hash_including(frequency: 1))
+          end
+        end
       end
     end
   end
 end
-
