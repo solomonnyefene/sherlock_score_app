@@ -4,8 +4,8 @@ import { withRouter } from "react-router-dom";
 import useFetch from "util/hooks/use_fecth";
 import {
   activityDetailPath,
-  eventsDetailPath,
-  adoptionPath
+  adoptionPath,
+  eventNamesPath
 } from "features/activity/routes/helpers";
 import PageHeader from "./page_header";
 import styles from "./index.module.scss";
@@ -170,13 +170,9 @@ export default compose(withRouter)(props => {
 
   useFetch({
     method: "get",
-    url: eventsDetailPath({ lookback: lookback.key, scope: "all" }),
-    callback: ({ results }) => {
-      const _options = results.map(_item => ({
-        name: capitalize(_item.name),
-        key: _item.id
-      }));
-      setOptions(_options);
+    url: eventNamesPath(),
+    callback: (results = []) => {
+      setOptions(results);
       setActivityId(Number(match.params.id));
     }
   });

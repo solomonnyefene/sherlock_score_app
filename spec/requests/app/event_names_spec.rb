@@ -28,7 +28,7 @@ RSpec.describe 'scores/event_names' do
       describe 'the returned JSON' do
         subject { json.first.keys }
 
-        it { should include :id }
+        it { should include :key }
         it { should include :name }
       end
 
