@@ -103,6 +103,7 @@ Rails.application.routes.draw do
       end
 
       resources :events, only: :index
+      resources :event_names, only: :index
       resources :breakdowns, only: :index
       resources :active_user_breakdowns, only: [:show]
       resources :activity, only: :show

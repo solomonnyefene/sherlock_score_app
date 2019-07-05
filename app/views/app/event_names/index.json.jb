@@ -1,0 +1,6 @@
+@event_names.map do |event|
+  {
+    id: event['id'],
+    name: event['name'].titleize
+  }
+end
