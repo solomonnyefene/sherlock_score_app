@@ -31,7 +31,7 @@ const LOOKBACK_OPTIONS = [
   { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
   { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
   { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
-  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
+  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 }
 ];
 
 const GROUP = "group";
@@ -83,7 +83,7 @@ const markeDetails = (scope, lookup) => {
         eventsOverTime: lookup[`events_over_time`],
         topScore,
         topEvent,
-        name: lookup.name,
+        name: lookup.name
       }
     };
   }
@@ -111,7 +111,7 @@ const GraphOverTime = ({
   scope,
   lookback = {},
   labelCondition,
-  condition,
+  condition
 }) => {
   const [overTime, setOverTime] = useState("scope");
 
@@ -141,7 +141,7 @@ const GraphOverTime = ({
       data={overTime === "scope" ? scopeOverTime : eventsOverTime}
       labelCondition={labelCondition}
       condition={condition}
-      scope={overTime === "scope" ? scope : 'events' }
+      scope={overTime === "scope" ? scope : "events"}
     />
   );
 };
@@ -185,7 +185,7 @@ export default compose(withRouter)(props => {
     method: "get",
     url: adoptionPath({
       id: match.params.id,
-      lookback: lookback.key === -1 ? 90 : lookback.key,
+      lookback: lookback.key === -1 ? 90 : lookback.key
     }),
     callback: _data =>
       setAdoptionRateOverTime({
@@ -292,7 +292,9 @@ export default compose(withRouter)(props => {
         <div>
           <TableScoped
             title={`Top ${scope === GROUP ? "accounts" : "users"} by events`}
-            subtitle={`${scope === GROUP ? "Accounts" : "Users"} that did this event the most times`}
+            subtitle={`${
+              scope === GROUP ? "Accounts" : "Users"
+            } that did this event the most times`}
             columns={columns}
             data={details[scope].topEvent}
             listSize={10}
@@ -301,7 +303,9 @@ export default compose(withRouter)(props => {
         <div>
           <TableScoped
             title={`Top ${scope === GROUP ? "accounts" : "users"} by score`}
-            subtitle={`${scope === GROUP ? "Accounts" : "Users"} that did this event at least 1 time with the highest score`}
+            subtitle={`${
+              scope === GROUP ? "Accounts" : "Users"
+            } that did this event at least 1 time with the highest score`}
             columns={columns}
             data={details[scope].topScore}
             listSize={10}
@@ -312,15 +316,16 @@ export default compose(withRouter)(props => {
   };
 
   const chartData = adoptionRateOverTime[scope];
-  const scopeLabel = scope === GROUP ? 'accounts' : 'users';
+  const scopeLabel = scope === GROUP ? "accounts" : "users";
   const current = last(chartData);
   const previous = first(chartData);
-  const metric = current ? percentage(current.adoptionRate) : '';
-  const eventName = details[scope] ? capitalize(details[scope].name) : '';
-  const lookbackStr = scoreLookback === 1 ? 'yesterday' : `in the last ${scoreLookback} days`;
-  const description = !current ?
-    null :
-    `${metric} of users that did any event ${lookbackStr} also did '${eventName}'.`;
+  const metric = current ? percentage(current.adoptionRate) : "";
+  const eventName = details[scope] ? capitalize(details[scope].name) : "";
+  const lookbackStr =
+    scoreLookback === 1 ? "yesterday" : `in the last ${scoreLookback} days`;
+  const description = !current
+    ? null
+    : `${metric} of users that did any event ${lookbackStr} also did '${eventName}'.`;
 
   const Body = () => (
     <div className={styles.body}>
@@ -330,22 +335,22 @@ export default compose(withRouter)(props => {
           color="#053692"
           kpis={[
             {
-              title: `${scope === GROUP ? 'Account' : 'User'} adoption rate`,
-              icon: "equals",
-              metric,
               current: current && current.adoptionRate,
-              previous: isLoading ? null : previous && previous.adoptionRate,
-              graph: hideOverTime ? null : adoptionRateOverTime[scope],
               dataKey: "adoptionRate",
-              range: [0, 1],
-              ticks: [0, 0.25, 0.5, 0.75, 1],
-              formatter: val => percentage(val),
-              xAxisFormatter: payload => payload.value,
-              xAxisDataKey: "daysAgo",
-              tooltip: Tooltip,
               deltaLabel: lookback.key === -1 ? "90 days ago" : lookback.ago,
               description,
+              formatter: val => percentage(val),
+              graph: hideOverTime ? null : adoptionRateOverTime[scope],
+              icon: "equals",
               loading: isLoading,
+              metric,
+              previous: isLoading ? null : previous && previous.adoptionRate,
+              range: [0, 1],
+              ticks: [0, 0.25, 0.5, 0.75, 1],
+              title: `${scope === GROUP ? "Account" : "User"} adoption rate`,
+              tooltip: Tooltip,
+              xAxisDataKey: "daysAgo",
+              xAxisFormatter: payload => payload.value
             }
           ]}
           lookback={lookback}
