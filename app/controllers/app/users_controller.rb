@@ -130,6 +130,8 @@ module App
             user_id: user_id
           ).first || {}
 
+          @traits.push({ frequency: @frequency_change["days_active"] })
+
           adoption = query.adoption_over_time(
             days_ago: lookback,
             events: @score.events,
@@ -213,9 +215,9 @@ module App
         ).first&.symbolize_keys
 
         @segments = @score.segments
-          .user
-          .order(:id)
-          .enrich_with_reporting_db_segments(query.misc.segment_user_info(@score.id))
+                          .user
+                          .order(:id)
+                          .enrich_with_reporting_db_segments(query.misc.segment_user_info(@score.id))
       end
     end
 
