@@ -54,13 +54,13 @@ RSpec.describe 'app/accounts' do
     let!(:profile) do
       fixtures.profile(score.id).weights(visited_site: 1)
     end
-    let(:group) { fixtures.group('acme') }
+    let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
     let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
     let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}" }
 
     describe 'when signed in' do
       before do
-        fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
+        tracked_user.profiles(score.id)
         tracked_user.events_by_day("visited site" => [0])
         sign_in(user)
         get url
@@ -103,6 +103,14 @@ RSpec.describe 'app/accounts' do
 
         it 'returns the lookback that was used' do
           expect(subject[:lookback]).to eq 30
+        end
+      end
+
+      describe '->traits' do
+        subject { json[:traits] }
+
+        it 'includes frequency' do
+          expect(subject).to include(a_hash_including(frequency: 1))
         end
       end
     end

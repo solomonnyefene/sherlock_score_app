@@ -94,7 +94,11 @@ module App
           }
         ).first&.symbolize_keys
 
-        @activation_steps = @account.to_a.select { |k, _| k.to_s.starts_with?('activation_step_') }.sort.map { |_, v| v == 1 }
+        @activation_steps =
+          @account.to_a
+                  .select { |k, _| k.to_s.starts_with?('activation_step_') }
+                  .sort
+                  .map { |_, v| v == 1 }
 
         if @account
           @traits = query.traits(
@@ -106,13 +110,16 @@ module App
             }
           ).all
 
-          @score_over_time = query.misc.score_over_time_for_account(@score.id, group_id)
+          @score_over_time =
+            query.misc.score_over_time_for_account(@score.id, group_id)
 
           @frequency_change = query.frequency_change(
             group_id: group_id,
             profile_id: @score.id,
             lookback: @score.lookback
           ).first || {}
+
+          @traits.push({ frequency: @frequency_change["days_active"] })
 
           adoption = query.adoption_over_time(
             days_ago: lookback,
