@@ -20,10 +20,10 @@ export default class ActivityTableContainer extends React.Component {
     totalEvents: 0,
   };
 
-  setTitle = ({ scoredEvents, totalEvents }) => (
+  setTitle = ({ adoptedEvents, scoredEvents }) => (
     this.setState({
+      adoptedEvents,
       scoredEvents,
-      totalEvents,
     })
   );
 
@@ -33,8 +33,8 @@ export default class ActivityTableContainer extends React.Component {
 
   render() {
     const {
+      adoptedEvents,
       scoredEvents,
-      totalEvents,
     } = this.state;
 
     return (
@@ -42,10 +42,10 @@ export default class ActivityTableContainer extends React.Component {
         <div className={styles.tableTitle}>
           <div>
             <span className={styles.titlePrimary}>
-              {`${scoredEvents} scored events adopted`}
+              {`${adoptedEvents} scored events adopted`}
             </span>
             <span className={styles.titleSecondary}>
-              {` / ${totalEvents} total`}
+              {` / ${scoredEvents} total`}
             </span>
           </div>
           <div className={styles.selectContainer}>

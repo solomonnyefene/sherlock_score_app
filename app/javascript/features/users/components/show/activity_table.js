@@ -133,12 +133,12 @@ export default class ActivityTableContainer extends React.Component {
       ? lookup.results.filter(event => event.total_events)
       : [];
 
+    const adoptedEvents = data.filter(event => event.weight && event.total_events).length;
     const scoredEvents = data.filter(event => event.weight).length;
-    const totalEvents = data.length;
 
     setTitle({
+      adoptedEvents,
       scoredEvents,
-      totalEvents,
     });
   };
 
