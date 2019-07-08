@@ -42,10 +42,10 @@ export default class ActivityTableContainer extends React.Component {
         <div className={styles.tableTitle}>
           <div>
             <span className={styles.titlePrimary}>
-              {`${adoptedEvents} scored events adopted`}
+              {`${adoptedEvents || 0} scored events adopted`}
             </span>
             <span className={styles.titleSecondary}>
-              {` / ${scoredEvents} total`}
+              {` / ${scoredEvents || 0} total`}
             </span>
           </div>
           <div className={styles.selectContainer}>
