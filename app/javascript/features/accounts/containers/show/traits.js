@@ -25,17 +25,20 @@ export default ({
   recentlyScoredEvents,
   overallScoredEvents
 }) => {
-  let adoptionRateLabel, adoptionRateSuffix;
+  let adoptionRateLabel, adoptionRateSuffix, frequencyLabel;
   switch (lookback) {
     case 1:
+      frequencyLabel = 'Frequency - yesterday';
       adoptionRateLabel = "Adoption - yesterday";
       adoptionRateSuffix = "yesterday";
       break;
     case 7:
+      frequencyLabel = 'Frequency - last 7 days';
       adoptionRateLabel = "Adoption - last 7 days";
       adoptionRateSuffix = "in the last 7 days";
       break;
     case 30:
+      frequencyLabel = 'Frequency - last 30 days';
       adoptionRateLabel = "Adoption - last 30 days";
       adoptionRateSuffix = "in the last 30 days";
       break;
@@ -49,7 +52,7 @@ export default ({
     { id: uuid(), value: "-", visible: true, name: "Tenure", className },
     { id: uuid(), value: "-", visible: true, name: adoptionRateLabel },
     { id: uuid(), value: "-", visible: true, name: "Adoption - all time" },
-    { id: uuid(), value: "-", visible: true, name: "Frequency" },
+    { id: uuid(), value: "-", visible: true, name: frequencyLabel },
   ];
 
   if (traits) {
