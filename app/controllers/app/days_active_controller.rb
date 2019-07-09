@@ -12,6 +12,25 @@ module App
           lookback: 1,
           user_id: params[:user_id]
         ).all
+        @over_time.each do |record|
+          user_ids = record.delete('user_ids')
+          next unless record['count'].positive?
+          record['users'] = query.users(
+            order_by: :score,
+            profile_id: @score.id,
+            user_id: user_ids.split(','),
+            include: {
+              activation_rate: true,
+              email: true,
+              id: true,
+              first_seen: true,
+              last_seen: true,
+              name: true,
+              score: true,
+              score_change: true
+            }
+          ).all
+        end
       end
     end
 

@@ -17,7 +17,8 @@ module Query
         'days_ago',
         'IFNULL(COUNT(DISTINCT events_by_user.user_id), 0) count',
         'GROUP_CONCAT(DISTINCT email.value) emails',
-        'COUNT(DISTINCT days_since_epoch) days_active'
+        'COUNT(DISTINCT days_since_epoch) days_active',
+        'GROUP_CONCAT(DISTINCT events_by_user.user_id ORDER BY events_by_user.user_id) user_ids'
       ]
     end
 
