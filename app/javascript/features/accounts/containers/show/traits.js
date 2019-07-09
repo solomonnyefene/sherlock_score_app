@@ -1,10 +1,12 @@
 import React from "react";
 import uuid from "uuid/v4";
+import has from "lodash/has";
+import find from "lodash/find";
+import isNil from "lodash/isNil";
+import filter from "lodash/filter";
 import findIndex from "lodash/findIndex";
 import cloneDeep from "lodash/cloneDeep";
-import filter from "lodash/filter";
 import startsWith from "lodash/startsWith";
-import isNil from "lodash/isNil";
 
 import NoTenure from "components/no_tenure";
 import TraitList from "components/trait_list";
@@ -46,7 +48,8 @@ export default ({
     { id: uuid(), value: "-", visible: true, name: "Last active" },
     { id: uuid(), value: "-", visible: true, name: "Tenure", className },
     { id: uuid(), value: "-", visible: true, name: adoptionRateLabel },
-    { id: uuid(), value: "-", visible: true, name: "Adoption - all time" }
+    { id: uuid(), value: "-", visible: true, name: "Adoption - all time" },
+    { id: uuid(), value: "-", visible: true, name: "Frequency" },
   ];
 
   if (traits) {
@@ -70,6 +73,9 @@ export default ({
         suffix="ever"
       />
     );
+
+    const frequencyTrait = find(traits, trait => has(trait, 'frequency'));
+    mappedTraits[6].value = frequencyTrait ? frequencyTrait.frequency : null;
 
     const accountTraits = cloneDeep(traits);
     const mrrIndex = findIndex(
