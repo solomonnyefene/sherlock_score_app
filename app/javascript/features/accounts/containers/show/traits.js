@@ -52,7 +52,6 @@ export default ({
     { id: uuid(), value: "-", visible: true, name: "Tenure", className },
     { id: uuid(), value: "-", visible: true, name: adoptionRateLabel },
     { id: uuid(), value: "-", visible: true, name: "Adoption - all time" },
-    { id: uuid(), value: "-", visible: true, name: frequencyLabel },
   ];
 
   if (traits) {
@@ -77,10 +76,22 @@ export default ({
       />
     );
 
-    const frequencyTrait = find(traits, trait => has(trait, 'frequency'));
-    mappedTraits[6].value = frequencyTrait ? frequencyTrait.frequency : null;
-
     const accountTraits = cloneDeep(traits);
+
+    const frequencyIndex = findIndex(
+      accountTraits,
+      trait => (trait.name || '').toLowerCase().indexOf('frequency') !== -1
+    );
+
+    if (frequencyIndex !== -1) {
+      mappedTraits.push({
+        ...accountTraits[frequencyIndex],
+        name: frequencyLabel,
+        visible: true
+      });
+      accountTraits.splice(frequencyIndex, 1);
+    }
+
     const mrrIndex = findIndex(
       accountTraits,
       trait => (trait.name || "").toLowerCase().indexOf("mrr") !== -1
