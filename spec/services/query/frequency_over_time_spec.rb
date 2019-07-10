@@ -2,20 +2,28 @@ require 'rails_helper'
 
 RSpec.describe Query::FrequencyOverTime do
   let(:another_user) do
-    fixtures.user(2).traits(email: 'test2@example.com').profiles(profile)
+    fixtures
+      .user(2)
+      .traits(email: 'test2@example.com')
+      .profiles(profile)
   end
   let(:default_params) { { days_ago: 2, lookback: 1, profile_id: profile.id } }
   let(:params) { default_params }
   let(:profile) { fixtures.profile(1) }
-  let(:user) { fixtures.user(1).traits(email: 'test1@example.com').profiles(profile) }
+  let(:user) do
+    fixtures
+      .user(1)
+      .traits(email: 'test1@example.com')
+      .profiles(profile)
+  end
 
   subject { factory.frequency_over_time(params).all }
 
   describe 'with no events tracked' do
     it 'returns a list of 0 days' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
-        { "days_ago" => 1, "count" => 0, "days_active" => 0, "emails" => nil }
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil },
+        { "days_ago" => 1, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil }
       ]
     end
   end
@@ -27,8 +35,8 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
-        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' }
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com', "user_ids" => user.id.to_s }
       ]
     end
 
@@ -39,8 +47,8 @@ RSpec.describe Query::FrequencyOverTime do
 
       it 'only counts events in the lookback period' do
         is_expected.to eq [
-          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
-          { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' }
+          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil },
+          { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com', "user_ids" => user.id.to_s }
         ]
       end
     end
@@ -54,12 +62,13 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil},
         {
           "days_ago" => 1,
           "count" => 2,
           "days_active" => 1,
-          "emails" => 'test1@example.com,test2@example.com'
+          "emails" => 'test1@example.com,test2@example.com',
+          "user_ids" => [user.id, another_user.id].sort.join(',')
         }
       ]
     end
@@ -77,13 +86,15 @@ RSpec.describe Query::FrequencyOverTime do
           "days_ago" => 0,
           "count" => 1,
           "days_active" => 1,
-          "emails" => 'test2@example.com'
+          "emails" => 'test2@example.com',
+          "user_ids" => another_user.id.to_s
         },
         {
           "days_ago" => 1,
           "count" => 1,
           "days_active" => 1,
-          "emails" => 'test1@example.com'
+          "emails" => 'test1@example.com',
+          "user_ids" => user.id.to_s
         }
       ]
     end
@@ -93,12 +104,13 @@ RSpec.describe Query::FrequencyOverTime do
 
       it 'only returns data for the matching user' do
         is_expected.to eq [
-          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
+          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil },
           {
             "days_ago" => 1,
             "count" => 1,
             "days_active" => 1,
-            "emails" => 'test1@example.com'
+            "emails" => 'test1@example.com',
+            "user_ids" => user.id.to_s
           }
         ]
       end
@@ -118,8 +130,8 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'only returns the matching group data' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
-        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => "test1@example.com" }
+        { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => "test1@example.com", "user_ids" => user.id.to_s }
       ]
     end
 
@@ -130,8 +142,8 @@ RSpec.describe Query::FrequencyOverTime do
 
       it 'ignores the group and returns the matching user data' do
         is_expected.to eq [
-          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil },
-          { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => "test2@example.com" }
+          { "days_ago" => 0, "count" => 0, "days_active" => 0, "emails" => nil, "user_ids" => nil },
+          { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => "test2@example.com", "user_ids" => another_user.id.to_s }
         ]
       end
     end
@@ -147,9 +159,9 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' },
-        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' },
-        { "days_ago" => 2, "count" => 1, "days_active" => 1, "emails" => 'test2@example.com' }
+        { "days_ago" => 0, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com', "user_ids" => user.id.to_s },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com', "user_ids" => user.id.to_s },
+        { "days_ago" => 2, "count" => 1, "days_active" => 1, "emails" => 'test2@example.com', "user_ids" => another_user.id.to_s }
       ]
     end
   end
@@ -164,9 +176,9 @@ RSpec.describe Query::FrequencyOverTime do
 
     it 'returns the count per day, along with a list of emails' do
       is_expected.to eq [
-        { "days_ago" => 0, "count" => 2, "days_active" => 1, "emails" => 'test1@example.com,test2@example.com' },
-        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com' },
-        { "days_ago" => 2, "count" => 1, "days_active" => 2, "emails" => 'test1@example.com' }
+        { "days_ago" => 0, "count" => 2, "days_active" => 1, "emails" => 'test1@example.com,test2@example.com', "user_ids" => [user.id, another_user.id].sort.join(',') },
+        { "days_ago" => 1, "count" => 1, "days_active" => 1, "emails" => 'test1@example.com', "user_ids" => user.id.to_s },
+        { "days_ago" => 2, "count" => 1, "days_active" => 2, "emails" => 'test1@example.com', "user_ids" => user.id.to_s }
       ]
     end
   end
