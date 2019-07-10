@@ -135,8 +135,14 @@ RSpec.describe 'GET /app/scores/:score_id/users/:id' do
         describe '->traits' do
           subject { json[:traits] }
 
+          it 'includes email' do
+            expect(subject)
+              .to include(a_hash_including(name: 'email', value: 'foo@bar.com'))
+          end
+
           it 'includes frequency' do
-            expect(subject).to include(a_hash_including(frequency: 1))
+            expect(subject)
+              .to include(a_hash_including(name: 'frequency', value: 1))
           end
         end
       end
