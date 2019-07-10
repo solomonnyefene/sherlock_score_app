@@ -4,6 +4,7 @@ require 'rails_helper'
 
 RSpec.describe 'intercom/start' do
   let!(:group) { fixtures.group('acme').segment(score.id, segment.id) }
+  let!(:profile) { fixtures.profile(score.id).weights('visited site' => 1) }
   let!(:score) { create(:score, name: 'Trial', product: product) }
   let!(:segment) { create :segment, product: product, score: score }
   let!(:segment_2) do
@@ -15,7 +16,7 @@ RSpec.describe 'intercom/start' do
     fixtures
       .user('test@example.com', 1)
       .group('acme')
-      .profiles(score.id)
+      .profiles(profile)
       .segment(score.id, segment.id)
       .segment(score.id, segment_2.id)
       .traits(created_at: 1.month.ago.iso8601)
@@ -35,7 +36,6 @@ RSpec.describe 'intercom/start' do
 
   before do
     tracked_user.events_by_day("visited site" => [-1, -7])
-    fixtures.insert(:profile_users, { profile_id: score.id, user_id: tracked_user.id })
     post url, params: request_body, as: :json
   end
 
@@ -84,6 +84,12 @@ RSpec.describe 'intercom/start' do
       expect(subject[:action][:url])
         .to eq "https://app.sherlockscore.com/scores/#{score.id}/users/#{tracked_user.id}"
     end
+  end
+
+  describe 'adoption' do
+    subject { json[:canvas][:content][:components][1][:items][1] }
+
+    it { should match(a_hash_including(field: 'Adoption', value: '100%')) }
   end
 
   describe 'frequency' do

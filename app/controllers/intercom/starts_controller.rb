@@ -10,13 +10,14 @@ module Intercom
 
       @product.query do |query|
         @user = query.users(
+          adoption_lookback: score.lookback,
           lookback: score.lookback,
           matches: params[:customer][:user_id],
           profile_id: score.id,
           respect_blacklist: false,
           include: {
             activation_rate: true,
-            adoption_rate_overall: true,
+            adoption_rate_recent: true,
             display_name: true,
             first_seen: true,
             frequency: true,
