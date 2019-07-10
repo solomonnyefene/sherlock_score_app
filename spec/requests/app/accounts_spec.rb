@@ -110,7 +110,7 @@ RSpec.describe 'app/accounts' do
         subject { json[:traits] }
 
         it 'includes frequency' do
-          expect(subject).to include(a_hash_including(frequency: 1))
+          expect(subject).to include(a_hash_including(name: 'frequency', value: 1))
         end
       end
     end

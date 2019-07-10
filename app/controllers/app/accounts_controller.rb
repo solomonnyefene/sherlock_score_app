@@ -119,7 +119,7 @@ module App
             lookback: @score.lookback
           ).first || {}
 
-          @traits.push({ frequency: @frequency_change["days_active"] })
+          @traits.push({ name: 'frequency', value: @frequency_change["days_active"] })
 
           adoption = query.adoption_over_time(
             days_ago: lookback,
