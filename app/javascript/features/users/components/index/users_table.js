@@ -18,6 +18,7 @@ import {
 class UsersTable extends React.Component {
   static propTypes = {
     users: PropTypes.array.isRequired,
+    lite: PropTypes.bool,
     lookback: PropTypes.number,
     total: PropTypes.number,
     perPage: PropTypes.number,
@@ -171,11 +172,13 @@ class UsersTable extends React.Component {
       perPage,
       currentPage,
       totalPages,
-      customTraits,
+      customTraits = [],
       onChangeColumnSelection,
-      exportTable
+      exportTable,
+      lite,
+      title
     } = this.props;
-
+    
     if (isLoading) {
       return <LoadingTable rows={users.length} columns={5} styles={styles} />;
     }
@@ -198,7 +201,7 @@ class UsersTable extends React.Component {
               desc: true
             }
           ]}
-          title={`${numeric(total)} total users`}
+          title={title || `${numeric(total)} total users`}
           fixedColumn
           manual
           page={currentPage}
@@ -208,8 +211,8 @@ class UsersTable extends React.Component {
           onPageChange={this.onPageChange}
           onChangeColumnSelection={onChangeColumnSelection}
           columnSelectionHeader="User traits"
-          selectColumns={true}
-          exportTable={exportTable}
+          selectColumns={!lite}
+          exportTable={lite ? null : exportTable}
         />
       </div>
     );

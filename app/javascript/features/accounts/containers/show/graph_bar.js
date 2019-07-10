@@ -19,6 +19,7 @@ import Avatar from 'components/avatar';
 import { numeric } from 'util/format';
 import useFetch from 'util/hooks/use_fecth';
 import { accountDaysActivePath } from 'features/accounts/routes/helpers';
+import UsersTable from "features/users/components/index/users_table";
 
 moment.locale();
 
@@ -133,6 +134,14 @@ export default ({
   };
 
   const data = frequency ? frequency.map(parseData).reverse() : [];
+  const daysAgo = (data[selectedIndex] || {}).days_ago
+  const users = ((data[selectedIndex] || {}).users || [])
+  const TitleUsers = () => (
+    <>
+      {daysAgo}
+      <span style={{ fontSize: 14, color: '#acacac' }}> {users.length} active users</span>
+    </>
+  );
 
   return (
     <React.Fragment>
@@ -164,20 +173,24 @@ export default ({
               />
               <Tooltip cursor={false} content={CustomTooltip} />
               <Bar dataKey="count" onClick={handleClick}>
-                {data.map((entry, index) => (
-                  <Cell
-                    cursor="pointer"
-                    key={`cell-${index}`}
-                    fill={index === selectedIndex ? '#538fd8' : '#053692'}
-                  />
-                ))}
+                {data.map((entry, index) => 
+                    <Cell
+                      cursor="pointer"
+                      key={`cell-${index}`}
+                      fill={index === selectedIndex ? '#538fd8' : '#053692'}
+                    />
+                )}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
       <div>
-        {/* Table goes here */}
+        <UsersTable users={users.map(_user => ({
+            ..._user,
+            display_name: _user.email,
+            tracking_id: _user.email
+          }))} title={<TitleUsers />} totalPages={users.length} perPage={users.length} total={users.length} lite />
       </div>
     </React.Fragment>
   );
