@@ -16,14 +16,14 @@ const LOOKBACK_OPTIONS = [
 export default class ActivityTableContainer extends React.Component {
   state = {
     lookback: 7,
-    scoredEvents: 0,
+    totalEvents: 0,
     totalEvents: 0,
   };
 
-  setTitle = ({ adoptedEvents, scoredEvents }) => (
+  setTitle = ({ adoptedEvents, totalEvents }) => (
     this.setState({
       adoptedEvents,
-      scoredEvents,
+      totalEvents,
     })
   );
 
@@ -34,7 +34,7 @@ export default class ActivityTableContainer extends React.Component {
   render() {
     const {
       adoptedEvents,
-      scoredEvents,
+      totalEvents,
     } = this.state;
 
     return (
@@ -45,7 +45,7 @@ export default class ActivityTableContainer extends React.Component {
               {`${adoptedEvents || 0} scored events adopted`}
             </span>
             <span className={styles.titleSecondary}>
-              {` / ${scoredEvents || 0} total`}
+              {` / ${totalEvents || 0} total`}
             </span>
           </div>
           <div className={styles.selectContainer}>
