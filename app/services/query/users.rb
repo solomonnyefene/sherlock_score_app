@@ -200,11 +200,9 @@ module Query
       if @options[:traits]
         raise 'invalid trait IDs' unless @options[:traits].all? do |t|
                                           t.to_i.positive?
-                                        begin
                                           rescue StandardError
                                             false
                                         end
-                                      end
       end
 
       order_by = @options[:order_by]
