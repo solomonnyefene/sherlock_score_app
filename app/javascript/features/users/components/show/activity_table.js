@@ -127,6 +127,11 @@ export default class ActivityTableContainer extends React.Component {
     const {
       lookup,
       setTitle,
+      scoresStore: {
+        currentScore: {
+          events,
+        },
+      },
     } = this.props;
 
     const data = lookup
@@ -134,11 +139,10 @@ export default class ActivityTableContainer extends React.Component {
       : [];
 
     const adoptedEvents = data.filter(event => event.weight && event.total_events).length;
-    const scoredEvents = data.filter(event => event.weight).length;
 
     setTitle({
       adoptedEvents,
-      scoredEvents,
+      totalEvents: events.length,
     });
   };
 
