@@ -10,7 +10,7 @@ export const method = {
 };
 
 export default (
-  { method, payload = undefined, url, condition = () => true, callback = () => {} },
+  { method = 'get', payload = undefined, url, condition = () => true, callback = () => {} },
   initialData = undefined
 ) => {
   const [data, setData] = useState(initialData);
