@@ -1,3 +1,12 @@
+GIT
+  remote: git://github.com/advocately/omniauth-hubspot.git
+  revision: 19c29210a6d5b16908df5b4c9319c295237dd4b8
+  specs:
+    omniauth-hubspot (0.1.0)
+      oauth2
+      omniauth
+      omniauth-oauth2
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -428,6 +437,7 @@ DEPENDENCIES
   oj
   omniauth
   omniauth-facebook
+  omniauth-hubspot!
   omniauth-intercom
   omniauth-salesforce
   omniauth-slack

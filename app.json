@@ -17,6 +17,8 @@
     },
     "FACEBOOK_APP_ID": {},
     "FACEBOOK_APP_SECRET": {},
+    "HUBSPOT_KEY": {},
+    "HUBSPOT_SECRET": {},
     "INTERCOM_KEY": {},
     "INTERCOM_SECRET": {},
     "OAUTH_FULL_HOST": {},
