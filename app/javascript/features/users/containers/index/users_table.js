@@ -128,7 +128,7 @@ class UsersTableContainer extends React.Component {
       } = trait;
 
       const row_id = `user_trait_${id}`;
-      const width = 130 + (name.length > 10 ? 50 + ((name.length - 10) * 5) : 0);
+      const width = name.length > 10 ? 180 : 130;
 
       return {
         width,
