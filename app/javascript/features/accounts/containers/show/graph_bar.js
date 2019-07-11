@@ -134,11 +134,12 @@ export default ({
   };
 
   const data = frequency ? frequency.map(parseData).reverse() : [];
-  const daysAgo = (data[selectedIndex] || {}).days_ago
-  const users = ((data[selectedIndex] || {}).users || [])
+  const { days_ago } = (data[selectedIndex] || {});
+  const { users = [] } = (data[selectedIndex] || {});
+
   const TitleUsers = () => (
     <>
-      {daysAgo}
+      {days_ago}
       <span style={{ fontSize: 14, color: '#acacac' }}> {users.length} active users</span>
     </>
   );
