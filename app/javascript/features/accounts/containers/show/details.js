@@ -43,11 +43,19 @@ export default class AccountDetails extends Component {
     lookup: {}
   };
 
+  state = {
+    lookback: 30
+  }
+
   constructor(props) {
     super(props);
 
     analytics.track("Account detail page viewed");
   }
+
+  setLookback = lookback => this.setState({
+    lookback
+  })
 
   onEditClick = () => {
     const {
@@ -158,6 +166,8 @@ export default class AccountDetails extends Component {
                 currentAdoption={adoption}
                 currentFrequency={frequency}
                 scoreOverTime={scoreOverTime}
+                lookback={this.state.lookback}
+                setLookback={this.setLookback}
               />
             </Card>
             <Card className={styles.tableCard}>
@@ -175,7 +185,7 @@ export default class AccountDetails extends Component {
                 <TabbedView.View tab="days_active" label="Days active">
                   <GraphBar
                     id={id}
-                    lookback={lookback}
+                    lookback={this.state.lookback}
                   />
                 </TabbedView.View>
               </TabbedView>

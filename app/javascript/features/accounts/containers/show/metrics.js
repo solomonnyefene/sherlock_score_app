@@ -27,8 +27,7 @@ const LOOKBACK_OPTIONS = [
   { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
 ];
 
-export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime = [] }) => {
-  const [lookback, setLookback] = useState(30);
+export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime = [], setLookback = () => {}, lookback }) => {
   const [frequency, setFrequency] = useState([]);
   const [adoptionRate, setAdoptionRate] = useState([]);
 

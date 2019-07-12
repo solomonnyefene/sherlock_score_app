@@ -187,11 +187,17 @@ export default ({
         </div>
       </div>
       <div>
-        <UsersTable users={users.map(_user => ({
+        <UsersTable
+          users={users.map(_user => ({
             ..._user,
             display_name: _user.email,
             tracking_id: _user.email
-          }))} title={<TitleUsers />} totalPages={users.length} perPage={users.length} total={users.length} lite />
+          }))}
+          title={<TitleUsers />}
+          perPage={users.length}
+          total={users.length}
+          lite
+        />
       </div>
     </React.Fragment>
   );
