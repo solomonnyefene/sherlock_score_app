@@ -172,7 +172,7 @@ export default ({
                 allowDecimals={false}
                 tick={<YAxisTick />}
               />
-              <Tooltip cursor={false} content={CustomTooltip} />
+              {/* <Tooltip cursor={false} content={CustomTooltip} /> */}
               <Bar dataKey="count" onClick={handleClick}>
                 {data.map((entry, index) => 
                     <Cell
