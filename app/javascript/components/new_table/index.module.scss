@@ -26,9 +26,6 @@ $cellVerticalPadding: 5px;
   flex: 1 0 auto;
   height: 36px;
   flex-direction: column;
-  border-top: 1px solid $borderColor;
-  border-bottom: 1px solid $borderColor;
-  background: $contrastBackground;
   padding-right: $tableHorizontalPadding;
 }
 
@@ -46,6 +43,9 @@ $cellVerticalPadding: 5px;
   position: relative;
   display: flex;
   align-items: center;
+  border-top: 1px solid $borderColor;
+  border-bottom: 1px solid $borderColor;
+  background: $contrastBackground;
 }
 
 .centeredTh {
@@ -85,7 +85,7 @@ $cellVerticalPadding: 5px;
   align-items: stretch;
   padding-right: $tableHorizontalPadding;
 
-  &:not(:last-child){
+  &:not(:last-child) .td {
     border-bottom: 1px solid $borderColor;
   }
 }
@@ -114,8 +114,6 @@ $cellVerticalPadding: 5px;
   color: $darkTextColor;
   font-size: 14px;
   font-weight: bold;
-  border-bottom: 0;
-  border-right: 0;
 }
 
 .td {
