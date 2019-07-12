@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import compose from "lib/compose";
 import { withRouter } from "react-router-dom";
-import useFetch from "util/hooks/use_fecth";
+import useFetch from "util/hooks/use_fetch";
 import {
   activityDetailPath,
   adoptionPath,
