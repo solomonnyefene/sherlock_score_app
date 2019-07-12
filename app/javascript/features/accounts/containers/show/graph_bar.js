@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
 import filter from 'lodash/filter';
+import { get } from 'util/request_helpers';
 import {
   BarChart,
   Bar,
@@ -40,14 +41,17 @@ export default ({
   const [frequency, setFrequency] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  useFetch({
-    method: 'get',
-    url: `${accountDaysActivePath(id)}?lookback=${lookback}`,
-    callback: (over_time) => {
+  useEffect(() => {
+    const doFetch = async () => {
+      const over_time = await get(`${accountDaysActivePath(id)}?lookback=${lookback}`)
+
       setFrequency(over_time);
       setSelectedIndex(over_time.length - 1);
     }
-  });
+
+    doFetch()
+  }, [lookback])
+
 
   const CustomTooltip = props => {
     if (!props.payload || !props.payload.length) {
