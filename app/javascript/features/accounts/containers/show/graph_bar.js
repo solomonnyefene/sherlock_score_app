@@ -140,7 +140,7 @@ export default ({
   const TitleUsers = () => (
     <>
       {days_ago}
-      <span style={{ fontSize: 14, color: '#acacac' }}> {users.length} active users</span>
+      <span style={{ fontSize: 14, color: '#acacac', marginLeft: 8 }}> {users.length} active users</span>
     </>
   );
 
