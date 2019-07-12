@@ -18,7 +18,7 @@ import {
 import styles from './graph_bar.module.scss';
 import Avatar from 'components/avatar';
 import { numeric } from 'util/format';
-import useFetch from 'util/hooks/use_fecth';
+import useFetch from 'util/hooks/use_fetch';
 import { accountDaysActivePath } from 'features/accounts/routes/helpers';
 import UsersTable from "features/users/components/index/users_table";
 

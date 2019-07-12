@@ -1,10 +1,10 @@
 import { slackChannelsPath } from "features/alerts/routes/helpers";
-import useFecth, { method } from "util/hooks/use_fecth";
+import useFetch, { method } from "util/hooks/use_fetch";
 import { noop } from "lodash/noop";
 
 const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
-  const [response, isLoading, isError] = useFecth({
+  const [response, isLoading, isError] = useFetch({
     method: method.GET,
     url: slackChannelsPath()
   });
