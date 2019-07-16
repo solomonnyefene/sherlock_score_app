@@ -1,0 +1,36 @@
+import React, { memo } from 'react';
+
+import GroupButton from 'components/group_button';
+import ScoreMetricCard from './score_metric_card';
+
+import { GROUP, USERS } from '../constants';
+import styles from './container.module.scss';
+
+export default memo(({ scores, scope, setScope }) => (
+  <div className={styles.container}>
+    <div className={styles.header}>
+      <div className={styles.left}>{scores.length} profiles</div>
+      <div className={styles.right}>
+        <GroupButton
+          onClick={value => setScope(value)}
+          value={scope}
+          buttons={[
+            {
+              title: 'Account',
+              value: GROUP
+            },
+            {
+              title: 'Users',
+              value: USERS
+            }
+          ]}
+        />
+      </div>
+    </div>
+    <div className={styles.body}>
+      {scores.map(_score => (
+        <ScoreMetricCard score={_score} key={_score.id} />
+      ))}
+    </div>
+  </div>
+));
