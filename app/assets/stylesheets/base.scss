@@ -399,4 +399,22 @@ main {
       opacity: 0.5;
     }
   }
+
+  .sign-up-progress {
+    display: flex;
+    justify-content: center;
+    margin-top: 25px;
+
+    .progress-step {
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      border-radius: 4px;
+      background-color: $black15;
+
+      &.active {
+        background-color: $actionYellow;
+      }
+    }
+  }
 }
