@@ -290,8 +290,9 @@ main {
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-around;
 
     @include screen(min-md) {
       width: $leftPanelWidth;
@@ -323,6 +324,27 @@ main {
 
     @include screen(min-md) {
       text-align: left;
+    }
+  }
+
+  .logo-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+
+    @include screen(min-md) {
+      justify-content: flex-start;
+    }
+
+    .sherlock-logo {
+      width: 150px;
+      padding: 0;
+
+      @include screen(min-md) {
+        width: 200px;
+        padding: 0 0 5% 8%;
+      }
     }
   }
 
