@@ -7,6 +7,42 @@
 
 <div class="devise-sign-up">
   <div class="left-panel">
+    <div class="sign-up-form">
+      <div class="form-title">
+        <h3>Welcome, friend!</h3>
+        <h1>Start by creating<br />an account</h1>
+      </div>
+
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { onsubmit: 'gtag_report_conversion()' }) do |f| %>
+        <%#= devise_error_messages! %>
+
+        <div class="field">
+          <%= f.email_field :email, autofocus: true, placeholder: "What's your work email?" %>
+        </div>
+
+        <div class="field">
+          <%= f.text_field :name, placeholder: "What's your full name?" %>
+        </div>
+
+        <div class="field">
+          <%= f.password_field :password, autocomplete: "off", placeholder: "Choose a password" %>
+
+          <div class="showpass">
+            <svg fill="#000000" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 0h24v24H0z" fill="none"/>
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="actions">
+          <%= f.submit("Continue", data: { disable_with: "Signing up..." }) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="right-panel">
     <div class="overlay">
       <div class="content">
         <p>"Sherlock helps us prioritize the right accounts, build the most important features and engage customers struggling to adopt."</p>
@@ -17,39 +53,6 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="right-panel">
-    <h1>Start your trial of Sherlock</h1>
-    <h2>Try us free for 17 days. No credit card required.</h2>
-
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { onsubmit: 'gtag_report_conversion()' }) do |f| %>
-      <%#= devise_error_messages! %>
-
-      <div class="field">
-        <%= f.label :email, "Work email".html_safe %>
-        <%= f.email_field :email, autofocus: true, placeholder: "Watson@mycroftacademy.com" %>
-      </div>
-
-      <div class="field">
-        <%= f.label :name, "Full name".html_safe %>
-        <%= f.text_field :name, placeholder: "John Watson" %>
-      </div>
-
-      <div class="field">
-        <%= f.label :password, "Password".html_safe %>
-        <%= f.password_field :password, autocomplete: "off", placeholder: "******" %>
-
-        <svg class="showpass" fill="#000000" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 0h24v24H0z" fill="none"/>
-          <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-        </svg>
-      </div>
-
-      <div class="actions">
-        <%= f.submit("Continue", data: { disable_with: "Signing up..." }) %>
-      </div>
-    <% end %>
   </div>
 
   <%#= render "devise/shared/links" %>
