@@ -85,6 +85,35 @@ RSpec.describe Alerts::Query do
           tracking_id: '1'
         }]
       end
+
+      describe 'with adoption as a custom trait' do
+        let(:alert) do
+          create :alert,
+                 channel: 'slack',
+                 connection_authorization: connection_authorization,
+                 custom_filter: {
+                   operands: [{ type: 'event', event: 'visited_site' }],
+                   type: 'and'
+                 },
+                 display_traits: %i[adoption_rate_recent],
+                 frequency: 'realtime',
+                 product: product,
+                 scope: 'account',
+                 score: score,
+                 type: 'custom'
+        end
+
+        it 'sends 1 alert' do
+          expect(subject).to eq [{
+            adoption_rate_recent: 0.0,
+            id: 1,
+            name: nil,
+            score: 0.0,
+            score_change: 0.0,
+            tracking_id: '1'
+          }]
+        end
+      end
     end
   end
 end
