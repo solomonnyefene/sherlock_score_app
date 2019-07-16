@@ -1,43 +1,19 @@
 require 'rails_helper'
 
 RSpec.describe '/app/scores/' do
-  let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:user) { create(:user, :registered) }
-  let(:product) { user.products.first }
   let!(:score) do
     fixtures.event('visited site')
     create(:score, product: product)
   end
-
-  let(:create_params) do
-    {
-      params: {
-        name: 'created',
-        config: score.config,
-        lookback: 30,
-        product_id: product.id
-      }
-    }
-  end
-
-  let(:update_params) do
-    {
-      params: {
-        name: 'updated',
-        config: score.config
-      }
-    }
-  end
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:product) { user.products.first }
+  let(:user) { create(:user, :registered) }
 
   context 'when signed in' do
-    before do
-      sign_in(user)
-    end
+    before { sign_in(user) }
 
     describe 'index' do
-      before do
-        get "/app/products/#{product.id}/scores"
-      end
+      before { get "/app/products/#{product.id}/scores" }
 
       it 'renders correctly' do
         expect(response.status).to eq(200)
@@ -56,40 +32,99 @@ RSpec.describe '/app/scores/' do
     end
 
     context 'show' do
-      it 'renders the score' do
-        get "/app/scores/#{score.id}"
+      before { get "/app/scores/#{score.id}" }
 
+      it 'renders the score' do
         expect(response.status).to eq(200)
-        expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
+      end
+
+      describe 'keys' do
+        subject { json.keys }
+
+        it { should include :id }
+        it { should include :config }
+        it { should include :lookback }
+        it { should include :name }
+        it { should include :product_id }
+        it { should include :status }
       end
     end
 
     context 'update' do
-      it 'renders the score' do
-        put "/app/scores/#{score.id}", update_params
+      let(:params) do
+        {
+          params: {
+            config: score.config,
+            name: 'updated'
+          }
+        }
+      end
 
+      before { put "/app/scores/#{score.id}", params }
+
+      it 'renders the score' do
         expect(response.status).to eq(200)
-        expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
+      end
+
+      it 'updates the name' do
         expect(score.reload.name).to eq('updated')
+      end
+
+      describe 'keys' do
+        subject { json.keys }
+
+        it { should include :id }
+        it { should include :config }
+        it { should include :lookback }
+        it { should include :name }
+        it { should include :product_id }
+        it { should include :status }
       end
     end
 
     context 'create' do
-      it 'renders the score' do
-        post "/app/scores", create_params
+      let(:params) do
+        {
+          params: {
+            config: score.config,
+            lookback: 30,
+            name: 'created',
+            product_id: product.id
+          }
+        }
+      end
 
+      before { post "/app/scores", params }
+
+      it 'renders the score' do
         expect(response.status).to eq(200)
-        expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
-        expect(Score.find_by(id: json[:id])).not_to be_nil
+      end
+
+      it 'creates a new Score' do
+        expect(json[:id]).to eq(score.id + 1)
+      end
+
+      describe 'keys' do
+        subject { json.keys }
+
+        it { should include :id }
+        it { should include :product_id }
+        it { should include :name }
+        it { should include :config }
+        it { should include :lookback }
+        it { should include :status }
       end
     end
 
     context 'delete' do
-      context 'when the user has a single score' do
-        it '400s' do
-          delete "/app/scores/#{score.id}"
+      before { delete "/app/scores/#{score.id}" }
 
+      context 'when the user has a single score' do
+        it 'returns a 400 status code' do
           expect(response.status).to eq(400)
+        end
+
+        it 'returns a helpful error message' do
           expect(json[:messages]).to include(
             'You cannot destroy your only scoring profile'
           )
@@ -97,27 +132,37 @@ RSpec.describe '/app/scores/' do
       end
 
       context 'when the user has another score' do
-        before { create(:score, product_id: score.product_id) }
+        let!(:another_score) { create(:score, product_id: score.product_id) }
+
+        before { delete "/app/scores/#{score.id}" }
+
+        it 'returns a 200 status code' do
+          expect(response.status).to eq(200)
+        end
 
         it 'deletes the score' do
-          delete "/app/scores/#{score.id}"
-
-          expect(response.status).to eq(200)
-          expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
           expect { score.reload }.to raise_error ActiveRecord::RecordNotFound
         end
-      end
-    end
 
-    context 'update' do
+        describe 'keys' do
+          subject { json.keys }
+
+          it { should include :id }
+          it { should include :product_id }
+          it { should include :name }
+          it { should include :config }
+          it { should include :lookback }
+          it { should include :status }
+        end
+      end
     end
   end
 
   context 'when not signed in' do
     context ':id' do
-      it 'renders an error' do
-        get "/app/scores/#{score.id}"
+      before { get "/app/scores/#{score.id}" }
 
+      it 'renders an error' do
         expect(response.status).to eq(401)
       end
     end
