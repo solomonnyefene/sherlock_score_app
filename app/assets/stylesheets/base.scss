@@ -307,14 +307,14 @@ main {
   }
 
   .right-panel {
-    // @TODO implement right panel
     display: none;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: flex-start;
 
     @include screen(min-md) {
       flex: 1;
       display: flex;
+      background: $actionYellow url('fadedpattern.png') no-repeat;
     }
   }
 
@@ -482,6 +482,48 @@ main {
 
       &.active {
         background-color: $actionYellow;
+      }
+    }
+  }
+
+  .quote-container {
+    display: flex;
+
+    .quote-author-image {
+      min-width: 386px;
+      height: 500px;
+      background-size: contain;
+      background-position: center;
+      background: url('kamil_rejent.png') no-repeat;
+
+      @include screen(md) {
+        display: none;
+      }
+    }
+
+    .quote {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: $black;
+      text-align: left;
+      margin: 0 20px;
+
+      blockquote {
+        font-size: 32px;
+        line-height: 36px;
+      }
+
+      @include screen(md) {
+        .quote-author-name {
+          margin-top: 20px;
+        }
+      }
+
+      .quote-author-company {
+        margin-top: 5px;
+        font-size: 18px;
+        font-weight: bold;
       }
     }
   }
