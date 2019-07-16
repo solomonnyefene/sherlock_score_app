@@ -1,6 +1,11 @@
 module App
   class ScoresController < KmAuthenticatedController
+    load_and_authorize_resource :product, only: :index
     load_resource :score
+
+    def index
+      @scores = @product.scores
+    end
 
     def show
       authorize! :read, @score.product

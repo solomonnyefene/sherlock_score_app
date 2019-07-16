@@ -14,12 +14,6 @@ module App
       @product.update(params.permit(:timezone))
     end
 
-    def scores
-      authorize! :read, @product
-
-      @scores = @product.scores
-    end
-
     def events
       authorize! :read, @product
 
