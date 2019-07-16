@@ -5,6 +5,15 @@ module App
 
     def index
       @scores = @product.scores
+      @product.query do |query|
+        @scores.each do |score|
+          groups = query.groups(
+            active: true,
+            profile_id: score.id
+          ).all
+          score.monthly_active_groups = groups.size
+        end
+      end
     end
 
     def show
