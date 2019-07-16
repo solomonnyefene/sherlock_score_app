@@ -343,7 +343,6 @@ main {
   }
 
   .actions {
-    margin-top: 25px;
     display: flex;
     justify-content: center;
 
@@ -368,6 +367,10 @@ main {
       fill: initial;
       margin-left: 90%;
       align-self: flex-end;
+
+      @include screen(xs) {
+        margin-left: 85%;
+      }
 
       &.active svg {
         fill: $actionYellow;
