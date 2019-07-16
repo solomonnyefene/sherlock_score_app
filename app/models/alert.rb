@@ -1,107 +1,149 @@
 class Alert < ApplicationRecord
-  VALID_TYPES = %w[segment custom score activation_rate new_user new_account]
-  VALID_CHANNELS = %w[slack]
-  VALID_FREQUENCIES = %w[realtime daily]
-  VALID_SCOPES = %w[user account]
-
-  VALID_NEW_USER_ACTIONS = %w[signed_up joined_account]
-
-  TYPE_REQUIRES_SCORE = %w[segment custom score activation_rate]
-
   COMMON_TRAITS = %w[
-    score
-    segments
     activation_rate
-    adoption_rate_recent
     adoption_rate_overall
+    adoption_rate_recent
     first_seen
     last_seen
+    score
+    segments
   ].freeze
+
+  GROUP_TRAIT_PATTERN = /^group_trait_\d+$/.freeze
+
+  GROUP_TRAITS = %w[
+    active_user_percentage
+    active_users
+    total_users
+  ].freeze
+
+  TYPE_REQUIRES_SCORE = %w[
+    activation_rate
+    custom
+    score
+    segment
+  ].freeze
+
+  USER_TRAIT_PATTERN = /^user_trait_\d+$/.freeze
 
   USER_TRAITS = %w[
     email
     group_name
   ].freeze
 
-  GROUP_TRAITS = %w[
-    total_users
-    active_users
-    active_user_percentage
+  VALID_CHANNELS = %w[slack].freeze
+
+  VALID_FREQUENCIES = %w[
+    daily
+    realtime
   ].freeze
 
-  USER_TRAIT_PATTERN = /^user_trait_\d+$/
-  GROUP_TRAIT_PATTERN = /^group_trait_\d+$/
+  VALID_NEW_USER_ACTIONS = %w[
+    joined_account
+    signed_up
+  ].freeze
 
-  self.inheritance_column = nil # disable single table inheritance; allow a "type" column
+  VALID_SCOPES = %w[
+    account
+    user
+  ].freeze
 
+  VALID_TYPES = %w[
+    activation_rate
+    custom
+    new_account
+    new_user
+    score
+    segment
+  ].freeze
+
+  # disable single table inheritance; allow a "type" column.
+  #
+  # This isn't a great idea and if you have a chance to fix this,
+  # go for it.
+  self.inheritance_column = nil
+
+  belongs_to :activation, optional: true
+  belongs_to :connection_authorization, optional: true
   belongs_to :product
   belongs_to :score, optional: true
   belongs_to :segment, optional: true
-  belongs_to :connection_authorization, optional: true
-  belongs_to :activation, optional: true
 
   delegate :account, to: :product
 
-  validates_presence_of :name
+  validates :channel,
+            inclusion: {
+              in: VALID_CHANNELS,
+              message: "must be one of: #{VALID_CHANNELS.join(', ')}"
+            }
+  validates :frequency,
+            inclusion: {
+              in: VALID_FREQUENCIES,
+              message: "must be one of: #{VALID_FREQUENCIES.join(', ')}"
+            }
+  validates :scope,
+            inclusion: {
+              in: VALID_SCOPES,
+              message: "must be one of: #{VALID_SCOPES.join(', ')}"
+            }
+  validates :type,
+            inclusion: {
+              in: VALID_TYPES,
+              message: "must be one of: #{VALID_TYPES.join(', ')}"
+            }
 
-  validates :type, inclusion: { in: VALID_TYPES, message: "must be one of #{VALID_TYPES.map(&:inspect).join(', ')}" }
-  validates :channel, inclusion: { in: VALID_CHANNELS, message: "must be one of #{VALID_CHANNELS.map(&:inspect).join(', ')}" }
-  validates :frequency, inclusion: { in: VALID_FREQUENCIES, message: "must be one of #{VALID_FREQUENCIES.map(&:inspect).join(', ')}" }
-  validates :scope, inclusion: { in: VALID_SCOPES, message: "must be one of #{VALID_SCOPES.map(&:inspect).join(', ')}" }
-
-  validates_presence_of :score, if: :requires_score?
-
-  validates_presence_of :segment, if: :segment_alert?
-  validates_presence_of :activation, if: :activation_alert?
-
-  validates_presence_of :custom_filter, if: :custom_alert?
-  validates_presence_of :score_filter, if: :score_alert?
-  validates_presence_of :activation_filter, if: :activation_alert?
-
-  validate :valid_custom_filter, if: :custom_filter
-  validate :valid_score_filter, if: :score_filter
   validate :valid_activation_filter, if: :activation_filter
-
-  validates_presence_of :new_user_action, if: :new_user_alert?
-  validates :new_user_action, inclusion: { in: VALID_NEW_USER_ACTIONS, message: "must be one of #{VALID_NEW_USER_ACTIONS.map(&:inspect).join(', ')}" }, allow_nil: true
-
-  validate :valid_slack_authorization, if: :slack_channel?
-  validates_presence_of :slack_channel_id, if: :slack_channel?
-
+  validate :valid_custom_filter, if: :custom_filter
   validate :valid_display_traits, if: :display_traits
-
-  validate :valid_scope
-
   validate :valid_parent_references
+  validate :valid_scope
+  validate :valid_score_filter, if: :score_filter?
+  validate :valid_slack_authorization, if: :slack_channel?
+  validates :new_user_action,
+            inclusion: {
+              in: VALID_NEW_USER_ACTIONS,
+              message: "must be one of: #{VALID_NEW_USER_ACTIONS.join(', ')}"
+            },
+            allow_nil: true
+  validates_presence_of :activation, if: :activation_alert?
+  validates_presence_of :activation_filter, if: :activation_alert?
+  validates_presence_of :custom_filter, if: :custom_alert?
+  validates_presence_of :name
+  validates_presence_of :new_user_action, if: :new_user_alert?
+  validates_presence_of :score, if: :requires_score?
+  validates_presence_of :score_filter, if: :score_alert?
+  validates_presence_of :segment, if: :segment_alert?
+  validates_presence_of :slack_channel_id, if: :slack_channel?
 
   scope :live, -> { where(live: true) }
 
   def filters
     @filters ||= begin
-       filters = []
+      filters = []
 
-       filters << case type
-                  when 'segment'
-                    segment.filter_tree
-                  when 'activation_rate'
-                    parse_filter(activation_filter)
-                  when 'score'
-                    parse_filter(score_filter)
-                  when 'new_user'
-                    parse_filter(new_user_filter)
-                  when 'new_account'
-                    parse_filter(new_account_filter)
-                  end
+      filters << case type
+                 when 'segment'
+                   segment.filter_tree
+                 when 'activation_rate'
+                   parse_filter(activation_filter)
+                 when 'score'
+                   parse_filter(score_filter)
+                 when 'new_user'
+                   parse_filter(new_user_filter)
+                 when 'new_account'
+                   parse_filter(new_account_filter)
+                 end
 
-       # "custom" alerts use the custom_filter, but other alert types can also populate the
-       # custom_filter field as an extra filter
-       filters << parse_filter(custom_filter) if custom_filter
+      # "custom" alerts use the custom_filter, but other
+      # alert types can also populate the custom_filter
+      # field as an extra filter
+      filters << parse_filter(custom_filter) if custom_filter
 
-       filters.compact!
+      filters.compact!
 
-       raise RuntimeError if filters.empty? # sanity check
+      raise RuntimeError if filters.empty? # sanity check
 
-       filters
+      filters
     end
   end
 
@@ -147,13 +189,13 @@ class Alert < ApplicationRecord
 
   def default_display_traits
     traits = if scope == 'account'
-               %w(score active_users total_users)
+               %w[score active_users total_users]
              else
-               %w(score email group_name)
+               %w[score email group_name]
              end
 
     if activation_alert?
-      traits = %w(activation_rate) + traits
+      traits = %w[activation_rate] + traits
     end
 
     traits
@@ -166,9 +208,9 @@ class Alert < ApplicationRecord
 
     FilterTree::Filter.from_type(
       **filter_definition.deep_symbolize_keys,
-      timezone: product.timezone,
       profile_id: score_id,
-      scope: scope
+      scope: scope,
+      timezone: product.timezone
     )
   end
 
@@ -178,13 +220,13 @@ class Alert < ApplicationRecord
       signed_up_in_period('today')
     when 'joined_account'
       {
-        type: 'and',
         operands: [
           signed_up_in_period('last_7_days'),
           {
             type: 'account_member'
           }
-        ]
+        ],
+        type: 'and'
       }
     end
   end
@@ -195,8 +237,8 @@ class Alert < ApplicationRecord
 
   def signed_up_in_period(period)
     {
-      type: 'signed_up_at',
-      date_range: { type: 'preset', preset: period }
+      date_range: { type: 'preset', preset: period },
+      type: 'signed_up_at'
     }
   end
 
@@ -244,8 +286,8 @@ class Alert < ApplicationRecord
       elsif filter.is_a?(FilterTree::ScoreTrendFilter) && filter.comparison_mode != 'greater_than_or_equal_to'
         errors.add(:score_filter, 'is invalid: score_trend comparison mode must be greater_than_or_equal_to')
       elsif filter.is_a?(FilterTree::ScoreFilter) &&
-          filter.comparison_mode != 'greater_than' &&
-          filter.comparison_mode != 'less_than'
+            filter.comparison_mode != 'greater_than' &&
+            filter.comparison_mode != 'less_than'
         errors.add(:score_filter, 'is invalid: score comparison mode must be greater_than or less_than')
       end
     end
