@@ -294,7 +294,7 @@ main {
     flex-direction: column;
     align-items: center;
     justify-content: space-around;
-    background: $actionYellow url('fadedpattern.png') no-repeat;
+    background: darken($actionYellow, 5%) url('fadedpattern.png') no-repeat;
 
     @include screen(min-md) {
       width: $leftPanelWidth;
@@ -314,7 +314,7 @@ main {
     @include screen(min-md) {
       flex: 1;
       display: flex;
-      background: $actionYellow url('fadedpattern.png') no-repeat;
+      background: darken($actionYellow, 5%) url('fadedpattern.png') no-repeat;
     }
   }
 
@@ -415,9 +415,9 @@ main {
     justify-content: center;
 
     input[type=submit] {
-      padding: 5px 80px;
+      padding: 10px 80px;
       border: none;
-      border-radius: 13px;
+      border-radius: 20px;
       font-size: 14px;
       font-weight: bold;
       color: $black;
