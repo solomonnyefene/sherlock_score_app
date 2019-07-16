@@ -16,7 +16,8 @@ export const VARIENTY_BUTTON = {
 const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, varienty, ...props}) => {
   const classes = classnames(styles.button, className, {
     [styles.disabled]: disabled,
-    [styles[varienty]]: true
+    [styles[varienty]]: true,
+    [styles.withIcon]: icon && (children || text)
   });
 
   const style = {
