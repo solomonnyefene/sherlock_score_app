@@ -518,15 +518,17 @@ main {
         line-height: 36px;
       }
 
-      @include screen(md) {
-        .quote-author-name {
+      .quote-author-name {
+        font-size: 16px;
+
+        @include screen(md) {
           margin-top: 20px;
         }
       }
 
       .quote-author-company {
         margin-top: 5px;
-        font-size: 18px;
+        font-size: 22px;
         font-weight: bold;
       }
     }
