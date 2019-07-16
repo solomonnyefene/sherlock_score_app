@@ -66,7 +66,6 @@ Rails.application.routes.draw do
       member do
         get :events
         get :traits
-        get :scores
       end
 
       get '/slack/channels', to: 'slack#channels'
@@ -76,11 +75,13 @@ Rails.application.routes.draw do
           post :preview
         end
       end
+
+      resources :scores, only: :index
     end
 
     resources :plans, only: :index
 
-    resources :scores, only: %i[show create update destroy] do
+    resources :scores, except: :index do
       resources :accounts, only: %i[index show] do
         resources :users, only: :index
         resources :events, only: %i[index show]

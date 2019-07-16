@@ -14,17 +14,6 @@ RSpec.describe '/app/products/' do
       sign_in(user)
     end
 
-    context ':id/scores' do
-      it 'renders scores' do
-        get "/app/products/#{product.id}/scores"
-
-        expect(response.status).to eq(200)
-        expect(json[0].keys).to include(*%i[
-          id product_id name config lookback status
-        ])
-      end
-    end
-
     context ':id/events' do
       it 'renders events' do
         get "/app/products/#{product.id}/events"
