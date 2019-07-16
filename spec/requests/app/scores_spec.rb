@@ -34,14 +34,33 @@ RSpec.describe '/app/scores/' do
       sign_in(user)
     end
 
+    describe 'index' do
+      before do
+        get "/app/products/#{product.id}/scores"
+      end
+
+      it 'renders correctly' do
+        expect(response.status).to eq(200)
+      end
+
+      describe 'the keys' do
+        subject { json[0].keys }
+
+        it { should include :id }
+        it { should include :config }
+        it { should include :lookback }
+        it { should include :name }
+        it { should include :product_id }
+        it { should include :status }
+      end
+    end
+
     context 'show' do
       it 'renders the score' do
         get "/app/scores/#{score.id}"
 
         expect(response.status).to eq(200)
-        expect(json.keys).to include(*%i[
-          id product_id name config lookback status
-        ])
+        expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
       end
     end
 
@@ -50,9 +69,7 @@ RSpec.describe '/app/scores/' do
         put "/app/scores/#{score.id}", update_params
 
         expect(response.status).to eq(200)
-        expect(json.keys).to include(*%i[
-          id product_id name config lookback status
-        ])
+        expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
         expect(score.reload.name).to eq('updated')
       end
     end
@@ -62,13 +79,10 @@ RSpec.describe '/app/scores/' do
         post "/app/scores", create_params
 
         expect(response.status).to eq(200)
-        expect(json.keys).to include(*%i[
-          id product_id name config lookback status
-        ])
+        expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
         expect(Score.find_by(id: json[:id])).not_to be_nil
       end
     end
-
 
     context 'delete' do
       context 'when the user has a single score' do
@@ -89,9 +103,7 @@ RSpec.describe '/app/scores/' do
           delete "/app/scores/#{score.id}"
 
           expect(response.status).to eq(200)
-          expect(json.keys).to include(*%i[
-            id product_id name config lookback status
-          ])
+          expect(json.keys).to include(:id, :product_id, :name, :config, :lookback, :status)
           expect { score.reload }.to raise_error ActiveRecord::RecordNotFound
         end
       end
