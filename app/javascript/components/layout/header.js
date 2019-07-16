@@ -39,6 +39,10 @@ class Header extends Component {
 
     const links = [
       {
+        name: 'Score Profile - draft',
+        to: '/scores',
+      },
+      {
         name: 'Alerts',
         to: '/alerts',
       },

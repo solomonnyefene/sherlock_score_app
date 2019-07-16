@@ -10,6 +10,7 @@ import Activity from "features/activity/containers/index";
 import ActivityDetails from "features/activity/containers/show/index";
 import AlertDetails from "features/alerts/containers/show/details";
 import Alerts from "features/alerts/containers/index";
+import Score from "features/score/containers/index";
 import {
   ConfigureDestination,
   ConnectDestination,
@@ -50,6 +51,11 @@ class Router extends Component {
     // TODO: Group routes
     return (
       <Switch>
+        <Route
+          exact
+          path="/scores"
+          render={() => <Score product={product} />}
+        />
         <Route
           exact
           path="/scores/new"
