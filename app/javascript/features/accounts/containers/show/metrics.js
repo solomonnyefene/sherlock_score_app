@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Fragment } from 'react';
+import React, { useRef, useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
@@ -28,6 +28,8 @@ const LOOKBACK_OPTIONS = [
 ];
 
 export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime = [], setLookback = () => {}, lookback }) => {
+  const firstUpdate = useRef(true);
+
   const [frequency, setFrequency] = useState([]);
   const [adoptionRate, setAdoptionRate] = useState([]);
 
@@ -53,6 +55,11 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
   }, [request]);
 
   useEffect(() => {
+    if (firstUpdate.current) {
+      firstUpdate.current = false;
+      return;
+    }
+
     const call = async (url, callback) => {
       const response = await requestHelper.get(url);
       callback(response);
