@@ -29,6 +29,7 @@ RSpec.describe '/app/scores/' do
         it { should include :name }
         it { should include :product_id }
         it { should include :status }
+        it { should include :updated_at }
       end
     end
 
@@ -48,6 +49,7 @@ RSpec.describe '/app/scores/' do
         it { should include :name }
         it { should include :product_id }
         it { should include :status }
+        it { should include :updated_at }
       end
     end
 
@@ -80,6 +82,7 @@ RSpec.describe '/app/scores/' do
         it { should include :name }
         it { should include :product_id }
         it { should include :status }
+        it { should include :updated_at }
       end
     end
 
@@ -114,6 +117,7 @@ RSpec.describe '/app/scores/' do
         it { should include :config }
         it { should include :lookback }
         it { should include :status }
+        it { should include :updated_at }
       end
     end
 
@@ -154,6 +158,7 @@ RSpec.describe '/app/scores/' do
           it { should include :config }
           it { should include :lookback }
           it { should include :status }
+          it { should include :updated_at }
         end
       end
     end

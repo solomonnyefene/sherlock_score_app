@@ -8,5 +8,6 @@
   name: score.name,
   product_id: score.product_id,
   status: score.status,
-  status_changed_at: score.status_changed_at.iso8601
+  status_changed_at: score.status_changed_at.iso8601,
+  updated_at: score.updated_at
 }
