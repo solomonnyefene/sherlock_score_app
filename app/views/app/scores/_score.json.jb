@@ -1,5 +1,6 @@
 {
   id: score.id,
+  average_activation_rate: score.average_activation_rate,
   average_score: score.average_score,
   config: score.config,
   created_at: score.created_at.iso8601,

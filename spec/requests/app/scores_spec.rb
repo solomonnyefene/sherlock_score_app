@@ -5,6 +5,7 @@ RSpec.describe '/app/scores/' do
     fixtures.event('visited site')
     create(:score, product: product)
   end
+  let!(:activation) { create :activation, scope: :account, score: score }
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let(:user) { create(:user, :registered) }
@@ -48,6 +49,7 @@ RSpec.describe '/app/scores/' do
           fixtures
             .user('1')
             .calculations(profile, score: 1.0)
+            .events_all_time('visited site' => 1)
             .group(group)
             .profiles(profile)
         end
@@ -55,6 +57,12 @@ RSpec.describe '/app/scores/' do
         let(:profile) { fixtures.profile(score.id) }
 
         before { get url }
+
+        describe '->average_activation_rate' do
+          subject { json[0][:average_activation_rate] }
+
+          it { should eq 1.0 }
+        end
 
         describe '->average_score' do
           subject { json[0][:average_score] }
