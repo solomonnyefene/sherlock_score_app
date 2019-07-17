@@ -13,6 +13,7 @@ gem 'api-ai-ruby'
 gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'colorize'
+gem 'danger'
 gem 'devise'
 gem 'devise-argon2'
 gem 'devise-encryptable'
