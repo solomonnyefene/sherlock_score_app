@@ -25,6 +25,7 @@ RSpec.describe '/app/scores/' do
         it { should include :id }
         it { should include :config }
         it { should include :lookback }
+        it { should include :monthly_active_groups }
         it { should include :name }
         it { should include :product_id }
         it { should include :status }
