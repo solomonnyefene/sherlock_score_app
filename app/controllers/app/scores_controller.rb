@@ -14,11 +14,14 @@ module App
             profile_only: true,
             include: {
               avg_activation_rate: true,
+              avg_active_users: true,
+              avg_adoption_rate: true,
               avg_score: true,
               total_groups: true
             }
           ).first
           score.average_activation_rate = groups['avg_activation_rate'].to_f
+          score.average_adoption_rate = groups['avg_adoption_rate'].to_f
           score.average_score = groups['avg_score']
           score.monthly_active_groups = groups['total_groups']
         end

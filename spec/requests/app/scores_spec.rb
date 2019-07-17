@@ -26,6 +26,8 @@ RSpec.describe '/app/scores/' do
         subject { json[0].keys }
 
         it { should include :id }
+        it { should include :average_activation_rate }
+        it { should include :average_adoption_rate }
         it { should include :average_score }
         it { should include :config }
         it { should include :lookback }
@@ -50,16 +52,27 @@ RSpec.describe '/app/scores/' do
             .user('1')
             .calculations(profile, score: 1.0)
             .events_all_time('visited site' => 1)
+            .events_by_day('visited site' => -1)
             .group(group)
             .profiles(profile)
         end
 
-        let(:profile) { fixtures.profile(score.id) }
+        let(:profile) do
+          fixtures
+            .profile(score.id)
+            .weights('visited site' => 1)
+        end
 
         before { get url }
 
         describe '->average_activation_rate' do
           subject { json[0][:average_activation_rate] }
+
+          it { should eq 1.0 }
+        end
+
+        describe '->average_adoption_rate' do
+          subject { json[0][:average_adoption_rate] }
 
           it { should eq 1.0 }
         end
