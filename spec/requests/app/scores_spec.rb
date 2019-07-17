@@ -13,7 +13,9 @@ RSpec.describe '/app/scores/' do
     before { sign_in(user) }
 
     describe 'index' do
-      before { get "/app/products/#{product.id}/scores" }
+      let(:url) { "/app/products/#{product.id}/scores" }
+
+      before { get url }
 
       it 'renders correctly' do
         expect(response.status).to eq(200)
@@ -23,6 +25,7 @@ RSpec.describe '/app/scores/' do
         subject { json[0].keys }
 
         it { should include :id }
+        it { should include :average_score }
         it { should include :config }
         it { should include :lookback }
         it { should include :monthly_active_groups }
@@ -30,6 +33,40 @@ RSpec.describe '/app/scores/' do
         it { should include :product_id }
         it { should include :status }
         it { should include :updated_at }
+      end
+
+      describe 'with group score calculations' do
+        let!(:group) do
+          fixtures
+            .group('test')
+            .calculations(
+              profile.id,
+              { score: 0.5 }
+            )
+        end
+        let!(:tracked_user) do
+          fixtures
+            .user('1')
+            .calculations(profile, score: 1.0)
+            .group(group)
+            .profiles(profile)
+        end
+
+        let(:profile) { fixtures.profile(score.id) }
+
+        before { get url }
+
+        describe '->average_score' do
+          subject { json[0][:average_score] }
+
+          it { should eq 0.5 }
+        end
+
+        describe '->monthly_active_groups' do
+          subject { json[0][:monthly_active_groups] }
+
+          it { should eq 1 }
+        end
       end
     end
 

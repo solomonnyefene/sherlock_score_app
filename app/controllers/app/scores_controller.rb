@@ -7,11 +7,18 @@ module App
       @scores = @product.scores
       @product.query do |query|
         @scores.each do |score|
-          groups = query.groups(
+          groups = query.group_summary(
             active: true,
-            profile_id: score.id
-          ).all
-          score.monthly_active_groups = groups.size
+            adoption_lookback: score.lookback,
+            profile_id: score.id,
+            profile_only: true,
+            include: {
+              avg_score: true,
+              total_groups: true
+            }
+          ).first
+          score.monthly_active_groups = groups['total_groups']
+          score.average_score = groups['avg_score']
         end
       end
     end
