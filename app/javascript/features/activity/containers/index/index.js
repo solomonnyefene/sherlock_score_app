@@ -3,7 +3,6 @@ import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
 import find from 'lodash/find';
-import filter from 'lodash/filter';
 import orderBy from 'lodash/orderBy';
 
 import GlobalSearch from 'features/global_search/containers/index';
@@ -18,6 +17,7 @@ import Index from 'features/activity/components/index/index';
 import GraphBar from 'features/activity/components/index/events_graph_bar';
 import styles from './index.module.scss';
 import lookup from 'decorators/simple_lookup';
+import { track } from 'util/track';
 import { round, percentage } from 'util/format';
 
 const EVENTS_SCOPE_OPTIONS = [
@@ -63,6 +63,10 @@ export default class ActivityIndexContainer extends React.Component {
     scope: GROUP,
     lookback: DEFAULT_LOOKBACK,
   };
+
+  componentDidMount() {
+    track('Activity tab viewed');
+  }
 
   getHeaderActions = () => {
     const {

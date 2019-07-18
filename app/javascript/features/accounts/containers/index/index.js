@@ -161,6 +161,10 @@ class Accounts extends React.Component {
     this.setState({ showCreateSegment: false });
   };
 
+  onCancelEditSegment = () => {
+    this.setState({ showFilters: false });
+  };
+
   onDeleteSegment = () => {
     const { segmentsStore } = this.props;
 
@@ -319,6 +323,7 @@ class Accounts extends React.Component {
           id={`${this.selectedSegmentId}`}
           product={this.props.product}
           onSave={this.onCreateSegment}
+          onCancel={this.onCancelEditSegment}
         />
       );
     }

@@ -42,7 +42,6 @@
     position: absolute;
     bottom: -5px;
     background: #fff;
-    padding: 0 20px;
     border: 1px solid #dcdcdc;
     box-shadow: 0 0 20px rgba(0,0,0,.1);
     transition: opacity 200ms ease-in-out;
@@ -51,7 +50,7 @@
     transform: translate(0, 100%);
     transform: translate(0, calc(100% + 20px)) scale(.9);
     z-index: $selectDropdown;
-    width: 200px;
+    min-width: 200px;
     text-overflow: ellipsis;
     text-decoration: none;
     overflow: hidden;
@@ -59,7 +58,7 @@
     > ul {
       max-height: 230px;
       overflow: auto;
-      margin-right: -20px;
+      margin: 0 20px;
     }
 
     &.active {
@@ -85,7 +84,7 @@
 
     .action {
       font-size: 14px;
-      padding: 16px 0;
+      padding: 16px 20px;
       border-top: 1px solid #dcdcdc;
 
       & > a {

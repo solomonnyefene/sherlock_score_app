@@ -271,8 +271,9 @@ export default class PreviewStatus extends React.Component {
   }
 
   render() {
-    const { alert, isLive, SaveButton } = this.props;
     const { slackMessage, isError } = this.state;
+    const { alert, isLive, SaveButton, analyticsTrack } = this.props;
+
     const showPreview = this.hasPreview();
     const showEditTraits = this.getShowEditTraits();
     const traits = this.getTraits();
@@ -298,6 +299,7 @@ export default class PreviewStatus extends React.Component {
                         traits={traits}
                         displayTraits={displayTraits}
                         onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                        analyticsTrack={analyticsTrack}
                       />
                     )}
                   </SectionContent>
