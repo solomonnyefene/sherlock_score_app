@@ -36,11 +36,20 @@ const user = {
   isBot: true
 };
 
-export default ({ message, className, traits, isEdit, displayTraits, onChangeTraits }) => {
+export default ({ message, className, traits, isEdit, displayTraits, onChangeTraits, analyticsTrack }) => {
   const [state, setState] = useState({
     edit: false,
     traits: displayTraits || [],
   });
+
+  const handleButtonClick = () => {
+    const {
+      edit,
+    } = state;
+
+    analyticsTrack(edit ? 'Alert traits saved' : 'Alert traits edited');
+    setState({ edit: !edit });
+  };
 
   const renderAttachmentAuthorIcon = attachment => {
     if (
@@ -208,7 +217,7 @@ export default ({ message, className, traits, isEdit, displayTraits, onChangeTra
       <Button
         className={styles.editButton}
         varienty={edit ? 'primary' : 'grey'}
-        onClick={() => setState({ edit: !edit })}
+        onClick={handleButtonClick}
       >
         {`${edit ? 'Save' : 'Edit'} fields`}
       </Button>
