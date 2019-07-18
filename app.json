@@ -12,6 +12,9 @@
     "CLEARDB_READ_TIMEOUT": { "value": 300 },
     "CLEARDB_USERNAME": {},
     "CLEARDB_WRITE_TIMEOUT": { "value": 300 },
+    "DATABASE_URL": {
+      "value": "mysql2://root:@hostname/dbname?sslca=config/amazon-rds-ca-cert.pem"
+    },
     "FACEBOOK_APP_ID": {},
     "FACEBOOK_APP_SECRET": {},
     "INTERCOM_KEY": {},
