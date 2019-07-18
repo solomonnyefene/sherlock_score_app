@@ -3,7 +3,7 @@ module Query
   #         during a lookback period.
   #
   #         The adoption rate is calculated as the percentage of
-  #         scored events that have been triggered during the
+  #         unique scored events that have been triggered during the
   #         lookback period from that day.
   #
   #         This is a rolling window.
@@ -24,21 +24,12 @@ module Query
     def select
       [
         "days_ago",
-        "CAST(IFNULL((COUNT(DISTINCT event_id) / #{scored_events_count}) * 100, 0) AS UNSIGNED) AS adoption_rate"
+        events_by_user(from: today - days_ago - lookback, lookback: lookback, name: 'adoption_rate', to: today)
       ]
     end
 
     def from
       days_in_period(days_ago: days_ago)
-    end
-
-    def joins
-      conditions = []
-      conditions << %(
-        LEFT JOIN #{events_by_user(from: today - days_ago - lookback, to: today)}
-          ON #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{lookback}
-      )
-      conditions
     end
 
     def where
@@ -55,11 +46,7 @@ module Query
       %[(#{days.join(' UNION ALL ')}) days]
     end
 
-    def group
-      %w[days_ago]
-    end
-
-    def events_by_user(from:, name: 'events_by_user', to:)
+    def events_by_user(from:, lookback:, name: 'events_by_user', to:)
       @args << profile_id
       @args << from
       @args << to
@@ -68,8 +55,7 @@ module Query
       @args << user_id if user_id?
       %[(
         SELECT
-          event_id,
-          days_since_epoch
+          CAST(IFNULL((COUNT(DISTINCT event_id) / #{scored_events_count}) * 100, 0) AS UNSIGNED) adoption
         FROM user_event_counts_by_day
           INNER JOIN profile_users USING (user_id)
           LEFT JOIN user_groups USING (user_id)
@@ -83,6 +69,7 @@ module Query
           AND events.name IN (#{Array.new(scored_events_count) { '?' }.join(', ')})
           #{'AND group_id = ?' if group_id?}
           #{'AND user_id = ?' if user_id?}
+          AND #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{lookback}
       ) #{name}]
     end
 
