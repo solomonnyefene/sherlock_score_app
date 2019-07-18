@@ -11,14 +11,13 @@ import {
   ResponsiveContainer,
   XAxis,
   YAxis,
-  Tooltip,
   CartesianGrid
 } from 'recharts';
 
 import styles from './graph_bar.module.scss';
 import Avatar from 'components/avatar';
+import { track } from 'util/track';
 import { numeric } from 'util/format';
-import useFetch from 'util/hooks/use_fetch';
 import { accountDaysActivePath } from 'features/accounts/routes/helpers';
 import UsersTable from "features/users/components/index/users_table";
 
@@ -40,6 +39,8 @@ export default ({
 }) => {
   const [frequency, setFrequency] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+
+  useEffect(() => track('Account detail Days Active viewed'), []);
 
   useEffect(() => {
     const doFetch = async () => {
