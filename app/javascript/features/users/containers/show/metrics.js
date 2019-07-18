@@ -9,6 +9,7 @@ import ScoreGraph from './graph';
 import GenericGraph from 'components/charts/line';
 import Select from 'components/km_select';
 import TabbedMetric from 'components/tabbed_metric';
+import { track } from 'util/track';
 import { round } from 'util/format';
 import {
   userAdoptionsPath,
@@ -173,6 +174,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         previous: previousAdoptionRate,
         deltaLabel: lookbackText,
         onClick: () => {
+          track('User detail Adoption tab viewed');
+
           if (!adoptionRateFetched) {
             setRequest({
               url: `${userAdoptionsPath(id)}?lookback=${lookback}`,
@@ -198,6 +201,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         previous: previousFrequencyCount,
         deltaLabel: lookbackText,
         onClick: () => {
+          track('User detail Frequency tab viewed');
+
           if (!frequencyFetched) {
             setRequest({
               url: `${userFrequenciesPath(id)}?lookback=${lookback}`,
