@@ -57,9 +57,7 @@ RSpec.describe 'scores/frequencies' do
             a_hash_including({
               days_ago: 0,
               count: 1,
-              days_active: 1,
-              emails: 'user1@example.com',
-              user_ids: tracked_user.id.to_s
+              days_active: 1
             })
           )
         end
@@ -89,9 +87,9 @@ RSpec.describe 'scores/frequencies' do
         it 'returns data within that period' do
           user_ids = [tracked_user.id, another_tracked_user.id].sort.join(',')
           expect(json[:over_time]).to eq [
-            { days_ago: 0, count: 1, days_active: 1, emails: 'user1@example.com', user_ids: tracked_user.id.to_s },
-            { days_ago: 1, count: 2, days_active: 1, emails: 'user1@example.com,user2@example.com', user_ids: user_ids },
-            { days_ago: 2, count: 2, days_active: 1, emails: 'user1@example.com,user2@example.com', user_ids: user_ids }
+            { days_ago: 0, count: 1, days_active: 1 },
+            { days_ago: 1, count: 2, days_active: 1 },
+            { days_ago: 2, count: 2, days_active: 1 }
           ]
         end
 
@@ -123,9 +121,7 @@ RSpec.describe 'scores/frequencies' do
 
       it 'returns data for that user' do
         expect(json[:over_time].first)
-          .to eq(
-            { days_ago: 0, count: 1, days_active: 1, emails: 'user2@example.com', user_ids: another_tracked_user.id.to_s }
-          )
+          .to eq({ days_ago: 0, count: 1, days_active: 1 })
       end
     end
   end

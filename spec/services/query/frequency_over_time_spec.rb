@@ -7,7 +7,7 @@ RSpec.describe Query::FrequencyOverTime do
       .traits(email: 'test2@example.com')
       .profiles(profile)
   end
-  let(:default_params) { { days_ago: 2, lookback: 1, profile_id: profile.id } }
+  let(:default_params) { { days_ago: 2, include_user_details: true, lookback: 1, profile_id: profile.id } }
   let(:params) { default_params }
   let(:profile) { fixtures.profile(1) }
   let(:user) do
