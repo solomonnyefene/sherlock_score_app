@@ -160,15 +160,19 @@ export default compose(withRouter)(props => {
 
   const hideOverTime = lookback.key === 0 || lookback.key === 1;
 
-  useEffect(() => track('Activity detail viewed'), [])
-
   const doDetailsUpdate = useFetch({
     method: "get",
     url: activityDetailPath({
       id: match.params.id,
       lookback: lookback.key
     }),
-    callback: lookup => setDetails(parseToDetails(lookup))
+    callback: lookup => {
+      setDetails(parseToDetails(lookup));
+
+      track('Activity detail viewed', {
+        'Event name': lookup.name,
+      });
+    },
   }).doUpdate;
 
   useFetch({
