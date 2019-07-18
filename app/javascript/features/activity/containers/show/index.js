@@ -23,6 +23,7 @@ import GraphBar from "./graph_bar";
 import TableScoped from "../../components/show/table_scoped";
 import { Identity, Company, Donut } from "components/new_table/cells";
 import { round, percentage, numeric } from "util/format";
+import { track } from "util/track";
 import moment from "moment";
 moment.locale();
 
@@ -158,6 +159,8 @@ export default compose(withRouter)(props => {
   const { currentScoreId } = scoresStore;
 
   const hideOverTime = lookback.key === 0 || lookback.key === 1;
+
+  useEffect(() => track('Activity detail viewed'), [])
 
   const doDetailsUpdate = useFetch({
     method: "get",
