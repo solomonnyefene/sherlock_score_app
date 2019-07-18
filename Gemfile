@@ -14,6 +14,7 @@ gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'colorize'
 gem 'danger'
+gem 'danger-commit_lint'
 gem 'devise'
 gem 'devise-argon2'
 gem 'devise-encryptable'

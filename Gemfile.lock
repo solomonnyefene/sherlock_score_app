@@ -98,6 +98,10 @@ GEM
       no_proxy_fix
       octokit (~> 4.7)
       terminal-table (~> 1)
+    danger-commit_lint (0.0.7)
+      danger-plugin-api (~> 1.0)
+    danger-plugin-api (1.0.0)
+      danger (> 2.0)
     database_cleaner (1.7.0)
     datetime_picker_rails (0.0.7)
       momentjs-rails (>= 2.8.1)
@@ -399,6 +403,7 @@ DEPENDENCIES
   cancancan
   colorize
   danger
+  danger-commit_lint
   database_cleaner
   devise
   devise-argon2
