@@ -1,7 +1,7 @@
 import scoresStore from 'features/score/stores/stores';
 
-export const segmentsPath = ({ scope }) => (
-  `/scores/${scoresStore.currentScoreId}/${scope}_segments`
+export const segmentsPath = ({ scope, segmentId }) => (
+  `/scores/${scoresStore.currentScoreId}/${scope}s?segment=${segmentId}`
 );
 export const segmentPath = ({ id }) => (
   `/scores/${scoresStore.currentScoreId}/segments/${id}`
