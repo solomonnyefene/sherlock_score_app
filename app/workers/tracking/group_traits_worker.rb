@@ -21,7 +21,8 @@ module Tracking
           subscription = account.subscription
           next unless subscription&.in_good_standing?
 
-          # we have a 1..N relationship with accounts<=>products, but currently accounts are allowed only one product
+          # we have a 1..N relationship with accounts<=>products, but currently accounts
+          # are allowed only one product
           product = account.products.first
           next unless product
 
@@ -39,18 +40,27 @@ module Tracking
             'MTUs' => mtu,
             'MTU Limit' => mtu_limit,
             'Active alerts' => product.alerts.live.count,
-            'Active connections' => product.connection_authorizations.count,
-          }
+            'Active connections' => product.connection_authorizations.count
+          }.merge(traits_for_connections(product.connection_authorizations))
 
           InternalSegmentTracker.group_requests(product.id, group_traits)
 
           InternalSegmentTracker.group_call(
             account.users.first&.email,
-            # to further confuse things, in our Segment account, accounts/groups are identified by their product ID...
+            # to further confuse things, in our Segment account, accounts/groups are
+            # identified by their product ID...
             product.id,
             group_traits
           )
         end
+      end
+    end
+
+    private
+
+    def traits_for_connections(connections)
+      connections.each_with_object({}) do |connection, hash|
+        hash[connection.integration.titleize] = true
       end
     end
   end
