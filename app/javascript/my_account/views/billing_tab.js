@@ -1,39 +1,39 @@
-import PropTypes from 'prop-types';
-import React, { Component, Fragment } from 'react';
-import moment from 'moment';
-import Table from 'components/table/simple';
-import Field from './field';
-import StripeModal from 'modals/stripe_modal';
-import Notice from 'components/core/notice';
-import { put, destroy } from 'util/request_helpers';
-import { numeric, humanize, titleize } from 'util/format';
-import styles from './tabs.module.scss';
-import Dialog from 'components/dialog'
+import Dialog from "components/dialog";
+import Field from "./field";
+import Notice from "components/core/notice";
+import PropTypes from "prop-types";
+import React, { Component, Fragment } from "react";
+import StripeModal from "modals/stripe_modal";
+import Table from "components/table/simple";
+import moment from "moment";
+import styles from "./tabs.module.scss";
+import { numeric, humanize, titleize } from "util/format";
+import { put, destroy } from "util/request_helpers";
 
-const YOU_SURE = 'Are you sure you want to cancel your account?';
-const CANCELLATION_ERROR = 'There was an error cancelling your account.  Please contact us to resolve this issue.';
-const SUCCESS_MESSAGE = 'Your card has been updated';
-const DEFAULT_ERROR = 'There was a problem updating your card.  Please try again or contact customer success.';
+const CANCELLATION_ERROR = "There was an error cancelling your account.  Please contact us to resolve this issue.";
+const DEFAULT_ERROR = "There was a problem updating your card.  Please try again or contact customer success.";
+const SUCCESS_MESSAGE = "Your card has been updated";
+const YOU_SURE = "Are you sure you want to cancel your account?";
 
 const COLUMNS = [
   {
-    id: 'date',
-    name: 'Date'
+    id: "date",
+    name: "Date"
   },
   {
-    id: 'amount',
-    name: 'Amount'
+    id: "amount",
+    name: "Amount"
   },
   {
-    id: 'status',
-    name: 'Status'
+    id: "status",
+    name: "Status"
   }
 ];
 
 class BillingTab extends Component {
   state = {
-    showModal: false,
     hasConfirmationToRemove: false,
+    showModal: false
   };
 
   static propTypes = {
@@ -51,15 +51,15 @@ class BillingTab extends Component {
     }).isRequired
   };
 
-  _showModal () {
+  _showModal() {
     this.setState({ showModal: true });
   }
 
-  _hideModal () {
+  _hideModal() {
     this.setState({ showModal: false });
   }
 
-  _handleSubmit (cardToken, coupon) {
+  _handleSubmit(cardToken, coupon) {
     if (cardToken.error) {
       this._renderError(cardToken.error);
       this._hideModal();
@@ -68,26 +68,28 @@ class BillingTab extends Component {
     }
   }
 
-  _updateCard (cardToken, coupon) {
+  _updateCard(cardToken, coupon) {
     const { account } = this.context;
     const params = {
-      stripe_card_id: cardToken.id,
+      coupon: coupon,
       last_four: cardToken.card.last4,
-      coupon: coupon
+      stripe_card_id: cardToken.id
     };
 
     return put(`/accounts/${account.id}/customer`, params, resp => {
-      resp.status === 200 ? this._renderSuccess(SUCCESS_MESSAGE) : this._renderError();
+      resp.status === 200
+        ? this._renderSuccess(SUCCESS_MESSAGE)
+        : this._renderError();
       this._hideModal();
     });
   }
 
-  _cancelAccount () {
+  _cancelAccount() {
     const { account } = this.context;
     const { hasConfirmationToRemove } = this.state;
 
     if (hasConfirmationToRemove) {
-      analytics.track('Cancelled');
+      analytics.track("Cancelled");
 
       destroy(`/accounts/${account.id}/subscription`).catch(() => {
         this._renderError(CANCELLATION_ERROR);
@@ -95,15 +97,15 @@ class BillingTab extends Component {
     }
   }
 
-  _renderSuccess (message) {
-    this._notice.show(message, 'success');
+  _renderSuccess(message) {
+    this._notice.show(message, "success");
   }
 
-  _renderError (message = DEFAULT_ERROR) {
-    this._notice.show(message, 'error');
+  _renderError(message = DEFAULT_ERROR) {
+    this._notice.show(message, "error");
   }
 
-  _renderModal () {
+  _renderModal() {
     return (
       <StripeModal
         onClose={() => this._hideModal()}
@@ -112,7 +114,7 @@ class BillingTab extends Component {
     );
   }
 
-  _renderCategory (header, value) {
+  _renderCategory(header, value) {
     return (
       <div className={styles.category}>
         <h2 className={styles.header}>{header}</h2>
@@ -121,33 +123,43 @@ class BillingTab extends Component {
     );
   }
 
-  _renderPlanName () {
+  _renderPlanName() {
     const { status, stripe_plan_id } = this.context.subscription;
 
-    return status === 'trialing' ? 'Trial' : titleize(humanize(stripe_plan_id));
+    return status === "trialing" ? "Trial" : titleize(humanize(stripe_plan_id));
   }
 
-  render () {
+  render() {
     const { showModal, hasConfirmationToRemove } = this.state;
     const { last_four, status } = this.context.subscription;
     const { invoices } = this.props;
-    const data = (invoices.status ? [] : invoices ).map(({ date, amount, status }) => [
-      moment(date).format('ll'),
-      `$${numeric((amount / 100))}`,
-      status
-    ]);
+    const data = (invoices.status ? [] : invoices).map(
+      ({ amount, date, status }) => [
+        moment(date).format("ll"),
+        `$${numeric(amount / 100)}`,
+        status
+      ]
+    );
 
     return (
       <Fragment>
-        <Dialog title="Confirm" message={YOU_SURE} onConfirm={() => this._cancelAccount()} onClose={() => this.setState({
-          hasConfirmationToRemove: false,
-        })} opened={hasConfirmationToRemove} />
+        <Dialog
+          message={YOU_SURE}
+          onConfirm={() => this._cancelAccount()}
+          onClose={() =>
+            this.setState({
+              hasConfirmationToRemove: false
+            })
+          }
+          opened={hasConfirmationToRemove}
+          title="Confirm"
+        />
         <div className={styles.container}>
-          <Notice ref={notice => this._notice = notice} />
+          <Notice ref={notice => (this._notice = notice)} />
           <div className={styles.category}>
             <h2 className={styles.header}>Current plan</h2>
             <p>{this._renderPlanName()}</p>
-            {status === 'active' && (
+            {status === "active" && (
               <p>
                 <a
                   href="#"
@@ -164,7 +176,7 @@ class BillingTab extends Component {
           <div className={styles.category}>
             <h2 className={styles.header}>Credit card</h2>
             <p>
-              {last_four || ''}
+              {last_four || ""}
               {last_four && (
                 <a className={styles.change} onClick={() => this._showModal()}>
                   change
@@ -173,11 +185,11 @@ class BillingTab extends Component {
             </p>
           </div>
           <h2 className={styles.header}>Invoices</h2>
-          <Table columns={COLUMNS} data={data}/>
+          <Table columns={COLUMNS} data={data} />
           {showModal && this._renderModal()}
         </div>
       </Fragment>
-    )
+    );
   }
 }
 

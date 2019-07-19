@@ -1,11 +1,11 @@
-import React, { useEffect } from "react";
-import OutsideClickHandler from "react-outside-click-handler";
-import styles from "./modal.module.scss";
-import ReactDOM from "react-dom";
 import Button from "components/button_with_icon.js";
+import OutsideClickHandler from "react-outside-click-handler";
+import React, { useEffect } from "react";
+import ReactDOM from "react-dom";
+import classNames from "classnames";
+import styles from "./modal.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "start_up/FontAwesome";
-import classNames from "classnames";
 
 const RootModalElement = ({ children }) => {
   const AppRoot = document.getElementById("app-root");
@@ -22,7 +22,7 @@ const RootModalElement = ({ children }) => {
   return ReactDOM.createPortal(children, elementRoot);
 };
 
-const Modal = ({ opened, onClose, body, title = undefined, actions = [] }) =>
+const Modal = ({ actions = [], body, onClose, opened, title = undefined }) =>
   opened && (
     <RootModalElement>
       <div className={styles.backDrop}>
