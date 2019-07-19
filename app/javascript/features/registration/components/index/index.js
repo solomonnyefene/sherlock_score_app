@@ -101,7 +101,15 @@ class Index extends React.Component {
     return (
       <SidePanelContainer>
         <ResponsiveLogo image={SherlockLogo} />
+        <div className={styles.topMarketingText}>
+          <h1>Try free for 17 days</h1>
+          <h3>No credit card required</h3>
+        </div>
         { this.renderForm() }
+        <div className={styles.bottomMarketingText}>
+          <h3>No credit card required</h3>
+          <h1>Try Sherlock free for 17 days</h1>
+        </div>
       </SidePanelContainer>
     );
   };
