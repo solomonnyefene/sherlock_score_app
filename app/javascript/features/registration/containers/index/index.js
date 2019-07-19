@@ -110,6 +110,7 @@ class Registration extends React.Component {
     if (step === 'timezone') {
       return (
         <Timezone
+          userName={name}
           loading={loading}
           timezones={timezones}
           onSubmit={this.onSubmit}
