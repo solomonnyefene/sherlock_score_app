@@ -419,4 +419,61 @@ RSpec.describe Query::UserSummary do
       end
     end
   end
+  describe 'include -> frequency' do
+    describe 'when a single user has a single tracked event' do
+      let!(:user) do
+        fixtures
+          .user('1')
+          .profiles(profile)
+          .events_by_day(page_view: 0)
+      end
+      let(:default_params) do
+        {
+          lookback: score.lookback,
+          profile_id: score.id,
+          include: {
+            frequency: true
+          }
+        }
+      end
+      let(:params) { default_params }
+      let(:profile) { fixtures.profile(score.id) }
+      let(:score) { create :score }
+
+      subject { factory.user_summary(params).first['frequency'] }
+
+      it { should eq 1 }
+    end
+
+    describe 'when two users have multiple tracked events' do
+      let!(:another_user) do
+        fixtures
+          .user('2')
+          .profiles(profile)
+          .events_by_day(page_view: [-1, -2, -3])
+      end
+      let!(:user) do
+        fixtures
+          .user('1')
+          .profiles(profile)
+          .events_by_day(page_view: 0)
+      end
+      let(:default_params) do
+        {
+          lookback: score.lookback,
+          profile_id: score.id,
+          include: {
+            frequency: true
+          }
+        }
+      end
+      let(:params) { default_params }
+      let(:profile) { fixtures.profile(score.id) }
+      let(:score) { create :score }
+
+      subject { factory.user_summary(params).first['frequency'] }
+
+      it { should eq 2 }
+    end
+  end
 end
