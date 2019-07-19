@@ -17,13 +17,14 @@
   }
 
   .field {
-    width: 100%;
+    text-align: center;
     margin-bottom: 25px;
 
     .select {
       height: 40px;
       font-size: 14px;
       line-height: 18px;
+      text-align: left;
       border-radius: 2px;
       border: 1px solid #CEDBDB;
     }
@@ -43,6 +44,7 @@
       }
 
       &.button {
+        width: auto;
         padding: 10px 80px;
         border: none;
         border-radius: 20px;
