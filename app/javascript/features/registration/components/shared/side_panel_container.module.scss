@@ -7,6 +7,15 @@
   height: 100%;
   width: 100%;
   background: #fff;
+
+  .overlay {
+    display: none;
+    background: rgba(255, 206, 0, 0.4);
+
+    &.visible {
+      display: initial;
+    }
+  }
 }
 
 .content {
