@@ -149,7 +149,13 @@ class BillingTab extends Component {
             <p>{this._renderPlanName()}</p>
             {status === 'active' && (
               <p>
-                <a href="#" onClick={() => this.setState({}) }>
+                <a
+                  href="#"
+                  onClick={event => {
+                    event.preventDefault();
+                    this.setState({ hasConfirmationToRemove: true })
+                  }}
+                >
                   Cancel my account
                 </a>
               </p>
