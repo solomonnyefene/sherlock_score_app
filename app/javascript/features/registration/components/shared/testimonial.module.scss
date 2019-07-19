@@ -1,0 +1,46 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
+.quoteContainer {
+  display: flex;
+
+  .quoteAuthorImage {
+    min-width: 386px;
+    height: 500px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    @include screen(md) {
+      display: none;
+    }
+  }
+
+  .quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: $black;
+    text-align: left;
+    margin: 0 20px;
+
+    blockquote {
+      font-size: 32px;
+      line-height: 36px;
+    }
+
+    .quoteAuthorName {
+      font-size: 16px;
+
+      @include screen(md) {
+        margin-top: 20px;
+      }
+    }
+
+    .quoteAuthorCompany {
+      margin-top: 5px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+  }
+}
