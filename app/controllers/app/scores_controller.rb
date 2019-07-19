@@ -10,6 +10,7 @@ module App
           groups = query.group_summary(
             active: true,
             adoption_lookback: score.lookback,
+            lookback: score.lookback,
             profile_id: score.id,
             profile_only: true,
             include: {
@@ -17,12 +18,14 @@ module App
               avg_active_users: true,
               avg_adoption_rate: true,
               avg_score: true,
+              frequency: true,
               total_groups: true
             }
           ).first
           score.average_activation_rate = groups['avg_activation_rate'].to_f
           score.average_adoption_rate = groups['avg_adoption_rate'].to_f
           score.average_score = groups['avg_score']
+          score.frequency = groups['frequency']
           score.monthly_active_groups = groups['total_groups']
         end
       end

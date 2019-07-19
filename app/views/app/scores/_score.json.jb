@@ -6,6 +6,7 @@
   config: score.config,
   created_at: score.created_at.iso8601,
   filter: score.filter,
+  frequency: score.frequency,
   lookback: score.lookback,
   monthly_active_groups: score.monthly_active_groups,
   name: score.name,

@@ -102,6 +102,8 @@ module Query
 
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
 
+      select << avg('frequency_raw', as: 'frequency') if include?(:frequency)
+
       select
     end
 
@@ -119,12 +121,14 @@ module Query
         timezone: @options[:timezone],
         activation_factory: @options[:activation_factory],
         implicit_sort: false,
+        lookback: @options[:lookback],
         include: {
           id: include?(:total_groups),
           active: include?(:active_groups),
           active_users: include?(:avg_active_users),
           active_users_yesterday: include?(:active_groups_yesterday, :avg_active_users_yesterday),
           active_users_last_period: include?(:active_groups_last_period, :avg_active_users_last_period),
+          frequency_raw: include?(:frequency),
           score: include?(:avg_score),
           score_yesterday: include?(:avg_score_yesterday),
           score_last_period: include?(:avg_score_last_period),

@@ -23,6 +23,7 @@ class Score < ApplicationRecord
   attr_accessor :average_activation_rate,
                 :average_adoption_rate,
                 :average_score,
+                :frequency,
                 :monthly_active_groups
 
   def config?
