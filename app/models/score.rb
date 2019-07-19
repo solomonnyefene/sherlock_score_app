@@ -20,11 +20,11 @@ class Score < ApplicationRecord
 
   include AsynchronouslyUpdatable
 
-  attr_accessor :average_activation_rate,
+  attr_accessor :actives,
+                :average_activation_rate,
                 :average_adoption_rate,
                 :average_score,
-                :frequency,
-                :monthly_active_groups
+                :frequency
 
   def config?
     config.present?

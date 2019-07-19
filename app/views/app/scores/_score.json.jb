@@ -1,5 +1,6 @@
 {
   id: score.id,
+  actives: score.actives,
   average_activation_rate: score.average_activation_rate,
   average_adoption_rate: score.average_adoption_rate,
   average_score: score.average_score,
@@ -8,7 +9,6 @@
   filter: score.filter,
   frequency: score.frequency,
   lookback: score.lookback,
-  monthly_active_groups: score.monthly_active_groups,
   name: score.name,
   product_id: score.product_id,
   status: score.status,

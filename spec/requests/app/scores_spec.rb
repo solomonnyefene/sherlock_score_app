@@ -5,7 +5,6 @@ RSpec.describe '/app/scores/' do
     fixtures.event('visited site')
     create(:score, product: product)
   end
-  let!(:activation) { create :activation, scope: :account, score: score }
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let(:user) { create(:user, :registered) }
@@ -14,7 +13,8 @@ RSpec.describe '/app/scores/' do
     before { sign_in(user) }
 
     describe 'index' do
-      let(:url) { "/app/products/#{product.id}/scores" }
+      let(:default_url) { "/app/products/#{product.id}/scores" }
+      let(:url) { default_url }
 
       before { get url }
 
@@ -26,12 +26,12 @@ RSpec.describe '/app/scores/' do
         subject { json[0].keys }
 
         it { should include :id }
+        it { should include :actives }
         it { should include :average_activation_rate }
         it { should include :average_adoption_rate }
         it { should include :average_score }
         it { should include :config }
         it { should include :lookback }
-        it { should include :monthly_active_groups }
         it { should include :name }
         it { should include :product_id }
         it { should include :status }
@@ -39,6 +39,7 @@ RSpec.describe '/app/scores/' do
       end
 
       describe 'with group score calculations' do
+        let!(:activation) { create :activation, scope: :account, score: score }
         let!(:group) do
           fixtures
             .group('test')
@@ -83,10 +84,67 @@ RSpec.describe '/app/scores/' do
           it { should eq 0.5 }
         end
 
-        describe '->monthly_active_groups' do
-          subject { json[0][:monthly_active_groups] }
+        describe '->actives' do
+          subject { json[0][:actives] }
 
           it { should eq 1 }
+        end
+      end
+
+      describe 'when passing the `users` scope' do
+        let!(:activation) { create :activation, score: score }
+        let(:url) { "#{default_url}?scope=users" }
+
+        it 'renders correctly' do
+          expect(response.status).to eq(200)
+        end
+
+        describe 'with user score calculations' do
+          let!(:another_tracked_user) do
+            fixtures
+              .user('2')
+              .calculations(profile, score: 0.2)
+              .profiles(profile)
+          end
+          let!(:tracked_user) do
+            fixtures
+              .user('1')
+              .calculations(profile, score: 0.8)
+              .events_all_time('visited site' => 1)
+              .events_by_day('visited site' => -1)
+              .profiles(profile)
+          end
+          let(:profile) do
+            fixtures
+              .profile(score.id)
+              .weights('visited site' => 1)
+          end
+
+          before { get url }
+
+          describe '->average_activation_rate' do
+            subject { json[0][:average_activation_rate] }
+
+            it { should eq 0.5 }
+          end
+
+          describe '->average_adoption_rate' do
+            subject { json[0][:average_adoption_rate] }
+
+            it { should eq 0.5 }
+          end
+
+          describe '->average_score' do
+            subject { json[0][:average_score] }
+
+            it { should eq 0.5 }
+          end
+
+          describe '->actives' do
+            subject { json[0][:actives] }
+
+            it { should eq 2 }
+          end
         end
       end
     end

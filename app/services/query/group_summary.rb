@@ -125,7 +125,7 @@ module Query
         include: {
           id: include?(:total_groups),
           active: include?(:active_groups),
-          active_users: include?(:avg_active_users),
+          active_users: include?(:avg_active_users, :avg_activation_rate, :avg_adoption_rate),
           active_users_yesterday: include?(:active_groups_yesterday, :avg_active_users_yesterday),
           active_users_last_period: include?(:active_groups_last_period, :avg_active_users_last_period),
           frequency_raw: include?(:frequency),
