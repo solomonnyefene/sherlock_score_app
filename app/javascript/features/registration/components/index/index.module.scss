@@ -21,23 +21,27 @@
     margin-bottom: 25px;
 
     .select {
+      width: 100%;
       height: 40px;
       font-size: 14px;
       line-height: 18px;
       text-align: left;
-      border-radius: 2px;
-      border: 1px solid #CEDBDB;
+      border: 1px solid $borderColor;
+      color: $darkTextColor;
     }
 
     .input {
       width: 100%;
-      height: 40px;
+      padding: 10px;
+      border: 1px solid $borderColor;
       font-size: 14px;
-      line-height: 40px;
-      padding: 0 10px;
-      border-radius: 2px;
-      border: 1px solid #CEDBDB;
+      color: $darkTextColor;
       box-sizing: border-box;
+      vertical-align: middle;
+  
+      &::placeholder {
+        opacity: 0.5;
+      }
 
       &.textInput {
         background: transparent;
