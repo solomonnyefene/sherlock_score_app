@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
+
+import { track } from 'util/track';
 import lookup from 'decorators/simple_lookup';
 import Dashboard from 'features/dashboard/components/dashboard';
 
@@ -24,6 +26,10 @@ const shouldUpdate = (prevProps, props) => (
 class DashboardContainer extends Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired,
+  };
+
+  componentDidMount() {
+    track('Dashboard viewed');
   };
 
   render () {
