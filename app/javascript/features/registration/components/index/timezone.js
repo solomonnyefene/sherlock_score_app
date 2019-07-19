@@ -10,6 +10,7 @@ import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
 import Loading from 'components/loading_dots';
 import Button from 'components/core/new_button';
+import Progress from 'features/registration/components/shared/progress';
 import Testimonial from 'features/registration/components/shared/testimonial';
 import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
@@ -99,6 +100,10 @@ class Timezone extends React.Component {
             {loading ? <Loading small /> : 'Continue'}
           </Button>
         </div>
+        <Progress
+          currentStep={3}
+          stepsLength={6}
+        />
       </div>
     );
   };
