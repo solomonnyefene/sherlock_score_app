@@ -8,6 +8,7 @@ import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
 import Button from 'components/core/new_button';
 import TextInput from 'components/core/text_input';
+import Progress from 'features/registration/components/shared/progress';
 import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
@@ -93,6 +94,10 @@ class Index extends React.Component {
             Continue
           </Button>
         </div>
+        <Progress
+          currentStep={2}
+          stepsLength={5}
+        />
       </div>
     );
   };
