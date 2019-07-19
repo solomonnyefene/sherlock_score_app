@@ -13,7 +13,7 @@ export default ({ currentStep, stepsLength }) => (
           [styles.active]: (currentStep - 1) === index,
         });
 
-        return <div className={classnames}></div>;
+        return <div key={index} className={classnames}></div>;
       })
     }
   </div>
