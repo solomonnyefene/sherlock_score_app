@@ -63,6 +63,10 @@ class Index extends React.Component {
 
     return (
       <div className={styles.formContainer}>
+        <div className={styles.formTitle}>
+          <h3>Excellent, André!</h3>
+          <h1>Tell us a little more<br />for tailored support</h1>
+        </div>
         <div className={styles.field}>
           <ReactSelect
             options={ROLE_OPTIONS}
