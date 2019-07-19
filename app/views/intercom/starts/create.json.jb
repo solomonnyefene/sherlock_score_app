@@ -51,7 +51,7 @@ if @user
       { total_users: @group[:total_users] },
       { active_users: @group[:active_users] },
       { score: (@group[:score] * 100).round().to_s },
-      { adoption: "#{((@group[:adoption_rate_overall] || 0) * 100).to_i}%" },
+      { adoption: "#{((@group[:adoption_rate_recent] || 0) * 100).to_i}%" },
       { frequency: "#{@group[:frequency] || 0} days" },
       { activation: "#{((@group[:activation_rate] || 0) * 100).to_i}%" },
       { tenure: group_tenure ? time_ago_in_words(group_tenure) : 'Unknown' },
