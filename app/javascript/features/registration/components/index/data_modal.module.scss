@@ -1,0 +1,86 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
+.container {
+  width: 75%;
+  height: 75%;
+  position: absolute;
+  z-index: 999;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 30px;
+  background: $white;
+
+  .title {
+    margin: 20px 0;
+    text-align: center;
+
+    h1 {
+      font-size: 24px;
+      color: $actionYellow;
+      margin-top: 10px;
+    }
+  }
+
+  .button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 15px;
+    color: $black;
+    background-color: $actionYellow;
+    cursor: pointer;
+
+    @include screen(min-md) {
+      font-size: 14px;
+      line-height: 20px;
+      padding: 10px 80px;
+    }
+  }
+
+  .description {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    margin: 20px 0;
+
+    @include screen(min-md) {
+      font-size: 14px;
+    }
+  }
+}
+
+.separator {
+  width: 150px;
+  margin: 10px 0;
+  border-bottom: 1px solid $actionYellow;
+
+  @include screen(min-md) {
+    width: 300px;
+  }
+}
+
+.logoContainer {
+  display: none;
+  margin: 10px 0;
+
+  @include screen(min-md) {
+    display: flex;
+    justify-content: center;
+  }
+
+  .logo {
+    width: 200px;
+  }
+}
