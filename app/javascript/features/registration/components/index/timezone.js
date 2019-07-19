@@ -10,6 +10,7 @@ import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
 import Loading from 'components/loading_dots';
 import Button from 'components/core/new_button';
+import DataModal from 'features/registration/components/index/data_modal';
 import Progress from 'features/registration/components/shared/progress';
 import Testimonial from 'features/registration/components/shared/testimonial';
 import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
@@ -109,8 +110,13 @@ class Timezone extends React.Component {
   };
 
   render() {
+    const {
+      openDataModal,
+    } = this.props;
+
     return (
       <SidePanelContainer
+        overlay={openDataModal}
         rightPanelContent={this.renderTestimonial()}
       >
         <ResponsiveLogo image={SherlockLogo} />
@@ -123,6 +129,7 @@ class Timezone extends React.Component {
           <h3>No credit card required</h3>
           <h1>Try Sherlock free for 17 days</h1>
         </div>
+        <DataModal open={openDataModal} />
       </SidePanelContainer>
     );
   };
