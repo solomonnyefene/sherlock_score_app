@@ -4,12 +4,11 @@ import classnames from 'classnames';
 import noop from 'lodash/noop';
 import ReactSelect from 'react-select';
 
+import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
-import plaid from '../../../../../assets/images/onboarding_plaid.png';
 import Button from 'components/core/new_button';
 import TextInput from 'components/core/text_input';
-import Title from 'features/registration/components/shared/title';
-import Label from 'features/registration/components/shared/label';
+import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
 const ROLE_OPTIONS = [
@@ -63,23 +62,21 @@ class Index extends React.Component {
     });
 
     return (
-      <div className={styles.content}>
+      <div className={styles.formContainer}>
         <div className={styles.field}>
-          <Label>Role *</Label>
           <ReactSelect
             options={ROLE_OPTIONS}
             value={this.state.role}
-            placeholder="Select your role"
+            placeholder="What's your role?"
             className={styles.select}
             styles={{ control: selectClasses }}
             onChange={role => this.setState({ role })}
           />
         </div>
         <div className={styles.field}>
-          <Label>Company name *</Label>
           <TextInput
             className={textInputClasses}
-            placeholder="Watson private eye"
+            placeholder="What company are you with?"
             onChange={company => this.setState({ company })}
           />
         </div>
@@ -98,11 +95,8 @@ class Index extends React.Component {
 
   render() {
     return (
-      <SidePanelContainer img={plaid}>
-        <Title
-          title="We're so happy to have you!"
-          subtitle="To help us support you, please tell us a little about yourself."
-        />
+      <SidePanelContainer>
+        <ResponsiveLogo image={SherlockLogo} />
         { this.renderForm() }
       </SidePanelContainer>
     );
