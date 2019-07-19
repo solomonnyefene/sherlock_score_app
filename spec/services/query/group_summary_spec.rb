@@ -23,17 +23,17 @@ RSpec.describe Query::GroupSummary do
           adoption_lookback: lookback,
           timezone: 'UTC',
           include: {
-            total_groups: true,
             active_groups: true,
             active_groups_yesterday: true,
-            avg_score: true,
-            avg_score_yesterday: true,
             avg_active_users: true,
-            avg_active_users_yesterday: true,
             avg_active_users_percentage: true,
             avg_active_users_percentage_yesterday: true,
+            avg_active_users_yesterday: true,
             avg_adoption_rate: true,
-            avg_overall_adoption_rate: true
+            avg_overall_adoption_rate: true,
+            avg_score: true,
+            avg_score_yesterday: true,
+            total_groups: true
           }
         ).first&.symbolize_keys
 
@@ -52,34 +52,26 @@ RSpec.describe Query::GroupSummary do
         {
           active_groups: 0,
           active_groups_yesterday: 0,
-          total_groups: 0,
-          avg_score: 0.0,
-          avg_score_yesterday: 0.0,
           avg_active_users: 0.0,
-          avg_active_users_yesterday: 0.0,
           avg_active_users_percentage: 0.0,
           avg_active_users_percentage_yesterday: 0.0,
+          avg_active_users_yesterday: 0.0,
+          avg_adoption_rate: 0.0,
           avg_overall_adoption_rate: 0.0,
-          avg_adoption_rate: 0.0
+          avg_score: 0.0,
+          avg_score_yesterday: 0.0,
+          total_groups: 0
         }
       end
 
-      context 'when there are no groups' do
-        it 'is empty stats' do
-          expect(subject).to eq empty_stats
-        end
-      end
+      it { should eq empty_stats }
 
       context 'when there are groups' do
         let!(:group1) { fixtures.group('acme') }
         let!(:group2) { fixtures.group('xyz') }
         let!(:group3) { fixtures.group('abc') }
 
-        context 'when there are no users' do
-          it 'is empty stats' do
-            expect(subject).to eq empty_stats
-          end
-        end
+        it { should eq empty_stats }
 
         context 'when there are users' do
           let!(:user1) { fixtures.user('123') }
@@ -89,11 +81,7 @@ RSpec.describe Query::GroupSummary do
           let!(:user5) { fixtures.user('012') }
           let!(:user6) { fixtures.user('023') }
 
-          context 'when the users do not belong to the group' do
-            it 'is empty stats' do
-              expect(subject).to eq empty_stats
-            end
-          end
+          it { should eq empty_stats }
 
           context 'when users belong to groups' do
             before do
@@ -102,11 +90,7 @@ RSpec.describe Query::GroupSummary do
               group3.users(user5, user6)
             end
 
-            context 'when the users are inactive' do
-              it 'is empty stats' do
-                expect(subject).to eq empty_stats
-              end
-            end
+            it { should eq empty_stats }
 
             context 'when the users are active' do
               before do
@@ -142,11 +126,7 @@ RSpec.describe Query::GroupSummary do
                 group3.calculations(profile, score: 0.125, score_yesterday: 0.875, score_change: -0.75)
               end
 
-              context 'when the users are not part of the profile' do
-                it 'is empty stats' do
-                  expect(subject).to eq empty_stats
-                end
-              end
+              it { should eq empty_stats }
 
               context 'when the users are part of the profile' do
                 before { profile.users(user1, user2, user3, user4, user5, user6) }
@@ -155,23 +135,23 @@ RSpec.describe Query::GroupSummary do
                   {
                     active_groups: 2,
                     active_groups_yesterday: 3,
-                    total_groups: 3,
+                    avg_active_users: 2,                                   # (2+2)/2 -- group2 isn't included
+                    avg_active_users_percentage: 1.0,                      # (1+1)/2 -- group2 isn't included
+                    avg_active_users_percentage_yesterday: round(2.0 / 3.0), # (0.5+0.5+1)/3
+                    avg_active_users_yesterday: round(4.0 / 3.0),            # (2+1+1)/3
+                    avg_adoption_rate: round(((2.0 / 3.0) + 1) / 2.0),
+                    avg_overall_adoption_rate: 1.0,
                     avg_score: 0.25,                                       # ((0.5+0.25) / 2 + 0.125) / 2 -- group2 isn't included because there were not active users
                     avg_score_yesterday: 0.375,                            # ((1+0.75)/2 + 0.125 + 0.125) / 3
-                    avg_active_users: 2,                                   # (2+2)/2 -- group2 isn't included
-                    avg_active_users_yesterday: round(4.0/3.0),            # (2+1+1)/3
-                    avg_active_users_percentage: 1.0,                      # (1+1)/2 -- group2 isn't included
-                    avg_active_users_percentage_yesterday: round(2.0/3.0), # (0.5+0.5+1)/3
-                    avg_overall_adoption_rate: 1.0,
-                    avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
+                    total_groups: 3
                   }
                 end
 
                 context 'when the events are not part of the scoring profile' do
                   it 'is group stats' do
-                    expect(subject).to eq expected_results.merge(
-                      avg_overall_adoption_rate: 0.0,
-                      avg_adoption_rate: 0.0
+                    should eq expected_results.merge(
+                      avg_adoption_rate: 0.0,
+                      avg_overall_adoption_rate: 0.0
                     )
                   end
                 end
@@ -179,26 +159,24 @@ RSpec.describe Query::GroupSummary do
                 context 'when the events are part of the scoring profile' do
                   before { profile.weights(page_view: 1, signed_up: 10, ran_report: 100) }
 
-                  it 'is group stats' do
-                    expect(subject).to eq expected_results
-                  end
+                  it { should eq expected_results }
 
                   context 'when limiting results to active groups' do
                     let(:options) { {active_groups: true} }
 
                     it 'is active group stats' do
-                      expect(subject).to eq(
+                      should eq(
                         active_groups: 2,
                         active_groups_yesterday: 2,
-                        total_groups: 2,
-                        avg_score: 0.25,
-                        avg_score_yesterday: 0.5,
                         avg_active_users: 2,
-                        avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
                         avg_active_users_percentage_yesterday: 0.75,
+                        avg_active_users_yesterday: 1.5,
+                        avg_adoption_rate: round(((2.0 / 3.0) + 1) / 2.0),
                         avg_overall_adoption_rate: 1.0,
-                        avg_adoption_rate: round(((2.0/3.0)+1)/2.0)
+                        avg_score: 0.25,
+                        avg_score_yesterday: 0.5,
+                        total_groups: 2
                       )
                     end
                   end
@@ -207,18 +185,18 @@ RSpec.describe Query::GroupSummary do
                     before { group1.blacklist }
 
                     it 'is omitted' do
-                      expect(subject).to eq(
+                      should eq(
                         active_groups: 1,
                         active_groups_yesterday: 2,
-                        total_groups: 2,
-                        avg_score: 0.125,
-                        avg_score_yesterday: 0.5,
                         avg_active_users: 2.0,
-                        avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
                         avg_active_users_percentage_yesterday: 0.75,
+                        avg_active_users_yesterday: 1.5,
+                        avg_adoption_rate: 1.0,
                         avg_overall_adoption_rate: 1.0,
-                        avg_adoption_rate: 1.0
+                        avg_score: 0.125,
+                        avg_score_yesterday: 0.5,
+                        total_groups: 2
                       )
                     end
                   end
@@ -230,18 +208,18 @@ RSpec.describe Query::GroupSummary do
                     end
 
                     it 'they are omitted from results' do
-                      expect(subject).to eq(
+                      should eq(
                         active_groups: 1,
                         active_groups_yesterday: 2,
-                        total_groups: 2,
-                        avg_score: 0.125,
-                        avg_score_yesterday: 0.5,
                         avg_active_users: 2.0,
-                        avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
                         avg_active_users_percentage_yesterday: 0.75,
+                        avg_active_users_yesterday: 1.5,
+                        avg_adoption_rate: 1.0,
                         avg_overall_adoption_rate: 1.0,
-                        avg_adoption_rate: 1.0
+                        avg_score: 0.125,
+                        avg_score_yesterday: 0.5,
+                        total_groups: 2
                       )
                     end
                   end
@@ -255,18 +233,18 @@ RSpec.describe Query::GroupSummary do
                     end
 
                     it 'they are omitted from results' do
-                      expect(subject).to eq(
+                      should eq(
                         active_groups: 1,
                         active_groups_yesterday: 2,
-                        total_groups: 2,
-                        avg_score: 0.125,
-                        avg_score_yesterday: 0.5,
                         avg_active_users: 2.0,
-                        avg_active_users_yesterday: 1.5,
                         avg_active_users_percentage: 1.0,
                         avg_active_users_percentage_yesterday: 0.75,
+                        avg_active_users_yesterday: 1.5,
+                        avg_adoption_rate: 1.0,
                         avg_overall_adoption_rate: 1.0,
-                        avg_adoption_rate: 1.0
+                        avg_score: 0.125,
+                        avg_score_yesterday: 0.5,
+                        total_groups: 2
                       )
                     end
                   end
@@ -283,10 +261,10 @@ RSpec.describe Query::GroupSummary do
 
       subject do
         factory.group_summary(
-          profile_only: true,
-          profile_id: profile.id,
-          segment_id: options[:segment_id],
           active: options[:active_groups],
+          profile_id: profile.id,
+          profile_only: true,
+          segment_id: options[:segment_id],
           timezone: 'UTC',
           include: {
             total_groups: true
@@ -294,22 +272,14 @@ RSpec.describe Query::GroupSummary do
         ).pluck_first('total_groups')
       end
 
-      context 'when there are no groups' do
-        it 'is zero' do
-          expect(subject).to eq 0
-        end
-      end
+      it { should eq 0 }
 
       context 'when there are groups' do
         let!(:group1) { fixtures.group('acme') }
         let!(:group2) { fixtures.group('abc') }
         let!(:group3) { fixtures.group('xyz') }
 
-        context 'when there are no users' do
-          it 'is zero' do
-            expect(subject).to eq 0
-          end
-        end
+        it { should eq 0 }
 
         context 'when there are users' do
           let!(:user1) { fixtures.user('123') }
@@ -317,11 +287,7 @@ RSpec.describe Query::GroupSummary do
           let!(:user3) { fixtures.user('000') }
           let!(:user4) { fixtures.user('010') }
 
-          context 'when the groups have no users' do
-            it 'is zero' do
-              expect(subject).to eq 0
-            end
-          end
+          it { should eq 0 }
 
           context 'when the users belong to groups' do
             before do
@@ -329,11 +295,7 @@ RSpec.describe Query::GroupSummary do
               group2.users(user3)
             end
 
-            context 'when the users do not belong to the profile' do
-              it 'is zero' do
-                expect(subject).to eq 0
-              end
-            end
+            it { should eq 0 }
 
             context 'when the users belong to the profile' do
               before do
@@ -344,23 +306,19 @@ RSpec.describe Query::GroupSummary do
               end
 
               it 'is the number of groups that have profile users' do
-                expect(subject).to eq 2
+                should eq 2
               end
 
               context 'when only considering active groups' do
                 let(:options) { {active_groups: true} }
 
-                context 'when no groups are active' do
-                  it 'is zero' do
-                    expect(subject).to eq 0
-                  end
-                end
+                it { should eq 0 }
 
                 context 'when a group is active' do
                   before { group2.calculations(profile, score: 0.5) } # => only group2 is active
 
                   it 'is the number of active groups' do
-                    expect(subject).to eq 1
+                    should eq 1
                   end
                 end
               end
@@ -368,17 +326,13 @@ RSpec.describe Query::GroupSummary do
               context 'when only considering groups from a segment' do
                 let(:options) { {segment_id: 23} }
 
-                context 'when no groups belong to the segment' do
-                  it 'is zero' do
-                    expect(subject).to eq 0
-                  end
-                end
+                it { should eq 0 }
 
                 context 'when a group belongs to the segment' do
                   before { group2.segment(profile, 23) }
 
                   it 'is the number of groups in the segment' do
-                    expect(subject).to eq 1
+                    should eq 1
                   end
                 end
               end
@@ -387,7 +341,7 @@ RSpec.describe Query::GroupSummary do
                 before { group2.blacklist }
 
                 it 'is omitted' do
-                  expect(subject).to eq 1
+                  should eq 1
                 end
               end
 
@@ -396,7 +350,7 @@ RSpec.describe Query::GroupSummary do
                   before { user1.blacklist }
 
                   it 'does not affect count' do
-                    expect(subject).to eq 2
+                    should eq 2
                   end
                 end
 
@@ -404,7 +358,7 @@ RSpec.describe Query::GroupSummary do
                   before { user3.blacklist }
 
                   it 'is omitted count' do
-                    expect(subject).to eq 1
+                    should eq 1
                   end
                 end
               end
