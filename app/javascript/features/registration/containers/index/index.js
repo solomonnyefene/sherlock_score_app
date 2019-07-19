@@ -99,7 +99,13 @@ class Registration extends React.Component {
       step,
       loading,
     } = this.state;
-    const { timezones } = this.props;
+
+    const {
+      timezones,
+      user: {
+        name,
+      },
+    } = this.props;
 
     if (step === 'timezone') {
       return (
@@ -112,7 +118,10 @@ class Registration extends React.Component {
     }
 
     return (
-      <Index onSubmit={this.onSubmitCompany} />
+      <Index
+        userName={name}
+        onSubmit={this.onSubmitCompany}
+      />
     );
   };
 }
