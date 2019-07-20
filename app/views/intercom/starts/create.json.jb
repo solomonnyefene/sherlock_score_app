@@ -1,29 +1,31 @@
 if @user
   profiles = if score_options.size > 1
-    [
-      Intercom::Dropdown.new(
-        id: 'profile_id',
-        options: score_options,
-        value: current_score_id
-      ).render
-    ]
-  else
-    [{
-      align: "left",
-      style: "header",
-      text: score.name,
-      type: "text"
-    }]
-  end
+               [
+                 Intercom::Dropdown.new(
+                   id: 'profile_id',
+                   options: score_options,
+                   value: current_score_id
+                 ).render
+               ]
+             else
+               [{
+                 align: "left",
+                 style: "header",
+                 text: score.name,
+                 type: "text"
+               }]
+             end
 
-  user_data = Intercom::DataTable.new([
-    { score: ((@user[:score] || 0) * 100).to_i },
-    { adoption: "#{((@user[:adoption_rate_recent] || 0) * 100).to_i}%" },
-    { frequency: "#{@user[:frequency] || 0} days" },
-    { activation: "#{((@user[:activation_rate] || 0) * 100).to_i}%" },
-    { tenure: tenure ? time_ago_in_words(tenure) : 'Unknown' },
-    { segments: segments.join(', ') }
-  ]).render
+  user_data = Intercom::DataTable.new(
+    [
+      { score: ((@user[:score] || 0) * 100).to_i },
+      { adoption: "#{((@user[:adoption_rate_recent] || 0) * 100).to_i}%" },
+      { frequency: "#{@user[:frequency] || 0} days" },
+      { activation: "#{((@user[:activation_rate] || 0) * 100).to_i}%" },
+      { tenure: tenure ? time_ago_in_words(tenure) : 'Unknown' },
+      { segments: segments.join(', ') }
+    ]
+  ).render
 
   view_more = Intercom::Button.new(
     id: 'view-more',
@@ -43,20 +45,22 @@ if @user
     style: 'secondary'
   ).render
 
-  divider = [{ type: "divider" }]
+  divider = { type: "divider" }
 
   if extended?
-    account_details = Intercom::DataTable.new([
-      { account: @group[:name] },
-      { total_users: @group[:total_users] },
-      { active_users: @group[:active_users] },
-      { score: (@group[:score] * 100).round().to_s },
-      { adoption: "#{((@group[:adoption_rate_recent] || 0) * 100).to_i}%" },
-      { frequency: "#{@group[:frequency] || 0} days" },
-      { activation: "#{((@group[:activation_rate] || 0) * 100).to_i}%" },
-      { tenure: group_tenure ? time_ago_in_words(group_tenure) : 'Unknown' },
-      { segments: group_segments.join(', ') }
-    ]).render
+    account_details = Intercom::DataTable.new(
+      [
+        { account: @group[:name] },
+        { total_users: @group[:total_users] },
+        { active_users: @group[:active_users] },
+        { score: (@group[:score] * 100).round.to_s },
+        { adoption: "#{((@group[:adoption_rate_recent] || 0) * 100).to_i}%" },
+        { frequency: "#{@group[:frequency] || 0} days" },
+        { activation: "#{((@group[:activation_rate] || 0) * 100).to_i}%" },
+        { tenure: group_tenure ? time_ago_in_words(group_tenure) : 'Unknown' },
+        { segments: group_segments.join(', ') }
+      ]
+    ).render
   end
 
   account_link = Intercom::Button.new(
@@ -67,29 +71,33 @@ if @user
 end
 
 components = if @user
-  all = profiles + [user_data] + [Intercom::Spacer.new('xs').render] + [user_link]
-  if extended?
-    all.concat([Intercom::Spacer.new.render])
-    all.concat(divider)
-    all.concat([account_details])
-    all.concat([Intercom::Spacer.new('xs').render])
-    all.concat([account_link])
-    all.concat([Intercom::Spacer.new('xs').render])
-    all.concat([view_less])
-  else
-    all.concat([view_more])
-  end
-  all
-else
-  [
-    {
-      align: "left",
-      style: "muted",
-      text: "Can't find this user in Sherlock.",
-      type: "text"
-    }
-  ]
-end
+               all = profiles + [user_data, Intercom::Spacer.new('xs').render, user_link]
+               all.concat(
+                 if extended?
+                   [
+                     Intercom::Spacer.new.render,
+                     divider,
+                     account_details,
+                     Intercom::Spacer.new('xs').render,
+                     account_link,
+                     Intercom::Spacer.new('xs').render,
+                     view_less
+                   ]
+                 else
+                   [view_more]
+                 end
+               )
+               all
+             else
+               [
+                 {
+                   align: "left",
+                   style: "muted",
+                   text: "Can't find this user in Sherlock.",
+                   type: "text"
+                 }
+               ]
+             end
 
 {
   canvas: {

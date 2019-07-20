@@ -50,7 +50,6 @@ RSpec.describe Intercom::Dropdown do
       it 'raises an error' do
         expect { subject }.to raise_error 'options accepts a maximum of 10 items'
       end
-
     end
   end
 
@@ -70,10 +69,12 @@ RSpec.describe Intercom::Dropdown do
     end
 
     it 'sets the options provided' do
-      expect(subject[:options]).to eq([
-        { id: '1', text: 'One', type: 'option' },
-        { id: '2', text: 'Two', type: 'option' }
-      ])
+      expect(subject[:options]).to eq(
+        [
+          { id: '1', text: 'One', type: 'option' },
+          { id: '2', text: 'Two', type: 'option' }
+        ]
+      )
     end
 
     it 'defaults the current value to the first option' do
