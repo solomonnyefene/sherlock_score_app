@@ -14,7 +14,8 @@ module Oauth
       connection_authorization.update(
         credentials: {
           access_token: auth['credentials']['token'],
-          expires_at: auth['credentials']['expires']
+          expires_at: auth['credentials']['expires'],
+          refresh_token: auth['credentials']['refresh_token']
         },
         metadata: auth['extra']
       )
