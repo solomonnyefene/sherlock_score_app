@@ -26,6 +26,11 @@
   @include screen(min-md) {
     flex: 1;
     display: flex;
-    background: darken($actionYellow, 5%) url('../../../../../assets/images/fadedpattern.png') no-repeat;
+    background-color: $actionYellow;
+
+    background-size: contain;
+    background-attachment: fixed;
+    background-blend-mode: hard-light;
+    background-image: url('../../../../../assets/images/fadedpattern.png');
   }
 }
