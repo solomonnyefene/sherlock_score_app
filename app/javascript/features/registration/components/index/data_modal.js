@@ -17,7 +17,7 @@ export default ({ open }) => (
         <h1>Welcome to Sherlock!</h1>
       </div>
       <Button
-        onClick={() => {}}
+        onClick={window.location.reload}
         className={styles.button}
       >
         Continue to data integration
