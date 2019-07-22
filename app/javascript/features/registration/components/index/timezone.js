@@ -5,14 +5,12 @@ import find from 'lodash/find';
 import noop from 'lodash/noop';
 import ReactSelect from 'react-select';
 
-import WadeWarren from '../../../../../assets/images/wade_warren.png';
 import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
 import Loading from 'components/loading_dots';
 import Button from 'components/core/new_button';
 import DataModal from 'features/registration/components/index/data_modal';
 import Progress from 'features/registration/components/shared/progress';
-import Testimonial from 'features/registration/components/shared/testimonial';
 import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
@@ -49,18 +47,8 @@ class Timezone extends React.Component {
     })
   );
 
-  renderTestimonial = () => (
-    <Testimonial
-      author="Wade Warren"
-      company="CEO @Resource.io"
-      image={WadeWarren}
-      quote={(
-        <span>
-          Sherlock helps us <b>prioritize</b> the right accounts, <b>build </b>
-          the most important features and <b>engage</b> customers struggling to adopt.
-        </span>
-      )}
-    />
+  renderMapOverlay = () => (
+    <div className={styles.mapOverlay}></div>
   );
 
   renderForm = () => {
@@ -117,7 +105,7 @@ class Timezone extends React.Component {
     return (
       <SidePanelContainer
         overlay={openDataModal}
-        rightPanelContent={this.renderTestimonial()}
+        rightPanelContent={this.renderMapOverlay()}
       >
         <ResponsiveLogo image={SherlockLogo} />
         <div className={styles.topMarketingText}>
