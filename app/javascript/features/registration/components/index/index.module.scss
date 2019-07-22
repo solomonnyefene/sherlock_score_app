@@ -126,6 +126,10 @@
 
   background-size: contain;
   background-repeat: no-repeat;
-  background-position: center center;
+  background-position: bottom center;
   background-image: url('../../../../../assets/images/map.png');
+
+  @include screen(md) {
+    background-size: cover;
+  }
 }
