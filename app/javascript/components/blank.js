@@ -3,8 +3,7 @@ import PropTypes from 'prop-types';
 import cx from 'classnames';
 
 import styles from './blank.module.scss';
-// import ConnectSegmentLoading from 'components/connect_segment_loading';
-// import ExternalResourceContainer from 'components/external_resource/containers';
+import ExternalResourceContainer from 'components/external_resource/containers';
 import ResponsiveHeaderLogo from 'features/registration/components/shared/responsive_header_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
@@ -20,7 +19,9 @@ export default class Blank extends Component {
     return (
       <SidePanelContainer
         blueTheme
-        // rightPanelContent={this.renderMapOverlay()}
+        rightPanelContent={
+          <ExternalResourceContainer userRole={userRole} />
+        }
       >
         <ResponsiveHeaderLogo />
         <div className={styles.topMarketingText}>
