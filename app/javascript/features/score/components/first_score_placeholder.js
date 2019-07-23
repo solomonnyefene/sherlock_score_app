@@ -16,6 +16,10 @@ export default class FirstScorePlaceholder extends Component {
     handleClick: noop,
   };
 
+  renderRightPanelImage = () => (
+    <div className={styles.rightImage}></div>
+  );
+
   render () {
     const {
       handleClick,
@@ -24,9 +28,7 @@ export default class FirstScorePlaceholder extends Component {
     return (
       <SidePanelContainer
         blueTheme
-        // rightPanelContent={
-        //   <ExternalResourceContainer userRole={userRole} />
-        // }
+        rightPanelContent={this.renderRightPanelImage()}
       >
         <ResponsiveHeaderLogo />
         <div className={styles.marketingText}>

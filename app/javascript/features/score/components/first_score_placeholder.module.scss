@@ -94,3 +94,17 @@
     text-decoration: underline;
   }
 }
+
+.rightImage {
+  width: 100%;
+  height: 100%;
+
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-image: url('../../../../assets/images/magglasslastonboard.png');
+
+  @include screen(md) {
+    background: none;
+  }
+}
