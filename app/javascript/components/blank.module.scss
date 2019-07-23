@@ -1,24 +1,102 @@
-.container {
-  padding: 32px;
+@import '../lib/ui_common/score_theme.module.scss';
+@import '../../assets/stylesheets/responsive-mixins.scss';
 
-  .card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 48px;
-    background: #FFFFFF;
-    border: 1px solid #dcdcdc;
-    border-radius: 4px;
+.article {
+  color: $black;
+  text-align: center;
+  background-color: white;
+  line-height: 32px;
+  padding: 30px 20px;
+  box-shadow: 0 0 10px $borderColor;
 
-    .content {
-      max-width: 30%;
-      text-align: center;
+  @include screen(min-md) {
+    padding: 0;
+    text-align: left;
+    box-shadow: none;
+  }
 
-      p.message {
-        margin: 30px 0;
-        font-size: 16px;
-        line-height: 24px;
-      }
-    }
+  h1 {
+    font-size: 26px;
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: normal;
+    margin-bottom: 10px;
   }
 }
+
+.hideOnLargeScreens {
+  display: initial;
+
+  @include screen(min-md) {
+    display: none;
+  }
+}
+
+.topMarketingText, .bottomMarketingText {
+  color: $black;
+
+  h1 {
+    font-size: 24px;
+    font-weight: bold;
+  }
+}
+
+.topMarketingText {
+  display: initial;
+  margin-top: 25%;
+
+  @include screen(min-md) {
+    display: none;
+    margin-top: 0;
+  }
+}
+
+.bottomMarketingText {
+  display: none;
+  width: 100%;
+  text-align: left;
+
+  @include screen(min-md) {
+    display: initial;
+  }
+}
+
+.support {
+  width: 100%;
+  text-align: center;
+
+  @include screen(min-md) {
+    text-align: left;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}
+
+// .container {
+//   padding: 32px;
+
+//   .card {
+//     display: flex;
+//     flex-direction: column;
+//     align-items: center;
+//     padding: 48px;
+//     background: #FFFFFF;
+//     border: 1px solid #dcdcdc;
+//     border-radius: 4px;
+
+//     .content {
+//       max-width: 30%;
+//       text-align: center;
+
+//       p.message {
+//         margin: 30px 0;
+//         font-size: 16px;
+//         line-height: 24px;
+//       }
+//     }
+//   }
+// }
