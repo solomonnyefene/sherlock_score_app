@@ -37,6 +37,9 @@ export default class Blank extends Component {
           <h1>
             Very well, here's how to set up scoring profiles.
           </h1>
+          <a href="#" className={styles.button}>
+            Read blog post
+          </a>
         </article>
         <div className={styles.support}>
           <a href="#">Need support?</a>

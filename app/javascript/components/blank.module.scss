@@ -17,12 +17,26 @@
 
   h1 {
     font-size: 26px;
+    margin-bottom: 20px;
   }
 
   h3 {
     font-size: 18px;
     font-weight: normal;
     margin-bottom: 10px;
+  }
+
+  a.button {
+    width: auto;
+    padding: 10px 80px;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 20px;
+    color: $black;
+    background-color: $actionYellow;
+    cursor: pointer;
   }
 }
 
