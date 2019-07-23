@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import isString from 'lodash/isString';
 
 import styles from './external_resource.module.scss';
 
@@ -28,7 +29,7 @@ class ExternalResource extends React.Component {
     return (
       <div className={styles.card}>
         <p className={styles.postType}>
-          {`[${post.label}]`}
+          {isString(post.label) ? `[${post.label}]` : post.label}
         </p>
         <p className={styles.postTitle}>
           { post.title }
