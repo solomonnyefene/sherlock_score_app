@@ -25,22 +25,17 @@ class ExternalResource extends React.Component {
       post,
     } = this.props;
 
-    const backgroundStyle = {
-      backgroundImage: `url(${post.image})`,
-    };
-
     return (
-      <div
-        className={styles.card}
-        onClick={() => this.handleClick(post.link)}
-      >
-        <div
-          style={backgroundStyle}
-          className={styles.thumbnail}
-        />
-        <div className={styles.title}>
+      <div className={styles.card}>
+        <p className={styles.postType}>
+          [Support]
+        </p>
+        <p className={styles.postTitle}>
           { post.title }
-        </div>
+        </p>
+        <a href={post.link} target="_blank" className={styles.button}>
+          Read blog post
+        </a>
       </div>
     );
   };

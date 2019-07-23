@@ -1,31 +1,60 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
 .container {
+  width: 100%;
   display: flex;
+  flex-wrap: wrap;
   flex-direction: row;
   justify-content: center;
-  width: 100%;
-  margin-top: 50px;
+
+  .title {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 30px;
+    color: $white;
+    font-size: 22px;
+  }
 
   .card {
-    width: 300px;
-    margin: 0 30px;
-    border: 1px solid #CEDBDB;
-    cursor: pointer;
+    flex: 1;
+    min-width: 200px;
+    padding: 20px;
+    margin: 0 30px 30px 0;
+    background-color: $white;
+    border-radius: 5px;
+    text-align: center;
 
-    .thumbnail {
-      height: 150px;
-      background-size: cover;
-      border-bottom: 1px solid #CEDBDB;
+    &:last-child {
+      margin-bottom: 0;
     }
 
-    .title {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 75px;
-      padding: 20px;
-      text-align: center;
+    .postType {
+      color: $black;
+      font-size: 18px;
       font-weight: bold;
       line-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .postTitle {
+      color: $black;
+      font-size: 18px;
+      line-height: 20px;
+    }
+
+    a.button {
+      display: block;
+      width: auto;
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      line-height: 20px;
+      color: $black;
+      background-color: $actionYellow;
+      cursor: pointer;
     }
   }
 }
