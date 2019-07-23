@@ -35,7 +35,7 @@ class ExternalResource extends React.Component {
           { post.title }
         </p>
         <a href={post.link} target="_blank" className={styles.button}>
-          Read blog post
+          { post.buttonLabel || '. . .' }
         </a>
       </div>
     );
