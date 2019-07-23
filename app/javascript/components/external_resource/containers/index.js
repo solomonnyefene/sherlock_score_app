@@ -11,12 +11,14 @@ const BASE_POSTS = [
   {
     type: 'wordpress',
     label: 'Support',
+    buttonLabel: 'Read the article',
     id: 43,
   },
   {
     id: 1,
     type: 'support',
     label: 'Support',
+    buttonLabel: 'Read the article',
     link: 'https://support.sherlockscore.com/en/articles/3028039-setting-up-sherlock-alerts',
     title: 'Setting up Sherlock Alerts',
   },
@@ -26,11 +28,13 @@ const CS_POSTS = [
   {
     type: 'wordpress',
     label: 'Blog',
+    buttonLabel: 'Read the blog post',
     id: 1222,
   },
   {
     type: 'wordpress',
     label: 'Blog',
+    buttonLabel: 'Read the blog post',
     id: 1225,
   },
 ];
@@ -39,11 +43,13 @@ const SALES_POSTS= [
   {
     type: 'wordpress',
     label: 'Blog',
+    buttonLabel: 'Read the blog post',
     id: 339,
   },
   {
     type: 'wordpress',
     label: 'Blog',
+    buttonLabel: 'Read the blog post',
     id: 49,
   },
 ];
@@ -52,17 +58,22 @@ const OTHER_POSTS = [
   {
     type: 'wordpress',
     label: 'Blog',
+    buttonLabel: 'Read the blog post',
     id: 1224,
   },
   {
     type: 'wordpress',
     label: 'Blog',
+    buttonLabel: 'Read the blog post',
     id: 1225,
   },
 ];
 
 const EMPTY_POST = {
   link: '',
+  label: (
+    <div className={styles.bar} />
+  ),
   title: (
     <div className={styles.container}>
       <div className={styles.bar} />
