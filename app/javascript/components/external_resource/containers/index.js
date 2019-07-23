@@ -101,7 +101,7 @@ class ExternalResourceContainer extends React.Component {
 
     const posts = await Promise.all(
       map(userPosts, post => {
-        return post.type === 'wordpress' ? getPost(post.id, post.label) : post;
+        return post.type === 'wordpress' ? getPost(post) : post;
       })
     );
 

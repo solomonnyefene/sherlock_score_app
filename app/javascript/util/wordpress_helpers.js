@@ -37,12 +37,12 @@ const getDefaultImage = postId => {
   }
 };
 
-export const getPost = (postId, postLabel) => {
-  return getPostData(postId)
+export const getPost = ({ id, ...postData }) => {
+  return getPostData(id)
     .then(post => ({
       id: get(post, 'id'),
       link: get(post, 'link'),
       title: get(post, 'title.rendered'),
-      label: postLabel,
+      ...postData,
     }));
 };
