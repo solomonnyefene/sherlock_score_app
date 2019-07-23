@@ -1,14 +1,77 @@
 require 'rails_helper'
 
 RSpec.describe Providers::Hubspot do
-  let(:params) { { access_token: '123' } }
+  let(:params) do
+    {
+      access_token: '123',
+      expires_at: 1.hour.from_now.to_i,
+      refresh_token: 'abc'
+    }
+  end
 
   describe '.new' do
     describe 'without an access token' do
       it 'raises an error' do
         expect { described_class.new(params.except(:access_token)) }
-          .to raise_error(ArgumentError)
+          .to raise_error(ArgumentError, 'missing keyword: access_token')
       end
+    end
+
+    describe 'without a refresh token' do
+      it 'raises an error' do
+        expect { described_class.new(params.except(:refresh_token)) }
+          .to raise_error(ArgumentError, 'missing keyword: refresh_token')
+      end
+    end
+  end
+
+  describe '#find_by_email' do
+    let(:body) { { email: email } }
+    let(:email) { 'email@example.com' }
+    let(:without_email_address) { described_class.new(params).find_by_email(nil) }
+
+    subject { described_class.new(params).find_by_email(email) }
+
+    it 'requires an email address' do
+      expect { without_email_address }
+        .to raise_error(ArgumentError, 'email is required')
+    end
+
+    describe 'when the access_token is valid' do
+      before do
+        allow_any_instance_of(described_class)
+          .to receive(:get).and_return(double(body: body))
+      end
+
+      it { should eq body }
+    end
+
+    describe 'when the access_token has expired' do
+      let(:params) do
+        {
+          access_token: 'expired',
+          expires_at: 1.minute.ago.to_i,
+          refresh_token: 'abc'
+        }
+      end
+      let(:new_token) do
+        double :new_token,
+               body: {
+                 access_token: '456',
+                 expires_in: 21600,
+                 refresh_token: 'def'
+               }
+      end
+      let(:success) { double :success, body: body }
+
+      before do
+        allow_any_instance_of(Faraday::Connection)
+          .to receive(:post).and_return(new_token)
+        allow_any_instance_of(Faraday::Connection)
+          .to receive(:get).and_return(success)
+      end
+
+      it { should eq body }
     end
   end
 end
