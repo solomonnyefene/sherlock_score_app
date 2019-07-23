@@ -15,6 +15,22 @@ module Providers
       self.refresh_token = refresh_token
     end
 
+    # Public: Create a property group in Hubspot.
+    #
+    #         We can group the properties we add to Hubspot in their
+    #         UI by associating each property with a property group.
+    #
+    #         This method provides a way of creating our default
+    #         property group.
+    #
+    # Returns a Hash of the API response
+    def create_property_group(name: 'sherlock')
+      post('properties/v1/contacts/groups', {
+        displayName: name.titleize,
+        name: name
+      }).body
+    end
+
     # Public: Makes a request for a Hubspot Contact record based on
     #         an email address.
     #
@@ -28,7 +44,7 @@ module Providers
 
     attr_accessor :access_token, :expires_at, :refresh_token
 
-    delegate :get, to: :client
+    delegate :get, :post, to: :client
 
     def client
       @client ||= begin

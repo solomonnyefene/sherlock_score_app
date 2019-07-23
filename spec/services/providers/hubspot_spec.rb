@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Providers::Hubspot do
+  let(:instance) { described_class.new(params) }
   let(:params) do
     {
       access_token: '123',
@@ -30,7 +31,7 @@ RSpec.describe Providers::Hubspot do
     let(:email) { 'email@example.com' }
     let(:without_email_address) { described_class.new(params).find_by_email(nil) }
 
-    subject { described_class.new(params).find_by_email(email) }
+    subject { instance.find_by_email(email) }
 
     it 'requires an email address' do
       expect { without_email_address }
@@ -72,6 +73,37 @@ RSpec.describe Providers::Hubspot do
       end
 
       it { should eq body }
+    end
+  end
+
+  describe '#create_property_group' do
+    let(:client) { double :client, post: double(body: true) }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+    end
+
+    subject { instance.create_property_group }
+
+    it 'defaults the group name to sherlock' do
+      subject
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/groups',
+          a_hash_including(name: 'sherlock')
+        )
+    end
+
+    it 'defaults the display name to Sherlock' do
+      subject
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/groups',
+          a_hash_including(displayName: 'Sherlock')
+        )
     end
   end
 end
