@@ -87,5 +87,13 @@
     @media (min-width: 1281px) {
       @content;
     }
+  } @else if $media == xxl {
+    /*
+      Device = Large Desktops
+      Screen = 1440px to higher resolution desktops
+    */
+    @media (min-width: 1440px) {
+      @content;
+    }
   }
 }
