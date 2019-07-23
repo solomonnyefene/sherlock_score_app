@@ -31,16 +31,18 @@ module Providers
     delegate :get, to: :client
 
     def client
-      refresh_access_token!
-      @client ||= Faraday.new(url: 'https://api.hubapi.com/') do |connection|
-        connection.authorization :Bearer, access_token
-        connection.request :json
-        connection.use :instrumentation
-        connection.use Faraday::Response::ParseJson
+      @client ||= begin
+                    refresh_access_token!
+                    Faraday.new(url: 'https://api.hubapi.com/') do |connection|
+                      connection.authorization :Bearer, access_token
+                      connection.request :json
+                      connection.use :instrumentation
+                      connection.use Faraday::Response::ParseJson
 
-        # Adapter needs to be set after all middleware
-        connection.adapter Faraday.default_adapter
-      end
+                      # Adapter needs to be set after all middleware
+                      connection.adapter Faraday.default_adapter
+                    end
+                  end
     end
 
     # Private: Check if the access_token has expired, if so fetch a new one.
