@@ -106,4 +106,70 @@ RSpec.describe Providers::Hubspot do
         )
     end
   end
+
+  describe '#create_property' do
+    let(:client) { double :client, post: double(body: true) }
+    let(:property_params) { { name: 'engagement' } }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+    end
+
+    before { instance.create_property(property_params) }
+
+    it 'prefixes the name with `sherlock_`' do
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/properties',
+          a_hash_including(name: "sherlock_#{property_params[:name]}")
+        )
+    end
+
+    it 'sets the label using the name' do
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/properties',
+          a_hash_including(label: property_params[:name].titleize)
+        )
+    end
+
+    it 'sets the groupName' do
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/properties',
+          a_hash_including(groupName: 'sherlock')
+        )
+    end
+
+    it 'sets the field type' do
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/properties',
+          a_hash_including(fieldType: :number)
+        )
+    end
+
+    it 'prevents the property use in forms' do
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/properties',
+          a_hash_including(formField: false)
+        )
+    end
+
+    it 'sets the type' do
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/contacts/properties',
+          a_hash_including(type: :number)
+        )
+    end
+  end
 end

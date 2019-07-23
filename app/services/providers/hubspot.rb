@@ -15,6 +15,27 @@ module Providers
       self.refresh_token = refresh_token
     end
 
+    # Public: Create a property in Hubspot
+    #
+    #         A property is a field that is associated with a contact
+    #         in Hubspot. We use them to store metrics associated with
+    #         users and accounts.
+    #
+    #         This method ensures a common set of defaults for all the
+    #         properties we add.
+    #
+    # Returns a Hash of the API response
+    def create_property(name:)
+      post('properties/v1/contacts/properties', {
+        formField: false,
+        fieldType: :number,
+        groupName: 'sherlock',
+        label: name.titleize,
+        name: "sherlock_#{name}",
+        type: :number
+      })
+    end
+
     # Public: Create a property group in Hubspot.
     #
     #         We can group the properties we add to Hubspot in their
