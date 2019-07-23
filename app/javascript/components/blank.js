@@ -19,6 +19,7 @@ export default class Blank extends Component {
 
     return (
       <SidePanelContainer
+        blueTheme
         // rightPanelContent={this.renderMapOverlay()}
       >
         <ResponsiveHeaderLogo />
