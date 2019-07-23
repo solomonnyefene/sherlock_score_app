@@ -39,7 +39,11 @@ export default class Blank extends Component {
           <h1>
             Very well, here's how to set up scoring profiles.
           </h1>
-          <a href="#" className={styles.button}>
+          <a
+            target="_blank"
+            className={styles.button}
+            href="https://www.sherlockscore.com/blog/best-practices-for-creating-product-engagement-scores-in-sherlock/"
+          >
             Read blog post
           </a>
         </article>
