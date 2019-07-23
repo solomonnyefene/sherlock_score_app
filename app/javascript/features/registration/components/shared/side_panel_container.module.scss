@@ -32,5 +32,9 @@
     background-attachment: fixed;
     background-blend-mode: hard-light;
     background-image: url('../../../../../assets/images/fadedpattern.png');
+
+    &.blueTheme {
+      background: $darkerBlue;
+    }
   }
 }
