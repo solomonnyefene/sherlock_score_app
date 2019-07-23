@@ -27,12 +27,20 @@
     flex-direction: column;
     justify-content: space-between;
 
+    @include screen(md) {
+      margin: 20px 0 0 0;
+    }
+
     .postType {
       color: $black;
       font-size: 18px;
       font-weight: bold;
       line-height: 20px;
       margin-bottom: 10px;
+
+      @include screen(md) {
+        display: none;
+      }
     }
 
     .postTitle {
