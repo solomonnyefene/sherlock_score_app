@@ -63,3 +63,16 @@
     font-weight: normal;
   }
 }
+
+.support {
+  width: 100%;
+  text-align: center;
+
+  @include screen(min-md) {
+    text-align: left;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}
