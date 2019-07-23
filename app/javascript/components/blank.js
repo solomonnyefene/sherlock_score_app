@@ -44,32 +44,12 @@ export default class Blank extends Component {
           </a>
         </article>
         <div className={styles.support}>
-          <a href="#">Need support?</a>
+          <a href="mailto:support@sherlockscore.com">Need support?</a>
         </div>
         <div className={styles.bottomMarketingText}>
           <h1>Welcome to Sherlock</h1>
         </div>
       </SidePanelContainer>
     );
-
-    // return (
-    //   <div className={styles.container}>
-    //     <div className={styles.card}>
-    //       <h1>Welcome to Sherlock!</h1>
-    //       <div className={styles.content}>
-    //           <p className={styles.message}>
-    //             We're collecting and processing your events from Segment at the moment.
-    //             This may take up to 24 hours - we'll ping you by email once it's ready!
-    //           </p>
-    //           <ConnectSegmentLoading />
-    //           <p className={styles.message}>
-    //             Once we're done collecting your events, you can set up your first scoring profile!
-    //             In the meantime, here are some resources:
-    //           </p>
-    //       </div>
-    //       <ExternalResourceContainer userRole={userRole} />
-    //     </div>
-    //   </div>
-    // );
   };
 };

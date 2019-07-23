@@ -6,7 +6,7 @@ import styles from './first_score_placeholder.module.scss';
 import ResponsiveHeaderLogo from 'features/registration/components/shared/responsive_header_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
-export default class Blank extends Component {
+export default class FirstScorePlaceholder extends Component {
   static propTypes = {
     handleClick: PropTypes.func,
   };
@@ -42,7 +42,7 @@ export default class Blank extends Component {
           </button>
         </article>
         <div className={styles.support}>
-          <a href="#">Need support?</a>
+          <a href="mailto:support@sherlockscore.com">Need support?</a>
         </div>
       </SidePanelContainer>
     );
