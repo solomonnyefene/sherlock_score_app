@@ -1,0 +1,33 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
+.logoContainer {
+  width: 100%;
+  height: 10%;
+  display: flex;
+  justify-content: center;
+
+  top: 0;
+  position: absolute;
+  background-color: $darkerBlue;
+
+  @include screen(min-md) {
+    margin: 10px 0;
+    position: initial;
+    justify-content: flex-start;
+    background-color: unset;
+  }
+
+  .horizontalLogo {
+    width: 40%;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-image: url('../../../../../assets/images/sherlock_horizontal_white.png');
+
+    @include screen(min-md) {
+      width: 50%;
+      background-image: url('../../../../../assets/images/sherlock_horizontal.png');
+    }
+  }
+}
