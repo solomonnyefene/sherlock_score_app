@@ -28,7 +28,7 @@ class ExternalResource extends React.Component {
     return (
       <div className={styles.card}>
         <p className={styles.postType}>
-          [Support]
+          {`[${post.label}]`}
         </p>
         <p className={styles.postTitle}>
           { post.title }
