@@ -18,9 +18,17 @@ $leftPanelWidth: 35%;
   background-blend-mode: hard-light;
   background-image: url('../../../../../assets/images/fadedpattern.png');
 
+  &.blueTheme {
+    background-color: $whiteLilac;
+  }
+
   @include screen(min-md) {
     width: $leftPanelWidth;
     background: white;
+
+    &.blueTheme {
+      background-color: unset;
+    }
   }
 
   @include screen(md) {
