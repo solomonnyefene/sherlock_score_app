@@ -1,11 +1,17 @@
 {
   id: score.id,
-  product_id: score.product_id,
-  name: score.name,
+  actives: score.actives,
+  average_activation_rate: score.average_activation_rate,
+  average_adoption_rate: score.average_adoption_rate,
+  average_score: score.average_score,
   config: score.config,
   created_at: score.created_at.iso8601,
-  lookback: score.lookback,
   filter: score.filter,
+  frequency: score.frequency,
+  lookback: score.lookback,
+  name: score.name,
+  product_id: score.product_id,
   status: score.status,
-  status_changed_at: score.status_changed_at.iso8601
+  status_changed_at: score.status_changed_at.iso8601,
+  updated_at: score.updated_at
 }

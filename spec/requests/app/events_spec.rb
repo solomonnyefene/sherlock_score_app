@@ -65,7 +65,7 @@ RSpec.describe 'scores/events' do
         describe 'with a negative growth rate' do
           subject { json[:results].find { |result| result[:name] == 'signed_up' }[:adoption_rate_growth] }
 
-          it { should eq -100 }
+          it { should eq(-100) }
         end
       end
 

@@ -199,16 +199,16 @@ module Query
 
       if @options[:traits]
         raise 'invalid trait IDs' unless @options[:traits].all? do |t|
-                                          t.to_i.positive?
-                                          rescue StandardError
-                                            false
-                                        end
+                                           t.to_i.positive?
+                                         rescue StandardError
+                                           false
+                                         end
       end
 
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
 
-      if include?(:frequency)
+      if include?(:frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
       end
     end
@@ -351,6 +351,8 @@ module Query
       if include?(:frequency)
         select << "CONCAT(days_active, '/#{@options[:lookback]}') AS frequency"
       end
+
+      select << 'days_active AS frequency_raw' if include?(:frequency_raw)
 
       if include?(:profile_list)
         select << "profile_ids"
@@ -540,7 +542,7 @@ module Query
         joins << trait_join_by_id(:user, trait, as: "user_trait_#{trait}")
       end
 
-      if include?(:frequency)
+      if include?(:frequency, :frequency_raw)
         joins << frequency_join
       end
 

@@ -10,6 +10,7 @@ module Query
       adoption_rate_recent
       event_count
       frequency
+      frequency_raw
       last_seen
       last_seen_days_ago
       overall_scored_events
@@ -199,15 +200,15 @@ module Query
       if @options[:traits]
         raise 'invalid trait IDs' unless @options[:traits].all? do |t|
                                            t.to_i.positive?
-                                          rescue StandardError
-                                            false
-                                        end
+                                         rescue StandardError
+                                           false
+                                         end
       end
 
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
 
-      if include?(:frequency)
+      if include?(:frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
       end
     end
@@ -340,6 +341,10 @@ module Query
 
       if include?(:frequency)
         select << "CONCAT(days_active, '/#{@options[:lookback]}') AS frequency"
+      end
+
+      if include?(:frequency_raw)
+        select << "days_active AS frequency_raw"
       end
 
       select
@@ -496,7 +501,7 @@ module Query
         joins << trait_join_by_id(:group, trait, as: "group_trait_#{trait}")
       end
 
-      joins << frequency_join if include?(:frequency)
+      joins << frequency_join if include?(:frequency, :frequency_raw)
 
       joins
     end

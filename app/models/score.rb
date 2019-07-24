@@ -3,25 +3,31 @@ class Score < ApplicationRecord
 
   belongs_to :product
 
-  has_many :connections, :dependent => :destroy
-  has_many :segments, :dependent => :destroy
-  has_many :activations, :dependent => :destroy
-  has_many :alerts, :dependent => :destroy
+  has_many :activations, dependent: :destroy
+  has_many :alerts, dependent: :destroy
+  has_many :connections, dependent: :destroy
+  has_many :segments, dependent: :destroy
 
   delegate :account, to: :product
 
-  validates :product, presence: true
   validate :config_conforms_to_spec, if: :config?
-  validates :lookback, inclusion: { in: VALID_LOOKBACKS, message: "must be one of #{VALID_LOOKBACKS.map(&:inspect).join(', ')}" }
+  validates :lookback,
+            inclusion: {
+              in: VALID_LOOKBACKS,
+              message: "must be one of #{VALID_LOOKBACKS.join(', ')}"
+            }
+  validates :product, presence: true
 
   include AsynchronouslyUpdatable
 
+  attr_accessor :actives,
+                :average_activation_rate,
+                :average_adoption_rate,
+                :average_score,
+                :frequency
+
   def config?
     config.present?
-  end
-
-  def event_weights
-    config_hash[:event_weights].to_a
   end
 
   def config_hash
@@ -30,6 +36,10 @@ class Score < ApplicationRecord
 
   def events
     event_weights.map { |event_weight| event_weight[:filter][:event] }
+  end
+
+  def event_weights
+    config_hash[:event_weights].to_a
   end
 
   def filter_tree
@@ -49,11 +59,10 @@ class Score < ApplicationRecord
       timezone: product.timezone,
       **config_hash
     )
+    return if filter_tree.valid?
 
-    if filter_tree.invalid?
-      filter_tree.errors.full_messages.each do |message|
-        errors.add(:base, message)
-      end
+    filter_tree.errors.full_messages.each do |message|
+      errors.add(:base, message)
     end
   end
 end

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Fragment } from 'react';
+import React, { useRef, useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
@@ -9,6 +9,7 @@ import ScoreGraph from './graph';
 import GenericGraph from 'components/charts/line';
 import Select from 'components/km_select';
 import TabbedMetric from 'components/tabbed_metric';
+import { track } from 'util/track';
 import { round } from 'util/format';
 import {
   userAdoptionsPath,
@@ -26,6 +27,8 @@ const LOOKBACK_OPTIONS = [
 ];
 
 export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime = [] }) => {
+  const firstUpdate = useRef(true);
+
   const [lookback, setLookback] = useState(30);
   const [frequency, setFrequency] = useState([]);
   const [adoptionRate, setAdoptionRate] = useState([]);
@@ -52,6 +55,11 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
   }, [request]);
 
   useEffect(() => {
+    if (firstUpdate.current) {
+      firstUpdate.current = false;
+      return;
+    }
+
     const call = async (url, callback) => {
       const response = await requestHelper.get(url);
       callback(response);
@@ -166,6 +174,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         previous: previousAdoptionRate,
         deltaLabel: lookbackText,
         onClick: () => {
+          track('User detail Adoption tab viewed');
+
           if (!adoptionRateFetched) {
             setRequest({
               url: `${userAdoptionsPath(id)}?lookback=${lookback}`,
@@ -191,6 +201,8 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
         previous: previousFrequencyCount,
         deltaLabel: lookbackText,
         onClick: () => {
+          track('User detail Frequency tab viewed');
+
           if (!frequencyFetched) {
             setRequest({
               url: `${userFrequenciesPath(id)}?lookback=${lookback}`,

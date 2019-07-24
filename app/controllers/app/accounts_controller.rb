@@ -135,7 +135,7 @@ module App
             if @last_adoption_rate.zero?
               @adoption_rate
             else
-              (@adoption_rate - @last_adoption_rate / @last_adoption_rate)
+              (@adoption_rate - @last_adoption_rate) / @last_adoption_rate
             end
         end
       end

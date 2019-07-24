@@ -6,6 +6,7 @@ module Query
       {
         days_ago: 7,
         group_id: nil,
+        include_user_details: false,
         lookback: 7,
         profile_id: nil,
         user_id: nil
@@ -13,34 +14,50 @@ module Query
     end
 
     def select
-      [
+      fields = [
         'days_ago',
-        'IFNULL(COUNT(DISTINCT events_by_user.user_id), 0) count',
-        'GROUP_CONCAT(DISTINCT email.value) emails',
-        'COUNT(DISTINCT days_since_epoch) days_active',
-        'GROUP_CONCAT(DISTINCT events_by_user.user_id ORDER BY events_by_user.user_id) user_ids'
+        events_by_user(
+          from: today - days_ago - lookback,
+          lookback: lookback,
+          name: :count,
+          select: 'IFNULL(COUNT(DISTINCT user_event_counts_by_day.user_id), 0)',
+          to: today
+        ),
+        events_by_user(
+          from: today - days_ago - lookback,
+          lookback: lookback,
+          name: :days_active,
+          select: 'COUNT(DISTINCT days_since_epoch)',
+          to: today
+        )
       ]
+      if include_user_details?
+        fields << [
+          events_by_user(
+            from: today - days_ago - lookback,
+            lookback: lookback,
+            name: :emails,
+            select: 'GROUP_CONCAT(DISTINCT email.value)',
+            to: today
+          ),
+          events_by_user(
+            from: today - days_ago - lookback,
+            lookback: lookback,
+            name: :user_ids,
+            select: 'GROUP_CONCAT(DISTINCT user_event_counts_by_day.user_id ORDER BY user_event_counts_by_day.user_id)',
+            to: today
+          )
+        ]
+      end
+      fields
     end
 
     def from
       days_in_period(days_ago: days_ago)
     end
 
-    def joins
-      conditions = []
-      conditions << %(
-        LEFT JOIN #{events_by_user(from: today - days_ago - lookback, to: today)}
-          ON #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{lookback}
-      )
-      conditions << 'LEFT JOIN users ON users.id = user_id'
-      conditions << trait_join(:user, :email, as: :email)
-      conditions
-    end
-
     def where
-      conditions = []
-      conditions << "days_ago <= #{days_ago}"
-      conditions
+      ["days_ago <= #{days_ago}"]
     end
 
     def group
@@ -59,26 +76,25 @@ module Query
       %[(#{days.join(' UNION ALL ')}) days]
     end
 
-    def events_by_user(from:, name: 'events_by_user', to:)
+    def events_by_user(from:, lookback:, name: 'events_by_user', select:, to:)
       @args << profile_id
       @args << from
       @args << to
       @args << group_id if group_id?
       @args << user_id if user_id?
       %[(
-        SELECT
-          days_since_epoch,
-          user_id,
-          group_id
+        SELECT #{select}
         FROM user_event_counts_by_day
           INNER JOIN profile_users USING (user_id)
           LEFT JOIN user_groups USING (user_id)
+          #{"LEFT JOIN users ON users.id = user_id #{trait_join(:user, :email, as: :email)}" if include_user_details?}
         WHERE profile_id = ?
-          AND user_id NOT IN (#{blacklisted_users})
+          AND user_event_counts_by_day.user_id NOT IN (#{blacklisted_users})
           AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
           AND days_since_epoch BETWEEN ? AND ?
           #{'AND group_id = ?' if group_id?}
-          #{'AND user_id = ?' if user_id?}
+          #{'AND user_event_counts_by_day.user_id = ?' if user_id?}
+          AND #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{lookback}
       ) #{name}]
     end
 
@@ -92,6 +108,10 @@ module Query
 
     def group_id?
       !user_id? && group_id.present?
+    end
+
+    def include_user_details?
+      @options[:include_user_details]
     end
 
     def lookback

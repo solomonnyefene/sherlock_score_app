@@ -54,6 +54,7 @@ module Query
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
           avg_activation_rate: false,
+          frequency: false
         }
       }
     end
@@ -110,6 +111,8 @@ module Query
 
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
 
+      select << avg(:frequency_raw, as: :frequency) if include?(:frequency)
+
       select
     end
 
@@ -124,6 +127,7 @@ module Query
         respect_user_blacklist: @options[:respect_user_blacklist],
         respect_group_blacklist: @options[:respect_group_blacklist],
         adoption_lookback: @options[:adoption_lookback],
+        lookback: @options[:lookback],
         timezone: @options[:timezone],
         user_name_trait: @options[:user_name_trait],
         activation_factory: @options[:activation_factory],
@@ -134,6 +138,7 @@ module Query
           group_id: @options[:group_by] == :group_id,
           name: include?(:name),
           first_seen: include?(:first_seen),
+          frequency_raw: include?(:frequency),
           last_seen: include?(:last_seen),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           score: include?(:avg_score),

@@ -143,7 +143,7 @@ class EditContainer extends Component {
     const scope = segment.scope;
 
     this._load(() => segmentsStore.segments.loadSegments(), () => (
-      history.push(segmentsPath({ scope }))
+      history.push(segmentsPath({ scope, segmentId: id }))
     ));
   };
 
@@ -154,9 +154,11 @@ class EditContainer extends Component {
       segmentsStore,
       titleComponent,
       nameSegment,
+      onCancel
     } = this.props;
 
     const segment = segmentsStore.segments.get(id);
+    const cancelCallback = onCancel || this._onCancel;
 
     if (!segment) {
       return (
@@ -176,7 +178,7 @@ class EditContainer extends Component {
         onChangeName={this._onChangeName}
         onChangeScope={this._onChangeScope}
         onSave={this._onSave}
-        onCancel={this._onCancel}
+        onCancel={cancelCallback}
         segment={segment}
         simplified={simplified}
         titleComponent={titleComponent}

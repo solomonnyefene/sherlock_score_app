@@ -23,6 +23,7 @@ import GraphBar from "./graph_bar";
 import TableScoped from "../../components/show/table_scoped";
 import { Identity, Company, Donut } from "components/new_table/cells";
 import { round, percentage, numeric } from "util/format";
+import { track } from "util/track";
 import moment from "moment";
 moment.locale();
 
@@ -165,7 +166,13 @@ export default compose(withRouter)(props => {
       id: match.params.id,
       lookback: lookback.key
     }),
-    callback: lookup => setDetails(parseToDetails(lookup))
+    callback: lookup => {
+      setDetails(parseToDetails(lookup));
+
+      track('Activity detail viewed', {
+        'Event name': lookup.name,
+      });
+    },
   }).doUpdate;
 
   useFetch({

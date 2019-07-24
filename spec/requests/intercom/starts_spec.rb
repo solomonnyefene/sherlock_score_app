@@ -142,7 +142,7 @@ RSpec.describe 'intercom/start' do
 
     it 'displays the adoption' do
       expect(subject[:items][4])
-        .to match(a_hash_including(field: 'Adoption', value: '0%'))
+        .to match(a_hash_including(field: 'Adoption', value: '100%'))
     end
 
     it 'displays the frequency' do

@@ -205,6 +205,7 @@ class Index extends React.Component {
         product={this.props.product}
         onSave={this.onCreateSegment}
         nameSegment={nameSegment}
+        onCancel={this.onCancelCreateSegment}
         // titleComponent={
         //   <SegmentTitle
         //     title={this.getSelectedSegmentName()}

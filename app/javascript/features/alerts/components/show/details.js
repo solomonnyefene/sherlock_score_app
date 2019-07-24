@@ -53,6 +53,8 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
     'Frequency': steps.frequency.value.key
   })
 
+  const analyticsTrack = name => track(name, getBodyTrack());
+
   const stepProgress = {
     channel: useBoolean(!isNewAlert),
     trigger: useBoolean(!isNewAlert),
@@ -179,7 +181,7 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
         .then(genericNotification.success(notification))
         .then(res => {
           if(isNewAlert) {
-            track('Alert saved', getBodyTrack());
+            analyticsTrack('Alert saved');
           }
           return res
         })
@@ -248,7 +250,7 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
       text="Set Live"
       onClick={() => {
         onClickLiveButton()
-        track('Alert set live', getBodyTrack());
+        analyticsTrack('Alert set live');
       }}
     /> : <Button
       key="pause"
@@ -257,7 +259,7 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
       text="Pause"
       onClick={() => {
         onClickLiveButton()
-        track('Alert paused', getBodyTrack());
+        analyticsTrack('Alert paused');
       }}
     />;
 
@@ -334,6 +336,7 @@ const Details = ({ id, alert = { scope: 'user' }, scoresStore, saveAlert, delete
             stepData={steps}
             SaveButton={SaveButton}
             stepProgress={stepProgress}
+            analyticsTrack={analyticsTrack}
           />
         </div>
       </div>

@@ -5,6 +5,32 @@ module App
 
     def index
       @scores = @product.scores
+      @product.query do |query|
+        @scores.each do |score|
+          query_attributes = {
+            active: true,
+            adoption_lookback: score.lookback,
+            lookback: score.lookback,
+            profile_id: score.id,
+            profile_only: true,
+            include: {
+              "active_#{scope}": true,
+              avg_activation_rate: true,
+              avg_adoption_rate: true,
+              avg_score: true,
+              frequency: true
+            }
+          }
+
+          results = query.send("#{scope.to_s.singularize}_summary".to_sym, query_attributes).first
+
+          score.actives = results["active_#{scope}"]
+          score.average_activation_rate = results['avg_activation_rate'].to_f
+          score.average_adoption_rate = results['avg_adoption_rate'].to_f
+          score.average_score = results['avg_score'].round(2)
+          score.frequency = results['frequency']
+        end
+      end
     end
 
     def show
@@ -64,6 +90,14 @@ module App
 
     def lookback_in_days
       params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config][:lookback]
+    end
+
+    def scope
+      user_scope? ? :users : :groups
+    end
+
+    def user_scope?
+      params[:scope]&.to_sym == :users
     end
   end
 end

@@ -8,8 +8,9 @@ module App
         @over_time = query.frequency_over_time(
           days_ago: lookback,
           group_id: params[:account_id],
-          profile_id: @score.id,
+          include_user_details: true,
           lookback: 1,
+          profile_id: @score.id,
           user_id: params[:user_id]
         ).all
         @over_time.each do |record|
@@ -22,8 +23,8 @@ module App
             include: {
               activation_rate: true,
               email: true,
-              id: true,
               first_seen: true,
+              id: true,
               last_seen: true,
               name: true,
               score: true,

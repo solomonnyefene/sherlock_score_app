@@ -18,6 +18,7 @@ before_script:
   - bin/rake db:create
   - bin/rake db:migrate
 script:
+  - bin/bundle exec danger
   - bin/bundle exec rspec
 
 notifications:
