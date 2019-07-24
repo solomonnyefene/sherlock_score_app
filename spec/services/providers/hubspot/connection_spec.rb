@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Providers::Hubspot do
+RSpec.describe Providers::Hubspot::Connection do
   let(:instance) { described_class.new(params) }
   let(:params) do
     {

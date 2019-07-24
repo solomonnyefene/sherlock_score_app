@@ -1,0 +1,157 @@
+module Providers
+  module Hubspot
+    # Public: Provides an interface to the Hubspot API.
+    #
+    #         This wrapper exists to prevent us coupling our
+    #         app code to the specifics of the Hubspot API.
+    #
+    #         We are using a simple HTTP wrapper to access the API
+    #         because we only have a need to access a few endpoints
+    #         so a 3rd party library with coverage for the whole
+    #         API seems overkill for our purpose.
+    class Connection
+      def initialize(access_token:, expires_at: nil, refresh_token:)
+        self.access_token = access_token
+        self.expires_at = expires_at
+        self.refresh_token = refresh_token
+      end
+
+      # Public: Create a property in Hubspot
+      #
+      #         A property is a field that is associated with a contact
+      #         in Hubspot. We use them to store metrics associated with
+      #         users and accounts.
+      #
+      #         This method ensures a common set of defaults for all the
+      #         properties we add.
+      #
+      # Returns a Hash of the API response
+      def create_property(name:)
+        post('properties/v1/contacts/properties', {
+          formField: false,
+          fieldType: :number,
+          groupName: 'sherlock',
+          label: name.titleize,
+          name: "sherlock_#{name}",
+          type: :number
+        })
+      end
+
+      # Public: Create a property group in Hubspot.
+      #
+      #         We can group the properties we add to Hubspot in their
+      #         UI by associating each property with a property group.
+      #
+      #         This method provides a way of creating our default
+      #         property group.
+      #
+      # Returns a Hash of the API response
+      def create_property_group(name: 'sherlock')
+        post('properties/v1/contacts/groups', {
+          displayName: name.titleize,
+          name: name
+        }).body
+      end
+
+      # Public: Makes a request for a Hubspot Contact record based on
+      #         an email address.
+      #
+      # Returns a Hash
+      def find_by_email(email)
+        raise ArgumentError, 'email is required' unless email.present?
+        get("contacts/v1/contact/email/#{email}/profile").body
+      end
+
+      # Public: Make a request to batch update a collection of Contact
+      #         records.
+      #
+      #         We can update multiple Contact records in a single request
+      #         using the endpoint described in the Hubspot docs,
+      #         https://developers.hubspot.com/docs/methods/contacts/batch_create_or_update.
+      #
+      #         The recommendation in the docs for performance reasons is
+      #         to limit each batch to 100 contacts. There is a hard limit
+      #         of 1000 contacts if we wish to go bigger.
+      #
+      #         This is a simple method that requires the user records
+      #         to already be in the format the API defines. This is handled
+      #         by a separate class and is outside the scope of this particular
+      #         method.
+      #
+      # Returns a Hash representing the API response
+      def update_contacts(contacts)
+        post('contacts/v1/contact/batch', contacts).body
+      end
+
+      private
+
+      attr_accessor :access_token, :expires_at, :refresh_token
+
+      delegate :get, :post, to: :client
+
+      def client
+        @client ||= begin
+                      refresh_access_token!
+                      Faraday.new(url: 'https://api.hubapi.com/') do |connection|
+                        connection.authorization :Bearer, access_token
+                        connection.request :json
+                        connection.use :instrumentation
+                        connection.use Faraday::Response::ParseJson
+
+                        # Adapter needs to be set after all middleware
+                        connection.adapter Faraday.default_adapter
+                      end
+                    end
+      end
+
+      # Private: Check if the access_token has expired, if so fetch a new one.
+      #
+      #          Hubspot access tokens have a 6 hour expiry. In order to access
+      #          the API after the token has expired we need to request a new
+      #          one using a refresh_token.
+      #
+      #          I opted to check the timestamp of the expiry as a guard on this
+      #          process rather than the alternative of blindly making a request
+      #          and checking if there was an error.
+      #
+      #          Even though we still need the code that checks the responses for
+      #          the expired token error message, performing the timestamp check
+      #          upfront should be faster as it doesn't require an extra HTTP
+      #          request. I am operating on the assumption that this will be the
+      #          common case.
+      #
+      #          Once we have determined that the access token has expired, we
+      #          need to make a request for a new one. See the Hubspot docs for
+      #          the specifics (https://developers.hubspot.com/docs/methods/oauth2/refresh-access-token).
+      #
+      # Returns a Boolean representing whether the token was changed or not.
+      def refresh_access_token!
+        return false if Time.zone.at(expires_at) > Time.zone.now
+        result = fetch_new_tokens
+        self.access_token = result[:access_token]
+        self.expires_at = (result[:expires_in] / 3600).hours.from_now
+        self.refresh_token = result[:refresh_token]
+        true
+      end
+
+      def refresh_client
+        @refresh_client ||= Faraday.new(url: 'https://api.hubapi.com') do |connection|
+          connection.request :url_encoded
+          connection.use Faraday::Response::ParseJson
+          connection.adapter Faraday.default_adapter
+        end
+      end
+
+      def fetch_new_tokens
+        refresh_client.post('/oauth/v1/token', {
+          client_id: ENV['HUBSPOT_KEY'],
+          client_secret: ENV['HUBSPOT_SECRET'],
+          grant_type: :refresh_token,
+          refresh_token: refresh_token
+        }).body.symbolize_keys.tap do |result|
+          raise StandardError, result[:message] unless result[:access_token]
+        end
+      end
+    end
+  end
+end
