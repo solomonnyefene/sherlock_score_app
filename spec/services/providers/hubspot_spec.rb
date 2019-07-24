@@ -172,4 +172,27 @@ RSpec.describe Providers::Hubspot do
         )
     end
   end
+
+  describe '#update_contacts' do
+    let(:client) { double :client, post: double(body: true) }
+    let(:contacts) do
+      {
+        email: 'test@example.com',
+        properties: [
+          { property: :engagement, value: 50 }
+        ]
+      }
+    end
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+      instance.update_contacts(contacts)
+    end
+
+    it 'posts the contacts to the correct endpoint' do
+      expect(client)
+        .to have_received(:post).with('contacts/v1/contact/batch', contacts)
+    end
+  end
 end

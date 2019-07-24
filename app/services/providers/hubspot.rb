@@ -61,6 +61,27 @@ module Providers
       get("contacts/v1/contact/email/#{email}/profile").body
     end
 
+    # Public: Make a request to batch update a collection of Contact
+    #         records.
+    #
+    #         We can update multiple Contact records in a single request
+    #         using the endpoint described in the Hubspot docs,
+    #         https://developers.hubspot.com/docs/methods/contacts/batch_create_or_update.
+    #
+    #         The recommendation in the docs for performance reasons is
+    #         to limit each batch to 100 contacts. There is a hard limit
+    #         of 1000 contacts if we wish to go bigger.
+    #
+    #         This is a simple method that requires the user records
+    #         to already be in the format the API defines. This is handled
+    #         by a separate class and is outside the scope of this particular
+    #         method.
+    #
+    # Returns a Hash representing the API response
+    def update_contacts(contacts)
+      post('contacts/v1/contact/batch', contacts).body
+    end
+
     private
 
     attr_accessor :access_token, :expires_at, :refresh_token
