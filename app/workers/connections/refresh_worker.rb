@@ -7,6 +7,7 @@ module Connections
 
     WORKER = {
       appcues: AppcuesWorker,
+      hubspot: HubspotWorker,
       intercom: IntercomFanoutWorker,
       salesforce: SalesforceFanoutWorker,
       segment: SegmentWorker
@@ -17,7 +18,7 @@ module Connections
     def perform(score_id)
       @score_id = score_id
 
-      if !authorized?
+      unless authorized?
         return log([
           'msg="Unauthorized run."',
           "score_id=#{@score_id}",
@@ -99,7 +100,7 @@ module Connections
         Time.use_zone(product.timezone) { Time.zone.now }
       end
 
-      def schedule_delivery_for(integration)
+      def schedule_delivery_for(_integration)
         now
       end
 

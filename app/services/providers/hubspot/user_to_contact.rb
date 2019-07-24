@@ -4,7 +4,7 @@ module Providers
     #         query to a format specified by the Hubspot API.
     class UserToContact
       def initialize(user)
-        self.user = user
+        self.user = user.symbolize_keys
       end
 
       # Public: Convert a tracked user into a format specified by the

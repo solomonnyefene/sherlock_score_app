@@ -1,0 +1,66 @@
+require 'rails_helper'
+
+RSpec.describe Connections::HubspotWorker do
+  describe '#perform' do
+    let!(:auth) do
+      create :connection_authorization,
+             credentials: {
+               access_token: '123',
+               expires_at: 1.hour.from_now.to_i,
+               refresh_token: 'abc'
+             }
+    end
+    let(:connection) do
+      instance_double('Providers::Hubspot::Connection', update_contacts: true)
+    end
+    let(:groups) { [] }
+    let(:params_json) do
+      Oj.load({
+        connection_authorization_id: auth.id,
+        groups: groups,
+        users: users
+      }.to_json)
+    end
+    let(:user) do
+      {
+        activation_rate: 0.5,
+        adoption_rate_recent: 0.25,
+        email: 'test@example.com',
+        score: 0.75
+      }
+    end
+    let(:users) { [user] }
+
+    before do
+      stub_const('Providers::Hubspot::Connection', double(new: connection))
+      described_class.new.perform(params_json)
+    end
+
+    it 'updates the contacts' do
+      expect(connection).to have_received(:update_contacts)
+    end
+
+    it 'maps the user to a Hubspot contact' do
+      expect(connection)
+        .to have_received(:update_contacts)
+        .with([
+                {
+                  email: users[0][:email],
+                  properties: [
+                    { property: :engagement, value: users[0][:score] },
+                    { property: :activation, value: users[0][:activation_rate] },
+                    { property: :adoption, value: users[0][:adoption_rate_recent] }
+                  ]
+                }
+              ])
+    end
+
+    describe 'with 101 user records to update' do
+      let(:users) { Array.new(101) { user } }
+
+      it 'batches them into 2 API calls' do
+        expect(connection).to have_received(:update_contacts).twice
+      end
+    end
+  end
+end
