@@ -11,7 +11,7 @@ import ConnectSegmentButton from 'components/connect_segment_button';
 
 const CollapseHeader = () => (
   <Fragment>
-    <h5>Not sure if you're using Segment?</h5>
+    <h5>How do I do this? / I don't have access</h5>
     <i className="arrow"></i>
   </Fragment>
 );
