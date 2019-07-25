@@ -1,5 +1,5 @@
 class Connection < ApplicationRecord
-  VALID_INTEGRATIONS = %w[appcues facebook intercom salesforce segment slack].freeze
+  VALID_INTEGRATIONS = %w[appcues facebook hubspot intercom salesforce segment slack].freeze
   CONNECTIONS = (VALID_INTEGRATIONS - %w[facebook]).freeze
 
   belongs_to :connection_authorization

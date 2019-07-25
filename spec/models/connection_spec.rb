@@ -11,7 +11,7 @@ RSpec.describe Connection, type: :model do
   it do
     should validate_inclusion_of(:integration)
       .in_array(Connection::VALID_INTEGRATIONS)
-      .with_message('must be one of: appcues, facebook, intercom, salesforce, segment, slack')
+      .with_message('must be one of: appcues, facebook, hubspot, intercom, salesforce, segment, slack')
   end
 
   context 'scopes' do
@@ -48,6 +48,7 @@ RSpec.describe Connection, type: :model do
 
       %w[
         appcues
+        hubspot
         intercom
         salesforce
         segment
