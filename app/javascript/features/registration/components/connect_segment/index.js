@@ -57,14 +57,12 @@ class ConnectSegment extends React.Component {
       >
         <div className={styles.collapseContent}>
           <p>
-            Teams use <a href="https://segment.com/" target="_blank">Segment</a> to send data to apps
-            they're using. Currently, we only accept data from Segment. If you're not sure whether your
-            team is using Segment, you should ask a member of your <strong> product team.</strong>
+            We suggest emailing your <strong> product team</strong>.
+            Not sure what to say? Try this:
           </p>
-          <h6>But what should I say?</h6>
           <p className={styles.quote}>{
             <Fragment>
-              Hey [product person],<br /><br />
+              Dear [amazing product manager],<br /><br />
               Are we using Segment?<br /><br />
               If we are, I'd like to try out a product called
               <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
