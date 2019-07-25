@@ -34,6 +34,7 @@ RSpec.describe Connections::HubspotWorker do
 
     before do
       stub_const('Providers::Hubspot::Connection', double(new: connection))
+      stub_const('Providers::Hubspot::CheckSetup', double(run: true))
       described_class.new.perform(params_json)
     end
 
