@@ -1,0 +1,54 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+
+  @include screen(md) {
+    height: auto;
+  }
+
+  @include screen(min-lg) {
+    height: 90%;
+  }
+}
+
+div.box {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 30px;
+  background-color: white;
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+
+  @include screen(min-md) {
+    width: auto;
+    height: 100%;
+    max-width: 50%;
+  }
+
+  p.info {
+    color: $black;
+    line-height: 30px;
+    margin: 30px 0;
+
+    h1 {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: normal;
+    }
+  }
+}
+
+div.headerImage img {
+  max-width: 50%;
+}
