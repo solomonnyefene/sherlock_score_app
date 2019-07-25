@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment } from 'react';
 import cx from 'classnames';
 
 import SegmentSherlock from '../../../../../assets/images/segment_sherlock.png';
@@ -6,9 +6,7 @@ import styles from './segment_connect_box.module.scss';
 import ConnectSegmentButton from 'components/connect_segment_button';
 import Progress from 'features/registration/components/shared/progress';
 
-export default ({ apiKey, containerClassName = '' }) => {
-  const [collapsed, setCollapsed] = useState('api');
-
+export default ({ apiKey, collapsed, setCollapsed, containerClassName = '' }) => {
   const containerClasses = cx(styles.container, containerClassName);
   const firstBoxClasses = cx(styles.box, { [styles.collapsed]: collapsed === 'segment' });
   const secondBoxClasses = cx(styles.box, styles.hide, { [styles.collapsed]: collapsed === 'api' });

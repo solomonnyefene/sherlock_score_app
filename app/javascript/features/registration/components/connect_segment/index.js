@@ -25,11 +25,18 @@ class ConnectSegment extends React.Component {
     super(props);
 
     this.state = {
+      collapsed: 'api',
       helperTextOpen: false,
     };
   };
 
+  setCollapsed = collapsed => this.setState({ collapsed });
+
   renderForm = (containerClassName) => {
+    const {
+      collapsed,
+    } = this.state;
+
     const {
       apiKey,
     } = this.props;
@@ -37,6 +44,8 @@ class ConnectSegment extends React.Component {
     return (
       <SegmentConnectBox
         apiKey={apiKey}
+        collapsed={collapsed}
+        setCollapsed={this.setCollapsed}
         containerClassName={containerClassName}
       />
     );
