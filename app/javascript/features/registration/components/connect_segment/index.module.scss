@@ -1,3 +1,6 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
 .content {
   width: 100%;
 
@@ -44,4 +47,62 @@
 // workaround to override lib css
 :global .rc-collapse-content {
   background: transparent;
+}
+
+.topMarketingText, .bottomMarketingText {
+  width: 100%;
+  color: $black;
+  text-align: center;
+  line-height: 20px;
+
+  @include screen(min-md) {
+    text-align: left;
+    line-height: 30px;
+  }
+}
+
+.topMarketingText {
+  h1 {
+    font-size: 22px;
+    font-weight: bold;
+
+    @include screen(min-md) {
+      font-size: 24px;
+    }
+  }
+
+  h3 {
+    font-size: 14px;
+    font-weight: normal;
+
+    @include screen(min-md) {
+      font-size: 16px;
+    }
+  }
+}
+
+.bottomMarketingText {
+  color: $darkTextColor;
+
+  @include screen(min-md) {
+    color: $black;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: bold;
+
+    @include screen(min-md) {
+      font-size: 22px;
+    }
+  }
+
+  h3 {
+    font-size: 12px;
+    font-weight: normal;
+
+    @include screen(min-md) {
+      font-size: 14px;
+    }
+  }
 }

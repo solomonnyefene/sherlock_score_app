@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import Collapse, { Panel } from 'rc-collapse';
 import 'rc-collapse/assets/index.css';
 
+import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
-import plaid from '../../../../../assets/images/onboarding_plaid.png';
-import Title from 'features/registration/components/shared/title';
+import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 import ConnectSegmentButton from 'components/connect_segment_button';
 
@@ -80,16 +80,18 @@ class ConnectSegment extends React.Component {
 
   render() {
     return (
-      <SidePanelContainer img={plaid}>
-        <Title
-          title="Connect with Segment"
-          subtitle={[
-            "We use your Segment data to score your users and accounts.",
-            "If you're using Segment, please enable it with Sherlock.",
-          ]}
-        />
+      <SidePanelContainer>
+        <ResponsiveLogo image={SherlockLogo} />
+        <div className={styles.topMarketingText}>
+          <h1>Connect your data source</h1>
+          <h3>to start scoring users and accounts</h3>
+        </div>
         { this.renderForm() }
         { this.renderHelperText() }
+        <div className={styles.bottomMarketingText}>
+          <h3>Remember, you can always come back later.</h3>
+          <h1>We'll save your progress!</h1>
+        </div>
       </SidePanelContainer>
     );
   };
