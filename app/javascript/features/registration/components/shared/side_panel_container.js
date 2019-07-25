@@ -15,7 +15,7 @@ export default ({ children, rightPanelContent, overlay = false, blueTheme = fals
         type="fixed"
         className={overlayClasses}
       />
-      <SidePanel blueTheme>
+      <SidePanel blueTheme={blueTheme}>
         { children }
       </SidePanel>
       <div className={contentClasses}>
