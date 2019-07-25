@@ -6,8 +6,8 @@ import 'rc-collapse/assets/index.css';
 import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
 import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
+import SegmentConnectBox from 'features/registration/components/shared/segment_connect_box';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
-import ConnectSegmentButton from 'components/connect_segment_button';
 
 const CollapseHeader = () => (
   <Fragment>
@@ -29,22 +29,16 @@ class ConnectSegment extends React.Component {
     };
   };
 
-  renderForm = () => {
+  renderForm = (containerClassName) => {
     const {
       apiKey,
     } = this.props;
 
     return (
-      <div className={styles.content}>
-        <div className={styles.field}>
-          <ConnectSegmentButton
-            apiKey={apiKey}
-          />
-          <p className={styles.footnote}>
-            {`API key: ${apiKey}`}
-          </p>
-        </div>
-      </div>
+      <SegmentConnectBox
+        apiKey={apiKey}
+        containerClassName={containerClassName}
+      />
     );
   };
 
@@ -78,13 +72,15 @@ class ConnectSegment extends React.Component {
 
   render() {
     return (
-      <SidePanelContainer>
+      <SidePanelContainer
+        rightPanelContent={this.renderForm()}
+      >
         <ResponsiveLogo image={SherlockLogo} />
         <div className={styles.topMarketingText}>
           <h1>Connect your data source</h1>
           <h3>to start scoring users and accounts</h3>
         </div>
-        { this.renderForm() }
+        { this.renderForm(styles.hideOnLargeScreens) }
         { this.renderHelperText() }
         <div className={styles.bottomMarketingText}>
           <h3>Remember, you can always come back later.</h3>

@@ -111,6 +111,12 @@
   }
 }
 
+.hideOnLargeScreens {
+  @include screen(min-md) {
+    display: none !important;
+  }
+}
+
 // workaround to override lib css
 :global .rc-collapse-content {
   background: transparent;
