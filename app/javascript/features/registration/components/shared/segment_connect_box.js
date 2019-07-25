@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import cx from 'classnames';
 
 import SegmentSherlock from '../../../../../assets/images/segment_sherlock.png';
@@ -7,9 +7,15 @@ import ConnectSegmentButton from 'components/connect_segment_button';
 import Progress from 'features/registration/components/shared/progress';
 
 export default ({ apiKey, containerClassName = '' }) => {
+  const [collapsed, setCollapsed] = useState('api');
+
+  const containerClasses = cx(styles.container, containerClassName);
+  const firstBoxClasses = cx(styles.box, { [styles.collapsed]: collapsed === 'segment' });
+  const secondBoxClasses = cx(styles.box, styles.hide, { [styles.collapsed]: collapsed === 'api' });
+
   return (
-    <div className={cx(styles.container, containerClassName)}>
-      <div className={styles.box}>
+    <div className={containerClasses}>
+      <div className={firstBoxClasses}>
         <div className={styles.headerImage}>
           <img src={SegmentSherlock} />
         </div>
@@ -23,11 +29,21 @@ export default ({ apiKey, containerClassName = '' }) => {
           stepsLength={6}
         />
       </div>
-      <div className={styles.box}>
-        <p className={styles.info}>
-          <h3>Very well, another option!</h3>
-          <h1>Connect using an API</h1>
-        </p>
+      <div className={secondBoxClasses}>
+        {collapsed === 'api'
+          ? (
+            <div className={styles.overlay}>
+              <p className={cx(styles.info, styles.vertical)}>
+                <h1>Connect using an API</h1>
+              </p>
+            </div>
+          ) : (
+            <p className={styles.info}>
+              <h3>Very well, another option!</h3>
+              <h1>Connect using an API</h1>
+            </p>
+          )
+        }
       </div>
     </div>
   );
