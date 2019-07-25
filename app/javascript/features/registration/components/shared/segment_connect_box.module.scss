@@ -37,7 +37,6 @@ div.box {
   }
 
   @include screen(min-lg) {
-    width: auto;
     height: 100%;
     max-width: 70%;
   }
@@ -82,6 +81,7 @@ div.headerImage img {
   width: 100%;
   height: 100%;
   display: flex;
+  align-items: center;
   justify-content: center;
   background-color: rgba(255, 206, 0, 0.4);
 }
@@ -91,4 +91,10 @@ div.headerImage img {
     writing-mode: tb-rl;
     transform: rotate(180deg);
   }
+}
+
+img.vertical {
+  max-height: 45px;
+  writing-mode: initial;
+  transform: rotate(-90deg);
 }
