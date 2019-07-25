@@ -195,4 +195,19 @@ RSpec.describe Providers::Hubspot::Connection do
         .to have_received(:post).with('contacts/v1/contact/batch', contacts)
     end
   end
+
+  describe '#find_all_properties' do
+    let(:client) { double :client, get: double(body: [{ name: 'example' }]) }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+    end
+
+    subject { instance.find_all_properties }
+
+    it 'returns an array of property names' do
+      should eq ['example']
+    end
+  end
 end

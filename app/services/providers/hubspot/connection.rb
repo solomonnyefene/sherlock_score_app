@@ -53,6 +53,20 @@ module Providers
         }).body
       end
 
+      # Public: Request all the properties associated with an account.
+      #
+      #         We want to ensure that a property exists before attempting
+      #         to sync data to it. This method requests a list of all the
+      #         properties on an account that we can use to determine if
+      #         we need to create the necessary properties or not.
+      #
+      # Returns an Array of Strings representing the property IDs
+      def find_all_properties
+        get('properties/v1/contacts/properties').body.map do |record|
+          record[:name]
+        end
+      end
+
       # Public: Makes a request for a Hubspot Contact record based on
       #         an email address.
       #
