@@ -13,7 +13,7 @@ class Connection < ApplicationRecord
   validates :product_id, presence: true
   validates :integration, inclusion: {
     in: VALID_INTEGRATIONS,
-    message: "must be one of #{VALID_INTEGRATIONS.map(&:inspect).join(', ')}"
+    message: "must be one of: #{VALID_INTEGRATIONS.join(', ')}"
   }
 
   scope :active, -> { where(active: true) }
