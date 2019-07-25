@@ -11,7 +11,7 @@
   }
 
   @include screen(min-lg) {
-    height: 90%;
+    height: 80%;
   }
 }
 
@@ -26,7 +26,11 @@ div.box {
   flex-direction: column;
   justify-content: space-around;
 
-  @include screen(min-md) {
+  @include screen(md) {
+    max-width: 80%;
+  }
+
+  @include screen(min-lg) {
     width: auto;
     height: 100%;
     max-width: 50%;
