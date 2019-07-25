@@ -35,6 +35,12 @@ export default ({ apiKey, collapsed, setCollapsed, containerClassName = '' }) =>
                 <h1>Enable Segment & select the data source you'd like to use</h1>
               </p>
               <ConnectSegmentButton apiKey={apiKey} />
+              <div
+                className={styles.link}
+                onClick={() => setCollapsed('segment')}
+              >
+                or integrate via our API
+              </div>
               <Progress
                 currentStep={5}
                 stepsLength={6}
