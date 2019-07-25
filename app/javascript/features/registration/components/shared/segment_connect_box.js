@@ -61,10 +61,22 @@ export default ({ apiKey, collapsed, setCollapsed, containerClassName = '' }) =>
               </p>
             </div>
           ) : (
-            <p className={styles.info}>
-              <h3>Very well, another option!</h3>
-              <h1>Connect using an API</h1>
-            </p>
+            <Fragment>
+              <p className={styles.info}>
+                <h3>Very well, another option!</h3>
+                <h1>Connect using an API</h1>
+              </p>
+              <p className={styles.info}>
+                <h2>{`API key: ${apiKey}`}</h2>
+                <a
+                  target="_blank"
+                  className={styles.button}
+                  href="https://developers.sherlockscore.com/docs"
+                >
+                  Read our API docs
+                </a>
+              </p>
+            </Fragment>
           )
         }
       </div>

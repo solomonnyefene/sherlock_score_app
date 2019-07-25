@@ -79,6 +79,13 @@ div.box {
       font-weight: bold;
     }
 
+    h2 {
+      font-size: 18px;
+      font-weight: normal;
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+
     h3 {
       font-size: 14px;
       font-weight: normal;
@@ -94,6 +101,23 @@ div.headerImage img {
   margin: 20px 0;
   color: $blueDeFrance;
   text-decoration: underline;
+}
+
+.button {
+  width: auto;
+  padding: 10px 80px;
+  border: none;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 20px;
+  color: $black;
+  background-color: $actionYellow;
+  cursor: pointer;
+
+  @include screen(max-md) {
+    padding: 10px 30px;
+  }
 }
 
 .overlay {
