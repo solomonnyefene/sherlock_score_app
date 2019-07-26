@@ -299,7 +299,7 @@ main {
     background-size: cover;
     background-attachment: fixed;
     background-blend-mode: hard-light;
-    background-image: url('fadedpattern.png');
+    background-image: url('../images/fadedpattern.png');
 
     @include screen(min-md) {
       width: $leftPanelWidth;
@@ -324,7 +324,7 @@ main {
       background-size: contain;
       background-attachment: fixed;
       background-blend-mode: hard-light;
-      background-image: url('fadedpattern.png');
+      background-image: url('../images/fadedpattern.png');
     }
   }
 
@@ -508,7 +508,7 @@ main {
       height: 500px;
       background-size: contain;
       background-position: center;
-      background: url('kamil_rejent.png') no-repeat;
+      background: url('../images/kamil_rejent.png') no-repeat;
 
       @include screen(md) {
         display: none;
