@@ -13,7 +13,7 @@ export default memo(({ scores, scope, setScope, empty }) => (
         {empty ? 'loading...' : `${scores.length} profiles`}
       </div>
       <div className={styles.right}>
-        <GroupButton
+        {/* <GroupButton
           onClick={value => setScope(value)}
           value={scope}
           buttons={[
@@ -26,7 +26,7 @@ export default memo(({ scores, scope, setScope, empty }) => (
               value: USERS
             }
           ]}
-        />
+        /> */}
       </div>
     </div>
     <div className={styles.body}>
