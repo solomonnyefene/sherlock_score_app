@@ -18,7 +18,10 @@ module Connections
                     .credentials
       api = Providers::Hubspot::Connection.new(**credentials.symbolize_keys)
       users = result['users'].map do |user|
-        Providers::Hubspot::UserToContact.new(user).call
+        Providers::Hubspot::UserToContact.new(
+          score_name: result['score_name'],
+          user: user
+        ).call
       end
       users.each_slice(100) { |batch| api.update_contacts(batch) }
     end

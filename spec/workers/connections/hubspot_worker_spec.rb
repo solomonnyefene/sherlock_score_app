@@ -18,6 +18,7 @@ RSpec.describe Connections::HubspotWorker do
       Oj.load({
         connection_authorization_id: auth.id,
         groups: groups,
+        score_name: 'example',
         users: users
       }.to_json)
     end
@@ -47,9 +48,9 @@ RSpec.describe Connections::HubspotWorker do
                 {
                   email: users[0][:email],
                   properties: [
-                    { property: :engagement, value: users[0][:score] },
-                    { property: :activation, value: users[0][:activation_rate] },
-                    { property: :adoption, value: users[0][:adoption_rate_recent] }
+                    { property: :example_engagement_score, value: users[0][:score] },
+                    { property: :example_activation_rate, value: users[0][:activation_rate] },
+                    { property: :example_adoption_rate, value: users[0][:adoption_rate_recent] }
                   ]
                 }
               ])
