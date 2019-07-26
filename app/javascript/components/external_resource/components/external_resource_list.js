@@ -26,8 +26,13 @@ class ExternalResourceList extends React.Component {
     } = this.props;
 
     return (
-      <div className={styles.container}>
-        { map(posts, post => <ExternalResource key={post.id} post={post} />) }
+      <div style={{ padding: '0 30px' }} className={styles.container}>
+        <div className={styles.title}>
+          <h1>Quite eager to get started?</h1>
+        </div>
+        <div className={styles.container}>
+          { map(posts, post => <ExternalResource key={post.id} post={post} />) }
+        </div>
       </div>
     );
   };

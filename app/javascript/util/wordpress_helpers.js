@@ -37,27 +37,12 @@ const getDefaultImage = postId => {
   }
 };
 
-export const getPost = postId => {
-  let postData = {};
-
-  return getPostData(postId)
-    .then(post => {
-      postData.id = get(post, 'id');
-      postData.link = get(post, 'link');
-      postData.title = get(post, 'title.rendered');
-
-      const jetpackImage = get(post, 'jetpack_featured_media_url', null);
-      const imageUrl = get(post, '_links[wp:featuredmedia][0].href', null);
-
-      return jetpackImage || (imageUrl && fetchPostImage(imageUrl));
-    })
-    .then(image => {
-      if (!image) {
-        postData.image = getDefaultImage(postData.id);
-      } else {
-        postData.image = isObject(image) ? get(image, 'source_url', null) : image;
-      }
-
-      return postData;
-    });
+export const getPost = ({ id, ...postData }) => {
+  return getPostData(id)
+    .then(post => ({
+      id: get(post, 'id'),
+      link: get(post, 'link'),
+      title: get(post, 'title.rendered'),
+      ...postData,
+    }));
 };

@@ -8,24 +8,72 @@ import { getPost } from 'util/wordpress_helpers';
 import ExternalResourceList from 'components/external_resource/components/external_resource_list';
 
 const BASE_POSTS = [
-  43,
-  1225,
+  {
+    type: 'wordpress',
+    label: 'Support',
+    buttonLabel: 'Read the article',
+    id: 43,
+  },
+  {
+    id: 1,
+    type: 'support',
+    label: 'Support',
+    buttonLabel: 'Read the article',
+    link: 'https://support.sherlockscore.com/en/articles/3028039-setting-up-sherlock-alerts',
+    title: 'Setting up Sherlock Alerts',
+  },
 ];
 
 const CS_POSTS = [
-  1222,
+  {
+    type: 'wordpress',
+    label: 'Blog',
+    buttonLabel: 'Read the blog post',
+    id: 1222,
+  },
+  {
+    type: 'wordpress',
+    label: 'Blog',
+    buttonLabel: 'Read the blog post',
+    id: 1225,
+  },
 ];
 
 const SALES_POSTS= [
-  49,
+  {
+    type: 'wordpress',
+    label: 'Blog',
+    buttonLabel: 'Read the blog post',
+    id: 339,
+  },
+  {
+    type: 'wordpress',
+    label: 'Blog',
+    buttonLabel: 'Read the blog post',
+    id: 49,
+  },
 ];
 
 const OTHER_POSTS = [
-  1224,
+  {
+    type: 'wordpress',
+    label: 'Blog',
+    buttonLabel: 'Read the blog post',
+    id: 1224,
+  },
+  {
+    type: 'wordpress',
+    label: 'Blog',
+    buttonLabel: 'Read the blog post',
+    id: 1225,
+  },
 ];
 
 const EMPTY_POST = {
   link: '',
+  label: (
+    <div className={styles.bar} />
+  ),
   title: (
     <div className={styles.container}>
       <div className={styles.bar} />
@@ -44,15 +92,16 @@ class ExternalResourceContainer extends React.Component {
       extend({ id: 0 }, EMPTY_POST),
       extend({ id: 1 }, EMPTY_POST),
       extend({ id: 2 }, EMPTY_POST),
+      extend({ id: 3 }, EMPTY_POST),
     ],
   };
 
   async componentDidMount() {
-    const postsIds = this.getPostsIds();
+    const userPosts = this.getPostsIds();
 
     const posts = await Promise.all(
-      map(postsIds, postId => {
-        return getPost(postId);
+      map(userPosts, post => {
+        return post.type === 'wordpress' ? getPost(post) : post;
       })
     );
 

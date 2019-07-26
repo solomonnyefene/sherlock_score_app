@@ -30,6 +30,7 @@ class Registration extends React.Component {
     this.state = {
       step: 'company',
       loading: false,
+      finished: false,
       data: {
         role: '',
         company: '',
@@ -78,7 +79,7 @@ class Registration extends React.Component {
         'Role': user_role,
         'GroupID': account_id,
       }))
-      .then(() => window.location.reload());
+      .then(() => this.setState({ finished: true }));
   };
 
   onSubmitCompany = data => {
@@ -98,21 +99,33 @@ class Registration extends React.Component {
     const {
       step,
       loading,
+      finished,
     } = this.state;
-    const { timezones } = this.props;
+
+    const {
+      timezones,
+      user: {
+        name,
+      },
+    } = this.props;
 
     if (step === 'timezone') {
       return (
         <Timezone
+          userName={name}
           loading={loading}
           timezones={timezones}
           onSubmit={this.onSubmit}
+          openDataModal={finished}
         />
       );
     }
 
     return (
-      <Index onSubmit={this.onSubmitCompany} />
+      <Index
+        userName={name}
+        onSubmit={this.onSubmitCompany}
+      />
     );
   };
 }

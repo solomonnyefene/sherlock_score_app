@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import isString from 'lodash/isString';
 
 import styles from './external_resource.module.scss';
 
@@ -25,22 +26,17 @@ class ExternalResource extends React.Component {
       post,
     } = this.props;
 
-    const backgroundStyle = {
-      backgroundImage: `url(${post.image})`,
-    };
-
     return (
-      <div
-        className={styles.card}
-        onClick={() => this.handleClick(post.link)}
-      >
-        <div
-          style={backgroundStyle}
-          className={styles.thumbnail}
-        />
-        <div className={styles.title}>
+      <div className={styles.card}>
+        <p className={styles.postType}>
+          {isString(post.label) ? `[${post.label}]` : post.label}
+        </p>
+        <p className={styles.postTitle}>
           { post.title }
-        </div>
+        </p>
+        <a href={post.link} target="_blank" className={styles.button}>
+          { post.buttonLabel || '. . .' }
+        </a>
       </div>
     );
   };

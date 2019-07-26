@@ -1,3 +1,6 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
 .content {
   width: 100%;
 
@@ -14,10 +17,14 @@
 }
 
 .collapse {
-  width: 500px;
-  margin-top: 50px;
+  display: none;
+  width: 100%;
   background: transparent;
-  border: 1px solid #CEDBDB;
+  border: 1px solid $actionYellow;
+
+  @include screen(min-md) {
+    display: initial;
+  }
 
   .collapseHeader {
     display: flex;
@@ -25,23 +32,101 @@
     justify-content: space-between;
     // workaround to override lib css
     padding: 15px !important;
+
+    h5 {
+      color: $actionYellow;
+    }
   }
 
   .collapseContent {
-    line-height: 20px;
+    color: $black;
+    line-height: 21px;
 
     .quote {
       font-style: italic;
-    }
+      margin-top: 30px;
 
-    h6 {
-      font-size: 15px;
-      margin: 30px 0;
+      a {
+        cursor: pointer;
+      }
     }
+  }
+}
+
+.topMarketingText, .bottomMarketingText {
+  width: 100%;
+  color: $black;
+  text-align: center;
+  line-height: 20px;
+
+  @include screen(min-md) {
+    text-align: left;
+    line-height: 30px;
+  }
+}
+
+.topMarketingText {
+  h1 {
+    font-size: 22px;
+    font-weight: bold;
+
+    @include screen(min-md) {
+      font-size: 24px;
+    }
+  }
+
+  h3 {
+    font-size: 14px;
+    font-weight: normal;
+
+    @include screen(min-md) {
+      font-size: 16px;
+    }
+  }
+}
+
+.bottomMarketingText {
+  color: $darkTextColor;
+
+  @include screen(min-md) {
+    color: $black;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: bold;
+
+    @include screen(min-md) {
+      font-size: 22px;
+    }
+  }
+
+  h3 {
+    font-size: 12px;
+    font-weight: normal;
+
+    @include screen(min-md) {
+      font-size: 14px;
+    }
+  }
+}
+
+.hideOnLargeScreens {
+  @include screen(min-md) {
+    display: none !important;
   }
 }
 
 // workaround to override lib css
 :global .rc-collapse-content {
   background: transparent;
+}
+
+:global .rc-collapse > .rc-collapse-item > .rc-collapse-header .arrow {
+  border-left: 4px solid $actionYellow;
+}
+
+:global .rc-collapse > .rc-collapse-item-active > .rc-collapse-header .arrow {
+  border-left: 3px solid transparent;
+  border-top: 4px solid $actionYellow;;
 }

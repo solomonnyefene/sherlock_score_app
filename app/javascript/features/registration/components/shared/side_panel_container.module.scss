@@ -1,10 +1,40 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+@import '../../../../../assets/stylesheets/responsive-mixins.scss';
+
 .container {
   display: flex;
   position: absolute;
-  width: 100%;
   height: 100%;
+  width: 100%;
+  background: #fff;
 
-  .content {
-    padding: 200px 50px 0 100px;
+  .overlay {
+    display: none;
+    background: rgba(255, 206, 0, 0.4);
+
+    &.visible {
+      display: initial;
+    }
+  }
+}
+
+.content {
+  display: none;
+  align-items: center;
+  justify-content: flex-start;
+
+  @include screen(min-md) {
+    flex: 1;
+    display: flex;
+    background-color: $actionYellow;
+
+    background-size: contain;
+    background-attachment: fixed;
+    background-blend-mode: hard-light;
+    background-image: url('../../../../../assets/images/fadedpattern.png');
+
+    &.blueTheme {
+      background: $darkerBlue;
+    }
   }
 }

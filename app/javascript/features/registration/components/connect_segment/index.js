@@ -3,15 +3,15 @@ import PropTypes from 'prop-types';
 import Collapse, { Panel } from 'rc-collapse';
 import 'rc-collapse/assets/index.css';
 
+import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
-import plaid from '../../../../../assets/images/onboarding_plaid.png';
-import Title from 'features/registration/components/shared/title';
+import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
+import SegmentConnectBox from 'features/registration/components/shared/segment_connect_box';
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
-import ConnectSegmentButton from 'components/connect_segment_button';
 
 const CollapseHeader = () => (
   <Fragment>
-    <h5>Not sure if you're using Segment?</h5>
+    <h5>How do I do this? / I don't have access</h5>
     <i className="arrow"></i>
   </Fragment>
 );
@@ -25,26 +25,29 @@ class ConnectSegment extends React.Component {
     super(props);
 
     this.state = {
+      collapsed: 'api',
       helperTextOpen: false,
     };
   };
 
-  renderForm = () => {
+  setCollapsed = collapsed => this.setState({ collapsed });
+
+  renderForm = (containerClassName) => {
+    const {
+      collapsed,
+    } = this.state;
+
     const {
       apiKey,
     } = this.props;
 
     return (
-      <div className={styles.content}>
-        <div className={styles.field}>
-          <ConnectSegmentButton
-            apiKey={apiKey}
-          />
-          <p className={styles.footnote}>
-            {`API key: ${apiKey}`}
-          </p>
-        </div>
-      </div>
+      <SegmentConnectBox
+        apiKey={apiKey}
+        collapsed={collapsed}
+        setCollapsed={this.setCollapsed}
+        containerClassName={containerClassName}
+      />
     );
   };
 
@@ -57,14 +60,12 @@ class ConnectSegment extends React.Component {
       >
         <div className={styles.collapseContent}>
           <p>
-            Teams use <a href="https://segment.com/" target="_blank">Segment</a> to send data to apps
-            they're using. Currently, we only accept data from Segment. If you're not sure whether your
-            team is using Segment, you should ask a member of your <strong> product team.</strong>
+            We suggest emailing your <strong> product team</strong>.
+            Not sure what to say? Try this:
           </p>
-          <h6>But what should I say?</h6>
           <p className={styles.quote}>{
             <Fragment>
-              Hey [product person],<br /><br />
+              Dear [amazing product manager],<br /><br />
               Are we using Segment?<br /><br />
               If we are, I'd like to try out a product called
               <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
@@ -80,16 +81,20 @@ class ConnectSegment extends React.Component {
 
   render() {
     return (
-      <SidePanelContainer img={plaid}>
-        <Title
-          title="Connect with Segment"
-          subtitle={[
-            "We use your Segment data to score your users and accounts.",
-            "If you're using Segment, please enable it with Sherlock.",
-          ]}
-        />
-        { this.renderForm() }
+      <SidePanelContainer
+        rightPanelContent={this.renderForm()}
+      >
+        <ResponsiveLogo image={SherlockLogo} />
+        <div className={styles.topMarketingText}>
+          <h1>Connect your data source</h1>
+          <h3>to start scoring users and accounts</h3>
+        </div>
+        { this.renderForm(styles.hideOnLargeScreens) }
         { this.renderHelperText() }
+        <div className={styles.bottomMarketingText}>
+          <h3>Remember, you can always come back later.</h3>
+          <h1>We'll save your progress!</h1>
+        </div>
       </SidePanelContainer>
     );
   };
