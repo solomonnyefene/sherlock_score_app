@@ -76,6 +76,13 @@ export default ({ apiKey, collapsed, setCollapsed, containerClassName = '' }) =>
                   Read our API docs
                 </a>
               </p>
+              <a
+                target="_blank"
+                className={styles.link}
+                href="mailto:support@sherlockscore.com"
+              >
+                Need support?
+              </a>
             </Fragment>
           )
         }
