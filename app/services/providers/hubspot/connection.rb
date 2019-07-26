@@ -34,7 +34,7 @@ module Providers
           label: name.titleize,
           name: "sherlock_#{name}",
           type: :number
-        })
+        }).body
       end
 
       # Public: Create a property group in Hubspot.
@@ -51,6 +51,33 @@ module Providers
           displayName: name.titleize,
           name: name
         }).body
+      end
+
+      # Public: Request all the property groups associated with an account.
+      #
+      #         This method fetches a list of all the property groups so
+      #         that we can use it to determine if our default Sherlock
+      #         group is present.
+      #
+      # Returns an Array of Strings representing the property group IDs
+      def find_all_property_groups
+        get('properties/v1/contacts/groups').body.map do |record|
+          record['name']
+        end
+      end
+
+      # Public: Request all the properties associated with an account.
+      #
+      #         We want to ensure that a property exists before attempting
+      #         to sync data to it. This method requests a list of all the
+      #         properties on an account that we can use to determine if
+      #         we need to create the necessary properties or not.
+      #
+      # Returns an Array of Strings representing the property IDs
+      def find_all_properties
+        get('properties/v1/contacts/properties').body.map do |record|
+          record['name']
+        end
       end
 
       # Public: Makes a request for a Hubspot Contact record based on

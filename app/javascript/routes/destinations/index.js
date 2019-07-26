@@ -1,9 +1,5 @@
-import Destinations from './list'
-import ConnectDestination from './connect'
-import ConfigureDestination from './configure'
+import ConfigureDestination from "./configure";
+import ConnectDestination from "./connect";
+import Destinations from "./list";
 
-export {
-  Destinations,
-  ConnectDestination,
-  ConfigureDestination
-}
+export { ConfigureDestination, ConnectDestination, Destinations };
