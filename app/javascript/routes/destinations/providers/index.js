@@ -43,6 +43,12 @@ const providers = [
     description:
       "Send Sherlock data to Appcues for more targeted product adoption.",
     icon: appcuesIcon
+  },
+  {
+    name: "hubspot",
+    readableName: "Hubspot",
+    description: "Send Sherlock data to Hubspot contacts.",
+    icon: ""
   }
 ];
 
