@@ -100,7 +100,7 @@ module Intercom
     helper_method :segments
 
     def tenure
-      @tenure ||= Time.at(@user[:first_seen] / 1000)
+      @tenure ||= @user[:first_seen] && Time.at(@user[:first_seen] / 1000)
     end
     helper_method :tenure
   end

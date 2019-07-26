@@ -102,6 +102,21 @@ RSpec.describe 'intercom/start' do
     subject { json[:canvas][:content][:components][1][:items][4] }
 
     it { should match(a_hash_including(field: 'Tenure', value: 'about 1 month')) }
+
+    describe 'when it is nil' do
+      let!(:tracked_user) do
+        fixtures
+          .user('test@example.com', 1)
+          .group('acme')
+          .profiles(profile)
+          .segment(score.id, segment.id)
+          .segment(score.id, segment_2.id)
+      end
+
+      before { post url, params: request_body, as: :json }
+
+      it { should match(a_hash_including(field: 'Tenure', value: 'Unknown')) }
+    end
   end
 
   describe 'segments' do
