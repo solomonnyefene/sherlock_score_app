@@ -6,10 +6,12 @@ import ScoreMetricCard from './score_metric_card';
 import { GROUP, USERS } from '../constants';
 import styles from './container.module.scss';
 
-export default memo(({ scores, scope, setScope }) => (
+export default memo(({ scores, scope, setScope, empty }) => (
   <div className={styles.container}>
     <div className={styles.header}>
-      <div className={styles.left}>{scores.length} profiles</div>
+      <div className={styles.left}>
+        {empty ? 'loading...' : `${scores.length} profiles`}
+      </div>
       <div className={styles.right}>
         <GroupButton
           onClick={value => setScope(value)}
@@ -28,9 +30,11 @@ export default memo(({ scores, scope, setScope }) => (
       </div>
     </div>
     <div className={styles.body}>
-      {scores.map(_score => (
-        <ScoreMetricCard score={_score} key={_score.id} />
-      ))}
+      {empty
+        ? new Array(4).fill('').map(() => <ScoreMetricCard empty />)
+        : scores.map(_score => (
+            <ScoreMetricCard score={_score} key={_score.id} />
+          ))}
     </div>
   </div>
 ));

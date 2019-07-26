@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
+import classNames from 'classnames';
 
 import compose from 'lib/compose';
 import daysAgo from 'lib/daysAgo';
@@ -8,20 +9,23 @@ import Donut from 'components/donut';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import styles from './score_metric_card.module.scss';
+import { percentage, round } from 'util/format';
 
-export default compose(memo)(({ score }) => {
+export default compose(memo)(({ score = {}, empty }) => {
   const metrics = [
     {
       name: 'Monthly active accounts',
-      children: '318'
+      children: score.actives
     },
     {
       name: 'Avg Score',
-      children: (
+      children: !empty && (
         <div style={{ display: 'flex' }}>
-          <span style={{ marginRight: 8 }}>54.4</span>
+          <span style={{ marginRight: 8 }}>
+            {percentage(score.average_score)}
+          </span>
           <Donut
-            percent={0.544 * 100}
+            percent={score.average_score * 100}
             radius={12}
             strokeWidth={6}
             showNum={false}
@@ -31,17 +35,17 @@ export default compose(memo)(({ score }) => {
     },
     {
       name: 'Avg Activation',
-      children: '75.5%'
+      children: !empty && percentage(score.average_activation_rate)
     },
     {
       name: 'Avg Adoption 30 days',
-      children: '65.2%'
+      children: !empty && percentage(score.average_adoption_rate)
     },
     {
       name: 'Avg Frequency',
-      children: (
+      children: !empty && (
         <div>
-          <span>9.5</span>
+          <span>{round(score.frequency)}</span>
           <span style={{ fontSize: 16, fontWeight: 400, marginLeft: 10 }}>
             / 30 days
           </span>
@@ -51,14 +55,18 @@ export default compose(memo)(({ score }) => {
   ];
 
   return (
-    <div className={styles.card}>
+    <div
+      className={classNames(styles.card, {
+        [styles.empty]: empty
+      })}
+    >
       <div className={styles.item}>
         <Link className={styles.title} to={`/scores/${score.id}/dashboard`}>
           {score.name}
         </Link>
         <div className={styles.subtitle}>
-          <span>Created by: {'Derek Skaletsky'}</span>
-          <span>Updated {daysAgo(score.status_changed_at)}</span>
+          <span>Created by: {'-'}</span>
+          <span>Updated {daysAgo(score.updated_at)}</span>
         </div>
       </div>
       <div className={styles.metrics}>
