@@ -46,7 +46,7 @@ export default compose(memo)(({ score = {}, empty }) => {
       children: !empty && (
         <div>
           <span>{round(score.frequency)}</span>
-          <span style={{ fontSize: 16, fontWeight: 400, marginLeft: 10 }}>
+          <span className={styles.label}>
             / 30 days
           </span>
         </div>
