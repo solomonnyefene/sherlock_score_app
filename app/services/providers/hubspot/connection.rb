@@ -34,7 +34,7 @@ module Providers
           label: name.titleize,
           name: "sherlock_#{name}",
           type: :number
-        })
+        }).body
       end
 
       # Public: Create a property group in Hubspot.
@@ -62,7 +62,7 @@ module Providers
       # Returns an Array of Strings representing the property group IDs
       def find_all_property_groups
         get('properties/v1/contacts/groups').body.map do |record|
-          record[:name]
+          record['name']
         end
       end
 
@@ -76,7 +76,7 @@ module Providers
       # Returns an Array of Strings representing the property IDs
       def find_all_properties
         get('properties/v1/contacts/properties').body.map do |record|
-          record[:name]
+          record['name']
         end
       end
 

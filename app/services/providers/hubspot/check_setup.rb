@@ -13,7 +13,7 @@ module Providers
 
       def initialize(client:, score_name:)
         self.client = client
-        self.score_name = score_name
+        self.score_name = score_name.parameterize.underscore
       end
 
       def run

@@ -197,7 +197,7 @@ RSpec.describe Providers::Hubspot::Connection do
   end
 
   describe '#find_all_properties' do
-    let(:client) { double :client, get: double(body: [{ name: 'example' }]) }
+    let(:client) { double :client, get: double(body: [{ 'name' => 'example' }]) }
 
     before do
       allow_any_instance_of(described_class)

@@ -3,7 +3,7 @@ module Providers
     # Public: This class provides a way to map the results of a user
     #         query to a format specified by the Hubspot API.
     class UserToContact
-      def initialize(score_name:, user: user)
+      def initialize(score_name:, user:)
         self.score_name = score_name.parameterize.underscore
         self.user = user.symbolize_keys
       end
@@ -35,9 +35,9 @@ module Providers
         {
           email: user[:email],
           properties: [
-            { property: "#{score_name}_engagement_score".to_sym, value: user[:score] },
-            { property: "#{score_name}_activation_rate".to_sym, value: user[:activation_rate] },
-            { property: "#{score_name}_adoption_rate".to_sym, value: user[:adoption_rate_recent] }
+            { property: "#{prefix}_engagement_score".to_sym, value: user[:score] },
+            { property: "#{prefix}_activation_rate".to_sym, value: user[:activation_rate] },
+            { property: "#{prefix}_adoption_rate".to_sym, value: user[:adoption_rate_recent] }
           ]
         }
       end
@@ -45,6 +45,10 @@ module Providers
       private
 
       attr_accessor :score_name, :user
+
+      def prefix
+        "sherlock_#{score_name}"
+      end
     end
   end
 end

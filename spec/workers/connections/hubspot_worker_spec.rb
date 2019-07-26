@@ -49,9 +49,9 @@ RSpec.describe Connections::HubspotWorker do
                 {
                   email: users[0][:email],
                   properties: [
-                    { property: :example_engagement_score, value: users[0][:score] },
-                    { property: :example_activation_rate, value: users[0][:activation_rate] },
-                    { property: :example_adoption_rate, value: users[0][:adoption_rate_recent] }
+                    { property: :sherlock_example_engagement_score, value: users[0][:score] },
+                    { property: :sherlock_example_activation_rate, value: users[0][:activation_rate] },
+                    { property: :sherlock_example_adoption_rate, value: users[0][:adoption_rate_recent] }
                   ]
                 }
               ])
