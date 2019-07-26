@@ -1,0 +1,86 @@
+import React, { memo } from 'react';
+import { Link } from 'react-router-dom';
+import classNames from 'classnames';
+
+import compose from 'lib/compose';
+import daysAgo from 'lib/daysAgo';
+
+import Donut from 'components/donut';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
+import styles from './score_metric_card.module.scss';
+import { percentage, round } from 'util/format';
+
+export default compose(memo)(({ score = {}, empty }) => {
+  const metrics = [
+    {
+      name: 'Monthly active accounts',
+      children: score.actives
+    },
+    {
+      name: 'Avg Score',
+      children: !empty && (
+        <div style={{ display: 'flex' }}>
+          <span style={{ marginRight: 8 }}>
+            {percentage(score.average_score)}
+          </span>
+          <Donut
+            percent={score.average_score * 100}
+            radius={12}
+            strokeWidth={6}
+            showNum={false}
+          />
+        </div>
+      )
+    },
+    {
+      name: 'Avg Activation',
+      children: !empty && percentage(score.average_activation_rate)
+    },
+    {
+      name: 'Avg Adoption 30 days',
+      children: !empty && percentage(score.average_adoption_rate)
+    },
+    {
+      name: 'Avg Frequency',
+      children: !empty && (
+        <div>
+          <span>{round(score.frequency)}</span>
+          <span className={styles.label}>
+            / 30 days
+          </span>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div
+      className={classNames(styles.card, {
+        [styles.empty]: empty
+      })}
+    >
+      <div className={styles.item}>
+        <Link className={styles.title} to={`/scores/${score.id}/dashboard`}>
+          {score.name}
+        </Link>
+        <div className={styles.subtitle}>
+          <span>Updated {daysAgo(score.updated_at)}</span>
+        </div>
+      </div>
+      <div className={styles.metrics}>
+        {metrics.map(metric => (
+          <div className={styles.metric} key={metric.name}>
+            <div className={styles.title}>{metric.name}</div>
+            <div className={styles.value} children={metric.children} />
+          </div>
+        ))}
+      </div>
+      <div className={styles.item}>
+        <Link className={styles.action} to={`scores/${score.id}/edit`}>
+          <FontAwesomeIcon icon="cog" />
+        </Link>
+      </div>
+    </div>
+  );
+});
