@@ -65,7 +65,6 @@ export default compose(memo)(({ score = {}, empty }) => {
           {score.name}
         </Link>
         <div className={styles.subtitle}>
-          <span>Created by: {'-'}</span>
           <span>Updated {daysAgo(score.updated_at)}</span>
         </div>
       </div>
