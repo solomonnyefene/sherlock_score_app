@@ -116,7 +116,7 @@ class Index extends React.Component {
         </div>
         <Progress
           currentStep={2}
-          stepsLength={6}
+          stepsLength={5}
         />
       </div>
     );

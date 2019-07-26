@@ -43,7 +43,7 @@ export default ({ apiKey, collapsed, setCollapsed, containerClassName = '' }) =>
               </div>
               <Progress
                 currentStep={5}
-                stepsLength={6}
+                stepsLength={5}
               />
             </Fragment>
           )

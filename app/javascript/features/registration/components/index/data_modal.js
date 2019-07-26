@@ -33,7 +33,7 @@ export default ({ open }) => (
       </div>
       <Progress
         currentStep={4}
-        stepsLength={6}
+        stepsLength={5}
       />
     </div>
   </Popup>

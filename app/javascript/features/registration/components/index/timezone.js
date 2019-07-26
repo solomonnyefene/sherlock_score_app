@@ -91,7 +91,7 @@ class Timezone extends React.Component {
         </div>
         <Progress
           currentStep={3}
-          stepsLength={6}
+          stepsLength={5}
         />
       </div>
     );
