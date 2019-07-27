@@ -34,7 +34,6 @@
     "classnames": "^2.2.5",
     "deep-equal": "^1.0.1",
     "dotenv": "^4.0.0",
-    "faker": "4.1.0",
     "font-awesome": "^4.7.0",
     "freezer-js": "0.13.0",
     "fuse.js": "^3.4.4",
