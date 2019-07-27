@@ -299,7 +299,7 @@ main {
     background-size: cover;
     background-attachment: fixed;
     background-blend-mode: hard-light;
-    background-image: url('../images/fadedpattern.png');
+    background-image: url(<%= asset_url('fadedpattern.png') %>);
 
     @include screen(min-md) {
       width: $leftPanelWidth;
@@ -324,7 +324,7 @@ main {
       background-size: contain;
       background-attachment: fixed;
       background-blend-mode: hard-light;
-      background-image: url('../images/fadedpattern.png');
+      background-image: url(<%= asset_url('fadedpattern.png') %>);
     }
   }
 
@@ -379,7 +379,7 @@ main {
       font-size: 24px;
       font-weight: bold;
     }
-  
+
     h3 {
       font-size: 16px;
       font-weight: normal;
@@ -412,7 +412,7 @@ main {
       font-weight: bold;
       line-height: 30px;
     }
-  
+
     h3 {
       font-size: 16px;
       font-weight: normal;
@@ -508,7 +508,7 @@ main {
       height: 500px;
       background-size: contain;
       background-position: center;
-      background: url('../images/kamil_rejent.png') no-repeat;
+      background: url(<%= asset_path('kamil_rejent.png') %>) no-repeat;
 
       @include screen(md) {
         display: none;
