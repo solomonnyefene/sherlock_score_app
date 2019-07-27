@@ -41,7 +41,6 @@
     "jquery": "3.4.0",
     "jquery-ujs": "^1.2.2",
     "lodash": "4.17.15",
-    "lz-string": "^1.4.4",
     "material-icons-react": "1.0.2",
     "mobx": "^5.0.3",
     "mobx-decorators": "^5.0.1",
