@@ -10,11 +10,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import styles from './score_metric_card.module.scss';
 import { percentage, round } from 'util/format';
+import { USERS } from '../constants';
 
-export default compose(memo)(({ score = {}, empty }) => {
+export default compose(memo)(({ score = {}, empty, scope }) => {
   const metrics = [
     {
-      name: 'Monthly active accounts',
+      name: `Monthly active ${scope === USERS ? 'users' : 'account'}`,
       children: score.actives
     },
     {
