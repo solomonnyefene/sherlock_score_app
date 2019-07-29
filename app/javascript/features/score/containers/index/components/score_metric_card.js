@@ -36,20 +36,18 @@ export default compose(memo)(({ score = {}, empty, scope }) => {
     },
     {
       name: 'Avg Activation',
-      children: !empty && percentage(score.average_activation_rate)
+      children: !empty && percentage(round(score.average_activation_rate))
     },
     {
       name: 'Avg Adoption 30 days',
-      children: !empty && percentage(score.average_adoption_rate)
+      children: !empty && percentage(round(score.average_adoption_rate))
     },
     {
       name: 'Avg Frequency',
       children: !empty && (
         <div>
-          <span>{round(score.frequency)}</span>
-          <span className={styles.label}>
-            / 30 days
-          </span>
+          <span>{round(score.frequency, 0)}</span>
+          <span className={styles.label}>/ 30 days</span>
         </div>
       )
     }
