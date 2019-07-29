@@ -33,7 +33,7 @@ export default memo(({ scores, scope, setScope, empty }) => (
       {empty
         ? new Array(4).fill('').map(() => <ScoreMetricCard empty />)
         : scores.map(_score => (
-            <ScoreMetricCard score={_score} key={_score.id} />
+            <ScoreMetricCard score={_score} scope={scope} key={_score.id} />
           ))}
     </div>
   </div>
