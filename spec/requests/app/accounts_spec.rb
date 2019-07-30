@@ -115,4 +115,51 @@ RSpec.describe 'app/accounts' do
       end
     end
   end
+
+  describe 'GET /app/scores/:score_id/accounts' do
+    let!(:profile) do
+      fixtures.profile(score.id).weights(visited_site: 1)
+    end
+    let(:group) do
+      fixtures
+        .group('acme')
+        .traits(name: 'Acme')
+        .calculations(profile.id, { score: 0.5, score_change: 0.25 })
+    end
+    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
+    let(:url) { "/app/scores/#{score.id}/accounts" }
+
+    describe 'when signed in' do
+      before do
+        tracked_user.profiles(score.id)
+        tracked_user.events_by_day("visited site" => [0])
+        sign_in(user)
+        get url
+      end
+
+      it 'returns a 200 status code' do
+        expect(response.status).to eq 200
+      end
+
+      describe 'the body keys' do
+        subject { json.keys }
+
+        it { should include :by }
+        it { should include :limit }
+        it { should include :offset }
+        it { should include :order }
+        it { should include :results }
+        it { should include :total }
+      end
+
+      describe 'the results attribute' do
+        subject { json[:results] }
+
+        it { should include a_hash_including(name: 'Acme') }
+        it { should include a_hash_including(score: 0.5) }
+        it { should include a_hash_including(score_change: 0.25) }
+        it { should include a_hash_including(tracking_id: 'acme') }
+      end
+    end
+  end
 end
