@@ -13,11 +13,11 @@ module Query
       raise ArgumentError, 'No block was given' unless block_given?
 
       connection = new(
-        host: ENV['CLEARDB_HOST'],
-        user: ENV['CLEARDB_USERNAME'],
-        pass: ENV['CLEARDB_PASSWORD'],
         database: database,
-        debug: Rails.env.development?
+        debug: Rails.env.development?,
+        host: ENV['CLEARDB_HOST'],
+        pass: ENV['CLEARDB_PASSWORD'],
+        user: ENV['CLEARDB_USERNAME']
       )
 
       begin
@@ -31,15 +31,17 @@ module Query
 
     def initialize(host:, user:, pass:, database:, debug: false)
       @connection = Mysql2::Client.new(
-        host: host,
-        username: user,
-        password: pass,
-        database: database,
-        reconnect: true,
-        write_timeout: WRITE_TIMEOUT,
-        read_timeout: READ_TIMEOUT,
         connect_timeout: CONNECT_TIMEOUT,
-        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS
+        database: database,
+        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
+        host: host,
+        password: pass,
+        read_timeout: READ_TIMEOUT,
+        reconnect: true,
+        sslca: 'config/amazon-rds-ca-cert.pem',
+        sslverify: true,
+        username: user,
+        write_timeout: WRITE_TIMEOUT
       )
 
       @debug = ENV.key?('DEBUGGER_ENABLED') || debug
