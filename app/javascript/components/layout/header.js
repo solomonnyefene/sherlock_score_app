@@ -6,6 +6,7 @@ import { Link, NavLink, withRouter } from 'react-router-dom';
 import style from './header.module.scss';
 import logo from '../../../assets/images/sherlock.png';
 import SettingsDropdown from 'views/settings_dropdown';
+import GlobalSearch from 'features/global_search/containers/index';
 import ScoreSelector from 'features/score/containers/score_selector';
 import { injectStores } from 'lib/stores';
 
