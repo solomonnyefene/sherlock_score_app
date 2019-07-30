@@ -12,6 +12,7 @@ class ScoreSelector extends Component {
   static propTypes = {
     options: PropTypes.array.isRequired,
     onChange: PropTypes.func,
+    onClickLabel: PropTypes.func,
     value: PropTypes.number.isRequired,
     currentName: PropTypes.string.isRequired,
     editLink: PropTypes.string.isRequired,
@@ -20,6 +21,7 @@ class ScoreSelector extends Component {
   };
 
   static defaultProps = {
+    onClickLabel: noop,
     onChange: noop,
     onNew: noop,
     active: true,
@@ -31,6 +33,7 @@ class ScoreSelector extends Component {
       options,
       onNew,
       onChange,
+      onClickLabel,
       active,
     } = this.props;
 
@@ -59,6 +62,7 @@ class ScoreSelector extends Component {
           onChange={onChange}
           dropdownLabel={label}
           containerClass={styles.selectContainer}
+          labelClickHandler={onClickLabel}
           showDropdownArrow={false}
         />
       </div>

@@ -14,10 +14,12 @@ const stores = {
   scoresStore: 'scoresStore'
 };
 
+@withRouter
 @injectStores(stores)
 @observer
 class Header extends Component {
   static propTypes = {
+    history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
   };
@@ -25,15 +27,17 @@ class Header extends Component {
   render () {
     const {
       scoresStore,
+      history: {	
+        location: {	
+          pathname,
+        },	
+      },
     } = this.props;
 
     const id = scoresStore.currentScoreId;
+    const profilesActive = !pathname.match(/\/alerts/) && !pathname.includes('/destinations');
 
     const links = [
-      {
-        name: 'Score Profiles',
-        to: '/scores',
-      },
       {
         name: 'Alerts',
         to: '/alerts',
@@ -51,6 +55,7 @@ class Header extends Component {
             <img src={logo} className={style.logo} />
           </Link>
           <div className={style.links}>
+            <ScoreSelector active={profilesActive} />
             {links.map(({ name, to }) => (
               <div
                 key={`link-to-${name}`}
