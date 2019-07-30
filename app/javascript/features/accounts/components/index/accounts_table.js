@@ -177,6 +177,16 @@ class AccountsTable extends React.Component {
         group: "sherlock",
         accessor: row => row.adoption_rate_overall,
         render: ({ row }) => percentage(Number(row.adoption_rate_overall))
+      },
+      {
+        id: "frequency",
+        name: "Frequency",
+        type: "percent",
+        width: 180,
+        show: cols && cols.indexOf("frequency") !== -1,
+        group: "sherlock",
+        accessor: row => row.frequency,
+        render: ({ row }) => percentage(Number(row.frequency))
       }
     ];
   };
