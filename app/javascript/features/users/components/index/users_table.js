@@ -160,6 +160,16 @@ class UsersTable extends React.Component {
         render: ({ row }) => (
           <AccountLink name={row.group_name} id={row._original.group_id} />
         )
+      },
+      {
+        id: "frequency",
+        name: "Frequency",
+        type: "percent",
+        width: 180,
+        show: cols && cols.indexOf("frequency") !== -1,
+        group: "sherlock",
+        accessor: row => row.frequency,
+        render: ({ row }) => percentage(Number(row.frequency))
       }
     ];
   };
