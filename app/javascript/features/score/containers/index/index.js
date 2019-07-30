@@ -42,7 +42,7 @@ export default () => {
         scope={$scope}
         setScope={_score => {
           setLoading(() => true);
-          setScores(() => []);
+          setScores(() => window.Score.scores);
           setScope(() => _score);
         }}
       />
