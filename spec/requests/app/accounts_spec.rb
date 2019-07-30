@@ -159,6 +159,12 @@ RSpec.describe 'app/accounts' do
         it { should include a_hash_including(score: 0.5) }
         it { should include a_hash_including(score_change: 0.25) }
         it { should include a_hash_including(tracking_id: 'acme') }
+
+        describe 'with a request for the frequency column' do
+          before { get "#{url}?column[]=frequency" }
+
+          it { should include a_hash_including(frequency: "1/7") }
+        end
       end
     end
   end
