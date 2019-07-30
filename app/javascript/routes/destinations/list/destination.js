@@ -69,8 +69,13 @@ export default class Destination extends Component {
   render() {
     const {
       authorization: { id },
-      provider: { name, icon, readableName, description }
+      provider: { name, icon, readableName, description, beta = false }
     } = this.props;
+
+    if (beta) {
+      const { email } = window.Score.user
+      if (!email.endsWith('sherlockscore.com')) return null
+    }
 
     return (
       <div
