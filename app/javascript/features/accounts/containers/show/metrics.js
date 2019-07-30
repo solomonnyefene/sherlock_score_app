@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
+import minBy from 'lodash/minBy';
 import maxBy from 'lodash/maxBy';
 import filter from 'lodash/filter';
 
@@ -130,7 +131,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const maxActiveUsers = maxBy(activeUsers, 'active_users');
     const activeUsersDomain = maxActiveUsers ? [0, maxActiveUsers.active_users + 2] : null;
 
-    const lastScore = find(scoreOverTime, { days_ago: 1 });
+    const lastScore = minBy(scoreOverTime, 'days_ago');
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
     const scoreLookback = find(LOOKBACK_OPTIONS, { key: storeScore.lookback });

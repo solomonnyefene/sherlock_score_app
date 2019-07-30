@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, Fragment } from 'react';
 import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
+import minBy from 'lodash/minBy';
 
 import styles from './graph.module.scss';
 import * as requestHelper from 'util/request_helpers';
@@ -125,7 +126,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
       currentScore: storeScore,
     } = ScoresStore;
 
-    const lastScore = find(scoreOverTime, { days_ago: 1 });
+    const lastScore = minBy(scoreOverTime, 'days_ago');
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
     const scoreLookbackName = find(LOOKBACK_OPTIONS, { key: storeScore.lookback }).name;
