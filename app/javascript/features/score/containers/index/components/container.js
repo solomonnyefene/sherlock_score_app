@@ -10,7 +10,7 @@ export default memo(({ scores, scope, setScope, empty }) => (
   <div className={styles.container}>
     <div className={styles.header}>
       <div className={styles.left}>
-        {empty ? 'loading...' : `${scores.length} profiles`}
+        {`${scores.length} profiles`}
       </div>
       <div className={styles.right}>
         <GroupButton
@@ -30,11 +30,14 @@ export default memo(({ scores, scope, setScope, empty }) => (
       </div>
     </div>
     <div className={styles.body}>
-      {empty
-        ? new Array(4).fill('').map(() => <ScoreMetricCard empty />)
-        : scores.map(_score => (
-            <ScoreMetricCard score={_score} scope={scope} key={_score.id} />
-          ))}
+      {scores.map(_score => (
+        <ScoreMetricCard
+          score={_score}
+          scope={scope}
+          key={_score.id}
+          empty={empty}
+        />
+      ))}
     </div>
   </div>
 ));

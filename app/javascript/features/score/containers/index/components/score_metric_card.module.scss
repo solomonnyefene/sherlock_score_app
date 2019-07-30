@@ -87,12 +87,6 @@
 }
 
 .empty {
-  > .item {
-    > .title {
-      @extend .empty-style;
-    }
-  }
-
   > .metrics > .metric > .value {
     @extend .empty-style;
   }

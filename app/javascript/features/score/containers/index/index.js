@@ -10,7 +10,7 @@ import to from 'util/to';
 
 export default () => {
   const [$scope, setScope] = React.useState(GROUP);
-  const [$scores, setScores] = React.useState([]);
+  const [$scores, setScores] = React.useState(window.Score.scores);
   const [$loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
