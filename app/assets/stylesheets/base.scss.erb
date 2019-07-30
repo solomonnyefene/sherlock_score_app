@@ -299,7 +299,7 @@ main {
     background-size: cover;
     background-attachment: fixed;
     background-blend-mode: hard-light;
-    background-image: url(<%= asset_url('fadedpattern.png') %>);
+    background-image: url(<%= asset_path('fadedpattern.png') %>);
 
     @include screen(min-md) {
       width: $leftPanelWidth;
@@ -324,7 +324,7 @@ main {
       background-size: contain;
       background-attachment: fixed;
       background-blend-mode: hard-light;
-      background-image: url(<%= asset_url('fadedpattern.png') %>);
+      background-image: url(<%= asset_path('fadedpattern.png') %>);
     }
   }
 
