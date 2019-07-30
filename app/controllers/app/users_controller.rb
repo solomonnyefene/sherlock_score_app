@@ -17,6 +17,7 @@ module App
         display_name_with_group: mask.include?(:display_name_with_group),
         email: true,
         first_seen: mask.include?(:first_seen),
+        frequency: mask.include?(:frequency),
         group_id: mask.include?(:group_name), # not a typo; this is so we can turn the name into a link
         group_name: mask.include?(:group_name),
         id: true,
@@ -32,6 +33,7 @@ module App
           active: @active_users,
           adoption_lookback: @score.lookback,
           group_id: group_id,
+          lookback: @score.lookback,
           profile_id: @score.id,
           profile_only: true,
           respect_group_blacklist: group_id.nil?,

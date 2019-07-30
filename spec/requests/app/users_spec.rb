@@ -182,6 +182,12 @@ RSpec.describe 'Users endpoint' do
       it { should include a_hash_including(score: 1.0) }
       it { should include a_hash_including(score_change: 0.5) }
       it { should include a_hash_including(tracking_id: 'foo@bar.com') }
+
+      describe 'with a request for the frequency column' do
+        before { get "#{url}?column[]=frequency" }
+
+        it { should include a_hash_including(frequency: "1/1") }
+      end
     end
   end
 end
