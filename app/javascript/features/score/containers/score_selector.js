@@ -31,6 +31,11 @@ class ScoreSelectorContainer extends Component {
     history.push('/scores/new');
   };
 
+  handleLabelClick = () => {
+    const { history } = this.props;
+    history.push('/scores');
+  };
+
   render () {
     const {
       active,
@@ -53,6 +58,7 @@ class ScoreSelectorContainer extends Component {
         active={active}
         options={options}
         onChange={newId => this._handleChange(newId)}
+        onClickLabel={this.handleLabelClick}
         value={score.id}
         currentName={score.name}
         editLink={link}
