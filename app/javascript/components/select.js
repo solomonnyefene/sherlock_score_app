@@ -21,6 +21,7 @@ export default class Select extends Component {
     openLeft: PropTypes.bool,
     dropdownArrowColor: PropTypes.string,
     searchable: PropTypes.bool,
+    labelClickHandler: PropTypes.func,
   };
 
   static defaultProps = {
@@ -35,6 +36,7 @@ export default class Select extends Component {
     openLeft: false,
     dropdownArrowColor: '#000',
     searchable: false,
+    labelClickHandler: null,
   };
 
   constructor (props) {
@@ -72,6 +74,24 @@ export default class Select extends Component {
     }
 
     this.setState({ expanded: false });
+  };
+
+  handleLabelClick = () => {
+    const {
+      labelClickHandler,
+    } = this.props;
+
+    this.setState(({ expanded }) => ({ expanded: !expanded }));
+
+    return labelClickHandler && labelClickHandler();
+  };
+
+  handleLabelHover = () => {
+    const {
+      labelClickHandler,
+    } = this.props;
+
+    return labelClickHandler && this.setState({ expanded: true });
   };
 
   valueChanged (value) {
@@ -126,7 +146,8 @@ export default class Select extends Component {
       <div className={containerClasses} ref={ref => { this.ref = ref; }}>
         <div
           className={valueClasses}
-          onClick={() => this.setState({ expanded: !expanded })}
+          onClick={this.handleLabelClick}
+          onMouseOver={this.handleLabelHover}
         >
           <span>{ dropdownLabel || currentValue && currentValue.name }</span>
           { showDropdownArrow && <MaterialIcon color={dropdownArrowColor} icon="arrow_drop_down" size={22} /> }
