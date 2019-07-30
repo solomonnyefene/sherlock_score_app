@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
+import { withRouter } from 'react-router-dom';
 
 import { track } from 'util/track';
 import lookup from 'decorators/simple_lookup';
@@ -20,6 +21,7 @@ const shouldUpdate = (prevProps, props) => (
   prevProps.currentScore.id !== props.currentScore.id
 );
 
+@withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
@@ -33,15 +35,15 @@ class DashboardContainer extends Component {
   };
 
   render () {
-    const { scoresStore, lookup, product } = this.props;
-    const score = scoresStore.currentScore;
+    const { scoresStore, lookup, product, match } = this.props;
+    const score = scoresStore.scores.items.find(({ id }) => id === Number(match.params.id)) || {};;
     const hasAccountMapping = Boolean(product.get('account_id_mapping'));
 
     return <Dashboard
       name={score.name}
       data={lookup}
       product={product}
-      scoreId={scoresStore.currentScoreId}
+      scoreId={score.id}
       hasAccountMapping={hasAccountMapping}
     />;
   }
