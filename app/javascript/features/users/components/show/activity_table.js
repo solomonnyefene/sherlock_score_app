@@ -26,9 +26,11 @@ const path = ({ id, scoresStore, lookback, scope }) => {
   return isNil(lookback) ? url : `${url}?lookback=${lookback}`;
 };
 
-const shouldUpdate = (prevProps, props) =>
-  prevProps.currentScore.id !== props.currentScore.id ||
-  prevProps.lookback !== props.lookback;
+const shouldUpdate = (prevProps, props) => (
+  prevProps.currentScore.id !== props.currentScore.id
+  || prevProps.lookback !== props.lookback
+  || prevProps.id !== props.id
+)
 
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
