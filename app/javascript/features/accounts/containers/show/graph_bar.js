@@ -51,7 +51,7 @@ export default ({
     }
 
     doFetch()
-  }, [lookback])
+  }, [id, lookback])
 
 
   const CustomTooltip = props => {
