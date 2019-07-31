@@ -15,7 +15,7 @@ import { USERS } from '../constants';
 export default compose(memo)(({ score = {}, empty, scope }) => {
   const metrics = [
     {
-      name: `Monthly active ${scope === USERS ? 'users' : 'account'}`,
+      name: `Monthly active ${scope === USERS ? 'users' : 'accounts'}`,
       children: score.actives
     },
     {

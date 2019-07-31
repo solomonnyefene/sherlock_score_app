@@ -255,7 +255,7 @@ export default class ActivityIndexContainer extends React.Component {
       },
       {
         key: 'avg_score',
-        name: `Avg score`,
+        name: `Avg engagement score`,
         metric: round(avgScoreMetric * 100, 1),
         percentage: Number(avgScoreMetric),
         render: () => (
