@@ -37,6 +37,22 @@ module Providers
         }).body
       end
 
+      # Public: Create a company property group in Hubspot.
+      #
+      #         We can group the properties we add to Hubspot in their
+      #         UI by associating each property with a property group.
+      #
+      #         This method provides a way of creating our default
+      #         company property group.
+      #
+      # Returns a Hash of the API response
+      def create_company_property_group(name: 'sherlock')
+        post('properties/v1/properties/groups', {
+          displayName: name.titleize,
+          name: name
+        }).body
+      end
+
       # Public: Create a property group in Hubspot.
       #
       #         We can group the properties we add to Hubspot in their
@@ -53,7 +69,21 @@ module Providers
         }).body
       end
 
-      # Public: Request all the property groups associated with an account.
+      # Public: Request all the property groups associated with a Company.
+      #
+      #         This method fetches a list of all the property groups
+      #         available for use with Hubspot companies so that we can
+      #         use it to determine if our default Sherlock group is
+      #         present.
+      #
+      # Returns an Array of Strings representing the property group IDs
+      def find_all_company_property_groups
+        get('properties/v1/companies/groups').body.map do |record|
+          record['name']
+        end
+      end
+
+      # Public: Request all the property groups associated with a Contact.
       #
       #         This method fetches a list of all the property groups so
       #         that we can use it to determine if our default Sherlock

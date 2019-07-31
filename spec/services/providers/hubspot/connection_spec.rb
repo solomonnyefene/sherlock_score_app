@@ -210,4 +210,52 @@ RSpec.describe Providers::Hubspot::Connection do
       should eq ['example']
     end
   end
+
+  describe '#find_all_company_property_groups' do
+    let(:client) do
+      double :client, get: double(body: [{ 'name' => 'sherlock' }])
+    end
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+    end
+
+    subject { instance.find_all_company_property_groups }
+
+    it 'returns an array of group names' do
+      should eq ['sherlock']
+    end
+  end
+
+  describe '#create_company_property_group' do
+    let(:client) { double :client, post: double(body: true) }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+    end
+
+    subject { instance.create_company_property_group }
+
+    it 'defaults the group name to sherlock' do
+      subject
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/properties/groups',
+          a_hash_including(name: 'sherlock')
+        )
+    end
+
+    it 'defaults the display name to Sherlock' do
+      subject
+      expect(client)
+        .to have_received(:post)
+        .with(
+          'properties/v1/properties/groups',
+          a_hash_including(displayName: 'Sherlock')
+        )
+    end
+  end
 end

@@ -2,12 +2,19 @@ require 'rails_helper'
 
 RSpec.describe Providers::Hubspot::CheckSetup do
   describe '.run' do
+    let(:client) do
+      double :client,
+             find_all_company_property_groups: %w[sherlock],
+             find_all_property_groups: %w[sherlock],
+             find_all_properties: required_properties
+    end
+
     let(:required_properties) do
-      %(
-         sherlock_example_engagement_score
-         sherlock_example_activation_rate
-         sherlock_example_adoption_rate
-       )
+      %w[
+        sherlock_example_engagement_score
+        sherlock_example_activation_rate
+        sherlock_example_adoption_rate
+      ]
     end
     let(:score_name) { 'example' }
 
@@ -18,24 +25,13 @@ RSpec.describe Providers::Hubspot::CheckSetup do
       )
     end
 
-    describe 'when the property group and properties have been created' do
-      let(:client) do
-        double :client,
-               find_all_property_groups: %(sherlock),
-               find_all_properties: required_properties
-      end
-
-      it { should eq true }
-    end
+    it { should eq true }
 
     describe 'with a missing property' do
-      let(:client) do
-        double :client,
-               find_all_property_groups: %(sherlock),
-               find_all_properties: %(
-                 sherlock_example_activation_rate
-                 sherlock_example_adoption_rate
-               )
+      before do
+        allow(client)
+          .to receive(:find_all_properties)
+          .and_return(required_properties[1..2])
       end
 
       it 'creates the missing property' do
@@ -47,14 +43,24 @@ RSpec.describe Providers::Hubspot::CheckSetup do
     end
 
     describe 'with a missing property group' do
-      let(:client) do
-        double :client,
-               find_all_property_groups: [],
-               find_all_properties: required_properties
+      before do
+        allow(client).to receive(:find_all_property_groups).and_return([])
       end
 
       it 'creates the missing property group' do
         expect(client).to receive(:create_property_group)
+        subject
+      end
+    end
+
+    describe 'with a missing company property group' do
+      before do
+        allow(client)
+          .to receive(:find_all_company_property_groups).and_return([])
+      end
+
+      it 'creates the missing property group' do
+        expect(client).to receive(:create_company_property_group)
         subject
       end
     end

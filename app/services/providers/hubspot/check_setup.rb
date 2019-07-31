@@ -19,12 +19,17 @@ module Providers
       def run
         create_missing_property_group unless required_property_group_is_present?
         create_missing_properties unless required_properties_are_present?
+        create_missing_company_property_group unless required_company_property_group_is_present?
         true
       end
 
       private
 
       attr_accessor :client, :score_name
+
+      def create_missing_company_property_group
+        client.create_company_property_group
+      end
 
       def create_missing_property_group
         client.create_property_group
@@ -56,6 +61,10 @@ module Providers
           "#{prefix}_activation_rate",
           "#{prefix}_adoption_rate"
         ]
+      end
+
+      def required_company_property_group_is_present?
+        client.find_all_company_property_groups.include?('sherlock')
       end
 
       def required_properties_are_present?
