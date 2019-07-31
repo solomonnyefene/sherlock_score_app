@@ -135,7 +135,7 @@ export default class GraphBar extends React.Component {
           ),
           title: 'Avg score',
           subtitle: `
-            ${scope === 'groups' ? 'Accounts' : 'Users'} that did this
+            ${scope === 'group' ? 'Accounts' : 'Users'} that did this
             event at least 1 time have an average score of ${avgScore}.
           `,
         },
