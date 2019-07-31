@@ -5,6 +5,7 @@ RSpec.describe Providers::Hubspot::CheckSetup do
     let(:client) do
       double :client,
              find_all_company_property_groups: %w[sherlock],
+             find_all_company_properties: required_properties,
              find_all_property_groups: %w[sherlock],
              find_all_properties: required_properties
     end
@@ -61,6 +62,21 @@ RSpec.describe Providers::Hubspot::CheckSetup do
 
       it 'creates the missing property group' do
         expect(client).to receive(:create_company_property_group)
+        subject
+      end
+    end
+
+    describe 'with a missing company property' do
+      before do
+        allow(client)
+          .to receive(:find_all_company_properties)
+          .and_return(required_properties[1..2])
+      end
+
+      it 'creates the missing property' do
+        expect(client)
+          .to receive(:create_company_property)
+          .with(name: "#{score_name}_engagement_score")
         subject
       end
     end

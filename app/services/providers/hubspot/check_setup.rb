@@ -20,6 +20,7 @@ module Providers
         create_missing_property_group unless required_property_group_is_present?
         create_missing_properties unless required_properties_are_present?
         create_missing_company_property_group unless required_company_property_group_is_present?
+        create_missing_company_properties unless required_company_properties_are_present?
         true
       end
 
@@ -29,6 +30,12 @@ module Providers
 
       def create_missing_company_property_group
         client.create_company_property_group
+      end
+
+      def create_missing_company_properties
+        missing_company_properties.each do |missing_property|
+          client.create_company_property(name: missing_property.sub('sherlock_', ''))
+        end
       end
 
       def create_missing_property_group
@@ -41,8 +48,18 @@ module Providers
         end
       end
 
+      def existing_company_properties
+        @existing_company_properties ||= client.find_all_company_properties
+      end
+
       def existing_properties
-        client.find_all_properties
+        @existing_properties ||= client.find_all_properties
+      end
+
+      def missing_company_properties
+        required_properties.reject do |property|
+          existing_company_properties.include?(property)
+        end
       end
 
       def missing_properties
@@ -65,6 +82,10 @@ module Providers
 
       def required_company_property_group_is_present?
         client.find_all_company_property_groups.include?('sherlock')
+      end
+
+      def required_company_properties_are_present?
+        missing_company_properties.empty?
       end
 
       def required_properties_are_present?
