@@ -13,17 +13,34 @@ module Connections
     sidekiq_options queue: :background
 
     def perform(result)
+      self.result = result
+      create_client
+      check_hubspot_setup
+      update_users
+    end
+
+    private
+
+    attr_accessor :client, :result
+
+    def create_client
       credentials =
         ConnectionAuthorization
         .find(result['connection_authorization_id'])
         .credentials
-      client = Providers::Hubspot::Connection.new(
+      self.client = Providers::Hubspot::Connection.new(
         **credentials.symbolize_keys
       )
+    end
+
+    def check_hubspot_setup
       Providers::Hubspot::CheckSetup.run(
         client: client,
         score_name: result['score_name']
       )
+    end
+
+    def update_users
       users = result['users'].map do |user|
         Providers::Hubspot::UserToContact.new(
           score_name: result['score_name'],
