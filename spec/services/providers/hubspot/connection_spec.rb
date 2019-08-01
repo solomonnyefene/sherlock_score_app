@@ -358,4 +358,28 @@ RSpec.describe Providers::Hubspot::Connection do
       it { should eq [{ 'id' => 2 }, { 'id' => 1 }] }
     end
   end
+
+  describe '#update_companies' do
+    let(:client) { double :client, post: double(body: true) }
+    let(:companies) do
+      {
+        objectId: 1,
+        properties: [
+          { name: :engagement, value: 50 }
+        ]
+      }
+    end
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+      instance.update_companies(companies)
+    end
+
+    it 'posts the companies to the correct endpoint' do
+      expect(client)
+        .to have_received(:post)
+        .with('companies/v1/batch-async/update', companies)
+    end
+  end
 end

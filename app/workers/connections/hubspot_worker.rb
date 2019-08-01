@@ -17,6 +17,7 @@ module Connections
       create_client
       check_hubspot_setup
       update_users
+      update_companies
     end
 
     private
@@ -40,14 +41,44 @@ module Connections
       )
     end
 
+    def company_ids
+      @company_ids ||= client.find_all_companies.each_with_object({}) do |company, memo|
+        company['properties']['name'] &&
+          memo[company['properties']['name']['value']] = company['companyId']
+      end
+    end
+
+    def groups
+      result['groups']
+    end
+
+    def score_name
+      result['score_name']
+    end
+
+    def update_companies
+      companies = groups.map do |group|
+        Providers::Hubspot::GroupToCompany.new(
+          group: group,
+          hubspot_id: company_ids[group['name']],
+          score_name: score_name
+        ).call
+      end
+      companies.each_slice(100) { |batch| client.update_companies(batch) }
+    end
+
+    def users
+      result['users']
+    end
+
     def update_users
-      users = result['users'].map do |user|
+      contacts = users.map do |user|
         Providers::Hubspot::UserToContact.new(
-          score_name: result['score_name'],
+          score_name: score_name,
           user: user
         ).call
       end
-      users.each_slice(100) { |batch| client.update_contacts(batch) }
+      contacts.each_slice(100) { |batch| client.update_contacts(batch) }
     end
   end
 end

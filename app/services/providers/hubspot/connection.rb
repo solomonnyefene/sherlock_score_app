@@ -164,6 +164,27 @@ module Providers
         get("contacts/v1/contact/email/#{email}/profile").body
       end
 
+      # Public: Make a request to batch update a collection of Company
+      #         records.
+      #
+      #         We can update multiple Company records in a single request
+      #         using the endpoint described in the Hubspot docs,
+      #         https://developers.hubspot.com/docs/methods/companies/batch-update-companies
+      #
+      #         This endpoint has a limit of 100 records that can be
+      #         updated per request. There is no limit on the number of
+      #         properties per record.
+      #
+      #         This is a simple method that requires the company records
+      #         to already be in the format the API defines. This is handled
+      #         by a separate class and is outside the scope of this particular
+      #         method.
+      #
+      # Returns a Hash representing the API response
+      def update_companies(companies)
+        post('companies/v1/batch-async/update', companies).body
+      end
+
       # Public: Make a request to batch update a collection of Contact
       #         records.
       #

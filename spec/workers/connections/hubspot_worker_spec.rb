@@ -11,9 +11,25 @@ RSpec.describe Connections::HubspotWorker do
              }
     end
     let(:connection) do
-      instance_double('Providers::Hubspot::Connection', update_contacts: true)
+      instance_double(
+        'Providers::Hubspot::Connection',
+        find_all_companies: [
+          {
+            'companyId' => 1,
+            'properties' => { 'name' => { 'value' => 'Acme' } }
+          }
+        ],
+        update_companies: true,
+        update_contacts: true
+      )
     end
-    let(:groups) { [] }
+    let(:group) do
+      {
+        name: 'Acme',
+        score: 0.5
+      }
+    end
+    let(:groups) { [group] }
     let(:params_json) do
       Oj.load({
         connection_authorization_id: auth.id,
@@ -63,6 +79,25 @@ RSpec.describe Connections::HubspotWorker do
       it 'batches them into 2 API calls' do
         expect(connection).to have_received(:update_contacts).twice
       end
+    end
+
+    it 'updates the companies' do
+      expect(connection).to have_received(:update_companies)
+    end
+
+    it 'maps the group to a Hubspot company' do
+      expect(connection)
+        .to have_received(:update_companies)
+        .with([
+                {
+                  objectId: 1,
+                  properties: [
+                    { name: :sherlock_example_engagement_score, value: group[:score] },
+                    { name: :sherlock_example_activation_rate, value: group[:activation_rate] },
+                    { name: :sherlock_example_adoption_rate, value: group[:adoption_rate_recent] }
+                  ]
+                }
+              ])
     end
   end
 end
