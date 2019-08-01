@@ -90,6 +90,30 @@ module Providers
         }).body
       end
 
+      # Public: Request all the companies in an account.
+      #
+      #         The response is paged, so we run the request in a loop
+      #         and while it contains a `has-more` property then we
+      #         take the `offset` and make the next request.
+      #
+      #         The results get appended so that we can return all the
+      #         companies in a single method.
+      #
+      # Returns an Array of Hashes representing the Company record
+      def find_all_companies
+        companies = []
+        has_more = true
+        offset = nil
+        while has_more
+          get("/companies/v2/companies/paged?properties=name&offset=#{offset}").body.tap do |response|
+            companies.push(response['companies'])
+            offset = response['offset']
+            has_more = response['has-more']
+          end
+        end
+        companies.flatten
+      end
+
       # Public: Request all the property groups associated with a Company.
       #
       #         This method fetches a list of all the property groups

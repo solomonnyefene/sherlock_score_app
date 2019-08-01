@@ -324,4 +324,38 @@ RSpec.describe Providers::Hubspot::Connection do
         )
     end
   end
+
+  describe '#find_all_companies' do
+    let(:body) do
+      double(body: { 'companies' => [{ 'id' => 1 }], 'has-more' => false })
+    end
+    let(:client) { double :client, get: body }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+    end
+
+    subject { instance.find_all_companies }
+
+    it { should eq [{ 'id' => 1 }] }
+
+    describe 'when the response has more results' do
+      let(:body_with_more) do
+        double(
+          body: {
+            'companies' => [{ 'id' => 2 }],
+            'has-more' => true,
+            'offset' => 1
+          }
+        )
+      end
+
+      before do
+        allow(client).to receive(:get).and_return(body_with_more, body)
+      end
+
+      it { should eq [{ 'id' => 2 }, { 'id' => 1 }] }
+    end
+  end
 end
