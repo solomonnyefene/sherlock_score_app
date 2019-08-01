@@ -243,7 +243,7 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/properties/groups',
+          'properties/v1/companies/groups',
           a_hash_including(name: 'sherlock')
         )
     end
@@ -253,7 +253,7 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/properties/groups',
+          'properties/v1/companies/groups',
           a_hash_including(displayName: 'Sherlock')
         )
     end
