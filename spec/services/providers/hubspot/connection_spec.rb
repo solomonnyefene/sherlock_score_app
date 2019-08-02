@@ -118,12 +118,12 @@ RSpec.describe Providers::Hubspot::Connection do
 
     before { instance.create_property(property_params) }
 
-    it 'prefixes the name with `sherlock_`' do
+    it 'prefixes the name with `Sherlock_`' do
       expect(client)
         .to have_received(:post)
         .with(
           'properties/v1/contacts/properties',
-          a_hash_including(name: "sherlock_#{property_params[:name]}")
+          a_hash_including(name: "Sherlock_#{property_params[:name]}")
         )
     end
 
@@ -270,12 +270,12 @@ RSpec.describe Providers::Hubspot::Connection do
 
     before { instance.create_company_property(property_params) }
 
-    it 'prefixes the name with `sherlock_`' do
+    it 'prefixes the name with `Sherlock_`' do
       expect(client)
         .to have_received(:post)
         .with(
           'properties/v1/companies/properties',
-          a_hash_including(name: "sherlock_#{property_params[:name]}")
+          a_hash_including(name: "Sherlock_#{property_params[:name]}")
         )
     end
 

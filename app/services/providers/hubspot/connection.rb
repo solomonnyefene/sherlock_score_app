@@ -32,7 +32,7 @@ module Providers
           fieldType: :number,
           groupName: 'sherlock',
           label: name.titleize,
-          name: "sherlock_#{name}",
+          name: "Sherlock_#{name}",
           type: :number
         }).body
       end
@@ -53,7 +53,7 @@ module Providers
           fieldType: :number,
           groupName: 'sherlock',
           label: name.titleize,
-          name: "sherlock_#{name}",
+          name: "Sherlock_#{name}",
           type: :number
         }).body
       end
