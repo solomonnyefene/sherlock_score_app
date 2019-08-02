@@ -52,18 +52,27 @@ module Connections
       result['groups']
     end
 
+    def log(message)
+      logger.error("#{self.class}: #{message}")
+    end
+
     def score_name
       result['score_name']
     end
 
     def update_companies
       companies = groups.map do |group|
+        hubspot_id = company_ids[group['name']]
+        unless hubspot_id
+          log(['msg="Unmatched Hubspot company"', "group=#{group}"])
+          next
+        end
         Providers::Hubspot::GroupToCompany.new(
           group: group,
           hubspot_id: company_ids[group['name']],
           score_name: score_name
         ).call
-      end
+      end.compact
       companies.each_slice(100) { |batch| client.update_companies(batch) }
     end
 

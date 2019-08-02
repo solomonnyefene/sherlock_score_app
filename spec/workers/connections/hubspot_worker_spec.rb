@@ -10,15 +10,18 @@ RSpec.describe Connections::HubspotWorker do
                refresh_token: 'abc'
              }
     end
+    let(:all_companies) do
+      [
+        {
+          'companyId' => 1,
+          'properties' => { 'name' => { 'value' => 'Acme' } }
+        }
+      ]
+    end
     let(:connection) do
       instance_double(
         'Providers::Hubspot::Connection',
-        find_all_companies: [
-          {
-            'companyId' => 1,
-            'properties' => { 'name' => { 'value' => 'Acme' } }
-          }
-        ],
+        find_all_companies: all_companies,
         update_companies: true,
         update_contacts: true
       )
@@ -98,6 +101,22 @@ RSpec.describe Connections::HubspotWorker do
                   ]
                 }
               ])
+    end
+
+    describe 'with 101 group records to update' do
+      let(:groups) { Array.new(101) { group } }
+
+      it 'batches them into 2 API calls' do
+        expect(connection).to have_received(:update_companies).twice
+      end
+    end
+
+    describe 'when the group name to company ID match fails' do
+      let(:all_companies) { [] }
+
+      it "doesn't send a request for that group" do
+        expect(connection).not_to have_received(:update_companies)
+      end
     end
   end
 end
