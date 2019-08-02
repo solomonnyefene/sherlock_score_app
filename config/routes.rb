@@ -1,6 +1,8 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  use_doorkeeper
+
   # TODO: Remove and move segment callbacks into onboarding namespace
   root to: 'marketing#home'
   devise_for :users, controllers: { registrations: 'registrations' }

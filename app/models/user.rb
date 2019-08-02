@@ -1,7 +1,24 @@
 class User < ApplicationRecord
-  devise :invitable, :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :trackable, :validatable,
-         :lockable, :timeoutable
+  devise :database_authenticatable,
+         :doorkeeper,
+         :invitable,
+         :lockable,
+         :recoverable,
+         :registerable,
+         :rememberable,
+         :timeoutable,
+         :trackable,
+         :validatable
+
+  has_many :access_grants,
+           class_name: 'Doorkeeper::AccessGrant',
+           foreign_key: :resource_owner_id,
+           dependent: :delete_all
+
+  has_many :access_tokens,
+           class_name: 'Doorkeeper::AccessToken',
+           foreign_key: :resource_owner_id,
+           dependent: :delete_all
 
   has_many :accounts_users
   has_many :accounts, through: :accounts_users
@@ -10,11 +27,11 @@ class User < ApplicationRecord
   validates :email, presence: true
 
   def first_name
-    self.name.blank? ? "" : self.name.split(" ")[0]
+    name.blank? ? "" : name.split(" ")[0]
   end
 
   def last_name
-    self.name.blank? ? "" : self.name.split(" ")[1] || ""
+    name.blank? ? "" : name.split(" ")[1] || ""
   end
 
   def self.owner_of_account(account_id)
