@@ -13,7 +13,7 @@ module Providers
 
       def initialize(client:, score_name:)
         self.client = client
-        self.score_name = score_name.parameterize.underscore
+        self.score_name = score_name
       end
 
       def run
@@ -34,7 +34,7 @@ module Providers
 
       def create_missing_company_properties
         missing_company_properties.each do |missing_property|
-          client.create_company_property(name: missing_property.sub('sherlock_', ''))
+          client.create_company_property(name: missing_property.sub('Sherlock_', ''))
         end
       end
 
@@ -44,7 +44,7 @@ module Providers
 
       def create_missing_properties
         missing_properties.each do |missing_property|
-          client.create_property(name: missing_property.sub('sherlock_', ''))
+          client.create_property(name: missing_property.sub('Sherlock_', ''))
         end
       end
 
@@ -68,16 +68,10 @@ module Providers
         end
       end
 
-      def prefix
-        %(sherlock_#{score_name})
-      end
-
       def required_properties
-        [
-          "#{prefix}_engagement_score",
-          "#{prefix}_activation_rate",
-          "#{prefix}_adoption_rate"
-        ]
+        Providers::TraitMapper.traits_for_score(score_name).map do |trait|
+          trait[:name]
+        end
       end
 
       def required_company_property_group_is_present?

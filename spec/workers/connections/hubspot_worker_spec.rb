@@ -70,7 +70,10 @@ RSpec.describe Connections::HubspotWorker do
                   properties: [
                     { property: "Sherlock_Example_Score", value: 75.0 },
                     { property: "Sherlock_Example_Activation", value: 50.0 },
-                    { property: "Sherlock_Example_Adoption_Recent", value: 25.0 }
+                    { property: "Sherlock_Example_Adoption_Recent", value: 25.0 },
+                    { property: "Sherlock_Example_Adoption_Ever", value: 0.0 },
+                    { property: "Sherlock_Example_LastActive", value: "" },
+                    { property: "Sherlock_Example_Segments", value: nil }
                   ]
                 }
               ])
@@ -97,7 +100,10 @@ RSpec.describe Connections::HubspotWorker do
                   properties: [
                     { name: "Sherlock_Example_Score", value: 50.0 },
                     { name: "Sherlock_Example_Activation", value: 0.0 },
-                    { name: "Sherlock_Example_Adoption_Recent", value: 0.0 }
+                    { name: "Sherlock_Example_Adoption_Recent", value: 0.0 },
+                    { name: "Sherlock_Example_Adoption_Ever", value: 0.0 },
+                    { name: "Sherlock_Example_LastActive", value: "" },
+                    { name: "Sherlock_Example_Segments", value: nil }
                   ]
                 }
               ])

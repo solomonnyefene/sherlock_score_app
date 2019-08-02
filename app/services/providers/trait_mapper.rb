@@ -19,6 +19,24 @@ module Providers
             value: lambda do |record|
               percentage(value_from_record(:adoption_rate_recent, record))
             end
+          },
+          {
+            name: 'Adoption_Ever',
+            value: lambda do |record|
+              percentage(value_from_record(:adoption_rate_overall, record))
+            end
+          },
+          {
+            name: 'LastActive',
+            value: lambda do |record|
+              value_from_record(:last_seen, record).to_s
+            end
+          },
+          {
+            name: 'Segments',
+            value: lambda do |record|
+              value_from_record(:segments, record)&.join(', ')
+            end
           }
         ].map do |trait|
           trait[:name] = [prefix, trait[:name]].join('_')
