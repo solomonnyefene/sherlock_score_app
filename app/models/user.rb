@@ -24,6 +24,8 @@ class User < ApplicationRecord
   has_many :accounts, through: :accounts_users
   has_many :products, through: :accounts
 
+  has_one :default_score
+
   validates :email, presence: true
 
   def first_name
