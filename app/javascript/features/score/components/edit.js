@@ -167,14 +167,14 @@ class Edit extends Component {
         key: 'account_activation',
         name: 'Account Activation',
         render: () => (
-          <AccountActivation registerSave={registerActivationPersist} />
+          <AccountActivation score={score} registerSave={registerActivationPersist} />
         ),
       },
       {
         key: 'user_activation',
         name: 'User Activation',
         render: () => (
-          <UserActivation registerSave={registerActivationPersist} />
+          <UserActivation score={score} registerSave={registerActivationPersist} />
         ),
       },
       {
