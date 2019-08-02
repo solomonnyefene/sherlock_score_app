@@ -75,12 +75,13 @@ export default class IndexContainer extends React.Component {
 
   loadActivations = scopeName => {
     const {
+      score,
       activationsStore,
     } = this.props;
 
     activationsStore
       .activations
-      .loadActivations()
+      .loadActivations(score.id)
       .then(response => {
         const {
           scope,
@@ -95,7 +96,7 @@ export default class IndexContainer extends React.Component {
           return activation.scope === scopeName;
         });
 
-        const isCreate = isNil(activation);
+        const isCreate = isNil(activation) || isNil(score.id);
 
         if (!isCreate && activation) {
           const operands = toJS(activation.steps);
@@ -124,6 +125,9 @@ export default class IndexContainer extends React.Component {
     } = this.state;
 
     const {
+      score: {
+        id: scoreId,
+      },
       activationsStore: {
         activations,
       },
@@ -145,8 +149,8 @@ export default class IndexContainer extends React.Component {
     }
 
     return isCreate
-      ? activations.create(body)
-      : activations.update(activationId, body);
+      ? activations.create(body, { scoreId })
+      : activations.update(activationId, body, { scoreId });
   };
 
   deleteActivation = () => {
