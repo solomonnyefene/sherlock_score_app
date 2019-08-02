@@ -1,6 +1,9 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
+import { observer } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
+import { injectStores } from 'lib/stores';
 
 import compose from 'lib/compose';
 import daysAgo from 'lib/daysAgo';
@@ -12,7 +15,21 @@ import styles from './score_metric_card.module.scss';
 import { percentage, round } from 'util/format';
 import { USERS } from '../constants';
 
-export default compose(memo)(({ score = {}, empty, scope }) => {
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+export default compose(
+  memo,
+  withRouter,
+  injectStores(stores),
+  observer
+)(({ score = {}, empty, scope, scoresStore, history }) => {
+  const handleGotoDashboard = _scoreId => () => {
+    scoresStore.currentScoreId = _scoreId;
+    history.push(`/scores/${_scoreId}/dashboard`);
+  };
+
   const metrics = [
     {
       name: `Monthly active ${scope === USERS ? 'users' : 'accounts'}`,
@@ -60,9 +77,9 @@ export default compose(memo)(({ score = {}, empty, scope }) => {
       })}
     >
       <div className={styles.item}>
-        <Link className={styles.title} to={`/scores/${score.id}/dashboard`}>
+        <span className={styles.title} onClick={handleGotoDashboard(score.id)}>
           {score.name}
-        </Link>
+        </span>
         <div className={styles.subtitle}>
           <span>Updated {daysAgo(score.updated_at)}</span>
         </div>
