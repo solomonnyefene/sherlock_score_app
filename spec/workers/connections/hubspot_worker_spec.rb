@@ -68,9 +68,9 @@ RSpec.describe Connections::HubspotWorker do
                 {
                   email: users[0][:email],
                   properties: [
-                    { property: :sherlock_example_engagement_score, value: users[0][:score] },
-                    { property: :sherlock_example_activation_rate, value: users[0][:activation_rate] },
-                    { property: :sherlock_example_adoption_rate, value: users[0][:adoption_rate_recent] }
+                    { property: "Sherlock_Example_Score", value: 75.0 },
+                    { property: "Sherlock_Example_Activation", value: 50.0 },
+                    { property: "Sherlock_Example_Adoption_Recent", value: 25.0 }
                   ]
                 }
               ])
@@ -95,9 +95,9 @@ RSpec.describe Connections::HubspotWorker do
                 {
                   objectId: 1,
                   properties: [
-                    { name: :sherlock_example_engagement_score, value: group[:score] },
-                    { name: :sherlock_example_activation_rate, value: group[:activation_rate] },
-                    { name: :sherlock_example_adoption_rate, value: group[:adoption_rate_recent] }
+                    { name: "Sherlock_Example_Score", value: 50.0 },
+                    { name: "Sherlock_Example_Activation", value: 0.0 },
+                    { name: "Sherlock_Example_Adoption_Recent", value: 0.0 }
                   ]
                 }
               ])

@@ -7,7 +7,7 @@ RSpec.describe Providers::Hubspot::UserToContact do
       activation_rate: 0.2,
       adoption_rate_recent: 0.5,
       email: 'test@example.com',
-      score: 50,
+      score: 0.5,
     }
   end
 
@@ -20,20 +20,29 @@ RSpec.describe Providers::Hubspot::UserToContact do
 
     it 'adds the score to the response' do
       expect(subject[:properties])
-        .to match(a_hash_including(property: :sherlock_all_users_engagement_score, value: user[:score]))
+        .to match(a_hash_including(
+                    property: "Sherlock_AllUsers_Score",
+                    value: (user[:score] * 100).round(1)
+                  ))
     end
 
     it 'adds activation to the response' do
       expect(subject[:properties])
         .to match(
-          a_hash_including(property: :sherlock_all_users_activation_rate, value: user[:activation_rate])
+          a_hash_including(
+            property: "Sherlock_AllUsers_Activation",
+            value: (user[:activation_rate] * 100).round(1)
+          )
         )
     end
 
     it 'adds adoption to the response' do
       expect(subject[:properties])
         .to match(
-          a_hash_including(property: :sherlock_all_users_adoption_rate, value: user[:adoption_rate_recent])
+          a_hash_including(
+            property: "Sherlock_AllUsers_Adoption_Recent",
+            value: (user[:adoption_rate_recent] * 100).round(1)
+          )
         )
     end
   end

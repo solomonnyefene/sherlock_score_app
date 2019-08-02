@@ -6,7 +6,7 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
       activation_rate: 0.2,
       adoption_rate_recent: 0.5,
       id: 1,
-      score: 50
+      score: 0.5
     }
   end
   let(:hubspot_id) { 123 }
@@ -23,20 +23,31 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
 
     it 'adds the score to the response' do
       expect(subject[:properties])
-        .to match(a_hash_including(name: :sherlock_all_users_engagement_score, value: group[:score]))
+        .to match(
+          a_hash_including(
+            name: "Sherlock_AllUsers_Score",
+            value: (group[:score] * 100).round(1)
+          )
+        )
     end
 
     it 'adds activation to the response' do
       expect(subject[:properties])
         .to match(
-          a_hash_including(name: :sherlock_all_users_activation_rate, value: group[:activation_rate])
+          a_hash_including(
+            name: "Sherlock_AllUsers_Activation",
+            value: (group[:activation_rate] * 100).round(1)
+          )
         )
     end
 
     it 'adds adoption to the response' do
       expect(subject[:properties])
         .to match(
-          a_hash_including(name: :sherlock_all_users_adoption_rate, value: group[:adoption_rate_recent])
+          a_hash_including(
+            name: "Sherlock_AllUsers_Adoption_Recent",
+            value: (group[:adoption_rate_recent] * 100).round(1)
+          )
         )
     end
   end

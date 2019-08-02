@@ -3,8 +3,8 @@ module Providers
     # Public: This class provides a way to map the results of a user
     #         query to a format specified by the Hubspot API.
     class UserToContact
-      def initialize(score_name:, user:)
-        self.score_name = score_name.parameterize.underscore
+      def initialize(score_name:, mapper: Providers::TraitMapper, user:)
+        self.traits = mapper.traits_for_score(score_name)
         self.user = user.symbolize_keys
       end
 
@@ -25,29 +25,25 @@ module Providers
       #         to Hubspot, we use the score name as a prefix on the
       #         property for uniqueness.
       #
-      #         We currently define the required properties inside this
-      #         method, but it may be that we need to store them somewhere
-      #         else in order to handle the initial creation of the
-      #         properties as well as the ongoing update calls.
-      #
       # Returns a Hash
       def call
         {
           email: user[:email],
-          properties: [
-            { property: "#{prefix}_engagement_score".to_sym, value: user[:score] },
-            { property: "#{prefix}_activation_rate".to_sym, value: user[:activation_rate] },
-            { property: "#{prefix}_adoption_rate".to_sym, value: user[:adoption_rate_recent] }
-          ]
+          properties: traits_to_properties
         }
       end
 
       private
 
-      attr_accessor :score_name, :user
+      attr_accessor :traits, :user
 
-      def prefix
-        "sherlock_#{score_name}"
+      def traits_to_properties
+        traits.map do |trait|
+          {
+            property: trait[:name],
+            value: trait[:value].call(user)
+          }
+        end
       end
     end
   end

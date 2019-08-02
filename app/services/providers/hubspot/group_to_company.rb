@@ -3,10 +3,10 @@ module Providers
     # Public: This class provides a way to map the results of a group
     #         query to a format specified by the Hubspot API.
     class GroupToCompany
-      def initialize(group:, hubspot_id:, score_name:)
+      def initialize(group:, hubspot_id:, score_name:, mapper: Providers::TraitMapper)
         self.group = group.symbolize_keys
         self.hubspot_id = hubspot_id
-        self.score_name = score_name.parameterize.underscore
+        self.traits = mapper.traits_for_score(score_name)
       end
 
       # Public: Convert a tracked group into a format specified by the
@@ -25,29 +25,25 @@ module Providers
       #         to Hubspot, we use the score name as a prefix on the
       #         property for uniqueness.
       #
-      #         We currently define the required properties inside this
-      #         method, but it may be that we need to store them somewhere
-      #         else in order to handle the initial creation of the
-      #         properties as well as the ongoing update calls.
-      #
       # Returns a Hash
       def call
         {
           objectId: hubspot_id,
-          properties: [
-            { name: "#{prefix}_engagement_score".to_sym, value: group[:score] },
-            { name: "#{prefix}_activation_rate".to_sym, value: group[:activation_rate] },
-            { name: "#{prefix}_adoption_rate".to_sym, value: group[:adoption_rate_recent] }
-          ]
+          properties: traits_to_properties
         }
       end
 
       private
 
-      attr_accessor :group, :hubspot_id, :score_name
+      attr_accessor :group, :hubspot_id, :traits
 
-      def prefix
-        "sherlock_#{score_name}"
+      def traits_to_properties
+        traits.map do |trait|
+          {
+            name: trait[:name],
+            value: trait[:value].call(group)
+          }
+        end
       end
     end
   end
