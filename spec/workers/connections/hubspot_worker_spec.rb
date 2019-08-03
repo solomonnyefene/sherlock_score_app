@@ -68,12 +68,12 @@ RSpec.describe Connections::HubspotWorker do
                 {
                   email: users[0][:email],
                   properties: [
-                    { property: "Sherlock_Example_Score", value: 75.0 },
-                    { property: "Sherlock_Example_Activation", value: 50.0 },
-                    { property: "Sherlock_Example_Adoption_Recent", value: 25.0 },
-                    { property: "Sherlock_Example_Adoption_Ever", value: 0.0 },
-                    { property: "Sherlock_Example_LastActive", value: "" },
-                    { property: "Sherlock_Example_Segments", value: nil }
+                    { property: "sherlock_example_score", value: 75.0 },
+                    { property: "sherlock_example_activation", value: 50.0 },
+                    { property: "sherlock_example_adoption_recent", value: 25.0 },
+                    { property: "sherlock_example_adoption_ever", value: 0.0 },
+                    { property: "sherlock_example_lastactive", value: "" },
+                    { property: "sherlock_example_segments", value: nil }
                   ]
                 }
               ])
@@ -98,12 +98,12 @@ RSpec.describe Connections::HubspotWorker do
                 {
                   objectId: 1,
                   properties: [
-                    { name: "Sherlock_Example_Score", value: 50.0 },
-                    { name: "Sherlock_Example_Activation", value: 0.0 },
-                    { name: "Sherlock_Example_Adoption_Recent", value: 0.0 },
-                    { name: "Sherlock_Example_Adoption_Ever", value: 0.0 },
-                    { name: "Sherlock_Example_LastActive", value: "" },
-                    { name: "Sherlock_Example_Segments", value: nil }
+                    { name: "sherlock_example_score", value: 50.0 },
+                    { name: "sherlock_example_activation", value: 0.0 },
+                    { name: "sherlock_example_adoption_recent", value: 0.0 },
+                    { name: "sherlock_example_adoption_ever", value: 0.0 },
+                    { name: "sherlock_example_lastactive", value: "" },
+                    { name: "sherlock_example_segments", value: nil }
                   ]
                 }
               ])

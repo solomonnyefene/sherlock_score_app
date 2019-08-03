@@ -12,12 +12,12 @@ RSpec.describe Providers::Hubspot::CheckSetup do
 
     let(:required_properties) do
       %w[
-        Sherlock_Example_Activation
-        Sherlock_Example_Adoption_Recent
-        Sherlock_Example_Adoption_Ever
-        Sherlock_Example_LastActive
-        Sherlock_Example_Score
-        Sherlock_Example_Segments
+        sherlock_example_activation
+        sherlock_example_adoption_recent
+        sherlock_example_adoption_ever
+        sherlock_example_lastactive
+        sherlock_example_score
+        sherlock_example_segments
       ]
     end
     let(:score_name) { 'Example' }
@@ -41,7 +41,7 @@ RSpec.describe Providers::Hubspot::CheckSetup do
       it 'creates the missing property' do
         expect(client)
           .to receive(:create_property)
-          .with(name: "#{score_name}_Activation")
+          .with(name: "#{score_name.downcase}_activation")
         subject
       end
     end
@@ -79,7 +79,7 @@ RSpec.describe Providers::Hubspot::CheckSetup do
       it 'creates the missing property' do
         expect(client)
           .to receive(:create_company_property)
-          .with(name: "#{score_name}_Activation")
+          .with(name: "#{score_name.downcase}_activation")
         subject
       end
     end

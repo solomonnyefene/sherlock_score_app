@@ -25,7 +25,7 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
       expect(subject[:properties])
         .to match(
           a_hash_including(
-            name: "Sherlock_AllUsers_Score",
+            name: "sherlock_allusers_score",
             value: (group[:score] * 100).round(1)
           )
         )
@@ -35,7 +35,7 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
       expect(subject[:properties])
         .to match(
           a_hash_including(
-            name: "Sherlock_AllUsers_Activation",
+            name: "sherlock_allusers_activation",
             value: (group[:activation_rate] * 100).round(1)
           )
         )
@@ -45,7 +45,7 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
       expect(subject[:properties])
         .to match(
           a_hash_including(
-            name: "Sherlock_AllUsers_Adoption_Recent",
+            name: "sherlock_allusers_adoption_recent",
             value: (group[:adoption_rate_recent] * 100).round(1)
           )
         )

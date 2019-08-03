@@ -109,6 +109,7 @@ RSpec.describe Providers::Hubspot::Connection do
 
   describe '#create_property' do
     let(:client) { double :client, post: double(body: true) }
+    let(:endpoint) { 'properties/v1/contacts/properties' }
     let(:property_params) { { name: 'engagement' } }
 
     before do
@@ -118,13 +119,26 @@ RSpec.describe Providers::Hubspot::Connection do
 
     before { instance.create_property(property_params) }
 
-    it 'prefixes the name with `Sherlock_`' do
+    it 'prefixes the name with `sherlock_`' do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/contacts/properties',
-          a_hash_including(name: "Sherlock_#{property_params[:name]}")
+          endpoint,
+          a_hash_including(name: "sherlock_#{property_params[:name]}")
         )
+    end
+
+    describe 'with an all caps name' do
+      let(:property_params) { { name: 'ENGAGEMENT' } }
+
+      it 'downcases the name' do
+        expect(client)
+          .to have_received(:post)
+          .with(
+            endpoint,
+            a_hash_including(name: "sherlock_#{property_params[:name].downcase}")
+          )
+      end
     end
 
     it 'sets the label using the name' do
@@ -261,6 +275,7 @@ RSpec.describe Providers::Hubspot::Connection do
 
   describe '#create_company_property' do
     let(:client) { double :client, post: double(body: true) }
+    let(:endpoint) { 'properties/v1/companies/properties' }
     let(:property_params) { { name: 'engagement' } }
 
     before do
@@ -270,13 +285,26 @@ RSpec.describe Providers::Hubspot::Connection do
 
     before { instance.create_company_property(property_params) }
 
-    it 'prefixes the name with `Sherlock_`' do
+    it 'prefixes the name with `sherlock_`' do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/companies/properties',
-          a_hash_including(name: "Sherlock_#{property_params[:name]}")
+          endpoint,
+          a_hash_including(name: "sherlock_#{property_params[:name]}")
         )
+    end
+
+    describe 'with an all caps name' do
+      let(:property_params) { { name: 'ENGAGEMENT' } }
+
+      it 'downcases the name' do
+        expect(client)
+          .to have_received(:post)
+          .with(
+            endpoint,
+            a_hash_including(name: "sherlock_#{property_params[:name].downcase}")
+          )
+      end
     end
 
     it 'sets the label using the name' do

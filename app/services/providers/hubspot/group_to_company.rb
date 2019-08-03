@@ -40,7 +40,7 @@ module Providers
       def traits_to_properties
         traits.map do |trait|
           {
-            name: trait[:name],
+            name: trait[:name].downcase,
             value: trait[:value].call(group)
           }
         end

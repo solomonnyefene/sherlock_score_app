@@ -34,7 +34,7 @@ module Providers
 
       def create_missing_company_properties
         missing_company_properties.each do |missing_property|
-          client.create_company_property(name: missing_property.sub('Sherlock_', ''))
+          client.create_company_property(name: missing_property.sub('sherlock_', ''))
         end
       end
 
@@ -44,7 +44,7 @@ module Providers
 
       def create_missing_properties
         missing_properties.each do |missing_property|
-          client.create_property(name: missing_property.sub('Sherlock_', ''))
+          client.create_property(name: missing_property.sub('sherlock_', ''))
         end
       end
 
@@ -70,7 +70,7 @@ module Providers
 
       def required_properties
         Providers::TraitMapper.traits_for_score(score_name).map do |trait|
-          trait[:name]
+          trait[:name].downcase
         end
       end
 
