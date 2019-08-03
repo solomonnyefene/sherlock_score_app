@@ -6,6 +6,7 @@ class Score < ApplicationRecord
   has_many :activations, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :connections, dependent: :destroy
+  has_many :default_scores, dependent: :destroy
   has_many :segments, dependent: :destroy
 
   delegate :account, to: :product
@@ -50,6 +51,10 @@ class Score < ApplicationRecord
       scope: 'user',
       **filter.to_h.deep_symbolize_keys
     )
+  end
+
+  def default_for?(user)
+    default_scores.exists?(user: user)
   end
 
   private

@@ -52,6 +52,11 @@ module App
     def update
       authorize! :update, @score.product
 
+      if params[:default]
+        current_user.default_score&.destroy
+        current_user.create_default_score(score_id: @score.id)
+      end
+
       if @score.update(update_params)
         RefreshWorker.perform_async(@score.id)
       else

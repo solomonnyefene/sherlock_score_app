@@ -161,6 +161,7 @@ RSpec.describe '/app/scores/' do
 
         it { should include :id }
         it { should include :config }
+        it { should include :default }
         it { should include :lookback }
         it { should include :name }
         it { should include :product_id }
@@ -199,6 +200,22 @@ RSpec.describe '/app/scores/' do
         it { should include :product_id }
         it { should include :status }
         it { should include :updated_at }
+      end
+
+      describe 'with a default score' do
+        let(:params) do
+          {
+            params: {
+              config: score.config,
+              default: true,
+              name: 'updated'
+            }
+          }
+        end
+
+        it 'sets the `default` attribute to true' do
+          expect(json[:default]).to eq true
+        end
       end
     end
 

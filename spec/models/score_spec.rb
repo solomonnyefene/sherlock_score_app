@@ -6,18 +6,16 @@ RSpec.describe Score do
     it_behaves_like :asynchronously_updatable_resources
   end
 
-  describe 'associations' do
-    it { should belong_to :product }
-    it { should have_many :connections }
-    it { should have_many :segments }
-  end
+  it { should belong_to :product }
+  it { should have_many :connections }
+  it { should have_many :default_scores }
+  it { should have_many :segments }
 
   describe 'validations' do
-    it { expect(subject).to validate_presence_of :product }
+    it { should validate_presence_of :product }
 
     it 'limits lookback values' do
-      expect(subject)
-        .to validate_inclusion_of(:lookback)
+      should validate_inclusion_of(:lookback)
         .in_array([1, 7, 30])
         .with_message('must be one of 1, 7, 30')
     end
@@ -35,5 +33,15 @@ RSpec.describe Score do
         is_expected.not_to be_valid
       end
     end
+  end
+
+  describe '#default_for?' do
+    let!(:default_score) { create :default_score, score: score, user: user }
+    let(:score) { create :score }
+    let(:user) { create :user }
+
+    subject { score.default_for?(user) }
+
+    it { should eq true }
   end
 end

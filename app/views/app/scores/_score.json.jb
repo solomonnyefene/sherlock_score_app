@@ -6,6 +6,7 @@
   average_score: score.average_score,
   config: score.config,
   created_at: score.created_at.iso8601,
+  default: score.default_for?(current_user),
   filter: score.filter,
   frequency: score.frequency,
   lookback: score.lookback,
