@@ -145,7 +145,7 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/contacts/properties',
+          endpoint,
           a_hash_including(label: property_params[:name].titleize)
         )
     end
@@ -154,16 +154,16 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/contacts/properties',
+          endpoint,
           a_hash_including(groupName: 'sherlock')
         )
     end
 
-    it 'sets the field type' do
+    it 'sets the field type to number by default' do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/contacts/properties',
+          endpoint,
           a_hash_including(fieldType: :number)
         )
     end
@@ -172,18 +172,22 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/contacts/properties',
+          endpoint,
           a_hash_including(formField: false)
         )
     end
 
-    it 'sets the type' do
-      expect(client)
-        .to have_received(:post)
-        .with(
-          'properties/v1/contacts/properties',
-          a_hash_including(type: :number)
-        )
+    describe 'when providing a type' do
+      let(:property_params) { { name: 'test', type: :string } }
+
+      it 'sets the type' do
+        expect(client)
+          .to have_received(:post)
+          .with(
+            endpoint,
+            a_hash_including(type: :string)
+          )
+      end
     end
   end
 
@@ -311,7 +315,7 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/companies/properties',
+          endpoint,
           a_hash_including(label: property_params[:name].titleize)
         )
     end
@@ -320,16 +324,16 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/companies/properties',
+          endpoint,
           a_hash_including(groupName: 'sherlock')
         )
     end
 
-    it 'sets the field type' do
+    it 'defaults the field type to number' do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/companies/properties',
+          endpoint,
           a_hash_including(fieldType: :number)
         )
     end
@@ -338,18 +342,22 @@ RSpec.describe Providers::Hubspot::Connection do
       expect(client)
         .to have_received(:post)
         .with(
-          'properties/v1/companies/properties',
+          endpoint,
           a_hash_including(formField: false)
         )
     end
 
-    it 'sets the type' do
-      expect(client)
-        .to have_received(:post)
-        .with(
-          'properties/v1/companies/properties',
-          a_hash_including(type: :number)
-        )
+    describe 'when passing a type' do
+      let(:property_params) { { name: 'test', type: :string } }
+
+      it 'sets the type' do
+        expect(client)
+          .to have_received(:post)
+          .with(
+            endpoint,
+            a_hash_including(type: :string)
+          )
+      end
     end
   end
 

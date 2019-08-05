@@ -26,14 +26,14 @@ module Providers
       #         properties we add.
       #
       # Returns a Hash of the API response
-      def create_company_property(name:)
+      def create_company_property(name:, type: :number)
         post('properties/v1/companies/properties', {
           formField: false,
           fieldType: :number,
           groupName: 'sherlock',
           label: name.titleize,
           name: "sherlock_#{name.downcase}",
-          type: :number
+          type: type
         }).body
       end
 
@@ -47,14 +47,14 @@ module Providers
       #         properties we add.
       #
       # Returns a Hash of the API response
-      def create_property(name:)
+      def create_property(name:, type: :number)
         post('properties/v1/contacts/properties', {
           formField: false,
           fieldType: :number,
           groupName: 'sherlock',
           label: name.titleize,
           name: "sherlock_#{name.downcase}",
-          type: :number
+          type: type
         }).body
       end
 
