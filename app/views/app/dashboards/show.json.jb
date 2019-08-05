@@ -1,0 +1,14 @@
+{
+  active_accounts: @active_accounts,
+  active_accounts_previous: @active_accounts_previous,
+  active_users: @active_users,
+  active_users_previous: @active_users_previous,
+  average_score: @average_score,
+  average_score_previous: @average_score_previous,
+  count: @count,
+  integrated_connections: @integrated_connections,
+  over_time: @over_time,
+  segments: @segments,
+  total_score: @total_score,
+  total_score_previous: @total_score_previous
+}

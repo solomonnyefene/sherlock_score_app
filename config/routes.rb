@@ -114,7 +114,7 @@ Rails.application.routes.draw do
       resources :previews, only: :index
       resources :segments, only: %i[index create update destroy]
       resources :activations, only: %i[index create update destroy]
-      resources :dashboards, only: :index
+      resource :dashboards, only: :show
 
       get '/activity/:id/adoption', to: 'activity#adoption'
       get '/accounts-stats', to: 'accounts#stats'
