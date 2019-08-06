@@ -141,13 +141,23 @@ RSpec.describe Providers::Hubspot::Connection do
       end
     end
 
-    it 'sets the label using the name' do
+    it 'defaults the label to the name' do
       expect(client)
         .to have_received(:post)
         .with(
           endpoint,
           a_hash_including(label: property_params[:name].titleize)
         )
+    end
+
+    describe 'with a display_name' do
+      let(:property_params) { { display_name: 'Display Me', name: 'test' } }
+
+      it 'sets the label' do
+        expect(client)
+          .to have_received(:post)
+          .with(endpoint, a_hash_including(label: property_params[:display_name]))
+      end
     end
 
     it 'sets the groupName' do
@@ -318,6 +328,16 @@ RSpec.describe Providers::Hubspot::Connection do
           endpoint,
           a_hash_including(label: property_params[:name].titleize)
         )
+    end
+
+    describe 'with a display_name' do
+      let(:property_params) { { display_name: 'Display Me', name: 'test' } }
+
+      it 'sets the label' do
+        expect(client)
+          .to have_received(:post)
+          .with(endpoint, a_hash_including(label: property_params[:display_name]))
+      end
     end
 
     it 'sets the groupName' do

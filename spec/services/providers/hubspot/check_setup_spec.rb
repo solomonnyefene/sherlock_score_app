@@ -41,7 +41,11 @@ RSpec.describe Providers::Hubspot::CheckSetup do
       it 'creates the missing property' do
         expect(client)
           .to receive(:create_property)
-          .with(name: "#{score_name.downcase}_activation", type: :number)
+          .with(
+            display_name: 'Activation Rate (Example)',
+            name: "#{score_name.downcase}_activation",
+            type: :number
+          )
         subject
       end
     end
@@ -79,7 +83,11 @@ RSpec.describe Providers::Hubspot::CheckSetup do
       it 'creates the missing property' do
         expect(client)
           .to receive(:create_company_property)
-          .with(name: "#{score_name.downcase}_activation", type: :number)
+          .with(
+            display_name: 'Activation Rate (Example)',
+            name: "#{score_name.downcase}_activation",
+            type: :number
+          )
         subject
       end
     end

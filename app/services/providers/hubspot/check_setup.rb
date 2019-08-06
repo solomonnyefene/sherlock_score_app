@@ -35,6 +35,7 @@ module Providers
       def create_missing_company_properties
         missing_company_properties.each do |missing_property|
           client.create_company_property(
+            display_name: required_properties[missing_property][:display_name],
             name: missing_property.sub('sherlock_', ''),
             type: required_properties[missing_property][:type]
           )
@@ -48,6 +49,7 @@ module Providers
       def create_missing_properties
         missing_properties.each do |missing_property|
           client.create_property(
+            display_name: required_properties[missing_property][:display_name],
             name: missing_property.sub('sherlock_', ''),
             type: required_properties[missing_property][:type]
           )
