@@ -8,6 +8,7 @@ import { injectStores } from 'lib/stores';
 import compose from 'lib/compose';
 import daysAgo from 'lib/daysAgo';
 
+import Badge from 'components/badge';
 import Donut from 'components/donut';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -79,6 +80,9 @@ export default compose(
       <div className={styles.item}>
         <span className={styles.title} onClick={handleGotoDashboard(score.id)}>
           {score.name}
+          {score.default && (
+            <Badge className={styles.badge}>Default</Badge>
+          )}
         </span>
         <div className={styles.subtitle}>
           <span>Updated {daysAgo(score.updated_at)}</span>
