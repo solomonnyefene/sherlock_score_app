@@ -20,7 +20,7 @@ module Oauth
         metadata: auth['extra']
       )
       product.scores.each do |score|
-        FullSyncWorker.perform_async(score.id)
+        Connections::FullSyncWorker.perform_async(score.id)
       end
     end
 
