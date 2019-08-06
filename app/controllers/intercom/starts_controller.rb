@@ -3,10 +3,10 @@ module Intercom
     skip_before_action :verify_authenticity_token
 
     def create
-      user = User.find_by_email(params[:admin][:email])
-      return unless user
+      @current_user = User.find_by_email(params[:admin][:email])
+      return unless @current_user
 
-      @product = user.products.first
+      @product = @current_user.products.first
 
       @product.query do |query|
         @user = query.users(
@@ -89,7 +89,7 @@ module Intercom
       @score ||= if params[:input_values]
                    @product.scores.find_by(id: params[:input_values][:profile_id])
                  else
-                   @product.scores.first
+                   @current_user.default_score&.score || @product.scores.first
                  end
     end
     helper_method :score

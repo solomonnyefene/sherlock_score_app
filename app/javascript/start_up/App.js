@@ -67,7 +67,7 @@ class App extends Component {
     if (scores.length) {
       const [, id] = history.location.pathname.match(/^\/scores\/(\d+)/) || [];
       const urlId = parseInt(id, 10);
-      const fallbackId = scores[0].id;
+      const fallbackId = scores.find(score => score.default).id || scores[0].id;
 
       if (scores.find(score => score.id === urlId)) {
         scoresStore.currentScoreId = urlId;

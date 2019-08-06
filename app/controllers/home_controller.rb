@@ -24,9 +24,11 @@ class HomeController < KmAuthenticatedController
     @timezones = timezones
 
     @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
-    @owners = @account.users.select{ |u| u.accounts_users.first.role === 'owner'}
+    @owners = @account.users.select { |u| u.accounts_users.first.role === 'owner' }
     @scores = @product.scores.map do |score|
-      score.slice('id', 'name', 'config', 'filter', 'status', 'status_changed_at', 'lookback')
+      score
+        .slice('id', 'name', 'config', 'filter', 'status', 'status_changed_at', 'lookback')
+        .merge(default: score.default_for?(current_user))
     end
   end
 

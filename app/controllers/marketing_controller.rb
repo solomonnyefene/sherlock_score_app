@@ -1,7 +1,7 @@
 class MarketingController < ApplicationController
   def home
     if user_signed_in?
-      score = current_user.products&.first&.scores&.first
+      score = current_user.default_score&.score || current_user.products&.first&.scores&.first
       destination = score ? "/scores/#{score.id}/dashboard" : '/scores/new'
 
       redirect_to destination
@@ -12,7 +12,7 @@ class MarketingController < ApplicationController
 
   def connect_segment
     if !current_user || current_user.products.count == 0
-      redirect_to root_path and return
+      redirect_to(root_path) && return
     end
 
     @account = current_user.accounts.first
@@ -21,7 +21,7 @@ class MarketingController < ApplicationController
 
   def connect_segment_success
     if !current_user || current_user.products.count == 0
-      redirect_to root_path and return
+      redirect_to(root_path) && return
     end
 
     @product = current_user.products.first
@@ -38,6 +38,6 @@ class MarketingController < ApplicationController
   end
 
   def track_events
-    InternalSegmentTracker.connected_to_segment(users.map { |u| u.email })
+    InternalSegmentTracker.connected_to_segment(users.map(&:email))
   end
 end
