@@ -33,6 +33,7 @@ export const Badge = props => {
       key={text}
       style={style}
       className={badgeStyle}
+      { ...props }
     >
       { text }
     </span>
