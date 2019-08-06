@@ -133,6 +133,12 @@ class EditContainer extends Component {
     });
   };
 
+  _handleSetDefault = () => {
+    this._handleChange(score => (
+      score.update({ default: true })
+    ));
+  };
+
   _handleError = errorMessage => {
     this.setState({
       loading: false,
@@ -164,6 +170,7 @@ class EditContainer extends Component {
         onSave={this._handleSave}
         onCancel={this._handleCancel}
         onDelete={this._handleDelete}
+        onChangeDefault={this._handleSetDefault}
         loading={loading}
         error={error}
         score={score}
