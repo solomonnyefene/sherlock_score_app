@@ -14,18 +14,18 @@ export const BADGE_TYPES =
   inverted: 'inverted',
 }
 
-
-
 export const Badge = props => {
   const {
     text,
     type,
     style,
+    className,
   } = props;
 
   const badgeStyle = classnames(
     styles.badge,
     styles[type],
+    className,
   );
 
   return (
@@ -51,6 +51,7 @@ class PageTitle extends Component {
       text: PropTypes.string.isRequired,
       type: PropTypes.oneOf(Object.keys(BADGE_TYPES)),
       style: PropTypes.object,
+      className: PropTypes.string,
     })),
   };
 
