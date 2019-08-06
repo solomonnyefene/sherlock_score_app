@@ -129,7 +129,17 @@ class Edit extends Component {
   renderHeader = () => {
     const {
       name,
+      score,
     } = this.props;
+
+    const badges = [];
+    if (score.default) {
+      badges.push({
+        text: 'Default',
+        type: 'inactive',
+        className: style.badge,
+      });
+    }
 
     return (
       <PageHeader
@@ -140,6 +150,7 @@ class Edit extends Component {
           <PageTitle
             editable
             value={name}
+            badges={badges}
             placeholder="New score profile"
             onChange={this.onChangeName}
           />
