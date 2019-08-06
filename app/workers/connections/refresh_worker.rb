@@ -33,17 +33,17 @@ module Connections
         @query = query # FIXME
 
         score.connections.active.connectable.each do |connection|
-          integration = connection.integration.to_sym
-          worker = WORKER[integration]
+          @integration = connection.integration.to_sym
+          worker = WORKER[@integration]
           next unless worker
 
-          deliver_at = schedule_delivery_for(integration)
+          deliver_at = schedule_delivery_for(@integration)
 
-          if should_deliver?(integration, deliver_at)
+          if should_deliver?(@integration, deliver_at)
             log([
               'msg="Delivering to downstream worker."',
               "score_id=#{@score_id}",
-              "integration=#{integration}",
+              "integration=#{@integration}",
               "worker=#{worker}",
               "deliver_at=#{deliver_at}",
             ].join(' '), :info)
@@ -53,7 +53,7 @@ module Connections
             log([
               'msg="Delivery is aready scheduled. Skipping."',
               "score_id=#{@score_id}",
-              "integration=#{integration}",
+              "integration=#{@integration}",
             ].join(' '), :info)
           end
         end
@@ -61,6 +61,10 @@ module Connections
     end
 
     private
+
+    def changes_only
+      true
+    end
 
     def log(message, level = :error)
       Rails.logger.send(level, "#{self.class}: #{message}")
@@ -122,7 +126,7 @@ module Connections
           adoption_lookback: score.lookback,
           profile_id: score.id,
           profile_only: true,
-          score_changed: true,
+          score_changed: changes_only,
           include: {
             activation_rate: true,
             adoption_rate_overall: true,
@@ -146,7 +150,7 @@ module Connections
           adoption_lookback: score.lookback,
           profile_id: score.id,
           profile_only: true,
-          score_changed: true,
+          score_changed: changes_only,
           include: {
             activation_rate: true,
             active_user_percentage: true,
