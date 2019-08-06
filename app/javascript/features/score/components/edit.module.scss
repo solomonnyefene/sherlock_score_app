@@ -85,3 +85,13 @@
   border-radius: 5px;
   background-color: $black15;
 }
+
+.button {
+  font-size: 14px;
+  font-weight: normal;
+  padding: 10px 20px;
+  border: 1px solid $borderColor;
+  border-radius: 5px;
+  background-color: $white;
+  cursor: pointer;
+}

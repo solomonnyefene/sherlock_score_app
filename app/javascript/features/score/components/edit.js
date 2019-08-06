@@ -23,6 +23,7 @@ class Edit extends Component {
     onSave: PropTypes.func.isRequired,
     onCancel: PropTypes.func,
     onDelete: PropTypes.func,
+    onChangeDefault: PropTypes.func,
     loading: PropTypes.bool,
     score: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
@@ -68,6 +69,16 @@ class Edit extends Component {
     } = this.props;
 
     return !loading && onDelete();
+  };
+
+  handleChangeDefault = () => {
+    const {
+      score,
+      loading,
+      onChangeDefault,
+    } = this.props;
+
+    return !loading && onChangeDefault(score.id);
   };
 
   getActiveIndex = scope => {
@@ -133,11 +144,18 @@ class Edit extends Component {
     } = this.props;
 
     const badges = [];
+
     if (score.default) {
       badges.push({
         text: 'Default',
         type: 'inactive',
         className: style.badge,
+      });
+    } else {
+      badges.push({
+        text: 'Set as default profile', 
+        className: style.button,
+        onClick: this.handleChangeDefault,
       });
     }
 
