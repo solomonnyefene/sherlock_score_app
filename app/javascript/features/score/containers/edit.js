@@ -7,6 +7,8 @@ import noop from 'lodash/noop';
 import forOwn from 'lodash/forOwn';
 import isFunction from 'lodash/isFunction';
 
+import { patch } from 'util/request_helpers';
+import { scoresPath } from 'features/score/routes/helpers';
 import Edit from 'features/score/components/edit';
 
 const GENERAL_ERROR = 'There was a problem updating your score.';
@@ -134,8 +136,8 @@ class EditContainer extends Component {
   };
 
   _handleSetDefault = () => {
-    this._handleChange(score => (
-      score.update({ default: true })
+    this._handleChange(({ id }) => (
+      patch(scoresPath(id), { default: true })
     ));
   };
 
