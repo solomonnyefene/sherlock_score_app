@@ -216,6 +216,18 @@ RSpec.describe '/app/scores/' do
         it 'sets the `default` attribute to true' do
           expect(json[:default]).to eq true
         end
+
+        it 'sets the default score' do
+          expect(user.default_score.score).to eq score
+        end
+      end
+
+      describe 'when passing a lookback' do
+        let(:params) { { params: { lookback: 1 } } }
+
+        it 'sets the lookback' do
+          expect(score.reload.lookback).to eq 1
+        end
       end
     end
 

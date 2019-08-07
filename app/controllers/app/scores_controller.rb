@@ -57,7 +57,7 @@ module App
         current_user.create_default_score(score_id: @score.id)
       end
 
-      if @score.update(update_params)
+      if @score.update_attributes(update_params)
         RefreshWorker.perform_async(@score.id)
       else
         render_error status: 400, messages: @score.errors.full_messages
@@ -83,18 +83,19 @@ module App
     end
 
     def update_params
-      {
-        name: params[:name],
-        config: params.require(:config).permit!,
-        filter: params[:filter]&.permit!,
-        lookback: params[:lookback] || lookback_in_days,
-        status: :enqueued,
-        status_changed_at: Time.current
-      }
+      params
+        .permit(:config, :filter, :lookback, :name)
+        .reverse_merge(
+          {
+            lookback: lookback_in_days,
+            status: :enqueued,
+            status_changed_at: Time.current
+          }
+        )
     end
 
     def lookback_in_days
-      params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config][:lookback]
+      params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config] && params[:config][:lookback]
     end
 
     def scope
