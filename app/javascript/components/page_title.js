@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import noop from 'lodash/noop';
 import AutosizeInput from 'react-input-autosize';
 
+import Badger from 'components/badge';
 import Icon from 'components/core/icon';
 import styles from './page_title.module.scss';
 
@@ -152,7 +153,11 @@ class PageTitle extends Component {
 
     return (
       <div className={styles.bagdesContainer}>
-        { badges.map((props, index) => <Badge key={index} {...props} />) }
+        { badges.map((props, index) => (
+          <Badger key={index} {...props}>
+            {props.text}
+          </Badger>
+        ))}
       </div>
     );
   };
