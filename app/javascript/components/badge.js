@@ -5,7 +5,14 @@ import uuid from 'uuid/v4';
 
 import styles from './badge.module.scss';
 
-export default ({ children, type, className, tooltipContent, ...props }) => {
+export default ({
+  children,
+  type,
+  className,
+  tooltipContent,
+  tooltipPlace = 'top',
+  ...props
+}) => {
   const uniqueId = uuid();
   const tooltipClasses = classNames(
     styles.badge,
@@ -26,6 +33,7 @@ export default ({ children, type, className, tooltipContent, ...props }) => {
       {Boolean(tooltipContent) && (
         <ReactTooltip
           effect="solid"
+          place={tooltipPlace}
           id={`tooltip-${uniqueId}`}
           className={styles.tooltip}
         >
