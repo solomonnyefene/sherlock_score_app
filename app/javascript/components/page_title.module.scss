@@ -66,31 +66,3 @@ $inputFontSize: 20;
     margin-left: 4px;
   }
 }
-
-.badge {
-  font-size: 10px;
-  line-height: 20px;
-  font-weight: normal;
-  padding: 4px 10px;
-  margin-left: 4px;
-  border: 1px solid black;
-  border-radius: 3px;
-
-  &.active {
-    color: $white;
-    border-color: $primaryButton;
-    background-color: $primaryButton;
-  }
-
-  &.inactive {
-    color: $darkTextColor;
-    border-color: $darkTextColor;
-    background-color: $black05;
-  }
-
-  &.inverted {
-    color: $white;
-    border-color: $grayMidnight;
-    background-color: $grayMidnight;
-  }
-}
