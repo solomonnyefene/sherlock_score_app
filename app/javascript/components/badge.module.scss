@@ -1,19 +1,15 @@
 @import '../lib/ui_common/score_theme.module.scss';
 
 .badge {
+  display: inline-block;
   color: $darkTextColor;
   background: $contrastBackground;
   font-size: 11px;
-  padding: 7.5px 6px;
+  font-weight: normal;
+  line-height: 20px;
+  padding: 2px 8px;
   border-radius: 2px;
   border: 1px solid $borderColor;
-}
-
-.tooltip {
-  font-size: 14px;
-  font-weight: normal;
-  line-height: 21px;
-  text-align: center;
 
   &.active {
     color: $white;
@@ -32,4 +28,11 @@
     border-color: $grayMidnight;
     background-color: $grayMidnight;
   }
+}
+
+.tooltip {
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 21px;
+  text-align: center;
 }
