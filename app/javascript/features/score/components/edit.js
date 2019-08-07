@@ -148,7 +148,6 @@ class Edit extends Component {
     if (score.default) {
       badges.push({
         text: 'Default',
-        type: 'inactive',
         className: style.badge,
         tooltipPlace: 'right',
         tooltipContent: 'This profile is shown by default when you first log in.',
