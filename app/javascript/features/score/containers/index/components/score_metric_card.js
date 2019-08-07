@@ -81,7 +81,12 @@ export default compose(
         <span className={styles.title} onClick={handleGotoDashboard(score.id)}>
           {score.name}
           {score.default && (
-            <Badge className={styles.badge}>Default</Badge>
+            <Badge
+              className={styles.badge}
+              tooltipContent="This profile is shown by default when you first log in."
+            >
+              Default
+            </Badge>
           )}
         </span>
         <div className={styles.subtitle}>
