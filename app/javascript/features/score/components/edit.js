@@ -150,12 +150,16 @@ class Edit extends Component {
         text: 'Default',
         type: 'inactive',
         className: style.badge,
+        tooltipPlace: 'right',
+        tooltipContent: 'This profile is shown by default when you first log in.',
       });
     } else {
       badges.push({
         text: 'Set as default profile', 
         className: style.button,
         onClick: this.handleChangeDefault,
+        tooltipPlace: 'right',
+        tooltipContent: 'Set this profile to be shown by default when you log in. Only applies to your account (each teammate will have their own default).',
       });
     }
 
