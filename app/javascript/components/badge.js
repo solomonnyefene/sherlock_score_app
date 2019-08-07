@@ -5,15 +5,21 @@ import uuid from 'uuid/v4';
 
 import styles from './badge.module.scss';
 
-export default ({ children, className, tooltipContent }) => {
+export default ({ children, type, className, tooltipContent, ...props }) => {
   const uniqueId = uuid();
+  const tooltipClasses = classNames(
+    styles.badge,
+    className,
+    styles[type],
+  );
 
   return (
     <Fragment>
       <div
         data-tip
         data-for={`tooltip-${uniqueId}`}
-        className={classNames(styles.badge, className)}
+        className={tooltipClasses}
+        { ...props }
       >
         {children}
       </div>

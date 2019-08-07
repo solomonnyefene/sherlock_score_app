@@ -14,4 +14,22 @@
   font-weight: normal;
   line-height: 21px;
   text-align: center;
+
+  &.active {
+    color: $white;
+    border-color: $primaryButton;
+    background-color: $primaryButton;
+  }
+
+  &.inactive {
+    color: $darkTextColor;
+    border-color: $darkTextColor;
+    background-color: $black05;
+  }
+
+  &.inverted {
+    color: $white;
+    border-color: $grayMidnight;
+    background-color: $grayMidnight;
+  }
 }
