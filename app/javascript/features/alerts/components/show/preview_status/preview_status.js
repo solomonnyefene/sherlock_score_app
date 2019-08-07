@@ -15,7 +15,7 @@ import {
   SectionContent
 } from "features/alerts/components/show/step";
 import styles from "./preview_status.module.scss";
-import { Badge, BADGE_TYPES } from "components/page_title";
+import Badge from 'components/badge';
 import SlackMessagePreview from "./slack_preview";
 import { DISPLAY_TRAITS } from "../../../constants";
 import traitsStore from "../../../../traits/stores/traits";
@@ -30,7 +30,9 @@ const renderBadge = (alert, isLive) => {
   const text = size(alert) > 0 ? (isLive.value ? "Live" : "Paused") : "Draft";
 
   return (
-    <Badge text={text} type={BADGE_TYPES[type]} style={{ marginLeft: 10 }} />
+    <Badge type={type} style={{ marginLeft: 10 }}>
+      {text}
+    </Badge>
   );
 };
 
