@@ -4,42 +4,9 @@ import classnames from 'classnames';
 import noop from 'lodash/noop';
 import AutosizeInput from 'react-input-autosize';
 
-import Badger from 'components/badge';
+import Badge from 'components/badge';
 import Icon from 'components/core/icon';
 import styles from './page_title.module.scss';
-
-export const BADGE_TYPES =
-{
-  active: 'active',
-  inactive: 'inactive',
-  inverted: 'inverted',
-}
-
-export const Badge = props => {
-  const {
-    text,
-    type,
-    style,
-    className,
-  } = props;
-
-  const badgeStyle = classnames(
-    styles.badge,
-    styles[type],
-    className,
-  );
-
-  return (
-    <span
-      key={text}
-      style={style}
-      className={badgeStyle}
-      { ...props }
-    >
-      { text }
-    </span>
-  );
-};
 
 class PageTitle extends Component {
   static propTypes = {
@@ -51,7 +18,7 @@ class PageTitle extends Component {
     small: PropTypes.bool,
     badges: PropTypes.arrayOf(PropTypes.shape({
       text: PropTypes.string.isRequired,
-      type: PropTypes.oneOf(Object.keys(BADGE_TYPES)),
+      type: PropTypes.string,
       style: PropTypes.object,
       className: PropTypes.string,
     })),
@@ -154,9 +121,9 @@ class PageTitle extends Component {
     return (
       <div className={styles.bagdesContainer}>
         { badges.map((props, index) => (
-          <Badger key={index} {...props}>
+          <Badge key={index} {...props}>
             {props.text}
-          </Badger>
+          </Badge>
         ))}
       </div>
     );
