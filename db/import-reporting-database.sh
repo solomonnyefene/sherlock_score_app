@@ -22,7 +22,7 @@ mysql -u "$LOCAL_USER" -e "CREATE DATABASE $DATABASE"
 
 ssh -C hello.sherlockscore.com \
     mysqldump \
-      -u dev_ro -h "$HOST" -p"$MYSQL_DUMP_PASSWORD" \
+      -u score-app -h "$HOST" -p"$MYSQL_DUMP_PASSWORD" \
       --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
       "$DATABASE" \
   | grep -v DEFINER= \
