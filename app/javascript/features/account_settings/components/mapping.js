@@ -40,6 +40,8 @@ const Mapping = props => {
       <ButtonWithIcon
         disabled={!isValid}
         onClick={onSave}
+        varienty="primary"
+        style={{ margin: 'auto' }}
       >
         Save Settings
       </ButtonWithIcon>
