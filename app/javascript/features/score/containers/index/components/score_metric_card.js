@@ -65,7 +65,7 @@ export default compose(
       children: !empty && (
         <div>
           <span>{round(score.frequency, 0)}</span>
-          <span className={styles.label}>/ 30 days</span>
+          <span className={styles.label}>{`/ ${score.lookback} days`}</span>
         </div>
       )
     }
