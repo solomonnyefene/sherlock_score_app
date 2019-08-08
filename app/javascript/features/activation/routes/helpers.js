@@ -1,5 +1,5 @@
 import scoresStore from 'features/score/stores/stores';
 
-export const activationsPath = () => (
-  `/app/scores/${scoresStore.currentScoreId}/activations`
+export const activationsPath = ({ scoreId }) => (
+  `/app/scores/${scoreId || scoresStore.currentScoreId}/activations`
 );

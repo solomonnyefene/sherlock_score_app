@@ -59,6 +59,25 @@ export default class IndexContainer extends React.Component {
     }
   }
 
+  componentWillUnmount() {
+    const {
+      scopeName,
+    } = this.state;
+
+    const {
+      activationsStore: {
+        activations: {
+          setOperands,
+        },
+      },
+    } = this.props;
+
+    const segment = this._segment;
+    const filters = segment.filter.toObject;
+
+    setOperands(filters.operands, scopeName);
+  }
+
   handleScopeChange = () => {
     const {
       scope,
@@ -75,12 +94,13 @@ export default class IndexContainer extends React.Component {
 
   loadActivations = scopeName => {
     const {
+      score,
       activationsStore,
     } = this.props;
 
     activationsStore
       .activations
-      .loadActivations()
+      .loadActivations(score.id)
       .then(response => {
         const {
           scope,
@@ -95,13 +115,23 @@ export default class IndexContainer extends React.Component {
           return activation.scope === scopeName;
         });
 
-        const isCreate = isNil(activation);
+        const isCreate = isNil(activation) || isNil(score.id);
 
         if (!isCreate && activation) {
-          const operands = toJS(activation.steps);
+          const persistedOperands = activationsStore.activations.scopeOperands(scopeName);
+          const operands = isNil(persistedOperands) ? toJS(activation.steps) : persistedOperands;
 
           segment.filter_definition = {
             operands,
+            type: 'and',
+          };
+
+          activationsStore.activations.setOperands(operands, scopeName);
+        } else {
+          const persistedOperands = activationsStore.activations.scopeOperands(scopeName);
+
+          segment.filter_definition = {
+            operands: persistedOperands,
             type: 'and',
           };
         }
@@ -124,6 +154,9 @@ export default class IndexContainer extends React.Component {
     } = this.state;
 
     const {
+      score: {
+        id: scoreId,
+      },
       activationsStore: {
         activations,
       },
@@ -145,8 +178,8 @@ export default class IndexContainer extends React.Component {
     }
 
     return isCreate
-      ? activations.create(body)
-      : activations.update(activationId, body);
+      ? activations.create(body, { scoreId })
+      : activations.update(activationId, body, { scoreId });
   };
 
   deleteActivation = () => {
@@ -189,8 +222,6 @@ export default class IndexContainer extends React.Component {
       .then(() => window.location.reload());
   };
 
-  handleCancel = () => this.props.history.goBack();
-
   render() {
     const {
       loading,
@@ -217,7 +248,6 @@ export default class IndexContainer extends React.Component {
         segment={segment}
         isCreate={isCreate}
         onSave={this.handlePersist}
-        onCancel={this.handleCancel}
         onDelete={this.handleDelete}
       />
     );

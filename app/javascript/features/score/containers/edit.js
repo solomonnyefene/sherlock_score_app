@@ -10,6 +10,7 @@ import isFunction from 'lodash/isFunction';
 import { patch } from 'util/request_helpers';
 import { scoresPath } from 'features/score/routes/helpers';
 import Edit from 'features/score/components/edit';
+import ActivationsStore from 'features/activation/stores/activations';
 
 const GENERAL_ERROR = 'There was a problem updating your score.';
 
@@ -127,9 +128,10 @@ class EditContainer extends Component {
     this.setState({ loading: true }, () => {
       callback(score).then(() => {
         if (this) {
-          this.setState({ loading: false }, () => (
-            history.push(`/scores/${id}/dashboard`)
-          ));
+          this.setState({ loading: false }, () => {
+            ActivationsStore.activations.clearOperands();
+            history.push(`/scores/${id}/dashboard`);
+          });
         }
       }).catch(this._handleError);
     });

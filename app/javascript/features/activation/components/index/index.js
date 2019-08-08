@@ -29,7 +29,6 @@ export default class Activation extends React.Component {
     scope: PropTypes.oneOf(SCOPES).isRequired,
     isCreate: PropTypes.bool,
     onSave: PropTypes.func,
-    onCancel: PropTypes.func,
     onDelete: PropTypes.func,
     onUpdate: PropTypes.func,
   };
@@ -37,7 +36,6 @@ export default class Activation extends React.Component {
   static defaultProps = {
     isCreate: false,
     onSave: noop,
-    onCancel: noop,
     onDelete: noop,
     onUpdate: noop,
     disableFilterTypes: [],

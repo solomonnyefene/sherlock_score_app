@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
+import forOwn from 'lodash/forOwn';
+import isFunction from 'lodash/isFunction';
 
 import Edit from 'features/score/components/edit';
 import Score from 'features/score/stores/models/score';
@@ -30,13 +32,6 @@ class NewContainer extends Component {
     firstScore: false,
   };
 
-  state = {
-    firstScore: false,
-    loading: false,
-    error: null,
-    score: null
-  };
-
   constructor (props) {
     super(props);
 
@@ -45,23 +40,50 @@ class NewContainer extends Component {
       error: null,
       score: new Score(null, NEW_SCORE_ATTRIBUTES),
       firstScore: props.firstScore,
+      activationPersistance: {},
     };
   }
 
+  registerActivationPersist = (fn, key) => {
+    this.setState(({ activationPersistance }) => ({
+      activationPersistance: {
+        ...activationPersistance,
+        [key]: fn,
+      },
+    }));
+  };
+
   _handleSave = () => {
-    const { scoresStore, history } = this.props;
+    const {
+      activationPersistance,
+    } = this.state;
+
+    const {
+      scoresStore,
+      history,
+    } = this.props;
 
     this.setState({ loading: true }, () => {
-      this._saveScore().then(score => {
-        scoresStore.currentScoreId = score.id;
+      this._saveScore()
+        .then(score => {
+          const promises = [];
+          scoresStore.currentScoreId = score.id;
 
-        history.push(`/scores/${score.id}/dashboard`);
-      }).catch(errorMessage => (
-        this.setState({
-          loading: false,
-          error: errorMessage || GENERAL_ERROR,
-        })
-      ))
+          forOwn(activationPersistance, fn => {
+            if (isFunction(fn)) {
+              promises.push(fn());
+            }
+          });
+
+          return Promise.all(promises);
+        }).then(() => {
+          history.push(`/scores/${score.id}/dashboard`);
+        }).catch(errorMessage => (
+          this.setState({
+            loading: false,
+            error: errorMessage || GENERAL_ERROR,
+          })
+        ));
     });
    };
 
@@ -87,7 +109,7 @@ class NewContainer extends Component {
   }
 
   render () {
-    const { history, product } = this.props;
+    const { product } = this.props;
     const { loading, error, score, firstScore } = this.state;
 
     if (firstScore) {
@@ -107,6 +129,7 @@ class NewContainer extends Component {
         error={error}
         score={score}
         product={product}
+        registerActivationPersist={this.registerActivationPersist}
       />
     );
   }
