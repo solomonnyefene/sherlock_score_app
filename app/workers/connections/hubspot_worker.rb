@@ -41,15 +41,37 @@ module Connections
       )
     end
 
-    def company_ids
-      @company_ids ||= client.find_all_companies.each_with_object({}) do |company, memo|
-        company['properties']['name'] &&
-          memo[company['properties']['name']['value']] = company['companyId']
-      end
+    def company_ids_by_email
+      @company_ids_by_email ||=
+        begin
+          ids = {}
+          users_by_group_id.each_slice(100) do |users|
+            client
+              .find_contacts_by_email(users.map(&:last))
+              .each do |result|
+                properties = result.last['properties']
+                next if properties['associatedcompanyid'].nil?
+                ids[properties['email']['value']] =
+                  properties['associatedcompanyid']['value']
+              end
+          end
+          ids
+        end
     end
 
     def groups
       result['groups']
+    end
+
+    def groups_by_email
+      @groups_by_email ||= users.each_with_object({}) do |user, memo|
+        user['email'] &&
+          memo[user['email']] = user['group_id']
+      end
+    end
+
+    def groups_by_id
+      @groups_by_id ||= groups.group_by { |group| group['id'] }
     end
 
     def log(message)
@@ -61,23 +83,16 @@ module Connections
     end
 
     def update_companies
-      companies = groups.map do |group|
-        hubspot_id = company_ids[group['name']]
-        unless hubspot_id
-          log(['msg="Unmatched Hubspot company"', "group=#{group}"])
-          next
-        end
+      companies = company_ids_by_email.map do |email, hubspot_id|
+        group_id = groups_by_email[email]
+        next if hubspot_id.nil? || group_id.nil?
         Providers::Hubspot::GroupToCompany.new(
-          group: group,
-          hubspot_id: company_ids[group['name']],
+          group: groups_by_id[group_id].first,
+          hubspot_id: hubspot_id,
           score_name: score_name
         ).call
       end.compact
       companies.each_slice(100) { |batch| client.update_companies(batch) }
-    end
-
-    def users
-      result['users']
     end
 
     def update_users
@@ -88,6 +103,18 @@ module Connections
         ).call
       end
       contacts.each_slice(100) { |batch| client.update_contacts(batch) }
+    end
+
+    def users
+      result['users']
+    end
+
+    def users_by_group_id
+      @users_by_group_id ||= users.each_with_object({}) do |user, memo|
+        user['email'] &&
+          user['group_id'].present? &&
+          memo[user['group_id']] = user['email']
+      end
     end
   end
 end

@@ -10,24 +10,28 @@ RSpec.describe Connections::HubspotWorker do
                refresh_token: 'abc'
              }
     end
-    let(:all_companies) do
-      [
+    let(:all_contacts) do
+      [[
         {
-          'companyId' => 1,
-          'properties' => { 'name' => { 'value' => 'Acme' } }
+          'vid' => 1,
+          'properties' => {
+            'associatedcompanyid' => { 'value' => 123 },
+            'email' => { 'value' => user[:email] }
+          }
         }
-      ]
+      ]]
     end
     let(:connection) do
       instance_double(
         'Providers::Hubspot::Connection',
-        find_all_companies: all_companies,
+        find_contacts_by_email: all_contacts,
         update_companies: true,
         update_contacts: true
       )
     end
     let(:group) do
       {
+        id: 1,
         name: 'Acme',
         score: 0.5
       }
@@ -46,6 +50,7 @@ RSpec.describe Connections::HubspotWorker do
         activation_rate: 0.5,
         adoption_rate_recent: 0.25,
         email: 'test@example.com',
+        group_id: 1,
         score: 0.75
       }
     end
@@ -96,7 +101,7 @@ RSpec.describe Connections::HubspotWorker do
         .to have_received(:update_companies)
         .with([
                 {
-                  objectId: 1,
+                  objectId: 123,
                   properties: [
                     { name: "sherlock_example_score", value: 50.0 },
                     { name: "sherlock_example_activation", value: 0.0 },
@@ -109,16 +114,8 @@ RSpec.describe Connections::HubspotWorker do
               ])
     end
 
-    describe 'with 101 group records to update' do
-      let(:groups) { Array.new(101) { group } }
-
-      it 'batches them into 2 API calls' do
-        expect(connection).to have_received(:update_companies).twice
-      end
-    end
-
     describe 'when the group name to company ID match fails' do
-      let(:all_companies) { [] }
+      let(:all_contacts) { [] }
 
       it "doesn't send a request for that group" do
         expect(connection).not_to have_received(:update_companies)

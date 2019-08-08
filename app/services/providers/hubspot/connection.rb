@@ -170,6 +170,16 @@ module Providers
         end
       end
 
+      # Public: Makes a batch request for Hubspot Contacts for up to
+      #         100 email addresses.
+      #
+      # Returns a Hash
+      def find_contacts_by_email(emails)
+        get("contacts/v1/contact/emails/batch/") do |request|
+          request.params['email'] = emails
+        end.body
+      end
+
       # Public: Makes a request for a Hubspot Contact record based on
       #         an email address.
       #
@@ -233,6 +243,7 @@ module Providers
                       Faraday.new(url: 'https://api.hubapi.com/') do |connection|
                         connection.authorization :Bearer, access_token
                         connection.request :json
+                        connection.options.params_encoder = Faraday::FlatParamsEncoder
                         connection.use :instrumentation
                         connection.use Faraday::Response::ParseJson
 

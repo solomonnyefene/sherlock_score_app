@@ -415,6 +415,23 @@ RSpec.describe Providers::Hubspot::Connection do
     end
   end
 
+  describe '#find_contacts_by_email' do
+    let(:body) { double body: ['a'] }
+    let(:client) { double :client, get: body }
+    let(:emails) { ['test@example.com', 'abc@example.com'] }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+      instance.find_contacts_by_email(emails)
+    end
+
+    it 'calls the batch endpoint' do
+      expect(client)
+        .to have_received(:get).with('contacts/v1/contact/emails/batch/')
+    end
+  end
+
   describe '#update_companies' do
     let(:client) { double :client, post: double(body: true) }
     let(:companies) do
