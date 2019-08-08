@@ -12,8 +12,11 @@ import AccountActivation from 'features/activation/containers/index/account_acti
 import EventsAndWeights from 'features/score/components/events_and_weights';
 import GlobalFilter from 'features/score/containers/global_filter';
 import Loading from 'components/loading';
+import Dialog from 'components/dialog';
 
 import style from './edit.module.scss';
+
+const CONFIRMATION_MESSAGE = 'Are you sure you want to delete this scoring profile?';
 
 @observer
 class Edit extends Component {
@@ -33,6 +36,10 @@ class Edit extends Component {
   static defaultPropTypes = {
     loading: false,
     error: '',
+  };
+
+  state = {
+    openDeleteConfirmation: false,
   };
 
   onChangeName = name => {
@@ -67,6 +74,8 @@ class Edit extends Component {
       loading,
       onDelete,
     } = this.props;
+
+    this.setState({ openDeleteConfirmation: false })
 
     return !loading && onDelete();
   };
@@ -126,7 +135,7 @@ class Edit extends Component {
         <Button
           varienty="danger"
           key="edit-score-delete"
-          onClick={this.handleDelete}
+          onClick={() => this.setState({ openDeleteConfirmation: true })}
           className={style.deleteButton}
         >
           Delete
@@ -222,6 +231,10 @@ class Edit extends Component {
 
   render () {
     const {
+      openDeleteConfirmation,
+    } = this.state;
+
+    const {
       error,
       loading,
     } = this.props;
@@ -244,6 +257,13 @@ class Edit extends Component {
             { this.renderTabs() }
           </div>
         </div>
+        <Dialog
+          title="Confirm"
+          message={CONFIRMATION_MESSAGE}
+          opened={openDeleteConfirmation}
+          onConfirm={() => this.handleDelete()}
+          onClose={() => this.setState({ openDeleteConfirmation: false })}
+        />
       </Fragment>
     );
   };
