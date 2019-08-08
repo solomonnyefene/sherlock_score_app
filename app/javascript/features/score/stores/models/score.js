@@ -122,7 +122,7 @@ class Score extends PersistedModel {
   @action addWeightedEvent ({ event, weight = 1 }) {
     const config = JSON.parse(JSON.stringify(this.config));
 
-    config.event_weights.push({
+    config.event_weights.unshift({
       weight,
       filter: {
         type: 'event',
