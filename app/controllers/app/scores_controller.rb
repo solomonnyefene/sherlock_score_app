@@ -83,15 +83,14 @@ module App
     end
 
     def update_params
-      params
-        .permit(:config, :filter, :lookback, :name)
-        .reverse_merge(
-          {
-            lookback: lookback_in_days,
-            status: :enqueued,
-            status_changed_at: Time.current
-          }
-        )
+      {
+        config: params[:config]&.permit!,
+        filter: params[:filter]&.permit!,
+        lookback: params[:lookback] || lookback_in_days,
+        name: params[:name],
+        status: :enqueued,
+        status_changed_at: Time.current
+      }
     end
 
     def lookback_in_days
