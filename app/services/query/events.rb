@@ -1,23 +1,23 @@
 module Query
   class Events < ::Query::Query
     FIELDS_THAT_NEED_PROFILE = %i[
-      weight
-      score
-      percentage_of_total_score
-      avg_user_score
       avg_group_score
-      user_segment
+      avg_user_score
       group_segment
+      percentage_of_total_score
+      score
+      user_segment
+      weight
     ].freeze
 
     FIELDS_THAT_NEED_COUNTS = %i[
-      count
-      user_count
-      group_count
-      avg_times_per_user
       avg_times_per_group
-      score
+      avg_times_per_user
+      count
+      group_count
       percentage_of_total_score
+      score
+      user_count
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
@@ -32,38 +32,26 @@ module Query
 
     def defaults
       {
-        # Whether to filter out events that aren't part of the profile
-        profile_only: false,
-
-        # Whether to filter out events that *are* part of the profile
-        non_profile_only: false,
-
-        # Profile ID to use when fetching event weights
-        profile_id: nil,
+        # Only count events from active users
+        active_users: nil,
 
         # Only include the following event(s). The value can be a single event ID or array of event IDs
         event_id: nil,
 
-        # Lookback to use when counting events, or -1 to count over all time
-        lookback: -1,
-
-        # Only count events from the following user(s). The value can be a single user ID or array of user IDs
-        user_id: nil,
-
         # Only count events from the following group(s). The value can be a single group ID or array of group IDs
         group_id: nil,
 
-        # Only count events from users/groups that are part of the following segments (by ID)
-        user_segment: nil,
+        # Only count events from groups that are part of the following segments (by ID)
         group_segment: nil,
 
-        # Only count events from active users
-        active_users: nil,
+        # Whether to secondary sort by event ID
+        implicit_sort: true,
 
-        # Whether to omit blacklisted users/groups
-        respect_blacklist: true, # takes precedence over the following two flags
-        respect_user_blacklist: true,
-        respect_group_blacklist: true,
+        # Optional pagination options
+        limit: nil, offset: nil,
+
+        # Lookback to use when counting events, or -1 to count over all time
+        lookback: -1,
 
         # Match events with a name that matches this search term
         matches: nil,
@@ -71,31 +59,43 @@ module Query
         # Omit events with a non-zero count
         nonzero_count_only: false,
 
+        # Whether to filter out events that *are* part of the profile
+        non_profile_only: false,
+
         # Optional field to order by
-        order_by: nil,
-        desc: true,
+        order_by: nil, desc: true,
 
-        # Whether to secondary sort by event ID
-        implicit_sort: true,
+        # Whether to filter out events that aren't part of the profile
+        profile_only: false,
 
-        # Optional pagination options
-        limit: nil,
-        offset: nil,
+        # Profile ID to use when fetching event weights
+        profile_id: nil,
+
+        # Whether to omit blacklisted users/groups
+        respect_blacklist: true, # takes precedence over the following two flags
+        respect_group_blacklist: true,
+        respect_user_blacklist: true,
+
+        # Only count events from the following user(s). The value can be a single user ID or array of user IDs
+        user_id: nil,
+
+        # Only count events from users that are part of the following segments (by ID)
+        user_segment: nil,
 
         # Fields to include in the output
         include: {
+          avg_group_score: false,
+          avg_times_per_group: false,
+          avg_times_per_user: false,
+          avg_user_score: false,
+          count: false,
+          group_count: false,
           id: true,
           name: false,
-          weight: false,
-          count: false,
-          user_count: false,
-          group_count: false,
-          avg_times_per_user: false,
-          avg_times_per_group: false,
-          score: false,
           percentage_of_total_score: false,
-          avg_user_score: false,
-          avg_group_score: false
+          score: false,
+          user_count: false,
+          weight: false
         }
       }
     end
@@ -305,30 +305,10 @@ module Query
       all_time? ? 'user_event_counts_all_time' : 'user_event_counts_by_day'
     end
 
-    def profile_filter
-      return unless @options[:profile_id]
+    def event_filter
+      return unless @options[:event_id]
 
-      @args << @options[:profile_id]
-      'AND profile_id = ?'
-    end
-
-    def lookback_filter
-      return if all_time?
-
-      if @options[:lookback] == 0
-        "AND days_since_epoch = #{today}"
-      else
-        @args << @options[:lookback]
-        "AND days_since_epoch >= #{today} - ?"
-      end
-    end
-
-    def user_filter
-      if @options[:user_id]
-        "AND user_id #{is_in(@options[:user_id])}"
-      elsif @options[:respect_blacklist] && @options[:respect_user_blacklist]
-        "AND user_id NOT IN (#{blacklisted_users})"
-      end
+      "AND event_id #{is_in(@options[:event_id])}"
     end
 
     def group_filter
@@ -337,27 +317,6 @@ module Query
       elsif @options[:respect_blacklist] && @options[:respect_group_blacklist]
         "AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))"
       end
-    end
-
-    def event_filter
-      return unless @options[:event_id]
-
-      "AND event_id #{is_in(@options[:event_id])}"
-    end
-
-    def user_segment_filter
-      return unless @options[:user_segment]
-
-      @args << @options[:user_segment]
-      @args << @options[:profile_id]
-      %(
-        AND user_id IN (
-          SELECT user_id
-          FROM segment_current_users
-          WHERE segment_id = ?
-            AND profile_id = ?
-        )
-      )
     end
 
     def group_segment_filter
@@ -375,8 +334,49 @@ module Query
       )
     end
 
+    def lookback_filter
+      return if all_time?
+
+      if @options[:lookback] == 0
+        "AND days_since_epoch = #{today}"
+      else
+        @args << @options[:lookback]
+        "AND days_since_epoch >= #{today} - ?"
+      end
+    end
+
+    def profile_filter
+      return unless @options[:profile_id]
+
+      @args << @options[:profile_id]
+      'AND profile_id = ?'
+    end
+
     def single_event?
       @options[:event_id] && !@options[:event_id].is_a?(Array)
+    end
+
+    def user_filter
+      if @options[:user_id]
+        "AND user_id #{is_in(@options[:user_id])}"
+      elsif @options[:respect_blacklist] && @options[:respect_user_blacklist]
+        "AND user_id NOT IN (#{blacklisted_users})"
+      end
+    end
+
+    def user_segment_filter
+      return unless @options[:user_segment]
+
+      @args << @options[:user_segment]
+      @args << @options[:profile_id]
+      %(
+        AND user_id IN (
+          SELECT user_id
+          FROM segment_current_users
+          WHERE segment_id = ?
+            AND profile_id = ?
+        )
+      )
     end
   end
 end
