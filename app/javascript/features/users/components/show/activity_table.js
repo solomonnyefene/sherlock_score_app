@@ -1,6 +1,8 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
+import isNil from "lodash/isNil";
+import orderBy from 'lodash/orderBy';
 
 import styles from "./activity_table.module.scss";
 import Table from "components/new_table";
@@ -13,7 +15,6 @@ import {
 import { numeric, round } from "util/format";
 import { injectStores } from "lib/stores";
 import lookup from "decorators/simple_lookup";
-import isNil from "lodash/isNil";
 
 const stores = {
   scoresStore: "scoresStore"
@@ -137,7 +138,7 @@ export default class ActivityTableContainer extends React.Component {
     } = this.props;
 
     const data = lookup
-      ? lookup.results.filter(event => event.total_events)
+      ? lookup.results//.filter(event => event.total_events)
       : [];
 
     const adoptedEvents = data.filter(event => event.weight && event.total_events).length;
@@ -153,9 +154,7 @@ export default class ActivityTableContainer extends React.Component {
 
     const { id, scope, lookup, entityName } = this.props;
 
-    const data = lookup
-      ? lookup.results.filter(event => event.total_events)
-      : [];
+    const data = lookup ? lookup.results : [];
 
     const loading = Boolean(!lookup);
     const scoredEvent = data.find(event => event.weight);
@@ -166,12 +165,15 @@ export default class ActivityTableContainer extends React.Component {
       ? data.filter(event => this.state.showUnscored || event.weight)
       : data;
 
+    const sortedData = orderBy(filteredData, ['total_events', 'weight'], ['DESC', 'DESC']);
+    sortedData.forEach(item => console.log(`Events: ${item.total_events}`, `Weight: ${item.weight}`))
+
     return (
       <React.Fragment>
         <Table
           columns={this.getColumns()}
-          data={filteredData}
-          pageSize={filteredData.length}
+          data={sortedData}
+          pageSize={sortedData.length}
           showPagination={false}
           loading={loading}
         />
