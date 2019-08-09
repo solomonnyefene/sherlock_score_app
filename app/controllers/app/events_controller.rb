@@ -49,32 +49,23 @@ module App
             avg_times_per_user: true,
             avg_user_score: true,
             count: true,
+            group_adoption_rate: need_adoption?,
+            group_adoption_rate_growth: need_adoption?,
             group_count: true,
             id: true,
             name: true,
             percentage_of_total_score: true,
             score: true,
+            user_adoption_rate: need_adoption?,
+            user_adoption_rate_growth: need_adoption?,
             user_count: true,
             weight: true
           }
         ).all
 
         if need_adoption?
-          @events = @events.map do |row|
-            adoption = query.misc.event_adoption_rate_for_lookback(
-              event_id: row['id'],
-              lookback: params[:lookback] || @score.lookback.to_i,
-              score_id: @score.id
-            )
-            row['adoption_rate_over_time'] = adoption['adoption_rate']
-            row['adoption_rate_growth'] = adoption['adoption_rate_growth']
-            row['group_adoption_rate'] = adoption['group_adoption_rate']
-            row['group_adoption_rate_growth'] = adoption['group_adoption_rate_growth']
-            row
-          end
-
-          @average_adoption_rate = @events.map { |event| event['adoption_rate_over_time'] }.inject(&:+).to_f / @events.size
-          @average_adoption_rate_growth = @events.map { |event| event['adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+          @average_adoption_rate = @events.map { |event| event['user_adoption_rate'] }.inject(&:+).to_f / @events.size
+          @average_adoption_rate_growth = @events.map { |event| event['user_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
           @average_group_adoption_rate = @events.map { |event| event['group_adoption_rate'] }.inject(&:+).to_f / @events.size
           @average_group_adoption_rate_growth = @events.map { |event| event['group_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
           @average_user_score = @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size

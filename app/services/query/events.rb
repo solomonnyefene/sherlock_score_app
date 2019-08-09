@@ -3,9 +3,12 @@ module Query
     FIELDS_THAT_NEED_PROFILE = %i[
       avg_group_score
       avg_user_score
+      group_adoption_rate
       group_segment
       percentage_of_total_score
       score
+      user_adoption_rate
+      user_adoption_rate_growth
       user_segment
       weight
     ].freeze
@@ -15,8 +18,12 @@ module Query
       avg_times_per_user
       count
       group_count
+      group_adoption_rate
+      group_adoption_rate_growth
       percentage_of_total_score
       score
+      user_adoption_rate
+      user_adoption_rate_growth
       user_count
     ].freeze
 
@@ -89,11 +96,15 @@ module Query
           avg_times_per_user: false,
           avg_user_score: false,
           count: false,
+          group_adoption_rate: false,
+          group_adoption_rate_growth: false,
           group_count: false,
           id: true,
           name: false,
           percentage_of_total_score: false,
           score: false,
+          user_adoption_rate: false,
+          user_adoption_rate_growth: false,
           user_count: false,
           weight: false
         }
@@ -147,6 +158,38 @@ module Query
       select << 'IFNULL(user_event_metrics.avg_user_score, 0.0) AS avg_user_score' if include?(:avg_user_score)
       select << 'IFNULL(group_event_metrics.avg_group_score, 0.0) AS avg_group_score' if include?(:avg_group_score)
 
+      if include?(:group_adoption_rate)
+        select << 'CAST(IFNULL((group_count / total_groups), 0) * 100 AS UNSIGNED) group_adoption_rate'
+      end
+
+      if include?(:user_adoption_rate)
+        select << 'CAST(IFNULL((user_count / total_users), 0) * 100 AS UNSIGNED) user_adoption_rate'
+      end
+
+      if include?(:user_adoption_rate_growth)
+        select << '
+          CAST(
+            IFNULL(
+              ((IFNULL(user_count / total_users, 0) - IFNULL(previous_user_count / previous_total_users, 0)) /
+              IFNULL(previous_user_count / previous_total_users, 0)) * 100,
+              0
+            )
+            AS SIGNED
+          ) user_adoption_rate_growth'
+      end
+
+      if include?(:group_adoption_rate_growth)
+        select << '
+          CAST(
+            IFNULL(
+              ((IFNULL(group_count / total_groups, 0) - IFNULL(previous_group_count / previous_total_groups, 0)) /
+              IFNULL(previous_group_count / previous_total_groups, 0)) * 100,
+              0
+            )
+            AS SIGNED
+          ) group_adoption_rate_growth'
+      end
+
       select
     end
 
@@ -168,13 +211,29 @@ module Query
             SELECT
               event_id,
               SUM(count) AS count
-              #{include?(:user_count, :avg_times_per_user) ? ', COUNT(*) AS user_count' : ''}
-              #{include?(:group_count, :avg_times_per_group) ? ', COUNT(DISTINCT group_id) AS group_count' : ''}
-              #{include?(:avg_user_score) ? ', AVG(score) AS avg_user_score' : ''}
+              #{', COUNT(DISTINCT user_id) AS user_count' if user_count?}
+              #{', COUNT(DISTINCT group_id) AS group_count' if group_count?}
+              #{', AVG(score) AS avg_user_score' if include?(:avg_user_score)}
+              #{all_groups_count}
+              #{all_users_count}
             FROM (#{user_event_metrics_source}) user_event_metrics_source
             GROUP BY 1
           ) user_event_metrics ON user_event_metrics.event_id = events.id
         )
+        if adoption_rate_growth?
+          joins << %(
+            LEFT JOIN (
+              SELECT
+                event_id
+                #{', COUNT(DISTINCT user_id) AS previous_user_count' if include?(:user_adoption_rate_growth)}
+                #{', COUNT(DISTINCT group_id) AS previous_group_count' if include?(:group_adoption_rate_growth)}
+                #{previous_period_users_count}
+                #{previous_period_groups_count}
+              FROM (#{user_event_metrics_source(previous: true)}) previous_user_event_metrics_source
+              GROUP BY 1
+            ) previous_user_event_metrics ON previous_user_event_metrics.event_id = events.id
+          )
+        end
       end
 
       if include?(*FIELDS_THAT_NEED_GROUPS)
@@ -182,7 +241,7 @@ module Query
           LEFT JOIN (
             SELECT
               event_id
-              #{include?(:avg_group_score) ? ', AVG(score) AS avg_group_score' : ''}
+              #{', AVG(score) AS avg_group_score' if include?(:avg_group_score)}
             FROM (#{group_event_metrics_source}) group_event_metrics_source
             GROUP BY 1
           ) group_event_metrics ON group_event_metrics.event_id = events.id
@@ -192,19 +251,7 @@ module Query
       joins
     end
 
-    def user_event_metrics_source
-      user_query = Users.new(
-        profile_id: @options[:profile_id],
-        timezone: @options[:timezone],
-        respect_blacklist: false,
-        implicit_sort: false,
-        include: {
-          id: true,
-          score: include?(:avg_user_score),
-          active: @options[:active_users]
-        }
-      )
-
+    def user_event_metrics_source(previous: false)
       %(
         SELECT *
         FROM (
@@ -213,7 +260,7 @@ module Query
           #{@options[:profile_id] ? 'INNER JOIN profile_users USING (user_id)' : ''}
           WHERE 1=1
             #{profile_filter}
-            #{lookback_filter}
+            #{lookback_filter(previous: previous)}
             #{user_filter}
             #{user_segment_filter}
             #{event_filter}
@@ -297,6 +344,30 @@ module Query
 
     private
 
+    def adoption_rate_growth?
+      include?(:group_adoption_rate_growth, :user_adoption_rate_growth)
+    end
+
+    def all_groups_count
+      return unless group_adoption?
+      %[
+        , (
+          SELECT COUNT(DISTINCT group_id)
+          FROM (#{user_event_metrics_source}) all_groups
+        ) total_groups
+      ]
+    end
+
+    def all_users_count
+      return unless user_adoption?
+      %[
+        , (
+          SELECT COUNT(DISTINCT user_id)
+          FROM (#{user_event_metrics_source}) all_users
+        ) total_users
+      ]
+    end
+
     def all_time?
       @options[:lookback] == -1
     end
@@ -309,6 +380,14 @@ module Query
       return unless @options[:event_id]
 
       "AND event_id #{is_in(@options[:event_id])}"
+    end
+
+    def group_adoption?
+      include?(:group_adoption_rate, :group_adoption_rate_growth)
+    end
+
+    def group_count?
+      include?(:avg_times_per_group, :group_count) || group_adoption?
     end
 
     def group_filter
@@ -334,15 +413,35 @@ module Query
       )
     end
 
-    def lookback_filter
+    def lookback_filter(previous: false)
       return if all_time?
+      return "AND days_since_epoch = #{today}" if @options[:lookback] == 0
 
-      if @options[:lookback] == 0
-        "AND days_since_epoch = #{today}"
-      else
-        @args << @options[:lookback]
-        "AND days_since_epoch >= #{today} - ?"
-      end
+      today_with_offset = today - (previous ? @options[:lookback] : 0)
+
+      @args << today_with_offset - @options[:lookback]
+      @args << today_with_offset - (previous ? 1 : 0)
+      "AND days_since_epoch BETWEEN ? AND ?"
+    end
+
+    def previous_period_groups_count
+      return unless include?(:group_adoption_rate_growth)
+      %[
+        , (
+          SELECT COUNT(DISTINCT group_id)
+          FROM (#{user_event_metrics_source(previous: true)}) previous_groups
+        ) previous_total_groups
+      ]
+    end
+
+    def previous_period_users_count
+      return unless include?(:user_adoption_rate_growth)
+      %[
+        , (
+          SELECT COUNT(DISTINCT user_id)
+          FROM (#{user_event_metrics_source(previous: true)}) previous_users
+        ) previous_total_users
+      ]
     end
 
     def profile_filter
@@ -354,6 +453,14 @@ module Query
 
     def single_event?
       @options[:event_id] && !@options[:event_id].is_a?(Array)
+    end
+
+    def user_adoption?
+      include?(:user_adoption_rate, :user_adoption_rate_growth)
+    end
+
+    def user_count?
+      include?(:avg_times_per_user, :user_count) || user_adoption?
     end
 
     def user_filter
@@ -376,6 +483,20 @@ module Query
           WHERE segment_id = ?
             AND profile_id = ?
         )
+      )
+    end
+
+    def user_query
+      @user_query ||= Users.new(
+        implicit_sort: false,
+        profile_id: @options[:profile_id],
+        respect_blacklist: false,
+        timezone: @options[:timezone],
+        include: {
+          active: @options[:active_users],
+          id: true,
+          score: include?(:avg_user_score)
+        }
       )
     end
   end

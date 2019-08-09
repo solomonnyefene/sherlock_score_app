@@ -13,8 +13,8 @@
   results: @events.map do |event|
     {
       id: event['id'].to_i,
-      adoption_rate: event['adoption_rate_over_time'].to_i,
-      adoption_rate_growth: event['adoption_rate_growth'].to_i,
+      adoption_rate: event['user_adoption_rate'].to_i,
+      adoption_rate_growth: event['user_adoption_rate_growth'].to_i,
       avg_group_score: event['avg_group_score'].to_f,
       avg_times_per_group: event['avg_times_per_group'].to_f,
       avg_times_per_user: event['avg_times_per_user'].to_f,

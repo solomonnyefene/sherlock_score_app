@@ -498,12 +498,12 @@ RSpec.describe Query::Events do
                       name: 'ran_report',
                       user_count: 3,
                       count: 7,
-                      avg_times_per_user: round(7.0/3.0),
+                      avg_times_per_user: round(7.0 / 3.0),
                       avg_user_score: 0.5,
                       weight: 20.0,
                       score: 140.0,
                       group_count: 2,
-                      avg_times_per_group: 7.0/2,
+                      avg_times_per_group: 7.0 / 2,
                       avg_group_score: 0.625,
                       percentage_of_total_score: 0.875,
                     },
@@ -972,7 +972,7 @@ RSpec.describe Query::Events do
                         group_count: 2,
                         avg_times_per_group: 3.0,
                         avg_group_score: 0.625,
-                        percentage_of_total_score: round(120.0/190.0)
+                        percentage_of_total_score: round(120.0 / 190.0)
                       },
                       {
                         id: 2,
@@ -986,7 +986,7 @@ RSpec.describe Query::Events do
                         group_count: 1,
                         avg_times_per_group: 14.0,
                         avg_group_score: 0.25,
-                        percentage_of_total_score: round(70.0/190.0)
+                        percentage_of_total_score: round(70.0 / 190.0)
                       }
                     ]
                   end
@@ -1022,7 +1022,7 @@ RSpec.describe Query::Events do
                           group_count: 2,
                           avg_times_per_group: 3.0,
                           avg_group_score: 0.625,
-                          percentage_of_total_score: round(120.0/190.0)
+                          percentage_of_total_score: round(120.0 / 190.0)
                         },
                         {
                           id: 2,
@@ -1036,7 +1036,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 14.0,
                           avg_group_score: 0.25,
-                          percentage_of_total_score: round(70.0/190.0)
+                          percentage_of_total_score: round(70.0 / 190.0)
                         }
                       ]
                     end
@@ -1078,7 +1078,7 @@ RSpec.describe Query::Events do
                           group_count: 1,
                           avg_times_per_group: 3.0,
                           avg_group_score: 1.0,
-                          percentage_of_total_score: round(60.0/110.0)
+                          percentage_of_total_score: round(60.0 / 110.0)
                         },
                         {
                           id: 2,
@@ -1092,7 +1092,7 @@ RSpec.describe Query::Events do
                           group_count: 0,
                           avg_times_per_group: 0.0,
                           avg_group_score: 0.0,
-                          percentage_of_total_score: round(50.0/110.0)
+                          percentage_of_total_score: round(50.0 / 110.0)
                         }
                       ]
                     end
@@ -1386,7 +1386,6 @@ RSpec.describe Query::Events do
 
           context 'when the users are not part of the profile' do
             it 'is a list of events with zero counts' do
-
             end
           end
 
@@ -1790,12 +1789,12 @@ RSpec.describe Query::Events do
             before do
               user.events_by_day(
                 page_view: [
-                             0, # included
-                             -1, # included
-                             -3, # included
-                             -7, # included
-                             -8 # events past the lookback are not included
-                           ],
+                  0, # included
+                  -1, # included
+                  -3, # included
+                  -7, # included
+                  -8 # events past the lookback are not included
+                ],
                 signed_up: [0, -1, -30],
                 ran_report: [0, -1, -7, -30]
               )
@@ -1842,7 +1841,7 @@ RSpec.describe Query::Events do
                   weight: 6.0,
                   count: 3,
                   score: 18.0,
-                  percentage_of_total_score: 18.0/26.0
+                  percentage_of_total_score: 18.0 / 26.0
                 }
               end
 
@@ -1853,7 +1852,7 @@ RSpec.describe Query::Events do
                   weight: 4.0,
                   count: 2,
                   score: 8.0,
-                  percentage_of_total_score: 8.0/26.0
+                  percentage_of_total_score: 8.0 / 26.0
                 }
               end
 
@@ -1942,6 +1941,114 @@ RSpec.describe Query::Events do
             {id: 1, name: 'page_view'},
             {id: 2, name: 'signed_up'}
           ]
+        end
+      end
+    end
+  end
+
+  describe 'querying the adoption rate of events' do
+    let(:group) { fixtures.group('Acme') }
+    let(:include_params) { { id: true } }
+    let(:lookback) { 3 }
+    let(:page_view) { fixtures.event(:page_view) }
+    let(:sign_up) { fixtures.event(:sign_up) }
+
+    subject do
+      factory.events(
+        include: include_params,
+        lookback: lookback,
+        profile_id: profile.id
+      ).all.map(&:symbolize_keys)
+    end
+
+    describe "with users who did different events" do
+      before do
+        fixtures.user('1234').profiles(profile).group(group).tap do |user|
+          user.events_by_day(page_view: [-1], sign_up: [-4])
+          user.events_all_time(page_view: 1, sign_up: 1)
+        end
+
+        fixtures.user('5678').profiles(profile).tap do |user|
+          user.events_by_day(sign_up: [-3])
+          user.events_all_time(sign_up: 1)
+        end
+      end
+
+      describe 'user_adoption_rate' do
+        let(:include_params) do
+          {
+            id: true,
+            user_adoption_rate: true
+          }
+        end
+
+        it 'returns an Integer for the adoption_rate' do
+          should match(
+            a_hash_including(user_adoption_rate: 50, id: page_view.id)
+          )
+        end
+
+        describe "with a lookback value of -1 to represent 'ever'" do
+          let(:lookback) { -1 }
+
+          it { should match(a_hash_including(user_adoption_rate: 100, id: sign_up.id)) }
+        end
+      end
+
+      describe 'group_adoption_rate' do
+        let(:include_params) do
+          {
+            id: true,
+            group_adoption_rate: true
+          }
+        end
+
+        it 'returns an Integer for the group_adoption_rate' do
+          should match(
+            a_hash_including(group_adoption_rate: 100, id: page_view.id)
+          )
+        end
+
+        describe "with a lookback value of -1 to represent 'ever'" do
+          let(:lookback) { -1 }
+
+          it { should match(a_hash_including(group_adoption_rate: 100, id: sign_up.id)) }
+        end
+      end
+
+      describe 'user_adoption_rate_growth' do
+        let(:include_params) do
+          { id: true, user_adoption_rate_growth: true }
+        end
+
+        it 'returns the correct growth rate' do
+          should match(
+            a_hash_including(user_adoption_rate_growth: -50, id: sign_up.id)
+          )
+        end
+
+        describe "with a lookback value of -1 to represent 'ever'" do
+          let(:lookback) { -1 }
+
+          it { should match(a_hash_including(user_adoption_rate_growth: 0, id: sign_up.id)) }
+        end
+      end
+
+      describe 'group_adoption_rate_growth' do
+        let(:include_params) do
+          { id: true, group_adoption_rate_growth: true }
+        end
+
+        it 'returns the correct growth rate' do
+          should match(
+            a_hash_including(group_adoption_rate_growth: -100, id: sign_up.id)
+          )
+        end
+
+        describe "with a lookback value of -1 to represent 'ever'" do
+          let(:lookback) { -1 }
+
+          it { should match(a_hash_including(group_adoption_rate_growth: 0, id: sign_up.id)) }
         end
       end
     end
