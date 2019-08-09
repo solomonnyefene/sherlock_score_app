@@ -85,9 +85,10 @@ module Connections
     def update_companies
       companies = company_ids_by_email.map do |email, hubspot_id|
         group_id = groups_by_email[email]
-        next if hubspot_id.nil? || group_id.nil?
+        group = groups_by_id[group_id]&.first
+        next if [hubspot_id, group_id, group].any?(&:nil?)
         Providers::Hubspot::GroupToCompany.new(
-          group: groups_by_id[group_id].first,
+          group: group,
           hubspot_id: hubspot_id,
           score_name: score_name
         ).call
