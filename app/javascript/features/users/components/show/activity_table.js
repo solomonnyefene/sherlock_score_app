@@ -2,7 +2,7 @@ import React from "react";
 import PropTypes from "prop-types";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
 import isNil from "lodash/isNil";
-import orderBy from 'lodash/orderBy';
+import remove from 'lodash/remove';
 
 import styles from "./activity_table.module.scss";
 import Table from "components/new_table";
@@ -137,9 +137,7 @@ export default class ActivityTableContainer extends React.Component {
       },
     } = this.props;
 
-    const data = lookup
-      ? lookup.results//.filter(event => event.total_events)
-      : [];
+    const data = lookup ? lookup.results : [];
 
     const adoptedEvents = data.filter(event => event.weight && event.total_events).length;
 
@@ -149,31 +147,37 @@ export default class ActivityTableContainer extends React.Component {
     });
   };
 
-  render() {
-    const { openExpandModal, expandModalEvent } = this.state;
-
-    const { id, scope, lookup, entityName } = this.props;
-
+  mapData = () => {
+    const { lookup } = this.props;
     const data = lookup ? lookup.results : [];
 
+    const scoredEvents = [...data];
+    const unscoredEvents = remove(scoredEvents, event => !event.weight);
+
+    const showToggle = scoredEvents && unscoredEvents;
+    const showUnscored = showToggle && this.state.showUnscored;
+
+    const events = [
+      ...scoredEvents,
+      ...(showUnscored ? unscoredEvents : []),
+    ];
+
+    return [events, showToggle];
+  };
+
+  render() {
+    const { openExpandModal, expandModalEvent } = this.state;
+    const { id, scope, lookup, entityName } = this.props;
+
     const loading = Boolean(!lookup);
-    const scoredEvent = data.find(event => event.weight);
-    const unscoredEvent = data.find(event => !event.weight);
-    const showToggle = scoredEvent && unscoredEvent;
-
-    const filteredData = showToggle
-      ? data.filter(event => this.state.showUnscored || event.weight)
-      : data;
-
-    const sortedData = orderBy(filteredData, ['total_events', 'weight'], ['DESC', 'DESC']);
-    sortedData.forEach(item => console.log(`Events: ${item.total_events}`, `Weight: ${item.weight}`))
+    const [data, showToggle] = this.mapData();
 
     return (
       <React.Fragment>
         <Table
           columns={this.getColumns()}
-          data={sortedData}
-          pageSize={sortedData.length}
+          data={data}
+          pageSize={data.length}
           showPagination={false}
           loading={loading}
         />
