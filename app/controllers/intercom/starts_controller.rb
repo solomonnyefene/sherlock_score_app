@@ -9,11 +9,18 @@ module Intercom
       @product = @current_user.products.first
 
       @product.query do |query|
+        profile_ids = query.users(
+          matches: params[:customer][:user_id],
+          include: { profile_list: true }
+        ).first&.symbolize_keys
+        @scores = @product.scores.where(id: profile_ids[:profile_ids]&.split(',')) if profile_ids
+
         @user = query.users(
           adoption_lookback: score.lookback,
           lookback: score.lookback,
           matches: params[:customer][:user_id],
           profile_id: score.id,
+          profile_only: true,
           respect_blacklist: false,
           include: {
             activation_rate: true,
@@ -23,13 +30,12 @@ module Intercom
             frequency: true,
             group_id: true,
             id: true,
-            profile_list: true,
             score: true,
             segments: true,
             tracking_id: true
           }
         ).first&.symbolize_keys
-        @scores = @product.scores.where(id: @user[:profile_ids]&.split(',')) if @user
+
         if extended?
           @group = query.groups(
             adoption_lookback: score.lookback,
@@ -89,7 +95,7 @@ module Intercom
       @score ||= if params[:input_values]
                    @product.scores.find_by(id: params[:input_values][:profile_id])
                  else
-                   @current_user.default_score&.score || @product.scores.first
+                   @scores.first
                  end
     end
     helper_method :score
