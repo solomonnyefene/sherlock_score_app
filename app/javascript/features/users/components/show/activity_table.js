@@ -1,6 +1,8 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
+import isNil from "lodash/isNil";
+import remove from 'lodash/remove';
 
 import styles from "./activity_table.module.scss";
 import Table from "components/new_table";
@@ -13,7 +15,6 @@ import {
 import { numeric, round } from "util/format";
 import { injectStores } from "lib/stores";
 import lookup from "decorators/simple_lookup";
-import isNil from "lodash/isNil";
 
 const stores = {
   scoresStore: "scoresStore"
@@ -136,9 +137,7 @@ export default class ActivityTableContainer extends React.Component {
       },
     } = this.props;
 
-    const data = lookup
-      ? lookup.results.filter(event => event.total_events)
-      : [];
+    const data = lookup ? lookup.results : [];
 
     const adoptedEvents = data.filter(event => event.weight && event.total_events).length;
 
@@ -148,30 +147,37 @@ export default class ActivityTableContainer extends React.Component {
     });
   };
 
+  mapData = () => {
+    const { lookup } = this.props;
+    const data = lookup ? lookup.results : [];
+
+    const scoredEvents = [...data];
+    const unscoredEvents = remove(scoredEvents, event => !event.weight);
+
+    const showToggle = scoredEvents && unscoredEvents;
+    const showUnscored = showToggle && this.state.showUnscored;
+
+    const events = [
+      ...scoredEvents,
+      ...(showUnscored ? unscoredEvents : []),
+    ];
+
+    return [events, showToggle];
+  };
+
   render() {
     const { openExpandModal, expandModalEvent } = this.state;
-
     const { id, scope, lookup, entityName } = this.props;
 
-    const data = lookup
-      ? lookup.results.filter(event => event.total_events)
-      : [];
-
     const loading = Boolean(!lookup);
-    const scoredEvent = data.find(event => event.weight);
-    const unscoredEvent = data.find(event => !event.weight);
-    const showToggle = scoredEvent && unscoredEvent;
-
-    const filteredData = showToggle
-      ? data.filter(event => this.state.showUnscored || event.weight)
-      : data;
+    const [data, showToggle] = this.mapData();
 
     return (
       <React.Fragment>
         <Table
           columns={this.getColumns()}
-          data={filteredData}
-          pageSize={filteredData.length}
+          data={data}
+          pageSize={data.length}
           showPagination={false}
           loading={loading}
         />
