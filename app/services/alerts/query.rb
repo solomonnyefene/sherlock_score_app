@@ -65,7 +65,8 @@ module Alerts
     def common_attributes
       {
         adoption_lookback: @score.lookback,
-        profile_id: @score.id
+        profile_id: @score.id,
+        profile_only: true
       }
     end
 

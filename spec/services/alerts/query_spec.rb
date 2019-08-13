@@ -6,6 +6,13 @@ RSpec.describe Alerts::Query do
   let(:query) { described_class.new(alert: alert, ids: subject_ids) }
 
   describe '#run' do
+    let(:connection_authorization) do
+      create :connection_authorization, product: product, integration: 'slack'
+    end
+    let(:product) { create :product }
+    let(:profile) { fixtures.profile(score.id) }
+    let(:score) { create :score, product: product }
+
     subject { query.run }
 
     describe 'with a Segment alert' do
@@ -20,24 +27,19 @@ RSpec.describe Alerts::Query do
                score: score,
                segment: segment
       end
-      let(:connection_authorization) do
-        create :connection_authorization, product: product, integration: 'slack'
-      end
-      let(:product) { create :product }
-      let(:score) { create :score, product: product }
       let(:segment) { create :segment, product: product, score: score }
 
       describe 'when there are no users matching' do
         let(:subject_ids) { [] }
 
-        it { expect(subject).to be_empty }
+        it { should be_empty }
       end
 
       describe 'when a user matches the alert' do
-        let!(:user) { fixtures.user('1', 1) }
+        let!(:user) { fixtures.user('1', 1).profiles(profile) }
 
         it 'sends 1 alert' do
-          expect(subject).to eq [{
+          should eq [{
             email: nil,
             group_id: nil,
             group_name: nil,
@@ -53,58 +55,45 @@ RSpec.describe Alerts::Query do
 
     describe 'when a group matches the alert' do
       let!(:group) { fixtures.group('1', 1) }
+      let!(:user) { fixtures.user('1', 1).profiles(profile).group(group) }
+      let(:alert) { create :alert, alert_params }
+      let(:alert_params) { default_alert_params }
+      let(:default_alert_params) do
+        {
+          channel: 'slack',
+          connection_authorization: connection_authorization,
+          custom_filter: {
+            operands: [{ type: 'event', event: 'visited_site' }],
+            type: 'and'
+          },
+          frequency: 'realtime',
+          product: product,
+          scope: 'account',
+          score: score,
+          type: 'custom'
+        }
+      end
       let(:subject_ids) { [1] }
-      let(:alert) do
-        create :alert,
-               channel: 'slack',
-               connection_authorization: connection_authorization,
-               custom_filter: {
-                 operands: [{ type: 'event', event: 'visited_site' }],
-                 type: 'and'
-               },
-               frequency: 'realtime',
-               product: product,
-               scope: 'account',
-               score: score,
-               type: 'custom'
-      end
-      let(:connection_authorization) do
-        create :connection_authorization, product: product, integration: 'slack'
-      end
-      let(:product) { create :product }
-      let(:score) { create :score, product: product }
 
       it 'sends 1 alert' do
-        expect(subject).to eq [{
+        should eq [{
           active_users: 0,
           id: 1,
           name: nil,
           score: 0.0,
           score_change: 0.0,
-          total_users: 0,
+          total_users: 1,
           tracking_id: '1'
         }]
       end
 
       describe 'with adoption as a custom trait' do
-        let(:alert) do
-          create :alert,
-                 channel: 'slack',
-                 connection_authorization: connection_authorization,
-                 custom_filter: {
-                   operands: [{ type: 'event', event: 'visited_site' }],
-                   type: 'and'
-                 },
-                 display_traits: %i[adoption_rate_recent],
-                 frequency: 'realtime',
-                 product: product,
-                 scope: 'account',
-                 score: score,
-                 type: 'custom'
+        let(:alert_params) do
+          default_alert_params.merge(display_traits: %i[adoption_rate_recent])
         end
 
         it 'sends 1 alert' do
-          expect(subject).to eq [{
+          should eq [{
             adoption_rate_recent: 0.0,
             id: 1,
             name: nil,
