@@ -93,6 +93,12 @@ module Connections
           score_name: score_name
         ).call
       end.compact
+      log([
+        'msg="Hubspot company matching"',
+        "total_accounts=#{groups.size}",
+        "hubspot_companies=#{company_ids_by_email.values.uniq.size}",
+        "matches=#{companies.size}"
+      ].join(' '))
       companies.each_slice(100) { |batch| client.update_companies(batch) }
     end
 
