@@ -349,7 +349,7 @@ module Query
       end
 
       if include?(:frequency)
-        select << "CONCAT(days_active, '/#{@options[:lookback]}') AS frequency"
+        select << "CONCAT(IFNULL(days_active, 0), '/#{@options[:lookback]}') AS frequency"
       end
 
       select << 'days_active AS frequency_raw' if include?(:frequency_raw)

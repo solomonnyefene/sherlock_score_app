@@ -167,6 +167,10 @@ Rails.application.routes.draw do
     root to: 'users#index'
   end
 
+  namespace :hubspot do
+    resource :card, only: :show, defaults: { format: :json }
+  end
+
   namespace :intercom do
     resource :start, only: :create
   end
