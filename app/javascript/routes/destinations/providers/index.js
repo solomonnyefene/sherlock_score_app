@@ -2,12 +2,11 @@
  * A list of the integrations Sherlock supports. In the future this can be server by
  * the SCAR backend and adjusted to the product depending on feature flags, plan, etc.
  */
-import appcuesIcon from "./appcues.png";
-import hubspotIcon from "./hubspot.jpg";
-import intercomIcon from "./intercom.png";
-import salesforceIcon from "./salesforce.svg";
-import segmentIcon from "./segment.png";
-import slackIcon from "./slack.png";
+import appcuesIcon from "./assets/appcues.png";
+import intercomIcon from "./assets/intercom.png";
+import salesforceIcon from "./assets/salesforce.svg";
+import segmentIcon from "./assets/segment.png";
+import slackIcon from "./assets/slack.png";
 
 const providers = [
   {
