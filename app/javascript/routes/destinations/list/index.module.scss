@@ -8,7 +8,7 @@
 
   .destinations {
     display: grid;
-    grid-gap: 1rem;
+    grid-gap: 2rem;
     grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
 
     padding: 32px;
