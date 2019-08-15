@@ -126,10 +126,7 @@ export default class ConfigureDestination extends Component {
 
     return (
       <div>
-        <PageHeader
-          box
-          title={title}
-        />
+        <PageHeader box title={title} />
         {showSuccess && (
           <Notification.Success
             className={styles.success}
@@ -141,7 +138,7 @@ export default class ConfigureDestination extends Component {
         <div className={styles.container}>
           <div className={styles.connectionTitle}></div>
           <div className={styles.flexContainer}>
-            <div className={styles.card} style={{ width: '100px', backgroundColor: 'red' }}></div>
+            <div className={styles.card} style={{ backgroundColor: 'red' }}></div>
             <div className={styles.card}>
               <h1 className={styles.title}>Configure {provider.readableName}</h1>
               <p className={styles.description}>
