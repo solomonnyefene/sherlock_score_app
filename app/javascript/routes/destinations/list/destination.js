@@ -1,7 +1,4 @@
-import Button from "components/button";
-import MaterialIcon from "material-icons-react";
 import React, { Component } from "react";
-import classNames from "classnames";
 import styles from "./destination.module.scss";
 import { groupBy } from "lodash";
 import { injectStores } from "lib/stores";
@@ -40,6 +37,14 @@ export default class Destination extends Component {
     }
   };
 
+  handleClick = (e) => {
+    const {
+      authorization: { id },
+    } = this.props;
+
+    return !!id ? this.onConfigureClick(e) : this.onConnectClick(e);
+  };
+
   renderScoreCount = () => {
     const { connections } = this.props.authorization;
     const activeConnections = connections.filter(c => c.active);
@@ -54,15 +59,6 @@ export default class Destination extends Component {
     );
   };
 
-  renderConnect = () => {
-    const { readableName } = this.props.provider;
-    return (
-      <div className={styles.right}>
-        <Button onClick={this.onConnectClick}>Connect {readableName}</Button>
-      </div>
-    );
-  };
-
   render() {
     const {
       authorization: { id },
@@ -72,15 +68,15 @@ export default class Destination extends Component {
     return (
       <div
         key={name}
-        onClick={this.onConfigureClick}
-        className={classNames(styles.destination, { [styles.connected]: !!id })}
+        onClick={this.handleClick}
+        className={styles.destination}
       >
         <div className={styles.titleContainer}>
           <div
             className={styles.icon}
             style={{ backgroundImage: `url(${icon})` }}
           />
-          {!!id ? this.renderScoreCount() : this.renderConnect()}
+          {!!id && this.renderScoreCount()}
         </div>
         <div>
           <h1 className={styles.name}>{readableName}</h1>

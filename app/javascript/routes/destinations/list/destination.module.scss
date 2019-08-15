@@ -11,10 +11,7 @@
   transition: all .2s ease-in-out;
   display: flex;
   flex-direction: column;
-
-  &.connected {
-    cursor: pointer;
-  }
+  cursor: pointer;
 
   .icon {
     height: 50px;
