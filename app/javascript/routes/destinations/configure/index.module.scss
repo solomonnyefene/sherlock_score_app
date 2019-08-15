@@ -36,27 +36,21 @@ h1.pageTitle {
   font-size: 20px;
 }
 
-.content {
+.card {
   padding: 32px;
-  display: flex;
-  flex-direction: row;
+  background-color: #FFFFFF;
+  border: 1px solid #DCDCDC;
 
-  .card {
-    padding: 32px;
-    background-color: #FFFFFF;
-    border: 1px solid #DCDCDC;
+  h1.title {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
 
-    h1.title {
-      display: block;
-      font-size: 20px;
-      margin-bottom: 16px;
-    }
-
-    span.description {
-      display: block;
-      font-size: 16px;
-      margin-bottom: 24px;
-    }
+  span.description {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 24px;
   }
 
   .score {
