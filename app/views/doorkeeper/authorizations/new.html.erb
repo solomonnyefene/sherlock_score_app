@@ -1,0 +1,81 @@
+<style>
+.main {
+  align-items: 'center';
+  display: flex;
+  justify-content: 'center';
+}
+
+.auth_title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.permissions {
+  text-align: center;
+}
+
+.permissions > strong {
+  text-transform: lowercase;
+}
+
+.actions {
+  border-top: 0;
+  padding: 1rem 0;
+}
+
+.auth_btn {
+  border-radius: 3px;
+  font-size: 14px;
+  min-height: 45px;
+  color: #000;
+}
+
+.auth_btn-success {
+  background-color: #f2e335;
+}
+
+.auth_btn-danger {
+  margin-top: 1em;
+  background-color: #fff;
+}
+</style>
+
+<main role="main">
+  <h1 class="auth_title">
+    Connect <%= @pre_auth.client.name %> to your account
+  </h1>
+
+  <% if @pre_auth.scopes.count > 0 %>
+    <p class="permissions">
+      This application will be able to
+      <% @pre_auth.scopes.each do |scope| %>
+        <strong><%= t(scope, scope: [:doorkeeper, :scopes]) %></strong>
+      <% end %>
+      your Sherlock account
+    </p>
+  <% end %>
+
+  <div class="actions">
+    <%= form_tag oauth_authorization_path, method: :post do %>
+      <%= hidden_field_tag :client_id, @pre_auth.client.uid %>
+      <%= hidden_field_tag :redirect_uri, @pre_auth.redirect_uri %>
+      <%= hidden_field_tag :state, @pre_auth.state %>
+      <%= hidden_field_tag :response_type, @pre_auth.response_type %>
+      <%= hidden_field_tag :scope, @pre_auth.scope %>
+      <%= hidden_field_tag :code_challenge, @pre_auth.code_challenge %>
+      <%= hidden_field_tag :code_challenge_method, @pre_auth.code_challenge_method %>
+      <%= submit_tag t('doorkeeper.authorizations.buttons.authorize'), class: "btn auth_btn auth_btn-success btn-lg btn-block" %>
+    <% end %>
+    <%= form_tag oauth_authorization_path, method: :delete do %>
+      <%= hidden_field_tag :client_id, @pre_auth.client.uid %>
+      <%= hidden_field_tag :redirect_uri, @pre_auth.redirect_uri %>
+      <%= hidden_field_tag :state, @pre_auth.state %>
+      <%= hidden_field_tag :response_type, @pre_auth.response_type %>
+      <%= hidden_field_tag :scope, @pre_auth.scope %>
+      <%= hidden_field_tag :code_challenge, @pre_auth.code_challenge %>
+      <%= hidden_field_tag :code_challenge_method, @pre_auth.code_challenge_method %>
+      <%= submit_tag t('doorkeeper.authorizations.buttons.deny'), class: "btn auth_btn auth_btn-danger btn-lg btn-block" %>
+    <% end %>
+  </div>
+</main>
