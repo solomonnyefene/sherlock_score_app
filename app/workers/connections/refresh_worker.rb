@@ -13,28 +13,28 @@ module Connections
       segment: SegmentWorker
     }.freeze
 
-    attr_reader :score_id
-
-    def perform(score_id, workers = WORKERS)
-      @score_id = score_id
+    def perform(integrations: WORKERS.keys, full: false, score_id:)
+      self.full = full
+      self.integrations = integrations
+      self.score_id = score_id
 
       unless authorized?
         return log([
           'msg="Unauthorized run."',
-          "score_id=#{@score_id}",
+          "score_id=#{score_id}",
           "subscription=#{subscription&.id}",
           "is_in_good_standing=#{subscription&.in_good_standing?}",
         ].join(' '))
       end
 
-      log(['msg="Authorized run"', "score_id=#{@score_id}"].join(' '), :info)
+      log(['msg="Authorized run"', "score_id=#{score_id}"].join(' '), :info)
 
       product.query do |query|
         @query = query # FIXME
 
-        score.connections.active.connectable.each do |connection|
+        score.connections.where(integration: integrations).active.connectable.each do |connection|
           @integration = connection.integration.to_sym
-          worker = workers[@integration]
+          worker = WORKERS[@integration]
           next unless worker
 
           deliver_at = schedule_delivery_for(@integration)
@@ -42,7 +42,7 @@ module Connections
           if should_deliver?(@integration, deliver_at)
             log([
               'msg="Delivering to downstream worker."',
-              "score_id=#{@score_id}",
+              "score_id=#{score_id}",
               "integration=#{@integration}",
               "worker=#{worker}",
               "deliver_at=#{deliver_at}",
@@ -52,7 +52,7 @@ module Connections
           else
             log([
               'msg="Delivery is aready scheduled. Skipping."',
-              "score_id=#{@score_id}",
+              "score_id=#{score_id}",
               "integration=#{@integration}",
             ].join(' '), :info)
           end
@@ -62,8 +62,10 @@ module Connections
 
     private
 
+    attr_accessor :integrations, :full, :score_id
+
     def changes_only
-      true
+      !full
     end
 
     def log(message, level = :error)
@@ -111,7 +113,7 @@ module Connections
       def already_scheduled?(integration)
         Sidekiq::ScheduledSet.new.find do |worker|
           worker.klass == WORKER[integration].to_s &&
-            worker.args.first['score_id'].to_i == @score_id.to_i
+            worker.args.first['score_id'].to_i == score_id.to_i
         end.present?
       end
 
