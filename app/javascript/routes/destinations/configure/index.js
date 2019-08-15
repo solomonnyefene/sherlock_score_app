@@ -141,15 +141,22 @@ export default class ConfigureDestination extends Component {
           />
         )}
         <div className={styles.container}>
-          <div className={styles.connectionTitle}></div>
-          <div className={styles.flexContainer}>
-            <div className={styles.card} style={{ backgroundColor: 'red' }}></div>
-            <div className={styles.card}>
-              <h1 className={styles.title}>Configure {provider.readableName}</h1>
-              <p className={styles.description}>
-                Please configure each score profile you'd like to sync.
-              </p>
-              {this.renderScores(provider)}
+          <div className={styles.content}>
+            <div className={styles.connectionTitle}>
+              <div
+                className={styles.icon}
+                style={{ backgroundImage: `url(${provider.icon})` }}
+              />
+            </div>
+            <div className={styles.flexContainer}>
+              <div className={styles.card}></div>
+              <div className={styles.card}>
+                <h1 className={styles.title}>Configure {provider.readableName}</h1>
+                <p className={styles.description}>
+                  Please configure each score profile you'd like to sync.
+                </p>
+                {this.renderScores(provider)}
+              </div>
             </div>
           </div>
         </div>
