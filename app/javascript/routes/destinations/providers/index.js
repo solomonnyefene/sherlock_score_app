@@ -11,46 +11,42 @@ import slackIcon from "./slack.png";
 
 const providers = [
   {
-    name: "segment",
-    readableName: "Segment",
-    description:
-      "Send Sherlock data back to Segment and send it to any Segment destination.",
-    icon: segmentIcon
-  },
-  {
     name: "slack",
     readableName: "Slack",
-    description:
-      "Send messages to a Slack Channel when a user enters a new segment.",
+    description: "Get important product engagement alerts in Slack.",
     icon: slackIcon
   },
   {
     name: "intercom",
     readableName: "Intercom",
-    description:
-      "Send Sherlock data to intercom for even better message targeting.",
+    description: "Send Sherlock data to intercom for even better message targeting.",
     icon: intercomIcon
+  },
+  {
+    beta: true,
+    name: "hubspot",
+    readableName: "Hubspot",
+    description: "Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.",
+    icon: ""
   },
   {
     name: "salesforce",
     readableName: "Salesforce",
-    description:
-      "Send Sherlock data to Salesforce accounts, contacts and opportunities.",
+    description: "You can push Sherlock data directly to your Salesforce account.",
     icon: salesforceIcon
+  },
+  {
+    name: "segment",
+    readableName: "Segment",
+    description: "Make customer communication better with Sherlock scores.",
+    icon: segmentIcon
   },
   {
     name: "appcues",
     readableName: "Appcues",
-    description:
-      "Send Sherlock data to Appcues for more targeted product adoption.",
+    description: "Send Sherlock data to Appcues for more targeted product adoption.",
     icon: appcuesIcon
   },
-  {
-    name: "hubspot",
-    readableName: "Hubspot",
-    description: "Send Sherlock data to Hubspot contacts.",
-    icon: hubspotIcon
-  }
 ];
 
 export default providers;
