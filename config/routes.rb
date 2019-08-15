@@ -169,6 +169,7 @@ Rails.application.routes.draw do
 
   namespace :hubspot do
     resource :card, only: :show, defaults: { format: :json }
+    resource :company_card, only: :show, defaults: { format: :json }
   end
 
   namespace :intercom do

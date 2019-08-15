@@ -1,0 +1,67 @@
+module Hubspot
+  class CompanyCardsController < ApplicationController
+    skip_before_action :verify_authenticity_token
+
+    def show
+      return head 204 unless current_user
+    end
+
+    private
+
+    def current_user
+      @current_user ||= User.find_by_email(params[:userEmail]) if params[:userEmail].present?
+    end
+
+    def percentage(value)
+      (value.to_f * 100).round
+    end
+    helper_method :percentage
+
+    def product
+      current_user.products.first
+    end
+
+    def scores
+      @scores ||= product.query do |query|
+        group_id = query.users(matches: params[:domain], include: { group_id: true }).first
+        return [] unless group_id
+        ids = query
+              .groups(id: group_id['group_id'], include: { profile_list: true })
+              .first
+        return [] unless ids
+        product.scores.where(id: ids['profile_ids']&.split(',')).map do |score|
+          result = query.groups(
+            adoption_lookback: score.lookback,
+            lookback: score.lookback,
+            matches: params[:email],
+            profile_id: score.id,
+            profile_only: true,
+            respect_blacklist: false,
+            include: {
+              activation_rate: true,
+              active_users: true,
+              adoption_rate_recent: true,
+              first_seen: true,
+              frequency: true,
+              id: true,
+              score: true,
+              segments: true,
+              total_users: true
+            }
+          ).first&.symbolize_keys
+          {
+            score_id: score.id,
+            score_name: score.name,
+            segments: score
+              .segments
+              .where(id: result[:segments]&.split(','))
+              .pluck(:name)
+              .join(', '),
+            tenure: result[:first_seen] && Time.at(result[:first_seen] / 1000)
+          }.reverse_merge(result)
+        end
+      end
+    end
+    helper_method :scores
+  end
+end

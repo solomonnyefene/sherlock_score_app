@@ -1,0 +1,17 @@
+{
+  results: scores.map do |score|
+    {
+      activation_rate: percentage(score[:activation_rate]),
+      active_users: score[:active_users],
+      adoption_rate_recent: percentage(score[:adoption_rate_recent]),
+      frequency: score[:frequency],
+      objectId: score[:score_id],
+      score: percentage(score[:score]),
+      segments: score[:segments],
+      tenure: time_ago_in_words(score[:tenure]),
+      title: score[:score_name],
+      total_users: score[:total_users]
+    }
+  end
+}
+

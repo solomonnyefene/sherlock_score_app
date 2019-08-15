@@ -347,6 +347,8 @@ module Query
         select << "days_active AS frequency_raw"
       end
 
+      select << "profile_ids" if include?(:profile_list)
+
       select
     end
 
@@ -503,6 +505,8 @@ module Query
 
       joins << frequency_join if include?(:frequency, :frequency_raw)
 
+      joins << profile_list_join if include?(:profile_list)
+
       joins
     end
 
@@ -637,6 +641,15 @@ module Query
 
     def group_id?
       @options[:group_id].present?
+    end
+
+    def profile_list_join
+      %[LEFT JOIN (
+          SELECT GROUP_CONCAT(DISTINCT profile_id) profile_ids, group_id
+          FROM group_calculations
+          GROUP BY group_id
+        ) profiles ON groups.id = profiles.group_id
+      ]
     end
   end
 end
