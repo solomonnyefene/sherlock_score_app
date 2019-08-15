@@ -73,8 +73,28 @@ export default class ConfigureDestination extends Component {
     return qs.parse(searchString.substring(1));
   }
 
-  render() {
+  renderScores = (provider) => {
     const { authorization, connections } = this.state;
+    const { scoresStore } = this.props;
+
+    return scoresStore.scores.items.map(score => {
+      const connection = connections.find(c => c.score_id === score.id);
+
+      return (
+        <Score
+          refetch={this.fetchAuthorizationWithConnections}
+          authorization={authorization}
+          connection={connection}
+          provider={provider}
+          productId={currentProductStore.id}
+          score={score}
+        />
+      );
+    });
+  };
+
+  render() {
+    const { authorization } = this.state;
     const {
       location: { search },
       match: {
@@ -99,21 +119,6 @@ export default class ConfigureDestination extends Component {
     if (queryParams.success) {
       showSuccess = true;
     }
-
-    // NOTE The "array" of scores
-    const scores = scoresStore.scores.items.map(score => {
-      const connection = connections.find(c => c.score_id === score.id);
-      return (
-        <Score
-          refetch={this.fetchAuthorizationWithConnections}
-          authorization={authorization}
-          connection={connection}
-          provider={provider}
-          productId={currentProductStore.id}
-          score={score}
-        />
-      );
-    });
 
     const title = (
       <h1 className={styles.title}>
@@ -144,7 +149,7 @@ export default class ConfigureDestination extends Component {
               <p className={styles.description}>
                 Please configure each score profile you'd like to sync.
               </p>
-              {scores}
+              {this.renderScores(provider)}
             </div>
           </div>
         </div>
