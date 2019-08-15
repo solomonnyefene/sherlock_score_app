@@ -5,7 +5,7 @@ module Connections
   class RefreshWorker
     include Sidekiq::Worker
 
-    WORKER = {
+    WORKERS = {
       appcues: AppcuesWorker,
       hubspot: HubspotWorker,
       intercom: IntercomFanoutWorker,
@@ -15,7 +15,7 @@ module Connections
 
     attr_reader :score_id
 
-    def perform(score_id)
+    def perform(score_id, workers = WORKERS)
       @score_id = score_id
 
       unless authorized?
@@ -34,7 +34,7 @@ module Connections
 
         score.connections.active.connectable.each do |connection|
           @integration = connection.integration.to_sym
-          worker = WORKER[@integration]
+          worker = workers[@integration]
           next unless worker
 
           deliver_at = schedule_delivery_for(@integration)
