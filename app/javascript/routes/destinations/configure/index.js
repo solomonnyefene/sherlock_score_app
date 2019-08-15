@@ -1,15 +1,15 @@
-import Heading from "components/layout/heading";
-import Notification from "components/notification";
-import React, { Component } from "react";
+import React, { Fragment, Component } from "react";
+import { Link } from "react-router-dom";
+import { observer, PropTypes as MobxTypes } from "mobx-react";
+import qs from "qs";
+
+import styles from "./index.module.scss";
 import Score from "./score";
 import allProviders from "../providers";
-import classNames from "classnames";
+import Notification from "components/notification";
+import PageHeader from "components/page_header";
 import currentProductStore from "features/current_product/store";
-import qs from "qs";
-import styles from "./index.module.scss";
-import { Link } from "react-router-dom";
 import { injectStores } from "lib/stores";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
 
 const stores = {
   scoresStore: "scoresStore"
@@ -115,14 +115,21 @@ export default class ConfigureDestination extends Component {
       );
     });
 
+    const title = (
+      <h1 className={styles.pageTitle}>
+        <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
+          Connections
+        </Link>
+        {` / ${provider.readableName}`}
+      </h1>
+    );
+
     return (
       <div>
-        <Heading>
-          <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
-            Connections
-          </Link>{" "}
-          / {provider.readableName}
-        </Heading>
+        <PageHeader
+          box
+          title={title}
+        />
         {showSuccess && (
           <Notification.Success
             className={styles.success}
