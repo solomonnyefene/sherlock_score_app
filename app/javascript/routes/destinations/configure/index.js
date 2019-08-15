@@ -147,6 +147,10 @@ export default class ConfigureDestination extends Component {
                 className={styles.icon}
                 style={{ backgroundImage: `url(${provider.icon})` }}
               />
+              <div>
+                <h1 className={styles.title}>{provider.readableName}</h1>
+                <p className={styles.description}>{provider.description}</p>
+              </div>
             </div>
             <div className={styles.flexContainer}>
               <div className={styles.card}></div>
