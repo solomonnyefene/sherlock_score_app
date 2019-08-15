@@ -116,7 +116,7 @@ export default class ConfigureDestination extends Component {
     });
 
     const title = (
-      <h1 className={styles.pageTitle}>
+      <h1 className={styles.title}>
         <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
           Connections
         </Link>
@@ -138,13 +138,17 @@ export default class ConfigureDestination extends Component {
             }!`}
           />
         )}
-        <div className={styles.content}>
-          <div className={styles.card}>
-            <h1 className={styles.title}>Configure {provider.readableName}</h1>
-            <span className={styles.description}>
-              Please configure each score profile you'd like to sync.
-            </span>
-            {scores}
+        <div className={styles.container}>
+          <div className={styles.connectionTitle}></div>
+          <div className={styles.flexContainer}>
+            <div className={styles.card} style={{ width: '100px', backgroundColor: 'red' }}></div>
+            <div className={styles.card}>
+              <h1 className={styles.title}>Configure {provider.readableName}</h1>
+              <p className={styles.description}>
+                Please configure each score profile you'd like to sync.
+              </p>
+              {scores}
+            </div>
           </div>
         </div>
       </div>
