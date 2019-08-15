@@ -14,7 +14,7 @@ const providers = [
     name: "segment",
     readableName: "Segment",
     description:
-      "Send Sherlock data back to Segment and send it to any Segment destination",
+      "Send Sherlock data back to Segment and send it to any Segment destination.",
     icon: segmentIcon
   },
   {
