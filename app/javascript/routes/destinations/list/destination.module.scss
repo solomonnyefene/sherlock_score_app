@@ -21,8 +21,15 @@
     vertical-align: middle;
     background-size: contain;
     background-repeat: no-repeat;
-    margin-right: 24px;
+    margin-bottom: 10px;
     background-position: 50%;
+  }
+
+  .titleContainer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 15px;
   }
 
   h1.name {
@@ -36,8 +43,6 @@
 
   .right {
     display: flex;
-    flex-direction: row;
-    align-items: center;
 
     .circle {
       background-color: #4BC19F;
@@ -49,15 +54,8 @@
 
     .count {
       font-size: 14px;
-      line-height: 14x;
-      margin-right: 16px;
+      line-height: 14px;
       font-style: italic;
-    }
-
-    .arrow {
-      height: 48px;
-      width: 48px;
-      color: #DCDCDC;
     }
   }
 }

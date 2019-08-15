@@ -50,9 +50,6 @@ export default class Destination extends Component {
       <div className={styles.right}>
         <div className={styles.circle} />
         <span className={styles.count}>{count} score profiles synced</span>
-        <span className={styles.arrow}>
-          <MaterialIcon icon="keyboard_arrow_right" size={48} />
-        </span>
       </div>
     );
   };
@@ -78,15 +75,17 @@ export default class Destination extends Component {
         onClick={this.onConfigureClick}
         className={classNames(styles.destination, { [styles.connected]: !!id })}
       >
-        <div
-          className={styles.icon}
-          style={{ backgroundImage: `url(${icon})` }}
-        />
+        <div className={styles.titleContainer}>
+          <div
+            className={styles.icon}
+            style={{ backgroundImage: `url(${icon})` }}
+          />
+          {!!id ? this.renderScoreCount() : this.renderConnect()}
+        </div>
         <div>
           <h1 className={styles.name}>{readableName}</h1>
           <span className={styles.description}>{description}</span>
         </div>
-        {!!id ? this.renderScoreCount() : this.renderConnect()}
       </div>
     );
   }
