@@ -646,7 +646,8 @@ module Query
     def profile_list_join
       %[LEFT JOIN (
           SELECT GROUP_CONCAT(DISTINCT profile_id) profile_ids, group_id
-          FROM group_calculations
+          FROM user_groups
+            INNER JOIN profile_users USING (user_id)
           GROUP BY group_id
         ) profiles ON groups.id = profiles.group_id
       ]
