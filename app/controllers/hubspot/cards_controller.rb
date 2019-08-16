@@ -38,12 +38,15 @@ module Hubspot
             include: {
               activation_rate: true,
               adoption_rate_recent: true,
+              adoption_rate_overall: true,
               display_name: true,
               first_seen: true,
               frequency: true,
               group_id: true,
               id: true,
+              last_seen: true,
               score: true,
+              score_change: true,
               segments: true
             }
           ).first&.symbolize_keys

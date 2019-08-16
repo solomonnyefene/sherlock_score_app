@@ -41,10 +41,13 @@ module Hubspot
               activation_rate: true,
               active_users: true,
               adoption_rate_recent: true,
+              adoption_rate_overall: true,
               first_seen: true,
               frequency: true,
               id: true,
+              last_seen: true,
               score: true,
+              score_change: true,
               segments: true,
               total_users: true
             }

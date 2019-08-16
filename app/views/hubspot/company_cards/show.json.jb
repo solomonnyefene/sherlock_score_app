@@ -3,10 +3,13 @@
     {
       activation_rate: percentage(score[:activation_rate]),
       active_users: score[:active_users],
+      adoption_rate_all_time: percentage(score[:adoption_rate_overall]),
       adoption_rate_recent: percentage(score[:adoption_rate_recent]),
       frequency: score[:frequency],
+      last_active: score[:last_seen] ? time_ago_in_words(score[:last_seen]) + ' ago' : 'Unknown',
       objectId: score[:score_id],
       score: percentage(score[:score]),
+      score_change: percentage(score[:score_change]),
       segments: score[:segments],
       tenure: time_ago_in_words(score[:tenure]),
       title: score[:score_name],
