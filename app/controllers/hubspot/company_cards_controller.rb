@@ -23,7 +23,7 @@ module Hubspot
 
     def scores
       @scores ||= product.query do |query|
-        group_id = query.users(matches: params[:domain], include: { group_id: true }).first
+        group_id = query.users(matches: params[:domain], include: { group_id: true }).all.last
         return [] unless group_id
         ids = query
               .groups(group_id: group_id['group_id'], include: { profile_list: true })
