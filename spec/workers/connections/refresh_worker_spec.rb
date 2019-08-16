@@ -1,60 +1,58 @@
 require 'rails_helper'
 
 RSpec.describe Connections::RefreshWorker do
+  let!(:group) do
+    fixtures
+      .group('Test', 1)
+      .users(user)
+      .calculations(profile.id, score_change: 1)
+  end
+  let!(:group_no_change) do
+    fixtures.group('no-change', 2).users(user_no_change)
+  end
+  let!(:score_connection) do
+    create :connection,
+      active: true,
+      integration: 'intercom',
+      product: score.product,
+      score: score
+  end
+  let!(:user) do
+    fixtures
+      .user('1', 1)
+      .profiles(profile)
+      .calculations(profile.id, score_change: 1)
+  end
+  let!(:user_no_change) do
+    fixtures
+      .user('2', 2)
+      .profiles(profile)
+  end
+  let(:profile) { fixtures.profile(score.id) }
   let(:score) { create :score }
   let(:worker) { Connections::IntercomFanoutWorker }
 
-  before do
-    allow(worker).to receive(:perform_at)
-    Timecop.freeze(Time.zone.now)
-  end
-
-  after do
-    Timecop.return
-  end
-
-  subject do
-    described_class.new.perform(
-      integrations: %i[intercom],
-      score_id: score.id
-    )
-  end
-
   describe '.perform' do
-    let!(:group) do
-      fixtures
-        .group('Test')
-        .users(user)
-        .calculations(profile.id, score_change: 1)
+    let(:params) do
+      {
+        integrations: %i[intercom],
+        score_id: score.id
+      }
     end
-    let!(:group_no_change) do
-      fixtures.group('no-change').users(user_no_change)
-    end
-    let!(:score_connection) do
-      create :connection,
-        active: true,
-        integration: 'intercom',
-        product: score.product,
-        score: score
-    end
-    let!(:user) do
-      fixtures
-        .user('1')
-        .profiles(profile)
-        .calculations(profile.id, score_change: 1)
-    end
-    let!(:user_no_change) do
-      fixtures
-        .user('2')
-        .profiles(profile)
-    end
-    let(:profile) { fixtures.profile(score.id) }
+
+    subject { described_class.new.perform(params) }
 
     describe 'with an active integration' do
       let!(:subscription) { create :subscription, account: score.product.account }
 
       before do
+        allow(worker).to receive(:perform_at)
+        Timecop.freeze(Time.zone.now)
         subject
+      end
+
+      after do
+        Timecop.return
       end
 
       it 'calls the matching worker for that score' do
@@ -114,6 +112,7 @@ RSpec.describe Connections::RefreshWorker do
       let!(:subscription) { create :subscription, account: score.product.account, status: :canceled }
 
       before do
+        allow(worker).to receive(:perform_at)
         allow_any_instance_of(described_class).to receive(:log)
       end
 
@@ -130,13 +129,17 @@ RSpec.describe Connections::RefreshWorker do
 
     describe 'when running a full sync' do
       let!(:subscription) { create :subscription, account: score.product.account }
-
-      before do
-        described_class.new.perform(
+      let(:params) do
+        {
           full: true,
           integrations: %i[intercom],
           score_id: score.id
-        )
+        }
+      end
+
+      before do
+        allow(worker).to receive(:perform_at)
+        subject
       end
 
       it 'sends all the users to the worker' do
@@ -146,8 +149,8 @@ RSpec.describe Connections::RefreshWorker do
             kind_of(Float),
             a_hash_including(
               users: [
-                a_hash_including('tracking_id' => '1'),
-                a_hash_including('tracking_id' => '2')
+                a_hash_including('tracking_id' => '2'),
+                a_hash_including('tracking_id' => '1')
               ]
             )
           )
@@ -160,8 +163,8 @@ RSpec.describe Connections::RefreshWorker do
             kind_of(Float),
             a_hash_including(
               groups: [
-                a_hash_including('tracking_id' => 'Test'),
-                a_hash_including('tracking_id' => 'no-change')
+                a_hash_including('tracking_id' => 'no-change'),
+                a_hash_including('tracking_id' => 'Test')
               ]
             )
           )

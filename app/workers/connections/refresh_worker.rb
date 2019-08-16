@@ -126,6 +126,7 @@ module Connections
       def all_users
         @all_users ||= @query.users(
           adoption_lookback: score.lookback,
+          order_by: :id,
           profile_id: score.id,
           profile_only: true,
           score_changed: changes_only,
@@ -150,6 +151,7 @@ module Connections
       def all_groups
         @all_groups ||= @query.groups(
           adoption_lookback: score.lookback,
+          order_by: :id,
           profile_id: score.id,
           profile_only: true,
           score_changed: changes_only,
