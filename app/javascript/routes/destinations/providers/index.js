@@ -46,7 +46,6 @@ const providers = [
     icon: appcuesIcon
   },
   {
-    beta: true,
     name: "hubspot",
     readableName: "Hubspot",
     description: "Send Sherlock data to Hubspot contacts.",
