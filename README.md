@@ -154,3 +154,25 @@ $ git push origin production -f
 ```
 
 Production is located at https://app.sherlockscore.com/
+
+#### Front-end
+
+We are moving towards a cleaner front-end design system, making use of atomic components to
+assemble UIs.
+
+The first step when working on new or existing components is to check Storybook.
+
+```console
+yarn run storybook:dev
+```
+
+And then visit the [Storybook UI](http://localhost:6006).
+
+This lists all the components in our design system. If the components you need don't exist
+yet, feel free to create them and add a story too (the file suffix is `stories.js`).
+
+This is a great way to be able to build your components separate from the data fetching
+step so can often be a good way to make progress when the API endpoint isn't ready.
+
+Storybook gets deployed to `https://sherlockscore.github.io/score-app` via TravisCI so will
+always display the latest version.

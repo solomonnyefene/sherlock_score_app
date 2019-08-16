@@ -1,29 +1,29 @@
 dist: xenial
 sudo: false
-
-# Only build one master branch merges.
 branches:
   only:
   - master
-
 services:
-  - mysql
-
+- mysql
 language: ruby
 cache: bundler
 rvm:
-  - 2.6.2
+- 2.6.2
 before_script:
-  - cp .env.sample .env
-  - bin/rake db:create
-  - bin/rake db:migrate
+- cp .env.sample .env
+- bin/rake db:create
+- bin/rake db:migrate
 script:
-  - bin/bundle exec danger
-  - bin/bundle exec rspec
-
+- bin/bundle exec danger
+- bin/bundle exec rspec
+deploy:
+  provider: script
+  script: yarn run storybook:deploy-ci
+  on:
+    branch: master
 notifications:
   slack: km:nhbSDlrPk0kARC9Ekc0ewSe7
-
 env:
   global:
   - RAILS_ENV=test
+  - secure: vBUjmIudxNAXFFrWDkcoqoe2KYVkXBfjMuS75bcu029Ogvk1fksWAsXVt9+OkjpqciUsUn6Sg7xCC03NR9WrhVQWOifRV7tYBRROz61WdpPPz/ZGmoN4uDoMlf+svF/SeFUid7fgK631FvXdK31lAKV4bGvBSCMblpX2YsgoUlCxIK2uzSul5J0sE/qki5OEAYandwsXY2TOVcebCRzzZD9HszsWQCzi9vdC+4N3x8dUJBxHOhVA1IdZbLf7R155qP2NATgEJ85z1vqSOmYCoEdHs/FjUeb7FnWzEdWo48RercStVAqZr3z2NUzaSoDKQ7YvmskL0CiIApOaMdRADx5Lfl7dIcqkTxu5cGaVpU8gfUBq2kRiBlpxUCWde18akYSgjehVyDtcj4MN5e+Tef7kytSgDW0HsCCuMNYvbqNYMjSOclTZefTqU2VhpBZo2kqnMKaF6MM/qNDaZnkcYcM639qeNDlNvFVkxaolrm6An7wfKyRwDEZlkS932MZK5ucANfHV8nEK2R9eesjyYVs4y9OWaGxuG4kAMEqY4QR0Omx2UvUE7GdNzbUz38gFfZm0qe4nhVRbf5/oJ3Fxju0mNfTbEWdCjG+/wIX9HN1UQc8OesD3S8j4WHTa5+vhlTRIplhxOup6zpCXb/b0O/pqoT+lfKkpXBFIkEEH0w8=

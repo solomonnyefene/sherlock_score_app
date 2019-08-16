@@ -2,7 +2,9 @@
   "name": "score-app-rails",
   "private": true,
   "scripts": {
-    "storybook:build": "build-storybook -c config/storybook -o build/storybook",
+    "storybook:build": "build-storybook -c config/storybook -o .out",
+    "storybook:deploy": "yarn run storybook:build && storybook-to-ghpages -existing-output-dir=.out",
+    "storybook:deploy-ci": "yarn run storybook:build && storybook-to-ghpages --ci -existing-output-dir=.out",
     "storybook:dev": "start-storybook -p 6006 -c config/storybook"
   },
   "dependencies": {
@@ -40,6 +42,7 @@
     "@storybook/addon-viewport": "^5.2.0-beta.19",
     "@storybook/addons": "^5.2.0-beta.19",
     "@storybook/react": "^5.2.0-beta.19",
+    "@storybook/storybook-deployer": "^2.8.1",
     "axios": "^0.18.1",
     "babel-preset-mobx": "^1.0.3",
     "backbone": "^1.3.3",

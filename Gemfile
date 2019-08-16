@@ -68,3 +68,5 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
+
+gem "travis", "~> 1.8"
