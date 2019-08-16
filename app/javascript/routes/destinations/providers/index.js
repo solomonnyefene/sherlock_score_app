@@ -3,6 +3,7 @@
  * the SCAR backend and adjusted to the product depending on feature flags, plan, etc.
  */
 import appcuesIcon from "./appcues.png";
+import hubspotIcon from "./hubspot.jpg";
 import intercomIcon from "./intercom.png";
 import salesforceIcon from "./salesforce.svg";
 import segmentIcon from "./segment.png";
@@ -49,7 +50,7 @@ const providers = [
     name: "hubspot",
     readableName: "Hubspot",
     description: "Send Sherlock data to Hubspot contacts.",
-    icon: ""
+    icon: hubspotIcon
   }
 ];
 
