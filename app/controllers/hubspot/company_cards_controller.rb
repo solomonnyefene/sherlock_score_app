@@ -26,14 +26,14 @@ module Hubspot
         group_id = query.users(matches: params[:domain], include: { group_id: true }).first
         return [] unless group_id
         ids = query
-              .groups(id: group_id['group_id'], include: { profile_list: true })
+              .groups(group_id: group_id['group_id'], include: { profile_list: true })
               .first
         return [] unless ids
         product.scores.where(id: ids['profile_ids']&.split(',')).map do |score|
           result = query.groups(
             adoption_lookback: score.lookback,
+            group_id: group_id['group_id'],
             lookback: score.lookback,
-            matches: params[:email],
             profile_id: score.id,
             profile_only: true,
             respect_blacklist: false,
