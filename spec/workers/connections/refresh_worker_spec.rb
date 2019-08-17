@@ -32,7 +32,7 @@ RSpec.describe Connections::RefreshWorker do
   let(:score) { create :score }
   let(:worker) { Connections::IntercomFanoutWorker }
 
-  describe '.perform' do
+  describe '#perform' do
     let(:params) do
       {
         integrations: %i[intercom],
@@ -168,6 +168,22 @@ RSpec.describe Connections::RefreshWorker do
               ]
             )
           )
+      end
+    end
+  end
+
+  describe '.perform_async' do
+    subject { described_class.perform_async({ score_id: score.id }) }
+
+    describe 'with an active integration' do
+      let!(:subscription) { create :subscription, account: score.product.account }
+
+      before do
+        allow(worker).to receive(:perform_at)
+      end
+
+      it 'does not error' do
+        expect { subject }.not_to raise_error
       end
     end
   end

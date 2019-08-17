@@ -13,10 +13,11 @@ module Connections
       segment: SegmentWorker
     }.freeze
 
-    def perform(integrations: WORKERS.keys, full: false, score_id:)
-      self.full = full
-      self.integrations = integrations
-      self.score_id = score_id
+    def perform(params)
+      params.symbolize_keys!
+      self.full = params[:full] || false
+      self.integrations = params[:integrations] || WORKERS.keys
+      self.score_id = params[:score_id]
 
       unless authorized?
         return log([

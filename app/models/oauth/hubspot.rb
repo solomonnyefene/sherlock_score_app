@@ -20,11 +20,11 @@ module Oauth
         metadata: auth['extra']
       )
       product.scores.each do |score|
-        Connections::RefreshWorker.perform_async(
+        Connections::RefreshWorker.perform_async({
           full: true,
           integrations: %i[hubspot],
           score_id: score.id
-        )
+        })
       end
     end
 
