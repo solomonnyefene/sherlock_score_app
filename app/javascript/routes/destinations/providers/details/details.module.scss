@@ -1,0 +1,19 @@
+article {
+  font-size: 16px;
+  line-height: 24px;
+
+  h1 {
+    font-size: 32px;
+    line-height: 64px;
+  }
+
+  p {
+    margin-top: 10px;
+  }
+
+  ul {
+    margin: 20px 0;
+    list-style-type: disc;
+    list-style-position: inside;
+  }
+}
