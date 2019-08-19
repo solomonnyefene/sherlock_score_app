@@ -5,9 +5,13 @@ export default (
   <article>
     <h1>{'What Sherlock <> Intercom does'}</h1>
     <p>
-      By integrating Sherlock with Intercom you will start transfering
-      all the key Sherlock scores and metrics to you user and company records
-      in Intercom and be able to use a custom Sherlock widget in the Intercom Inbox.
+      {'By integrating Sherlock with Intercom you will '}
+      <strong>
+        start transfering all the key Sherlock scores and metrics
+        to you user and company records in Intercom
+      </strong>
+      {' and be able to use a custom Sherlock widget in the '}
+      <strong>Intercom Inbox</strong>.
     </p>
     <p>
       By shipping key Sherlock metrics (Engagement scores, Activation, Adoption,
