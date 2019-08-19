@@ -153,7 +153,9 @@ export default class ConfigureDestination extends Component {
               </div>
             </div>
             <div className={styles.flexContainer}>
-              <div className={styles.card}></div>
+              <div className={styles.card}>
+                {provider.details}
+              </div>
               <div className={styles.card}>
                 <h1 className={styles.title}>Configure {provider.readableName}</h1>
                 <p className={styles.description}>
