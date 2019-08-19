@@ -8,6 +8,8 @@ import salesforceIcon from "./assets/salesforce.svg";
 import segmentIcon from "./assets/segment.png";
 import slackIcon from "./assets/slack.png";
 
+import intercomDetails from "./details/intercom";
+
 const providers = [
   {
     name: "slack",
@@ -19,7 +21,8 @@ const providers = [
     name: "intercom",
     readableName: "Intercom",
     description: "Send Sherlock data to intercom for even better message targeting.",
-    icon: intercomIcon
+    icon: intercomIcon,
+    details: intercomDetails
   },
   {
     beta: true,
