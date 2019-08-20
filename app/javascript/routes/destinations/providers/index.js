@@ -8,6 +8,7 @@ import salesforceIcon from "./assets/salesforce.svg";
 import segmentIcon from "./assets/segment.png";
 import slackIcon from "./assets/slack.png";
 
+import appcuesDetails from "./details/appcues";
 import intercomDetails from "./details/intercom";
 import salesforceDetails from "./details/salesforce";
 import segmentDetails from "./details/segment";
@@ -53,7 +54,8 @@ const providers = [
     name: "appcues",
     readableName: "Appcues",
     description: "Send Sherlock data to Appcues for more targeted product adoption.",
-    icon: appcuesIcon
+    icon: appcuesIcon,
+    details: appcuesDetails
   },
 ];
 
