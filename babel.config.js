@@ -1,9 +1,9 @@
 module.exports = function(api) {
-  var validEnv = ['development', 'test', 'production']
-  var currentEnv = api.env()
-  var isDevelopmentEnv = api.env('development')
-  var isProductionEnv = api.env('production')
-  var isTestEnv = api.env('test')
+  var validEnv = ['development', 'test', 'production'];
+  var currentEnv = api.env();
+  var isDevelopmentEnv = api.env('development');
+  var isProductionEnv = api.env('production');
+  var isTestEnv = api.env('test');
 
   if (!validEnv.includes(currentEnv)) {
     throw new Error(
@@ -12,7 +12,7 @@ module.exports = function(api) {
         '"test", and "production". Instead, received: ' +
         JSON.stringify(currentEnv) +
         '.'
-    )
+    );
   }
 
   return {
@@ -36,9 +36,11 @@ module.exports = function(api) {
         }
       ],
       require('@babel/preset-react').default,
-      require('mobx').default
+      require('mobx').default,
+      '@emotion/babel-preset-css-prop'
     ].filter(Boolean),
     plugins: [
+      'emotion',
       require('babel-plugin-macros'),
       require('@babel/plugin-syntax-dynamic-import').default,
       isTestEnv && require('babel-plugin-dynamic-import-node'),
@@ -46,7 +48,7 @@ module.exports = function(api) {
       [
         require('@babel/plugin-proposal-decorators'),
         {
-          'legacy': true
+          legacy: true
         }
       ],
       [
@@ -77,5 +79,5 @@ module.exports = function(api) {
       ],
       require('@babel/plugin-proposal-export-namespace-from').default
     ].filter(Boolean)
-  }
-}
+  };
+};

@@ -1,15 +1,34 @@
 import React from 'react';
-import style from './heading.module.scss';
-import classNames from 'classnames';
+import { css } from 'components/styling';
 
-const Heading = ({ size='medium', children }) => {
-  const headerClasses = classNames(style.header, style[size]);
+const header = css`
+  align-items: center;
+  background-color: #fff;
+  border-bottom: 1px solid #dcdcdc;
+  display: flex;
+  height: 80px;
+  padding-left: 32px;
+`;
 
+const large = css`
+  height: 100px;
+`;
+
+const Heading = ({ children, size = 'medium' }) => {
+  const styles = [header];
+  if (size === 'large') styles.push(large);
   return (
-    <div className={ headerClasses }>
-      <h1 className={ style.title }>{ children }</h1>
+    <div css={styles}>
+      <h1
+        css={css`
+          color: #51596d;
+          font-size: 20px;
+        `}
+      >
+        {children}
+      </h1>
     </div>
   );
-}
+};
 
 export default Heading;
