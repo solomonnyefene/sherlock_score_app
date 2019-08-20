@@ -104,9 +104,9 @@ export default class ConfigureDestination extends Component {
         <h1 className={styles.title}>Connect {provider.readableName}</h1>
         <Button
           varienty="primary"
-          style={{ marginTop: '20px' }}
-          key={`connect-provider-${provider.name}`}
           onClick={onConnectClick}
+          className={styles.connectButton}
+          key={`connect-provider-${provider.name}`}
         >
           {`Sign into ${provider.readableName}`}
         </Button>
