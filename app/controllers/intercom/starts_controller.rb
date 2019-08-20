@@ -13,6 +13,7 @@ module Intercom
           matches: params[:customer][:user_id],
           include: { profile_list: true }
         ).first&.symbolize_keys
+        break unless profile_ids
         @scores = @product.scores.where(id: profile_ids[:profile_ids]&.split(',')) if profile_ids
 
         @user = query.users(

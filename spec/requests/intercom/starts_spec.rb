@@ -199,4 +199,25 @@ RSpec.describe 'intercom/start' do
         .to eq "Can't find this user in Sherlock."
     end
   end
+
+  describe 'when the tracked user does not exist in the profile' do
+    let(:request_body) do
+      default_request_body.merge(
+        customer: { user_id: 'no-user@example.com' }
+      )
+    end
+
+    before do
+      post url, params: request_body, as: :json
+    end
+
+    it 'returns a 200 status' do
+      expect(response.status).to eq 200
+    end
+
+    it 'displays a Not Found message' do
+      expect(json[:canvas][:content][:components][0][:text])
+        .to eq "Can't find this user in Sherlock."
+    end
+  end
 end
