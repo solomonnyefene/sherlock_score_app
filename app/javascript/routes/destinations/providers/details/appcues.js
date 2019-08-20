@@ -5,7 +5,7 @@ export default (
   <article>
     <h1>{'What Sherlock <> Appcues does'}</h1>
     <p>
-      By connecting your Sherlock account to
+      {'By connecting your Sherlock account to '}
       <a href="https://www.appcues.com/">Appcues</a>,
       you will be able to send your Sherlock scores and
       segments to Appcues - where you will be able to target
