@@ -1,11 +1,11 @@
 import React from 'react';
 
-import './details.module.scss';
+import styles from './details.module.scss';
 import Intercom1 from '../../../../../assets/images/connection_intercom_1.png';
 import Intercom2 from '../../../../../assets/images/connection_intercom_2.png';
 
 export default (
-  <article>
+  <article className={styles.connectionDetails}>
     <h1>{'What Sherlock <> Intercom does'}</h1>
     <p>
       {'By integrating Sherlock with Intercom you will '}

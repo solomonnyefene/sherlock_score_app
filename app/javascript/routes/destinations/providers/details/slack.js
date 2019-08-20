@@ -1,10 +1,10 @@
 import React from 'react';
 
-import './details.module.scss';
+import styles from './details.module.scss';
 import Slack1 from '../../../../../assets/images/connection_slack_1.png';
 
 export default (
-  <article>
+  <article className={styles.connectionDetails}>
     <h1>{'What Sherlock <> Slack does'}</h1>
     <p>
       Slack is quickly becoming our central hub for all important
