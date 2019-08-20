@@ -139,11 +139,11 @@ class Router extends Component {
           path="/scores/:id/destinations"
           render={props => <Destinations {...props} {...routeProps} />}
         />
-        {/* <Route
+        <Route
           exact
           path="/scores/:id/destinations/:provider/connect"
           component={ConnectDestination}
-        /> */}
+        />
         <Route
           exact
           path="/scores/:id/destinations/:provider"
