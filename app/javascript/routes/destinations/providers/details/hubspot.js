@@ -1,11 +1,11 @@
 import React from 'react';
 
-import './details.module.scss';
+import styles from './details.module.scss';
 import Hubspot1 from '../../../../../assets/images/connection_hubspot_1.png';
 import Hubspot2 from '../../../../../assets/images/connection_hubspot_2.png';
 
 export default (
-  <article>
+  <article className={styles.connectionDetails}>
     <h1>{'What Sherlock <> Hubspot does'}</h1>
     <p>
       {'By integrating Sherlock with Hubspot you will '}

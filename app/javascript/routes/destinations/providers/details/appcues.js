@@ -1,10 +1,10 @@
 import React from 'react';
 
-import './details.module.scss';
+import styles from './details.module.scss';
 import Appcues1 from '../../../../../assets/images/connection_appcues_1.png';
 
 export default (
-  <article>
+  <article className={styles.connectionDetails}>
     <h1>{'What Sherlock <> Appcues does'}</h1>
     <p>
       {'By connecting your Sherlock account to '}

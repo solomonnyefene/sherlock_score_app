@@ -1,10 +1,10 @@
 import React from 'react';
 
-import './details.module.scss';
+import styles from './details.module.scss';
 import Salesforce1 from '../../../../../assets/images/connection_salesforce_1.png';
 
 export default (
-  <article>
+  <article className={styles.connectionDetails}>
     <h1>{'What Sherlock <> Salesforce does'}</h1>
     <p>
       With this integration, you can send the
