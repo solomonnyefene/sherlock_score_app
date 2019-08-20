@@ -1,5 +1,7 @@
 import React from 'react';
+
 import './details.module.scss';
+import Salesforce1 from '../../../../../assets/images/connection_salesforce_1.png';
 
 export default (
   <article>
@@ -38,7 +40,9 @@ export default (
         We send a user and account's last active date.
       </li>
     </ul>
-    {/* @TODO add <img /> */}
+    <figure>
+      <img src={Salesforce1} />
+    </figure>
     <p>
       {'To learn how to configure this connection, see this '}
       <a href="https://support.sherlockscore.com/en/articles/3028036-connecting-to-salesforce">doc</a>.
