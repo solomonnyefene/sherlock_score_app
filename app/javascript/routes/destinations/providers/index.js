@@ -9,6 +9,7 @@ import segmentIcon from "./assets/segment.png";
 import slackIcon from "./assets/slack.png";
 
 import intercomDetails from "./details/intercom";
+import segmentDetails from "./details/segment";
 import slackDetails from "./details/slack";
 
 const providers = [
@@ -43,7 +44,8 @@ const providers = [
     name: "segment",
     readableName: "Segment",
     description: "Make customer communication better with Sherlock scores.",
-    icon: segmentIcon
+    icon: segmentIcon,
+    details: segmentDetails
   },
   {
     name: "appcues",
