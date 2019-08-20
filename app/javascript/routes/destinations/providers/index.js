@@ -9,6 +9,7 @@ import segmentIcon from "./assets/segment.png";
 import slackIcon from "./assets/slack.png";
 
 import intercomDetails from "./details/intercom";
+import salesforceDetails from "./details/salesforce";
 import segmentDetails from "./details/segment";
 import slackDetails from "./details/slack";
 
@@ -38,7 +39,8 @@ const providers = [
     name: "salesforce",
     readableName: "Salesforce",
     description: "You can push Sherlock data directly to your Salesforce account.",
-    icon: salesforceIcon
+    icon: salesforceIcon,
+    details: salesforceDetails
   },
   {
     name: "segment",
