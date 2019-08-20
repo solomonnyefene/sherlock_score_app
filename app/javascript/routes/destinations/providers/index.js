@@ -9,13 +9,15 @@ import segmentIcon from "./assets/segment.png";
 import slackIcon from "./assets/slack.png";
 
 import intercomDetails from "./details/intercom";
+import slackDetails from "./details/slack";
 
 const providers = [
   {
     name: "slack",
     readableName: "Slack",
     description: "Get important product engagement alerts in Slack.",
-    icon: slackIcon
+    icon: slackIcon,
+    details: slackDetails
   },
   {
     name: "intercom",
