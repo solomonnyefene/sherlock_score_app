@@ -1,13 +1,16 @@
 import React, { Component } from "react";
-import styles from "./destination.module.scss";
-import { groupBy } from "lodash";
-import { injectStores } from "lib/stores";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
+import { withRouter } from 'react-router-dom';
+import { groupBy } from "lodash";
+
+import styles from "./destination.module.scss";
+import { injectStores } from "lib/stores";
 
 const stores = {
   scoresStore: "scoresStore"
 };
 
+@withRouter
 @injectStores(stores)
 @observer
 export default class Destination extends Component {
@@ -26,14 +29,15 @@ export default class Destination extends Component {
     e.preventDefault();
 
     const {
+      history,
       authorization: { id, integration },
-      scoresStore
+      scoresStore: { currentScoreId }
     } = this.props;
 
     if (id) {
-      window.location = `/scores/${
-        scoresStore.currentScoreId
-      }/destinations/${integration}/configure`;
+      history.push(
+        `/scores/${currentScoreId}/destinations/${integration}`
+      );
     }
   };
 
