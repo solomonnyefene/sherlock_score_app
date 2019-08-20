@@ -9,6 +9,7 @@ import segmentIcon from "./assets/segment.png";
 import slackIcon from "./assets/slack.png";
 
 import appcuesDetails from "./details/appcues";
+import hubspotDetails from "./details/hubspot";
 import intercomDetails from "./details/intercom";
 import salesforceDetails from "./details/salesforce";
 import segmentDetails from "./details/segment";
@@ -34,7 +35,8 @@ const providers = [
     name: "hubspot",
     readableName: "Hubspot",
     description: "Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.",
-    icon: ""
+    icon: "",
+    details: hubspotDetails
   },
   {
     name: "salesforce",
