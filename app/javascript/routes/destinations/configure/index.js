@@ -1,5 +1,5 @@
 import React, { Fragment, Component } from "react";
-import { Link } from "react-router-dom";
+import { withRouter, Link } from "react-router-dom";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
 import qs from "qs";
 
@@ -16,6 +16,7 @@ const stores = {
   scoresStore: "scoresStore"
 };
 
+@withRouter
 @injectStores(stores)
 @observer
 export default class ConfigureDestination extends Component {
@@ -74,6 +75,21 @@ export default class ConfigureDestination extends Component {
     return qs.parse(searchString.substring(1));
   }
 
+  renderSlack = () => {
+    const { history } = this.props;
+
+    const handleClick = () => history.push(`/alerts`);
+
+    return (
+      <Fragment>
+        {`Please create Slack alerts in `}
+        <span className={styles.link} onClick={handleClick}>
+          Alerts
+        </span>.
+      </Fragment>
+    );
+  };
+
   renderScores = (provider) => {
     const { authorization, connections } = this.state;
     const { scoresStore } = this.props;
@@ -114,15 +130,22 @@ export default class ConfigureDestination extends Component {
     );
   };
 
-  renderConfigure = (provider) => (
-    <Fragment>
-      <h1 className={styles.title}>Configure {provider.readableName}</h1>
-      <p className={styles.description}>
-        Please configure each score profile you'd like to sync.
-      </p>
-      {this.renderScores(provider)}
-    </Fragment>
-  );
+  renderConfigure = (provider) => {
+    const isSlack = provider.name === 'slack';
+
+    return (
+      <Fragment>
+        <h1 className={styles.title}>Configure {provider.readableName}</h1>
+        <p className={styles.description}>
+          {isSlack
+            ? this.renderSlack()
+            : 'Please configure each score profile you\'d like to sync.'
+          }
+        </p>
+        {!isSlack && this.renderScores(provider)}
+      </Fragment>
+    );
+  };
 
   render() {
     const { authorization } = this.state;
