@@ -1,5 +1,8 @@
 import React from 'react';
+
 import './details.module.scss';
+import Intercom1 from '../../../../../assets/images/connection_intercom_1.png';
+import Intercom2 from '../../../../../assets/images/connection_intercom_2.png';
 
 export default (
   <article>
@@ -23,8 +26,14 @@ export default (
       <li>Target users who are engaged or not engaged with different automated messaging</li>
       <li>Provide exceedingly relevant support right in Inbox</li>
     </ul>
-    {/* @TODO add <img /> */}
-    {/* @TODO add <img /> */}
+    <figure>
+      <img src={Intercom1} />
+      <figcaption>Sherlock data in Intercom</figcaption>
+    </figure>
+    <figure>
+      <img src={Intercom2} />
+      <figcaption>Sherlock in Intercom Inbox</figcaption>
+    </figure>
     <p>
       {'You can learn more in this '}
       <a href="https://support.sherlockscore.com/en/articles/3028031-connecting-sherlock-to-intercom">post</a>.
