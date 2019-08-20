@@ -1,19 +1,20 @@
-import React, { Fragment, Component } from "react";
-import { withRouter, Link } from "react-router-dom";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
-import qs from "qs";
+import React, { Fragment, Component } from 'react';
+import qs from 'qs';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter, Link } from 'react-router-dom';
 
-import styles from "./index.module.scss";
-import Score from "./score";
-import allProviders from "../providers";
-import Button from "components/button_with_icon";
-import Notification from "components/notification";
-import PageHeader from "components/page_header";
-import currentProductStore from "features/current_product/store";
-import { injectStores } from "lib/stores";
+import Button from 'components/button_with_icon';
+import Notification from 'components/notification';
+import PageHeader from 'components/page_header';
+import Score from './score';
+import Title from 'components/title';
+import allProviders from '../providers';
+import currentProductStore from 'features/current_product/store';
+import styles from './index.module.scss';
+import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: "scoresStore"
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
@@ -37,8 +38,8 @@ export default class ConfigureDestination extends Component {
       const providerParam = props.match.params.provider;
       const provider = allProviders.find(i => i.name === providerParam);
 
-      analytics.track("Destination integrated", {
-        "Destination name": provider.readableName
+      analytics.track('Destination integrated', {
+        'Destination name': provider.readableName
       });
     }
   }
@@ -59,7 +60,7 @@ export default class ConfigureDestination extends Component {
         currentProductStore.id
       }/connection_authorizations/${providerParam}`,
       {
-        credentials: "same-origin"
+        credentials: 'same-origin'
       }
     )
       .then(response => response.json())
@@ -85,12 +86,13 @@ export default class ConfigureDestination extends Component {
         {`Please create Slack alerts in `}
         <span className={styles.link} onClick={handleClick}>
           Alerts
-        </span>.
+        </span>
+        .
       </Fragment>
     );
   };
 
-  renderScores = (provider) => {
+  renderScores = provider => {
     const { authorization, connections } = this.state;
     const { scoresStore } = this.props;
 
@@ -110,14 +112,14 @@ export default class ConfigureDestination extends Component {
     });
   };
 
-  renderConnect = (provider) => {
+  renderConnect = provider => {
     const onConnectClick = () => {
       window.location = `/destinations/auth/${provider.name}`;
     };
 
     return (
       <Fragment>
-        <h1 className={styles.title}>Connect {provider.readableName}</h1>
+        <Title>Connect {provider.readableName}</Title>
         <Button
           varienty="primary"
           onClick={onConnectClick}
@@ -130,17 +132,16 @@ export default class ConfigureDestination extends Component {
     );
   };
 
-  renderConfigure = (provider) => {
+  renderConfigure = provider => {
     const isSlack = provider.name === 'slack';
 
     return (
       <Fragment>
-        <h1 className={styles.title}>Configure {provider.readableName}</h1>
+        <Title>Configure {provider.readableName}</Title>
         <p className={styles.description}>
           {isSlack
             ? this.renderSlack()
-            : 'Please configure each score profile you\'d like to sync.'
-          }
+            : "Please configure each score profile you'd like to sync."}
         </p>
         {!isSlack && this.renderScores(provider)}
       </Fragment>
@@ -161,7 +162,7 @@ export default class ConfigureDestination extends Component {
     } = this.props;
 
     if (!authorization) {
-      return "Loading...";
+      return 'Loading...';
     }
 
     const provider = allProviders.find(i => i.name === providerParam);
@@ -178,12 +179,12 @@ export default class ConfigureDestination extends Component {
     }
 
     const title = (
-      <h1 className={styles.title}>
+      <Title>
         <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
           Connections
         </Link>
         {` / ${provider.readableName}`}
-      </h1>
+      </Title>
     );
 
     return (
@@ -205,16 +206,16 @@ export default class ConfigureDestination extends Component {
                 style={{ backgroundImage: `url(${provider.icon})` }}
               />
               <div>
-                <h1 className={styles.title}>{provider.readableName}</h1>
+                <Title>{provider.readableName}</Title>
                 <p className={styles.description}>{provider.description}</p>
               </div>
             </div>
             <div className={styles.flexContainer}>
+              <div className={styles.card}>{provider.details}</div>
               <div className={styles.card}>
-                {provider.details}
-              </div>
-              <div className={styles.card}>
-                {connected ? this.renderConfigure(provider) : this.renderConnect(provider)}
+                {connected
+                  ? this.renderConfigure(provider)
+                  : this.renderConnect(provider)}
               </div>
             </div>
           </div>

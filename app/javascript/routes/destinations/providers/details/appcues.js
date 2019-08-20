@@ -1,11 +1,12 @@
 import React from 'react';
 
-import styles from './details.module.scss';
 import Appcues1 from '../../../../../assets/images/connection_appcues_1.png';
+import Title from 'components/title';
+import styles from './details.module.scss';
 
 export default (
   <article className={styles.connectionDetails}>
-    <h1>{'What Sherlock <> Appcues does'}</h1>
+    <Title>{'What Sherlock <> Appcues does'}</Title>
     <p>
       {'By connecting your Sherlock account to '}
       <a href="https://www.appcues.com/">Appcues</a>,
@@ -21,5 +22,5 @@ export default (
       {'To learn more about this connection, see this '}
       <a href="https://support.sherlockscore.com/en/articles/3028037-connecting-sherlock-with-appcues">doc</a>.
     </p>
-  </article>  
+  </article>
 );

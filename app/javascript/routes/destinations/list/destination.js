@@ -1,14 +1,15 @@
-import React, { Component } from "react";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
-import { withRouter } from 'react-router-dom';
+import React, { Component } from 'react';
 import cx from 'classnames';
-import { groupBy } from "lodash";
+import { groupBy } from 'lodash';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
-import styles from "./destination.module.scss";
-import { injectStores } from "lib/stores";
+import Title from 'components/title';
+import styles from './destination.module.scss';
+import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: "scoresStore"
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
@@ -33,16 +34,15 @@ export default class Destination extends Component {
       return null;
     }
 
-    history.push(
-      `/scores/${currentScoreId}/destinations/${provider}`,
-      { connected: !!id }
-    );
+    history.push(`/scores/${currentScoreId}/destinations/${provider}`, {
+      connected: !!id
+    });
   };
 
   renderScoreCount = () => {
     const { connections } = this.props.authorization;
     const activeConnections = connections.filter(c => c.active);
-    const connectionsByScore = groupBy(activeConnections, "score_id");
+    const connectionsByScore = groupBy(activeConnections, 'score_id');
     const count = Object.keys(connectionsByScore).length;
 
     return (
@@ -62,7 +62,7 @@ export default class Destination extends Component {
 
   renderExtensionMessage = () => (
     <div className={styles.right}>
-      <a 
+      <a
         target="_blank"
         className={styles.externalLink}
         href="https://chrome.google.com/webstore/detail/sherlock/anafhchpaoamodnanlgfnaockjlaplii"
@@ -74,7 +74,7 @@ export default class Destination extends Component {
 
   renderTopMessage = () => {
     const {
-      provider: { name },
+      provider: { name }
     } = this.props;
 
     return name === 'slack'
@@ -93,21 +93,18 @@ export default class Destination extends Component {
     });
 
     return (
-      <div
-        key={name}
-        onClick={this.handleClick}
-        className={containerClasses}
-      >
+      <div key={name} onClick={this.handleClick} className={containerClasses}>
         <div className={styles.titleContainer}>
           <div
             className={styles.icon}
             style={{ backgroundImage: `url(${icon})` }}
           />
-          {name === 'sherlock_chrome_extension' && this.renderExtensionMessage()}
+          {name === 'sherlock_chrome_extension' &&
+            this.renderExtensionMessage()}
           {!!id && this.renderTopMessage()}
         </div>
         <div>
-          <h1 className={styles.name}>{readableName}</h1>
+          <Title css={{ color: '#000' }}>{readableName}</Title>
           <span className={styles.description}>{description}</span>
         </div>
       </div>

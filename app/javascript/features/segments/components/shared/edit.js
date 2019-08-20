@@ -11,8 +11,10 @@ import Preview from 'features/segments/containers/shared/preview';
 
 import styles from 'features/segments/components/shared/edit.module.scss';
 
-const EXCEEDED_LIMIT_HEADLINE = 'You have met or exceeded your allowance of custom segments';
-const EXCEEDED_LIMIT_DESCRIPTION = 'To create more custom segments, upgrade your account, or delete existing custom segments.';
+const EXCEEDED_LIMIT_HEADLINE =
+  'You have met or exceeded your allowance of custom segments';
+const EXCEEDED_LIMIT_DESCRIPTION =
+  'To create more custom segments, upgrade your account, or delete existing custom segments.';
 
 @observer
 class Edit extends Component {
@@ -30,7 +32,7 @@ class Edit extends Component {
     segment: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
     editable: PropTypes.bool,
-    nameSegment: PropTypes.string,
+    nameSegment: PropTypes.string
   };
 
   static defaultProps = {
@@ -40,14 +42,14 @@ class Edit extends Component {
     onChangeName: noop,
     onChangeScope: noop,
     onSave: noop,
-    editable: true,
+    editable: true
   };
 
   state = {
-    filterUpdated: false,
+    filterUpdated: false
   };
 
-  handleSave () {
+  handleSave() {
     if (!this.props.isValid) {
       return;
     }
@@ -56,22 +58,22 @@ class Edit extends Component {
     analytics.track('Segment saved');
   }
 
-  handleUpdate () {
+  handleUpdate() {
     if (this.state.filterUpdated || this.props.nameSegment) {
       this.handleSave();
     }
   }
 
-  handleFilterChange () {
+  handleFilterChange() {
     this.setState({
-      filterUpdated: true,
+      filterUpdated: true
     });
   }
 
-  _renderCancel () {
+  _renderCancel() {
     return (
       <div
-        key='cancel'
+        key="cancel"
         onClick={this.props.onCancel}
         className={`${styles.button}`}
       >
@@ -80,10 +82,10 @@ class Edit extends Component {
     );
   }
 
-  _renderSave () {
+  _renderSave() {
     return (
       <div
-        key='save'
+        key="save"
         onClick={this.handleSave.bind(this)}
         className={`${styles.button} ${styles.action}`}
       >
@@ -92,72 +94,52 @@ class Edit extends Component {
     );
   }
 
-  _renderError () {
+  _renderError() {
     const { error, isValid } = this.props;
 
     return isValid ? null : <Notice type="error" message={error} />;
   }
 
-  _renderTitle () {
-    const {
-      name,
-      onChangeName,
-      titleComponent,
-      editable,
-    } = this.props;
+  _renderTitle() {
+    const { name, onChangeName, titleComponent, editable } = this.props;
 
-    const defaultTitleComponent = <SegmentTitle
-            title={name}
-            isEditable={editable}
-            actions={[
-              this._renderCancel(),
-              this._renderSave(),
-            ]}
-            onChangeName={onChangeName}
-          />;
+    const defaultTitleComponent = (
+      <SegmentTitle
+        title={name}
+        isEditable={editable}
+        actions={[this._renderCancel(), this._renderSave()]}
+        onChangeName={onChangeName}
+      />
+    );
 
     return titleComponent || defaultTitleComponent;
   }
 
-  _renderPersist () {
-    const {
-      filterUpdated,
-    } = this.state;
+  _renderPersist() {
+    const { filterUpdated } = this.state;
 
-    const {
-      simplified,
-      editable,
-      nameSegment,
-    } = this.props;
+    const { simplified, editable, nameSegment } = this.props;
 
-    return editable && simplified
-    ? (
+    return editable && simplified ? (
       <div className={styles.persistContainer}>
         <div
           onClick={this.handleUpdate.bind(this)}
-          className={`${styles.persistButton} ${(filterUpdated || nameSegment) && styles.active}`}
+          className={`${styles.persistButton} ${(filterUpdated ||
+            nameSegment) &&
+            styles.active}`}
         >
           Save Segment
         </div>
       </div>
-    )
-    : null;
+    ) : null;
   }
 
-  _renderPreview () {
-    const {
-      filterUpdated,
-    } = this.state;
+  _renderPreview() {
+    const { filterUpdated } = this.state;
 
-    const {
-      segment,
-      simplified,
-      editable,
-    } = this.props;
+    const { segment, simplified, editable } = this.props;
 
-    return (!editable || (simplified && !filterUpdated))
-    ? null
-    : (
+    return !editable || (simplified && !filterUpdated) ? null : (
       <div className={styles.preview}>
         <h1 className={styles.tableHeader}>Preview</h1>
         <Preview
@@ -169,12 +151,8 @@ class Edit extends Component {
     );
   }
 
-  render () {
-    const {
-      segment,
-      atLimit,
-      editable,
-    } = this.props;
+  render() {
+    const { segment, atLimit, editable } = this.props;
 
     if (atLimit) {
       return (
@@ -187,8 +165,8 @@ class Edit extends Component {
 
     return (
       <React.Fragment>
-        { this._renderTitle() }
-        { this._renderError() }
+        {this._renderTitle()}
+        {this._renderError()}
         <div className={styles.conditions}>
           <Conditions
             segment={segment}
@@ -196,10 +174,10 @@ class Edit extends Component {
             editable={editable}
           />
         </div>
-        { this._renderPersist() }
-        { this._renderPreview() }
+        {this._renderPersist()}
+        {this._renderPreview()}
       </React.Fragment>
-    )
+    );
   }
 }
 

@@ -1,13 +1,14 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import classnames from 'classnames';
 import Select from 'components/select';
-import unescape from 'unescape';
+import classnames from 'classnames';
 import isString from 'lodash/isString';
+import unescape from 'unescape';
 
 import Avatar from 'components/avatar';
-import styles from './avatar_box.module.scss';
 import MenuDropdown from './menu_dropdown';
+import Title from 'components/title';
+import styles from './avatar_box.module.scss';
 
 class AvatarBox extends Component {
   static propTypes = {
@@ -24,7 +25,7 @@ class AvatarBox extends Component {
     this.menuActions = actions.filter(action => !action.primary);
   }
 
-  onPress = (key) => {
+  onPress = key => {
     const selectedAction = this.props.action.find(action => action.key === key);
 
     if (selectedAction && selectedAction.onPress) {
@@ -34,7 +35,7 @@ class AvatarBox extends Component {
 
   render() {
     let { title, subtitle } = this.props;
-    title = isString(title) ? unescape(title): title;
+    title = isString(title) ? unescape(title) : title;
     subtitle = isString(subtitle) ? unescape(subtitle) : subtitle;
 
     const { primaryAction, menuActions } = this;
@@ -60,7 +61,7 @@ class AvatarBox extends Component {
         <div className={styles.photoContainer}>
           {menu}
           <Avatar {...this.props} />
-          <h1>{title}</h1>
+          <Title css={{ color: '#000' }}>{title}</Title>
           {subtitle ? <h2>{subtitle}</h2> : null}
         </div>
       </div>

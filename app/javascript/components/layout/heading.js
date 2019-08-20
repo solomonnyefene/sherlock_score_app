@@ -1,4 +1,5 @@
 import React from 'react';
+import Title from 'components/title';
 import { css } from 'components/styling';
 
 const header = css`
@@ -19,14 +20,9 @@ const Heading = ({ children, size = 'medium' }) => {
   if (size === 'large') styles.push(large);
   return (
     <div css={styles}>
-      <h1
-        css={css`
-          color: #51596d;
-          font-size: 20px;
-        `}
-      >
+      <Title css={{ color: '#51596d' }}>
         {children}
-      </h1>
+      </Title>
     </div>
   );
 };

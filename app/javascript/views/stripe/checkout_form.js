@@ -1,8 +1,10 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { injectStripe } from 'react-stripe-elements';
-import CheckoutFormField from './checkout_form_field';
+
 import CheckoutCardField from './checkout_card_field';
+import CheckoutFormField from './checkout_form_field';
+import Title from 'components/title';
 
 import styles from './checkout_form.module.scss';
 
@@ -43,7 +45,7 @@ class CheckoutForm extends Component {
     return (
       <div className={styles.container}>
         <form className={styles.form} onSubmit={e => this._onSubmit(e)}>
-          <h1>Credit Card</h1>
+          <Title css={{ padding: "20px 0 15px" }}>Credit Card</Title>
           <CheckoutFormField
             name="cardholder-name"
             placeholder="Jane Doe"

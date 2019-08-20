@@ -1,14 +1,15 @@
 import React from 'react';
 
-import styles from './details.module.scss';
 import Salesforce1 from '../../../../../assets/images/connection_salesforce_1.png';
+import Title from 'components/title';
+import styles from './details.module.scss';
 
 export default (
   <article className={styles.connectionDetails}>
-    <h1>{'What Sherlock <> Salesforce does'}</h1>
+    <Title>{'What Sherlock <> Salesforce does'}</Title>
     <p>
-      With this integration, you can send the
-      following Sherlock data to Salesforce:
+      With this integration, you can send the following Sherlock data to
+      Salesforce:
     </p>
     <ul>
       <li>
@@ -17,23 +18,26 @@ export default (
       </li>
       <li>
         <strong>{'Account Engagement scores: '}</strong>
-        With some of the integrations (Salesforce, Segment, Intercom),
-        you can also pass account scores.
+        With some of the integrations (Salesforce, Segment, Intercom), you can
+        also pass account scores.
       </li>
       <li>
         <strong>{'User/Account Segment presence: '}</strong>
         All integrations will add the Sherlock segments to which a user belongs
-        to user profiles. For example, if a user is in the Most Engaged segment in
-        Sherlock, that user will be tagged with that segment in integrated tool.
+        to user profiles. For example, if a user is in the Most Engaged segment
+        in Sherlock, that user will be tagged with that segment in integrated
+        tool.
       </li>
       <li>
         <strong>{'User/Account Activation rate: '}</strong>
-        Get the current Activation rate of any user/account in these other tools.
+        Get the current Activation rate of any user/account in these other
+        tools.
       </li>
       <li>
         <strong>{'User/Account Adoption rate: '}</strong>
         For each user/account you will get the adoption rate over the engagement
-        period as well as the adoption rate for the entire life of the user/account.
+        period as well as the adoption rate for the entire life of the
+        user/account.
       </li>
       <li>
         <strong>{'User/Account Last active: '}</strong>
@@ -45,7 +49,10 @@ export default (
     </figure>
     <p>
       {'To learn how to configure this connection, see this '}
-      <a href="https://support.sherlockscore.com/en/articles/3028036-connecting-to-salesforce">doc</a>.
+      <a href="https://support.sherlockscore.com/en/articles/3028036-connecting-to-salesforce">
+        doc
+      </a>
+      .
     </p>
-  </article>  
+  </article>
 );
