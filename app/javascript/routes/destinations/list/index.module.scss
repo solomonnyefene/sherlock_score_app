@@ -7,6 +7,10 @@
   padding: 32px;
 
   .destinations {
+    display: grid;
+    grid-gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+
     padding: 32px;
     background-color: #FFFFFF;
     border: 1px solid #DCDCDC;

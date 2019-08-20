@@ -1,17 +1,16 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
 .destination {
+  flex: 1 1 0;
+  min-width: 25%;
+  padding: 25px;
   background-color: #FFFFFF;
-  margin: 16px 0px;
-  padding: 24px;
   border: 1px solid #DCDCDC;
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.075);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   transition: all .2s ease-in-out;
-
-  &.connected {
-    cursor: pointer;
-  }
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
 
   .icon {
     height: 50px;
@@ -20,24 +19,30 @@
     vertical-align: middle;
     background-size: contain;
     background-repeat: no-repeat;
-    margin-right: 24px;
+    margin-bottom: 10px;
     background-position: 50%;
   }
 
+  .titleContainer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+
   h1.name {
+    color: $black;
     font-size: 20px;
     margin-bottom: 8px;
   }
 
   span.description {
+    color: $black;
     font-size: 16px;
   }
 
   .right {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    margin-left: auto;
 
     .circle {
       background-color: #4BC19F;
@@ -49,15 +54,8 @@
 
     .count {
       font-size: 14px;
-      line-height: 14x;
-      margin-right: 16px;
+      line-height: 14px;
       font-style: italic;
-    }
-
-    .arrow {
-      height: 48px;
-      width: 48px;
-      color: #DCDCDC;
     }
   }
 }

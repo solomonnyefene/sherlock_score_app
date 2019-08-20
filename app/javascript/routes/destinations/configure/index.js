@@ -1,15 +1,16 @@
-import Heading from "components/layout/heading";
-import Notification from "components/notification";
-import React, { Component } from "react";
+import React, { Fragment, Component } from "react";
+import { Link } from "react-router-dom";
+import { observer, PropTypes as MobxTypes } from "mobx-react";
+import qs from "qs";
+
+import styles from "./index.module.scss";
 import Score from "./score";
 import allProviders from "../providers";
-import classNames from "classnames";
+import Button from "components/button_with_icon";
+import Notification from "components/notification";
+import PageHeader from "components/page_header";
 import currentProductStore from "features/current_product/store";
-import qs from "qs";
-import styles from "./index.module.scss";
-import { Link } from "react-router-dom";
 import { injectStores } from "lib/stores";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
 
 const stores = {
   scoresStore: "scoresStore"
@@ -73,10 +74,63 @@ export default class ConfigureDestination extends Component {
     return qs.parse(searchString.substring(1));
   }
 
-  render() {
+  renderScores = (provider) => {
     const { authorization, connections } = this.state;
+    const { scoresStore } = this.props;
+
+    return scoresStore.scores.items.map(score => {
+      const connection = connections.find(c => c.score_id === score.id);
+
+      return (
+        <Score
+          refetch={this.fetchAuthorizationWithConnections}
+          authorization={authorization}
+          connection={connection}
+          provider={provider}
+          productId={currentProductStore.id}
+          score={score}
+        />
+      );
+    });
+  };
+
+  renderConnect = (provider) => {
+    const onConnectClick = () => {
+      window.location = `/destinations/auth/${provider.name}`;
+    };
+
+    return (
+      <Fragment>
+        <h1 className={styles.title}>Connect {provider.readableName}</h1>
+        <Button
+          varienty="primary"
+          onClick={onConnectClick}
+          className={styles.connectButton}
+          key={`connect-provider-${provider.name}`}
+        >
+          {`Sign into ${provider.readableName}`}
+        </Button>
+      </Fragment>
+    );
+  };
+
+  renderConfigure = (provider) => (
+    <Fragment>
+      <h1 className={styles.title}>Configure {provider.readableName}</h1>
+      <p className={styles.description}>
+        Please configure each score profile you'd like to sync.
+      </p>
+      {this.renderScores(provider)}
+    </Fragment>
+  );
+
+  render() {
+    const { authorization } = this.state;
     const {
-      location: { search },
+      location: {
+        search,
+        state: { connected = false }
+      },
       match: {
         params: { provider: providerParam }
       },
@@ -100,29 +154,18 @@ export default class ConfigureDestination extends Component {
       showSuccess = true;
     }
 
-    // NOTE The "array" of scores
-    const scores = scoresStore.scores.items.map(score => {
-      const connection = connections.find(c => c.score_id === score.id);
-      return (
-        <Score
-          refetch={this.fetchAuthorizationWithConnections}
-          authorization={authorization}
-          connection={connection}
-          provider={provider}
-          productId={currentProductStore.id}
-          score={score}
-        />
-      );
-    });
+    const title = (
+      <h1 className={styles.title}>
+        <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
+          Connections
+        </Link>
+        {` / ${provider.readableName}`}
+      </h1>
+    );
 
     return (
       <div>
-        <Heading>
-          <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
-            Connections
-          </Link>{" "}
-          / {provider.readableName}
-        </Heading>
+        <PageHeader box title={title} />
         {showSuccess && (
           <Notification.Success
             className={styles.success}
@@ -131,13 +174,26 @@ export default class ConfigureDestination extends Component {
             }!`}
           />
         )}
-        <div className={styles.content}>
-          <div className={styles.card}>
-            <h1 className={styles.title}>Configure {provider.readableName}</h1>
-            <span className={styles.description}>
-              Please configure each score profile you'd like to sync.
-            </span>
-            {scores}
+        <div className={styles.container}>
+          <div className={styles.content}>
+            <div className={styles.connectionTitle}>
+              <div
+                className={styles.icon}
+                style={{ backgroundImage: `url(${provider.icon})` }}
+              />
+              <div>
+                <h1 className={styles.title}>{provider.readableName}</h1>
+                <p className={styles.description}>{provider.description}</p>
+              </div>
+            </div>
+            <div className={styles.flexContainer}>
+              <div className={styles.card}>
+                {provider.details}
+              </div>
+              <div className={styles.card}>
+                {connected ? this.renderConfigure(provider) : this.renderConnect(provider)}
+              </div>
+            </div>
           </div>
         </div>
       </div>

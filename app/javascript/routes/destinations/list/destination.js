@@ -1,16 +1,16 @@
-import Button from "components/button";
-import MaterialIcon from "material-icons-react";
 import React, { Component } from "react";
-import classNames from "classnames";
-import styles from "./destination.module.scss";
-import { groupBy } from "lodash";
-import { injectStores } from "lib/stores";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
+import { withRouter } from 'react-router-dom';
+import { groupBy } from "lodash";
+
+import styles from "./destination.module.scss";
+import { injectStores } from "lib/stores";
 
 const stores = {
   scoresStore: "scoresStore"
 };
 
+@withRouter
 @injectStores(stores)
 @observer
 export default class Destination extends Component {
@@ -18,26 +18,22 @@ export default class Destination extends Component {
     scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  onConnectClick = e => {
-    e.preventDefault();
-
-    const { name } = this.props.provider;
-    window.location = `/destinations/auth/${name}`;
-  };
-
-  onConfigureClick = e => {
+  handleClick = e => {
     e.preventDefault();
 
     const {
+      history,
+      provider: { name },
       authorization: { id, integration },
-      scoresStore
+      scoresStore: { currentScoreId }
     } = this.props;
 
-    if (id) {
-      window.location = `/scores/${
-        scoresStore.currentScoreId
-      }/destinations/${integration}/configure`;
-    }
+    const provider = integration || name;
+
+    history.push(
+      `/scores/${currentScoreId}/destinations/${provider}`,
+      { connected: !!id }
+    );
   };
 
   renderScoreCount = () => {
@@ -50,18 +46,6 @@ export default class Destination extends Component {
       <div className={styles.right}>
         <div className={styles.circle} />
         <span className={styles.count}>{count} score profiles synced</span>
-        <span className={styles.arrow}>
-          <MaterialIcon icon="keyboard_arrow_right" size={48} />
-        </span>
-      </div>
-    );
-  };
-
-  renderConnect = () => {
-    const { readableName } = this.props.provider;
-    return (
-      <div className={styles.right}>
-        <Button onClick={this.onConnectClick}>Connect {readableName}</Button>
       </div>
     );
   };
@@ -75,18 +59,20 @@ export default class Destination extends Component {
     return (
       <div
         key={name}
-        onClick={this.onConfigureClick}
-        className={classNames(styles.destination, { [styles.connected]: !!id })}
+        onClick={this.handleClick}
+        className={styles.destination}
       >
-        <div
-          className={styles.icon}
-          style={{ backgroundImage: `url(${icon})` }}
-        />
+        <div className={styles.titleContainer}>
+          <div
+            className={styles.icon}
+            style={{ backgroundImage: `url(${icon})` }}
+          />
+          {!!id && this.renderScoreCount()}
+        </div>
         <div>
           <h1 className={styles.name}>{readableName}</h1>
           <span className={styles.description}>{description}</span>
         </div>
-        {!!id ? this.renderScoreCount() : this.renderConnect()}
       </div>
     );
   }

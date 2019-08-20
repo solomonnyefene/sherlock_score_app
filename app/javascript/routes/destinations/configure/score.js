@@ -1,9 +1,7 @@
-import Button from "components/button";
-import MaterialIcon from "material-icons-react";
 import React, { Component } from "react";
 import Slack from "./slack";
 import Toggle from "react-toggle";
-import styles from "./index.module.scss";
+import styles from "./score.module.scss";
 
 class Score extends Component {
   createOrUpdateConnection = ({ active, config }) => {

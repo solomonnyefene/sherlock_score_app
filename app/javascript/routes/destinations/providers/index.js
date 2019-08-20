@@ -2,55 +2,64 @@
  * A list of the integrations Sherlock supports. In the future this can be server by
  * the SCAR backend and adjusted to the product depending on feature flags, plan, etc.
  */
-import appcuesIcon from "./appcues.png";
-import hubspotIcon from "./hubspot.jpg";
-import intercomIcon from "./intercom.png";
-import salesforceIcon from "./salesforce.svg";
-import segmentIcon from "./segment.png";
-import slackIcon from "./slack.png";
+import appcuesIcon from "./assets/appcues.png";
+import hubspotIcon from "./assets/hubspot.png";
+import intercomIcon from "./assets/intercom.png";
+import salesforceIcon from "./assets/salesforce.svg";
+import segmentIcon from "./assets/segment.png";
+import slackIcon from "./assets/slack.png";
+
+import appcuesDetails from "./details/appcues";
+import hubspotDetails from "./details/hubspot";
+import intercomDetails from "./details/intercom";
+import salesforceDetails from "./details/salesforce";
+import segmentDetails from "./details/segment";
+import slackDetails from "./details/slack";
 
 const providers = [
   {
-    name: "segment",
-    readableName: "Segment",
-    description:
-      "Send Sherlock data back to Segment and send it to any Segment destination",
-    icon: segmentIcon
-  },
-  {
     name: "slack",
     readableName: "Slack",
-    description:
-      "Send messages to a Slack Channel when a user enters a new segment.",
-    icon: slackIcon
+    description: "Get important product engagement alerts in Slack.",
+    icon: slackIcon,
+    details: slackDetails
   },
   {
     name: "intercom",
     readableName: "Intercom",
-    description:
-      "Send Sherlock data to intercom for even better message targeting.",
-    icon: intercomIcon
+    description: "Send Sherlock data to intercom for even better message targeting.",
+    icon: intercomIcon,
+    details: intercomDetails
+  },
+  {
+    beta: true,
+    name: "hubspot",
+    readableName: "Hubspot",
+    description: "Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.",
+    icon: hubspotIcon,
+    details: hubspotDetails
   },
   {
     name: "salesforce",
     readableName: "Salesforce",
-    description:
-      "Send Sherlock data to Salesforce accounts, contacts and opportunities.",
-    icon: salesforceIcon
+    description: "You can push Sherlock data directly to your Salesforce account.",
+    icon: salesforceIcon,
+    details: salesforceDetails
+  },
+  {
+    name: "segment",
+    readableName: "Segment",
+    description: "Make customer communication better with Sherlock scores.",
+    icon: segmentIcon,
+    details: segmentDetails
   },
   {
     name: "appcues",
     readableName: "Appcues",
-    description:
-      "Send Sherlock data to Appcues for more targeted product adoption.",
-    icon: appcuesIcon
+    description: "Send Sherlock data to Appcues for more targeted product adoption.",
+    icon: appcuesIcon,
+    details: appcuesDetails
   },
-  {
-    name: "hubspot",
-    readableName: "Hubspot",
-    description: "Send Sherlock data to Hubspot contacts.",
-    icon: hubspotIcon
-  }
 ];
 
 export default providers;
