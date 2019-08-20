@@ -17,4 +17,18 @@ article {
     list-style-type: disc;
     list-style-position: inside;
   }
+
+  figure {
+    margin: 20px 0;
+
+    img {
+      max-width: 100%;
+    }
+
+    figcaption {
+      font-size: 14px;
+      font-style: italic;
+      text-align: center;
+    }
+  }
 }
