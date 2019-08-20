@@ -1,5 +1,8 @@
 import React from 'react';
+
 import './details.module.scss';
+import Hubspot1 from '../../../../../assets/images/connections_hubspot_1.png';
+import Hubspot2 from '../../../../../assets/images/connections_hubspot_2.png';
 
 export default (
   <article>
@@ -12,14 +15,20 @@ export default (
       </strong>
       {' as well as enable a Sherlock widget in your Hubspot CRM.'}
     </p>
-    {/* @TODO add <img /> */}
+    <figure>
+      <img src={Hubspot1} />
+      <figcaption>Sherlock metrics as properties</figcaption>
+    </figure>
     <p>Having these metrics as properties will allow you to:</p>
     <ul>
       <li>Create filters and reports for Product Qualified Leads</li>
       <li>Trigger emails based on engagement, activation, or segments created in Sherlock</li>
       <li>Build workflows off key Sherlock metrics</li>
     </ul>
-    {/* @TODO add <img /> */}
+    <figure>
+      <img src={Hubspot2} />
+      <figcaption>Sherlock widget in Hubspot CRM</figcaption>
+    </figure>
     <p>
       By connecting Sherlock to Hubspot, you will also automatically install the
       Sherlock widget into each company/contact record. This gives you immediate access
