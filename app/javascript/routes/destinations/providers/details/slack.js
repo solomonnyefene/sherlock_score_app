@@ -1,5 +1,7 @@
 import React from 'react';
+
 import './details.module.scss';
+import Slack1 from '../../../../../assets/images/connection_slack_1.png';
 
 export default (
   <article>
@@ -25,7 +27,10 @@ export default (
       <li>entering a segment</li>
       <li>custom alerts</li>
     </ul>
-    {/* @TODO add <img /> */}
+    <figure>
+      <img src={Slack1} />
+      <figcaption>Activation alert for sales</figcaption>
+    </figure>
     <p>
       {'Learn more about our Slack integration '}
       <a href="https://support.sherlockscore.com/en/articles/3028033-connecting-sherlock-to-slack">here</a>.
