@@ -19,6 +19,7 @@ import styles from "./index.module.scss";
 import TabbedView from "components/tabbed_view";
 import AccountsTable from "features/accounts/containers/index/accounts_table";
 import ActivityTable from "components/activity_table/containers/activity_table";
+import Segmentation from "features/segmentation/containers"
 import SegmentsMenu from "components/segments_menu";
 import lookup from "decorators/simple_lookup";
 import SegmentTitle from "components/segment_title";
@@ -361,13 +362,19 @@ class Accounts extends React.Component {
                 by={by}
               />
             </TabbedView.View>
-            <TabbedView.View tab="activity" label="Segment Adoption">
+            <TabbedView.View tab="activity" label="Adoption">
               <ActivityTable
                 scope="group"
                 segments={segments}
                 segmentId={this.selectedSegmentId}
                 totalCount={total_groups}
                 totalActiveCount={total_active_groups}
+              />
+            </TabbedView.View>
+            <TabbedView.View tab="segmentation" label="Segmentation">
+              <Segmentation
+                scope="group"
+                segmentId={this.selectedSegmentId}
               />
             </TabbedView.View>
             <TabbedView.View tab="breakdown" label="Event Breakdown">
