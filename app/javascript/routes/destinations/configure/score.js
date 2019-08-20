@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import Slack from "./slack";
 import Toggle from "react-toggle";
 import styles from "./score.module.scss";
 
@@ -36,7 +35,7 @@ class Score extends Component {
   onToggle = e => this.createOrUpdateConnection({ active: e.target.checked });
 
   render() {
-    const { connection, provider, score } = this.props;
+    const { connection, score } = this.props;
 
     const active = !!connection ? connection.active : false;
 
@@ -50,13 +49,6 @@ class Score extends Component {
             onChange={this.onToggle}
           />
         </div>
-
-        {provider.name === "slack" && (
-          <Slack
-            createOrUpdateConnection={this.createOrUpdateConnection}
-            {...this.props}
-          />
-        )}
       </div>
     );
   }
