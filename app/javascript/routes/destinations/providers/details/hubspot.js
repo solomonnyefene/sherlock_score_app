@@ -1,8 +1,8 @@
 import React from 'react';
 
 import './details.module.scss';
-import Hubspot1 from '../../../../../assets/images/connections_hubspot_1.png';
-import Hubspot2 from '../../../../../assets/images/connections_hubspot_2.png';
+import Hubspot1 from '../../../../../assets/images/connection_hubspot_1.png';
+import Hubspot2 from '../../../../../assets/images/connection_hubspot_2.png';
 
 export default (
   <article>
