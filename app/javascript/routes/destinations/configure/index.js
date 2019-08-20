@@ -6,6 +6,7 @@ import qs from "qs";
 import styles from "./index.module.scss";
 import Score from "./score";
 import allProviders from "../providers";
+import Button from "components/button_with_icon";
 import Notification from "components/notification";
 import PageHeader from "components/page_header";
 import currentProductStore from "features/current_product/store";
@@ -93,10 +94,43 @@ export default class ConfigureDestination extends Component {
     });
   };
 
+  renderConnect = (provider) => {
+    const onConnectClick = () => {
+      window.location = `/destinations/auth/${provider.name}`;
+    };
+
+    return (
+      <Fragment>
+        <h1 className={styles.title}>Connect {provider.readableName}</h1>
+        <Button
+          varienty="primary"
+          style={{ marginTop: '20px' }}
+          key={`connect-provider-${provider.name}`}
+          onClick={onConnectClick}
+        >
+          {`Sign into ${provider.readableName}`}
+        </Button>
+      </Fragment>
+    );
+  };
+
+  renderConfigure = (provider) => (
+    <Fragment>
+      <h1 className={styles.title}>Configure {provider.readableName}</h1>
+      <p className={styles.description}>
+        Please configure each score profile you'd like to sync.
+      </p>
+      {this.renderScores(provider)}
+    </Fragment>
+  );
+
   render() {
     const { authorization } = this.state;
     const {
-      location: { search },
+      location: {
+        search,
+        state: { connected = false }
+      },
       match: {
         params: { provider: providerParam }
       },
@@ -157,11 +191,7 @@ export default class ConfigureDestination extends Component {
                 {provider.details}
               </div>
               <div className={styles.card}>
-                <h1 className={styles.title}>Configure {provider.readableName}</h1>
-                <p className={styles.description}>
-                  Please configure each score profile you'd like to sync.
-                </p>
-                {this.renderScores(provider)}
+                {connected ? this.renderConfigure(provider) : this.renderConnect(provider)}
               </div>
             </div>
           </div>
