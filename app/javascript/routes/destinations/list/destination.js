@@ -18,35 +18,22 @@ export default class Destination extends Component {
     scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  onConnectClick = e => {
-    e.preventDefault();
-
-    const { name } = this.props.provider;
-    window.location = `/destinations/auth/${name}`;
-  };
-
-  onConfigureClick = e => {
+  handleClick = e => {
     e.preventDefault();
 
     const {
       history,
+      provider: { name },
       authorization: { id, integration },
       scoresStore: { currentScoreId }
     } = this.props;
 
-    if (id) {
-      history.push(
-        `/scores/${currentScoreId}/destinations/${integration}`
-      );
-    }
-  };
+    const provider = integration || name;
 
-  handleClick = (e) => {
-    const {
-      authorization: { id },
-    } = this.props;
-
-    return !!id ? this.onConfigureClick(e) : this.onConnectClick(e);
+    history.push(
+      `/scores/${currentScoreId}/destinations/${provider}`,
+      { connected: !!id }
+    );
   };
 
   renderScoreCount = () => {
