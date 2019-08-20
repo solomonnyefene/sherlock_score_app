@@ -10,7 +10,7 @@
       score: percentage(score[:score]),
       score_change: percentage(score[:score_change]),
       segments: score[:segments],
-      tenure: time_ago_in_words(score[:tenure]),
+      tenure: score[:tenure] ? time_ago_in_words(score[:tenure]) : 'Unknown',
       title: score[:score_name]
     }
   end
