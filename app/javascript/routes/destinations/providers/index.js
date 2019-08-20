@@ -3,6 +3,7 @@
  * the SCAR backend and adjusted to the product depending on feature flags, plan, etc.
  */
 import appcuesIcon from "./assets/appcues.png";
+import hubspotIcon from "./assets/hubspot.png";
 import intercomIcon from "./assets/intercom.png";
 import salesforceIcon from "./assets/salesforce.svg";
 import segmentIcon from "./assets/segment.png";
@@ -35,7 +36,7 @@ const providers = [
     name: "hubspot",
     readableName: "Hubspot",
     description: "Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.",
-    icon: "",
+    icon: hubspotIcon,
     details: hubspotDetails
   },
   {
