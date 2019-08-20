@@ -8,6 +8,10 @@ module Hubspot
 
     private
 
+    def active_score_ids
+      product.scores.includes(:connections).where(connections: { active: true }).map(&:id)
+    end
+
     def current_user
       @current_user ||= User.find_by_email(params[:userEmail]) if params[:userEmail].present?
     end
@@ -29,7 +33,9 @@ module Hubspot
               .groups(group_id: group_id['group_id'], include: { profile_list: true })
               .first
         return [] unless ids
-        product.scores.where(id: ids['profile_ids']&.split(',')).map do |score|
+        profile_ids = ids['profile_ids'].split(',').map(&:to_i) & active_score_ids
+        return [] unless profile_ids
+        product.scores.where(id: profile_ids).map do |score|
           result = query.groups(
             adoption_lookback: score.lookback,
             group_id: group_id['group_id'],

@@ -15,6 +15,9 @@ RSpec.describe 'Hubspot::CompanyCards' do
     end
 
     describe 'with a registered user and a valid email address' do
+      let!(:slack_connection) do
+        create :connection, active: true, product: product, score: score
+      end
       let!(:tracked_user) do
         fixtures
           .user('test@example.com', 1)
