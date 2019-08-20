@@ -316,12 +316,12 @@ RSpec.describe Query::Users do
       fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user_2.id })
       user.calculations(profile, {
         score: 1.0,
-        score_change: 0.5
+        score_change: -0.5
       })
     end
 
     it 'only returns users with a score change' do
-      is_expected.to eq [{ 'id' => user.id, 'score_change' => 0.5 }]
+      is_expected.to eq [{ 'id' => user.id, 'score_change' => -0.5 }]
     end
   end
 

@@ -550,7 +550,7 @@ module Query
 
       where << 'event_count.count > 0' if @options[:event_id]
 
-      where << 'score_change > 0' if @options[:score_changed]
+      where << 'score_change != 0' if @options[:score_changed]
 
       where
     end

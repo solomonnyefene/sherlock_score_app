@@ -598,7 +598,7 @@ module Query
         where << "(#{clauses.join(' OR ')})"
       end
 
-      where << 'score_change > 0' if @options[:score_changed]
+      where << 'score_change != 0' if @options[:score_changed]
 
       where
     end

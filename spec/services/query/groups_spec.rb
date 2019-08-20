@@ -153,12 +153,12 @@ RSpec.describe Query::Groups do
     before do
       group.calculations(profile, {
         score: 1.0,
-        score_change: 0.5
+        score_change: -0.5
       })
     end
 
     it 'only returns groups with a score change' do
-      is_expected.to eq [{ 'id' => group.id, 'score_change' => 0.5 }]
+      is_expected.to eq [{ 'id' => group.id, 'score_change' => -0.5 }]
     end
   end
 
