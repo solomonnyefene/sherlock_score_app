@@ -1,5 +1,7 @@
 import React from 'react';
+
 import './details.module.scss';
+import Appcues1 from '../../../../../assets/images/connection_appcues_1.png';
 
 export default (
   <article>
@@ -12,7 +14,9 @@ export default (
       messages and flows to users based on their Sherlock scores.
       Pretty exciting!
     </p>
-    {/* @TODO add <img /> */}
+    <figure>
+      <img src={Appcues1} />
+    </figure>
     <p>
       {'To learn more about this connection, see this '}
       <a href="https://support.sherlockscore.com/en/articles/3028037-connecting-sherlock-with-appcues">doc</a>.
