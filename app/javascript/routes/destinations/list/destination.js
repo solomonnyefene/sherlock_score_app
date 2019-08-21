@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
 import { withRouter } from 'react-router-dom';
+import cx from 'classnames';
 import { groupBy } from "lodash";
 
 import styles from "./destination.module.scss";
@@ -87,11 +88,15 @@ export default class Destination extends Component {
       provider: { name, icon, readableName, description }
     } = this.props;
 
+    const containerClasses = cx(styles.destination, {
+      [styles.notClickable]: name === 'sherlock_chrome_extension'
+    });
+
     return (
       <div
         key={name}
         onClick={this.handleClick}
-        className={styles.destination}
+        className={containerClasses}
       >
         <div className={styles.titleContainer}>
           <div

@@ -12,6 +12,10 @@
   flex-direction: column;
   cursor: pointer;
 
+  &.notClickable {
+    cursor: default;
+  }
+
   .icon {
     height: 50px;
     width: 50px;
@@ -61,6 +65,8 @@
 
   .externalLink {
     @extend .count;
+
+    color: $darkTextColor;
     cursor: pointer;
     text-decoration: underline;
   }
