@@ -80,6 +80,7 @@ GEM
       msgpack (~> 1.0)
     builder (3.2.3)
     cancancan (2.3.0)
+    chartkick (3.2.1)
     claide (1.0.2)
     claide-plugins (0.9.2)
       cork
@@ -380,6 +381,9 @@ GEM
       rack (>= 1.5.0)
       rack-protection (>= 1.5.0)
       redis (>= 3.3.5, < 5)
+    sidekiq-benchmark (0.6.0)
+      chartkick (>= 1.1.1)
+      sidekiq (~> 5)
     sidekiq-unique-jobs (6.0.12)
       concurrent-ruby (~> 1.0, >= 1.0.5)
       sidekiq (>= 4.0, < 7.0)
@@ -489,6 +493,7 @@ DEPENDENCIES
   sentry-raven
   shoulda-matchers
   sidekiq
+  sidekiq-benchmark (~> 0.6.0)
   sidekiq-unique-jobs
   spring
   spring-watcher-listen

@@ -1,5 +1,6 @@
 class RefreshAlertWorker
   include Sidekiq::Worker
+  include Sidekiq::Benchmark::Worker
 
   sidekiq_options queue: 'alert', lock: :until_executed
 

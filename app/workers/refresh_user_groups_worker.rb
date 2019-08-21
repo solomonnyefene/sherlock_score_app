@@ -1,5 +1,6 @@
 class RefreshUserGroupsWorker
   include Sidekiq::Worker
+  include Sidekiq::Benchmark::Worker
 
   def perform(product_id, options = {})
     product = Product.find(product_id)

@@ -1,5 +1,6 @@
 class RefreshAllConnectionsWorker
   include Sidekiq::Worker
+  include Sidekiq::Benchmark::Worker
 
   def perform
     Score.find_in_batches.each do |batch|

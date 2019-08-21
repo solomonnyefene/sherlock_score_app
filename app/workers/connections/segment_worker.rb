@@ -1,6 +1,7 @@
 module Connections
   class SegmentWorker
     include Sidekiq::Worker
+    include Sidekiq::Benchmark::Worker
     include Enrichment
 
     sidekiq_options queue: 'background'

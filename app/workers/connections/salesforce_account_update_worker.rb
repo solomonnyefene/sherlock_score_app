@@ -1,6 +1,7 @@
 module Connections
   class SalesforceAccountUpdateWorker
     include Sidekiq::Worker
+    include Sidekiq::Benchmark::Worker
     include Enrichment
 
     DEFAULT_LEVEL = :info
@@ -41,15 +42,14 @@ module Connections
           custom_attributes_for(params['score_name'], params)
         )
 
-        unless response.success?
-          logfmt(
-            level: :error,
-            msg: 'Unable to update Salesforce account.',
-            status: response.status,
-            body: response.body.to_json,
-            account: account.to_json
-          )
-        end
+        next if response.success?
+        logfmt(
+          level: :error,
+          msg: 'Unable to update Salesforce account.',
+          status: response.status,
+          body: response.body.to_json,
+          account: account.to_json
+        )
       end
     end
 

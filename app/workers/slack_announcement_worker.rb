@@ -6,6 +6,7 @@
 #
 class SlackAnnouncementWorker
   include Sidekiq::Worker
+  include Sidekiq::Benchmark::Worker
 
   def self.schedule(timestamp, connection_authorization_id, user_id, message)
     scheduled_jobs = Sidekiq::ScheduledSet.new.find do |worker|
@@ -23,7 +24,7 @@ class SlackAnnouncementWorker
 
       Rails.logger.debug("Scheduling announcement for #{timestamp} (#{timestamp.to_i}): #{args.to_json}")
 
-      self.perform_at(timestamp.to_f, args)
+      perform_at(timestamp.to_f, args)
     end
   end
 
@@ -38,14 +39,12 @@ class SlackAnnouncementWorker
     Rails.logger.debug("Sending announcement to user #{user_id}")
 
     loop do
-      begin
-        slack.marketing_im(user: user_id, message: message)
-        break
-      rescue Exception => e
-        Rails.logger.warn("Failed to send announcement (#{e}). Trying again in 3 seconds..")
-        sleep 3
-        next
-      end
+      slack.marketing_im(user: user_id, message: message)
+      break
+    rescue Exception => e
+      Rails.logger.warn("Failed to send announcement (#{e}). Trying again in 3 seconds..")
+      sleep 3
+      next
     end
   end
 end

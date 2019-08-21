@@ -1,5 +1,6 @@
 class RefreshAllUserGroupsWorker
   include Sidekiq::Worker
+  include Sidekiq::Benchmark::Worker
 
   def perform
     Product.find_in_batches.each do |batch|

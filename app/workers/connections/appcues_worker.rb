@@ -1,6 +1,7 @@
 module Connections
   class AppcuesWorker
     include Sidekiq::Worker
+    include Sidekiq::Benchmark::Worker
     include Enrichment
 
     def perform(result)
@@ -13,14 +14,13 @@ module Connections
       result['users'].each do |user|
         response = api.update_profile(user['tracking_id'], custom_attributes_for(score_name, user))
 
-        if response.status != 200
-          log([
-            'msg="Appcues request failed"',
-            "status=#{response.status}",
-            "headers=#{response.headers.to_json}",
-            "body=#{response.body.to_json}"
-          ].join(' '))
-        end
+        next unless response.status != 200
+        log([
+          'msg="Appcues request failed"',
+          "status=#{response.status}",
+          "headers=#{response.headers.to_json}",
+          "body=#{response.body.to_json}"
+        ].join(' '))
       end
     end
 

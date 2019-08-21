@@ -1,6 +1,7 @@
 module Connections
   class IntercomFanoutWorker
     include Sidekiq::Worker
+    include Sidekiq::Benchmark::Worker
     include Enrichment
 
     sidekiq_options queue: 'background'
@@ -30,13 +31,12 @@ module Connections
       user_groups.each_with_object([]) do |group_id, memo|
         group = groups_by_id[group_id.to_i]
 
-        if group
-          memo.push({
-            company_id: group['tracking_id'],
-            name: group['name'],
-            custom_attributes: custom_attributes_for(score_name, group)
-          })
-        end
+        next unless group
+        memo.push({
+          company_id: group['tracking_id'],
+          name: group['name'],
+          custom_attributes: custom_attributes_for(score_name, group)
+        })
       end
     end
 

@@ -43,8 +43,10 @@ gem 'rack-cors', '~> 1.0'
 gem 'sass-rails'
 gem 'sentry-raven'
 gem 'sidekiq'
+gem 'sidekiq-benchmark', '~> 0.6.0'
 gem 'sidekiq-unique-jobs'
 gem 'stripe'
+gem 'travis', '~> 1.8'
 gem 'webpacker', '~> 4.0'
 gem 'webpacker-react'
 
@@ -68,5 +70,3 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
-
-gem "travis", "~> 1.8"

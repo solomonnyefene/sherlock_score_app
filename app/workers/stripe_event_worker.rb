@@ -3,9 +3,10 @@
 # our local subscription cache.
 class StripeEventWorker
   include Sidekiq::Worker
+  include Sidekiq::Benchmark::Worker
 
   def perform(payload, signature, stripe_event_id)
-    if !valid_event?(payload, signature)
+    unless valid_event?(payload, signature)
       log([
         'msg="Received invalid event."',
         "payload=#{payload.to_json}",
@@ -37,7 +38,7 @@ class StripeEventWorker
   private
 
   def log(message, level = :info)
-   logger.send(level, "#{self.class.name}: #{message}")
+    logger.send(level, "#{self.class.name}: #{message}")
   end
 
   def valid_event?(payload, signature)
