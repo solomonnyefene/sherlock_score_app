@@ -75,7 +75,7 @@ module Connections
     end
 
     def log(message)
-      logger.error("#{self.class}: #{message}")
+      logger.info("#{self.class}: #{message}")
     end
 
     def score_name
@@ -110,6 +110,11 @@ module Connections
         ).call
       end
       contacts.each_slice(100) { |batch| client.update_contacts(batch) }
+      log([
+        'msg="Hubspot user matching"',
+        "total_users=#{users.size}",
+        "matches=#{contacts.size}"
+      ].join(' '))
     end
 
     def users

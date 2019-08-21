@@ -59,6 +59,7 @@ RSpec.describe Connections::HubspotWorker do
     before do
       stub_const('Providers::Hubspot::Connection', double(new: connection))
       stub_const('Providers::Hubspot::CheckSetup', double(run: true))
+      allow_any_instance_of(described_class).to receive(:log).and_return(nil)
       described_class.new.perform(params_json)
     end
 
