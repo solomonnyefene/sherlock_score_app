@@ -3,7 +3,7 @@
  * the SCAR backend and adjusted to the product depending on feature flags, plan, etc.
  */
 import appcuesIcon from "./assets/appcues.png";
-import hubspotIcon from "./assets/hubspot.png";
+import hubspotIcon from "./assets/hubspot.svg";
 import intercomIcon from "./assets/intercom.png";
 import salesforceIcon from "./assets/salesforce.svg";
 import segmentIcon from "./assets/segment.png";
