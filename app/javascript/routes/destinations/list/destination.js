@@ -18,9 +18,7 @@ export default class Destination extends Component {
     scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  handleClick = e => {
-    e.preventDefault();
-
+  handleClick = () => {
     const {
       history,
       provider: { name },
@@ -29,6 +27,10 @@ export default class Destination extends Component {
     } = this.props;
 
     const provider = integration || name;
+
+    if (provider === 'sherlock_chrome_extension') {
+      return null;
+    }
 
     history.push(
       `/scores/${currentScoreId}/destinations/${provider}`,
@@ -59,9 +61,13 @@ export default class Destination extends Component {
 
   renderExtensionMessage = () => (
     <div className={styles.right}>
-      <span className={styles.externalLink}>
+      <a 
+        target="_blank"
+        className={styles.externalLink}
+        href="https://chrome.google.com/webstore/detail/sherlock/anafhchpaoamodnanlgfnaockjlaplii"
+      >
         View in Chrome store
-      </span>
+      </a>
     </div>
   );
 
