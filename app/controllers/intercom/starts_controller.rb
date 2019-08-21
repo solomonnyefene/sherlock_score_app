@@ -6,15 +6,15 @@ module Intercom
       @current_user = User.find_by_email(params[:admin][:email])
       return unless @current_user
 
-      @product = @current_user.products.first
-
-      @product.query do |query|
-        profile_ids = query.users(
+      product.query do |query|
+        ids = query.users(
           matches: params[:customer][:user_id],
           include: { profile_list: true }
-        ).first&.symbolize_keys
+        ).first
+        break unless ids
+        profile_ids = ids['profile_ids']&.split(',')&.map(&:to_i) & active_score_ids
         break unless profile_ids
-        @scores = @product.scores.where(id: profile_ids[:profile_ids]&.split(',')) if profile_ids
+        @scores = product.scores.where(id: profile_ids)
 
         @user = query.users(
           adoption_lookback: score.lookback,
@@ -62,6 +62,10 @@ module Intercom
 
     private
 
+    def active_score_ids
+      product.scores.includes(:connections).where(connections: { active: true }).map(&:id)
+    end
+
     def current_score_id
       @current_score_id ||= score.id
     end
@@ -81,6 +85,10 @@ module Intercom
       @group_tenure ||= Time.at(@group[:first_seen] / 1000)
     end
     helper_method :group_tenure
+
+    def product
+      @product ||= @current_user.products.first
+    end
 
     def score_options
       @score_options ||= @scores&.map do |score|

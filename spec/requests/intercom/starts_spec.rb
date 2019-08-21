@@ -12,6 +12,9 @@ RSpec.describe 'intercom/start' do
                      product: product,
                      score: score
   end
+  let!(:slack) do
+    create :connection, active: true, product: product, score: score
+  end
   let!(:tracked_user) do
     fixtures
       .user('test@example.com', 1)
@@ -59,10 +62,16 @@ RSpec.describe 'intercom/start' do
     end
 
     describe 'when the user matches 2 profiles' do
+      let!(:another_connection) do
+        create :connection,
+               active: true,
+               product: product,
+               score: score_2
+      end
       let(:score_2) { create :score, name: 'Paid', product: product }
 
       before do
-        fixtures.insert(:profile_users, { profile_id: score_2.id, user_id: tracked_user.id })
+        tracked_user.profiles(score_2.id)
         post url, params: request_body, as: :json
       end
 
