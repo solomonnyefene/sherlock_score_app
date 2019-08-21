@@ -57,6 +57,14 @@ export default class Destination extends Component {
     </div>
   );
 
+  renderExtensionMessage = () => (
+    <div className={styles.right}>
+      <span className={styles.externalLink}>
+        View in Chrome store
+      </span>
+    </div>
+  );
+
   renderTopMessage = () => {
     const {
       provider: { name },
@@ -84,6 +92,7 @@ export default class Destination extends Component {
             className={styles.icon}
             style={{ backgroundImage: `url(${icon})` }}
           />
+          {name === 'sherlock_chrome_extension' && this.renderExtensionMessage()}
           {!!id && this.renderTopMessage()}
         </div>
         <div>
