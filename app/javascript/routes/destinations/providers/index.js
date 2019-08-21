@@ -7,6 +7,7 @@ import hubspotIcon from "./assets/hubspot.svg";
 import intercomIcon from "./assets/intercom.png";
 import salesforceIcon from "./assets/salesforce.svg";
 import segmentIcon from "./assets/segment.png";
+import sherlockIcon from "../../../../assets/images/yellow_circle_bug.png";
 import slackIcon from "./assets/slack.png";
 
 import appcuesDetails from "./details/appcues";
@@ -59,6 +60,12 @@ const providers = [
     description: "Send Sherlock data to Appcues for more targeted product adoption.",
     icon: appcuesIcon,
     details: appcuesDetails
+  },
+  {
+    name: "sherlock_chrome_extension",
+    readableName: "Sherlock Chrome Extension",
+    description: "Lookup Sherlock scores of customers directly from your Chrome browser.",
+    icon: sherlockIcon
   },
 ];
 
