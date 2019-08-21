@@ -12,6 +12,10 @@
   flex-direction: column;
   cursor: pointer;
 
+  &.notClickable {
+    cursor: default;
+  }
+
   .icon {
     height: 50px;
     width: 50px;
@@ -57,5 +61,13 @@
       line-height: 14px;
       font-style: italic;
     }
+  }
+
+  .externalLink {
+    @extend .count;
+
+    color: $darkTextColor;
+    cursor: pointer;
+    text-decoration: underline;
   }
 }

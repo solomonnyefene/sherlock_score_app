@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { observer, PropTypes as MobxTypes } from "mobx-react";
 import { withRouter } from 'react-router-dom';
+import cx from 'classnames';
 import { groupBy } from "lodash";
 
 import styles from "./destination.module.scss";
@@ -18,9 +19,7 @@ export default class Destination extends Component {
     scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  handleClick = e => {
-    e.preventDefault();
-
+  handleClick = () => {
     const {
       history,
       provider: { name },
@@ -29,6 +28,10 @@ export default class Destination extends Component {
     } = this.props;
 
     const provider = integration || name;
+
+    if (provider === 'sherlock_chrome_extension') {
+      return null;
+    }
 
     history.push(
       `/scores/${currentScoreId}/destinations/${provider}`,
@@ -57,6 +60,18 @@ export default class Destination extends Component {
     </div>
   );
 
+  renderExtensionMessage = () => (
+    <div className={styles.right}>
+      <a 
+        target="_blank"
+        className={styles.externalLink}
+        href="https://chrome.google.com/webstore/detail/sherlock/anafhchpaoamodnanlgfnaockjlaplii"
+      >
+        View in Chrome store
+      </a>
+    </div>
+  );
+
   renderTopMessage = () => {
     const {
       provider: { name },
@@ -73,17 +88,22 @@ export default class Destination extends Component {
       provider: { name, icon, readableName, description }
     } = this.props;
 
+    const containerClasses = cx(styles.destination, {
+      [styles.notClickable]: name === 'sherlock_chrome_extension'
+    });
+
     return (
       <div
         key={name}
         onClick={this.handleClick}
-        className={styles.destination}
+        className={containerClasses}
       >
         <div className={styles.titleContainer}>
           <div
             className={styles.icon}
             style={{ backgroundImage: `url(${icon})` }}
           />
+          {name === 'sherlock_chrome_extension' && this.renderExtensionMessage()}
           {!!id && this.renderTopMessage()}
         </div>
         <div>
