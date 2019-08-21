@@ -50,6 +50,23 @@ export default class Destination extends Component {
     );
   };
 
+  renderSlackMessage = () => (
+    <div className={styles.right}>
+      <div className={styles.circle} />
+      <span className={styles.count}>Slack synced</span>
+    </div>
+  );
+
+  renderTopMessage = () => {
+    const {
+      provider: { name },
+    } = this.props;
+
+    return name === 'slack'
+      ? this.renderSlackMessage()
+      : this.renderScoreCount();
+  };
+
   render() {
     const {
       authorization: { id },
@@ -67,7 +84,7 @@ export default class Destination extends Component {
             className={styles.icon}
             style={{ backgroundImage: `url(${icon})` }}
           />
-          {!!id && this.renderScoreCount()}
+          {!!id && this.renderTopMessage()}
         </div>
         <div>
           <h1 className={styles.name}>{readableName}</h1>
