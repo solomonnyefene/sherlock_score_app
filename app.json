@@ -2,38 +2,21 @@
   "name": "sherlock-score",
   "scripts": {},
   "env": {
-    "APP_ROOT": {},
-    "APP_SENDGRID_DOMAIN": {},
-    "APP_SENDGRID_FROM_ADDRESS": { "value": "support@sherlockscore.com" },
-    "APP_SENDGRID_PASSWORD": {},
-    "APP_SENDGRID_USERNAME": {},
-    "CLEARDB_DATABASE_URL": {},
-    "CLEARDB_HOST": {},
-    "CLEARDB_READ_TIMEOUT": { "value": 300 },
-    "CLEARDB_USERNAME": {},
-    "CLEARDB_WRITE_TIMEOUT": { "value": 300 },
+    "APP_ROOT": { "value": "" },
+    "CLEARDB_HOST": { "value": "scorereporting.chdkqxsqawco.us-east-1.rds.amazonaws.com" },
+    "CLEARDB_PASSWORD": { "value": "cntmxmGm3i%9x<bygu38r?3nvKsid8v8akxo5ixnwh" },
+    "CLEARDB_USERNAME": { "value": "score-app" },
+    "CLEARDB_READ_TIMEOUT": { "value": "300" },
+    "CLEARDB_WRITE_TIMEOUT": { "value": "300" },
     "DATABASE_URL": {
-      "value": "mysql2://root:@hostname/dbname?sslca=config/amazon-rds-ca-cert.pem"
+      "value": "mysql2://prod-sherlockapp:gtnddrw6thaprfymfjptpWgx1frlCctl@sherlockapp.chdkqxsqawco.us-east-1.rds.amazonaws.com/sherlockapp?sslca=config/amazon-rds-ca-cert.pem"
     },
-    "FACEBOOK_APP_ID": {},
-    "FACEBOOK_APP_SECRET": {},
-    "HUBSPOT_KEY": {},
-    "HUBSPOT_SECRET": {},
-    "INTERCOM_KEY": {},
-    "INTERCOM_SECRET": {},
-    "OAUTH_FULL_HOST": {},
-    "PASSWORD_PEPPER": {},
-    "REDIS_URL": {},
+    "HEROKU_APP_NAME": { "required": true },
+    "PASSWORD_PEPPER": { "value": "" },
     "SCORE_APP_USER_AGENT": { "value": "Score application v1.0" },
-    "SLACK_OAUTH_CLIENT_ID": {},
-    "SLACK_OAUTH_CLIENT_SECRET": {},
-    "STRIPE_PUBLISHABLE_API_KEY": {},
-    "STRIPE_SECRET_API_KEY": {},
-    "STRIPE_WEBHOOK_SECRET": {},
-    "TASKS_AUTH_KEY": {}
+    "STRIPE_PUBLISHABLE_API_KEY": { "value": "123abc" }
   },
   "addons": [
-    "cleardb:ignite",
     "heroku-redis"
   ]
 }
