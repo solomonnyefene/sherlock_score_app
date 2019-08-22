@@ -9,6 +9,7 @@ import noop from 'lodash/noop';
 import forOwn from 'lodash/forOwn';
 import isFunction from 'lodash/isFunction';
 
+import { track } from 'util/track';
 import { patch } from 'util/request_helpers';
 import { scoresPath } from 'features/score/routes/helpers';
 import Edit from 'features/score/components/edit';
@@ -150,6 +151,12 @@ class EditContainer extends Component {
 
           score.default = isDefault;
           windowScore.default = isDefault;
+
+          if (isDefault) {
+            track('Default profile selected', {
+              'Score name': score.name,
+            });
+          }
         })
       ))
     ));
