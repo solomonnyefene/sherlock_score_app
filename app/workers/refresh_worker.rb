@@ -6,10 +6,8 @@ class RefreshWorker
 
   def perform(score_id)
     benchmark do |bm|
-      bm.find_score do
-        score = Score.find(score_id)
-        return unless score&.account&.subscription&.in_good_standing?
-      end
+      score = Score.find(score_id)
+      return unless score&.account&.subscription&.in_good_standing?
 
       score.transaction do
         score.product.query_connection do |connection|
