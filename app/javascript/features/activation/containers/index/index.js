@@ -73,7 +73,7 @@ export default class IndexContainer extends React.Component {
     } = this.props;
 
     const segment = this._segment;
-    const filters = segment.filter.toObject;
+    const filters = (segment && segment.filter.toObject) || {};
 
     setOperands(filters.operands, scopeName);
   }
