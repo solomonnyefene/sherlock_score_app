@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { injectStores } from 'lib/stores';
+import each from 'lodash/each';
+import find from 'lodash/find';
 import noop from 'lodash/noop';
 import forOwn from 'lodash/forOwn';
 import isFunction from 'lodash/isFunction';
@@ -138,8 +140,18 @@ class EditContainer extends Component {
   };
 
   _handleSetDefault = () => {
+    const { scoresStore } = this.props;
+
     this._handleChange(({ id }) => (
-      patch(scoresPath(id), { default: true })
+      patch(scoresPath(id), { default: true }).then(() => (
+        each(scoresStore.scores.items, score => {
+          const isDefault = score.id === id;
+          const windowScore = find(window.Score.scores, { id: score.id });
+
+          score.default = isDefault;
+          windowScore.default = isDefault;
+        })
+      ))
     ));
   };
 
