@@ -55,7 +55,7 @@ class SettingsDropdown extends Component {
       },
       {
         children: "Log out",
-        to: "/logout"
+        href: "/logout"
       }
     ];
 
