@@ -20,6 +20,14 @@ module Connections
       auth = ConnectionAuthorization.find(connection_authorization_id)
       api = Providers::Intercom.new(auth.credentials['access_token'])
       response = api.update_user(user)
+      log(
+        [
+          'msg="Intercom Update"',
+          "status=#{response.status}",
+          "time=#{Time.zone.now}"
+        ].join(' '),
+        :info
+      )
 
       if response.status == TOO_MANY_REQUESTS
         reset_at = response.headers['x-ratelimit-reset'].to_i
