@@ -239,7 +239,8 @@ module Alerts
         elsif days_ago == 0
           'today'
         else
-          "#{distance_of_time_in_words_to_now(days_ago.days.ago)} ago"
+          date = days_ago.is_a?(Integer) ? days_ago.days.ago : days_ago
+          "#{distance_of_time_in_words_to_now(date)} ago"
         end
       end
 

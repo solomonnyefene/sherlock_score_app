@@ -343,6 +343,36 @@ RSpec.describe Alerts::SlackFormatter do
             end
           end
         end
+
+        describe 'when last_seen is date object' do
+          let(:display_traits) { [:last_seen] }
+          let(:messages) do
+            [
+              {
+                id: 23,
+                name: 'Foo',
+                last_seen: 1.day.ago
+              }
+            ]
+          end
+
+          it 'formats the messages' do
+            expect(subject).to eq [
+              {
+                text: "<https://app.sherlockscore.com/scores/#{score.id}/users/23|Foo> entered segment *Best segment* (Best score)",
+                attachments: [
+                  {
+                    fallback: 'Upgrade your Slack client to use messages like these.',
+                    color: '#3686E6',
+                    text: '*Last active:* 1 day ago',
+                    mrkdwn: true,
+                    mrkdwn_in: %w[text],
+                  }
+                ]
+              }
+            ]
+          end
+        end
       end
 
       context 'when the alert is type = custom' do
