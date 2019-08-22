@@ -17,7 +17,7 @@ end
 Rails.application.config.middleware.use OmniAuth::Builder do
   configure do |config|
     config.path_prefix = '/destinations/auth' # No need for an ENV var.
-    config.full_host = ENV['OAUTH_FULL_HOST']
+    config.full_host = ENV['APP_ROOT']
   end
 
   on_failure { |env| OauthController.action(:error).call(env) }
