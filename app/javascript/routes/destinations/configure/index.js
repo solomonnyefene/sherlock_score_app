@@ -4,6 +4,7 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter, Link } from 'react-router-dom';
 
 import Button from 'components/button_with_icon';
+import DeleteButton from 'components/delete_button';
 import Notification from 'components/notification';
 import PageHeader from 'components/page_header';
 import Score from './score';
@@ -23,7 +24,8 @@ const stores = {
 export default class ConfigureDestination extends Component {
   state = {
     authorization: null,
-    connections: []
+    connections: [],
+    connected: this.props.location.state.connected || false
   };
 
   static propTypes = {
@@ -133,6 +135,9 @@ export default class ConfigureDestination extends Component {
   };
 
   renderConfigure = provider => {
+    const {
+      authorization: { id }
+    } = this.state;
     const isSlack = provider.name === 'slack';
 
     return (
@@ -144,16 +149,23 @@ export default class ConfigureDestination extends Component {
             : "Please configure each score profile you'd like to sync."}
         </p>
         {!isSlack && this.renderScores(provider)}
+        <DeleteButton
+          onComplete={() => {
+            this.fetchAuthorizationWithConnections();
+            this.setState({ connected: false });
+          }}
+          text='Disconnect'
+          url={`/products/${currentProductStore.id}/connection_authorizations/${id}`}
+        />
       </Fragment>
     );
   };
 
   render() {
-    const { authorization } = this.state;
+    const { authorization, connected } = this.state;
     const {
       location: {
         search,
-        state: { connected = false }
       },
       match: {
         params: { provider: providerParam }
