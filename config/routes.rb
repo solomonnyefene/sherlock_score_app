@@ -36,7 +36,7 @@ Rails.application.routes.draw do
   # TODO: Remove or move into app namespace
   resources :products, only: %i[index update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
-    resources :connection_authorizations, only: %i[index show create], defaults: { format: :json }
+    resources :connection_authorizations, only: %i[index show create destroy], defaults: { format: :json }
     resources :traits, only: :index
     resources :events, only: :index
 
