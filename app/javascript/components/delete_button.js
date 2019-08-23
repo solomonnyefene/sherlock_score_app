@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { withRouter } from 'react-router-dom';
+import React from 'react';
 
 import api from '../api';
 import Body from 'components/body';
