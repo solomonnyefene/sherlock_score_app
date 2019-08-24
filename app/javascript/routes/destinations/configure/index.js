@@ -103,11 +103,12 @@ export default class ConfigureDestination extends Component {
 
       return (
         <Score
-          refetch={this.fetchAuthorizationWithConnections}
           authorization={authorization}
           connection={connection}
-          provider={provider}
+          key={score.id}
           productId={currentProductStore.id}
+          provider={provider}
+          refetch={this.fetchAuthorizationWithConnections}
           score={score}
         />
       );
