@@ -21,7 +21,7 @@ class OauthController < AuthenticatedController
     token = @oauth_provider.request_token # Why?
     @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
-    redirect_to request.env['omniauth.origin'] || '/dashboard'
+    redirect_to "#{request.env['omniauth.origin']}?success=1" || '/dashboard'
   rescue StandardError => e
     redirect_to "#{ENV['APP_ROOT']}/destinations?error=#{e.message}&provider=#{auth.provider}"
   end

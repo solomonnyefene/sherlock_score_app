@@ -22,12 +22,6 @@ const stores = {
 @injectStores(stores)
 @observer
 export default class ConfigureDestination extends Component {
-  state = {
-    authorization: null,
-    connections: [],
-    connected: this.props.location.state ? this.props.location.state.connected : false
-  };
-
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired
   };
@@ -44,6 +38,13 @@ export default class ConfigureDestination extends Component {
         'Destination name': provider.readableName
       });
     }
+    this.state = {
+      authorization: null,
+      connected: this.props.location.state
+        ? this.props.location.state.connected
+        : queryParams.success,
+      connections: []
+    };
   }
 
   componentDidMount() {
@@ -124,12 +125,12 @@ export default class ConfigureDestination extends Component {
       <Fragment>
         <Title>Connect {provider.readableName}</Title>
         <Button
-          varienty="primary"
-          onClick={onConnectClick}
           className={styles.connectButton}
           key={`connect-provider-${provider.name}`}
+          onClick={onConnectClick}
+          varienty="primary"
         >
-          {`Sign into ${provider.readableName}`}
+          Sign into {provider.readableName}
         </Button>
       </Fragment>
     );
@@ -155,8 +156,10 @@ export default class ConfigureDestination extends Component {
             this.fetchAuthorizationWithConnections();
             this.setState({ connected: false });
           }}
-          text='Disconnect'
-          url={`/products/${currentProductStore.id}/connection_authorizations/${id}`}
+          text="Disconnect"
+          url={`/products/${
+            currentProductStore.id
+          }/connection_authorizations/${id}`}
         />
       </Fragment>
     );
@@ -165,9 +168,7 @@ export default class ConfigureDestination extends Component {
   render() {
     const { authorization, connected } = this.state;
     const {
-      location: {
-        search
-      },
+      location: { search },
       match: {
         params: { provider: providerParam }
       },
