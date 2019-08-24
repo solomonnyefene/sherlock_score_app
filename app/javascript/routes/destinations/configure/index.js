@@ -25,7 +25,7 @@ export default class ConfigureDestination extends Component {
   state = {
     authorization: null,
     connections: [],
-    connected: this.props.location.state.connected || false
+    connected: this.props.location.state ? this.props.location.state.connected : false
   };
 
   static propTypes = {
@@ -165,7 +165,7 @@ export default class ConfigureDestination extends Component {
     const { authorization, connected } = this.state;
     const {
       location: {
-        search,
+        search
       },
       match: {
         params: { provider: providerParam }
