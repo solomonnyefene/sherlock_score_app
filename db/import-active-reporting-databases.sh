@@ -1,10 +1,19 @@
 #!/bin/bash
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-ITERATION=1
 
-psql score-app-rails_development -c "COPY (
-  SELECT reporting_database
+HOST=score-reporting-db.infra.sherlockscore.com
+LOCAL_USER=root
+DATABASE="$1"
+
+if [ -z ${MYSQL_REPORTING_DUMP_PASSWORD+x} ]; then
+  printf "Enter password: "
+  read MYSQL_REPORTING_DUMP_PASSWORD
+fi
+
+databases="\"$(mysql -u root sherlock_app -e "
+  SET GLOBAL  group_concat_max_len = 9999999;
+  SELECT GROUP_CONCAT(reporting_database SEPARATOR '\",\"')
   FROM products
   WHERE account_id IN (
     SELECT account_id
@@ -13,10 +22,34 @@ psql score-app-rails_development -c "COPY (
       status='trialing' AND trial_end > now()
     )
   )
-) TO STDOUT WITH CSV" | while IFS= read -r database;
-do
-    echo "Importing $database..."
-    "$DIR/import-reporting-database.sh" $database < /dev/null &
-    ITERATION=$((ITERATION+1))
-    if (( $ITERATION % 10 == 0 )); then wait; fi
-done
+" --batch -N
+)\""
+databases_spaced=$(echo $databases | tr , ' ' | tr -d \")
+databases_no_commas=$(echo $databases | tr , ' ')
+
+db_size=$(mysql  -h"$HOST" \
+    -u"score-app" \
+    -p"$MYSQL_REPORTING_DUMP_PASSWORD" \
+    --silent \
+    --skip-column-names \
+    -e "SELECT ROUND(SUM(data_length) * 1.12, 0) \
+        FROM information_schema.TABLES \
+        WHERE table_schema IN ($databases);")
+
+echo "  > Total aproximated size: $db_size bytes"
+
+mysqldump \
+  -u score-app -h "$HOST" -p"$MYSQL_REPORTING_DUMP_PASSWORD" \
+  --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
+  --set-gtid-purged=OFF --databases $databases_spaced \
+  | grep -v DEFINER= \
+  | pv --progress --size $db_size > temp_dump_file.sql
+
+echo "  > Dropping local reporting databases"
+mysql -u root -e "DROP DATABASE IF EXISTS $databases_no_commas"
+
+echo "  > Importing"
+mysql -u root < temp_dump_file.sql
+
+echo "  > Deleting temp dump file"
+rm temp_dump_file.sql
