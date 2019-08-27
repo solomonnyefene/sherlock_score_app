@@ -25,31 +25,34 @@ databases="\"$(mysql -u root sherlock_app -e "
 " --batch -N
 )\""
 databases_spaced=$(echo $databases | tr , ' ' | tr -d \")
-databases_no_commas=$(echo $databases | tr , ' ')
+databases_no_quotes=$(echo $databases | tr -d \")
 
 db_size=$(mysql  -h"$HOST" \
     -u"score-app" \
     -p"$MYSQL_REPORTING_DUMP_PASSWORD" \
     --silent \
     --skip-column-names \
-    -e "SELECT ROUND(SUM(data_length) * 1.12, 0) \
+    -e "SELECT ROUND(SUM(data_length) * 1.2 / 1024 / 1024, 0) \
         FROM information_schema.TABLES \
         WHERE table_schema IN ($databases);")
 
-echo "  > Total aproximated size: $db_size bytes"
+echo "  > Total aproximated size: $db_size MB"
 
-mysqldump \
-  -u score-app -h "$HOST" -p"$MYSQL_REPORTING_DUMP_PASSWORD" \
-  --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
-  --set-gtid-purged=OFF --databases $databases_spaced \
+ssh hello.sherlockscore.com "mysqldump \
+    -u score-app -h \"$HOST\" -p\"$MYSQL_REPORTING_DUMP_PASSWORD\" \
+    --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
+    --databases $databases_spaced" \
   | grep -v DEFINER= \
-  | pv --progress --size $db_size > temp_dump_file.sql
+  | pv --progress --eta --size $(echo $db_size)M > temp_dump_file.sql
 
 echo "  > Dropping local reporting databases"
-mysql -u root -e "DROP DATABASE IF EXISTS $databases_no_commas"
+echo $databases_no_quotes | tr , '\n' | while IFS= read -r database;
+do
+  mysql -u root -e "DROP DATABASE IF EXISTS $database"
+done
 
 echo "  > Importing"
-mysql -u root < temp_dump_file.sql
+pv temp_dump_file.sql | mysql -u root
 
 echo "  > Deleting temp dump file"
 rm temp_dump_file.sql
