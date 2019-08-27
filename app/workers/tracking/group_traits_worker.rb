@@ -60,8 +60,9 @@ module Tracking
     private
 
     def traits_for_connections(connections)
-      connections.each_with_object({}) do |connection, hash|
-        hash[connection.integration.titleize] = true
+      integrations = connections.map(&:integration)
+      Connection::CONNECTIONS.each_with_object({}) do |integration, hash|
+        hash["Connection-#{integration.titleize}"] = integrations.include?(integration)
       end
     end
   end

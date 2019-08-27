@@ -37,7 +37,12 @@ RSpec.describe Tracking::GroupTraitsWorker do
             {
               'Active alerts' => 0,
               'Active connections' => 0,
-              'Intercom' => true,
+              'Connection-Appcues' => false,
+              'Connection-Hubspot' => false,
+              'Connection-Intercom' => true,
+              'Connection-Salesforce' => false,
+              'Connection-Segment' => false,
+              'Connection-Slack' => false,
               'MTU Limit' => 10_000,
               'MTUs' => 0
             }
