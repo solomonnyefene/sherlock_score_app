@@ -1,7 +1,5 @@
 import React from 'react';
 import uuid from 'uuid/v4';
-import has from 'lodash/has';
-import find from 'lodash/find';
 import isNil from 'lodash/isNil';
 import filter from 'lodash/filter';
 import findIndex from 'lodash/findIndex';
@@ -52,7 +50,10 @@ export default ({
   if(traits) {
     if (account && account.id) {
       mappedTraits[0].value = (
-        <Link to={`/scores/${scoreId}/accounts/${account.id}`}>
+        <Link
+          className={styles.ellipsis}
+          to={`/scores/${scoreId}/accounts/${account.id}`}
+        >
           {account.name || account.id}
         </Link>
       )
