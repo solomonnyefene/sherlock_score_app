@@ -10,12 +10,27 @@ module Providers
 
     # Public: Query the Intercom API for users with a matching email address.
     #
+    #         If the response from Intercom is a 429 (too many requests),
+    #         the headers are parsed for a time when the rate limit will
+    #         be reset and a TryLater error is raised with that information.
+    #
+    #         This allows us to decouple our logic from the specifics of the
+    #         Intercom API.
+    #
+    #         Intercom will return the following headers with the API
+    #         response:
+    #
+    #         - X-RateLimit-Limit: 180
+    #         - X-RateLimit-Remaining: 0
+    #         - X-RateLimit-Reset: 1396447320
+    #
     # Returns a Hashie object representing the first matched user
     def find_user_by_email(email)
       raise ArgumentError, 'email is required' unless email.present?
-      result = get("/users?email=#{email}").body
-      raise ConnectionError, result.errors.map(&:message).join(', ') if result.key? :errors
-      result&.users&.first
+      result = get("/users?email=#{email}")
+      raise TryLater, result.headers['x-ratelimit-reset'] if result&.status == 429
+      raise ConnectionError, result.body.errors.map(&:message).join(', ') if result.body.key? :errors
+      result.body&.users&.first
     end
 
     def update_user(user)
@@ -37,6 +52,7 @@ module Providers
     end
 
     ConnectionError = Class.new(StandardError)
+    TryLater = Class.new(StandardError)
 
     private
 
