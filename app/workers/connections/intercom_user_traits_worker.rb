@@ -5,7 +5,7 @@ module Connections
   class IntercomUserTraitsWorker
     include Sidekiq::Worker
 
-    sidekiq_options queue: 'intercom'
+    sidekiq_options queue: :intercom
 
     # Public: Fetch the user from Intercom by their email address
     #         and track their Intercom ID as a custom trait.

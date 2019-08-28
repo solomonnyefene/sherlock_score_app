@@ -20,11 +20,13 @@ module Providers
     # tracking_id - An Integer representing the tracking_id of the user we want
     #               to update.
     #
-    # traits - A Hash of the traits we want to track against the user.
+    # traits      - A Hash of the traits we want to track against the user.
+    #
+    # Returns a Faraday::Response
     def update_user(tracking_id, traits)
       post '/v1/users', {
         api_key: api_key,
-        timestamp: Time.zone.now,
+        timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
         traits: traits,
         user_id: tracking_id
       }

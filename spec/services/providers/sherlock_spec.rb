@@ -30,7 +30,7 @@ RSpec.describe Providers::Sherlock do
         '/v1/users',
         {
           api_key: key,
-          timestamp: Time.zone.now,
+          timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
           traits: {
             custom_trait: true
           },
