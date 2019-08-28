@@ -8,6 +8,16 @@ module Providers
       @access_token = access_token
     end
 
+    # Public: Query the Intercom API for users with a matching email address.
+    #
+    # Returns a Hashie object representing the first matched user
+    def find_user_by_email(email)
+      raise ArgumentError, 'email is required' unless email.present?
+      result = get("/users?email=#{email}").body
+      raise ConnectionError, result.errors.map(&:message).join(', ') if result.key? :errors
+      result&.users&.first
+    end
+
     def update_user(user)
       log([
         'msg="Sending user update request"',
@@ -26,7 +36,11 @@ module Providers
       post('/companies', group)
     end
 
+    ConnectionError = Class.new(StandardError)
+
     private
+
+    delegate :get, to: :connection
 
     def log(message, level = :info)
       Rails.logger.send(level, "Providers::Intercom: #{message}")
