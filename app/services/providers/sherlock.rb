@@ -1,0 +1,50 @@
+module Providers
+  # Public: Provides an interface to our own tracking API
+  #
+  #         This is a wrapper to make it easy to send data into our
+  #         reporting DBs via the public API.
+  #
+  #         Using this is encouraged because it ensures we dogfood our
+  #         own API and we don't accidentally circumvent any of the
+  #         processing performed by the consumer when trying to add new
+  #         traits.
+  class Sherlock
+    def initialize(api_key)
+      raise ArgumentError, 'missing api_key' unless api_key.present?
+      self.api_key = api_key
+    end
+
+    # Public: Update a user in the Sherlock reporting DB with the provided
+    #         traits.
+    #
+    # tracking_id - An Integer representing the tracking_id of the user we want
+    #               to update.
+    #
+    # traits - A Hash of the traits we want to track against the user.
+    def update_user(tracking_id, traits)
+      post '/v1/users', {
+        api_key: api_key,
+        timestamp: Time.zone.now,
+        traits: traits,
+        user_id: tracking_id
+      }
+    end
+
+    private
+
+    attr_accessor :api_key
+
+    delegate :post, to: :client
+
+    def client
+      @client ||= Faraday.new(url: ENV['SHERLOCK_TRACKER_API_URL']) do |connection|
+        connection.request :json
+        connection.use :instrumentation
+        connection.use Faraday::Response::ParseJson
+
+        # Adapter needs to be set after all middleware
+        connection.adapter Faraday.default_adapter
+      end
+    end
+  end
+end
