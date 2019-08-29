@@ -21,7 +21,11 @@ class Product < ApplicationRecord
   validates :timezone, presence: true, timezone: true
 
   scope :active, lambda {
-    joins(account: :subscription).where(subscriptions: { status: :active })
+    includes(account: :subscription)
+      .where(subscriptions: { status: :trialing })
+      .where('subscriptions.trial_end > ?', Time.zone.now)
+      .or(includes(account: :subscription)
+            .where(subscriptions: { status: :active }))
   }
 
   def api_key
