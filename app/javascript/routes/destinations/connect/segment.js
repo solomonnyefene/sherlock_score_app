@@ -1,22 +1,22 @@
-import Button from "components/button";
-import Heading from "components/layout/heading";
-import MaterialIcon from "material-icons-react";
-import React, { Component } from "react";
-import allProviders from "../providers";
-import styles from "./segment.module.scss";
-import { Link } from "react-router-dom";
-import { injectStores } from "lib/stores";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
+import Button from 'components/button';
+import Heading from 'components/layout/heading';
+import MaterialIcon from 'material-icons-react';
+import React, { Component } from 'react';
+import allProviders from '../providers';
+import styles from './segment.module.scss';
+import { Link } from 'react-router-dom';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 const stores = {
-  scoresStore: "scoresStore"
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
 @observer
 export default class ConnectSegment extends Component {
   state = {
-    writeKey: ""
+    writeKey: ''
   };
 
   static propTypes = {
@@ -29,8 +29,8 @@ export default class ConnectSegment extends Component {
     const { provider } = this.props;
     const { writeKey } = this.state;
 
-    analytics.track("Destination integrated", {
-      "Destination name": "Segment"
+    analytics.track('Destination integrated', {
+      'Destination name': 'Segment'
     });
 
     window.location = `/destinations/auth/${provider}/callback?write_key=${writeKey}`;
@@ -49,7 +49,7 @@ export default class ConnectSegment extends Component {
         <Heading>
           <Link to={`/scores/${scoresStore.currentScoreId}/destinations`}>
             Connections
-          </Link>{" "}
+          </Link>{' '}
           / Connect to {readableName}
         </Heading>
         <div className={styles.content}>

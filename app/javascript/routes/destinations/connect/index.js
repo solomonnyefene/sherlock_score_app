@@ -1,8 +1,8 @@
-import React, { Component } from "react";
+import React, { Component } from 'react';
 
 const PROVIDER_COMPONENTS = {
-  appcues: () => import("./appcues").then(module => module.default),
-  segment: () => import("./segment").then(module => module.default)
+  appcues: () => import('./appcues').then(module => module.default),
+  segment: () => import('./segment').then(module => module.default)
 };
 
 class Connect extends Component {
@@ -24,7 +24,7 @@ class Connect extends Component {
 
     // Redirect if this provider has no connect component.
     if (!componentLoader) {
-      return history.replace({ pathname: "/destinations" });
+      return history.replace({ pathname: '/destinations' });
     }
 
     // Load the component and update the state.

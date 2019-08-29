@@ -1,22 +1,22 @@
-import React, { Component } from "react";
-import Toggle from "react-toggle";
-import styles from "./score.module.scss";
+import React, { Component } from 'react';
+import Toggle from 'react-toggle';
+import styles from './score.module.scss';
 
 class Score extends Component {
   createOrUpdateConnection = ({ active, config }) => {
     const { authorization, connection, score, refetch, productId } = this.props;
 
-    const method = !!connection ? "PUT" : "POST";
+    const method = !!connection ? 'PUT' : 'POST';
 
     fetch(
       `/products/${productId}/scores/${score.id}/connection_authorizations/${
         authorization.integration
-      }/connections/${!!connection ? connection.id : ""}`,
+      }/connections/${!!connection ? connection.id : ''}`,
       {
         method,
-        credentials: "same-origin",
+        credentials: 'same-origin',
         headers: {
-          "Content-Type": "application/json"
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           active,
