@@ -12,6 +12,7 @@ class TasksController < ApplicationController
   def jobs
     {
       'group-traits' => Tracking::GroupTraitsWorker,
+      'intercom-traits' => RefreshAllIntercomTraitsWorker,
       'received-data' => Tracking::ReceivedDataWorker,
       'refresh-alerts' => RefreshAllAlertsWorker,
       'refresh-connections' => RefreshAllConnectionsWorker,
