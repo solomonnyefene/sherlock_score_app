@@ -51,16 +51,6 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
-  namespace :tasks do
-    get '/refresh-scores', to: 'tasks#refresh_scores'
-    get '/refresh-connections', to: 'tasks#refresh_connections'
-    get '/refresh-user-groups', to: 'tasks#refresh_user_groups'
-    get '/refresh-alerts', to: 'tasks#refresh_alerts'
-    get '/received-data', to: 'tasks#received_data'
-    get '/trial-expired', to: 'tasks#trial_expired'
-    get '/group-traits', to: 'tasks#group_traits'
-  end
-
   namespace :app, defaults: { format: :json } do
     resources :registrations, only: :create
 
@@ -124,6 +114,8 @@ Rails.application.routes.draw do
       get '/traits/:trait(/:query)', to: 'traits#search', constraints: { query: %r{[^/]+} }
     end
   end
+
+  resources :tasks, only: :show
 
   # TODO: Remove or move into app namespace
   namespace :queries do
