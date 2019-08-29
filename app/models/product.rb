@@ -1,36 +1,35 @@
 class Product < ApplicationRecord
   DISPLAY_TRAIT_FALLBACKS = ['name', 'account name', 'company name'].freeze
-  GROUP_SCOPE_TRAIT = 'group id'.freeze
   GROUP_SCOPE = 'group'.freeze
-  USER_SCOPE = 'user'.freeze
-
+  GROUP_SCOPE_TRAIT = 'group id'.freeze
   # Provides a nonsense value so queries return nothing but do not fail
   NO_TRAIT = 'name'.freeze
+  USER_SCOPE = 'user'.freeze
 
   belongs_to :account
-  has_many :scores, :dependent => :destroy
-  has_many :connection_authorizations, :dependent => :destroy
-  has_many :connections, :dependent => :destroy
-  has_many :segments, :dependent => :destroy
-  has_many :alerts, :dependent => :destroy
+  has_many :alerts, dependent: :destroy
+  has_many :connection_authorizations, dependent: :destroy
+  has_many :connections, dependent: :destroy
+  has_many :scores, dependent: :destroy
+  has_many :segments, dependent: :destroy
 
   validates :account_id, presence: true
-  validates :km_product_id, presence: true
   validates :km_auth_token, presence: true
-  validates :reporting_database, presence: true
   validates :km_key, presence: true
+  validates :km_product_id, presence: true
+  validates :reporting_database, presence: true
   validates :timezone, presence: true, timezone: true
 
-  scope :active, -> {
+  scope :active, lambda {
     joins(account: :subscription).where(subscriptions: { status: :active })
   }
 
-  def display_trait
-    reporting_db_state[:display_trait]
+  def api_key
+    km_key
   end
 
-  def id_trait
-    reporting_db_state[:id_trait]
+  def display_trait
+    reporting_db_state[:display_trait]
   end
 
   def display_trait_scope
@@ -41,6 +40,10 @@ class Product < ApplicationRecord
     reporting_db_state[:has_data]
   end
 
+  def id_trait
+    reporting_db_state[:id_trait]
+  end
+
   def query(&_block)
     raise ArgumentError, 'No block was given' unless block_given?
 
@@ -49,8 +52,7 @@ class Product < ApplicationRecord
         name_trait: display_trait,
         name_trait_scope: display_trait_scope,
         timezone: timezone,
-        activation_factory: ActivationFactory.new(self)
-      )
+        activation_factory: ActivationFactory.new(self))
     end
   end
 
