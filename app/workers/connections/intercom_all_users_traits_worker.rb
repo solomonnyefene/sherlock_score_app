@@ -17,10 +17,10 @@ module Connections
     #
     # Return nil
     def perform(params)
-      self.product = Product.find(params[:product_id])
+      self.product = Product.find(params['product_id'])
       users.each do |user|
         Connections::IntercomUserTraitsWorker.perform_async(
-          access_token: params[:access_token],
+          access_token: params['access_token'],
           api_key: product.api_key,
           email: user['email'],
           tracking_id: user['tracking_id']
