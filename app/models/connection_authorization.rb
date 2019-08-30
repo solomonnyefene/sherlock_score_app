@@ -22,16 +22,16 @@ class ConnectionAuthorization < ApplicationRecord
   delegate :account, to: :product
 
   # Public: Return the credentials for the most recently created active
-  #         Intercom connection.
+  #         connection that matches the provided name.
   #
   #         There are a few places in the app where we need credentials
-  #         to be able to make calls to the Intercom API. This allows
-  #         us to centralise the logic for fetching a valid set.
+  #         to be able to make calls to the API. This allows us to centralise
+  #         the logic for fetching a valid set.
   #
   # Returns a Hash with Strings for the keys and values.
-  def self.active_intercom_credentials
+  def self.active_credentials(integration)
     includes(:connections)
-      .where(connections: { active: true }, integration: :intercom)
+      .where(connections: { active: true }, integration: integration)
       .last
       &.credentials
   end

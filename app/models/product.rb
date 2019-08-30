@@ -28,9 +28,9 @@ class Product < ApplicationRecord
             .where(subscriptions: { status: :active }))
   }
 
-  scope :with_intercom_connection, lambda {
+  scope :with_connection, lambda { |integration|
     includes(:connections, :connection_authorizations)
-      .where(connections: { active: true, integration: :intercom })
+      .where(connections: { active: true, integration: integration })
   }
 
   def api_key
