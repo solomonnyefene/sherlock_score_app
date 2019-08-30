@@ -24,20 +24,34 @@ module Connections
     # Returns nil
     def perform(params)
       return unless params['email']
-      api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
-      user = api.find_by_email(params['email'])
+      self.api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
+      self.user = api.find_by_email(params['email'])
       return unless user
-      owner = api.find_owner_by_id(user['properties']['hubspot_owner_id']['value'])
       tracker = Providers::Sherlock.new(params['api_key'])
-      tracker.update_user(
-        params['tracking_id'],
-        {
-          hubspot_id: user['vid'],
+      tracker.update_user(params['tracking_id'], traits)
+    end
+
+    private
+
+    attr_accessor :api, :user
+
+    def owner
+      return {} unless user['properties'].key? 'hubspot_owner_id'
+      @owner ||= api.find_owner_by_id(user['properties']['hubspot_owner_id']['value'])
+    end
+
+    def traits
+      @traits = {
+        hubspot_id: user['vid'],
+        hubspot_profile_url: user['profile-url']
+      }
+      unless owner.empty?
+        @traits.merge!(
           hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' '),
-          hubspot_owner_email: owner['email'],
-          hubspot_profile_url: user['profile-url'],
-        }
-      )
+          hubspot_owner_email: owner['email']
+        )
+      end
+      @traits
     end
   end
 end
