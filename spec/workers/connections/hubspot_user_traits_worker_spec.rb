@@ -2,6 +2,13 @@ require 'rails_helper'
 
 RSpec.describe Connections::HubspotUserTraitsWorker do
   describe '#perform' do
+    let(:owner) do
+      {
+        'email' => 'test1@example.com',
+        'firstName' => 'First',
+        'lastName' => 'Last'
+      }
+    end
     let(:params) do
       {
         'api_key' => '123',
@@ -14,7 +21,15 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
       }
     end
     let(:user) do
-      { 'profile-url' => 'https://hubspot.com', 'vid' => 1 }
+      {
+        'profile-url' => 'https://hubspot.com',
+        'properties' => {
+          'hubspot_owner_id' => {
+            'value' => '1'
+          }
+        },
+        'vid' => 1
+      }
     end
 
     subject { described_class.new.perform(params) }
@@ -22,6 +37,8 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
     before do
       allow_any_instance_of(Providers::Hubspot::Connection)
         .to receive(:find_by_email).and_return(user)
+      allow_any_instance_of(Providers::Hubspot::Connection)
+        .to receive(:find_owner_by_id).and_return(owner)
       allow_any_instance_of(Providers::Sherlock).to receive(:update_user)
     end
 
@@ -30,6 +47,8 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
         .to receive(:update_user)
         .with('1', {
           hubspot_id: 1,
+          hubspot_owner_name: 'First Last',
+          hubspot_owner_email: 'test1@example.com',
           hubspot_profile_url: 'https://hubspot.com'
         })
       subject
