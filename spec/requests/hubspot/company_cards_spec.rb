@@ -14,6 +14,20 @@ RSpec.describe 'Hubspot::CompanyCards' do
       end
     end
 
+    describe "when the user isn't connected to a product" do
+      let(:user) { create :user }
+
+      before do
+        get url, params: {
+          userEmail: user.email
+        }
+      end
+
+      it 'returns an empty response' do
+        expect(response.body).to be_empty
+      end
+    end
+
     describe 'with a registered user and a valid email address' do
       let!(:slack_connection) do
         create :connection, active: true, product: product, score: score

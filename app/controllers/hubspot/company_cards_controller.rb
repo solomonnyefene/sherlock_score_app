@@ -3,7 +3,7 @@ module Hubspot
     skip_before_action :verify_authenticity_token
 
     def show
-      return head 204 unless current_user
+      return head 204 unless current_user && product
     end
 
     private
