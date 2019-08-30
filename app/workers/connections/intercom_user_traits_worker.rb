@@ -22,12 +22,12 @@ module Connections
     #
     # Returns nil
     def perform(params)
-      api = Providers::Intercom.new(params[:access_token])
+      api = Providers::Intercom.new(params['access_token'])
       begin
-        user = api.find_user_by_email(params[:email])
+        user = api.find_user_by_email(params['email'])
         return unless user
-        tracker = Providers::Sherlock.new(params[:api_key])
-        tracker.update_user(params[:tracking_id], { intercom_id: user.id })
+        tracker = Providers::Sherlock.new(params['api_key'])
+        tracker.update_user(params['tracking_id'], { intercom_id: user.id })
       rescue Providers::Intercom::TryLater => e
         self.class.perform_at(e.message.to_i, params)
       end

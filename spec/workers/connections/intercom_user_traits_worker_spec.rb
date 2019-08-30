@@ -4,10 +4,10 @@ RSpec.describe Connections::IntercomUserTraitsWorker do
   describe '#perform' do
     let(:params) do
       {
-        access_token: 'abc',
-        api_key: '123',
-        email: 'test@example.com',
-        tracking_id: '1'
+        'access_token' => 'abc',
+        'api_key' => '123',
+        'email' => 'test@example.com',
+        'tracking_id' => '1'
       }
     end
     let(:user) { double :user, id: 456 }
