@@ -11,6 +11,7 @@
     previous: @last_adoption_rate,
     rate: @adoption_rate
   },
+  connected_urls: connected_urls,
   email: @user[:email],
   excluded: @user[:blacklisted],
   first_seen: @user[:first_seen],

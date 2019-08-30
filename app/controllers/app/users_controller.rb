@@ -80,11 +80,18 @@ module App
       user_id = params.require(:id)
 
       @score.product.query do |query|
+        trait_ids = []
+        @hubspot_id = query.traits(name: 'hubspot_profile_url', scope: :user).first
+        if @hubspot_id
+          @hubspot_id = @hubspot_id['id']
+          trait_ids.push(@hubspot_id)
+        end
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,
           profile_only: false,
           respect_blacklist: false,
+          traits: trait_ids,
           user_id: user_id,
           include: {
             activation_rate: true,
@@ -234,6 +241,13 @@ module App
     end
 
     private
+
+    def connected_urls
+      urls = {}
+      urls.merge!(hubspot: @user["user_trait_#{@hubspot_id}".to_sym]) if @hubspot_id
+      urls
+    end
+    helper_method :connected_urls
 
     def lookback
       params[:lookback]&.to_i || 30

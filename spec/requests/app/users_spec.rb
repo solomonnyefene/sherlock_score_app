@@ -10,7 +10,11 @@ RSpec.describe 'Users endpoint' do
       .calculations(profile, score: 1.0, score_change: 0.5)
       .profiles(score.id)
       .events_by_day({ event => 0 })
-      .traits(email: 'foo@bar.com', name: 'Foo')
+      .traits(
+        email: 'foo@bar.com',
+        hubspot_profile_url: 'https://hubspot.com',
+        name: 'Foo'
+      )
   end
   let(:app_user) { create(:user, :registered) }
   let(:json) { Oj.load(response.body, symbol_keys: true) }
@@ -143,6 +147,22 @@ RSpec.describe 'Users endpoint' do
             it 'includes frequency' do
               expect(subject)
                 .to include(a_hash_including(name: 'frequency', value: 1))
+            end
+          end
+
+          describe '->connected_urls' do
+            subject { json[:connected_urls] }
+
+            it { should eq({ hubspot: 'https://hubspot.com' }) }
+
+            describe 'without a profile URL trait' do
+              let!(:user) do
+                fixtures
+                  .user('foo@bar.com', id = 1)
+                  .profiles(score.id)
+              end
+
+              it { should eq({}) }
             end
           end
         end
