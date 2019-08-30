@@ -1,3 +1,6 @@
+require 'sidekiq/throttled'
+Sidekiq::Throttled.setup!
+
 Sidekiq.logger.level = Logger::INFO
 
 Sidekiq.configure_server do |config|

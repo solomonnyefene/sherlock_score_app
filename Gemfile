@@ -70,3 +70,5 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
+
+gem "sidekiq-throttled", "~> 0.11.0"

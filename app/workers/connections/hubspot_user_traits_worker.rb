@@ -2,10 +2,21 @@ module Connections
   # Public: A worker to handle fetching values from the Hubspot
   #         user record and then passing them as traits on the
   #         user back into the reporting DB.
+  #
+  #         This worker has a throttle applied to it to prevent triggering
+  #         the Hubspot API rate limit.
+  #
+  #         There is a burst limit of 100 calls per 10 seconds. The daily
+  #         limit is 500k calls.
   class HubspotUserTraitsWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
 
     sidekiq_options queue: :background
+
+    sidekiq_throttle({
+      threshold: { limit: 100, period: 10.seconds }
+    })
 
     # Public: Fetch the user from Hubspot by their email address
     #         and track their Hubspot ID and profile URL as a custom
