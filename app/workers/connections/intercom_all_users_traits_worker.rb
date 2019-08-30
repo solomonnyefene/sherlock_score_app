@@ -22,8 +22,8 @@ module Connections
         Connections::IntercomUserTraitsWorker.perform_async(
           access_token: params['access_token'],
           api_key: product.api_key,
-          email: user['email'],
-          tracking_id: user['tracking_id']
+          email: user[:email],
+          tracking_id: user[:tracking_id]
         )
       end
     end
@@ -49,18 +49,7 @@ module Connections
     # Returns an Array of Hashes { email,  tracking_id }
     def users
       @users ||= product.query do |query|
-        score_ids.map do |id|
-          query
-            .users(
-              profile_id: id,
-              profile_only: true,
-              include: {
-                email: true,
-                tracking_id: true
-              }
-            )
-            .all
-        end.flatten.compact.uniq
+        TrackedUserWithEmailQuery.new(query: query, score_ids: score_ids).all
       end
     end
   end
