@@ -1,0 +1,61 @@
+require 'rails_helper'
+
+RSpec.describe Connections::HubspotUserTraitsWorker do
+  describe '#perform' do
+    let(:params) do
+      {
+        'api_key' => '123',
+        'credentials' => {
+          'access_token' => 'abc',
+          'refresh_token' => '123'
+        },
+        'email' => 'test@example.com',
+        'tracking_id' => '1'
+      }
+    end
+    let(:user) do
+      { 'profile-url' => 'https://hubspot.com', 'vid' => 1 }
+    end
+
+    subject { described_class.new.perform(params) }
+
+    before do
+      allow_any_instance_of(Providers::Hubspot::Connection)
+        .to receive(:find_by_email).and_return(user)
+      allow_any_instance_of(Providers::Sherlock).to receive(:update_user)
+    end
+
+    it 'tracks the Hubspot ID and URL as custom traits' do
+      expect_any_instance_of(Providers::Sherlock)
+        .to receive(:update_user)
+        .with('1', {
+          hubspot_id: 1,
+          hubspot_profile_url: 'https://hubspot.com'
+        })
+      subject
+    end
+
+    describe 'when there is no matching user' do
+      before do
+        allow_any_instance_of(Providers::Hubspot::Connection)
+          .to receive(:find_by_email).and_return(nil)
+      end
+
+      it 'does not track anything' do
+        expect_any_instance_of(Providers::Sherlock)
+          .not_to receive(:update_user)
+        subject
+      end
+    end
+
+    describe 'when there is no email' do
+      let(:params) { {} }
+
+      it 'does not track anything' do
+        expect_any_instance_of(Providers::Sherlock)
+          .not_to receive(:update_user)
+        subject
+      end
+    end
+  end
+end

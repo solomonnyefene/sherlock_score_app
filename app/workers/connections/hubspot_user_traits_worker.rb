@@ -1,0 +1,40 @@
+module Connections
+  # Public: A worker to handle fetching values from the Hubspot
+  #         user record and then passing them as traits on the
+  #         user back into the reporting DB.
+  class HubspotUserTraitsWorker
+    include Sidekiq::Worker
+
+    sidekiq_options queue: :background
+
+    # Public: Fetch the user from Hubspot by their email address
+    #         and track their Hubspot ID and profile URL as a custom
+    #         traits.
+    #
+    # params - The Hash options that define the target of this worker:
+    #          :api_key     - The String API key for the `Product` connected
+    #                         to Intercom.
+    #          :credentials - The Hash containing the access and refresh token
+    #                         strings for connecting to the Hubspot API.
+    #          :email       - The String email address of the user that
+    #                         we want to fetch from Intercom.
+    #          :tracking_id - The String identifier that is used to associate
+    #                         traits with a user in the reporting DB.
+    #
+    # Returns nil
+    def perform(params)
+      return unless params['email']
+      api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
+      user = api.find_by_email(params['email'])
+      return unless user
+      tracker = Providers::Sherlock.new(params['api_key'])
+      tracker.update_user(
+        params['tracking_id'],
+        {
+          hubspot_id: user['vid'],
+          hubspot_profile_url: user['profile-url']
+        }
+      )
+    end
+  end
+end
