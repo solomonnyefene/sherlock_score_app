@@ -189,6 +189,20 @@ module Providers
         get("contacts/v1/contact/email/#{email}/profile").body
       end
 
+      # Public: Fetch an owner record from Hubspot by the provided ID.
+      #
+      #         The owners endpoint gives us access to a record that is
+      #         associated with Contacts or Companies. It can also be
+      #         a Contact or Company itself.
+      #
+      # id - The String identifier of a Hubspot owner record.
+      #
+      # Returns a Hash with string keys and values representing an owner
+      def find_owner_by_id(id)
+        raise ArgumentError, 'ID is required' unless id.present?
+        get("owners/v2/owners/#{id}").body
+      end
+
       # Public: Make a request to batch update a collection of Company
       #         records.
       #

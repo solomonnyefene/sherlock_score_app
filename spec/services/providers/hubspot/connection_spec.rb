@@ -455,4 +455,27 @@ RSpec.describe Providers::Hubspot::Connection do
         .with('companies/v1/batch-async/update', companies)
     end
   end
+
+  describe '#find_owner_by_id' do
+    let(:client) { double :client, get: double(body: true) }
+    let(:owner) do
+      {
+        'email' => 'email@example.com',
+        'firstName' => 'First',
+        'lastName' => 'Last'
+      }
+    end
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+      instance.find_owner_by_id('1')
+    end
+
+    it 'returns the matching owner' do
+      expect(client)
+        .to have_received(:get)
+        .with('owners/v2/owners/1')
+    end
+  end
 end
