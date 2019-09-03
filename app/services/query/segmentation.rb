@@ -1,0 +1,117 @@
+module Query
+  class Segmentation < ::Query::Query
+    protected
+
+    def defaults
+      {
+        # A required scope, either 'user' or 'group'
+        scope: nil,
+
+        # Trait id
+        trait_id: nil,
+
+        # Only active users or accounts
+        active: false,
+      }
+    end
+
+    def check
+      super
+
+      raise 'missing scope' unless scope
+      raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
+    end
+
+    def select
+      select = []
+      
+      select << "trait_values.value AS value"
+      select << occurrence_select
+
+      select
+    end
+
+    def from
+      "#{scope}_traits"
+    end
+
+    def joins
+      joins = []
+
+      joins << "INNER JOIN #{scope}_trait_values ON #{scope}_trait_values.trait_id = #{from}.id"
+      joins << "INNER JOIN trait_values ON trait_values.id = last_value_id"
+
+      if @options[:active]
+        @args << @options[:profile_id]
+        joins << %(
+          LEFT JOIN #{scope}_calculations calculations
+            ON calculations.#{scope}_id = #{scope}_trait_values.#{scope}_id
+            AND calculations.profile_id = ?
+        )
+      end
+
+      joins
+    end
+
+    def where
+      where = []
+
+      @args << @options[:trait_id]
+      where << "#{scope}_traits.id = ?"
+      where << 'value IS NOT NULL'
+      where << 'value != ""'
+
+      where
+    end
+
+    def group
+      ["trait_values.value"]
+    end
+
+    def order
+      ["occurrence DESC"]
+    end
+
+    def limit
+      5
+    end
+
+    def union
+      [%[
+        SELECT 'Others' AS value,
+        CAST(IFNULL(SUM(rest.occurrence), 0) AS UNSIGNED) AS occurrence
+        FROM (
+          SELECT #{occurrence_select}
+          FROM #{from}
+          #{joins.join(' ')}
+          WHERE #{where.join(' AND ')}
+          GROUP BY #{group.join(', ')}
+          ORDER BY #{order.join(', ')}
+          LIMIT 5, 18446744073709551615
+        ) as rest
+      ]]
+    end
+
+    private
+
+    def scope
+      @scope ||= begin
+        scope = @options[:scope] ? @options[:scope].to_sym : nil
+        if scope == :account
+          scope = :group
+        end
+        scope
+      end
+    end
+
+    def occurrence_select
+      %[
+        CAST(IFNULL(#{
+          @options[:active] ?
+          "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)" :
+          "count(trait_values.value)"
+        }, 0) AS UNSIGNED) AS occurrence
+      ]
+    end
+  end
+end
