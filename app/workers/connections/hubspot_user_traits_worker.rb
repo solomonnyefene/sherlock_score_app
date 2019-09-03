@@ -47,7 +47,7 @@ module Connections
     attr_accessor :api, :user
 
     def owner
-      return {} unless user['properties'].key? 'hubspot_owner_id'
+      return {} unless user['properties']&.key?('hubspot_owner_id')
       @owner ||= api.find_owner_by_id(user['properties']['hubspot_owner_id']['value'])
     end
 

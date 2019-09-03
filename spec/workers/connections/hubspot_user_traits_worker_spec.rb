@@ -96,5 +96,24 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
         subject
       end
     end
+
+    describe 'when there are no properties' do
+      let(:user) do
+        {
+          'profile-url' => 'https://hubspot.com',
+          'vid' => 1
+        }
+      end
+
+      it "doesn't track the Hubspot owner" do
+        expect_any_instance_of(Providers::Sherlock)
+          .to receive(:update_user)
+          .with('1', {
+            hubspot_id: 1,
+            hubspot_profile_url: 'https://hubspot.com'
+          })
+        subject
+      end
+    end
   end
 end
