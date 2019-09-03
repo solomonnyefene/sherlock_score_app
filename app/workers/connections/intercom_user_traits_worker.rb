@@ -27,7 +27,13 @@ module Connections
         user = api.find_user_by_email(params['email'])
         return unless user
         tracker = Providers::Sherlock.new(params['api_key'])
-        tracker.update_user(params['tracking_id'], { intercom_id: user.id })
+        tracker.update_user(
+          params['tracking_id'],
+          {
+            intercom_app_id: user.app_id,
+            intercom_id: user.id
+          }
+        )
       rescue Providers::Intercom::TryLater => e
         self.class.perform_at(e.message.to_i, params)
       end

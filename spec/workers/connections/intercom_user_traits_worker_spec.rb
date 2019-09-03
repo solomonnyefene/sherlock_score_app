@@ -10,7 +10,7 @@ RSpec.describe Connections::IntercomUserTraitsWorker do
         'tracking_id' => '1'
       }
     end
-    let(:user) { double :user, id: 456 }
+    let(:user) { double :user, app_id: '123', id: 456 }
 
     subject { described_class.new.perform(params) }
 
@@ -23,7 +23,14 @@ RSpec.describe Connections::IntercomUserTraitsWorker do
     it 'tracks the Intercom ID as a custom trait' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_user)
-        .with('1', { intercom_id: user.id })
+        .with('1', a_hash_including(intercom_id: user.id))
+      subject
+    end
+
+    it 'tracks the Intercom app ID as a custom trait' do
+      expect_any_instance_of(Providers::Sherlock)
+        .to receive(:update_user)
+        .with('1', a_hash_including(intercom_app_id: user.app_id))
       subject
     end
 
