@@ -24,7 +24,7 @@ module Query
 
     def select
       select = []
-      
+
       select << "trait_values.value AS value"
       select << occurrence_select
 
@@ -107,9 +107,11 @@ module Query
     def occurrence_select
       %[
         CAST(IFNULL(#{
-          @options[:active] ?
-          "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)" :
-          "count(trait_values.value)"
+          if @options[:active]
+            "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)"
+          else
+            'count(trait_values.value)'
+          end
         }, 0) AS UNSIGNED) AS occurrence
       ]
     end

@@ -15,9 +15,12 @@ export default ({ data }) => (
       height={350}
     >
       <PieChart>
-        <Pie data={data} dataKey="occurrence" innerRadius={70} outerRadius={140} fill="#8884d8">
+        <Pie data={data} dataKey="occurrence" innerRadius={70} outerRadius={140}>
           {data.map((entry, index) => (
-            <Cell key={entry.value} fill={entry.value === 'Others' ? styles.others : colors[index]} />
+            <Cell
+              key={entry.value}
+              fill={entry.value === 'Others' ? styles.others : colors[index]}
+            />
           ))}
         </Pie>
       </PieChart>
