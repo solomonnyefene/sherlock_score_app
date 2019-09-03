@@ -14,6 +14,7 @@ import ShowFiltersButton from "components/show_filters_button";
 import Stats from "features/users/containers/index/stats";
 import UsersTable from "features/users/containers/index/users_table";
 import ActivityTable from "components/activity_table/containers/activity_table";
+import Segmentation from "features/segmentation/containers"
 import NewContainer from "features/segments/containers/new/new";
 import Edit from "features/segments/containers/edit/edit";
 import GlobalSearch from "features/global_search/containers/index";
@@ -270,13 +271,19 @@ class Index extends React.Component {
             <TabbedView.View tab="users" label="Users">
               <UsersTable segment={selectedSegmentId} by={by} />
             </TabbedView.View>
-            <TabbedView.View tab="activity" label="Segment Adoption">
+            <TabbedView.View tab="activity" label="Adoption">
               <ActivityTable
                 scope="user"
                 segmentId={selectedSegmentId}
                 segments={segments}
                 totalActiveCount={totalActiveCount}
                 totalCount={totalCount}
+              />
+            </TabbedView.View>
+            <TabbedView.View tab="segmentation" label="Segmentation">
+              <Segmentation
+                scope="user"
+                segmentId={this.selectedSegmentId}
               />
             </TabbedView.View>
             <TabbedView.View tab="breakdown" label="Event Breakdown">
