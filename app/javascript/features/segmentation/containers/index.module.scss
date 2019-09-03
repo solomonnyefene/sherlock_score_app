@@ -1,0 +1,56 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+@import '../../../lib/ui_common/z_indices.module.scss';
+
+.segmentSection {
+  border-bottom: 1px solid #ccc;
+  padding: 22px;
+  display: flex;
+}
+
+.selectorWrapper {
+  width: 220px;
+}
+
+.selectorLabel {
+  flex: 1;
+  line-height: 40px;
+  margin-left: 10px;
+}
+
+.dataSection {
+  header {
+    padding: 22px 10px 22px 20px;
+    border-bottom: 1px solid #ccc;
+    
+    h5 {
+      flex: 1;
+    }
+
+    aside {
+      margin-top: -22px;
+      float: right;
+    }
+  }
+}
+
+.mainData {
+  min-height: 0;
+  display: flex;
+
+  .graph {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .table {
+    flex: 1;
+  }
+}
+
+.customGroup {
+  li button {
+    width: 150px!important;
+  }
+}
