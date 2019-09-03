@@ -66,6 +66,10 @@ module Query
       wrap(UserSummary, options)
     end
 
+    def segmentation(**options)
+      wrap(Segmentation, options)
+    end
+
     private
 
     def wrap(klass, options)

@@ -23,7 +23,8 @@ module Query
         group: group,
         order: order,
         limit: limit,
-        offset: offset
+        offset: offset,
+        union: union
       )
     end
 
@@ -67,6 +68,10 @@ module Query
 
     def offset
       @options[:offset]
+    end
+
+    def union
+      []
     end
 
     def include?(*fields)

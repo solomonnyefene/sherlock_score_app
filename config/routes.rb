@@ -83,6 +83,7 @@ Rails.application.routes.draw do
       end
 
       resource :adoptions, only: :show
+      resource :segmentation, only: :show
 
       resources :users, only: %i[index show] do
         resource :adoptions, only: :show
