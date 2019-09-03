@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import Select from 'react-select';
+import unescape from 'unescape';
 
 import useFetch, { method } from "util/hooks/use_fetch";
 import { segmentationPath } from "features/segmentation/routes/helpers";
@@ -16,9 +17,11 @@ const USER = 'user';
 const Segmentation = ({ scope, segmentId }) => {
   const traits = traitsStore.traits.alphabetize;
   const scopedTraits = traits.filter(item => item.scope === scope);
-  const traitOptions = scopedTraits.map(trait => ({
-    value: trait.id, label: trait.name,
-  })).filter(trait => !trait.name.startsWith('sherlock_'));
+  const traitOptions = scopedTraits
+    .filter(trait => !trait.name.startsWith('sherlock_'))
+    .map(trait => ({
+      value: trait.id, label: unescape(trait.name),
+    }));
 
   const [trait, setTrait] = useState(traitOptions[0])
   const [active, setActive] = useState(true)
