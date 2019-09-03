@@ -1,0 +1,40 @@
+import React from 'react';
+import Table from 'components/new_table'
+import { colors, colorOthers } from 'features/segmentation/components/graph'
+import styles from './table.module.scss'
+
+export default ({ scope, data, active }) => {
+  const columns = [
+    {
+      id: 'value',
+      name: 'Trait',
+      render: ({ value, index }) => (
+        <div>
+          <span
+            style={{
+              background: `${value === 'Others' ? colorOthers : colors[index]}`
+            }}
+            className={styles.badge}
+          />
+          {value}
+        </div>
+      ),
+      accessor: row => row.value,
+    },
+    {
+      id: 'occurrence',
+      name: `${active ? 'Active' : 'Total'} ${scope === 'user' ? 'users' : 'accounts'}`,
+      render: ({ value }) => value,
+      accessor: row => row.occurrence,
+    },
+  ]
+
+  return (
+    <Table 
+      data={data.filter(row => row.occurrence)}
+      columns={columns}
+      showPagination={false}
+      pageSize={6}
+    />
+  )
+}
