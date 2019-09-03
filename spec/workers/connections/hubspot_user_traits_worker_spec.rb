@@ -26,6 +26,9 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
         'properties' => {
           'hubspot_owner_id' => {
             'value' => '1'
+          },
+          'lifecyclestage' => {
+            'value' => 'customer'
           }
         },
         'vid' => 1
@@ -45,12 +48,19 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
     it 'tracks the Hubspot ID and URL as custom traits' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_user)
-        .with('1', {
-          hubspot_id: 1,
-          hubspot_owner_name: 'First Last',
-          hubspot_owner_email: 'test1@example.com',
-          hubspot_profile_url: 'https://hubspot.com'
-        })
+        .with('1', a_hash_including(
+                     hubspot_id: 1,
+                     hubspot_owner_name: 'First Last',
+                     hubspot_owner_email: 'test1@example.com',
+                     hubspot_profile_url: 'https://hubspot.com'
+                   ))
+      subject
+    end
+
+    it 'tracks the Hubspot lifecycle stage as a custom trait' do
+      expect_any_instance_of(Providers::Sherlock)
+        .to receive(:update_user)
+        .with('1', a_hash_including(hubspot_lifecycle_stage: 'customer'))
       subject
     end
 
@@ -89,10 +99,10 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
       it "doesn't track the Hubspot owner" do
         expect_any_instance_of(Providers::Sherlock)
           .to receive(:update_user)
-          .with('1', {
-            hubspot_id: 1,
-            hubspot_profile_url: 'https://hubspot.com'
-          })
+          .with('1', a_hash_including(
+                       hubspot_id: 1,
+                       hubspot_profile_url: 'https://hubspot.com'
+                     ))
         subject
       end
     end
@@ -108,10 +118,10 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
       it "doesn't track the Hubspot owner" do
         expect_any_instance_of(Providers::Sherlock)
           .to receive(:update_user)
-          .with('1', {
-            hubspot_id: 1,
-            hubspot_profile_url: 'https://hubspot.com'
-          })
+          .with('1', a_hash_including(
+                       hubspot_id: 1,
+                       hubspot_profile_url: 'https://hubspot.com'
+                     ))
         subject
       end
     end
