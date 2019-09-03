@@ -92,52 +92,52 @@ export const SCORE_LOOKBACK = {
   units: '',
   suffix: '',
 };
-// export const EXACTLY = {
-//   key: 'exactly',
-//   value: 'exactly',
-//   type: 'on',
-//   date: '-P2D',
-//   label: 'exactly',
-//   rolling: true,
-//   unit: 'day',
-//   units: 'days',
-//   suffix: 'ago',
-// };
+export const EXACTLY = {
+  key: 'exactly',
+  value: 'exactly',
+  type: 'on',
+  date: '-P2D',
+  label: 'exactly',
+  rolling: true,
+  unit: 'day',
+  units: 'days',
+  suffix: 'ago',
+};
 
 // Static Period Definitions
-// export const AFTER = {
-//   key: 'after',
-//   value: 'after',
-//   type: 'after',
-//   date: now,
-//   label: 'after',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
-// export const ON = {
-//   key: 'on',
-//   value: 'on',
-//   type: 'on',
-//   date: now,
-//   label: 'on',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
-// export const BETWEEN = {
-//   key: 'between',
-//   value: 'between',
-//   type: 'between',
-//   date: `${yesterday}/${now}`,
-//   label: 'between',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
+export const AFTER = {
+  key: 'after',
+  value: 'after',
+  type: 'after',
+  date: now,
+  label: 'after',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+};
+export const ON = {
+  key: 'on',
+  value: 'on',
+  type: 'on',
+  date: now,
+  label: 'on',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+};
+export const BETWEEN = {
+  key: 'between',
+  value: 'between',
+  type: 'between',
+  date: `${yesterday}/${now}`,
+  label: 'between',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+};
 export const EVER = {
   key: 'ever',
   value: 'ever',
@@ -152,11 +152,11 @@ export const EVER = {
 
 // Definitions for use as options in Period Pickers throughout the app.
 export const DYNAMIC = [
-  // EXACTLY,
+  EXACTLY,
   LAST, TODAY, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE, SCORE_LOOKBACK
 ];
 export const FIXED = [
-  // AFTER, ON, BETWEEN,
+  AFTER, ON, BETWEEN,
   EVER,
 ];
 export const ALL = [
