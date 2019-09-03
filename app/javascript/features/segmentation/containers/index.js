@@ -18,7 +18,7 @@ const Segmentation = ({ scope, segmentId }) => {
   const scopedTraits = traits.filter(item => item.scope === scope);
   const traitOptions = scopedTraits.map(trait => ({
     value: trait.id, label: trait.name,
-  }));
+  })).filter(trait => !trait.name.startsWith('sherlock_'));
 
   const [trait, setTrait] = useState(traitOptions[0])
   const [active, setActive] = useState(true)
@@ -76,9 +76,6 @@ const Segmentation = ({ scope, segmentId }) => {
           </div>
         </main>
       </section>
-
-      {/* <div>Segment {segmentId}</div>
-      <div>Scope {scope}</div> */}
     </div>
   )
 }
