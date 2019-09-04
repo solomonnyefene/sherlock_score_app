@@ -1,9 +1,14 @@
 import React from 'react';
 import Table from 'components/new_table'
 import { colors, colorOthers } from 'features/segmentation/components/graph'
+import { percentage } from 'util/format'
 import styles from './table.module.scss'
 
 export default ({ scope, data, active }) => {
+  const total = data.reduce(
+    (acc, currentValue) => acc += currentValue.occurrence, 0
+  )
+
   const columns = [
     {
       id: 'value',
@@ -24,7 +29,7 @@ export default ({ scope, data, active }) => {
     {
       id: 'occurrence',
       name: `${active ? 'Active' : 'Total'} ${scope === 'user' ? 'users' : 'accounts'}`,
-      render: ({ value }) => value,
+      render: ({ value }) => `${value} (${percentage(value/total)})`,
       accessor: row => row.occurrence,
     },
   ]
