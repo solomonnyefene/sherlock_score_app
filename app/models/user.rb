@@ -32,6 +32,10 @@ class User < ApplicationRecord
     name.blank? ? "" : name.split(" ")[0]
   end
 
+  def flipper_id
+    "User:#{id}"
+  end
+
   def last_name
     name.blank? ? "" : name.split(" ")[1] || ""
   end

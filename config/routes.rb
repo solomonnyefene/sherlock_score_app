@@ -186,5 +186,9 @@ Rails.application.routes.draw do
   end
   mount Sidekiq::Web, at: "/sidekiq"
 
+  constraints IsGatekeeper do
+    mount Flipper::UI.app(FLIPPER) => '/gatekeeper'
+  end
+
   get '*path', to: 'home#index'
 end

@@ -13,6 +13,10 @@ class Account < ApplicationRecord
     canceled: :cancelled
   }.freeze
 
+  def flipper_id
+    "Account:#{id}"
+  end
+
   def tracking_status
     TRACKING_STATUSES[subscription&.status&.to_sym] || :trial
   end
