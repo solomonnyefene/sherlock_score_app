@@ -7,7 +7,7 @@ export default ({ scope, data, active }) => {
   const columns = [
     {
       id: 'value',
-      name: 'Trait',
+      name: 'Value',
       render: ({ value, index }) => (
         <div>
           <span
