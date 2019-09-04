@@ -283,7 +283,7 @@ class Index extends React.Component {
             <TabbedView.View tab="segmentation" label="Segmentation">
               <Segmentation
                 scope="user"
-                segmentId={this.selectedSegmentId}
+                segmentId={selectedSegmentId}
               />
             </TabbedView.View>
             <TabbedView.View tab="breakdown" label="Event Breakdown">
