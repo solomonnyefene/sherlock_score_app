@@ -1,10 +1,9 @@
 module App
   class UsersController < EntityController
+    load_and_authorize_resource :score
     before_action :map_active_users_segment, only: %i[index stats]
 
     def index
-      authorize! :read, @score
-
       group_id = params[:account_id]
 
       mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
@@ -75,8 +74,6 @@ module App
     end
 
     def show
-      authorize! :read, @score
-
       user_id = params.require(:id)
 
       @score.product.query do |query|
