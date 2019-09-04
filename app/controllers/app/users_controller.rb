@@ -80,18 +80,11 @@ module App
       user_id = params.require(:id)
 
       @score.product.query do |query|
-        trait_ids = []
-        @hubspot_id = query.traits(name: 'hubspot_profile_url', scope: :user).first
-        if @hubspot_id
-          @hubspot_id = @hubspot_id['id']
-          trait_ids.push(@hubspot_id)
-        end
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,
           profile_only: false,
           respect_blacklist: false,
-          traits: trait_ids,
           user_id: user_id,
           include: {
             activation_rate: true,
@@ -243,8 +236,21 @@ module App
     private
 
     def connected_urls
+      traits_by_key = @traits.each_with_object({}) do |trait, hash|
+        hash[trait['name']&.to_sym] = trait['value']
+      end
       urls = {}
-      urls.merge!(hubspot: @user["user_trait_#{@hubspot_id}".to_sym]) if @hubspot_id
+      if traits_by_key.key?(:hubspot_profile_url)
+        urls[:hubspot] = traits_by_key[:hubspot_profile_url]
+      end
+      if traits_by_key.key?(:intercom_id) && traits_by_key.key?(:intercom_app_id)
+        urls[:intercom] = [
+          "https://app.intercom.io/a/apps/",
+          traits_by_key[:intercom_app_id],
+          "/users/",
+          traits_by_key[:intercom_id]
+        ].join
+      end
       urls
     end
     helper_method :connected_urls

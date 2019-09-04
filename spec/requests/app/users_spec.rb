@@ -13,6 +13,8 @@ RSpec.describe 'Users endpoint' do
       .traits(
         email: 'foo@bar.com',
         hubspot_profile_url: 'https://hubspot.com',
+        intercom_app_id: '123',
+        intercom_id: '456',
         name: 'Foo'
       )
   end
@@ -153,7 +155,8 @@ RSpec.describe 'Users endpoint' do
           describe '->connected_urls' do
             subject { json[:connected_urls] }
 
-            it { should eq({ hubspot: 'https://hubspot.com' }) }
+            it { should match(a_hash_including(hubspot: 'https://hubspot.com')) }
+            it { should match(a_hash_including(intercom: 'https://app.intercom.io/a/apps/123/users/456')) }
 
             describe 'without a profile URL trait' do
               let!(:user) do
