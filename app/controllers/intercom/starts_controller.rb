@@ -15,6 +15,7 @@ module Intercom
         profile_ids = ids['profile_ids']&.split(',')&.map(&:to_i) & active_score_ids
         break unless profile_ids
         @scores = product.scores.where(id: profile_ids)
+        break unless @scores.any?
 
         @user = query.users(
           adoption_lookback: score.lookback,
