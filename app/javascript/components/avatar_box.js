@@ -1,10 +1,11 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import Select from 'components/select';
 import classnames from 'classnames';
-import isString from 'lodash/isString';
 import unescape from 'unescape';
+import map from 'lodash/map';
+import isString from 'lodash/isString';
 
+import { titleize } from 'util/format';
 import Avatar from 'components/avatar';
 import MenuDropdown from './menu_dropdown';
 import Title from 'components/title';
@@ -31,6 +32,27 @@ class AvatarBox extends Component {
     if (selectedAction && selectedAction.onPress) {
       selectedAction.onPress();
     }
+  };
+
+  renderExternalLink = () => {
+    const { connectedUrls = {} } = this.props;
+
+    const actions = map(connectedUrls, (url, key) => ({
+      key,
+      href: url,
+      label: `View in ${titleize(key)}`,
+    }));
+
+    return Boolean(actions.length) ? (
+      <div className={styles.externalLink}>
+        <MenuDropdown
+          options={actions}
+          buttonComponent={(
+            <i className="fa fa-external-link" />
+          )}
+        />
+      </div>
+    ) : null;
   };
 
   render() {
@@ -60,6 +82,7 @@ class AvatarBox extends Component {
         {topButton}
         <div className={styles.photoContainer}>
           {menu}
+          {this.renderExternalLink()}
           <Avatar {...this.props} />
           <Title css={{ color: '#000' }}>{title}</Title>
           {subtitle ? <h2>{subtitle}</h2> : null}
