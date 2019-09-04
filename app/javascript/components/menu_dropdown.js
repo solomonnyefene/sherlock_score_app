@@ -30,6 +30,31 @@ export default class MenuDropdown extends React.Component {
     this.setState({ expanded: false });
   };
 
+  renderOption = option => {
+    if (option.href) {
+      return (
+        <a
+          target="_blank"
+          key={option.key}
+          href={option.href}
+          className={styles.option}
+        >
+          {option.label}
+        </a>
+      );
+    }
+
+    return (
+      <li
+        key={option.key}
+        className={styles.option}
+        onClick={() => option.onPress()}
+      >
+        {option.label}
+      </li>
+    );
+  }
+
   render() {
     const { expanded } = this.state;
     const { openLeft, leftOffset, buttonComponent } = this.props;
@@ -74,15 +99,7 @@ export default class MenuDropdown extends React.Component {
           className={dropdownClasses}
         >
           <ul>
-          {this.props.options.map((option, index) => (
-            <li
-              className={styles.option}
-              key={option.key}
-              onClick={() => option.onPress()}
-            >
-              {option.label}
-            </li>
-          ))}
+          {this.props.options.map(this.renderOption)}
           </ul>
         </div>
       </div>
