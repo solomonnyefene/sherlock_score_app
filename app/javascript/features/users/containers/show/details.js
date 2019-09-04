@@ -111,6 +111,7 @@ export default class UserDetails extends Component {
       activation_steps = [],
       frequency,
       adoption,
+      connected_urls,
     } = this.props.lookup;
 
     if (status && status === 404) {
@@ -149,6 +150,7 @@ export default class UserDetails extends Component {
                 className={styles.center}
                 title={nameTrait.value || mailLink || tracking_id}
                 subtitle={nameTrait.value ? mailLink : ''}
+                connectedUrls={connected_urls}
               />
               <Activation
                 scope="user"
