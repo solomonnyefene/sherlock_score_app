@@ -14,6 +14,7 @@ export const LAST = {
   unit: 'day',
   units: 'days',
   suffix: '',
+  definition: 'dynamic',
 };
 export const TODAY = {
   key: 'today',
@@ -25,6 +26,7 @@ export const TODAY = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const YESTERDAY = {
   key: 'yesterday',
@@ -36,6 +38,7 @@ export const YESTERDAY = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const THIS_MONTH_TO_DATE = {
   key: 'this_month_to_date',
@@ -47,6 +50,7 @@ export const THIS_MONTH_TO_DATE = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const MORE_THAN = {
   key: 'more_than',
@@ -58,6 +62,7 @@ export const MORE_THAN = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 export const LESS_THAN = {
   key: 'less_than',
@@ -69,6 +74,7 @@ export const LESS_THAN = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 export const RANGE = {
   key: 'range',
@@ -80,6 +86,7 @@ export const RANGE = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 export const SCORE_LOOKBACK = {
   key: 'score_lookback',
@@ -91,6 +98,7 @@ export const SCORE_LOOKBACK = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const EXACTLY = {
   key: 'exactly',
@@ -102,6 +110,7 @@ export const EXACTLY = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 
 // Static Period Definitions
@@ -115,6 +124,7 @@ export const AFTER = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'static',
 };
 export const ON = {
   key: 'on',
@@ -126,6 +136,7 @@ export const ON = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'static',
 };
 export const BETWEEN = {
   key: 'between',
@@ -137,6 +148,7 @@ export const BETWEEN = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'static',
 };
 export const EVER = {
   key: 'ever',
@@ -148,6 +160,7 @@ export const EVER = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'static',
 };
 
 // Definitions for use as options in Period Pickers throughout the app.
