@@ -2,6 +2,8 @@ import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import curry from 'lodash/curry';
+import startsWith from 'lodash/startsWith';
+
 import { injectStores } from 'lib/stores';
 import TraitEditor from 'features/filters/components/edit/trait_editor';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
@@ -49,9 +51,9 @@ class TraitEditorContainer extends Component {
     const curriedUpdate = curry(this._handleUpdate);
     const traits = traitsStore.traits.alphabetize;
     const scopedTraits = traits.filter(item => item.scope === scope);
-    const traitOptions = scopedTraits.map(trait => ({
-      value: trait.name, label: trait.name,
-    }));
+    const traitOptions = scopedTraits
+      .filter(({ name }) => !startsWith(name, 'sherlock_'))
+      .map(({ name }) => ({ value: name, label: name }));
 
     return (
       <TraitEditor
