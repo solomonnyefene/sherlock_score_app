@@ -5,6 +5,7 @@ branches:
   - master
 services:
 - mysql
+- redis-service
 language: ruby
 cache: bundler
 rvm:
