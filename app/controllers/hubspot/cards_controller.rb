@@ -30,7 +30,7 @@ module Hubspot
         ids = query
               .users(matches: params[:email], include: { profile_list: true })
               .first
-        return [] unless ids
+        return [] unless ids && ids['profile_ids'].present?
         profile_ids = ids['profile_ids'].split(',').map(&:to_i) & active_score_ids
         return [] unless profile_ids
         product.scores.where(id: profile_ids).map do |score|

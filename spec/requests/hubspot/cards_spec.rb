@@ -81,6 +81,16 @@ RSpec.describe 'Hubspot::Cards' do
       it 'includes tenure' do
         expect(subject[:tenure]).to eq 'about 1 month'
       end
+
+      describe 'with a user not attached to a scoring profile' do
+        let!(:tracked_user) do
+          fixtures.user('test@example.com', 1)
+        end
+
+        it 'renders nothing' do
+          should eq nil
+        end
+      end
     end
   end
 end
