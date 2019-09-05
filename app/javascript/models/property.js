@@ -27,7 +27,7 @@ var Property = ParticleBase.extend({
 }, {
   collectionOptions: function (product, config) {
     return {
-      url: `/products/${product.id}/traits`
+      url: `/app/products/${product.id}/traits`
     };
   }
 });

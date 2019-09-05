@@ -37,7 +37,6 @@ Rails.application.routes.draw do
   resources :products, only: %i[index update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
     resources :connection_authorizations, only: %i[index show create destroy], defaults: { format: :json }
-    resources :traits, only: :index
     resources :events, only: :index
 
     resources :scores, except: %i[new edit destroy], defaults: { format: :json } do
@@ -58,8 +57,9 @@ Rails.application.routes.draw do
     resources :products, only: :update do
       member do
         get :events
-        get :traits
       end
+
+      resources :traits, only: :index
 
       get '/slack/channels', to: 'slack#channels'
 
