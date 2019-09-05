@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import Select from 'components/select';
 import classnames from 'classnames';
-import isString from 'lodash/isString';
 import unescape from 'unescape';
+import isString from 'lodash/isString';
 
 import Avatar from 'components/avatar';
 import MenuDropdown from './menu_dropdown';
+import ExternalProfileLink from 'components/external_profile_link';
 import Title from 'components/title';
 import styles from './avatar_box.module.scss';
 
@@ -34,7 +34,7 @@ class AvatarBox extends Component {
   };
 
   render() {
-    let { title, subtitle } = this.props;
+    let { title, subtitle, connectedUrls } = this.props;
     title = isString(title) ? unescape(title) : title;
     subtitle = isString(subtitle) ? unescape(subtitle) : subtitle;
 
@@ -60,6 +60,10 @@ class AvatarBox extends Component {
         {topButton}
         <div className={styles.photoContainer}>
           {menu}
+          <ExternalProfileLink
+            connectedUrls={connectedUrls}
+            containerClassName={styles.externalLink}
+          />
           <Avatar {...this.props} />
           <Title css={{ color: '#000' }}>{title}</Title>
           {subtitle ? <h2>{subtitle}</h2> : null}

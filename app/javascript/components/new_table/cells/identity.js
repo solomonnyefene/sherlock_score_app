@@ -1,11 +1,11 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
-import { isObject } from 'lodash';
-import Avatar from 'components/avatar';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { injectStores } from 'lib/stores';
+import { observer } from 'mobx-react';
 
+import { injectStores } from 'lib/stores';
 import styles from './identity.module.scss';
+import Avatar from 'components/avatar';
+import ExternalProfileLink from 'components/external_profile_link';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -16,6 +16,17 @@ const stores = {
 class Identity extends Component {
   static defaultProps = {
     onClick: () => {},
+  };
+
+  renderExternalLink = () => {
+    const { value } = this.props;
+
+    return value && value.connected_urls && (
+      <ExternalProfileLink
+        connectedUrls={value.connected_urls}
+        containerClassName={styles.externalLink}
+      />
+    );
   };
 
   render () {
@@ -42,6 +53,7 @@ class Identity extends Component {
           <Avatar className={styles.avatar} email={email} />
           <div className={styles.email}>{displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}</div>
         </Link>
+        {this.renderExternalLink()}
       </div>
     )
   }

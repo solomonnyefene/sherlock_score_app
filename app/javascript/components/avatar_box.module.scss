@@ -27,7 +27,14 @@
 
 .menuBtn {
   position: absolute;
-  right: -15px;
   top: 15px;
+  left: 15px;
+  color: $black;
+}
+
+.externalLink {
+  position: absolute;
+  top: 15px;
+  right: 15px;
   color: $black;
 }
