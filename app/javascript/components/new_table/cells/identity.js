@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react';
-import cx from 'classnames';
 
 import { injectStores } from 'lib/stores';
 import styles from './identity.module.scss';
@@ -19,22 +18,13 @@ class Identity extends Component {
     onClick: () => {},
   };
 
-  state = {
-    hover: false,
-  };
-
   renderExternalLink = () => {
-    const { hover } = this.state;
     const { value } = this.props;
-
-    const containerClassName = cx(styles.externalLink, {
-      [styles.show]: hover
-    });
 
     return value && value.connected_urls && (
       <ExternalProfileLink
         connectedUrls={value.connected_urls}
-        containerClassName={containerClassName}
+        containerClassName={styles.externalLink}
       />
     );
   };
@@ -54,11 +44,7 @@ class Identity extends Component {
     }
 
     return (
-      <div
-        className={styles.wrapper}
-        onMouseEnter={() => this.setState({ hover: true })}
-        onMouseLeave={() => this.setState({ hover: false })}
-      >
+      <div className={styles.wrapper}>
         <Link
           to={`/scores/${scoresStore.currentScoreId}/users/${id}`}
           onClick={onClick}

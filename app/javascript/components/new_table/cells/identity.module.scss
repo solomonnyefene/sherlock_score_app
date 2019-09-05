@@ -2,6 +2,10 @@
   display: flex;
   align-items: center;
   height: 45px;
+
+  &:hover .externalLink {
+    display: flex;
+  }
 }
 
 .avatar {
@@ -35,8 +39,4 @@
   width: 25px;
   height: 100%;
   cursor: pointer;
-
-  &.show {
-    display: flex;
-  }
 }
