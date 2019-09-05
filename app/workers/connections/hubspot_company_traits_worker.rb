@@ -69,15 +69,25 @@ module Connections
     def owner_traits
       return {} if owner.empty?
       {
-        hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' '),
-        hubspot_owner_email: owner['email']
+        hubspot_owner_email: owner['email'],
+        hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' ')
+      }
+    end
+
+    def profile_url
+      return {} unless company.key?('portalId') && company_id
+      {
+        hubspot_profile_url: "https://app.hubspot.com/contacts/#{company['portalId']}/company/#{company_id}"
       }
     end
 
     def traits
       {
-        hubspot_id: company_id
-      }.merge(owner_traits)
+        hubspot_id: company_id,
+        hubspot_portal_id: company['portalId'],
+      }
+        .merge(owner_traits)
+        .merge(profile_url)
     end
   end
 end

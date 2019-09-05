@@ -4,6 +4,7 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
   describe '#perform' do
     let(:company) do
       {
+        'portalId' => '543',
         'properties' => {
           'hubspot_owner_id' => {
             'value' => '1'
@@ -57,6 +58,26 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
         .with(
           'test',
           a_hash_including(hubspot_owner_name: 'First Last')
+        )
+      subject
+    end
+
+    it 'tracks the Hubspot portal ID' do
+      expect_any_instance_of(Providers::Sherlock)
+        .to receive(:update_group)
+        .with(
+          'test',
+          a_hash_including(hubspot_portal_id: '543')
+        )
+      subject
+    end
+
+    it 'tracks the Hubspot profile URL' do
+      expect_any_instance_of(Providers::Sherlock)
+        .to receive(:update_group)
+        .with(
+          'test',
+          a_hash_including(hubspot_profile_url: 'https://app.hubspot.com/contacts/543/company/company')
         )
       subject
     end
