@@ -8,7 +8,9 @@ const getCSRFToken = () => {
   }
 };
 
-axios.defaults.baseURL = `${process.env.APP_ROOT}`;
+if (window.location.href.indexOf("sherlock-score-product-pr") === -1) {
+  axios.defaults.baseURL = `${process.env.APP_ROOT}`;
+}
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Content-Type'] = 'application/json';
 axios.defaults.headers.common['Accept'] = 'application/json';
