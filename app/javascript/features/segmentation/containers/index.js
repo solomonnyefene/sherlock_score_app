@@ -26,7 +26,6 @@ const Segmentation = ({ scope, segmentId }) => {
   const [trait, setTrait] = useState(traitOptions[0])
   const [active, setActive] = useState(true)
 
-  console.log(segmentId)
   const [response = {values: []}, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
     url: segmentationPath({ trait: trait.value, scope, active, segment: segmentId })
