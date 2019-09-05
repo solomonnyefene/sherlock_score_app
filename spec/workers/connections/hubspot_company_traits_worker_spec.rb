@@ -8,6 +8,9 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
         'properties' => {
           'hubspot_owner_id' => {
             'value' => '1'
+          },
+          'lifecyclestage' => {
+            'value' => 'trial'
           }
         }
       }
@@ -78,6 +81,16 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
         .with(
           'test',
           a_hash_including(hubspot_profile_url: 'https://app.hubspot.com/contacts/543/company/company')
+        )
+      subject
+    end
+
+    it 'tracks the Hubspot lifecycle stage' do
+      expect_any_instance_of(Providers::Sherlock)
+        .to receive(:update_group)
+        .with(
+          'test',
+          a_hash_including(hubspot_lifecycle_stage: 'trial')
         )
       subject
     end

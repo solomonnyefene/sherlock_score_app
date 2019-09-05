@@ -56,6 +56,13 @@ module Connections
         user['properties']['associatedcompanyid']['value']
     end
 
+    def lifecycle
+      return {} unless company['properties']&.key?('lifecyclestage')
+      @lifecycle ||= {
+        hubspot_lifecycle_stage: company['properties']['lifecyclestage']['value']
+      }
+    end
+
     def owner
       return {} unless owner_id
       @owner ||= api.find_owner_by_id(owner_id)
@@ -88,6 +95,7 @@ module Connections
       }
         .merge(owner_traits)
         .merge(profile_url)
+        .merge(lifecycle)
     end
   end
 end
