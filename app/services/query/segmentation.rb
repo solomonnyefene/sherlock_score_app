@@ -28,7 +28,7 @@ module Query
       raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
       raise 'missing trait id' unless @options[:trait_id]
 
-      if (@options[:segment_id] || @options[:active])
+      if @options[:segment_id] || @options[:active]
         raise 'missing score id' unless @options[:profile_id]
       end
     end
@@ -71,7 +71,7 @@ module Query
       where << "#{scope}_traits.id = ?"
       where << 'value IS NOT NULL'
       where << 'value != ""'
-      
+
       if @options[:segment_id]
         @args << @options[:segment_id]
         @args << @options[:profile_id]
@@ -129,14 +129,14 @@ module Query
     end
 
     def occurrence_select
+      object = if @options[:active]
+        "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)"
+      else
+        'count(trait_values.value)'
+      end
+
       %[
-        CAST(IFNULL(#{
-          if @options[:active]
-            "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)"
-          else
-            'count(trait_values.value)'
-          end
-        }, 0) AS UNSIGNED) AS occurrence
+        CAST(IFNULL(#{object}, 0) AS UNSIGNED) AS occurrence
       ]
     end
   end

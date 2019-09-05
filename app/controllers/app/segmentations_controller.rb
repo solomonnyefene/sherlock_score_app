@@ -6,7 +6,7 @@ module App
       authorize! :read, @score
       @score.product.query do |query|
         segment = nil
-        if (params[:segment_id] != "-1" && params[:segment_id] != "0")
+        if params[:segment_id] != "-1" && params[:segment_id] != "0"
           segment = params[:segment_id]
         end
 
