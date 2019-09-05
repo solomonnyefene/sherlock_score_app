@@ -28,10 +28,10 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const [response = {values: []}, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
-    url: segmentationPath({ trait: trait.value, scope, active })
+    url: segmentationPath({ trait: trait.value, scope, active, segment: segmentId })
   });
 
-  useEffect(doUpdate, [trait, active])
+  useEffect(doUpdate, [trait, active, segmentId])
 
   const data = response.values || []
 
