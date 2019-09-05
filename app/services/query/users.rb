@@ -272,6 +272,7 @@ module Query
 
       select << 'user_groups.group_id' if include?(:group_id)
       select << 'group_name.value AS group_name' if include?(:group_name)
+      select << 'groups.tracking_id group_tracking_id' if include?(:group_tracking_id)
 
       if include?(:display_name_with_group)
         select << %(
@@ -411,7 +412,7 @@ module Query
         joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
-      if @options[:group_id] || include?(:group_id) || (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
+      if @options[:group_id] || include?(:group_id, :group_tracking_id) || (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
 
@@ -427,6 +428,10 @@ module Query
             LEFT JOIN trait_values group_name ON group_name.id = group_name_values.last_value_id
           )
         end
+      end
+
+      if include?(:group_tracking_id)
+        joins << 'LEFT JOIN groups ON user_groups.group_id = groups.id'
       end
 
       if include?(:segments)

@@ -325,6 +325,31 @@ RSpec.describe Query::Users do
     end
   end
 
+  describe 'group_tracking_id' do
+    let!(:user) do
+      fixtures
+        .user(1)
+        .group(group)
+        .profiles(profile)
+    end
+    let(:group) { fixtures.group('test') }
+    let(:params) do
+      {
+        profile_id: profile.id,
+        include: {
+          group_tracking_id: true
+        }
+      }
+    end
+    let(:profile) { fixtures.profile(1) }
+
+    subject { factory.users(params).first }
+
+    it 'returns the group tracking ID' do
+      should match(a_hash_including('group_tracking_id' => 'test'))
+    end
+  end
+
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
   describe 'legacy accessors' do
