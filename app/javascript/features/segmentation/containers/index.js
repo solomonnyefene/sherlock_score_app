@@ -31,7 +31,7 @@ const Segmentation = ({ scope, segmentId }) => {
     url: segmentationPath({ trait: trait.value, scope, active, segment: segmentId })
   });
 
-  useEffect(doUpdate, [trait, active])
+  useEffect(doUpdate, [trait, active, segmentId])
 
   const data = response.values || []
 
