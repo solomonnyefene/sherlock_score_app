@@ -3,8 +3,7 @@
 
 .container {
   position: relative;
-  display: flex;
-  justify-content: center;
+  display: inline-block;
   cursor: pointer;
   user-select: none;
   width: 50px;
