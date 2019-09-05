@@ -1,4 +1,6 @@
 .wrapper {
+  display: flex;
+  align-items: center;
   height: 45px;
 }
 
@@ -18,10 +20,23 @@
 }
 
 .link {
+  flex: 1;
   display: inline-block;
-  width: 100%;
   height: 100%;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.externalLink {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 100%;
+  cursor: pointer;
+
+  &.show {
+    display: flex;
+  }
 }
