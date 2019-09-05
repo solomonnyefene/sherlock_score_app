@@ -6,14 +6,16 @@ RSpec.describe TrackedUserWithEmailQuery do
   let!(:tracked_user) do
     fixtures
       .user('1')
-      .traits(email: 'test@example.com')
+      .group(group)
       .profiles(profile)
+      .traits(email: 'test@example.com')
   end
   let!(:no_email) do
     fixtures
       .user('2')
       .profiles(profile)
   end
+  let(:group) { fixtures.group('test') }
   let(:profile) { fixtures.profile(score.id) }
 
   describe '#all' do
@@ -26,7 +28,7 @@ RSpec.describe TrackedUserWithEmailQuery do
     end
 
     it 'returns the tracked_user' do
-      should eq [{ email: 'test@example.com', tracking_id: '1' }]
+      should eq [{ email: 'test@example.com', group_tracking_id: 'test', tracking_id: '1' }]
     end
 
     describe 'when the same user matches 2 profiles' do
@@ -40,7 +42,7 @@ RSpec.describe TrackedUserWithEmailQuery do
       let(:another_profile) { fixtures.profile(another_score.id) }
 
       it 'returns the tracked_user without duplicates' do
-        should eq [{ email: 'test@example.com', tracking_id: '1' }]
+        should eq [{ email: 'test@example.com', group_tracking_id: nil, tracking_id: '1' }]
       end
     end
   end

@@ -170,6 +170,16 @@ module Providers
         end
       end
 
+      # Public: Makes a request for a Company record.
+      #
+      # id - The String of the ID of the company.
+      #
+      # Returns a Hash
+      def find_company(id)
+        raise ArgumentError, 'id is required' unless id.present?
+        get("companies/v2/companies/#{id}").body
+      end
+
       # Public: Makes a batch request for Hubspot Contacts for up to
       #         100 email addresses.
       #

@@ -478,4 +478,20 @@ RSpec.describe Providers::Hubspot::Connection do
         .with('owners/v2/owners/1')
     end
   end
+
+  describe '#find_company' do
+    let(:client) { double :client, get: double(body: true) }
+
+    before do
+      allow_any_instance_of(described_class)
+        .to receive(:client).and_return(client)
+      instance.find_company('1')
+    end
+
+    it 'calls the company endpoint' do
+      expect(client)
+        .to have_received(:get)
+        .with('companies/v2/companies/1')
+    end
+  end
 end
