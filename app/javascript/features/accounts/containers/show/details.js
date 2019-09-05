@@ -20,6 +20,9 @@ import Traits from './traits';
 import UsersTable from 'features/users/containers/index/users_table';
 import lookup from 'decorators/simple_lookup';
 import styles from './details.module.scss';
+import { StoriesAccountSummary } from 'components/stories_account_summary';
+import { withGatekeeper } from 'components/with_gatekeeper';
+import { UserContext } from '../../../../index';
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -116,6 +119,12 @@ export default class AccountDetails extends Component {
       email = `@${name.toLowerCase().replace(/ /g, '')}.com`;
     }
 
+    const StoriesSummary = ({ user: { id } }) =>
+      withGatekeeper(StoriesAccountSummary, {
+        actorId: `User:${id}`,
+        featureName: 'stories'
+      })();
+
     return (
       <>
         <PageHeader
@@ -170,6 +179,9 @@ export default class AccountDetails extends Component {
               minWidth: 0
             }}
           >
+            <UserContext.Consumer>
+              {user => <StoriesSummary user={user} />}
+            </UserContext.Consumer>
             <Card
               css={{
                 boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
