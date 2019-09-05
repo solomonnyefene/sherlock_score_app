@@ -14,6 +14,25 @@ module Providers
       self.api_key = api_key
     end
 
+    # Public: Update a group in the Sherlock reporting DB with the provided
+    #         traits.
+    #
+    # tracking_id - An Integer representing the tracking_id of the group we want
+    #               to update.
+    #
+    # traits      - A Hash of the traits we want to track against the group.
+    #
+    # Returns a Faraday::Response
+    def update_group(tracking_id, traits)
+      post '/v1/groups', {
+        api_key: api_key,
+        group_id: tracking_id,
+        timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
+        traits: traits,
+        type: 'group'
+      }
+    end
+
     # Public: Update a user in the Sherlock reporting DB with the provided
     #         traits.
     #

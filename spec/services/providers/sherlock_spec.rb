@@ -40,4 +40,35 @@ RSpec.describe Providers::Sherlock do
       update_user
     end
   end
+
+  describe '#update_group' do
+    let(:group_id) { '1' }
+    let(:update_group) do
+      instance.update_group(group_id, { custom_trait: true })
+    end
+
+    before do
+      Timecop.freeze
+    end
+
+    after do
+      Timecop.return
+    end
+
+    it 'sends the payload in the correct format' do
+      expect_any_instance_of(described_class).to receive(:post).with(
+        '/v1/groups',
+        {
+          api_key: key,
+          group_id: group_id,
+          timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
+          traits: {
+            custom_trait: true
+          },
+          type: 'group'
+        }
+      )
+      update_group
+    end
+  end
 end
