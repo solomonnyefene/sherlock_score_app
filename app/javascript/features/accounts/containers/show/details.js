@@ -119,11 +119,11 @@ export default class AccountDetails extends Component {
       email = `@${name.toLowerCase().replace(/ /g, '')}.com`;
     }
 
-    const StoriesSummary = ({ user: { id } }) =>
+    const StoriesSummary = ({ user: { id }, ...rest }) =>
       withGatekeeper(StoriesAccountSummary, {
         actorId: `User:${id}`,
         featureName: 'stories'
-      })();
+      })(rest);
 
     return (
       <>
@@ -180,7 +180,13 @@ export default class AccountDetails extends Component {
             }}
           >
             <UserContext.Consumer>
-              {user => <StoriesSummary user={user} />}
+              {user => (
+                <StoriesSummary
+                  activationRate={activation_rate}
+                  firstSeen={first_seen}
+                  user={user}
+                />
+              )}
             </UserContext.Consumer>
             <Card
               css={{
