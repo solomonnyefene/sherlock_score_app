@@ -1,5 +1,7 @@
 import React from 'react';
 import map from 'lodash/map';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faExternalLink } from '@fortawesome/pro-solid-svg-icons';
 
 import { titleize } from 'util/format';
 import MenuDropdown from 'components/menu_dropdown';
@@ -25,7 +27,7 @@ export default ({ connectedUrls = {}, containerClassName }) => {
       <MenuDropdown
         options={actions}
         buttonComponent={(
-          <i className="fa fa-external-link" />
+          <FontAwesomeIcon icon={faExternalLink} />
         )}
       />
     </div>
