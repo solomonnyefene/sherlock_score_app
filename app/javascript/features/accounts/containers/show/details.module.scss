@@ -1,55 +1,28 @@
 @import '../../../../lib/ui_common/score_theme.module.scss';
 
-.cell {
-  background: $white;
-  border: 1px solid $borderColor;
-  border-radius: 5px;
-}
-
 .wrapper {
   display: flex;
   flex-direction: row;
 
-  .left { flex: 5; min-width: 0; }
-  .right { flex: 12; min-width: 0; }
-
-  .photoContainer {
-    background: $blueSherlock;
-    text-align: center;
-    padding: 30px 0;
-  }
-
-  .innerContainer {
-    padding: 14px 24px;
-    font-size: 14px;
-    line-height: 35px;
-    font-weight: thin;
-  }
-
   .chartCard {
-    margin-left: 0;
     box-shadow: 0 1px 4px 0 rgba(0,0,0,0.15);
+    margin-left: 0;
   }
 
   .center {
     margin: 0 auto;
   }
 
-  h2 {
-    color: $black;
-  }
+  .left { flex: 5; min-width: 0; }
+  .right { flex: 12; min-width: 0; }
 
   .tableCard {
-    margin-left: 0;
     margin-bottom: 50px;
-
-    h6 {
-      margin: 60px;
-    }
+    margin-left: 0;
   }
 }
 
 .configureProfile {
-  min-height: initial;
   color: $darkTextColor;
+  min-height: initial;
 }
