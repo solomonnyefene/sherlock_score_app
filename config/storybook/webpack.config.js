@@ -22,5 +22,24 @@ module.exports = ({ config }) => {
     ...babelrc
   };
 
+  config.module.rules.push({
+    test: /\.module.scss$/,
+    use: [
+      {
+        loader: require.resolve('style-loader')
+      },
+      {
+        loader: require.resolve('css-loader'),
+        options: {
+          modules: true
+        }
+      },
+      {
+        loader: require.resolve('sass-loader')
+      }
+    ],
+    include: context
+  });
+
   return config;
 };
