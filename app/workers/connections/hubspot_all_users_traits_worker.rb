@@ -71,8 +71,8 @@ module Connections
     # Returns a Hash, eg. { 1 => 'user@sherlockscore' }
     def emails_by_group
       @emails_by_group ||= users.each_with_object({}) do |user, memo|
-        user['email'] &&
-          memo[user['group_tracking_id']] = user['email']
+        user[:email] &&
+          memo[user[:group_tracking_id]] = user[:email]
       end
     end
   end
