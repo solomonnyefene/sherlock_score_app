@@ -190,7 +190,8 @@ class Accounts extends React.Component {
 
   getActions = () => {
     const { showFilters } = this.state;
-    const { segments } = this.props.lookup || {};
+    const { lookup: { segments } = {} } = this.props;
+
     const segment = find(segments, { id: this.selectedSegmentId });
     const isRegularSegment = segment && !segment.default;
 
@@ -230,17 +231,18 @@ class Accounts extends React.Component {
   getHeaderActions = () => {
     const { product } = this.props;
 
-    return [
-      <GlobalSearch key="accounts-global-search" product={product} />,
-      <Button
-        className={styles.configureProfile}
-        key="accounts-edit-score"
-        onClick={this.handleEditClick}
-        varienty="outline"
-      >
-        Configure profile
-      </Button>
-    ];
+    return (
+      <>
+        <GlobalSearch product={product} />
+        <Button
+          className={styles.configureProfile}
+          onClick={this.handleEditClick}
+          varienty="outline"
+        >
+          Configure profile
+        </Button>
+      </>
+    );
   };
 
   handleEditClick = () => {
@@ -302,15 +304,19 @@ class Accounts extends React.Component {
     return this.props.reload().then(() => this.setState({ loading: false }));
   };
 
-  renderContent() {
-    const { loading, showFilters, showCreateSegment } = this.state;
+  renderContent = () => {
+    const { loading, menuOpen, showCreateSegment, showFilters } = this.state;
 
-    const { segments, total_groups, total_active_groups } =
-      this.props.lookup || {};
+    const {
+      lookup: { segments, total_groups, total_active_groups } = {},
+      location: { search },
+      product,
+      scoresStore: { currentScoreId }
+    } = this.props;
 
     if (loading) {
       return (
-        <div className={styles.loadingContainer}>
+        <div css={{ padding: 20 }}>
           <Loading />
         </div>
       );
@@ -322,7 +328,7 @@ class Accounts extends React.Component {
           id={`${this.selectedSegmentId}`}
           onCancel={this.onCancelEditSegment}
           onSave={this.onCreateSegment}
-          product={this.props.product}
+          product={product}
           simplified
         />
       );
@@ -333,26 +339,23 @@ class Accounts extends React.Component {
         <NewContainer
           onCancel={this.onCancelCreateSegment}
           onSave={this.onCreateSegment}
-          product={this.props.product}
+          product={product}
           scope="account"
         />
       );
     }
 
-    const { by } = QueryString.parse(this.props.location.search);
+    const { by } = QueryString.parse(search);
 
     return (
-      <React.Fragment>
-        <ToggleMenu
-          menuOpen={this.state.menuOpen}
-          toggleMenu={this.toggleMenu}
-        />
+      <>
+        <ToggleMenu menuOpen={menuOpen} toggleMenu={this.toggleMenu} />
         <SegmentTitle
           actions={this.getActions()}
           title={this.getSelectedSegmentName()}
         />
         <Stats segment={this.selectedSegmentId} />
-        <Card className={styles.tableCard}>
+        <Card>
           <TabbedView>
             <TabbedView.View tab="accounts" label="Accounts">
               <AccountsTable
@@ -376,18 +379,17 @@ class Accounts extends React.Component {
             <TabbedView.View tab="breakdown" label="Event Breakdown">
               <BreakdownTable
                 scope="group"
-                scoreId={this.props.scoresStore.currentScoreId}
+                scoreId={currentScoreId}
                 segmentId={this.selectedSegmentId}
               />
             </TabbedView.View>
           </TabbedView>
         </Card>
-      </React.Fragment>
+      </>
     );
-  }
+  };
 
   render() {
-    const { showSettings } = this.state;
     const {
       activationsStore,
       lookup: { segments, total_groups, total_active_groups } = {},
@@ -398,75 +400,109 @@ class Accounts extends React.Component {
       }
     } = this.props;
 
+    const { menuOpen, showSettings } = this.state;
+
     const needsMapping =
       !product.get('account_id_mapping') ||
       !product.get('account_display_name_mapping');
 
-    const hasActivation = Boolean(
-      find(activationsStore.activations.items, item => item.scope === 'account')
+    const displaySettings = showSettings || needsMapping;
+
+    const headerActions = displaySettings ? (
+      <CloseButton onClick={this.closeSettings} />
+    ) : (
+      this.getHeaderActions()
     );
-
-    const headerActions =
-      showSettings || needsMapping
-        ? [
-            <div className={styles.settingsContainer}>
-              <a className={styles.settingsBtn} onClick={this.closeSettings}>
-                Close
-              </a>
-            </div>
-          ]
-        : this.getHeaderActions();
-
-    const heading = (
-      <PageHeader
-        actions={headerActions}
-        box
-        scoreId={currentScoreId}
-        showNavigation
-        title={<PageTitle value={`${name} profile`} />}
-      />
-    );
-
-    if (showSettings || needsMapping) {
-      return (
-        <div>
-          {heading}
-          <div className={styles.content}>
-            <AccountSettings onSave={this.saveSettings} {...this.props} />
-          </div>
-        </div>
-      );
-    }
 
     return (
-      <div>
-        {heading}
-        <div className={styles.container}>
-          <div
-            className={this.state.menuOpen ? styles.left : styles.closedLeft}
-          >
-            <SegmentsMenu
-              hasActivation={hasActivation}
-              onAdd={this.onAddSegment}
-              onSelectSegment={this.onSelectSegment}
-              scope="accounts"
-              segments={segments}
-              selectedSegmentId={this.selectedSegmentId}
-              totalActiveCount={total_active_groups}
-              totalCount={total_groups}
-            />
-          </div>
-          <div
-            className={`${styles.right} ${
-              this.state.menuOpen ? styles.openRight : styles.closedRight
-            }`}
-          >
-            {this.renderContent()}
-          </div>
-        </div>
-      </div>
+      <>
+        <AccountsHeading
+          currentScoreId={currentScoreId}
+          headerActions={headerActions}
+          name={name}
+        />
+        {displaySettings ? (
+          <Settings onSave={this.saveSettings} {...this.props} />
+        ) : (
+          <SegmentResults
+            activationsStore={activationsStore}
+            menuOpen={menuOpen}
+            onAddSegment={this.onAddSegment}
+            onSelectSegment={this.onSelectSegment}
+            renderContent={this.renderContent}
+            segments={segments}
+            selectedSegmentId={this.selectedSegmentId}
+            totalActiveCount={total_active_groups}
+            totalCount={total_groups}
+          />
+        )}
+      </>
     );
   }
 }
+
+const CloseButton = ({ onClick }) => (
+  <div css={{ marginRight: 28 }}>
+    <Button onClick={onClick} varienty="outline">
+      Close
+    </Button>
+  </div>
+);
+
+const SegmentResults = ({
+  activationsStore,
+  menuOpen,
+  onAddSegment,
+  onSelectSegment,
+  renderContent,
+  segments,
+  selectedSegmentId,
+  totalActiveCount,
+  totalCount
+}) => {
+  const hasActivation = Boolean(
+    find(activationsStore.activations.items, item => item.scope === 'account')
+  );
+
+  return (
+    <div className={styles.container}>
+      <div className={menuOpen ? styles.left : styles.closedLeft}>
+        <SegmentsMenu
+          hasActivation={hasActivation}
+          onAdd={onAddSegment}
+          onSelectSegment={onSelectSegment}
+          scope="accounts"
+          segments={segments}
+          selectedSegmentId={selectedSegmentId}
+          totalActiveCount={totalActiveCount}
+          totalCount={totalCount}
+        />
+      </div>
+      <div
+        className={`${styles.right} ${
+          menuOpen ? styles.openRight : styles.closedRight
+        }`}
+      >
+        {renderContent()}
+      </div>
+    </div>
+  );
+};
+
+const AccountsHeading = ({ currentScoreId, headerActions, name }) => (
+  <PageHeader
+    actions={headerActions}
+    box
+    scoreId={currentScoreId}
+    showNavigation
+    title={<PageTitle value={`${name} profile`} />}
+  />
+);
+
+const Settings = props => (
+  <div css={{ padding: 32 }}>
+    <AccountSettings {...props} />
+  </div>
+);
 
 export default Accounts;
