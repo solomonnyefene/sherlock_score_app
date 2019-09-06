@@ -23,12 +23,18 @@ const Segmentation = ({ scope, segmentId }) => {
       value: trait.id, label: unescape(trait.name),
     }));
 
-  const [trait, setTrait] = useState(traitOptions[0])
+  const [trait, setTrait] = useState(null)
   const [active, setActive] = useState(true)
 
   const [response = {values: []}, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
-    url: segmentationPath({ trait: trait.value, scope, active, segment: segmentId })
+    url: segmentationPath({
+      trait: trait && trait.value,
+      scope,
+      active,
+      segment: segmentId
+    }),
+    condition: () => trait,
   });
 
   useEffect(doUpdate, [trait, active, segmentId])
@@ -39,46 +45,58 @@ const Segmentation = ({ scope, segmentId }) => {
     <div>
       <section className={styles.segmentSection}>
         <div className={styles.selectorWrapper}>
-          <Select options={traitOptions} value={trait} onChange={setTrait} />
+          <Select
+            options={traitOptions}
+            value={trait}
+            onChange={setTrait}
+            placeholder="select trait"
+          />
         </div>
         <label className={styles.selectorLabel}>
           Choose a trait to segment further
         </label>
       </section>
-
-      <section className={styles.dataSection}>
-        <header>
-          <h5>
-            {data.length - 1}
-            {data.length >= 6 ? '+' : ''} trait value{data.length === 2 ? '' : 's'}
-          </h5>
-          <aside>
-            <GroupButton
-                onClick={setActive}
-                value={active}
-                className={styles.customGroup}
-                buttons={[
-                  {
-                    title: `Active ${scope === USER ? 'users' : 'accounts'}`,
-                    value: true
-                  },
-                  {
-                    title: `Total ${scope === USER ? 'users' : 'accounts'}`,
-                    value: false
-                  }
-                ]}
-            />
-          </aside>
-        </header>
-        <main className={styles.mainData}>
-          <div className={styles.graph}>
-            <Graph data={data} />
-          </div>
-          <div className={styles.table}>
-            <Table scope={scope} data={data} active={active} />
-          </div>
-        </main>
-      </section>
+      {!trait && (
+        <section className={styles.emptySection}>
+          <h3>Please select a trait to segment</h3>
+          <h5>We'll break it down and show you insights</h5>
+        </section>
+      )}
+      {trait && (
+        <section className={styles.dataSection}>
+          <header>
+            <h5>
+              {data.length - 1}
+              {data.length >= 6 ? '+' : ''} trait value{data.length === 2 ? '' : 's'}
+            </h5>
+            <aside>
+              <GroupButton
+                  onClick={setActive}
+                  value={active}
+                  className={styles.customGroup}
+                  buttons={[
+                    {
+                      title: `Active ${scope === USER ? 'users' : 'accounts'}`,
+                      value: true
+                    },
+                    {
+                      title: `Total ${scope === USER ? 'users' : 'accounts'}`,
+                      value: false
+                    }
+                  ]}
+              />
+            </aside>
+          </header>
+          <main className={styles.mainData}>
+            <div className={styles.graph}>
+              <Graph data={data} />
+            </div>
+            <div className={styles.table}>
+              <Table scope={scope} data={data} active={active} />
+            </div>
+          </main>
+        </section>
+      )}
     </div>
   )
 }
