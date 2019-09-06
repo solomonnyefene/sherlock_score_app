@@ -1,5 +1,6 @@
 const context = require('path').resolve(__dirname, '../../app/javascript');
 const fs = require('fs');
+const babelrc = require('../../babel.config.js');
 
 module.exports = ({ config }) => {
   const folders = fs.readdirSync(context);
@@ -15,23 +16,11 @@ module.exports = ({ config }) => {
     ...alias
   };
 
-  config.module.rules.push({
-    test: /\.module.scss$/,
-    use: [
-      {
-        loader: require.resolve('style-loader')
-      },
-      {
-        loader: require.resolve('css-loader'),
-        options: {
-          modules: true
-        }
-      },
-      {
-        loader: require.resolve('sass-loader')
-      }
-    ],
-    include: context
-  });
+  config.module.rules[0].use[0].options = {
+    babelrc: false,
+    cacheDirectory: true,
+    ...babelrc
+  };
+
   return config;
 };
