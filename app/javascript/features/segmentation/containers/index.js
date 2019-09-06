@@ -66,8 +66,7 @@ const Segmentation = ({ scope, segmentId }) => {
         <section className={styles.dataSection}>
           <header>
             <h5>
-              {data.length - 1}
-              {data.length >= 6 ? '+' : ''} trait value{data.length === 2 ? '' : 's'}
+              {response.total} trait value{response.total === 1 ? '' : 's'}
             </h5>
             <aside>
               <GroupButton
