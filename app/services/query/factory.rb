@@ -70,6 +70,10 @@ module Query
       wrap(Segmentation, options)
     end
 
+    def segmentation_total(**options)
+      wrap(SegmentationTotal, options)
+    end
+
     private
 
     def wrap(klass, options)
