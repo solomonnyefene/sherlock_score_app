@@ -390,7 +390,7 @@ class Accounts extends React.Component {
     const { showSettings } = this.state;
     const {
       activationsStore,
-      lookup: { segments, total_groups, total_active_groups } = {}
+      lookup: { segments, total_groups, total_active_groups } = {},
       product,
       scoresStore: {
         currentScoreId,
