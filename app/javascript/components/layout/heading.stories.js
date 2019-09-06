@@ -9,5 +9,5 @@ export const Heading = () => (
 )
 
 export default {
-  title: 'System|Organisms'
+  title: 'System|Molecules|Heading'
 };
