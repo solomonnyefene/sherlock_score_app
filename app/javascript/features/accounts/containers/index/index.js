@@ -1,49 +1,46 @@
-import React from "react";
-import PropTypes from "prop-types";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
-import { withRouter } from "react-router-dom";
-import get from "lodash/get";
-import find from "lodash/find";
-import QueryString from "query-string";
-import { injectStores } from "lib/stores";
+import PropTypes from 'prop-types';
+import QueryString from 'query-string';
+import React from 'react';
+import find from 'lodash/find';
+import get from 'lodash/get';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
-import Stats from "features/accounts/containers/index/stats";
-import GlobalSearch from "features/global_search/containers/index";
-import PageTitle from "components/page_title";
-import PageHeader from "components/page_header";
-import Button from "components/button_with_icon";
-import Loading from "components/loading";
-import AccountSettings from "features/account_settings/containers/account_settings";
-import Card from "components/card";
-import styles from "./index.module.scss";
-import TabbedView from "components/tabbed_view";
-import AccountsTable from "features/accounts/containers/index/accounts_table";
-import ActivityTable from "components/activity_table/containers/activity_table";
-import Segmentation from "features/segmentation/containers"
-import SegmentsMenu from "components/segments_menu";
-import lookup from "decorators/simple_lookup";
-import SegmentTitle from "components/segment_title";
-import Dropdown from "components/menu_dropdown";
-import ShowFiltersButton from "components/show_filters_button";
-import NewContainer from "features/segments/containers/new/new";
-import Edit from "features/segments/containers/edit/edit";
-import ToggleMenu from "components/toggle_menu";
-import { BreakdownTable } from "features/breakdown_table";
-import { track } from "util/track";
+import AccountSettings from 'features/account_settings/containers/account_settings';
+import AccountsTable from 'features/accounts/containers/index/accounts_table';
+import ActivityTable from 'components/activity_table/containers/activity_table';
+import Button from 'components/button_with_icon';
+import Card from 'components/card';
+import Dropdown from 'components/menu_dropdown';
+import Edit from 'features/segments/containers/edit/edit';
+import GlobalSearch from 'features/global_search/containers/index';
+import Loading from 'components/loading';
+import NewContainer from 'features/segments/containers/new/new';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import SegmentTitle from 'components/segment_title';
+import Segmentation from 'features/segmentation/containers';
+import SegmentsMenu from 'components/segments_menu';
+import ShowFiltersButton from 'components/show_filters_button';
+import Stats from 'features/accounts/containers/index/stats';
+import TabbedView from 'components/tabbed_view';
+import ToggleMenu from 'components/toggle_menu';
+import lookup from 'decorators/simple_lookup';
+import styles from './index.module.scss';
+import { BreakdownTable } from 'features/breakdown_table';
+import { track } from 'util/track';
 
-const path = ({ scoresStore }) => {
-  const scoreId = scoresStore.currentScoreId;
-
-  return `/app/scores/${scoreId}/accounts-segments`;
-};
+const path = ({ scoresStore: { currentScoreId } }) =>
+  `/app/scores/${currentScoreId}/accounts-segments`;
 
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id;
 
 const stores = {
-  scoresStore: "scoresStore",
-  segmentsStore: "segmentsStore",
-  activationsStore: "activationsStore"
+  activationsStore: 'activationsStore',
+  scoresStore: 'scoresStore',
+  segmentsStore: 'segmentsStore'
 };
 
 @withRouter
@@ -52,30 +49,30 @@ const stores = {
 @observer
 class Accounts extends React.Component {
   static propTypes = {
-    segmentsStore: MobxTypes.observableObject.isRequired,
+    history: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    history: PropTypes.object.isRequired
+    segmentsStore: MobxTypes.observableObject.isRequired
   };
 
   static contextTypes = {
     subscription: PropTypes.shape({
       status: PropTypes.string,
-      trial_end: PropTypes.string,
-      stripe_plan_id: PropTypes.string
+      stripe_plan_id: PropTypes.string,
+      trial_end: PropTypes.string
     }).isRequired
   };
 
   constructor(props) {
     super(props);
 
-    const showSettings = get(props, "location.state.configureAccounts", false);
+    const showSettings = get(props, 'location.state.configureAccounts', false);
 
     this.state = {
-      showSettings,
       loading: false,
-      showFilters: false,
+      menuOpen: true,
       showCreateSegment: false,
-      menuOpen: true
+      showFilters: false,
+      showSettings
     };
 
     if (
@@ -90,7 +87,7 @@ class Accounts extends React.Component {
   }
 
   componentDidMount() {
-    analytics.track("Account overview viewed");
+    analytics.track('Account overview viewed');
     this.props.activationsStore.activations.loadActivations();
   }
 
@@ -103,10 +100,12 @@ class Accounts extends React.Component {
   };
 
   saveSettings = () => {
-    const { scoresStore } = this.props;
+    const {
+      scoresStore: { currentScore }
+    } = this.props;
 
     this.setState({ showSettings: false }, () => {
-      return scoresStore.currentScore.load();
+      return currentScore.load();
     });
   };
 
@@ -124,17 +123,17 @@ class Accounts extends React.Component {
     }
 
     this.setState({
-      showFilters: false,
-      showCreateSegment: false
+      showCreateSegment: false,
+      showFilters: false
     });
 
     let parsedId = id;
     switch (id) {
       case null:
-        parsedId = "all";
+        parsedId = 'all';
         break;
       case -1:
-        parsedId = "active";
+        parsedId = 'active';
     }
 
     this.props.history.push({
@@ -146,8 +145,8 @@ class Accounts extends React.Component {
   onCreateSegment = (id, { name }) => {
     const { showCreateSegment } = this.state;
 
-    track(`Account segment ${showCreateSegment ? "created" : "saved"}`, {
-      "Segment name": name
+    track(`Account segment ${showCreateSegment ? 'created' : 'saved'}`, {
+      'Segment name': name
     });
 
     this.setState({
@@ -170,7 +169,7 @@ class Accounts extends React.Component {
     const { segmentsStore } = this.props;
 
     segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
-      track("Account segment deleted");
+      track('Account segment deleted');
       this.onSelectSegment(null);
       this.reloadData();
     });
@@ -180,12 +179,12 @@ class Accounts extends React.Component {
     const { segments } = this.props.lookup || {};
 
     if (this.selectedSegmentId === null) {
-      return "All accounts";
+      return 'All accounts';
     } else if (this.selectedSegmentId === -1) {
-      return "All active accounts";
+      return 'All active accounts';
     } else {
       const segment = find(segments, seg => seg.id === this.selectedSegmentId);
-      return segment ? segment.name : "-";
+      return segment ? segment.name : '-';
     }
   };
 
@@ -197,16 +196,16 @@ class Accounts extends React.Component {
 
     const options = [
       {
-        key: "settings",
-        label: "Settings",
+        key: 'settings',
+        label: 'Settings',
         onPress: this.openSettings
       }
     ];
 
     if (isRegularSegment) {
       options.unshift({
-        key: "delete",
-        label: "Delete",
+        key: 'delete',
+        label: 'Delete',
         onPress: this.onDeleteSegment
       });
     }
@@ -216,11 +215,11 @@ class Accounts extends React.Component {
     if (segment) {
       actions.unshift(
         <ShowFiltersButton
-          standalone
-          key="show-filters"
-          label={showFilters ? "Close filters" : "Show filters"}
           active={showFilters}
+          key="show-filters"
+          label={showFilters ? 'Close filters' : 'Show filters'}
           onClick={this.onShowFiltersClick}
+          standalone
         />
       );
     }
@@ -234,10 +233,10 @@ class Accounts extends React.Component {
     return [
       <GlobalSearch key="accounts-global-search" product={product} />,
       <Button
-        varienty="outline"
+        className={styles.configureProfile}
         key="accounts-edit-score"
         onClick={this.handleEditClick}
-        className={styles.configureProfile}
+        varienty="outline"
       >
         Configure profile
       </Button>
@@ -288,9 +287,9 @@ class Accounts extends React.Component {
     }
 
     switch (query.segment) {
-      case "all":
+      case 'all':
         return null;
-      case "active":
+      case 'active':
         return -1;
     }
 
@@ -320,11 +319,11 @@ class Accounts extends React.Component {
     if (showFilters) {
       return (
         <Edit
-          simplified
           id={`${this.selectedSegmentId}`}
-          product={this.props.product}
-          onSave={this.onCreateSegment}
           onCancel={this.onCancelEditSegment}
+          onSave={this.onCreateSegment}
+          product={this.props.product}
+          simplified
         />
       );
     }
@@ -332,10 +331,10 @@ class Accounts extends React.Component {
     if (showCreateSegment) {
       return (
         <NewContainer
-          scope="account"
-          product={this.props.product}
-          onSave={this.onCreateSegment}
           onCancel={this.onCancelCreateSegment}
+          onSave={this.onCreateSegment}
+          product={this.props.product}
+          scope="account"
         />
       );
     }
@@ -345,37 +344,34 @@ class Accounts extends React.Component {
     return (
       <React.Fragment>
         <ToggleMenu
-          toggleMenu={this.toggleMenu}
           menuOpen={this.state.menuOpen}
+          toggleMenu={this.toggleMenu}
         />
         <SegmentTitle
-          title={this.getSelectedSegmentName()}
           actions={this.getActions()}
+          title={this.getSelectedSegmentName()}
         />
         <Stats segment={this.selectedSegmentId} />
         <Card className={styles.tableCard}>
           <TabbedView>
             <TabbedView.View tab="accounts" label="Accounts">
               <AccountsTable
-                segment={this.selectedSegmentId}
-                registerResetPaginationFn={this.registerResetFn}
                 by={by}
+                registerResetPaginationFn={this.registerResetFn}
+                segment={this.selectedSegmentId}
               />
             </TabbedView.View>
             <TabbedView.View tab="activity" label="Adoption">
               <ActivityTable
                 scope="group"
-                segments={segments}
                 segmentId={this.selectedSegmentId}
-                totalCount={total_groups}
+                segments={segments}
                 totalActiveCount={total_active_groups}
+                totalCount={total_groups}
               />
             </TabbedView.View>
             <TabbedView.View tab="segmentation" label="Segmentation">
-              <Segmentation
-                scope="group"
-                segmentId={this.selectedSegmentId}
-              />
+              <Segmentation scope="group" segmentId={this.selectedSegmentId} />
             </TabbedView.View>
             <TabbedView.View tab="breakdown" label="Event Breakdown">
               <BreakdownTable
@@ -391,13 +387,11 @@ class Accounts extends React.Component {
   }
 
   render() {
-    const { segments, total_groups, total_active_groups } =
-      this.props.lookup || {};
     const { showSettings } = this.state;
-
     const {
-      product,
       activationsStore,
+      lookup: { segments, total_groups, total_active_groups } = {}
+      product,
       scoresStore: {
         currentScoreId,
         currentScore: { name }
@@ -405,11 +399,11 @@ class Accounts extends React.Component {
     } = this.props;
 
     const needsMapping =
-      !product.get("account_id_mapping") ||
-      !product.get("account_display_name_mapping");
+      !product.get('account_id_mapping') ||
+      !product.get('account_display_name_mapping');
 
     const hasActivation = Boolean(
-      find(activationsStore.activations.items, item => item.scope === "account")
+      find(activationsStore.activations.items, item => item.scope === 'account')
     );
 
     const headerActions =
@@ -425,11 +419,11 @@ class Accounts extends React.Component {
 
     const heading = (
       <PageHeader
-        box
-        showNavigation
-        scoreId={currentScoreId}
-        title={<PageTitle value={`${name} profile`} />}
         actions={headerActions}
+        box
+        scoreId={currentScoreId}
+        showNavigation
+        title={<PageTitle value={`${name} profile`} />}
       />
     );
 
@@ -452,14 +446,14 @@ class Accounts extends React.Component {
             className={this.state.menuOpen ? styles.left : styles.closedLeft}
           >
             <SegmentsMenu
+              hasActivation={hasActivation}
+              onAdd={this.onAddSegment}
+              onSelectSegment={this.onSelectSegment}
               scope="accounts"
               segments={segments}
               selectedSegmentId={this.selectedSegmentId}
-              onSelectSegment={this.onSelectSegment}
-              totalCount={total_groups}
               totalActiveCount={total_active_groups}
-              hasActivation={hasActivation}
-              onAdd={this.onAddSegment}
+              totalCount={total_groups}
             />
           </div>
           <div
