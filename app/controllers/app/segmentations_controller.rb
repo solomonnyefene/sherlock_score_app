@@ -9,14 +9,16 @@ module App
         if params[:segment_id] != "-1" && params[:segment_id] != "0"
           segment = params[:segment_id]
         end
-
-        @values = query.segmentation(
+        
+        segmentation_params = {
           scope: params[:scope],
           trait_id: params[:trait_id],
           active: (params[:active] == 'true' || params[:segment_id] == '-1'),
           profile_id: @score.id,
           segment_id: segment,
-        ).all
+        }
+        @values = query.segmentation(**segmentation_params).all
+        @total = query.segmentation_total(**segmentation_params).first.values.first
       end
     end
   end
