@@ -9,7 +9,7 @@ module App
         if params[:segment_id] != "-1" && params[:segment_id] != "0"
           segment = params[:segment_id]
         end
-        
+
         segmentation_params = {
           scope: params[:scope],
           trait_id: params[:trait_id],

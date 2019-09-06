@@ -83,7 +83,6 @@ module Query
       where
     end
 
-
     private
 
     def scope
