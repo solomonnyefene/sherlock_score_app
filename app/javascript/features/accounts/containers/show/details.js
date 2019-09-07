@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Fragment, Component } from 'react';
 import isUndefined from 'lodash/isUndefined';
+import { css } from 'components/styling';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Activation from 'features/activation/containers/details/index';
@@ -124,11 +125,17 @@ export default class AccountDetails extends Component {
           showNavigation
           title={<PageTitle value={`${scoreName} profile`} />}
         />
-        <div className={styles.wrapper}>
-          <div className={styles.left}>
-            <Card>
+        <div
+          css={css`
+            display: flex;
+            flex-direction: row;
+            margin: 2rem;
+          `}
+        >
+          <div css={{ flex: 5, minWidth: 0, marginRight: '2rem' }}>
+            <Card css={{ margin: 0 }}>
               <DetailAvatarBox
-                className={styles.center}
+                css={{ margin: '0 auto' }}
                 email={email}
                 excluded={excluded}
                 id={id}
@@ -157,8 +164,18 @@ export default class AccountDetails extends Component {
               <Segments id={scoreId} segments={segments} />
             </Card>
           </div>
-          <div className={styles.right}>
-            <Card className={styles.chartCard}>
+          <div
+            css={{
+              flex: 12,
+              minWidth: 0
+            }}
+          >
+            <Card
+              css={{
+                boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
+                margin: 0
+              }}
+            >
               <Metrics
                 currentAdoption={adoption}
                 currentFrequency={frequency}
@@ -168,7 +185,7 @@ export default class AccountDetails extends Component {
                 setLookback={this.setLookback}
               />
             </Card>
-            <Card className={styles.tableCard}>
+            <Card css={{ margin: '2rem 0 5rem' }}>
               <TabbedView>
                 <TabbedView.View tab="users" label="Users">
                   <UsersTable account={id} />

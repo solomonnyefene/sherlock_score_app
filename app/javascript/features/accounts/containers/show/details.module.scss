@@ -1,27 +1,5 @@
 @import '../../../../lib/ui_common/score_theme.module.scss';
 
-.wrapper {
-  display: flex;
-  flex-direction: row;
-
-  .chartCard {
-    box-shadow: 0 1px 4px 0 rgba(0,0,0,0.15);
-    margin-left: 0;
-  }
-
-  .center {
-    margin: 0 auto;
-  }
-
-  .left { flex: 5; min-width: 0; }
-  .right { flex: 12; min-width: 0; }
-
-  .tableCard {
-    margin-bottom: 50px;
-    margin-left: 0;
-  }
-}
-
 .configureProfile {
   color: $darkTextColor;
   min-height: initial;
