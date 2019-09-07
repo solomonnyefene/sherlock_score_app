@@ -10,6 +10,8 @@ import Product from 'models/product';
 
 Sentry.init({ dsn: `${process.env.SENTRY_FRONTEND_KEY || ''}` });
 
+export const UserContext = React.createContext({});
+
 document.addEventListener('DOMContentLoaded', () => {
   const accountJSON = window.Score.account || {};
   const hasData = window.Score.has_data || false;
@@ -31,16 +33,18 @@ document.addEventListener('DOMContentLoaded', () => {
     >
       <BrowserRouter>
         <ScrollToTop>
-          <App
-            account={accountJSON}
-            hasData={hasData}
-            lastExport={lastExport}
-            product={product}
-            scores={scoresJSON}
-            subscription={subscriptionJSON}
-            timezones={timezonesJSON}
-            user={userJSON}
-          />
+          <UserContext.Provider value={userJSON}>
+            <App
+              account={accountJSON}
+              hasData={hasData}
+              lastExport={lastExport}
+              product={product}
+              scores={scoresJSON}
+              subscription={subscriptionJSON}
+              timezones={timezonesJSON}
+              user={userJSON}
+            />
+          </UserContext.Provider>
         </ScrollToTop>
       </BrowserRouter>
     </AppProvider>,
