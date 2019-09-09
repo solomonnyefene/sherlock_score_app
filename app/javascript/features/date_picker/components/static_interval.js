@@ -1,6 +1,7 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
 import { observer, } from 'mobx-react';
+import styles from './date_picker.module.scss';
 
 const propTypes = {
   start: PropTypes.string.isRequired,
@@ -23,7 +24,7 @@ class StaticInterval extends Component {
     const { start, end, disabled, } = this.props;
 
     return (
-      <div>
+      <div className={styles.staticInterval}>
         <input
           disabled={disabled}
           type="date"

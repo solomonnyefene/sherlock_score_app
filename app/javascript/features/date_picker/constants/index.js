@@ -14,6 +14,7 @@ export const LAST = {
   unit: 'day',
   units: 'days',
   suffix: '',
+  definition: 'dynamic',
 };
 export const TODAY = {
   key: 'today',
@@ -25,6 +26,7 @@ export const TODAY = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const YESTERDAY = {
   key: 'yesterday',
@@ -36,6 +38,7 @@ export const YESTERDAY = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const THIS_MONTH_TO_DATE = {
   key: 'this_month_to_date',
@@ -47,6 +50,7 @@ export const THIS_MONTH_TO_DATE = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
 export const MORE_THAN = {
   key: 'more_than',
@@ -58,6 +62,7 @@ export const MORE_THAN = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 export const LESS_THAN = {
   key: 'less_than',
@@ -69,6 +74,7 @@ export const LESS_THAN = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 export const RANGE = {
   key: 'range',
@@ -80,6 +86,7 @@ export const RANGE = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
+  definition: 'dynamic',
 };
 export const SCORE_LOOKBACK = {
   key: 'score_lookback',
@@ -91,53 +98,58 @@ export const SCORE_LOOKBACK = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'dynamic',
 };
-// export const EXACTLY = {
-//   key: 'exactly',
-//   value: 'exactly',
-//   type: 'on',
-//   date: '-P2D',
-//   label: 'exactly',
-//   rolling: true,
-//   unit: 'day',
-//   units: 'days',
-//   suffix: 'ago',
-// };
+export const EXACTLY = {
+  key: 'exactly',
+  value: 'exactly',
+  type: 'on',
+  date: '-P2D',
+  label: 'exactly',
+  rolling: true,
+  unit: 'day',
+  units: 'days',
+  suffix: 'ago',
+  definition: 'dynamic',
+};
 
 // Static Period Definitions
-// export const AFTER = {
-//   key: 'after',
-//   value: 'after',
-//   type: 'after',
-//   date: now,
-//   label: 'after',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
-// export const ON = {
-//   key: 'on',
-//   value: 'on',
-//   type: 'on',
-//   date: now,
-//   label: 'on',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
-// export const BETWEEN = {
-//   key: 'between',
-//   value: 'between',
-//   type: 'between',
-//   date: `${yesterday}/${now}`,
-//   label: 'between',
-//   rolling: false,
-//   unit: '',
-//   units: '',
-//   suffix: '',
-// };
+export const AFTER = {
+  key: 'after',
+  value: 'after',
+  type: 'after',
+  date: now,
+  label: 'after',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+  definition: 'static',
+};
+export const ON = {
+  key: 'on',
+  value: 'on',
+  type: 'on',
+  date: now,
+  label: 'on',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+  definition: 'static',
+};
+export const BETWEEN = {
+  key: 'between',
+  value: 'between',
+  type: 'between',
+  date: `${yesterday}/${now}`,
+  label: 'between',
+  rolling: false,
+  unit: '',
+  units: '',
+  suffix: '',
+  definition: 'static',
+};
 export const EVER = {
   key: 'ever',
   value: 'ever',
@@ -148,15 +160,16 @@ export const EVER = {
   unit: '',
   units: '',
   suffix: '',
+  definition: 'static',
 };
 
 // Definitions for use as options in Period Pickers throughout the app.
 export const DYNAMIC = [
-  // EXACTLY,
+  EXACTLY,
   LAST, TODAY, YESTERDAY, THIS_MONTH_TO_DATE, MORE_THAN, LESS_THAN, RANGE, SCORE_LOOKBACK
 ];
 export const FIXED = [
-  // AFTER, ON, BETWEEN,
+  AFTER, ON, BETWEEN,
   EVER,
 ];
 export const ALL = [
