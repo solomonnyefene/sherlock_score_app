@@ -38,6 +38,7 @@ export default class MenuDropdown extends React.Component {
           key={option.key}
           href={option.href}
           className={styles.option}
+          {...option}
         >
           {option.label}
         </a>
@@ -49,6 +50,7 @@ export default class MenuDropdown extends React.Component {
         key={option.key}
         className={styles.option}
         onClick={() => option.onPress()}
+        {...option}
       >
         {option.label}
       </li>
