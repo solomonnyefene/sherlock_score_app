@@ -18,7 +18,6 @@ mysql -u "$LOCAL_USER" -e "CREATE DATABASE $LOCAL_DATABASE"
 mysqldump \
   -u prod-sherlockapp -h "$HOST" -p"$MYSQL_DUMP_PASSWORD" \
   --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
-  --column-statistics=0 \
-  sherlockapp \
+  --set-gtid-purged=OFF sherlockapp \
   | grep -v DEFINER= \
   | mysql -u "$LOCAL_USER" "$LOCAL_DATABASE"
