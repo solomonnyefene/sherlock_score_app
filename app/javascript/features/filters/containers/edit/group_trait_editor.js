@@ -2,6 +2,8 @@ import React, { Component, } from 'react';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import curry from 'lodash/curry';
+import startsWith from 'lodash/startsWith';
+
 import GroupTraitEditor from 'features/filters/components/edit/group_trait_editor';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
 import { get } from 'util/request_helpers';
@@ -41,9 +43,9 @@ class GroupTraitEditorContainer extends Component {
     const curriedUpdate = curry(this._handleUpdate);
     const traits = traitsStore.traits.alphabetize;
     const scopedTraits = traits.filter(item => item.scope === 'group');
-    const traitOptions = scopedTraits.map(trait => ({
-      value: trait.name, label: trait.name,
-    }));
+    const traitOptions = scopedTraits
+      .filter(({ name }) => !startsWith(name, 'sherlock_'))
+      .map(({ name }) => ({ value: name, label: name }));
 
     return (
       <GroupTraitEditor
