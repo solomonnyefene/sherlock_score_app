@@ -1,8 +1,10 @@
 import React, { Component, } from 'react';
 import PropTypes from 'prop-types';
-import { find, } from 'lodash';
 import { observer, PropTypes as MobxTypes, } from 'mobx-react';
 import ReactSelect from 'react-select';
+import each from 'lodash/each';
+import find from 'lodash/find';
+import groupBy from 'lodash/groupBy';
 
 const propTypes = {
   period: MobxTypes.observableObject.isRequired,
@@ -30,10 +32,18 @@ class TypeSelectorContainer extends Component {
     const { options, period, disabled, } = this.props;
     const value = find(options, { value: period.definition.key, });
 
+    const lists = [];
+    const groupedOptions = groupBy(options, 'definition');
+    
+    each(groupedOptions, (opts, name) => lists.push({
+      label: name,
+      options: opts,
+    }));
+
     return (
       <ReactSelect
         disabled={disabled}
-        options={options}
+        options={lists}
         value={value}
         onChange={this.onChange}
       />
