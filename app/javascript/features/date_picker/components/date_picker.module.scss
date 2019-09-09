@@ -5,13 +5,34 @@
   grid-template-columns: 212px 212px;
 
   input[type="text"],
+  input[type="date"],
   input[type="number"] {
     width: 35px;
+    margin: 0 5px;
+    padding: 8px;
+    font-size: 16px;
     border-radius: 5px;
     border: 1px solid $borderColor;
-    font-size: 16px;
-    padding: 8px;
-    margin-right: 5px;
-    margin-left: 5px;
+  }
+
+  input[type="date"] {
+    width: initial;
+    font-size: 14px;
+    font-family: Proxima Nova;
+  }
+}
+
+.staticInterval {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / 3;
+
+  span {
+    margin: 0 5px;
+  }
+
+  input[type="date"] {
+    flex: 1;
+    margin: 5px 0;
   }
 }
