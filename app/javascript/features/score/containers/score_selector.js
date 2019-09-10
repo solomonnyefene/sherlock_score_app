@@ -7,6 +7,7 @@ import { track } from 'util/track';
 
 const stores = {
   scoresStore: 'scoresStore',
+  activationsStore: 'activationsStore',
 };
 
 @withRouter
@@ -18,9 +19,11 @@ class ScoreSelectorContainer extends Component {
   };
 
   _handleChange (newId) {
-    const { scoresStore, history } = this.props;
+    const { activationsStore, scoresStore, history } = this.props;
 
     scoresStore.currentScoreId = newId;
+    activationsStore.activations.setOperands(null, 'user');
+    activationsStore.activations.setOperands(null, 'account');
     history.push(`/scores/${newId}/dashboard`);
   }
 
