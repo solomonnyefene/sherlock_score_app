@@ -55,7 +55,7 @@ module Connections
 
     def owner_id?
       user['properties']&.key?('hubspot_owner_id') &&
-        user['properties']['hubspot_owner_id']['value']
+        user['properties']['hubspot_owner_id']['value'].present?
     end
 
     def owner

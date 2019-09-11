@@ -64,7 +64,7 @@ module Connections
     end
 
     def owner
-      return {} unless owner_id
+      return {} if owner_id.blank?
       @owner ||= api.find_owner_by_id(owner_id)
     end
 
