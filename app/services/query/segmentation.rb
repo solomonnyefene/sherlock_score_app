@@ -38,6 +38,7 @@ module Query
 
       select << "trait_values.value AS value"
       select << occurrence_select
+      select << "false AS others"
 
       select
     end
@@ -102,8 +103,10 @@ module Query
 
     def union
       [%[
-        SELECT 'Others' AS value,
-        CAST(IFNULL(SUM(rest.occurrence), 0) AS UNSIGNED) AS occurrence
+        SELECT
+          'All others' AS value,
+          CAST(IFNULL(SUM(rest.occurrence), 0) AS UNSIGNED) AS occurrence,
+          true AS others
         FROM (
           SELECT #{occurrence_select}
           FROM #{from}
