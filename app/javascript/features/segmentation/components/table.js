@@ -13,11 +13,11 @@ export default ({ scope, data, active }) => {
     {
       id: 'value',
       name: 'Value',
-      render: ({ value, index }) => (
+      render: ({ value, index, row: { _original } }) => (
         <div>
           <span
             style={{
-              background: `${value === 'Others' ? colorOthers : colors[index]}`
+              background: `${_original.others ? colorOthers : colors[index]}`
             }}
             className={styles.badge}
           />
