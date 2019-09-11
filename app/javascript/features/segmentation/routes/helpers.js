@@ -2,7 +2,7 @@ import qs from 'qs';
 import scoresStore from 'features/score/stores/stores';
 
 export const segmentationPath = ({ scope, trait, active, segment }) => {
-  const base = `/app/scoresconsocon/${scoresStore.currentScoreId}/segmentation?`;
+  const base = `/app/scores/${scoresStore.currentScoreId}/segmentation?`;
   const query = {
     scope,
     trait_id: trait,
