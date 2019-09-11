@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import Select from 'react-select';
 import unescape from 'unescape';
 
+import { track } from 'util/track';
 import useFetch, { method } from "util/hooks/use_fetch";
 import { segmentationPath } from "features/segmentation/routes/helpers";
 import traitsStore from 'features/traits/stores/traits';
@@ -41,6 +42,14 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const data = response.values || []
 
+  const displayScope = scope === USER ? 'user' : 'account'
+
+  const changeTrait = newTrait => {
+    track(`Segment segmented - ${displayScope}`);
+
+    setTrait(newTrait);
+  };
+
   return (
     <div>
       <section className={styles.segmentSection}>
@@ -48,7 +57,7 @@ const Segmentation = ({ scope, segmentId }) => {
           <Select
             options={traitOptions}
             value={trait}
-            onChange={setTrait}
+            onChange={changeTrait}
             placeholder="select trait"
           />
         </div>
@@ -76,11 +85,11 @@ const Segmentation = ({ scope, segmentId }) => {
                   className={styles.customGroup}
                   buttons={[
                     {
-                      title: `Active ${scope === USER ? 'users' : 'accounts'}`,
+                      title: `Active ${displayScope}s`,
                       value: true
                     },
                     {
-                      title: `Total ${scope === USER ? 'users' : 'accounts'}`,
+                      title: `Total ${displayScope}s`,
                       value: false
                     }
                   ]}
