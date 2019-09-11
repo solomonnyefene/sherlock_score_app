@@ -53,8 +53,13 @@ module Connections
       }
     end
 
+    def owner_id?
+      user['properties']&.key?('hubspot_owner_id') &&
+        user['properties']['hubspot_owner_id']['value']
+    end
+
     def owner
-      return {} unless user['properties']&.key?('hubspot_owner_id')
+      return {} unless owner_id?
       @owner ||= api.find_owner_by_id(user['properties']['hubspot_owner_id']['value'])
     end
 
