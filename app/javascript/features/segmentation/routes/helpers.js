@@ -1,5 +1,16 @@
+import qs from 'qs';
 import scoresStore from 'features/score/stores/stores';
 
-export const segmentationPath = ({ scope, trait, active, segment }) => (
-  `/app/scores/${scoresStore.currentScoreId}/segmentation?scope=${scope}&trait_id=${trait}&segment_id=${segment}&${active ? 'active=true' : ''}`
-);
+export const segmentationPath = ({ scope, trait, active, segment }) => {
+  const base = `/app/scoresconsocon/${scoresStore.currentScoreId}/segmentation?`;
+  const query = {
+    scope,
+    trait_id: trait,
+    segment_id: segment || 0,
+    active: Boolean(active),
+  };
+
+  return (
+    `${base}${qs.stringify(query)}`
+  );
+}
