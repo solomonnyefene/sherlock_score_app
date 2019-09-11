@@ -133,10 +133,10 @@ module Query
 
     def occurrence_select
       object = if @options[:active]
-        "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)"
-      else
-        'count(trait_values.value)'
-      end
+                 "SUM(CASE WHEN calculations.score > 0 || calculations.last_seen = #{today} THEN 1 ELSE 0 END)"
+               else
+                 'count(trait_values.value)'
+               end
 
       %[
         CAST(IFNULL(#{object}, 0) AS UNSIGNED) AS occurrence
