@@ -17,6 +17,7 @@
     "STRIPE_PUBLISHABLE_API_KEY": { "value": "123abc" }
   },
   "addons": [
-    "heroku-redis"
+    "heroku-redis",
+    "logdna:quaco"
   ]
 }
