@@ -17,7 +17,11 @@ module App
           profile_id: @score.id,
           segment_id: segment,
         }
-        @values = query.segmentation(**segmentation_params).all
+        @values = query.segmentation(**segmentation_params).all.map do |curr_segment|
+          curr_segment["others"] = curr_segment["others"] == 1
+
+          curr_segment
+        end
         @total = query.segmentation_total(**segmentation_params).first.values.first
       end
     end

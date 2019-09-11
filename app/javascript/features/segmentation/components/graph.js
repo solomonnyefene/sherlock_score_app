@@ -26,7 +26,7 @@ export default ({ data }) => (
           {data.map((entry, index) => (
             <Cell
               key={entry.value}
-              fill={entry.value === 'Others' ? styles.others : colors[index]}
+              fill={entry.others ? styles.others : colors[index]}
             />
           ))}
         </Pie>
