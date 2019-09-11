@@ -102,7 +102,11 @@ const Segmentation = ({ scope, segmentId }) => {
 
 Segmentation.propTypes = {
   scope: PropTypes.oneOf(['group', 'user']).isRequired,
-  segmentId: PropTypes.number.isRequired,
+  segmentId: PropTypes.number,
+};
+
+Segmentation.defaultProps = {
+  segmentId: 0,
 };
 
 export default Segmentation;
