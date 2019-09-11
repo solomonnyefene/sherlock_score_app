@@ -10,12 +10,14 @@ import API from '../api';
 //
 // Returns a function that will be used to render JSX
 export const withGatekeeper = (WrappedComponent, { actorId, featureName }) => {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    API.get(`/app/gatekeeper/actors/${actorId}?keys=${featureName}`).then(
-      response => setEnabled(response.features[featureName].enabled)
-    );
-  });
-  if (enabled) return WrappedComponent;
-  return () => null;
+  return props => {
+    const [enabled, setEnabled] = useState(false);
+    useEffect(() => {
+      API.get(`/app/gatekeeper/actors/${actorId}?keys=${featureName}`).then(
+        response => setEnabled(response.features[featureName].enabled)
+      );
+    });
+    if (enabled) return <WrappedComponent {...props} />;
+    return null;
+  };
 };

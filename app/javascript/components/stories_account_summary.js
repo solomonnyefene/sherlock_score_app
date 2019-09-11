@@ -15,49 +15,37 @@ import moment from 'moment';
 //                  microseconds.
 //
 // Returns <React.Node>
-export const StoriesAccountSummary = props => (
-  <StoryContainer>
-    <Main {...props} />
-  </StoryContainer>
-);
-
-// Private: This extra component is in place to allow us to use React
-//          Hooks when the parent is wrapped with Gatekeeper.
-//
-//          It prevents an error occuring about the mutation of React
-//          hooks due to the way that `withGatekeeper` wraps its
-//          target component.
-//
-// Return <React.Node>
-const Main = ({ activationRate, firstSeen }) => {
+export const StoriesAccountSummary = ({ activationRate, firstSeen }) => {
   const [expanded, setExpanded] = useState(false);
   return (
-    <>
-      <Container>
-        <StoryHeading>Account Story</StoryHeading>
-        <Body css={{ flexGrow: 1 }}>
-          {!expanded &&
-            'Get insights and actionable tips on improving this account.'}
-        </Body>
-        <Button
-          onClick={() => setExpanded(!expanded)}
-          icon="expand-alt"
-          varienty="outline"
-        />
-      </Container>
-      {expanded && (
+    <StoryContainer>
+      <>
         <Container>
-          <StoryList>
-            <TenureAndActivation
-              activationRate={activationRate}
-              firstSeen={firstSeen}
-            />
-          </StoryList>
+          <StoryHeading>Account Story</StoryHeading>
+          <Body css={{ flexGrow: 1 }}>
+            {!expanded &&
+              'Get insights and actionable tips on improving this account.'}
+          </Body>
+          <Button
+            onClick={() => setExpanded(!expanded)}
+            icon="expand-alt"
+            varienty="outline"
+          />
         </Container>
-      )}
-    </>
+        {expanded && (
+          <Container>
+            <StoryList>
+              <TenureAndActivation
+                activationRate={activationRate}
+                firstSeen={firstSeen}
+              />
+            </StoryList>
+          </Container>
+        )}
+      </>
+    </StoryContainer>
   );
-};
+}
 
 const Container = props => (
   <div
