@@ -56,6 +56,7 @@
 }
 
 .emptySection {
+  position: relative;
   text-align: center;
   margin: 100px 0 300px;
 
@@ -68,5 +69,16 @@
   h5 {
     font-size: 16px;
     font-weight: normal;
+  }
+
+  .arrow {
+    position: absolute;
+    height: 100px;
+    width: 200px;
+    top: -80px;
+    left: 60px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-image: url('../../../../assets/images/arrow.png');
   }
 }

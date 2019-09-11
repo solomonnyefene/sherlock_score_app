@@ -58,6 +58,7 @@ const Segmentation = ({ scope, segmentId }) => {
       </section>
       {!trait && (
         <section className={styles.emptySection}>
+          <div class={styles.arrow} />
           <h3>Please select a trait to segment</h3>
           <h5>We'll break it down and show you insights</h5>
         </section>
