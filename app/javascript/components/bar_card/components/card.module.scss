@@ -1,0 +1,48 @@
+@import '../../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  background-color: #F6F6F6;
+  border-radius: 5px;
+  padding: 2%;
+  width: 400px;
+  height: 100px;
+
+  font-family: 'Proxima Nova', 'Lato', sans-serif;
+}
+
+.info-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 1em;
+}
+
+.percentage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 25%;
+  margin: 0;
+}
+
+.percentage {
+  color: #26C499;
+  font-weight: 600;
+  font-size: 1.8em; 
+  margin: 0 0 0.2em 0;
+}
+
+.percentage-text {
+  font-weight: 200;
+  margin: 0;
+  letter-spacing: 0.25px;
+  font-size: 1.15em;
+  color: #555555;
+}
+
+.info {
+  width: 70%;
+  margin: 0;
+}
