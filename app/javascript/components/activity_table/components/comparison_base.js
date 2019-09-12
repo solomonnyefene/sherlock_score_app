@@ -46,7 +46,7 @@ class ComparisonBase extends React.Component {
     } = this.state;
 
     return (
-      <div className={styles.container}>
+      <div>
         <span className={styles.selectText}>
           Compared to
         </span>
