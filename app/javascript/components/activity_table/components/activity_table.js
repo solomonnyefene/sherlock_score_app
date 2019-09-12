@@ -252,6 +252,7 @@ export default class ActivityTable extends React.Component {
               },
             ]}
             title='Segment Adoption'
+            getTheadProps={() => ({ className: styles.tableHeader })}
           />
           <div className={styles.unscoredToggle}>
             <a onClick={this.toggleShowUnscored}>
