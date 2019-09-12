@@ -38,7 +38,6 @@ module Providers
 
       field_metadata = %w[Contact Account].flat_map do |object_type|
         fields.map do |name, type|
-
           type_metadata = if type == String
                             '<type>TextArea</type>'
                           elsif type == Float
@@ -153,7 +152,8 @@ module Providers
       response = query("SELECT Id, FullName FROM Profile", version: '34.0')
 
       unless response.success?
-        raise "Salesforce user for ##{connection_authorization_id} does not have the necessary permissions: #{response.body.to_json}"
+        log("Salesforce user for ##{connection_authorization_id} does not have the necessary permissions: #{response.body.to_json}", :error)
+        return []
       end
 
       body['records']
@@ -261,8 +261,8 @@ module Providers
       @connection ||= Faraday.new(url: 'https:') do |conn|
         conn.request :url_encoded
         conn.request :json
-        conn.response :xml,  :content_type => /\bxml$/
-        conn.response :json, :content_type => /\bjson$/
+        conn.response :xml,  content_type: /\bxml$/
+        conn.response :json, content_type: /\bjson$/
         conn.use FaradayMiddleware::Mashify
         if ENV.key?('REQUEST_DEBUG')
           conn.response :logger, ::Logger.new(STDOUT), bodies: true
