@@ -29,6 +29,13 @@
   }
 }
 
+.tableHeader {
+  display: flex;
+  flex: 1 0 auto;
+  height: 41px;
+  flex-direction: column;
+}
+
 .tableBody {
   & > table {
     width: 100%;
