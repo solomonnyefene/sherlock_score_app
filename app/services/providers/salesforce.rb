@@ -154,7 +154,7 @@ module Providers
         return []
       end
 
-      body['records']
+      response.body['records']
     end
 
     def update_object(type, id, attributes)
