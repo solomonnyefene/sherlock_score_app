@@ -47,7 +47,7 @@ module Connections
     attr_accessor :api, :user
 
     def company
-      return {} unless company_id
+      return {} if company_id.blank?
       @company ||= api.find_company(company_id)
     end
 
