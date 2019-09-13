@@ -103,7 +103,7 @@ module Providers
 
           %(
             <metadata xsi:type="Profile">
-              <fullName>#{profile['FullName']}</fullName>
+              <Name>#{profile['Name']}</Name>
               <custom>false</custom>
               #{field_permissions.join("\n")}
             </metadata>
@@ -147,9 +147,7 @@ module Providers
     private
 
     def profiles
-      # note: not all Salesforce users have access to the FullName field here, and it's
-      # not possible to update profile by id; you can only update by fullName (!?)
-      response = query("SELECT Id, FullName FROM Profile", version: '34.0')
+      response = query("SELECT Id, Name FROM Profile", version: '42.0')
 
       unless response.success?
         log("Salesforce user for ##{connection_authorization_id} does not have the necessary permissions: #{response.body.to_json}", :error)
