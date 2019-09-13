@@ -7,7 +7,6 @@ import { pluralize, } from 'util/format';
 import styles from 'features/humanize/components/humanize.module.scss';
 import Humanize from '../containers/humanize';
 
-
 const HumanizeAccountCriteriaOperand = (props) => {
   const { criteria, frequencyOccurrence, frequencies, frequencyValue, period } = props;
   const frequency = find(frequencies, { value: frequencyOccurrence }).label;
