@@ -1,0 +1,51 @@
+@import '../../lib/ui_common/score_theme.module.scss';
+
+.container {
+  width: 100%;
+  border-style: solid;
+  border-width: 2px;
+  border-color: $black15;
+  max-height: 500px;
+  padding: 1.5em 0;
+}
+
+.header, .header.opened {
+  padding: 0 1.5em;
+}
+
+.header-opened {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: $black15;
+  padding-bottom: 1.5em;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  font-size: 0.8em;
+  color: $lightTextColor;
+  
+  cursor: pointer;
+
+  h4 {
+    font-family: 'Proxima Nova', 'Lato', sans-serif;
+    font-size: 1.2em;
+    color: black;
+    margin: 0 0 0 1em;
+  }
+}
+
+.icon {
+  transform: rotate(0deg);
+  transition: 0.5s;
+}
+
+.icon-clicked {
+  transform: rotate(90deg);
+  transition: 0.5s;
+}
+
+.content {
+  padding: 1.5em 1.5em 0 1.5em;
+}
