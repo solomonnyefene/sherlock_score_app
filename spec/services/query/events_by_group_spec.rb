@@ -18,12 +18,13 @@ RSpec.describe Query::EventsByGroup do
 
   describe 'when an account has tracked events' do
     let!(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
-    let!(:user) { fixtures.user('1').traits(display_name: 'Test') }
-
-    before do
-      user.group(group)
-      fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
-      user.events_by_day(visited_site: [-4])
+    let!(:user) do
+      fixtures
+        .user('1')
+        .traits(display_name: 'Test')
+        .group(group)
+        .profiles(profile)
+        .events_by_day(visited_site: [-4])
     end
 
     subject do
@@ -39,12 +40,19 @@ RSpec.describe Query::EventsByGroup do
 
     describe 'scoping by user' do
       subject do
-        factory.events_by_group(profile_id: profile.id, scope: :user, trait_name: :display_name).first
+        factory.events_by_group(
+          name_trait: :account_name,
+          name_trait_scope: :group,
+          profile_id: profile.id,
+          scope: :user,
+          trait_name: :display_name
+        ).first
       end
 
       it { should match(a_hash_including("count" => 1)) }
       it { should match(a_hash_including("user_id" => user.id)) }
       it { should match(a_hash_including("user_name" => 'Test')) }
+      it { should match(a_hash_including("display_name_with_group" => 'Test (Acme)')) }
       it { should match(a_hash_including("name" => 'visited_site')) }
     end
   end

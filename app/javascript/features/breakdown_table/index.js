@@ -34,7 +34,7 @@ const mapResults = results => {
     columns: results.columns,
     rows: results.events_by_group.map(([id, result]) => ({
       id,
-      name: result[0].group_name || result[0].user_name,
+      name: result[0].group_name || result[0].display_name_with_group,
       email: result[0].email,
       result
     }))
@@ -112,7 +112,8 @@ const getColumns = ({ data = [], scope }) => {
       fixed: true,
       group: 'sherlock',
       show: true,
-      width: 280,
+      minWidth: 320,
+      maxWidth: 400,
       ...identityColumn[scope]
     },
 

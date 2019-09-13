@@ -16,6 +16,11 @@ module Query
         'score'
       ]
       fields << 'email' if user?
+      if user?
+        fields << 'CONCAT(
+          IF(user_name = "", email, user_name), " (", IFNULL(user_group_name, "Unknown"), ")"
+        ) AS display_name_with_group'
+      end
       fields
     end
 
@@ -36,6 +41,7 @@ module Query
             score,
             weight
             #{', email' if user?}
+            #{', user_group_name' if user?}
           FROM (
             SELECT
               event_weights.*,
@@ -46,6 +52,7 @@ module Query
               #{', user_groups.group_id' if group?}
               #{', email.value AS email' if user?}
               , #{scope}_name.value AS #{scope}_name
+              #{', user_group_name.value as user_group_name' if user?}
             FROM (
               SELECT event_id, user_id, SUM(count) AS count
               FROM user_event_counts_by_day INNER JOIN profile_users USING (user_id)
@@ -72,7 +79,7 @@ module Query
             last_seen,
             score,
             weight
-            #{', email' if user?}
+            #{', email, user_group_name' if user?}
         ) user_event_metrics ON user_event_metrics.event_id = events.id
       )
       joins
@@ -99,6 +106,8 @@ module Query
       joins << "LEFT JOIN users ON users.id = user_id" if trait_scope_needs_users?
       joins << trait_join(trait_name_scope || scope, trait_name, as: "#{scope}_name")
       joins << trait_join(scope, :email, as: :email) if user?
+      joins << "LEFT JOIN groups ON groups.id = group_id" if user?
+      joins << trait_join(:group, @options[:name_trait], as: :user_group_name) if user?
       joins.join(' ')
     end
 
