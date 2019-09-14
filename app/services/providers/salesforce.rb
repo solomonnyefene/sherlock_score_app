@@ -103,7 +103,7 @@ module Providers
 
           %(
             <metadata xsi:type="Profile">
-              <Name>#{profile['Name']}</Name>
+              <fullName>#{profile['Name']}</fullName>
               <custom>false</custom>
               #{field_permissions.join("\n")}
             </metadata>
