@@ -34,6 +34,10 @@ class HumanizePeriodContainer extends Component {
       return value.toDays;
     }
 
+    if (value.isEver) {
+      return '';
+    }
+    
     return moment(value.date).format(DATE_FORMAT);
   }
 

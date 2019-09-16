@@ -10,7 +10,7 @@ import HumanizeSignedUpAtOperand from 'features/humanize/components/signed_up_at
 import HumanizeLastActiveOperand from 'features/humanize/components/last_active_operand';
 import HumanizeCountOperand from 'features/humanize/containers/count_operand';
 import HumanizeActivationRateOperand from 'features/humanize/containers/activation_rate_operand';
-import HumanizeActivationCriteria from 'features/humanize/containers/activation_criteria';
+import HumanizeActivationCriteria from 'features/humanize/components/activation_criteria';
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,

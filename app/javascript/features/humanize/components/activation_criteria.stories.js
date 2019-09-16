@@ -7,12 +7,12 @@ const options = {
   ['Invited teammate']: 'invited teammate',
   ['Connected data']: 'connected data',
   ['Saved score']: 'saved score',
-  ['Viewed account details']: 'viewed account details',
+  ['Viewed account details']: 'viewed account details'
 };
 const defaultValue = 'invited teammate';
 
 export const ActivationCriteriaHumanize = () => {
-  const frequencyValue = number('Frequency Value', 1)
+  const frequencyValue = number('Frequency Value', 1);
   const criteria = select(label, options, defaultValue);
 
   const mockData = {
@@ -28,8 +28,8 @@ export const ActivationCriteriaHumanize = () => {
         suffix: ''
       }
     }
-  }
-  
+  };
+
   return <Component value={mockData} />;
 };
 

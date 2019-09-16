@@ -3,17 +3,13 @@ import PropTypes from 'prop-types';
 import { find } from 'lodash';
 import { pluralize } from 'util/format';
 
+import { FREQUENCIES } from 'features/filters/constants/index';
 import Humanize from '../containers/humanize';
 
-const HumanizeAccountCriteriaOperand = props => {
-  const {
-    criteria,
-    frequencyOccurrence,
-    frequencies,
-    frequencyValue,
-    period
-  } = props;
-  const frequency = find(frequencies, { value: frequencyOccurrence }).label;
+const HumanizeAccountCriteriaOperand = ({ value }) => {
+  const { criteria, frequencyOccurrence, frequencyValue, period } = value;
+
+  const frequency = find(FREQUENCIES, { value: frequencyOccurrence }).label;
   const suffix = pluralize(frequencyValue, 'time');
 
   return (
@@ -46,22 +42,7 @@ const Value = props => (
 );
 
 HumanizeAccountCriteriaOperand.propTypes = {
-  event: PropTypes.string.isRequired,
-  negate: PropTypes.bool,
-  frequencyOccurrence: PropTypes.string.isRequired,
-  frequencies: PropTypes.arrayOf(
-    PropTypes.shape({
-      value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
-    })
-  ).isRequired,
-  frequencyValue: PropTypes.number.isRequired,
-  firstEver: PropTypes.bool
-};
-
-HumanizeAccountCriteriaOperand.defaultProps = {
-  negate: false,
-  firstEver: false
+  value: PropTypes.object.isRequired
 };
 
 export default HumanizeAccountCriteriaOperand;
