@@ -32,14 +32,14 @@ const Collapse = props => {
           <h4>{title}</h4>
         </span>
       </section>
-      {opened && <section className={styles.content}>{children}</section>}
+      {opened && children}
     </div>
   );
 };
 
 Collapse.propTypes = {
   title: PropTypes.string.isRequired,
-  content: PropTypes.node.isRequired,
+  children: PropTypes.node.isRequired,
   icon: PropTypes.node
 };
 
