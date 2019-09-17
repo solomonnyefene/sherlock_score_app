@@ -1,14 +1,14 @@
-"use strict";
+'use strict';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 
-import { Company, Identity } from "components/new_table/cells";
-import { numeric } from "util/format";
-import API from "../../api";
-import LoadingTable from "components/loading/table";
-import Select from "components/km_select";
-import Table from "components/new_table";
-import styles from "./styles.module.scss";
+import { Company, Identity } from 'components/new_table/cells';
+import { numeric } from 'util/format';
+import API from '../../api';
+import LoadingTable from 'components/loading/table';
+import Select from 'components/km_select';
+import Table from 'components/new_table';
+import styles from './styles.module.scss';
 
 const useFetch = url => {
   const [data, setData] = useState({ rows: [] });
@@ -41,7 +41,7 @@ const mapResults = results => {
   };
 };
 
-export const BreakdownTable = ({ scope = "user", scoreId, segmentId }) => {
+export const BreakdownTable = ({ scope = 'user', scoreId, segmentId }) => {
   const [lookback, setLookback] = useState(7);
   let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}&scope=${scope}`;
   if (segmentId) url += `&segment_id=${segmentId}`;
@@ -69,7 +69,7 @@ const header = ({ lookback, setLookback, url }) => () => (
   <div className={styles.headerContainer}>
     <a
       className={styles.exportButton}
-      href={url.replace(/breakdowns/, "breakdowns.csv")}
+      href={url.replace(/breakdowns/, 'breakdowns.csv')}
     >
       Export
     </a>
@@ -84,33 +84,33 @@ const header = ({ lookback, setLookback, url }) => () => (
 );
 
 const LOOKBACK_OPTIONS = [
-  { name: "Today", key: 0 },
-  { name: "Yesterday", key: 1 },
-  { name: "Last 7 days", key: 7 },
-  { name: "Last 30 days", key: 30 },
-  { name: "Ever", key: -1 }
+  { name: 'Today', key: 0 },
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+  { name: 'Ever', key: -1 }
 ];
 
 const identityColumn = {
   group: {
-    name: "Account",
+    name: 'Account',
     render: ({ row }) => <Company value={row._original} />,
-    type: "company"
+    type: 'company'
   },
   user: {
-    name: "User",
+    name: 'User',
     render: ({ row }) => <Identity value={row._original} />,
-    type: "identity"
+    type: 'identity'
   }
 };
 
 const getColumns = ({ data = [], scope }) => {
   return [
     {
-      id: "name",
-      accessor: "name",
+      id: 'name',
+      accessor: 'name',
       fixed: true,
-      group: "sherlock",
+      group: 'sherlock',
       show: true,
       width: 280,
       ...identityColumn[scope]
@@ -124,11 +124,11 @@ const getColumns = ({ data = [], scope }) => {
         );
         return matchingEvent ? matchingEvent.count : 0;
       },
-      group: "sherlock",
+      group: 'sherlock',
       name: event,
       render: ({ row }) => numeric(row[event]),
       show: true,
-      type: "number",
+      type: 'number',
       width: event.length * 10
     }))
   ];
