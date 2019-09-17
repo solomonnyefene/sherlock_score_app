@@ -11,6 +11,10 @@ export const FREQUENCIES = [
     value: 'exactly',
     label: 'exactly',
   },
+  {
+    value: 'more_than',
+    label: 'more than',
+  }
   // TODO: Add translation support for first time ever
   // {
   //   value: 'first_ever',

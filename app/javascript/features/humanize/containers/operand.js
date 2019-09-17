@@ -10,6 +10,7 @@ import HumanizeSignedUpAtOperand from 'features/humanize/components/signed_up_at
 import HumanizeLastActiveOperand from 'features/humanize/components/last_active_operand';
 import HumanizeCountOperand from 'features/humanize/containers/count_operand';
 import HumanizeActivationRateOperand from 'features/humanize/containers/activation_rate_operand';
+import HumanizeActivationCriteria from 'features/humanize/components/activation_criteria';
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,
@@ -21,6 +22,7 @@ const TYPE_MAP = {
   group_trait: HumanizeGroupTraitOperand,
   count: HumanizeCountOperand,
   activation_rate: HumanizeActivationRateOperand,
+  activation_criteria: HumanizeActivationCriteria,
 };
 
 const HumanizeOperand = ({ value, scope, }) => {
