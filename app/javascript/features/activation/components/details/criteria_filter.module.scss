@@ -1,0 +1,37 @@
+@import '../../../../lib/ui_common/score_theme.module.scss';
+
+.criteria, .criteria-selected {
+  display: flex;
+  flex-direction: row;
+  padding: 1em;
+  border-radius: 5px;
+
+  cursor: pointer;
+  
+  .criteria-name {
+    font-family: 'Proxima Nova', 'Lato', sans-serif;
+  }
+
+  .circle {
+    height: 20px;
+    width: 20px;
+    margin-right: 1em;
+    border-radius: 50px;
+  }
+}
+
+.criteria {
+  background-color: $inactiveGrey2;
+
+  .criteria-name {
+    color: $lightTextColor;
+  }
+}
+
+.criteria-selected {
+  background-color: $appBackground;
+
+  .criteria-name {
+    color: black;
+  }
+}
