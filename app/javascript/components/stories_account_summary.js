@@ -2,6 +2,7 @@ import Body from 'components/body';
 import Button from 'components/button_with_icon';
 import React, { useState } from 'react';
 import moment from 'moment';
+import Subheading from 'components/subheading';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -9,13 +10,19 @@ import moment from 'moment';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// activationRate - A Float for the percentage of complete activation steps
-//                  for a user, eg. 0.5.
-// firstSeen      - An Integer of the createdAt timestamp for a user in
-//                  microseconds.
+// activationRate  - A Float for the percentage of complete activation steps
+//                   for a user, eg. 0.5.
+// firstSeen       - An Integer of the createdAt timestamp for a user in
+//                   microseconds.
+// incompleteSteps - An Array of Strings representing the incomplete steps
+//                   for the account activation.
 //
 // Returns <React.Node>
-export const StoriesAccountSummary = ({ activationRate, firstSeen }) => {
+export const StoriesAccountSummary = ({
+  activationRate,
+  firstSeen,
+  incompleteSteps
+}) => {
   const [expanded, setExpanded] = useState(false);
   return (
     <StoryContainer>
@@ -38,6 +45,7 @@ export const StoriesAccountSummary = ({ activationRate, firstSeen }) => {
               <TenureAndActivation
                 activationRate={activationRate}
                 firstSeen={firstSeen}
+                incompleteSteps={incompleteSteps}
               />
             </StoryList>
           </Container>
@@ -45,7 +53,7 @@ export const StoriesAccountSummary = ({ activationRate, firstSeen }) => {
       </>
     </StoryContainer>
   );
-}
+};
 
 const Container = props => (
   <div
@@ -80,7 +88,7 @@ const StoryHeading = ({ children }) => (
       padding: '5px 10px'
     }}
   >
-    <Body css={{ fontWeight: 'bold', textTransform: 'uppercase' }}>
+    <Body css={{ textTransform: 'uppercase' }} strong>
       {children}
     </Body>
   </div>
@@ -92,7 +100,11 @@ const StoryList = props => (
   <ul css={{ listStyleType: 'disc', margin: '2rem' }} {...props} />
 );
 
-const TenureAndActivation = ({ activationRate, firstSeen }) => {
+const TenureAndActivation = ({
+  activationRate,
+  firstSeen,
+  incompleteSteps
+}) => {
   const activation = activationState(activationRate);
   const tenure = tenureState(firstSeen);
   const text = [];
@@ -100,7 +112,10 @@ const TenureAndActivation = ({ activationRate, firstSeen }) => {
   text.push(activationText({ activation, tenure }));
   return (
     <StoryItem>
-      <Body>{text.join(' and ')}.</Body>
+      <Subheading>{text.join(' and ')}.</Subheading>
+      {incompleteSteps.length > 0 && (
+        <IncompleteSteps incompleteSteps={incompleteSteps} />
+      )}
     </StoryItem>
   );
 };
@@ -164,4 +179,49 @@ const activationText = ({ activation, tenure }) => {
       complete: null
     }
   }[tenure][activation];
+};
+
+const IncompleteSteps = ({ incompleteSteps }) => (
+  <Body>
+    They need to complete these actions to become fully Activated:{' '}
+    <Steps steps={incompleteSteps} />
+    {'. '}
+    Work with them to get these items done.
+  </Body>
+);
+
+const Steps = ({ steps }) => (
+  <>
+    {listWithCommas(
+      steps.map(text => (
+        <span css={{ textDecoration: 'underline' }}>{text}</span>
+      ))
+    )}
+  </>
+);
+
+const listWithCommas = steps => {
+  switch (steps.length) {
+    case 1:
+      return steps[0];
+    case 2:
+      return (
+        <>
+          {steps[0]}
+          {' and '}
+          {steps[1]}
+        </>
+      );
+    default:
+      return [
+        ...steps.slice(0, -1).map(step => (
+          <>
+            {step}
+            {', '}
+          </>
+        )),
+        ' and ',
+        steps.slice(-1)
+      ];
+  }
 };

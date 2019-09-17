@@ -93,6 +93,7 @@ export default class AccountDetails extends Component {
         excluded,
         first_seen,
         frequency,
+        incomplete_steps = [],
         last_seen,
         name,
         overall_scored_events,
@@ -184,6 +185,7 @@ export default class AccountDetails extends Component {
                 <StoriesSummary
                   activationRate={activation_rate}
                   firstSeen={first_seen}
+                  incompleteSteps={incomplete_steps}
                   user={user}
                 />
               )}
