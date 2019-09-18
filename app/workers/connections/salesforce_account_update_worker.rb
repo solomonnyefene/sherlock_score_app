@@ -39,7 +39,7 @@ module Connections
 
         response = salesforce.update_account(
           account['Id'],
-          custom_attributes_for(params['score_name'], params)
+          custom_attributes_for(params['score_name'], params, 40)
         )
 
         next if response.success?

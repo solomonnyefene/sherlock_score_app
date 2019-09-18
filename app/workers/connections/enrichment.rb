@@ -1,7 +1,7 @@
 module Connections
   module Enrichment
-    def custom_attributes_for(score_name, subject)
-      score_name = titleize(score_name)
+    def custom_attributes_for(score_name, subject, limit = nil)
+      score_name = titleize(score_name, limit)
 
       {
         "Sherlock_#{score_name}_Segments" => subject['segments'].join(', '),
@@ -13,8 +13,8 @@ module Connections
       }
     end
 
-    def custom_attribute_types_for(score_name)
-      score_name = titleize(score_name)
+    def custom_attribute_types_for(score_name, limit = nil)
+      score_name = titleize(score_name, limit)
 
       {
         "Sherlock_#{score_name}_Segments" => String,
@@ -28,8 +28,17 @@ module Connections
 
     private
 
-    def titleize(score_name)
-      score_name.titleize.gsub(/[[:space:]]+/, '')
+    # Public: This is the number of characters required to append
+    #         for the longest attribute name.
+    #
+    # Return Integer
+    APPENDED_CHARACTER_COUNT = 26
+
+    def titleize(score_name, limit)
+      name = score_name.titleize.gsub(/[[:space:]]+/, '')
+      return name unless limit
+      name_range_end = limit - APPENDED_CHARACTER_COUNT
+      name[0..name_range_end]
     end
 
     def percentage(point)

@@ -38,7 +38,7 @@ module Connections
       response.body['records'].each do |contact|
         response = salesforce.update_contact(
           contact['Id'],
-          custom_attributes_for(params['score_name'], params)
+          custom_attributes_for(params['score_name'], params, 40)
         )
 
         next if response.success?
