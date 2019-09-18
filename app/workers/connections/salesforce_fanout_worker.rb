@@ -11,7 +11,7 @@ module Connections
 
       @score = Score.find(result[:score_id])
 
-      sync_fields(custom_attribute_types_for(@score.name))
+      sync_fields(custom_attribute_types_for(@score.name, 40))
 
       result[:users].each do |user|
         Connections::SalesforceUserUpdateWorker.perform_async(update_params_for(user))
