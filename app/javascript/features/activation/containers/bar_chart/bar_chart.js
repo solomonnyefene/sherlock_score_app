@@ -30,7 +30,7 @@ const BarChart = ({ criteria }) => {
       return barColors[9];
     }
 
-    return circleColors[index];
+    return barColors[index];
   };
 
   const handleBarHeight = (data, index) => {
