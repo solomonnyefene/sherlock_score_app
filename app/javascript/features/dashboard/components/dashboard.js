@@ -67,7 +67,9 @@ class Dashboard extends Component {
     
     let graph;
     if (data && data.over_time) {
-      graph = data.over_time.reverse().map(dataPoint => ({
+      const overTime = [...data.over_time].reverse();
+
+      graph = overTime.map(dataPoint => ({
         'Average score': score(dataPoint.avg_score),
         'Total score': dataPoint.total_score,
         'Active users': dataPoint.active_users,
