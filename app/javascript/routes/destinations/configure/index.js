@@ -1,8 +1,9 @@
 import React, { Fragment, Component } from 'react';
 import qs from 'qs';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { withRouter, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
+import Body from 'components/body';
 import Button from 'components/button_with_icon';
 import DeleteButton from 'components/delete_button';
 import Notification from 'components/notification';
@@ -18,7 +19,6 @@ const stores = {
   scoresStore: 'scoresStore'
 };
 
-@withRouter
 @injectStores(stores)
 @observer
 export default class ConfigureDestination extends Component {
@@ -79,27 +79,11 @@ export default class ConfigureDestination extends Component {
     return qs.parse(searchString.substring(1));
   }
 
-  renderSlack = () => {
-    const { history } = this.props;
-
-    const handleClick = () => history.push(`/alerts`);
-
-    return (
-      <Fragment>
-        {`Please create Slack alerts in `}
-        <span className={styles.link} onClick={handleClick}>
-          Alerts
-        </span>
-        .
-      </Fragment>
-    );
-  };
-
   renderScores = provider => {
     const { authorization, connections } = this.state;
-    const { scoresStore } = this.props;
+    const { scoresStore: { scores } } = this.props;
 
-    return scoresStore.scores.items.map(score => {
+    return scores.items.map(score => {
       const connection = connections.find(c => c.score_id === score.id);
 
       return (
@@ -143,13 +127,15 @@ export default class ConfigureDestination extends Component {
     const isSlack = provider.name === 'slack';
 
     return (
-      <Fragment>
+      <>
         <Title>Configure {provider.readableName}</Title>
-        <p className={styles.description}>
-          {isSlack
-            ? this.renderSlack()
-            : "Please configure each score profile you'd like to sync."}
-        </p>
+        <Body>
+          {isSlack ? (
+            <SlackText />
+          ) : (
+            "Please configure each score profile you'd like to sync."
+          )}
+        </Body>
         {!isSlack && this.renderScores(provider)}
         <DeleteButton
           onComplete={() => {
@@ -161,7 +147,7 @@ export default class ConfigureDestination extends Component {
             currentProductStore.id
           }/connection_authorizations/${id}`}
         />
-      </Fragment>
+      </>
     );
   };
 
@@ -202,7 +188,7 @@ export default class ConfigureDestination extends Component {
     );
 
     return (
-      <div>
+      <>
         <PageHeader box title={title} />
         {showSuccess && (
           <Notification.Success
@@ -221,7 +207,7 @@ export default class ConfigureDestination extends Component {
               />
               <div>
                 <Title>{provider.readableName}</Title>
-                <p className={styles.description}>{provider.description}</p>
+                <Body>{provider.description}</Body>
               </div>
             </div>
             <div className={styles.flexContainer}>
@@ -234,7 +220,13 @@ export default class ConfigureDestination extends Component {
             </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 }
+
+const SlackText = () => (
+  <>
+    Please create Slack alerts in <Link to="/alerts">Alerts</Link>.
+  </>
+);

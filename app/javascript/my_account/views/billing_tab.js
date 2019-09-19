@@ -1,8 +1,9 @@
+import Body from 'components/body';
 import Dialog from 'components/dialog';
 import Field from './field';
 import Notice from 'components/core/notice';
 import PropTypes from 'prop-types';
-import React, { Component, Fragment } from 'react';
+import React, { Component } from 'react';
 import StripeModal from 'modals/stripe_modal';
 import Table from 'components/table/simple';
 import moment from 'moment';
@@ -116,15 +117,6 @@ class BillingTab extends Component {
     );
   }
 
-  _renderCategory(header, value) {
-    return (
-      <div className={styles.category}>
-        <h2 className={styles.header}>{header}</h2>
-        <Field value={value} />
-      </div>
-    );
-  }
-
   _renderPlanName() {
     const { status, stripe_plan_id } = this.context.subscription;
 
@@ -144,7 +136,7 @@ class BillingTab extends Component {
     );
 
     return (
-      <Fragment>
+      <>
         <Dialog
           message={YOU_SURE}
           onConfirm={() => this._cancelAccount()}
@@ -156,43 +148,54 @@ class BillingTab extends Component {
           opened={hasConfirmationToRemove}
           title="Confirm"
         />
-        <div className={styles.container}>
+        <Container>
           <Notice ref={notice => (this._notice = notice)} />
-          <div className={styles.category}>
-            <h2 className={styles.header}>Current plan</h2>
-            <p>{this._renderPlanName()}</p>
-            {status === 'active' && (
-              <p>
-                <a
-                  href="#"
-                  onClick={event => {
-                    event.preventDefault();
-                    this.setState({ hasConfirmationToRemove: true });
-                  }}
+          <Row>
+            <div css={{ flexBasis: '50%' }}>
+              <Header>Current plan</Header>
+              <Body>{this._renderPlanName()}</Body>
+              {status === 'active' && (
+                <Link
+                  onClick={event =>
+                    this.setState({ hasConfirmationToRemove: true })
+                  }
                 >
                   Cancel my account
-                </a>
-              </p>
-            )}
-          </div>
-          <div className={styles.category}>
-            <h2 className={styles.header}>Credit card</h2>
-            <p>
-              {last_four || ''}
-              {last_four && (
-                <a className={styles.change} onClick={() => this._showModal()}>
-                  change
-                </a>
+                </Link>
               )}
-            </p>
+            </div>
+            <div>
+              <Header>Credit card</Header>
+              <Body>
+                {last_four || ''}
+              </Body>
+              {last_four && (
+                <Link onClick={() => this._showModal()}>change</Link>
+              )}
+            </div>
+          </Row>
+          <div>
+            <Header>Invoices</Header>
+            <Table columns={COLUMNS} data={data} />
+            {showModal && this._renderModal()}
           </div>
-          <h2 className={styles.header}>Invoices</h2>
-          <Table columns={COLUMNS} data={data} />
-          {showModal && this._renderModal()}
-        </div>
-      </Fragment>
+        </Container>
+      </>
     );
   }
 }
+
+const Container = props => <div className={styles.container} {...props} />;
+
+const Header = props => <h2 className={styles.header} {...props} />;
+
+const Row = props => (
+  <div
+    css={{ display: 'flex', flexDirection: 'row', paddingBottom: 40 }}
+    {...props}
+  />
+);
+
+const Link = props => <a css={{ cursor: 'pointer', fontSize: 14 }} {...props} />;
 
 export default BillingTab;

@@ -6,7 +6,6 @@
   border-radius: 5px;
   margin: 25px;
   padding: 20px 50px 50px;
-  position: relative;
 
   &.noPadding {
     padding: 0!important;
@@ -15,13 +14,6 @@
 
 .center {
   text-align: center;
-}
-
-.category {
-  width: 50%;
-  display: inline-block;
-  vertical-align: top;
-  padding-bottom: 40px;
 }
 
 .header {
@@ -38,12 +30,6 @@
   padding-left: 10px;
   line-height: 1.7em;
   min-width: 20px;
-}
-
-.change {
-  padding-left: 10px;
-  color: $linkColor;
-  cursor: pointer;
 }
 
 .inputField {
@@ -146,51 +132,49 @@
     font-size: 16px;
     cursor: pointer;
     border-radius: 5px;
-
   }
 
   .table {
     overflow: visible !important;
   }
 
-.dropdown {
-  height: 50px;
+  .dropdown {
+    height: 50px;
 
-  :global(.popup-container.blue.min) {
-    margin: -20px 0 0 -60px;
+    :global(.popup-container.blue.min) {
+      margin: -20px 0 0 -60px;
+    }
   }
-}
 
-.rolesButton {
-  color: $darkTextColor;
-}
-
-.popupContainer {
-  border: 2px solid $borderColor;
-  border-radius: 4px;
-}
-
-.user {
-  padding: 10px 20px;
-  line-height: 1.7em;
-
-  .name {
+  .rolesButton {
     color: $darkTextColor;
   }
 
-  .email {
-    color: $lightTextColor;
+  .popupContainer {
+    border: 2px solid $borderColor;
+    border-radius: 4px;
   }
-}
 
-.links {
-  border-top: 1px solid $borderColor;
-  padding: 10px 20px 20px;
-  line-height: 2.2em;
-}
+  .user {
+    padding: 10px 20px;
+    line-height: 1.7em;
 
-.link :global(a) {
-  color: $darkTextColor !important;
-}
+    .name {
+      color: $darkTextColor;
+    }
 
+    .email {
+      color: $lightTextColor;
+    }
+  }
+
+  .links {
+    border-top: 1px solid $borderColor;
+    padding: 10px 20px 20px;
+    line-height: 2.2em;
+  }
+
+  .link :global(a) {
+    color: $darkTextColor !important;
+  }
 }
