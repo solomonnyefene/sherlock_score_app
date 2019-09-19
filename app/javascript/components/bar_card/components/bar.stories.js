@@ -10,5 +10,5 @@ export const Bar = () => {
 }
 
 export default {
-  title: 'System|Atom|Bar'
+  title: 'System|Atoms|Bar'
 };
