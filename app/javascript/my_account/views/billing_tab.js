@@ -1,32 +1,34 @@
-import Dialog from "components/dialog";
-import Field from "./field";
-import Notice from "components/core/notice";
-import PropTypes from "prop-types";
-import React, { Component, Fragment } from "react";
-import StripeModal from "modals/stripe_modal";
-import Table from "components/table/simple";
-import moment from "moment";
-import styles from "./tabs.module.scss";
-import { numeric, humanize, titleize } from "util/format";
-import { put, destroy } from "util/request_helpers";
+import Dialog from 'components/dialog';
+import Field from './field';
+import Notice from 'components/core/notice';
+import PropTypes from 'prop-types';
+import React, { Component, Fragment } from 'react';
+import StripeModal from 'modals/stripe_modal';
+import Table from 'components/table/simple';
+import moment from 'moment';
+import styles from './tabs.module.scss';
+import { humanize, numeric, titleize } from 'util/format';
+import { put, destroy } from 'util/request_helpers';
 
-const CANCELLATION_ERROR = "There was an error cancelling your account.  Please contact us to resolve this issue.";
-const DEFAULT_ERROR = "There was a problem updating your card.  Please try again or contact customer success.";
-const SUCCESS_MESSAGE = "Your card has been updated";
-const YOU_SURE = "Are you sure you want to cancel your account?";
+const CANCELLATION_ERROR =
+  'There was an error cancelling your account.  Please contact us to resolve this issue.';
+const DEFAULT_ERROR =
+  'There was a problem updating your card.  Please try again or contact customer success.';
+const SUCCESS_MESSAGE = 'Your card has been updated';
+const YOU_SURE = 'Are you sure you want to cancel your account?';
 
 const COLUMNS = [
   {
-    id: "date",
-    name: "Date"
+    id: 'date',
+    name: 'Date'
   },
   {
-    id: "amount",
-    name: "Amount"
+    id: 'amount',
+    name: 'Amount'
   },
   {
-    id: "status",
-    name: "Status"
+    id: 'status',
+    name: 'Status'
   }
 ];
 
@@ -89,7 +91,7 @@ class BillingTab extends Component {
     const { hasConfirmationToRemove } = this.state;
 
     if (hasConfirmationToRemove) {
-      analytics.track("Cancelled");
+      analytics.track('Cancelled');
 
       destroy(`/accounts/${account.id}/subscription`).catch(() => {
         this._renderError(CANCELLATION_ERROR);
@@ -98,11 +100,11 @@ class BillingTab extends Component {
   }
 
   _renderSuccess(message) {
-    this._notice.show(message, "success");
+    this._notice.show(message, 'success');
   }
 
   _renderError(message = DEFAULT_ERROR) {
-    this._notice.show(message, "error");
+    this._notice.show(message, 'error');
   }
 
   _renderModal() {
@@ -126,7 +128,7 @@ class BillingTab extends Component {
   _renderPlanName() {
     const { status, stripe_plan_id } = this.context.subscription;
 
-    return status === "trialing" ? "Trial" : titleize(humanize(stripe_plan_id));
+    return status === 'trialing' ? 'Trial' : titleize(humanize(stripe_plan_id));
   }
 
   render() {
@@ -135,7 +137,7 @@ class BillingTab extends Component {
     const { invoices } = this.props;
     const data = (invoices.status ? [] : invoices).map(
       ({ amount, date, status }) => [
-        moment(date).format("ll"),
+        moment(date).format('ll'),
         `$${numeric(amount / 100)}`,
         status
       ]
@@ -159,13 +161,13 @@ class BillingTab extends Component {
           <div className={styles.category}>
             <h2 className={styles.header}>Current plan</h2>
             <p>{this._renderPlanName()}</p>
-            {status === "active" && (
+            {status === 'active' && (
               <p>
                 <a
                   href="#"
                   onClick={event => {
                     event.preventDefault();
-                    this.setState({ hasConfirmationToRemove: true })
+                    this.setState({ hasConfirmationToRemove: true });
                   }}
                 >
                   Cancel my account
@@ -176,7 +178,7 @@ class BillingTab extends Component {
           <div className={styles.category}>
             <h2 className={styles.header}>Credit card</h2>
             <p>
-              {last_four || ""}
+              {last_four || ''}
               {last_four && (
                 <a className={styles.change} onClick={() => this._showModal()}>
                   change
