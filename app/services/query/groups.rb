@@ -193,7 +193,7 @@ module Query
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
-      if include?(:activation_steps, :activation_rate)
+      if include?(:activation_steps, :activation_rate, :incomplete_steps)
         raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
@@ -333,6 +333,17 @@ module Query
                   else
                     "0.0 AS activation_rate"
                   end
+      end
+
+      if include?(:incomplete_steps)
+        select << %|
+          CONCAT_WS(
+            ',',
+            #{activation_steps.each_with_index.map do |step, index|
+                "IF(#{step}, null, '#{activation.steps[index]['event']}')"
+              end.join(', ')}
+          ) AS incomplete_steps
+        |
       end
 
       @options[:traits]&.each do |trait|
@@ -488,7 +499,7 @@ module Query
         joins << "LEFT JOIN (#{blacklisted_groups}) blacklisted_groups ON blacklisted_groups.group_id = groups.id"
       end
 
-      if include?(:activation_steps, :activation_rate) && activation
+      if include?(:activation_steps, :activation_rate, :incomplete_steps) && activation
         activation.step_filters.each_with_index do |filter_tree, i|
           @args.concat(filter_tree.args)
           joins << %(

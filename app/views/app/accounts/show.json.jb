@@ -15,6 +15,7 @@
     lookback: lookback,
     previous: @frequency_change["previous_days_active"]
   },
+  incomplete_steps: @account[:incomplete_steps]&.split(','),
   last_seen: @account[:last_seen],
   name: @account[:name],
   overall_scored_events: @account[:overall_scored_events].to_i,

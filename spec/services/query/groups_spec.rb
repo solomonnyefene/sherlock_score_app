@@ -2314,4 +2314,63 @@ RSpec.describe Query::Groups do
       end
     end
   end
+
+  describe 'incomplete_steps' do
+    let!(:activation) { create(:activation, score: score, scope: 'account', steps: steps) }
+    let(:default_params) do
+      {
+        activation_factory: ActivationFactory.new(product),
+        group_id: group.id,
+        profile_id: profile.id,
+        include: {
+          incomplete_steps: true
+        }
+      }
+    end
+    let(:group) { fixtures.group('acme') }
+    let(:params) { default_params }
+    let(:product) { create(:product) }
+    let(:profile) { fixtures.profile(score.id) }
+    let(:score) { create :score, product: product }
+    let(:steps) do
+      [
+        {type: 'event', event: 'visited_site'},
+        {type: 'event', event: 'ran_report'}
+      ]
+    end
+    let!(:user) do
+      fixtures
+        .user(1)
+        .group(group)
+        .profiles(profile)
+        .events_all_time(visited_site: 1)
+    end
+
+    subject { factory.groups(params).first }
+
+    it { expect(subject['incomplete_steps']).to eq 'ran_report' }
+
+    describe 'when no steps are completed' do
+      let!(:user) do
+        fixtures
+          .user(1)
+          .group(group)
+          .profiles(profile)
+      end
+
+      it { expect(subject['incomplete_steps']).to eq 'visited_site,ran_report' }
+    end
+
+    describe 'when all steps are completed' do
+      let!(:user) do
+        fixtures
+          .user(1)
+          .group(group)
+          .profiles(profile)
+          .events_all_time(ran_report: 1, visited_site: 1)
+      end
+
+      it { expect(subject['incomplete_steps']).to eq '' }
+    end
+  end
 end

@@ -86,6 +86,7 @@ module App
             active_users: true,
             blacklisted: true,
             first_seen: true,
+            incomplete_steps: true,
             last_seen: true,
             name: true,
             overall_scored_events: true,
