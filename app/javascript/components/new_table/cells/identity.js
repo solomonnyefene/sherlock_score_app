@@ -60,7 +60,7 @@ class Identity extends Component {
 
     return (
       <div
-        onClick={this.handleClick}
+        onClick={this.handleClick}  
         className={styles.wrapper}
       >
         <Avatar className={styles.avatar} email={email} />
