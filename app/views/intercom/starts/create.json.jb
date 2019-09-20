@@ -95,7 +95,12 @@ components = if @user
                    style: "muted",
                    text: "Can't find this user in Sherlock.",
                    type: "text"
-                 }
+                 },
+                 Intercom::Button.new(
+                   id: 'help',
+                   label: 'Unexpected? Find more info here',
+                   url: 'https://support.sherlockscore.com/en/articles/3282327-why-am-i-getting-an-error-with-my-intercom-inbox-integration'
+                 ).render
                ]
              end
 

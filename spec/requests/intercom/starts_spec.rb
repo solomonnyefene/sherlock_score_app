@@ -207,6 +207,11 @@ RSpec.describe 'intercom/start' do
       expect(json[:canvas][:content][:components][0][:text])
         .to eq "Can't find this user in Sherlock."
     end
+
+    it 'displays a link to the docs' do
+      expect(json[:canvas][:content][:components][1][:id])
+        .to eq "help"
+    end
   end
 
   describe 'when the tracked user does not exist in the profile' do
