@@ -112,9 +112,13 @@ const TenureAndActivation = ({
   text.push(activationText({ activation, tenure }));
   return (
     <StoryItem>
-      <Subheading>{text.join(' and ')}.</Subheading>
+      <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
       {incompleteSteps.length > 0 && (
-        <IncompleteSteps incompleteSteps={incompleteSteps} />
+        <IncompleteSteps
+          activation={activation}
+          incompleteSteps={incompleteSteps}
+          tenure={tenure}
+        />
       )}
     </StoryItem>
   );
@@ -139,7 +143,7 @@ const tenureText = state => {
   return {
     new: 'This is one of your newer accounts',
     young: 'This is one of your young, still adopting accounts',
-    mature: null
+    mature: 'This is one of your mature accounts'
   }[state];
 };
 
@@ -158,6 +162,7 @@ const activationState = activationRate => {
 };
 
 const activationText = ({ activation, tenure }) => {
+  if (tenure === 'mature') { return null }
   return {
     new: {
       few: 'it has not made a lot of progress toward Activation',
@@ -171,24 +176,15 @@ const activationText = ({ activation, tenure }) => {
       minority: 'has still not become fully Activated',
       majority: 'they are almost fully Activated',
       complete: 'they are fully Activated'
-    },
-    mature: {
-      few: null,
-      minority: null,
-      majority: null,
-      complete: null
     }
   }[tenure][activation];
 };
 
-const IncompleteSteps = ({ incompleteSteps }) => (
-  <Body>
-    They need to complete these actions to become fully Activated:{' '}
-    <Steps steps={incompleteSteps} />
-    {'. '}
-    Work with them to get these items done.
-  </Body>
-);
+const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
+  const steps = <Steps steps={incompleteSteps} />;
+  const text = stepsText({ activation, tenure })(steps);
+  return <Body>{text}</Body>;
+};
 
 const Steps = ({ steps }) => (
   <>
@@ -224,4 +220,42 @@ const listWithCommas = steps => {
         steps.slice(-1)
       ];
   }
+};
+
+const stepsText = ({ activation, tenure }) => {
+  if (activation === 'complete' || tenure === 'mature') {
+    return () => '';
+  }
+  return {
+    new: {
+      few: steps => [
+        'They need to complete these actions to become fully Activated: ',
+        steps,
+        '. Work with them to get these items done.'
+      ],
+      minority: steps => ['Work with them to complete ', steps, '.'],
+      majority: steps => [
+        'Work with them to complete their final steps ',
+        steps,
+        '.'
+      ]
+    },
+    young: {
+      few: steps => [
+        'They need to complete these steps to become fully Activated: ',
+        steps,
+        '. This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
+      ],
+      minority: steps => [
+        'To get them to a good place (and set your mind at ease), work with them to complete: ',
+        steps,
+        '.'
+      ],
+      majority: steps => [
+        'Work with them to complete their final steps: ',
+        steps,
+        '. There is a bright light at the end of this tunnel.'
+      ]
+    }
+  }[tenure][activation];
 };

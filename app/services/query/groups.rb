@@ -335,7 +335,7 @@ module Query
                   end
       end
 
-      if include?(:incomplete_steps)
+      if include?(:incomplete_steps) && activation
         select << %|
           CONCAT_WS(
             ',',
