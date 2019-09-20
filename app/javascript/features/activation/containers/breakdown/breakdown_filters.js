@@ -2,6 +2,7 @@ import React from 'react';
 
 import Collapse from 'components/collapse/collapse';
 import BasicFilter from 'features/activation/components/breakdown/basic_filters';
+import Footer from 'features/activation/components/breakdown/filter_footer';
 
 const content = [<BasicFilter />, <span>Second area</span>];
 
@@ -10,9 +11,16 @@ const Filter = () => {
     <Collapse title="Filters">
       <Container>
         {content.map((item, key) => (
-          <ItemContainer last={key === content.length - 1}>{item}</ItemContainer>
+          <ItemContainer last={key === content.length - 1}>
+            {item}
+          </ItemContainer>
         ))}
       </Container>
+      <Footer
+        onClickClear={() => console.log('Clear')}
+        onClickCancel={() => console.log('Cancel')}
+        onClickApply={() => console.log('Apply')}
+      />
     </Collapse>
   );
 };
