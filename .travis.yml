@@ -9,7 +9,7 @@ services:
 language: ruby
 cache: bundler
 rvm:
-- 2.6.5
+- 2.6.3
 before_script:
 - cp .env.sample .env
 - bin/rake db:create

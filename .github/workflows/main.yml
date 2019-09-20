@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+    - master
+
+jobs:
+  vm-job:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:5.7
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+        - 3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+      redis:
+        image: redis
+        ports:
+        - 6379/tcp
+
+    steps:
+    - uses: actions/checkout@v1
+    - name: Set up Ruby 2.6
+      uses: actions/setup-ruby@v1
+      with:
+        ruby-version: 2.6.3
+    - name: Install MySQL client
+      run: sudo apt-get install -y mysql-client libmysqlclient-dev
+    - name: Install dependencies
+      run: |
+        gem install bundler
+        bundle install --jobs 4 --retry 3
+    - name: Setup test DB and run specs
+      env:
+        APP_DATABASE_USERNAME: root
+        APP_DATABASE_PASSWORD: root
+        APP_DATABASE_PORT: ${{job.services.mysql.ports[3306]}}
+        APP_ROOT: http://localhost:3000
+        CLEARDB_HOST: localhost
+        CLEARDB_PASSWORD: root
+        CLEARDB_USERNAME: root
+        MOCK_PRODUCT_DATABASE: score_data_9814
+        RAILS_ENV: test
+        REDIS_URL: redis://localhost:${{job.services.redis.ports[6379]}}/1
+      run: |
+        rails db:create
+        rails db:migrate
+        rails db:test:prepare
+        rails spec
