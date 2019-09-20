@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   height: 45px;
+  cursor: pointer;
 
   &:hover .externalLink {
     display: flex;
@@ -21,11 +22,6 @@
   display: inline-block;
   vertical-align: middle;
   color: #707687;
-}
-
-.link {
-  display: inline-block;
-  height: 100%;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
@@ -37,5 +33,6 @@
   justify-content: center;
   width: 25px;
   height: 100%;
+  margin-left: auto;
   cursor: pointer;
 }

@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import { withRouter } from 'react-router-dom';
 import { observer } from 'mobx-react';
 
 import { injectStores } from 'lib/stores';
@@ -13,9 +13,24 @@ const stores = {
 
 @injectStores(stores)
 @observer
+@withRouter
 class Identity extends Component {
   static defaultProps = {
     onClick: () => {},
+  };
+
+  handleClick = () => {
+    const {
+      value,
+      history,
+      scoresStore,
+      onClick,
+    } = this.props;
+
+    const id = value && value.id;
+
+    history.push(`/scores/${scoresStore.currentScoreId}/users/${id}`);
+    onClick();
   };
 
   renderExternalLink = () => {
@@ -30,12 +45,12 @@ class Identity extends Component {
   };
 
   render () {
-    const { value, scoresStore, onClick } = this.props;
-    let id, trackingId, name, displayName, displayNameWithGroup;
+    const { value } = this.props;
+
+    let trackingId, name, displayName, displayNameWithGroup;
     let email = value
 
     if (typeof value === 'object') {
-      id = value.id
       email = value.email
       name = value.name
       trackingId = value.tracking_id
@@ -44,15 +59,12 @@ class Identity extends Component {
     }
 
     return (
-      <div className={styles.wrapper}>
-        <Link
-          to={`/scores/${scoresStore.currentScoreId}/users/${id}`}
-          onClick={onClick}
-          className={styles.link}
-        >
-          <Avatar className={styles.avatar} email={email} />
-          <div className={styles.email}>{displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}</div>
-        </Link>
+      <div
+        onClick={this.handleClick}  
+        className={styles.wrapper}
+      >
+        <Avatar className={styles.avatar} email={email} />
+        <div className={styles.email}>{displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}</div>
         {this.renderExternalLink()}
       </div>
     )
