@@ -25,7 +25,7 @@ const CriteriaFilter = ({ criteria }) => {
   );
 
   return (
-    <div className={styles.container}>
+    <div>
       <h3>Activation criteria</h3>
       <section className={styles.listHeader}>
         <ListHeader>
