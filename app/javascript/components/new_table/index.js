@@ -21,12 +21,14 @@ export default class Table extends React.Component {
     onChangeColumnSelection: PropTypes.func,
     selectColumns: PropTypes.bool,
     sortable: PropTypes.bool,
-    total: PropTypes.number
+    total: PropTypes.number,
+    cleanHeader: PropTypes.bool,
   }
 
   static defaultProps = {
     onChangeColumnSelection: noop,
-    sortable: true
+    sortable: true,
+    cleanHeader: false,
   }
 
   state = {
@@ -160,7 +162,7 @@ export default class Table extends React.Component {
   }
 
   render() {
-    const { data, header, total, loading, noDataText, exportTable, title } = this.props
+    const { data, header, total, loading, noDataText, exportTable, title, cleanHeader } = this.props
 
     const empty = !loading && !data.length
     const hideNoData = noDataText === null
@@ -206,7 +208,11 @@ export default class Table extends React.Component {
           getProps={() => ({ className: styles.wrapper })}
           getTableProps={() => ({ className: styles.table })}
           getTheadProps={() => ({ className: styles.thead })}
-          getTheadTrProps={() => ({ className: styles.theadTr })}
+          getTheadTrProps={() => ({ className: classNames({
+              [styles.theadTr]: !cleanHeader,
+              [styles.theadTrClean]: cleanHeader,
+            })
+          })}
           getTheadThProps={(state, rowInfo, column) => {
             const { sorted } = state
             const sort = sorted && sorted.find(col => col.id === column.id)
