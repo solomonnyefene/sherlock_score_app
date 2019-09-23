@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './activation_filter.module.scss';
 import xIcon from '../../../../../assets/images/x.svg';
 
-const ActivationFilter = ({ title }) => {
+const ActivationFilter = ({ key, title }) => {
   const [selected, setSelected] = useState(null);
 
   const checkClasses = cx(styles.check, {
@@ -22,7 +22,7 @@ const ActivationFilter = ({ title }) => {
   };
 
   return (
-    <div className={styles.container}>
+    <div key={key} className={styles.container}>
       <div className={styles.activationItem}>
         <div className={styles.displayFlex}>
           <div
