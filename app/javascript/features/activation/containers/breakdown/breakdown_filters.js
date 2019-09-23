@@ -3,8 +3,41 @@ import React from 'react';
 import Collapse from 'components/collapse/collapse';
 import BasicFilter from 'features/activation/components/breakdown/basic_filters';
 import Footer from 'features/activation/components/breakdown/filter_footer';
+import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-const content = [<BasicFilter />, <span>Second area</span>];
+// @TODO remove mock data
+const mockData = [
+  {
+    criteria: 'invited teammate',
+    frequencyOccurrence: 'more_than',
+    frequencyValue: 1,
+    period: {
+      isEver: true,
+      definition: {
+        unit: '',
+        units: '',
+        label: 'ever',
+        suffix: ''
+      }
+    }
+  },
+  {
+    criteria: 'invited teammate',
+    frequencyOccurrence: 'more_than',
+    frequencyValue: 1,
+    period: {
+      isEver: true,
+      definition: {
+        unit: '',
+        units: '',
+        label: 'ever',
+        suffix: ''
+      }
+    }
+  }
+];
+
+const content = [<BasicFilter />, <CriteriaFilter criteria={mockData} />];
 
 const Filter = () => {
   return (
