@@ -1,19 +1,40 @@
-import Component from './criteria_filter';
 import React from 'react';
+import Component from './criteria_filter';
 
 const criteria = [
-  { id: 1, percentage: 0 },
-  { id: 2, percentage: 20 },
-  { id: 3, percentage: 40 },
-  { id: 4, percentage: 60 },
-  { id: 5, percentage: 80 },
-  { id: 6, percentage: 100 }
+  {
+    criteria: 'invited teammate',
+    frequencyOccurrence: 'more_than',
+    frequencyValue: 1,
+    period: {
+      isEver: true,
+      definition: {
+        unit: '',
+        units: '',
+        label: 'ever',
+        suffix: ''
+      }
+    }
+  },
+  {
+    criteria: 'invited teammate',
+    frequencyOccurrence: 'more_than',
+    frequencyValue: 1,
+    period: {
+      isEver: true,
+      definition: {
+        unit: '',
+        units: '',
+        label: 'ever',
+        suffix: ''
+      }
+    }
+  }
 ];
 
 export const CriteriaFilter = () => (
   <Component
     criteria={criteria}
-    onClickCriteria={selected => console.log(selected)}
   />
 );
 
