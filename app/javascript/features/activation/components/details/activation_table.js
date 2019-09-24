@@ -81,7 +81,6 @@ const ActivationTable = props => {
   return (
     <div>
       <Table
-        selectColumns
         columns={columns}
         data={accounts}
         sortable
@@ -104,7 +103,6 @@ const ActivationTable = props => {
         onPageChange={onPageChange}
         onChangeColumnSelection={onChangeColumnSelection}
         columnSelectionHeader="Account traits"
-        selectColumns={true}
         exportTable={exportTable}
         cleanHeader
       />
