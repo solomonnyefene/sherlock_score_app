@@ -7,7 +7,7 @@ import Table from 'components/new_table';
 import { round, numeric } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './activation_table.module.scss';
-import { Company, Donut, Percent } from 'components/new_table/cells';
+import { Company, Donut } from 'components/new_table/cells';
 
 const ActivationTable = props => {
   const {
