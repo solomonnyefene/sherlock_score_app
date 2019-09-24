@@ -55,6 +55,7 @@ export const StoriesAccountSummary = ({
                   <Inactive
                     tenure={tenure}
                     inactive={inactive}
+                    lastSeen={lastSeen}
                   />
                 ) : (
                   <TenureAndActivation
@@ -119,9 +120,10 @@ const StoryList = props => (
 
 const Inactive = ({
   tenure,
-  inactive
+  inactive,
+  lastSeen
 }) => {
-  const text = inactiveText({ tenure, inactive })
+  const text = inactiveText({ tenure, inactive, lastSeen })
   return (
     <StoryItem>
       <Subheading>{text}</Subheading>
@@ -188,59 +190,59 @@ const inactiveState = ({ lastSeen, engagementPeriod }) => {
   return daysDiff > engagementPeriod ? daysDiff : 0;
 };
 
-const inactiveText = ({ tenure, inactive }) => {
+const inactiveText = ({ tenure, ...props }) => {
   return  tenure === 'new' || tenure === 'young'
-    ? inactiveNewOrYoungText(inactive).join(' ')
-    : inactiveMatureText(inactive).join(' ');
+    ? inactiveNewOrYoungText(props).join(' ')
+    : inactiveMatureText(props).join(' ');
 };
 
-const inactiveNewOrYoungText = inactive => {
+const inactiveNewOrYoungText = ({ inactive, lastSeen }) => {
   const inactiveFor = inactive < 60 ? 'lessThan60Days' : 'moreThan60Days';
   return {
     lessThan60Days: [
       `Not a good start for {account name}.`,
-      `The bad news is that this account has not been active in {number of days inactive}.`,
+      `The bad news is that this account has not been active in ${inactive}.`,
       'The good news is that there still might be time to get them on the right track.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
-      `The last user to be active was {name of last active user} on {last active date for this user}.`,
+      `The last user to be active was {name of last active user} on ${lastSeen}.`,
       'That might be a good place to start when trying to save this account.'
     ],
     moreThan60Days: [
       `Not looking good for {account name}.`,
-      `They have not been active for {number of days inactive}.`,
+      `They have not been active for ${inactive}.`,
       'At this stage in their maturity, this is a grave sign.',
-      `The last person to use your product was {name of last active user} on {last active date for this user}.`,
+      `The last person to use your product was {name of last active user} on ${lastSeen}.`,
       'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
     ]
   }[inactiveFor];
 };
 
-const inactiveMatureText = inactive => {
+const inactiveMatureText = ({ inactive, lastSeen }) => {
   const inactiveFor = inactive < 60
     ? (inactive < 30 ? 'lessThan30Days' : 'between30And60Days')
     : 'moreThan60Days';
   return {
     lessThan30Days: [
-      `The bad news is that {Account name} has not been active since {last active date}.`,
+      `The bad news is that {Account name} has not been active since ${lastSeen}.`,
       'The good news is that this is less than a month of inactivity - not a complete disaster.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
-      `The last user to be active was {name of last active user} on {last active date for this user}.`,
+      `The last user to be active was {name of last active user} on ${lastSeen}.`,
       'That might be a good place to start when trying to save this account.'
     ],
     between30And60Days: [
-      `You should definitely be worried about this account. They have not been active since {last active date}.`,
+      `You should definitely be worried about this account. They have not been active since ${lastSeen}.`,
       'You should be hearing the sirens calling in the distance.',
       'If you would like to save this account, you should probably reach out to',
-      `{name of last active user} who was the last one active (on {last active data for this user}).`,
+      `{name of last active user} who was the last one active (on ${lastSeen}).`,
       'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
     ],
     moreThan60Days: [
-      `This is a grave situation indeed. This account has not been active since {last active date}.`,
+      `This is a grave situation indeed. This account has not been active since ${lastSeen}.`,
       'Surely a resurrection is in order. When this account was active, these were their top 5 favorite features:',
       `{list of top 5 events all-time for this account?}`,
-      `The last user to be active was {name of last active user} on {last active date for this user}.`,
+      `The last user to be active was {name of last active user} on ${lastSeen}.`,
       'That might be a good place to start when trying to save this account.',
       'This situation certainly challenges our optimism, but we wish you the best of luck.'
     ]
