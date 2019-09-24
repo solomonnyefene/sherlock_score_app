@@ -9,13 +9,14 @@ RSpec.describe RefreshUserGroupsWorker do
       let!(:group) { fixtures.group('1234') }
       let!(:user) { fixtures.user('foo').traits(group_id: '1234') }
       let!(:product) { create(:product, account_id_mapping: 'group_id') }
+      let!(:subscription) { create :subscription, account: product.account }
 
       it 'populates the user_groups table with the correct users' do
         subject.perform(product.id)
 
         expect(connection.query('SELECT * FROM user_groups').to_a).to eq([
-          { 'user_id' => user.id, 'group_id' => group.id }
-        ])
+                                                                           { 'user_id' => user.id, 'group_id' => group.id }
+                                                                         ])
       end
 
       context 'when the user_groups table contains records already' do

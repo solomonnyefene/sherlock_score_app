@@ -1,9 +1,10 @@
 class RefreshUserGroupsWorker
   include Sidekiq::Worker
-  include Sidekiq::Benchmark::Worker
+
+  sidekiq_options lock: :until_executed
 
   def perform(product_id, options = {})
-    product = Product.find(product_id)
+    product = Product.active.find_by_id(product_id)
     return unless product
 
     full_refresh = options['refresh']
