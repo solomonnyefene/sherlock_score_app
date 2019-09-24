@@ -3,8 +3,8 @@ class RefreshAllConnectionsWorker
   include Sidekiq::Benchmark::Worker
 
   def perform
-    Score.find_in_batches.each do |batch|
-      batch.each do |score|
+    Product.active.each do |product|
+      product.scores.each do |score|
         Connections::RefreshWorker.perform_async({ score_id: score.id })
       end
     end
