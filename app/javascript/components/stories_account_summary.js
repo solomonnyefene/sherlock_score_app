@@ -10,6 +10,7 @@ import Subheading from 'components/subheading';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
+// accountName      - A String for the account name.
 // activationRate   - A Float for the percentage of complete activation steps
 //                    for a user, eg. 0.5.
 // firstSeen        - An Integer of the createdAt timestamp for a user in
@@ -22,6 +23,7 @@ import Subheading from 'components/subheading';
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
+  accountName,
   activationRate,
   firstSeen,
   lastSeen,
@@ -53,6 +55,7 @@ export const StoriesAccountSummary = ({
               {Boolean(inactive)
                 ? (
                   <Inactive
+                    accountName={accountName}
                     tenure={tenure}
                     inactive={inactive}
                     lastSeen={lastSeen}
@@ -118,12 +121,8 @@ const StoryList = props => (
   <ul css={{ listStyleType: 'disc', margin: '2rem' }} {...props} />
 );
 
-const Inactive = ({
-  tenure,
-  inactive,
-  lastSeen
-}) => {
-  const text = inactiveText({ tenure, inactive, lastSeen })
+const Inactive = props => {
+  const text = inactiveText(props);
   return (
     <StoryItem>
       <Subheading>{text}</Subheading>
@@ -196,11 +195,11 @@ const inactiveText = ({ tenure, ...props }) => {
     : inactiveMatureText(props).join(' ');
 };
 
-const inactiveNewOrYoungText = ({ inactive, lastSeen }) => {
+const inactiveNewOrYoungText = ({ accountName, inactive, lastSeen }) => {
   const inactiveFor = inactive < 60 ? 'lessThan60Days' : 'moreThan60Days';
   return {
     lessThan60Days: [
-      `Not a good start for {account name}.`,
+      `Not a good start for ${accountName}.`,
       `The bad news is that this account has not been active in ${inactive}.`,
       'The good news is that there still might be time to get them on the right track.',
       'When they were active, their most favorite events were:',
@@ -209,7 +208,7 @@ const inactiveNewOrYoungText = ({ inactive, lastSeen }) => {
       'That might be a good place to start when trying to save this account.'
     ],
     moreThan60Days: [
-      `Not looking good for {account name}.`,
+      `Not looking good for ${accountName}.`,
       `They have not been active for ${inactive}.`,
       'At this stage in their maturity, this is a grave sign.',
       `The last person to use your product was {name of last active user} on ${lastSeen}.`,
@@ -218,13 +217,13 @@ const inactiveNewOrYoungText = ({ inactive, lastSeen }) => {
   }[inactiveFor];
 };
 
-const inactiveMatureText = ({ inactive, lastSeen }) => {
+const inactiveMatureText = ({ accountName, inactive, lastSeen }) => {
   const inactiveFor = inactive < 60
     ? (inactive < 30 ? 'lessThan30Days' : 'between30And60Days')
     : 'moreThan60Days';
   return {
     lessThan30Days: [
-      `The bad news is that {Account name} has not been active since ${lastSeen}.`,
+      `The bad news is that ${accountName} has not been active since ${lastSeen}.`,
       'The good news is that this is less than a month of inactivity - not a complete disaster.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
