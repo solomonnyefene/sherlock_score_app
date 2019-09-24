@@ -1,7 +1,7 @@
 import React from 'react';
 import moment from 'moment';
 import { StoriesAccountSummary as Component } from './stories_account_summary';
-import { array, number } from '@storybook/addon-knobs';
+import { array, number, date } from '@storybook/addon-knobs';
 
 export const StoriesAccountSummary = () => {
   const activationRate = number('Activation Rate', 0.5);
@@ -12,7 +12,17 @@ export const StoriesAccountSummary = () => {
   const firstSeen = moment()
     .subtract(number('First Seen (months ago)', 3), 'months')
     .valueOf();
-  return <Component {...{ activationRate, firstSeen, incompleteSteps }} />;
+  const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
+  const engagementPeriod = number('Engagement Period', 7);
+  return (
+    <Component {...{
+      activationRate,
+      firstSeen,
+      lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
+      incompleteSteps,
+      engagementPeriod
+    }} />
+  );
 };
 
 export default {
