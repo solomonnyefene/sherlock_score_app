@@ -185,7 +185,9 @@ export default class AccountDetails extends Component {
                 <StoriesSummary
                   activationRate={activation_rate}
                   firstSeen={first_seen}
+                  lastSeen={last_seen}
                   incompleteSteps={incomplete_steps}
+                  engagementPeriod={lookback}
                   user={user}
                 />
               )}
