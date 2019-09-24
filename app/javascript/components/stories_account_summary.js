@@ -10,20 +10,28 @@ import Subheading from 'components/subheading';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// activationRate  - A Float for the percentage of complete activation steps
-//                   for a user, eg. 0.5.
-// firstSeen       - An Integer of the createdAt timestamp for a user in
-//                   microseconds.
-// incompleteSteps - An Array of Strings representing the incomplete steps
-//                   for the account activation.
+// activationRate   - A Float for the percentage of complete activation steps
+//                    for a user, eg. 0.5.
+// firstSeen        - An Integer of the createdAt timestamp for a user in
+//                    microseconds.
+// lastSeen         - A String of the date user last seen the app, with
+//                    format YYYY-MM-DD.
+// incompleteSteps  - An Array of Strings representing the incomplete steps
+//                    for the account activation.
+// engagementPeriod - An Integer of the score lookback (7, 30 or 60).
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
   activationRate,
   firstSeen,
-  incompleteSteps
+  lastSeen,
+  incompleteSteps,
+  engagementPeriod
 }) => {
   const [expanded, setExpanded] = useState(false);
+  const tenure = tenureState(firstSeen);
+  const activation = activationState(activationRate);
+  const inactive = inactiveState({ lastSeen, engagementPeriod });
   return (
     <StoryContainer>
       <>
@@ -42,11 +50,20 @@ export const StoriesAccountSummary = ({
         {expanded && (
           <Container>
             <StoryList>
-              <TenureAndActivation
-                activationRate={activationRate}
-                firstSeen={firstSeen}
-                incompleteSteps={incompleteSteps}
-              />
+              {Boolean(inactive)
+                ? (
+                  <Inactive
+                    tenure={tenure}
+                    inactive={inactive}
+                  />
+                ) : (
+                  <TenureAndActivation
+                    tenure={tenure}
+                    activation={activation}
+                    incompleteSteps={incompleteSteps}
+                  />
+                )
+              }
             </StoryList>
           </Container>
         )}
@@ -100,13 +117,23 @@ const StoryList = props => (
   <ul css={{ listStyleType: 'disc', margin: '2rem' }} {...props} />
 );
 
+const Inactive = ({
+  tenure,
+  inactive
+}) => {
+  const text = inactiveText({ tenure, inactive })
+  return (
+    <StoryItem>
+      <Subheading>{text}</Subheading>
+    </StoryItem>
+  );
+};
+
 const TenureAndActivation = ({
   activationRate,
   firstSeen,
   incompleteSteps = []
 }) => {
-  const activation = activationState(activationRate);
-  const tenure = tenureState(firstSeen);
   const text = [];
   text.push(tenureText(tenure));
   text.push(activationText({ activation, tenure }));
@@ -145,6 +172,79 @@ const tenureText = state => {
     young: 'This is one of your young, still adopting accounts',
     mature: 'This is one of your mature accounts'
   }[state];
+};
+
+// Private: Convert a String of last seen date into an Integer of
+//          number of days an account is inactive
+//
+// lastSeen         - A String of the date user last seen the app, with
+//                    format YYYY-MM-DD.
+// engagementPeriod - An Integer of the score lookback (7, 30 or 60).
+//
+// Return Integer
+const inactiveState = ({ lastSeen, engagementPeriod }) => {
+  const lastActive = moment(lastSeen, 'YYYY-MM-DD');
+  const daysDiff = moment().diff(lastActive, 'days');
+  return daysDiff > engagementPeriod ? daysDiff : 0;
+};
+
+const inactiveText = ({ tenure, inactive }) => {
+  return  tenure === 'new' || tenure === 'young'
+    ? inactiveNewOrYoungText(inactive).join(' ')
+    : inactiveMatureText(inactive).join(' ');
+};
+
+const inactiveNewOrYoungText = inactive => {
+  const inactiveFor = inactive < 60 ? 'lessThan60Days' : 'moreThan60Days';
+  return {
+    lessThan60Days: [
+      `Not a good start for {account name}.`,
+      `The bad news is that this account has not been active in {number of days inactive}.`,
+      'The good news is that there still might be time to get them on the right track.',
+      'When they were active, their most favorite events were:',
+      `{list of top 5 events in last 90 days for this account?}`,
+      `The last user to be active was {name of last active user} on {last active date for this user}.`,
+      'That might be a good place to start when trying to save this account.'
+    ],
+    moreThan60Days: [
+      `Not looking good for {account name}.`,
+      `They have not been active for {number of days inactive}.`,
+      'At this stage in their maturity, this is a grave sign.',
+      `The last person to use your product was {name of last active user} on {last active date for this user}.`,
+      'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
+    ]
+  }[inactiveFor];
+};
+
+const inactiveMatureText = inactive => {
+  const inactiveFor = inactive < 60
+    ? (inactive < 30 ? 'lessThan30Days' : 'between30And60Days')
+    : 'moreThan60Days';
+  return {
+    lessThan30Days: [
+      `The bad news is that {Account name} has not been active since {last active date}.`,
+      'The good news is that this is less than a month of inactivity - not a complete disaster.',
+      'When they were active, their most favorite events were:',
+      `{list of top 5 events in last 90 days for this account?}`,
+      `The last user to be active was {name of last active user} on {last active date for this user}.`,
+      'That might be a good place to start when trying to save this account.'
+    ],
+    between30And60Days: [
+      `You should definitely be worried about this account. They have not been active since {last active date}.`,
+      'You should be hearing the sirens calling in the distance.',
+      'If you would like to save this account, you should probably reach out to',
+      `{name of last active user} who was the last one active (on {last active data for this user}).`,
+      'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
+    ],
+    moreThan60Days: [
+      `This is a grave situation indeed. This account has not been active since {last active date}.`,
+      'Surely a resurrection is in order. When this account was active, these were their top 5 favorite features:',
+      `{list of top 5 events all-time for this account?}`,
+      `The last user to be active was {name of last active user} on {last active date for this user}.`,
+      'That might be a good place to start when trying to save this account.',
+      'This situation certainly challenges our optimism, but we wish you the best of luck.'
+    ]
+  }[inactiveFor];
 };
 
 // Private: Convert the activation rate into a String representing
