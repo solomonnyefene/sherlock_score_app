@@ -1,9 +1,10 @@
 import React from 'react';
 import moment from 'moment';
 import { StoriesAccountSummary as Component } from './stories_account_summary';
-import { array, number, date } from '@storybook/addon-knobs';
+import { array, number, text, date } from '@storybook/addon-knobs';
 
 export const StoriesAccountSummary = () => {
+  const accountName = text('Account Name', 'Google Inc');
   const activationRate = number('Activation Rate', 0.5);
   const incompleteSteps = array('Incomplete Steps', [
     'connected to segment',
@@ -16,6 +17,7 @@ export const StoriesAccountSummary = () => {
   const engagementPeriod = number('Engagement Period', 7);
   return (
     <Component {...{
+      accountName,
       activationRate,
       firstSeen,
       lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
