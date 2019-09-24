@@ -183,6 +183,7 @@ export default class AccountDetails extends Component {
             <UserContext.Consumer>
               {user => (
                 <StoriesSummary
+                  accountName={nameLabel}
                   activationRate={activation_rate}
                   firstSeen={first_seen}
                   lastSeen={last_seen}
