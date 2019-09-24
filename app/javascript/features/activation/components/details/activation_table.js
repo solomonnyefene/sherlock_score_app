@@ -1,0 +1,135 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { observer } from 'mobx-react';
+import { noop } from 'lodash';
+
+import Table from 'components/new_table';
+import { round, numeric } from 'util/format';
+import LoadingTable from 'components/loading/table';
+import styles from './activation_table.module.scss';
+import { Company, Donut, Percent } from 'components/new_table/cells';
+
+const ActivationTable = props => {
+  const {
+    accounts,
+    isLoading,
+    total,
+    perPage,
+    currentPage,
+    totalPages,
+    customTraits,
+    onChangeColumnSelection,
+    exportTable,
+    handleSort,
+    handleOffset
+  } = props;
+
+  const onHandleSort = ([{ id, desc }]) => {
+    handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
+  };
+
+  const onPageChange = page => {
+    handleOffset((page - 1) * props.perPage);
+  };
+
+  const getColumns = () => {
+    const cols = JSON.parse(localStorage.getItem('account_traits'));
+
+    return [
+      {
+        id: 'name',
+        name: 'Company',
+        type: 'company',
+        width: 280,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.name,
+        render: ({ row }) => <Company value={row._original} />
+      },
+      {
+        id: 'score',
+        name: 'Score',
+        type: 'donut',
+        centered: true,
+        width: 130,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
+      },
+      {
+        id: 'activation_rate',
+        name: 'Activation',
+        type: 'percent',
+        width: 150,
+        show: !cols || cols.indexOf('activation_rate') !== -1,
+        group: 'sherlock',
+        accessor: row => row.activation_rate,
+        render: ({ row }) => (
+          <span>{round((row.activation_rate || 0) * 100, 1)}%</span>
+        )
+      }
+    ];
+  };
+
+  const columns = [...getColumns(), ...customTraits];
+
+  if (isLoading) {
+    return <LoadingTable rows={accounts.length} columns={5} styles={styles} />;
+  }
+
+  return (
+    <div>
+      <Table
+        selectColumns
+        columns={columns}
+        data={accounts}
+        sortable
+        onSortedChange={onHandleSort}
+        initialSortBy="score"
+        initialSortDirection="DESC"
+        defaultSorted={[
+          {
+            id: 'name',
+            desc: true
+          }
+        ]}
+        title={`${numeric(total)} total accounts`}
+        fixedColumn={false}
+        manual
+        page={currentPage}
+        pages={totalPages}
+        pageSize={Math.min(perPage, total)}
+        total={total}
+        onPageChange={onPageChange}
+        onChangeColumnSelection={onChangeColumnSelection}
+        columnSelectionHeader="Account traits"
+        selectColumns={true}
+        exportTable={exportTable}
+        cleanHeader
+      />
+    </div>
+  );
+};
+
+ActivationTable.propTypes = {
+  accounts: PropTypes.array,
+  lookback: PropTypes.number,
+  total: PropTypes.number,
+  perPage: PropTypes.number,
+  currentPage: PropTypes.number,
+  isLoading: PropTypes.bool,
+  handleSort: PropTypes.func,
+  handleOffset: PropTypes.func,
+  customTraits: PropTypes.array,
+  onChangeColumnSelection: PropTypes.func,
+  exportTable: PropTypes.func
+};
+
+ActivationTable.defaultProps = {
+  handleSort: noop,
+  onChangeColumnSelection: noop,
+  isLoading: false
+};
+
+export default observer(ActivationTable);
