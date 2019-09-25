@@ -3,9 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
-import isNil from 'lodash/isNil';
 import filter from 'lodash/filter';
-import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
 import { date } from 'util/format';
@@ -13,6 +11,7 @@ import { track } from 'util/track';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
+import { Normal } from 'components/new_table/cells';
 
 const defaultColumns = [
   'display_name',
@@ -143,7 +142,7 @@ class UsersTableContainer extends React.Component {
       const { id, name } = trait;
 
       const row_id = `user_trait_${id}`;
-      const width = 130 + (name.length > 10 ? 50 + (name.length - 10) * 5 : 0);
+      const width = 130 + (name.length > 10 ? 50 + (name.length - 10) * 10 : 0);
 
       return {
         width,
@@ -155,7 +154,11 @@ class UsersTableContainer extends React.Component {
         accessor: row => row[row_id],
         render: ({ row }) => {
           const data = row[row_id];
-          return name === 'created_at' ? date(data, 'L') : data;
+          return name === 'created_at' ? (
+            date(data, 'L')
+          ) : (
+            <Normal cellData={data} />
+          );
         }
       };
     });
