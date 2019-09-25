@@ -45,6 +45,7 @@ export default class ActiveUsers extends React.Component {
         previous: data.active_users_previous,
         graph,
         dataKey: 'Active users',
+        formatter: value => Math.round(value)
       },
       {
         title: `${HUMANIZE_TITLE[lookback]} active accounts`,
@@ -55,6 +56,7 @@ export default class ActiveUsers extends React.Component {
         previous: data.active_accounts_previous,
         graph,
         dataKey: 'Active accounts',
+        formatter: value => Math.round(value)
       },
     ];
 
