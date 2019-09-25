@@ -211,14 +211,14 @@ const inactiveNewOrYoungText = ({
       'The good news is that there still might be time to get them on the right track.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
-      `${lastActiveUser && `The last user to be active was ${lastActiveUser} on ${lastSeen}.`}`,
+      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}.` : ''}`,
       'That might be a good place to start when trying to save this account.'
     ],
     moreThan60Days: [
       `Not looking good for ${accountName}.`,
       `They have not been active for ${inactive}.`,
       'At this stage in their maturity, this is a grave sign.',
-      `${lastActiveUser && `The last person to use your product was ${lastActiveUser} on ${lastSeen}.`}`,
+      `${lastActiveUser ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}.`: ''}`,
       'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
     ]
   }[inactiveFor];
@@ -239,7 +239,7 @@ const inactiveMatureText = ({
       'The good news is that this is less than a month of inactivity - not a complete disaster.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
-      `${lastActiveUser && `The last user to be active was ${lastActiveUser} on ${lastSeen}.`}`,
+      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}.` : ''}`,
       'That might be a good place to start when trying to save this account.'
     ],
     between30And60Days: [
@@ -254,7 +254,7 @@ const inactiveMatureText = ({
       'Surely a resurrection is in order. When this account was active, these were their top 5 favorite features:',
       `{list of top 5 events all-time for this account?}`,
       `The last user to be active was {name of last active user} on ${lastSeen}.`,
-      `${lastActiveUser && `The last user to be active was ${lastActiveUser} on ${lastSeen}.`}`,
+      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}.` : ''}`,
       'This situation certainly challenges our optimism, but we wish you the best of luck.'
     ]
   }[inactiveFor];
