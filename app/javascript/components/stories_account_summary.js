@@ -28,7 +28,8 @@ export const StoriesAccountSummary = ({
   firstSeen,
   lastSeen,
   incompleteSteps,
-  engagementPeriod
+  engagementPeriod,
+  lastActiveUser
 }) => {
   const [expanded, setExpanded] = useState(false);
   const tenure = tenureState(firstSeen);
@@ -59,6 +60,7 @@ export const StoriesAccountSummary = ({
                     tenure={tenure}
                     inactive={inactive}
                     lastSeen={lastSeen}
+                    lastActiveUser={lastActiveUser}
                   />
                 ) : (
                   <TenureAndActivation
@@ -195,7 +197,12 @@ const inactiveText = ({ tenure, ...props }) => {
     : inactiveMatureText(props).join(' ');
 };
 
-const inactiveNewOrYoungText = ({ accountName, inactive, lastSeen }) => {
+const inactiveNewOrYoungText = ({
+  accountName,
+  inactive,
+  lastSeen,
+  lastActiveUser
+}) => {
   const inactiveFor = inactive < 60 ? 'lessThan60Days' : 'moreThan60Days';
   return {
     lessThan60Days: [
@@ -204,20 +211,25 @@ const inactiveNewOrYoungText = ({ accountName, inactive, lastSeen }) => {
       'The good news is that there still might be time to get them on the right track.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
-      `The last user to be active was {name of last active user} on ${lastSeen}.`,
+      `${lastActiveUser && `The last user to be active was ${lastActiveUser} on ${lastSeen}.`}`,
       'That might be a good place to start when trying to save this account.'
     ],
     moreThan60Days: [
       `Not looking good for ${accountName}.`,
       `They have not been active for ${inactive}.`,
       'At this stage in their maturity, this is a grave sign.',
-      `The last person to use your product was {name of last active user} on ${lastSeen}.`,
+      `${lastActiveUser && `The last person to use your product was ${lastActiveUser} on ${lastSeen}.`}`,
       'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
     ]
   }[inactiveFor];
 };
 
-const inactiveMatureText = ({ accountName, inactive, lastSeen }) => {
+const inactiveMatureText = ({
+  accountName,
+  inactive,
+  lastSeen,
+  lastActiveUser
+}) => {
   const inactiveFor = inactive < 60
     ? (inactive < 30 ? 'lessThan30Days' : 'between30And60Days')
     : 'moreThan60Days';
@@ -227,14 +239,14 @@ const inactiveMatureText = ({ accountName, inactive, lastSeen }) => {
       'The good news is that this is less than a month of inactivity - not a complete disaster.',
       'When they were active, their most favorite events were:',
       `{list of top 5 events in last 90 days for this account?}`,
-      `The last user to be active was {name of last active user} on ${lastSeen}.`,
+      `${lastActiveUser && `The last user to be active was ${lastActiveUser} on ${lastSeen}.`}`,
       'That might be a good place to start when trying to save this account.'
     ],
     between30And60Days: [
       `You should definitely be worried about this account. They have not been active since ${lastSeen}.`,
       'You should be hearing the sirens calling in the distance.',
       'If you would like to save this account, you should probably reach out to',
-      `{name of last active user} who was the last one active (on ${lastSeen}).`,
+      `${lastActiveUser} who was the last one active (on ${lastSeen}).`,
       'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
     ],
     moreThan60Days: [
@@ -242,7 +254,7 @@ const inactiveMatureText = ({ accountName, inactive, lastSeen }) => {
       'Surely a resurrection is in order. When this account was active, these were their top 5 favorite features:',
       `{list of top 5 events all-time for this account?}`,
       `The last user to be active was {name of last active user} on ${lastSeen}.`,
-      'That might be a good place to start when trying to save this account.',
+      `${lastActiveUser && `The last user to be active was ${lastActiveUser} on ${lastSeen}.`}`,
       'This situation certainly challenges our optimism, but we wish you the best of luck.'
     ]
   }[inactiveFor];
