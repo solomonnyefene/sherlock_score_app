@@ -103,6 +103,7 @@ export default class AccountDetails extends Component {
         segments,
         total_active_people_count,
         total_people_count,
+        last_active_user_name,
         traits
       },
       scoresStore: {
@@ -189,6 +190,7 @@ export default class AccountDetails extends Component {
                   lastSeen={last_seen}
                   incompleteSteps={incomplete_steps}
                   engagementPeriod={lookback}
+                  lastActiveUser={last_active_user_name}
                   user={user}
                 />
               )}
