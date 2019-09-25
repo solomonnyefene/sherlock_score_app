@@ -59,7 +59,7 @@ export default class IndexContainer extends React.Component {
     }
   }
 
-  componentWillUnmount() {
+  updateOperands = () => {
     const {
       scopeName,
     } = this.state;
@@ -137,7 +137,7 @@ export default class IndexContainer extends React.Component {
         }
 
         this._segment = new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
-
+        
         this.setState({
           isCreate,
           loading: false,
@@ -249,6 +249,7 @@ export default class IndexContainer extends React.Component {
         isCreate={isCreate}
         onSave={this.handlePersist}
         onDelete={this.handleDelete}
+        onUpdate={this.updateOperands}
       />
     );
   };
