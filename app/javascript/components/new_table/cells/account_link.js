@@ -19,11 +19,25 @@ class AccountLink extends Component {
     }
 
     return (
-      <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}>
-        {name || id}
-      </Link>
+      <LinkContainer>
+        <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}>
+          {name || id}
+        </Link>
+      </LinkContainer>
     );
   }
 }
+
+const LinkContainer = props => (
+  <div
+    css={{
+      textOverflow: 'ellipsis',
+      overflow: 'hidden',
+      whiteSpace: 'nowrap',
+      width: '85%'
+    }}
+    {...props}
+  />
+);
 
 export default AccountLink;
