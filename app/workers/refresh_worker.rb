@@ -1,7 +1,9 @@
 class RefreshWorker
   include Sidekiq::Worker
 
-  sidekiq_options queue: :interactive, lock: :until_executed
+  sidekiq_options queue: :interactive,
+                  lock: :until_executed,
+                  on_conflict: :log
 
   def perform(score_id)
     score = Score.find(score_id)
