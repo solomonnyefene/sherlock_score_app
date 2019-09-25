@@ -2373,4 +2373,40 @@ RSpec.describe Query::Groups do
       it { expect(subject['incomplete_steps']).to eq '' }
     end
   end
+
+  describe 'last_active_user_name' do
+    let(:group) { fixtures.group('acme') }
+    let(:params) do
+      {
+        profile_id: score.id,
+        include: {
+          last_active_user_name: true
+        }
+      }
+    end
+    let(:product) { create(:product) }
+    let(:profile) { fixtures.profile(score.id) }
+    let(:score) { create :score, product: product }
+    let!(:first_user) do
+      fixtures
+        .user(1)
+        .group(group)
+        .profiles(profile)
+        .traits(name: 'First User')
+        .calculations(profile.id, last_seen: -2)
+    end
+
+    let!(:last_user) do
+      fixtures
+        .user(1)
+        .group(group)
+        .profiles(profile)
+        .traits(name: 'Last User')
+        .calculations(profile.id, last_seen: -1)
+    end
+
+    subject { factory.groups(params).first['last_active_user_name'] }
+
+    it { should eq 'Last User' }
+  end
 end

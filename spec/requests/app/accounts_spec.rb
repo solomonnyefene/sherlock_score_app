@@ -55,13 +55,19 @@ RSpec.describe 'app/accounts' do
       fixtures.profile(score.id).weights(visited_site: 1)
     end
     let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
-    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
+    let!(:tracked_user) do
+      fixtures
+        .user('1')
+        .traits(email: 'user1@example.com', name: 'Last User')
+        .group(group)
+        .profiles(score.id)
+        .events_by_day("visited site" => [0])
+        .calculations(profile, last_seen: -1)
+    end
     let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}" }
 
     describe 'when signed in' do
       before do
-        tracked_user.profiles(score.id)
-        tracked_user.events_by_day("visited site" => [0])
         sign_in(user)
         get url
       end
@@ -112,6 +118,12 @@ RSpec.describe 'app/accounts' do
         it 'includes frequency' do
           expect(subject).to include(a_hash_including(name: 'frequency', value: 1))
         end
+      end
+
+      describe '->last_active_user_name' do
+        subject { json[:last_active_user_name] }
+
+        it { should eq 'Last User' }
       end
     end
   end

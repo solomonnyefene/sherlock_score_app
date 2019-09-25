@@ -359,6 +359,7 @@ module Query
       end
 
       select << "profile_ids" if include?(:profile_list)
+      select << last_active_user_name if include?(:last_active_user_name)
 
       select
     end
@@ -517,6 +518,7 @@ module Query
       joins << frequency_join if include?(:frequency, :frequency_raw)
 
       joins << profile_list_join if include?(:profile_list)
+      joins << last_active_user_name_join if include?(:last_active_user_name)
 
       joins
     end
@@ -662,6 +664,41 @@ module Query
           GROUP BY group_id
         ) profiles ON groups.id = profiles.group_id
       ]
+    end
+
+    def last_active_user_name_join
+      %|
+        LEFT JOIN (
+          SELECT user_id, group_id
+          FROM user_groups
+            LEFT JOIN user_calculations USING (user_id)
+          ORDER BY last_seen DESC
+          LIMIT 1
+        ) last_active_user ON last_active_user.group_id = groups.id
+      |
+    end
+
+    def last_active_user_name
+      %|
+        (
+          SELECT name
+          FROM #{user_sql}
+          WHERE user.id = last_active_user.user_id
+        ) last_active_user_name
+      |
+    end
+
+    def user_sql
+      query = Users.new(
+        include: {
+          id: true,
+          name: true
+        },
+        profile_id: @options[:profile_id],
+        user_name_trait: :name
+      )
+      @args.concat(query.args)
+      "(#{query.sql}) user"
     end
   end
 end
