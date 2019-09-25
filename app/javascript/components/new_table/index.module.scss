@@ -191,6 +191,10 @@ $cellVerticalPadding: 5px;
   &:nth-child(2) {
     @extend .stickyIndent;
   }
+
+  a {
+    width: 100%;
+  }
 }
 
 .fixedTh {
