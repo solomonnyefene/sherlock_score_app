@@ -16,6 +16,7 @@ export const StoriesAccountSummary = () => {
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
   const engagementPeriod = number('Engagement Period', 7);
   const lastActiveUser = text('Last Active User', 'Larry Page');
+  const topEvents = array('Top Events', ['connected to segment', 'segment saved']);
   return (
     <Component {...{
       accountName,
@@ -24,7 +25,9 @@ export const StoriesAccountSummary = () => {
       lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
       incompleteSteps,
       engagementPeriod,
-      lastActiveUser
+      lastActiveUser,
+      topEvents90Days: topEvents,
+      topEventsAllTime: topEvents
     }} />
   );
 };
