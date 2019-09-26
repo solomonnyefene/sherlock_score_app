@@ -212,7 +212,7 @@ const inactiveNewOrYoungText = ({
   return {
     lessThan60Days: [
       `Not a good start for ${accountName}. `,
-      `The bad news is that this account has not been active in ${inactive}. `,
+      `The bad news is that this account has not been active in ${inactive} days. `,
       'The good news is that there still might be time to get them on the right track.',
       <TopEvents tenure="newOrYoung" inactiveFor={inactiveFor} events={topEvents90Days} />,
       `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
@@ -220,7 +220,7 @@ const inactiveNewOrYoungText = ({
     ],
     moreThan60Days: [
       `Not looking good for ${accountName}. `,
-      `They have not been active for ${inactive}. `,
+      `They have not been active for ${inactive} days. `,
       'At this stage in their maturity, this is a grave sign. ',
       `${lastActiveUser ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}. `: ''}`,
       'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
