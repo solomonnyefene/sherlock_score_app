@@ -23,6 +23,7 @@ gem 'devise-encryptable'
 gem 'devise_invitable'
 gem 'doorkeeper', '~> 5.1.0'
 gem 'dotenv-rails'
+gem 'email_regex', '~> 0.0.1', require: false
 gem 'faraday'
 gem 'faraday_middleware'
 gem 'flipper', '~> 0.16.2'

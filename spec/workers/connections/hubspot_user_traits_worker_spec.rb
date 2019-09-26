@@ -125,5 +125,24 @@ RSpec.describe Connections::HubspotUserTraitsWorker do
         subject
       end
     end
+
+    describe 'with an invalid looking email address' do
+      let(:params) do
+        {
+          'api_key' => '123',
+          'credentials' => {
+            'access_token' => 'abc',
+            'refresh_token' => '123'
+          },
+          'email' => 'example.com',
+          'tracking_id' => '1'
+        }
+      end
+
+      it "doesn't try to find the user in Hubspot" do
+        expect_any_instance_of(Providers::Hubspot::Connection)
+          .not_to receive(:find_by_email)
+      end
+    end
   end
 end

@@ -147,6 +147,7 @@ GEM
     dotenv-rails (2.7.2)
       dotenv (= 2.7.2)
       railties (>= 3.2, < 6.1)
+    email_regex (0.0.1)
     erubi (1.8.0)
     erubis (2.7.0)
     ethon (0.12.0)
@@ -484,6 +485,7 @@ DEPENDENCIES
   devise_invitable
   doorkeeper (~> 5.1.0)
   dotenv-rails
+  email_regex (~> 0.0.1)
   factory_bot_rails
   faraday
   faraday_middleware

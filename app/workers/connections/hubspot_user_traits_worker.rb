@@ -1,3 +1,5 @@
+require 'email_regex'
+
 module Connections
   # Public: A worker to handle fetching values from the Hubspot
   #         user record and then passing them as traits on the
@@ -36,6 +38,7 @@ module Connections
     def perform(params)
       return unless params['email']
       self.api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
+      return unless params['email'] =~ EmailRegex::EMAIL_ADDRESS_REGEX
       self.user = api.find_by_email(params['email'])
       return unless user
       tracker = Providers::Sherlock.new(params['api_key'])
