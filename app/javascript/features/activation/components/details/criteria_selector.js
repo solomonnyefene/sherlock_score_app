@@ -82,7 +82,7 @@ const CriteriaSelector = ({ criteria, onClickCriteria }) => {
 
 CriteriaSelector.propTypes = {
   criteria: PropTypes.arrayOf(PropTypes.object).isRequired,
-  onClickCriteria: PropTypes.func.isRequired,
-}
+  onClickCriteria: PropTypes.func.isRequired
+};
 
 export default CriteriaSelector;

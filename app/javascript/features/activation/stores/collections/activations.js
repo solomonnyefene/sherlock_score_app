@@ -7,10 +7,10 @@ class Activations extends Collection {
   constructor(config = {}) {
     const endpoints = {
       load: ({ scoreId }) => activationsPath({ scoreId }),
-      mutate: ({ scoreId }) => activationsPath({ scoreId }),
+      mutate: ({ scoreId }) => activationsPath({ scoreId })
     };
 
-    super(Object.assign(config, { endpoints, }));
+    super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
@@ -18,26 +18,29 @@ class Activations extends Collection {
     return this.load({ scoreId });
   }
 
-  @observable operands = {
+  @observable
+  operands = {
     user: null,
-    account: null,
+    account: null
   };
 
   scopeOperands = scope => {
     return this.operands[scope];
-  }
+  };
 
-  @action clearOperands = () => {
+  @action
+  clearOperands = () => {
     this.operands = {
       user: null,
-      account: null,
+      account: null
     };
   };
 
-  @action setOperands = (operands, scope) => {
+  @action
+  setOperands = (operands, scope) => {
     this.operands = {
       ...this.operands,
-      [scope]: operands,
+      [scope]: operands
     };
   };
 }

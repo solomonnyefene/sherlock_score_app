@@ -3,7 +3,8 @@ import React from 'react';
 const ChartBar = ({ height, color, percentage, accountValue, style }) => (
   <Container height={height} style={style}>
     <Text>
-      {accountValue} account{accountValue !== 1 && 's'}
+      {accountValue} account
+      {accountValue !== 1 && 's'}
     </Text>
     <Bar color={color} />
     <Text>

@@ -4,12 +4,7 @@ import capitalize from 'lodash/capitalize';
 import styles from './help.module.scss';
 import ActivationItem from 'features/activation/components/shared/activation_item';
 
-const STEPS = [
-  true,
-  true,
-  true,
-  false,
-];
+const STEPS = [true, true, true, false];
 
 const renderSteps = (isChecked, index) => {
   const condition = {
@@ -18,22 +13,20 @@ const renderSteps = (isChecked, index) => {
       <div
         style={{
           width: '100%',
-          margin: '5px 0',
+          margin: '5px 0'
         }}
         className={styles.emptyBar}
       />
     )
   };
 
-  return <ActivationItem key={index} condition={condition} />
+  return <ActivationItem key={index} condition={condition} />;
 };
 
 export default ({ scope }) => {
   return (
     <div className={styles.helpContainer}>
-      <div className={styles.title}>
-        How it works
-      </div>
+      <div className={styles.title}>How it works</div>
       <div className={styles.subtitle}>
         {`Each ${scope}'s activation percentage ranges
         from 0-100% based on number of conditions met.`}
@@ -47,26 +40,16 @@ export default ({ scope }) => {
           <div className={styles.activationContainer}>
             <div className={styles.activation}>
               Activation
-              <div
-                style={{ width: '50px' }}
-                className={styles.emptyBar}
-              />
+              <div style={{ width: '50px' }} className={styles.emptyBar} />
             </div>
             <div className={styles.progress}>
-              <div
-                style={{ width: '100%' }}
-                className={styles.emptyBar}
-              >
+              <div style={{ width: '100%' }} className={styles.emptyBar}>
                 <div className={styles.fill} />
               </div>
             </div>
           </div>
           <div className={styles.steps}>
-            {
-              STEPS.map((isChecked, index) => (
-                renderSteps(isChecked, index)
-              ))
-            }
+            {STEPS.map((isChecked, index) => renderSteps(isChecked, index))}
           </div>
         </div>
       </div>

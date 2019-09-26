@@ -12,12 +12,7 @@ import Help from 'features/activation/components/index/help';
 import { SCOPES } from 'features/filters/constants';
 import { track } from 'util/track';
 
-const FILTER_TYPES = [
-  'event',
-  'property',
-  'signed_up_at',
-  'last_active'
-];
+const FILTER_TYPES = ['event', 'property', 'signed_up_at', 'last_active'];
 
 const ACTIVATION_STEPS_LIMIT = 8;
 
@@ -30,7 +25,7 @@ export default class Activation extends React.Component {
     isCreate: PropTypes.bool,
     onSave: PropTypes.func,
     onDelete: PropTypes.func,
-    onUpdate: PropTypes.func,
+    onUpdate: PropTypes.func
   };
 
   static defaultProps = {
@@ -38,15 +33,15 @@ export default class Activation extends React.Component {
     onSave: noop,
     onDelete: noop,
     onUpdate: noop,
-    disableFilterTypes: [],
+    disableFilterTypes: []
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.state = {
       scopeName: '',
-      stepsChanged: false,
+      stepsChanged: false
     };
   }
 
@@ -54,10 +49,8 @@ export default class Activation extends React.Component {
     this.handleScopeChange();
   }
 
-  componentDidUpdate (prevProps) {
-    const {
-      scope,
-    } = this.props;
+  componentDidUpdate(prevProps) {
+    const { scope } = this.props;
 
     if (prevProps.scope !== scope) {
       this.handleScopeChange();
@@ -65,12 +58,10 @@ export default class Activation extends React.Component {
   }
 
   handleScopeChange = () => {
-    const {
-      scope,
-    } = this.props;
+    const { scope } = this.props;
 
     this.setState({
-      scopeName: scope === 'group' ? 'account' : scope,
+      scopeName: scope === 'group' ? 'account' : scope
     });
   };
 
@@ -78,9 +69,9 @@ export default class Activation extends React.Component {
     if (!this.props.noEvents) {
       track('Activation criteria updated');
     }
-  
+
     this.setState({
-      stepsChanged: true,
+      stepsChanged: true
     });
 
     this.props.onUpdate();
@@ -95,19 +86,16 @@ export default class Activation extends React.Component {
   };
 
   renderHeader = () => {
-    const {
-      scopeName,
-    } = this.state;
-    const { lite } = this.props
+    const { scopeName } = this.state;
+    const { lite } = this.props;
 
-    return !lite && (
-      <p className={styles.message}>
-        {`What conditions should an ${scopeName} meet to be considered an`}
-        <span className={styles.bold}>
-          {` activated ${scopeName}`}
-        </span>
-        ?
-      </p>
+    return (
+      !lite && (
+        <p className={styles.message}>
+          {`What conditions should an ${scopeName} meet to be considered an`}
+          <span className={styles.bold}>{` activated ${scopeName}`}</span>?
+        </p>
+      )
     );
   };
 
@@ -116,13 +104,10 @@ export default class Activation extends React.Component {
       scope,
       segment,
       filtersToAdd = [],
-      disableFilterTypes,
+      disableFilterTypes
     } = this.props;
 
-    const filterTypes = [
-      ...FILTER_TYPES,
-      ...filtersToAdd,
-    ];
+    const filterTypes = [...FILTER_TYPES, ...filtersToAdd];
 
     if (scope === 'group') {
       filterTypes.push('count');
@@ -130,7 +115,9 @@ export default class Activation extends React.Component {
       filterTypes.push('group_trait');
     }
 
-    const filterTypesFiltred = filterTypes.filter(filter => !disableFilterTypes.find(_filter => _filter === filter))
+    const filterTypesFiltred = filterTypes.filter(
+      filter => !disableFilterTypes.find(_filter => _filter === filter)
+    );
 
     return (
       <div className={styles.conditions}>
@@ -145,25 +132,23 @@ export default class Activation extends React.Component {
             filterTypes: filterTypesFiltred,
             allowDelete: true,
             operandSteps: true,
-            listHeader: this.renderHeader,
+            listHeader: this.renderHeader
           }}
         />
       </div>
     );
   };
 
-  render () {
-    const {
-      scopeName,
-    } = this.state;
+  render() {
+    const { scopeName } = this.state;
 
-    const { lite } = this.props
+    const { lite } = this.props;
 
     return (
       <div className={styles.content}>
-        { this.renderConditions() }
+        {this.renderConditions()}
         {!lite && <Help scope={scopeName} />}
       </div>
     );
-  };
+  }
 }

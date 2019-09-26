@@ -14,22 +14,19 @@ export default class AccountActivation extends React.Component {
     activationRate: PropTypes.number.isRequired,
     conditions: PropTypes.array.isRequired,
     scope: PropTypes.string.isRequired,
-    onSettingsClick: PropTypes.func,
+    onSettingsClick: PropTypes.func
   };
 
   static defaultProps = {
-    onSettingsClick: noop,
+    onSettingsClick: noop
   };
 
   state = {
-    showConditions: false,
+    showConditions: false
   };
 
   getConditionsNumbers = () => {
-    const {
-      conditions,
-      activationRate,
-    } = this.props;
+    const { conditions, activationRate } = this.props;
 
     const total = conditions.length;
     const completed = filter(conditions, { completed: true }).length;
@@ -38,7 +35,7 @@ export default class AccountActivation extends React.Component {
     return {
       total,
       completed,
-      percentage,
+      percentage
     };
   };
 
@@ -46,21 +43,12 @@ export default class AccountActivation extends React.Component {
     this.setState({ showConditions: !this.state.showConditions });
   };
 
-  render () {
-    const {
-      showConditions,
-    } = this.state;
+  render() {
+    const { showConditions } = this.state;
 
-    const {
-      scope,
-      conditions,
-    } = this.props;
+    const { scope, conditions } = this.props;
 
-    const {
-      total,
-      completed,
-      percentage,
-    } = this.getConditionsNumbers();
+    const { total, completed, percentage } = this.getConditionsNumbers();
 
     const hasConditions = total > 0;
     const showConditionsText = `${showConditions ? 'Hide' : 'Show'} conditions`;
@@ -77,51 +65,39 @@ export default class AccountActivation extends React.Component {
                 </a>
               </div>
               <div className={styles.subtitle}>
-                { `${completed}/${total} conditions` }
+                {`${completed}/${total} conditions`}
               </div>
             </div>
             <div className={styles.percentage}>
-              { percentage }
+              {percentage}
               <span className={styles.percentageSymbol}>%</span>
             </div>
           </div>
           <div className={styles.activationBar}>
-            <div  
-              className={ styles.fill }
-              style={{ width: percentage + '%' }}
-            />
+            <div className={styles.fill} style={{ width: percentage + '%' }} />
           </div>
         </div>
-        { showConditions && (
+        {showConditions && (
           <div className={styles.activationDetails}>
-            {
-              conditions.map((condition, index) => (
-                <ActivationItem key={index} condition={condition} />
-              ))
-            }
+            {conditions.map((condition, index) => (
+              <ActivationItem key={index} condition={condition} />
+            ))}
           </div>
         )}
-        {
-          hasConditions && (
-            <div
-              className={styles.showConditions}
-              onClick={this.toggleShowMore}
-            >
-              {showConditionsText}
-            </div>
-          )
-        }
-        {
-          !hasConditions && (
-            <div
-              className={styles.showConditions}
-              onClick={this.props.onSettingsClick}
-            >
-              Set Activation criteria
-            </div>
-          )
-        }
+        {hasConditions && (
+          <div className={styles.showConditions} onClick={this.toggleShowMore}>
+            {showConditionsText}
+          </div>
+        )}
+        {!hasConditions && (
+          <div
+            className={styles.showConditions}
+            onClick={this.props.onSettingsClick}
+          >
+            Set Activation criteria
+          </div>
+        )}
       </div>
     );
-  };
+  }
 }

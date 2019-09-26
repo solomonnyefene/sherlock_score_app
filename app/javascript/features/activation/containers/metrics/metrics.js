@@ -42,7 +42,7 @@ const Title = props => (
   <h4
     css={{
       fontFamily: "'Proxima Nova', 'Lato', sans-serif",
-      margin: '3em 0 0 0',
+      margin: '3em 0 0 0'
     }}
     {...props}
   />

@@ -1,5 +1,3 @@
 import { activationsStore } from './activations';
 
-export {
-  activationsStore,
-};
+export { activationsStore };

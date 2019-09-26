@@ -67,7 +67,7 @@ const ClearButton = props => (
 Footer.propTypes = {
   onClickClear: PropTypes.func.isRequired,
   onClickCancel: PropTypes.func.isRequired,
-  onClickApply: PropTypes.func.isRequired,
-}
+  onClickApply: PropTypes.func.isRequired
+};
 
 export default Footer;
