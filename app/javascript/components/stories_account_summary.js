@@ -258,7 +258,7 @@ const inactiveMatureText = ({
       `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
       'Surely a resurrection is in order.',
       <TopEvents tenure="mature" inactiveFor={inactiveFor} events={topEventsAllTime} />,
-      `The last user to be active was {name of last active user} on ${lastSeen}. `,
+      `The last user to be active was ${lastActiveUser} on ${lastSeen}. `,
       `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
       'This situation certainly challenges our optimism, but we wish you the best of luck.'
     ]
@@ -309,7 +309,7 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
 const TopEvents = ({ tenure, inactiveFor, events }) => {
   if (!events || !events.length) return '';
   const steps = <Steps steps={events} />;
-  const text = eventsText({ tenure, inactiveFor })(steps);
+  const text = eventsText({ tenure, inactiveFor })(steps, events.length);
   return <Body>{text}</Body>;
 };
 
@@ -402,8 +402,8 @@ const eventsText = ({ tenure, inactiveFor }) => {
         events,
         '.'
       ],
-      moreThan60Days: events => [
-        'When this account was active, these were their top 5 favorite features: ',
+      moreThan60Days: (events, length) => [
+        `When this account was active, these were their top ${length} favorite features: `,
         events,
         '.'
       ],
