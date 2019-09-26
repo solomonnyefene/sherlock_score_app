@@ -62,6 +62,7 @@ RSpec.describe 'app/accounts' do
         .group(group)
         .profiles(score.id)
         .events_by_day("visited site" => [0])
+        .events_all_time("visited site" => 1)
         .calculations(profile, last_seen: -1)
     end
     let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}" }
@@ -128,6 +129,12 @@ RSpec.describe 'app/accounts' do
 
       describe '->top_events_90_days' do
         subject { json[:top_events_90_days] }
+
+        it { should eq 'visited site' }
+      end
+
+      describe '->top_events_all_time' do
+        subject { json[:top_events_all_time] }
 
         it { should eq 'visited site' }
       end

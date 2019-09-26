@@ -2460,4 +2460,55 @@ RSpec.describe Query::Groups do
       it { should eq nil }
     end
   end
+
+  describe 'top_events_all_time' do
+    let(:group) { fixtures.group('acme') }
+    let(:params) do
+      {
+        profile_id: score.id,
+        include: {
+          top_events_all_time: true
+        }
+      }
+    end
+    let(:product) { create(:product) }
+    let(:profile) { fixtures.profile(score.id) }
+    let(:score) { create :score, product: product }
+    let!(:user) do
+      fixtures
+        .user(1)
+        .group(group)
+        .profiles(profile)
+        .events_all_time(old_event: 1, page_view: 2, signed_up: 1)
+    end
+
+    subject { factory.groups(params).first['top_events_all_time'] }
+
+    it { should eq 'page_view,old_event,signed_up' }
+
+    describe 'with 6 events' do
+      let!(:user) do
+        fixtures
+          .user(1)
+          .group(group)
+          .profiles(profile)
+          .events_all_time(
+            created: 3,
+            deleted: 1,
+            edited: 4,
+            invited: 1,
+            page_view: 2,
+            signed_up: 2
+          )
+      end
+
+      it { should eq 'edited,created,page_view,signed_up,deleted' }
+    end
+
+    describe 'with no events' do
+      let!(:user) { fixtures.user(1).group(group).profiles(profile) }
+
+      it { should eq nil }
+    end
+  end
 end

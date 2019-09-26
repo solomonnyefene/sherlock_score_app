@@ -361,6 +361,7 @@ module Query
       select << "profile_ids" if include?(:profile_list)
       select << last_active_user_name if include?(:last_active_user_name)
       select << top_events_90_days if include?(:top_events_90_days)
+      select << top_events_all_time if include?(:top_events_all_time)
 
       select
     end
@@ -707,7 +708,7 @@ module Query
         (
           SELECT GROUP_CONCAT(name)
           FROM (
-            SELECT name, COUNT(name) count
+            SELECT name, SUM(count) count
             FROM user_event_counts_by_day
               INNER JOIN profile_users USING (user_id)
               INNER JOIN user_groups USING (user_id)
@@ -718,6 +719,23 @@ module Query
             LIMIT 5
           ) grouped_names
         ) top_events_90_days
+      |
+    end
+
+    def top_events_all_time
+      %|
+        (
+          SELECT GROUP_CONCAT(name)
+          FROM (
+            SELECT name, count
+            FROM user_event_counts_all_time
+              INNER JOIN profile_users USING (user_id)
+              INNER JOIN user_groups USING (user_id)
+              INNER JOIN events ON event_id = events.id
+            ORDER BY count DESC, name ASC
+            LIMIT 5
+          ) grouped_names
+        ) top_events_all_time
       |
     end
   end

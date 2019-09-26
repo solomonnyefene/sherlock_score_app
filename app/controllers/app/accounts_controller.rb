@@ -95,7 +95,8 @@ module App
             recently_scored_events: true,
             scoring_profile_events: true,
             segments: true,
-            top_events_90_days: true
+            top_events_90_days: true,
+            top_events_all_time: true
           }
         ).first&.symbolize_keys
 
