@@ -29,7 +29,9 @@ export const StoriesAccountSummary = ({
   lastSeen,
   incompleteSteps,
   engagementPeriod,
-  lastActiveUser
+  lastActiveUser,
+  topEvents90Days,
+  topEventsAllTime
 }) => {
   const [expanded, setExpanded] = useState(false);
   const tenure = tenureState(firstSeen);
@@ -61,6 +63,8 @@ export const StoriesAccountSummary = ({
                     inactive={inactive}
                     lastSeen={lastSeen}
                     lastActiveUser={lastActiveUser}
+                    topEvents90Days={topEvents90Days}
+                    topEventsAllTime={topEventsAllTime}
                   />
                 ) : (
                   <TenureAndActivation
@@ -193,32 +197,32 @@ const inactiveState = ({ lastSeen, engagementPeriod }) => {
 
 const inactiveText = ({ tenure, ...props }) => {
   return  tenure === 'new' || tenure === 'young'
-    ? inactiveNewOrYoungText(props).join(' ')
-    : inactiveMatureText(props).join(' ');
+    ? inactiveNewOrYoungText(props)
+    : inactiveMatureText(props);
 };
 
 const inactiveNewOrYoungText = ({
   accountName,
   inactive,
   lastSeen,
-  lastActiveUser
+  lastActiveUser,
+  topEvents90Days
 }) => {
   const inactiveFor = inactive < 60 ? 'lessThan60Days' : 'moreThan60Days';
   return {
     lessThan60Days: [
-      `Not a good start for ${accountName}.`,
-      `The bad news is that this account has not been active in ${inactive}.`,
+      `Not a good start for ${accountName}. `,
+      `The bad news is that this account has not been active in ${inactive}. `,
       'The good news is that there still might be time to get them on the right track.',
-      'When they were active, their most favorite events were:',
-      `{list of top 5 events in last 90 days for this account?}`,
-      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}.` : ''}`,
+      <TopEvents tenure="newOrYoung" inactiveFor={inactiveFor} events={topEvents90Days} />,
+      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
       'That might be a good place to start when trying to save this account.'
     ],
     moreThan60Days: [
-      `Not looking good for ${accountName}.`,
-      `They have not been active for ${inactive}.`,
-      'At this stage in their maturity, this is a grave sign.',
-      `${lastActiveUser ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}.`: ''}`,
+      `Not looking good for ${accountName}. `,
+      `They have not been active for ${inactive}. `,
+      'At this stage in their maturity, this is a grave sign. ',
+      `${lastActiveUser ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}. `: ''}`,
       'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
     ]
   }[inactiveFor];
@@ -228,33 +232,34 @@ const inactiveMatureText = ({
   accountName,
   inactive,
   lastSeen,
-  lastActiveUser
+  lastActiveUser,
+  topEvents90Days,
+  topEventsAllTime
 }) => {
   const inactiveFor = inactive < 60
     ? (inactive < 30 ? 'lessThan30Days' : 'between30And60Days')
     : 'moreThan60Days';
   return {
     lessThan30Days: [
-      `The bad news is that ${accountName} has not been active since ${lastSeen}.`,
+      `The bad news is that ${accountName} has not been active since ${lastSeen}. `,
       'The good news is that this is less than a month of inactivity - not a complete disaster.',
-      'When they were active, their most favorite events were:',
-      `{list of top 5 events in last 90 days for this account?}`,
-      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}.` : ''}`,
+      <TopEvents tenure="mature" inactiveFor={inactiveFor} events={topEvents90Days} />,
+      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
       'That might be a good place to start when trying to save this account.'
     ],
     between30And60Days: [
-      `You should definitely be worried about this account. They have not been active since ${lastSeen}.`,
-      'You should be hearing the sirens calling in the distance.',
-      'If you would like to save this account, you should probably reach out to',
-      `${lastActiveUser} who was the last one active (on ${lastSeen}).`,
+      `You should definitely be worried about this account. They have not been active since ${lastSeen}. `,
+      'You should be hearing the sirens calling in the distance. ',
+      'If you would like to save this account, you should probably reach out to ',
+      `${lastActiveUser} who was the last one active (on ${lastSeen}). `,
       'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
     ],
     moreThan60Days: [
-      `This is a grave situation indeed. This account has not been active since ${lastSeen}.`,
-      'Surely a resurrection is in order. When this account was active, these were their top 5 favorite features:',
-      `{list of top 5 events all-time for this account?}`,
-      `The last user to be active was {name of last active user} on ${lastSeen}.`,
-      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}.` : ''}`,
+      `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
+      'Surely a resurrection is in order.',
+      <TopEvents tenure="mature" inactiveFor={inactiveFor} events={topEventsAllTime} />,
+      `The last user to be active was {name of last active user} on ${lastSeen}. `,
+      `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
       'This situation certainly challenges our optimism, but we wish you the best of luck.'
     ]
   }[inactiveFor];
@@ -298,6 +303,13 @@ const activationText = ({ activation, tenure }) => {
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   const steps = <Steps steps={incompleteSteps} />;
   const text = stepsText({ activation, tenure })(steps);
+  return <Body>{text}</Body>;
+};
+
+const TopEvents = ({ tenure, inactiveFor, events }) => {
+  if (!events || !events.length) return '';
+  const steps = <Steps steps={events} />;
+  const text = eventsText({ tenure, inactiveFor })(steps);
   return <Body>{text}</Body>;
 };
 
@@ -373,4 +385,28 @@ const stepsText = ({ activation, tenure }) => {
       ]
     }
   }[tenure][activation];
+};
+
+const eventsText = ({ tenure, inactiveFor }) => {
+  return {
+    newOrYoung: {
+      lessThan60Days: events => [
+        'When they were active, their most favorite events were: ',
+        events,
+        '.'
+      ],
+    },
+    mature: {
+      lessThan30Days: events => [
+        'When they were active, their most favorite events were: ',
+        events,
+        '.'
+      ],
+      moreThan60Days: events => [
+        'When this account was active, these were their top 5 favorite features: ',
+        events,
+        '.'
+      ],
+    },
+  }[tenure][inactiveFor];
 };
