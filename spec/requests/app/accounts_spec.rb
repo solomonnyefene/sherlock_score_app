@@ -125,6 +125,12 @@ RSpec.describe 'app/accounts' do
 
         it { should eq 'Last User' }
       end
+
+      describe '->top_events_90_days' do
+        subject { json[:top_events_90_days] }
+
+        it { should eq 'visited site' }
+      end
     end
   end
 

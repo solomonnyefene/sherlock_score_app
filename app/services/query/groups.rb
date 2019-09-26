@@ -360,6 +360,7 @@ module Query
 
       select << "profile_ids" if include?(:profile_list)
       select << last_active_user_name if include?(:last_active_user_name)
+      select << top_events_90_days if include?(:top_events_90_days)
 
       select
     end
@@ -699,6 +700,25 @@ module Query
       )
       @args.concat(query.args)
       "(#{query.sql}) user"
+    end
+
+    def top_events_90_days
+      %|
+        (
+          SELECT GROUP_CONCAT(name)
+          FROM (
+            SELECT name, COUNT(name) count
+            FROM user_event_counts_by_day
+              INNER JOIN profile_users USING (user_id)
+              INNER JOIN user_groups USING (user_id)
+              INNER JOIN events ON event_id = events.id
+            WHERE days_since_epoch >= #{today - 90}
+            GROUP BY name
+            ORDER BY count DESC, name ASC
+            LIMIT 5
+          ) grouped_names
+        ) top_events_90_days
+      |
     end
   end
 end

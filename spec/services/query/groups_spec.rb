@@ -2409,4 +2409,55 @@ RSpec.describe Query::Groups do
 
     it { should eq 'Last User' }
   end
+
+  describe 'top_events_90_days' do
+    let(:group) { fixtures.group('acme') }
+    let(:params) do
+      {
+        profile_id: score.id,
+        include: {
+          top_events_90_days: true
+        }
+      }
+    end
+    let(:product) { create(:product) }
+    let(:profile) { fixtures.profile(score.id) }
+    let(:score) { create :score, product: product }
+    let!(:user) do
+      fixtures
+        .user(1)
+        .group(group)
+        .profiles(profile)
+        .events_by_day(page_view: [0, -1], signed_up: [0], old_event: [-91])
+    end
+
+    subject { factory.groups(params).first['top_events_90_days'] }
+
+    it { should eq 'page_view,signed_up' }
+
+    describe 'with 6 events' do
+      let!(:user) do
+        fixtures
+          .user(1)
+          .group(group)
+          .profiles(profile)
+          .events_by_day(
+            created: [0, -2, -90],
+            deleted: [0],
+            edited: [-1, -10, -30, -40],
+            invited: [0],
+            page_view: [0, -1],
+            signed_up: [0, -1]
+          )
+      end
+
+      it { should eq 'edited,created,page_view,signed_up,deleted' }
+    end
+
+    describe 'with no events' do
+      let!(:user) { fixtures.user(1).group(group).profiles(profile) }
+
+      it { should eq nil }
+    end
+  end
 end
