@@ -8,31 +8,31 @@ import styles from 'features/dashboard/components/summary.module.scss';
 const HUMANIZE = {
   1: 'Daily',
   7: 'Weekly',
-  30: 'Monthly',
+  30: 'Monthly'
 };
 
 class LoadingSummary extends Component {
   static propTypes = {
-    lookback: PropTypes.number.isRequired,
+    lookback: PropTypes.number.isRequired
   };
 
-  render () {
+  render() {
     const { lookback } = this.props;
     const trend = [0, 0];
     const stats = [
       {
         title: `${HUMANIZE[lookback]} total score`,
         value: '-',
-        trend,
+        trend
       },
       {
         title: `${HUMANIZE[lookback]} average score`,
-        value: '-',
+        value: '-'
       },
       {
         title: `${HUMANIZE[lookback]} active users`,
-        value: '-',
-      },
+        value: '-'
+      }
     ];
 
     return (

@@ -13,21 +13,16 @@ class Lookback extends Component {
     value: PropTypes.number.isRequired,
     options: PropTypes.array.isRequired,
     onChange: PropTypes.func,
-    tooltip: PropTypes.string,
+    tooltip: PropTypes.string
   };
 
   static defaultProps = {
     onChange: noop,
-    tooltip: '',
+    tooltip: ''
   };
 
-  render () {
-    const {
-      value,
-      options,
-      onChange,
-      tooltip,
-    } = this.props;
+  render() {
+    const { value, options, onChange, tooltip } = this.props;
 
     return (
       <div className={styles.container}>
@@ -39,7 +34,7 @@ class Lookback extends Component {
           onChange={({ key }) => onChange(key)}
         />
         <span className={styles.label}>day engagement score</span>
-        { tooltip && (
+        {tooltip && (
           <span className={styles.tooltip}>
             <TooltipButton
               size="minimal"

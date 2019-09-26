@@ -11,33 +11,35 @@ class Paginator extends Component {
     page: PropTypes.number,
     pages: PropTypes.number,
     pageSize: PropTypes.number,
-    onPageChange: PropTypes.func,
+    onPageChange: PropTypes.func
   };
 
   static defaultProps = {
     page: 0,
     pages: 0,
     pageSize: 0,
-    onPageChange: noop,
+    onPageChange: noop
   };
 
   _renderResultsRange = () => {
-    const {
-      page: currentPage,
-      total,
-      pageSize,
-    } = this.props;
+    const { page: currentPage, total, pageSize } = this.props;
 
     const page = currentPage === 0 ? 1 : currentPage;
-    const start = (pageSize * (page - 1)) + 1;
+    const start = pageSize * (page - 1) + 1;
     const end = Math.min(total, pageSize * page);
 
     return (
-      <span> <strong>{start}-{end}</strong> of {total} </span>
+      <span>
+        {' '}
+        <strong>
+          {start}-{end}
+        </strong>{' '}
+        of {total}{' '}
+      </span>
     );
-  }
+  };
 
-  render () {
+  render() {
     return (
       <div className={styles.paginator}>
         <strong>Showing:</strong>

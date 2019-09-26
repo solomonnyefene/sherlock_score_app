@@ -7,9 +7,9 @@ import { track } from 'util/track';
 import { titleize } from 'util/format';
 import MenuDropdown from 'components/menu_dropdown';
 
-/** 
+/**
  * Expected pattern for connectedUrls param:
- * 
+ *
  * {
  *   provider1: 'url1',
  *   provider2: 'url2',
@@ -21,16 +21,14 @@ export default ({ connectedUrls = {}, containerClassName }) => {
     key,
     href: url,
     label: `View in ${titleize(key)}`,
-    onClick: () => track(`${titleize(key)} link clicked`),
+    onClick: () => track(`${titleize(key)} link clicked`)
   }));
 
   return Boolean(actions.length) ? (
     <div className={containerClassName}>
       <MenuDropdown
         options={actions}
-        buttonComponent={(
-          <FontAwesomeIcon icon={faExternalLink} />
-        )}
+        buttonComponent={<FontAwesomeIcon icon={faExternalLink} />}
       />
     </div>
   ) : null;

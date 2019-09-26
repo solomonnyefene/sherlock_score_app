@@ -1,6 +1,6 @@
 import { action, computed } from 'mobx';
 import { orderBy } from 'lodash';
-import { Collection, } from 'lib/stores';
+import { Collection } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
 const CREATED_AT_TRAIT = 'created_at';
@@ -22,10 +22,12 @@ class Traits extends Collection {
       load: `/app/products/${currentProductStore.id}/traits`
     };
 
-    super(Object.assign(config, {
-      endpoints,
-      idPropMapping: segment => `${segment.scope}-${segment.id}`,
-    }));
+    super(
+      Object.assign(config, {
+        endpoints,
+        idPropMapping: segment => `${segment.scope}-${segment.id}`
+      })
+    );
   }
 
   @action.bound
@@ -33,31 +35,36 @@ class Traits extends Collection {
     return this.load();
   }
 
-  @computed get user () {
+  @computed
+  get user() {
     return this.items.filter(item => item.scope === USER_SCOPE);
   }
 
-  @computed get group () {
+  @computed
+  get group() {
     return this.items.filter(item => item.scope === GROUP_SCOPE);
   }
 
-  findByName (name) {
+  findByName(name) {
     return this.items.find(item => item.name === name);
   }
 
-  getTrait (id) {
+  getTrait(id) {
     return this.get(id);
   }
 
   @computed
-  get alphabetize () {
+  get alphabetize() {
     return orderBy(this.items, trait => trait.name.toLowerCase(), 'asc');
   }
 
-  @computed get hasCreatedAtTrait () {
-    return !!this.items.find(item => (
-      item.name.toLowerCase() === CREATED_AT_TRAIT && item.scope === USER_SCOPE
-    ));
+  @computed
+  get hasCreatedAtTrait() {
+    return !!this.items.find(
+      item =>
+        item.name.toLowerCase() === CREATED_AT_TRAIT &&
+        item.scope === USER_SCOPE
+    );
   }
 }
 

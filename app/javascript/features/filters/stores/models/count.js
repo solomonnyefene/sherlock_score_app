@@ -1,90 +1,113 @@
-import { observable, computed, action, set, } from 'mobx';
-import { Model, } from 'lib/stores';
+import { observable, computed, action, set } from 'mobx';
+import { Model } from 'lib/stores';
 import { omitBy, isNil, isInteger, isString, isEmpty, find } from 'lodash';
 import {
-  DEFAULT_NUMERIC_COMPARISON_MODE, DEFAULT_NUMERIC_COMPARISON_STRING,
-  DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX,
+  DEFAULT_NUMERIC_COMPARISON_MODE,
+  DEFAULT_NUMERIC_COMPARISON_STRING,
+  DEFAULT_COMPARISON_RANGE_MIN,
+  DEFAULT_COMPARISON_RANGE_MAX,
   NUMERIC_COMPARISON_MODES
 } from '../../constants';
 
 const VALID_AMBITS = ['total', 'active'];
 
 class Count extends Model {
-  @observable scoreId;
-  @observable ambit = VALID_AMBITS[0];
-  @observable comparisonMode = DEFAULT_NUMERIC_COMPARISON_MODE;
-  @observable comparisonString = DEFAULT_NUMERIC_COMPARISON_STRING;
-  @observable comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
-  @observable comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
+  @observable
+  scoreId;
+  @observable
+  ambit = VALID_AMBITS[0];
+  @observable
+  comparisonMode = DEFAULT_NUMERIC_COMPARISON_MODE;
+  @observable
+  comparisonString = DEFAULT_NUMERIC_COMPARISON_STRING;
+  @observable
+  comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
+  @observable
+  comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
 
-  constructor (props) {
+  constructor(props) {
     super(null, props);
 
     this.update(props);
   }
 
-  @computed get requiresDateRange () {
+  @computed
+  get requiresDateRange() {
     return false;
   }
 
-  @computed get isValid () {
+  @computed
+  get isValid() {
     return (
       this.hasValidScoreId &&
       this.hasValidAmbit &&
       this.hasValidComparisonMode &&
       this.hasValidComparisonString &&
       this.hasValidComparisonRange
-    )
+    );
   }
 
-  @computed get hasValidScoreId () {
+  @computed
+  get hasValidScoreId() {
     return isInteger(this.scoreId);
   }
 
-  @computed get hasValidAmbit () {
+  @computed
+  get hasValidAmbit() {
     return VALID_AMBITS.includes(this.ambit);
   }
 
-  @computed get hasValidComparisonMode () {
+  @computed
+  get hasValidComparisonMode() {
     return !!find(NUMERIC_COMPARISON_MODES, { key: this.comparisonMode });
   }
 
-  @computed get hasValidComparisonString () {
-    return !this.requiresComparisonString || (
-      isString(this.comparisonString) && !isEmpty(this.comparisonString)
+  @computed
+  get hasValidComparisonString() {
+    return (
+      !this.requiresComparisonString ||
+      (isString(this.comparisonString) && !isEmpty(this.comparisonString))
     );
   }
 
-  @computed get requiresComparisonString () {
+  @computed
+  get requiresComparisonString() {
     return this.comparisonModeDefinition.comparisonString;
   }
 
-  @computed get requiresComparisonRange () {
+  @computed
+  get requiresComparisonRange() {
     return this.comparisonModeDefinition.comparisonRange;
   }
 
-  @computed get hasValidComparisonRangeMin () {
+  @computed
+  get hasValidComparisonRangeMin() {
     return !this.requiresComparisonRange || isInteger(this.comparisonRangeMin);
   }
 
-  @computed get hasValidComparisonRangeMax () {
+  @computed
+  get hasValidComparisonRangeMax() {
     return !this.requiresComparisonRange || isInteger(this.comparisonRangeMax);
   }
 
-  @computed get hasValidComparisonRange () {
-    return !this.requiresComparisonRange || (
-      this.hasValidComparisonRangeMin &&
-      this.hasValidComparisonRangeMax &&
-      this.comparisonRangeMin < this.comparisonRangeMax
+  @computed
+  get hasValidComparisonRange() {
+    return (
+      !this.requiresComparisonRange ||
+      (this.hasValidComparisonRangeMin &&
+        this.hasValidComparisonRangeMax &&
+        this.comparisonRangeMin < this.comparisonRangeMax)
     );
   }
 
-  @computed get comparisonModeDefinition () {
-    return find(NUMERIC_COMPARISON_MODES, { key: this.comparisonMode, });
+  @computed
+  get comparisonModeDefinition() {
+    return find(NUMERIC_COMPARISON_MODES, { key: this.comparisonMode });
   }
 
-  @computed get errorMessages () {
-    let errors = []
+  @computed
+  get errorMessages() {
+    let errors = [];
 
     if (!this.hasValidScoreId) {
       errors.push('Please select a scoring profile.');
@@ -114,14 +137,15 @@ class Count extends Model {
       errors.push('Maximum value must be greater than mininum value.');
     }
 
-    return []
+    return [];
   }
 
-  @computed get toObject () {
+  @computed
+  get toObject() {
     const js = {
       score_id: this.scoreId,
       ambit: this.ambit,
-      comparison_mode: this.comparisonMode,
+      comparison_mode: this.comparisonMode
     };
 
     if (this.requiresComparisonString) {
@@ -136,16 +160,18 @@ class Count extends Model {
     return omitBy(js, isNil);
   }
 
-  @action update = (attributes) => {
+  @action
+  update = attributes => {
     set(this, attributes);
   };
 
-  @action updateComparisonMode = comparisonMode => {
+  @action
+  updateComparisonMode = comparisonMode => {
     this.update({
       comparisonMode,
       comparisonString: DEFAULT_NUMERIC_COMPARISON_STRING,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
-      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
+      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX
     });
   };
 }

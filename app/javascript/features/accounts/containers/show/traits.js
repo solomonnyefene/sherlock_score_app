@@ -1,18 +1,18 @@
-import React from "react";
-import uuid from "uuid/v4";
-import has from "lodash/has";
-import find from "lodash/find";
-import isNil from "lodash/isNil";
-import filter from "lodash/filter";
-import findIndex from "lodash/findIndex";
-import cloneDeep from "lodash/cloneDeep";
-import startsWith from "lodash/startsWith";
+import React from 'react';
+import uuid from 'uuid/v4';
+import has from 'lodash/has';
+import find from 'lodash/find';
+import isNil from 'lodash/isNil';
+import filter from 'lodash/filter';
+import findIndex from 'lodash/findIndex';
+import cloneDeep from 'lodash/cloneDeep';
+import startsWith from 'lodash/startsWith';
 
-import NoTenure from "components/no_tenure";
-import TraitList from "components/trait_list";
-import AdoptionRate from "components/adoption_rate";
-import { lastActive, tenure } from "util/format";
-import styles from "components/trait_list.module.scss";
+import NoTenure from 'components/no_tenure';
+import TraitList from 'components/trait_list';
+import AdoptionRate from 'components/adoption_rate';
+import { lastActive, tenure } from 'util/format';
+import styles from 'components/trait_list.module.scss';
 
 export default ({
   totaPeopleCount,
@@ -29,29 +29,29 @@ export default ({
   switch (lookback) {
     case 1:
       frequencyLabel = 'Frequency - yesterday';
-      adoptionRateLabel = "Adoption - yesterday";
-      adoptionRateSuffix = "yesterday";
+      adoptionRateLabel = 'Adoption - yesterday';
+      adoptionRateSuffix = 'yesterday';
       break;
     case 7:
       frequencyLabel = 'Frequency - last 7 days';
-      adoptionRateLabel = "Adoption - last 7 days";
-      adoptionRateSuffix = "in the last 7 days";
+      adoptionRateLabel = 'Adoption - last 7 days';
+      adoptionRateSuffix = 'in the last 7 days';
       break;
     case 30:
       frequencyLabel = 'Frequency - last 30 days';
-      adoptionRateLabel = "Adoption - last 30 days";
-      adoptionRateSuffix = "in the last 30 days";
+      adoptionRateLabel = 'Adoption - last 30 days';
+      adoptionRateSuffix = 'in the last 30 days';
       break;
   }
 
   const className = styles.overflow;
   let mappedTraits = [
-    { id: uuid(), value: "-", visible: true, name: "Active users" },
-    { id: uuid(), value: "-", visible: true, name: "Total users" },
-    { id: uuid(), value: "-", visible: true, name: "Last active" },
-    { id: uuid(), value: "-", visible: true, name: "Tenure", className },
-    { id: uuid(), value: "-", visible: true, name: adoptionRateLabel },
-    { id: uuid(), value: "-", visible: true, name: "Adoption - all time" },
+    { id: uuid(), value: '-', visible: true, name: 'Active users' },
+    { id: uuid(), value: '-', visible: true, name: 'Total users' },
+    { id: uuid(), value: '-', visible: true, name: 'Last active' },
+    { id: uuid(), value: '-', visible: true, name: 'Tenure', className },
+    { id: uuid(), value: '-', visible: true, name: adoptionRateLabel },
+    { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' }
   ];
 
   if (traits) {
@@ -94,7 +94,7 @@ export default ({
 
     const mrrIndex = findIndex(
       accountTraits,
-      trait => (trait.name || "").toLowerCase().indexOf("mrr") !== -1
+      trait => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
     );
 
     if (mrrIndex !== -1) {
@@ -107,7 +107,7 @@ export default ({
 
     const filteredAccountTraits = filter(accountTraits, trait => {
       return (
-        !startsWith(trait.name, "sherlock_") && trait.name !== "created_at"
+        !startsWith(trait.name, 'sherlock_') && trait.name !== 'created_at'
       );
     });
     mappedTraits = mappedTraits

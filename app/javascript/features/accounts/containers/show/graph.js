@@ -1,21 +1,21 @@
-import React from "react";
-import moment from "moment";
-import createRange from "lodash/range";
-import find from "lodash/find";
-import isFunction from "lodash/isFunction";
-import Select from "components/km_select";
-import MetricSelect from "components/select";
+import React from 'react';
+import moment from 'moment';
+import createRange from 'lodash/range';
+import find from 'lodash/find';
+import isFunction from 'lodash/isFunction';
+import Select from 'components/km_select';
+import MetricSelect from 'components/select';
 
-import theme from "lib/ui_common/score_theme.module.scss";
-import LineChart from "components/charts/line";
-import Donut from "components/donut";
-import Delta from "components/delta";
-import styles from "./graph.module.scss";
-import { round } from "util/format";
-import { track } from "util/track";
-import PercentageColors from "util/percentage_colors";
+import theme from 'lib/ui_common/score_theme.module.scss';
+import LineChart from 'components/charts/line';
+import Donut from 'components/donut';
+import Delta from 'components/delta';
+import styles from './graph.module.scss';
+import { round } from 'util/format';
+import { track } from 'util/track';
+import PercentageColors from 'util/percentage_colors';
 
-const DATE_FORMAT = "ll";
+const DATE_FORMAT = 'll';
 
 const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
   moment.locale();
@@ -33,7 +33,7 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
       const score = props[scoreKey];
       const roundedScore = round(score * 100, 1);
       const date = moment(lastExport)
-        .subtract(days_ago, "days")
+        .subtract(days_ago, 'days')
         .format(DATE_FORMAT);
 
       return {
@@ -45,10 +45,10 @@ const getGraphData = (scoreKey, scoreOverTime, range, lastExport) => {
 
 const METRICS = {
   score: {
-    name: "score",
-    title: "Score",
-    graphTitle: "Score over time",
-    graphData: getGraphData.bind(null, "score"),
+    name: 'score',
+    title: 'Score',
+    graphTitle: 'Score over time',
+    graphData: getGraphData.bind(null, 'score'),
     color: theme.carribbeanGreen,
     getMetricColor: score => PercentageColors(score),
     getMetric: scoreOverTime => {
@@ -61,24 +61,22 @@ const METRICS = {
   }
 };
 
-const METRIC_OPTIONS = [{ key: "score", name: "Score" }];
+const METRIC_OPTIONS = [{ key: 'score', name: 'Score' }];
 
 const OPTIONS = [
-  { name: "Last 30 days", key: 30 },
-  { name: "Last 60 days", key: 60 },
-  { name: "Last 90 days", key: 90 }
+  { name: 'Last 30 days', key: 30 },
+  { name: 'Last 60 days', key: 60 },
+  { name: 'Last 90 days', key: 90 }
 ];
 
 export default class GraphContainer extends React.Component {
   state = {
-    metric: "score",
+    metric: 'score',
     period: 30
   };
 
   handleChangePeriod = ({ key }) => {
-    const {
-      onChangeLookback,
-    } = this.props;
+    const { onChangeLookback } = this.props;
 
     this.setState({ period: key });
 
@@ -88,7 +86,7 @@ export default class GraphContainer extends React.Component {
   };
 
   handleChangeMetric = metric => {
-    track("Toggled account score overtime");
+    track('Toggled account score overtime');
     this.setState({ metric });
   };
 
@@ -122,7 +120,7 @@ export default class GraphContainer extends React.Component {
       }
     }
 
-    const period = lookback > 1 ? `${lookback} days ago` : "yesterday";
+    const period = lookback > 1 ? `${lookback} days ago` : 'yesterday';
 
     return (
       <React.Fragment>
@@ -134,7 +132,7 @@ export default class GraphContainer extends React.Component {
                 <div className={styles.donutWrapper}>
                   <Donut
                     percent={percentage}
-                    text={score ? score : "-"}
+                    text={score ? score : '-'}
                     fillColor={donutColor}
                     textColor={donutColor}
                     bottomLabel={metric.title}
@@ -144,7 +142,11 @@ export default class GraphContainer extends React.Component {
                   />
                 </div>
                 <div className={styles.numberWrapper}>
-                  <Delta current={score} previous={last_period} period={period} />
+                  <Delta
+                    current={score}
+                    previous={last_period}
+                    period={period}
+                  />
                 </div>
               </div>
             </div>

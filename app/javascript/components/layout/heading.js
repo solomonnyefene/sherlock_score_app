@@ -20,9 +20,7 @@ const Heading = ({ children, size = 'medium' }) => {
   if (size === 'large') styles.push(large);
   return (
     <div css={styles}>
-      <Title css={{ color: '#51596d' }}>
-        {children}
-      </Title>
+      <Title css={{ color: '#51596d' }}>{children}</Title>
     </div>
   );
 };

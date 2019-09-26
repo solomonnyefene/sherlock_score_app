@@ -1,13 +1,13 @@
 import { computed, observable, set, action, toJS } from 'mobx';
 import PersistedModel from 'lib/stores/persisted_model';
 import { isString, isObject, isInteger, isArray, every, isNull } from 'lodash';
-import { DEFAULT_FILTER, } from 'features/score/constants';
+import { DEFAULT_FILTER } from 'features/score/constants';
 import Filter from 'features/filters/stores/models/filter';
 
 const VALID_LOOKBACKS = [
-  86400000,   // 1 day
-  604800000,  // 7 days
-  2592000000, // 30 days
+  86400000, // 1 day
+  604800000, // 7 days
+  2592000000 // 30 days
 ];
 
 const MIN_WEIGHT = 1;
@@ -15,7 +15,7 @@ const MAX_WEIGHT = 10;
 const MAX_EVENTS = 50;
 
 class Score extends PersistedModel {
-  constructor (collection, props) {
+  constructor(collection, props) {
     super(collection, props);
 
     if (this.filter) {
@@ -25,15 +25,18 @@ class Score extends PersistedModel {
     }
   }
 
-  @computed get isValid () {
+  @computed
+  get isValid() {
     return this.hasValidName && this.hasValidConfig && this.hasValidFilter;
   }
 
-  @computed get hasValidName () {
+  @computed
+  get hasValidName() {
     return isString(this.name) && !!this.name.length;
   }
 
-  @computed get hasValidConfig () {
+  @computed
+  get hasValidConfig() {
     return (
       isObject(this.config) &&
       isInteger(this.config.lookback) &&
@@ -41,25 +44,28 @@ class Score extends PersistedModel {
       isArray(this.config.event_weights) &&
       this.config.event_weights.length > 0 &&
       this.config.event_weights.length <= MAX_EVENTS &&
-      every(this.config.event_weights, eventWeight => (
-        isInteger(eventWeight.weight) &&
-        eventWeight.weight >= MIN_WEIGHT &&
-        eventWeight.weight <= MAX_WEIGHT &&
-        isObject(eventWeight.filter) &&
-        isString(eventWeight.filter.event) &&
-        eventWeight.filter.type === 'event'
-      ))
+      every(
+        this.config.event_weights,
+        eventWeight =>
+          isInteger(eventWeight.weight) &&
+          eventWeight.weight >= MIN_WEIGHT &&
+          eventWeight.weight <= MAX_WEIGHT &&
+          isObject(eventWeight.filter) &&
+          isString(eventWeight.filter.event) &&
+          eventWeight.filter.type === 'event'
+      )
     );
   }
 
-  @computed get hasValidFilter () {
+  @computed
+  get hasValidFilter() {
     return (
-      isNull(this.filter) ||
-      (this.globalFilter && this.globalFilter.isValid)
+      isNull(this.filter) || (this.globalFilter && this.globalFilter.isValid)
     );
   }
 
-  @computed get errorMessage () {
+  @computed
+  get errorMessage() {
     const { event_weights = [] } = this.config || {};
 
     if (!this.hasValidName) {
@@ -79,31 +85,38 @@ class Score extends PersistedModel {
     }
   }
 
-  @computed get isUpdating () {
+  @computed
+  get isUpdating() {
     return this.status === 'enqueued' || this.status === 'in_progress';
   }
 
-  @computed get hasCrashed () {
+  @computed
+  get hasCrashed() {
     return this.status === 'cancelled' || this.status === 'errored';
   }
 
-  @computed get hasCapacity () {
+  @computed
+  get hasCapacity() {
     const { event_weights = [] } = this.config || {};
 
     return event_weights.length < MAX_EVENTS;
   }
 
-  @computed get events () {
+  @computed
+  get events() {
     return this.config.event_weights.map(pair => pair.filter.event);
   }
 
-  @computed get eventWeights () {
+  @computed
+  get eventWeights() {
     return this.config.event_weights.map(pair => ({
-      event: pair.filter.event, weight: pair.weight
+      event: pair.filter.event,
+      weight: pair.weight
     }));
   }
 
-  @action set (body) {
+  @action
+  set(body) {
     if (body.filter) {
       this.globalFilter = observable(Filter.parse(toJS(body.filter)));
     }
@@ -115,11 +128,13 @@ class Score extends PersistedModel {
     set(this, body);
   }
 
-  @action load () {
+  @action
+  load() {
     return this.getAction().then(response => this.parse(response));
   }
 
-  @action addWeightedEvent ({ event, weight = 1 }) {
+  @action
+  addWeightedEvent({ event, weight = 1 }) {
     const config = JSON.parse(JSON.stringify(this.config));
 
     config.event_weights.unshift({
@@ -133,36 +148,40 @@ class Score extends PersistedModel {
     this.set({ config });
   }
 
-  @action removeWeightedEvent (event) {
+  @action
+  removeWeightedEvent(event) {
     const config = JSON.parse(JSON.stringify(this.config));
 
-    config.event_weights = config.event_weights.filter(pair => (
-      pair.filter.event !== event
-    ));
+    config.event_weights = config.event_weights.filter(
+      pair => pair.filter.event !== event
+    );
 
     this.set({ config });
   }
 
-  @action weigh ({ event, weight }) {
+  @action
+  weigh({ event, weight }) {
     const config = JSON.parse(JSON.stringify(this.config));
-    const eventWeight = config.event_weights.find(pair => (
-      pair.filter.event === event
-    ));
+    const eventWeight = config.event_weights.find(
+      pair => pair.filter.event === event
+    );
 
     eventWeight.weight = parseInt(weight, 10);
 
     this.set({ config });
   }
 
-  @action setLookback (lookback) {
+  @action
+  setLookback(lookback) {
     const config = JSON.parse(JSON.stringify(this.config));
 
-    config.lookback = lookback
+    config.lookback = lookback;
 
     this.set({ config });
   }
 
-  @action cullUnweighted () {
+  @action
+  cullUnweighted() {
     const config = JSON.parse(JSON.stringify(this.config));
     const eventWeights = config.event_weights.filter(pair => pair.weight);
 

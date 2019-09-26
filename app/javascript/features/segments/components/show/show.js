@@ -1,13 +1,16 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 import Heading from 'components/layout/heading';
 import Button from 'components/core/new_button';
 import Conditions from 'features/segments/containers/show/conditions';
 import Results from 'features/segments/containers/show/results';
 import { titleize } from 'util/format';
-import { segmentsPath, segmentsEditPath } from 'features/segments/routes/helpers';
+import {
+  segmentsPath,
+  segmentsEditPath
+} from 'features/segments/routes/helpers';
 
 import styles from 'features/segments/components/show/show.module.scss';
 
@@ -17,15 +20,15 @@ class Show extends Component {
     id: PropTypes.number.isRequired,
     name: PropTypes.string.isRequired,
     scope: PropTypes.string.isRequired,
-    isDefault: PropTypes.bool,
+    isDefault: PropTypes.bool
   };
 
   static defaultProps = {
-    isDefault: false,
+    isDefault: false
   };
 
   state = {
-    showConditions: false,
+    showConditions: false
   };
 
   _showConditions = () => {
@@ -36,10 +39,12 @@ class Show extends Component {
     this.setState({ showConditions: false });
   };
 
-  _renderActions () {
+  _renderActions() {
     const { showConditions } = this.state;
     const { isDefault, id } = this.props;
-    const handler = showConditions ? this._hideConditions : this._showConditions;
+    const handler = showConditions
+      ? this._hideConditions
+      : this._showConditions;
     const verb = showConditions ? 'Hide' : 'Show';
 
     return (
@@ -50,7 +55,7 @@ class Show extends Component {
     );
   }
 
-  _renderHeader () {
+  _renderHeader() {
     const { name, scope } = this.props;
     const { showConditions } = this.state;
 
@@ -64,7 +69,7 @@ class Show extends Component {
     );
   }
 
-  render () {
+  render() {
     const { showConditions } = this.state;
     const { isDefault, id } = this.props;
 

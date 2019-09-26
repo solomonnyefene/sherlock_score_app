@@ -15,28 +15,30 @@ class Avatar extends Component {
   };
 
   state = {
-    defaultImage: DEFAULT_URL,
+    defaultImage: DEFAULT_URL
   };
 
   componentDidMount() {
-    this._fetch()
+    this._fetch();
   }
 
-  componentWillReceiveProps (nextProps) {
+  componentWillReceiveProps(nextProps) {
     if (nextProps.email !== this.props.email) {
-      this.setState({ defaultImage: DEFAULT_URL }, () => this._fetch())
+      this.setState({ defaultImage: DEFAULT_URL }, () => this._fetch());
     }
   }
 
-  _fetch () {
+  _fetch() {
     const { email } = this.props;
     const path = `${email}`.split('@')[1];
     const clearbitImage = `https://logo.clearbit.com/${path}`;
 
     if (path && email) {
-      fetch(clearbitImage).then(() => {
-        this.setState({ defaultImage: clearbitImage });
-      }).catch(noop);
+      fetch(clearbitImage)
+        .then(() => {
+          this.setState({ defaultImage: clearbitImage });
+        })
+        .catch(noop);
     }
   }
 
@@ -46,10 +48,7 @@ class Avatar extends Component {
     const classes = classNames(className, styles.container);
 
     return (
-      <div
-        className={classes}
-        style={{ width: size, height: size }}
-      >
+      <div className={classes} style={{ width: size, height: size }}>
         <Gravatar
           size={size}
           email={email}

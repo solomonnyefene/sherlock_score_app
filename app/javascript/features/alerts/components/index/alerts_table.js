@@ -2,8 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import noop from 'lodash/noop';
-import upperFirst from 'lodash/upperFirst'
-import { getIcon } from '../../util'
+import upperFirst from 'lodash/upperFirst';
+import { getIcon } from '../../util';
 
 import styles from './alerts_table.module.scss';
 import { numeric } from 'util/format';
@@ -29,7 +29,7 @@ class AlertsTable extends React.Component {
     onClickItem: PropTypes.func,
     onClickViewItem: PropTypes.func,
     onClickToggleLive: PropTypes.func,
-    onClickDeleteItem: PropTypes.func,
+    onClickDeleteItem: PropTypes.func
   };
 
   static defaultProps = {
@@ -37,7 +37,7 @@ class AlertsTable extends React.Component {
     onClickItem: noop,
     onClickViewItem: noop,
     onClickToggleLive: noop,
-    onClickDeleteItem: noop,
+    onClickDeleteItem: noop
   };
 
   getColumns = () => {
@@ -45,7 +45,7 @@ class AlertsTable extends React.Component {
       onClickItem,
       onClickViewItem,
       onClickToggleLive,
-      onClickDeleteItem,
+      onClickDeleteItem
     } = this.props;
 
     return [
@@ -58,28 +58,23 @@ class AlertsTable extends React.Component {
         accessor: row => row.name,
         render: ({ row: { _original } }) => {
           const { id, name, live } = _original;
-    
+
           const badges = [
             {
               text: live ? 'Live' : 'Paused',
-              type: `${live ? '' : 'in'}active`,
-            },
+              type: `${live ? '' : 'in'}active`
+            }
           ];
-    
+
           return (
             <div
               className={styles.titleContainer}
               onClick={() => onClickItem(id)}
             >
-              <PageTitle
-                small
-                clickable
-                value={name}
-                badges={badges}
-              />
+              <PageTitle small clickable value={name} badges={badges} />
             </div>
           );
-        },
+        }
       },
       {
         id: 'channel',
@@ -89,15 +84,12 @@ class AlertsTable extends React.Component {
         show: true,
         accessor: row => row.name,
         render: ({ row: { _original } }) => {
-          const { channel: { type, label } } = _original;
+          const {
+            channel: { type, label }
+          } = _original;
 
-          return (
-            <IconText
-              text={label}
-              icon={getIcon.channel(type)}
-            />
-          );
-        },
+          return <IconText text={label} icon={getIcon.channel(type)} />;
+        }
       },
       {
         id: 'trigger',
@@ -107,15 +99,14 @@ class AlertsTable extends React.Component {
         show: true,
         accessor: row => row.trigger.label,
         render: ({ row: { _original } }) => {
-          const { trigger: { type, label } } = _original;
-    
+          const {
+            trigger: { type, label }
+          } = _original;
+
           return (
-            <IconText
-              text={label}
-              icon={<getIcon.Component type={type} />}
-            />
+            <IconText text={label} icon={<getIcon.Component type={type} />} />
           );
-        },
+        }
       },
       {
         id: 'frequency',
@@ -125,15 +116,17 @@ class AlertsTable extends React.Component {
         show: true,
         accessor: row => row.frequency.label,
         render: ({ row: { _original } }) => {
-          const { frequency: { type } } = _original;
-    
+          const {
+            frequency: { type }
+          } = _original;
+
           return (
             <IconText
               text={getFrequencyText(type)}
               icon={<getIcon.Component type={type} />}
             />
           );
-        },
+        }
       },
       {
         id: 'actions',
@@ -150,25 +143,23 @@ class AlertsTable extends React.Component {
             {
               key: 'act1',
               label: 'View',
-              onPress: () => onClickViewItem(id),
+              onPress: () => onClickViewItem(id)
             },
             {
               key: 'act2',
               label: live ? 'Pause alert' : 'Set alert live',
-              onPress: () => onClickToggleLive(_original)(id, !live),
+              onPress: () => onClickToggleLive(_original)(id, !live)
             },
             {
               key: 'act3',
               label: 'Delete',
-              onPress: () => onClickDeleteItem(_original)(id),
-            },
+              onPress: () => onClickDeleteItem(_original)(id)
+            }
           ];
-    
-          return (
-            <Actions actions={actions} />
-          );
-        },
-      },
+
+          return <Actions actions={actions} />;
+        }
+      }
     ];
   };
 
@@ -180,22 +171,13 @@ class AlertsTable extends React.Component {
     return { className: styles.table };
   };
 
-  render () {
-    const {
-      alerts,
-      loading,
-    } = this.props;
+  render() {
+    const { alerts, loading } = this.props;
 
     const length = alerts.length;
 
     if (loading) {
-      return (
-        <LoadingTable
-          columns={5}
-          rows={length}
-          styles={styles}
-        />
-      );
+      return <LoadingTable columns={5} rows={length} styles={styles} />;
     }
 
     return (

@@ -23,7 +23,7 @@ import { round, percentage } from 'util/format';
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
   { name: 'Scored events', key: 'scored' },
-  { name: 'Non-scored events', key: 'nonscored' },
+  { name: 'Non-scored events', key: 'nonscored' }
 ];
 
 const LOOKBACK_OPTIONS = [
@@ -32,15 +32,15 @@ const LOOKBACK_OPTIONS = [
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
   { name: 'Last 90 days', key: 90 },
-  { name: 'Ever', key: -1 },
+  { name: 'Ever', key: -1 }
 ];
 
-const GROUP = "group";
-const USERS = "users";
+const GROUP = 'group';
+const USERS = 'users';
 const DEFAULT_LOOKBACK = 7;
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const path = ({ scoresStore, lookback = DEFAULT_LOOKBACK }) => {
@@ -50,9 +50,8 @@ const path = ({ scoresStore, lookback = DEFAULT_LOOKBACK }) => {
   return `${url}?lookback=${lookback}&scope=scored`;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id;
 
 @withRouter
 @injectStores(stores)
@@ -61,7 +60,7 @@ export default class ActivityIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
     scope: GROUP,
-    lookback: DEFAULT_LOOKBACK,
+    lookback: DEFAULT_LOOKBACK
   };
 
   componentDidMount() {
@@ -69,22 +68,18 @@ export default class ActivityIndexContainer extends React.Component {
   }
 
   getHeaderActions = () => {
-    const {
-      product,
-    } = this.props;
+    const { product } = this.props;
 
     return [
       <GlobalSearch key="activity-global-search" product={product} />,
-      (
-        <Button
-          varienty="outline"
-          key="activity-edit-score"
-          onClick={this.handleEditClick}
-          className={styles.configureProfile}
-        >
-          Configure profile
-        </Button>
-      ),
+      <Button
+        varienty="outline"
+        key="activity-edit-score"
+        onClick={this.handleEditClick}
+        className={styles.configureProfile}
+      >
+        Configure profile
+      </Button>
     ];
   };
 
@@ -95,9 +90,7 @@ export default class ActivityIndexContainer extends React.Component {
   handleEditClick = () => {
     const {
       history,
-      scoresStore: {
-        currentScoreId,
-      },
+      scoresStore: { currentScoreId }
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
@@ -106,50 +99,39 @@ export default class ActivityIndexContainer extends React.Component {
   handleGraphBarClick = ({ id }) => {
     const {
       history,
-      scoresStore: {
-        currentScoreId,
-      },
+      scoresStore: { currentScoreId }
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/activity/${id}`);
   };
 
   handleChangeLookback = ({ key }) => {
-    const {
-      reload,
-      scoresStore,
-    } = this.props;
+    const { reload, scoresStore } = this.props;
 
     this.setState({
-      lookback: key,
+      lookback: key
     });
 
     reload({
       scoresStore,
-      lookback: key,
+      lookback: key
     });
   };
 
-  mapScore = (data, accessor) => (
+  mapScore = (data, accessor) =>
     map(data, item => ({
       ...item,
-      [`${accessor}_mapped`]: round(item[accessor] * 100, 1),
-    }))
-  );
+      [`${accessor}_mapped`]: round(item[accessor] * 100, 1)
+    }));
 
   prepareData = (data, accessor) => {
     return orderBy(data, accessor, 'desc');
   };
 
   getMetrics = () => {
-    const {
-      scope,
-      lookback,
-    } = this.state;
+    const { scope, lookback } = this.state;
 
-    const {
-      lookup,
-    } = this.props;
+    const { lookup } = this.props;
 
     const {
       results = [],
@@ -158,30 +140,36 @@ export default class ActivityIndexContainer extends React.Component {
       average_adoption_rate_growth = 0,
       average_group_adoption_rate_growth = 0,
       average_user_score = 0,
-      average_group_score = 0,
+      average_group_score = 0
     } = lookup || {};
 
     const Title = ({ title }) => (
-      <span className={styles.graphTitle}>
-        { title }
-      </span>
+      <span className={styles.graphTitle}>{title}</span>
     );
 
     const condition = () => Boolean(results.length) && Boolean(lookup);
     const conditionLabel = 'Data not found for selected period.';
     const lookbackText = this.getLookbackText(lookback);
 
-    const avgScoreMetric = scope === GROUP ? average_group_score : average_user_score;
-    const avgAdoptionRate = scope === GROUP ? average_group_adoption_rate : average_adoption_rate;
-    const avgAdoptionChange = scope === GROUP ? average_group_adoption_rate_growth : average_adoption_rate_growth;
+    const avgScoreMetric =
+      scope === GROUP ? average_group_score : average_user_score;
+    const avgAdoptionRate =
+      scope === GROUP ? average_group_adoption_rate : average_adoption_rate;
+    const avgAdoptionChange =
+      scope === GROUP
+        ? average_group_adoption_rate_growth
+        : average_adoption_rate_growth;
 
     const adoptionRateMetric = percentage(avgAdoptionRate / 100);
     const adoptionChangeColor = avgAdoptionChange < 0 ? '#E6455A' : '#5ec29f';
     const adoptionChangeMetric = percentage(avgAdoptionChange / 100);
 
-    const adoptionRateAcessor = scope === GROUP ? 'group_adoption_rate' : 'adoption_rate';
-    const adoptionRateGrowthAcessor = scope === GROUP ? 'group_adoption_rate_growth' : 'adoption_rate_growth';
-    const avgScoreAcessor = scope === GROUP ? 'avg_group_score' : 'avg_user_score';
+    const adoptionRateAcessor =
+      scope === GROUP ? 'group_adoption_rate' : 'adoption_rate';
+    const adoptionRateGrowthAcessor =
+      scope === GROUP ? 'group_adoption_rate_growth' : 'adoption_rate_growth';
+    const avgScoreAcessor =
+      scope === GROUP ? 'avg_group_score' : 'avg_user_score';
     const avgScoreData = this.mapScore(results, avgScoreAcessor);
 
     const tooltipContent = `
@@ -200,9 +188,7 @@ export default class ActivityIndexContainer extends React.Component {
           title={tooltipContent}
           additionalClassNames={styles.tooltipBtn}
         >
-          <div style={{ textAlign: 'center' }}>
-            ?
-          </div>
+          <div style={{ textAlign: 'center' }}>?</div>
         </TooltipButton>
       </div>
     );
@@ -229,7 +215,7 @@ export default class ActivityIndexContainer extends React.Component {
             titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
             onClickBar={this.handleGraphBarClick}
           />
-        ),
+        )
       },
       {
         key: 'adoption_rate_growth',
@@ -251,7 +237,7 @@ export default class ActivityIndexContainer extends React.Component {
             titleComponent={<Title title="Adoption change" />}
             onClickBar={this.handleGraphBarClick}
           />
-        ),
+        )
       },
       {
         key: 'avg_score',
@@ -274,21 +260,17 @@ export default class ActivityIndexContainer extends React.Component {
             titleComponent={<Title title="Score" />}
             onClickBar={this.handleGraphBarClick}
           />
-        ),
-      },
+        )
+      }
     ];
   };
 
   renderHeader = () => {
-    const {
-      scope,
-    } = this.state;
+    const { scope } = this.state;
 
     return (
       <div className={styles.header}>
-        <div className={styles.left}>
-          Activity
-        </div>
+        <div className={styles.left}>Activity</div>
         <div className={styles.right}>
           <div>
             <GroupButton
@@ -296,11 +278,11 @@ export default class ActivityIndexContainer extends React.Component {
               value={scope}
               buttons={[
                 {
-                  title: "Account",
+                  title: 'Account',
                   value: GROUP
                 },
                 {
-                  title: "Users",
+                  title: 'Users',
                   value: USERS
                 }
               ]}
@@ -312,19 +294,13 @@ export default class ActivityIndexContainer extends React.Component {
   };
 
   render() {
-    const {
-      scope,
-      eventsScope,
-      lookback,
-    } = this.state;
+    const { scope, eventsScope, lookback } = this.state;
 
     const {
       scoresStore: {
         currentScoreId,
-        currentScore: {
-          name,
-        },
-      },
+        currentScore: { name }
+      }
     } = this.props;
 
     const lookbackText = this.getLookbackText(lookback);
@@ -339,7 +315,7 @@ export default class ActivityIndexContainer extends React.Component {
           actions={this.getHeaderActions()}
         />
         <div className={styles.container}>
-          { this.renderHeader() }
+          {this.renderHeader()}
           <TabbedMetric
             lookback={lookback}
             tabs={this.getMetrics()}

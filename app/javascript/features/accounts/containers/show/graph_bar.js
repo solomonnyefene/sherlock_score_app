@@ -19,40 +19,41 @@ import Avatar from 'components/avatar';
 import { track } from 'util/track';
 import { numeric } from 'util/format';
 import { accountDaysActivePath } from 'features/accounts/routes/helpers';
-import UsersTable from "features/users/components/index/users_table";
+import UsersTable from 'features/users/components/index/users_table';
 
 moment.locale();
 
 const MAX_DISPLAYED_EMAILS = 6;
 const LOOKBACK_OPTIONS = [
-  { name: "Today", ago: "today", short: "today", key: 0 },
-  { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
-  { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
-  { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
-  { name: "Last 60 days", ago: "60 days ago", short: "60-days", key: 60 },
-  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
+  { name: 'Today', ago: 'today', short: 'today', key: 0 },
+  { name: 'Yesterday', ago: 'yesterday', short: 'yesterday', key: 1 },
+  { name: 'Last 7 days', ago: '7 days ago', short: '7-days', key: 7 },
+  { name: 'Last 30 days', ago: '30 days ago', short: '30-days', key: 30 },
+  { name: 'Last 60 days', ago: '60 days ago', short: '60-days', key: 60 },
+  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 }
 ];
 
-export default ({
-  id,
-  lookback,
-}) => {
+export default ({ id, lookback }) => {
   const [frequency, setFrequency] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => track('Account detail Days Active viewed'), []);
 
-  useEffect(() => {
-    const doFetch = async () => {
-      const over_time = await get(`${accountDaysActivePath(id)}?lookback=${lookback}`)
+  useEffect(
+    () => {
+      const doFetch = async () => {
+        const over_time = await get(
+          `${accountDaysActivePath(id)}?lookback=${lookback}`
+        );
 
-      setFrequency(over_time);
-      setSelectedIndex(over_time.length - 1);
-    }
+        setFrequency(over_time);
+        setSelectedIndex(over_time.length - 1);
+      };
 
-    doFetch()
-  }, [id, lookback])
-
+      doFetch();
+    },
+    [id, lookback]
+  );
 
   const CustomTooltip = props => {
     if (!props.payload || !props.payload.length) {
@@ -61,11 +62,7 @@ export default ({
 
     const [
       {
-        payload: {
-          count,
-          emails,
-          days_ago,
-        }
+        payload: { count, emails, days_ago }
       }
     ] = props.payload;
 
@@ -101,7 +98,7 @@ export default ({
 
     return {
       ..._item,
-      days_ago,
+      days_ago
     };
   };
 
@@ -110,13 +107,17 @@ export default ({
   };
 
   const Title = () => {
-    const active = filter(frequency, ({ count }) => (count > 0));
+    const active = filter(frequency, ({ count }) => count > 0);
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).name;
 
     return (
       <React.Fragment>
-        <span className={styles.primary}>{`${active ? active.length : 0} days active`}</span>
-        <span className={styles.secondary}>{` / ${lookbackText.toLowerCase()}`}</span>
+        <span className={styles.primary}>{`${
+          active ? active.length : 0
+        } days active`}</span>
+        <span
+          className={styles.secondary}
+        >{` / ${lookbackText.toLowerCase()}`}</span>
       </React.Fragment>
     );
   };
@@ -139,13 +140,16 @@ export default ({
   };
 
   const data = frequency ? frequency.map(parseData).reverse() : [];
-  const { days_ago } = (data[selectedIndex] || {});
-  const { users = [] } = (data[selectedIndex] || {});
+  const { days_ago } = data[selectedIndex] || {};
+  const { users = [] } = data[selectedIndex] || {};
 
   const TitleUsers = () => (
     <>
       {days_ago}
-      <span style={{ fontSize: 14, color: '#acacac', marginLeft: 8 }}> {users.length} active users</span>
+      <span style={{ fontSize: 14, color: '#acacac', marginLeft: 8 }}>
+        {' '}
+        {users.length} active users
+      </span>
     </>
   );
 
@@ -160,10 +164,7 @@ export default ({
             width="100%"
             height={parseInt(styles.graphHeight)}
           >
-            <BarChart
-              data={data}
-              height={300}
-            >
+            <BarChart data={data} height={300}>
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
@@ -179,13 +180,13 @@ export default ({
               />
               {/* <Tooltip cursor={false} content={CustomTooltip} /> */}
               <Bar dataKey="count" onClick={handleClick}>
-                {data.map((entry, index) => 
-                    <Cell
-                      cursor="pointer"
-                      key={`cell-${index}`}
-                      fill={index === selectedIndex ? '#538fd8' : '#053692'}
-                    />
-                )}
+                {data.map((entry, index) => (
+                  <Cell
+                    cursor="pointer"
+                    key={`cell-${index}`}
+                    fill={index === selectedIndex ? '#538fd8' : '#053692'}
+                  />
+                ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>

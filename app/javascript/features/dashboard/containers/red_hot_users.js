@@ -7,25 +7,23 @@ const COLS = [
   {
     id: 'name',
     name: 'User',
-    render: ({row: { _original }}) => (
-      <Identity value={_original} />
-    ),
-    accessor: row => row.email,
+    render: ({ row: { _original } }) => <Identity value={_original} />,
+    accessor: row => row.email
   },
   {
     id: 'score',
     name: 'Score',
     width: 125,
     render: ({ value }) => <Donut value={round(value * 100, 1)} />,
-    accessor: row => row.score,
+    accessor: row => row.score
   },
   {
     id: 'change',
     name: 'Change',
     width: 125,
     render: ({ value }) => <ScoreChange value={value} />,
-    accessor: row => row.score_change,
-  },
+    accessor: row => row.score_change
+  }
 ];
 
 export default class RedHotUsers extends React.Component {
@@ -37,13 +35,13 @@ export default class RedHotUsers extends React.Component {
         title: 'Red hot users',
         tab: 'Red hot',
         columns: COLS,
-        segmentId: data.segments && data.segments.red_hot,
+        segmentId: data.segments && data.segments.red_hot
       },
       {
         title: 'Ice cold users',
         tab: 'Ice cold',
         columns: COLS,
-        segmentId: data.segments && data.segments.ice_cold,
+        segmentId: data.segments && data.segments.ice_cold
       }
     ];
 

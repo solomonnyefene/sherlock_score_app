@@ -1,20 +1,38 @@
-import { observable, computed, action, set, } from 'mobx';
-import { Model, } from 'lib/stores';
-import { find, omitBy, isNil, isEmpty, isString, isInteger, isBoolean, } from 'lodash';
+import { observable, computed, action, set } from 'mobx';
+import { Model } from 'lib/stores';
 import {
-  ALL_COMPARISON_MODES, DEFAULT_COMPARISON_MODE,
-  DEFAULT_NUMERIC_COMPARISON_STRING, DEFAULT_TEXT_COMPARISON_STRING,
-  DEFAULT_COMPARISON_RANGE_MIN, DEFAULT_COMPARISON_RANGE_MAX, NUMERIC_MODES,
+  find,
+  omitBy,
+  isNil,
+  isEmpty,
+  isString,
+  isInteger,
+  isBoolean
+} from 'lodash';
+import {
+  ALL_COMPARISON_MODES,
+  DEFAULT_COMPARISON_MODE,
+  DEFAULT_NUMERIC_COMPARISON_STRING,
+  DEFAULT_TEXT_COMPARISON_STRING,
+  DEFAULT_COMPARISON_RANGE_MIN,
+  DEFAULT_COMPARISON_RANGE_MAX,
+  NUMERIC_MODES
 } from '../../constants';
 import traitsStore from 'features/traits/stores/traits';
 
 class Property extends Model {
-  @observable negate = false;
-  @observable property;
-  @observable comparisonMode = DEFAULT_COMPARISON_MODE;
-  @observable comparisonString = DEFAULT_TEXT_COMPARISON_STRING;
-  @observable comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
-  @observable comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
+  @observable
+  negate = false;
+  @observable
+  property;
+  @observable
+  comparisonMode = DEFAULT_COMPARISON_MODE;
+  @observable
+  comparisonString = DEFAULT_TEXT_COMPARISON_STRING;
+  @observable
+  comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
+  @observable
+  comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
 
   constructor(props) {
     super(null, props);
@@ -22,7 +40,8 @@ class Property extends Model {
     this.update(props);
   }
 
-  @computed get isValid() {
+  @computed
+  get isValid() {
     return this.getIsValid();
   }
 
@@ -37,53 +56,68 @@ class Property extends Model {
     );
   }
 
-  @computed get hasValidProperty() {
-    return isString(this.property) && !!traitsStore.traits.findByName(this.property);
+  @computed
+  get hasValidProperty() {
+    return (
+      isString(this.property) && !!traitsStore.traits.findByName(this.property)
+    );
   }
 
-  @computed get hasValidNegate() {
+  @computed
+  get hasValidNegate() {
     return isBoolean(this.negate);
   }
 
-  @computed get hasValidComparisonMode() {
+  @computed
+  get hasValidComparisonMode() {
     return !!find(ALL_COMPARISON_MODES, { key: this.comparisonMode });
   }
 
-  @computed get hasValidComparisonString() {
-    return !this.requiresComparisonString || (
-      isString(this.comparisonString) && !isEmpty(this.comparisonString)
+  @computed
+  get hasValidComparisonString() {
+    return (
+      !this.requiresComparisonString ||
+      (isString(this.comparisonString) && !isEmpty(this.comparisonString))
     );
   }
 
-  @computed get requiresComparisonString() {
+  @computed
+  get requiresComparisonString() {
     return this.comparisonModeDefinition.comparisonString;
   }
 
-  @computed get requiresComparisonRange() {
+  @computed
+  get requiresComparisonRange() {
     return this.comparisonModeDefinition.comparisonRange;
   }
 
-  @computed get hasValidComparisonRangeMin() {
+  @computed
+  get hasValidComparisonRangeMin() {
     return !this.requiresComparisonRange || isInteger(this.comparisonRangeMin);
   }
 
-  @computed get hasValidComparisonRangeMax() {
+  @computed
+  get hasValidComparisonRangeMax() {
     return !this.requiresComparisonRange || isInteger(this.comparisonRangeMax);
   }
 
-  @computed get hasValidComparisonRange() {
-    return !this.requiresComparisonRange || (
-      this.hasValidComparisonRangeMin &&
-      this.hasValidComparisonRangeMax &&
-      this.comparisonRangeMin < this.comparisonRangeMax
+  @computed
+  get hasValidComparisonRange() {
+    return (
+      !this.requiresComparisonRange ||
+      (this.hasValidComparisonRangeMin &&
+        this.hasValidComparisonRangeMax &&
+        this.comparisonRangeMin < this.comparisonRangeMax)
     );
   }
 
-  @computed get requiresDateRange () {
+  @computed
+  get requiresDateRange() {
     return false;
   }
 
-  @computed get errorMessages() {
+  @computed
+  get errorMessages() {
     return this.getErrorMessages();
   }
 
@@ -114,7 +148,8 @@ class Property extends Model {
     return errors;
   }
 
-  @computed get toObject() {
+  @computed
+  get toObject() {
     return this.getObject();
   }
 
@@ -123,7 +158,7 @@ class Property extends Model {
     const js = {
       negate: Boolean(this.negate),
       property: this.property,
-      comparison_mode: this.comparisonMode,
+      comparison_mode: this.comparisonMode
     };
 
     if (this.requiresComparisonString) {
@@ -138,23 +173,27 @@ class Property extends Model {
     return omitBy(js, isNil);
   }
 
-  @computed get comparisonModeDefinition() {
-    return find(ALL_COMPARISON_MODES, { key: this.comparisonMode, });
+  @computed
+  get comparisonModeDefinition() {
+    return find(ALL_COMPARISON_MODES, { key: this.comparisonMode });
   }
 
-  @action update = (attributes) => {
+  @action
+  update = attributes => {
     set(this, attributes);
   };
 
-  @action updateComparisonMode = (comparisonMode) => {
-    const comparisonString = find(NUMERIC_MODES, { key: comparisonMode }) ?
-      DEFAULT_NUMERIC_COMPARISON_STRING : DEFAULT_TEXT_COMPARISON_STRING;
+  @action
+  updateComparisonMode = comparisonMode => {
+    const comparisonString = find(NUMERIC_MODES, { key: comparisonMode })
+      ? DEFAULT_NUMERIC_COMPARISON_STRING
+      : DEFAULT_TEXT_COMPARISON_STRING;
 
     this.update({
       comparisonMode,
       comparisonString,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
-      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
+      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX
     });
   };
 }

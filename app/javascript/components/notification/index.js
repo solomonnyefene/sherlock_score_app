@@ -1,17 +1,17 @@
-import classnames from "classnames";
-import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useAlert } from "react-alert";
+import classnames from 'classnames';
+import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useAlert } from 'react-alert';
 
 import {
   faCheck,
   faExclamation,
   faTimes,
   faTimesCircle
-} from "start_up/FontAwesome";
-import Failure from "./error";
-import styles from "./index.module.scss";
-import Success from "./success";
+} from 'start_up/FontAwesome';
+import Failure from './error';
+import styles from './index.module.scss';
+import Success from './success';
 
 const getIcon = {
   error: faTimesCircle,

@@ -1,24 +1,24 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { noop, find, } from 'lodash';
+import { noop, find } from 'lodash';
 import ReactSelect from 'react-select';
 
 const OPTIONS = [
   { value: 'user', label: 'User Segment' },
-  { value: 'account', label: 'Account Segment' },
+  { value: 'account', label: 'Account Segment' }
 ];
 
 class ScopeToggle extends Component {
   static propTypes = {
     onChange: PropTypes.func,
-    value: PropTypes.string.isRequired,
+    value: PropTypes.string.isRequired
   };
 
   static defaultProps = {
-    onChange: noop,
+    onChange: noop
   };
 
-  render () {
+  render() {
     const { value, onChange } = this.props;
 
     return (

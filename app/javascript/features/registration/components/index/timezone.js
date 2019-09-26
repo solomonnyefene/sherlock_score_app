@@ -19,57 +19,54 @@ class Timezone extends React.Component {
     timezones: PropTypes.arrayOf(
       PropTypes.shape({
         label: PropTypes.string,
-        value: PropTypes.string,
+        value: PropTypes.string
       })
     ).isRequired,
     loading: PropTypes.bool,
     onSubmit: PropTypes.func,
-    userName: PropTypes.string,
+    userName: PropTypes.string
   };
 
   static defaultProps = {
     loading: false,
     onSubmit: noop,
-    userName: '',
+    userName: ''
   };
 
   constructor(props) {
     super(props);
 
     this.state = {
-      timezone: find(props.timezones, { value: 'America/Los_Angeles' }),
+      timezone: find(props.timezones, { value: 'America/Los_Angeles' })
     };
-  };
+  }
 
-  handleSubmit = () => (
+  handleSubmit = () =>
     this.props.onSubmit({
-      timezone: this.state.timezone.value,
-    })
-  );
+      timezone: this.state.timezone.value
+    });
 
-  renderMapOverlay = () => (
-    <div className={styles.mapOverlay}></div>
-  );
+  renderMapOverlay = () => <div className={styles.mapOverlay} />;
 
   renderForm = () => {
-    const {
-      loading,
-      timezones,
-      userName,
-    } = this.props;
+    const { loading, timezones, userName } = this.props;
 
     const buttonClasses = classnames(styles.input, styles.button);
     const selectClasses = base => ({
       ...base,
       border: 'none',
-      background: 'transparent',
+      background: 'transparent'
     });
 
     return (
       <div className={styles.formContainer}>
         <div className={styles.formTitle}>
           <h3>{`Excellent, ${userName}!`}</h3>
-          <h1>Tell us a little more<br />for tailored support</h1>
+          <h1>
+            Tell us a little more
+            <br />
+            for tailored support
+          </h1>
         </div>
         <div className={styles.field}>
           <ReactSelect
@@ -89,18 +86,13 @@ class Timezone extends React.Component {
             {loading ? <Loading small /> : 'Continue'}
           </Button>
         </div>
-        <Progress
-          currentStep={3}
-          stepsLength={5}
-        />
+        <Progress currentStep={3} stepsLength={5} />
       </div>
     );
   };
 
   render() {
-    const {
-      openDataModal,
-    } = this.props;
+    const { openDataModal } = this.props;
 
     return (
       <SidePanelContainer
@@ -112,7 +104,7 @@ class Timezone extends React.Component {
           <h1>Try free for 17 days</h1>
           <h3>No credit card required</h3>
         </div>
-        { this.renderForm() }
+        {this.renderForm()}
         <div className={styles.bottomMarketingText}>
           <h3>No credit card required</h3>
           <h1>Try Sherlock free for 17 days</h1>
@@ -120,7 +112,7 @@ class Timezone extends React.Component {
         <DataModal open={openDataModal} />
       </SidePanelContainer>
     );
-  };
+  }
 }
 
 export default Timezone;

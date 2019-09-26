@@ -7,10 +7,8 @@ export const segmentationPath = ({ scope, trait, active, segment }) => {
     scope,
     trait_id: trait,
     segment_id: segment || 0,
-    active: Boolean(active),
+    active: Boolean(active)
   };
 
-  return (
-    `${base}${qs.stringify(query)}`
-  );
-}
+  return `${base}${qs.stringify(query)}`;
+};

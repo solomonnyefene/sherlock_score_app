@@ -1,9 +1,9 @@
-import PropTypes from "prop-types";
-import React, { Component } from "react";
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 
-import Avatar from "components/avatar";
-import Select from "components/select";
-import styles from "./settings_dropdown.module.scss";
+import Avatar from 'components/avatar';
+import Select from 'components/select';
+import styles from './settings_dropdown.module.scss';
 
 class SettingsDropdown extends Component {
   static contextTypes = {
@@ -41,21 +41,21 @@ class SettingsDropdown extends Component {
 
     const actions = [
       {
-        children: "My account",
-        to: "/my-account"
+        children: 'My account',
+        to: '/my-account'
       },
       {
-        children: "Support Docs",
-        target: "_blank",
-        href: "https://support.sherlockscore.com"
+        children: 'Support Docs',
+        target: '_blank',
+        href: 'https://support.sherlockscore.com'
       },
       {
-        children: "Settings",
-        to: "/settings"
+        children: 'Settings',
+        to: '/settings'
       },
       {
-        children: "Log out",
-        href: "/logout"
+        children: 'Log out',
+        href: '/logout'
       }
     ];
 

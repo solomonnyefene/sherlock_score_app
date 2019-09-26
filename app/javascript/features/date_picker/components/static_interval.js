@@ -1,27 +1,27 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 import styles from './date_picker.module.scss';
 
 const propTypes = {
   start: PropTypes.string.isRequired,
   end: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
-  disabled: PropTypes.bool.isRequired,
+  disabled: PropTypes.bool.isRequired
 };
 
 @observer
 class StaticInterval extends Component {
   static propTypes = propTypes;
 
-  handleChange = name => ({ target: { value, }, }) => {
-    const { onChange, } = this.props;
+  handleChange = name => ({ target: { value } }) => {
+    const { onChange } = this.props;
 
-    onChange({ [name]: value, });
+    onChange({ [name]: value });
   };
 
   render() {
-    const { start, end, disabled, } = this.props;
+    const { start, end, disabled } = this.props;
 
     return (
       <div className={styles.staticInterval}>

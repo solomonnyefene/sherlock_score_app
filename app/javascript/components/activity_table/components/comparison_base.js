@@ -11,24 +11,22 @@ class ComparisonBase extends React.Component {
   static propTypes = {
     options: PropTypes.array.isRequired,
     baseSegmentId: PropTypes.number,
-    onBaseChange: PropTypes.func,
+    onBaseChange: PropTypes.func
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.state = {
-      selectedSegmentId: props.baseSegmentId,
+      selectedSegmentId: props.baseSegmentId
     };
-  };
+  }
 
-  handleSegmentChange ({ key, name }) {
-    const {
-      onBaseChange,
-    } = this.props;
+  handleSegmentChange({ key, name }) {
+    const { onBaseChange } = this.props;
 
     this.setState({
-      selectedSegmentId: key,
+      selectedSegmentId: key
     });
 
     if (isFunction(onBaseChange)) {
@@ -36,20 +34,14 @@ class ComparisonBase extends React.Component {
     }
   }
 
-  render () {
-    const {
-      options,
-    } = this.props;
+  render() {
+    const { options } = this.props;
 
-    const {
-      selectedSegmentId,
-    } = this.state;
+    const { selectedSegmentId } = this.state;
 
     return (
       <div>
-        <span className={styles.selectText}>
-          Compared to
-        </span>
+        <span className={styles.selectText}>Compared to</span>
         <Select
           options={options}
           value={selectedSegmentId || ''}
@@ -57,7 +49,7 @@ class ComparisonBase extends React.Component {
         />
       </div>
     );
-  };
+  }
 }
 
 export default ComparisonBase;

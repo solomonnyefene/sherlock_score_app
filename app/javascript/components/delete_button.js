@@ -4,7 +4,12 @@ import api from '../api';
 import Body from 'components/body';
 import { css } from 'components/styling';
 
-export const DeleteButton = ({ className, onComplete, text = 'Delete', url }) => {
+export const DeleteButton = ({
+  className,
+  onComplete,
+  text = 'Delete',
+  url
+}) => {
   return (
     <button
       css={css`
@@ -18,7 +23,7 @@ export const DeleteButton = ({ className, onComplete, text = 'Delete', url }) =>
       className={className}
       onClick={() => {
         window.confirm('Are you sure?') &&
-          api.delete(url).then(() => onComplete && onComplete())
+          api.delete(url).then(() => onComplete && onComplete());
       }}
     >
       <Body>{text}</Body>

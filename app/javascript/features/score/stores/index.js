@@ -1,5 +1,3 @@
-import { scoresStore, } from './stores';
+import { scoresStore } from './stores';
 
-export {
-  scoresStore,
-};
+export { scoresStore };

@@ -1,26 +1,26 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 
 const propTypes = {
   start: PropTypes.number.isRequired,
   end: PropTypes.number.isRequired,
   onChange: PropTypes.func.isRequired,
-  disabled: PropTypes.bool.isRequired,
+  disabled: PropTypes.bool.isRequired
 };
 
 @observer
 class RollingInterval extends Component {
   static propTypes = propTypes;
 
-  handleChange = name => ({ target: { value, }, }) => {
-    const { onChange, } = this.props;
+  handleChange = name => ({ target: { value } }) => {
+    const { onChange } = this.props;
 
     onChange(name, value);
   };
 
   render() {
-    const { start, end, disabled, } = this.props;
+    const { start, end, disabled } = this.props;
 
     return (
       <div>

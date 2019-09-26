@@ -13,32 +13,35 @@ export default ({ results, closeResults }) => {
       render: ({ row: { _original } }) => (
         <Company value={_original} onClick={closeResults} />
       ),
-      accessor: row => row.company,
+      accessor: row => row.company
     },
     {
       id: 'activeUsers',
       name: 'Active users',
       width: 125,
       render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-      accessor: row => row.active_users,
+      accessor: row => row.active_users
     },
     {
       id: 'score',
       name: 'Score',
       width: 125,
       render: ({ value }) => <Donut value={round(value * 100, 1)} />,
-      accessor: row => row.score,
-    },
+      accessor: row => row.score
+    }
   ];
 
-  return !results || !results.length || (
-    <Table
-      columns={columns}
-      data={results}
-      showPagination={false}
-      pageSize={results.length}
-      sortable={false}
-      thin
-    />
+  return (
+    !results ||
+    !results.length || (
+      <Table
+        columns={columns}
+        data={results}
+        showPagination={false}
+        pageSize={results.length}
+        sortable={false}
+        thin
+      />
+    )
   );
-}
+};

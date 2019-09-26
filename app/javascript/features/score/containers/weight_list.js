@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import WeightList from 'features/score/components/weight_list';
 import { track } from 'util/track';
@@ -7,26 +7,26 @@ import { track } from 'util/track';
 @observer
 class WeightListContainer extends Component {
   static propTypes = {
-    score: MobxTypes.observableObject.isRequired,
-  }
+    score: MobxTypes.observableObject.isRequired
+  };
 
-  handleChange ({ eventId, eventName, weight }) {
+  handleChange({ eventId, eventName, weight }) {
     const { score } = this.props;
 
     score.weigh({ event: eventId, weight });
 
     track('Event weighted', {
       'Event name': eventName,
-      'Event weight': parseInt(weight, 10),
+      'Event weight': parseInt(weight, 10)
     });
   }
 
-  render () {
+  render() {
     const { score } = this.props;
     const eventWeights = score.eventWeights.map(pair => ({
       weight: pair.weight,
       eventId: pair.event,
-      eventName: pair.event,
+      eventName: pair.event
     }));
 
     return (

@@ -11,7 +11,7 @@ export default class Tabs extends Component {
     tabs: PropTypes.array.isRequired
   };
 
-  constructor ({ tabs: [activeTab = {}] }) {
+  constructor({ tabs: [activeTab = {}] }) {
     super();
 
     this.state = {
@@ -19,36 +19,38 @@ export default class Tabs extends Component {
     };
   }
 
-  _tabTo (activeTab) {
+  _tabTo(activeTab) {
     this.setState({ activeTab });
   }
 
-  _getActiveTab () {
+  _getActiveTab() {
     const { activeTab } = this.state;
     const { tabs } = this.props;
 
     return findWhere(tabs, { key: activeTab });
   }
 
-  _renderTab ({ key, name }) {
+  _renderTab({ key, name }) {
     const { activeTab } = this.state;
     const classname = classNames({ [styles.active]: activeTab === key });
 
     return (
-      <a key={key} className={classname} onClick={() => this._tabTo(key)}>{name}</a>
+      <a key={key} className={classname} onClick={() => this._tabTo(key)}>
+        {name}
+      </a>
     );
   }
 
-  render () {
+  render() {
     const { heading, tabs } = this.props;
     const activeTab = this._getActiveTab();
 
     return (
       <div>
-        <div className={styles.tabs}>{tabs.map(tab => this._renderTab(tab))}</div>
-        <div className={styles.content}>
-          {activeTab.render()}
+        <div className={styles.tabs}>
+          {tabs.map(tab => this._renderTab(tab))}
         </div>
+        <div className={styles.content}>{activeTab.render()}</div>
       </div>
     );
   }

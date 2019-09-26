@@ -12,7 +12,7 @@ class Notice extends Component {
     onClose: PropTypes.func
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.state = {
@@ -22,7 +22,7 @@ class Notice extends Component {
     };
   }
 
-  componentWillReceiveProps (nextProps) {
+  componentWillReceiveProps(nextProps) {
     const prevProps = pick(this.props, 'children', 'message', 'type');
     let newProps = pick(nextProps, 'children', 'message', 'type');
 
@@ -33,7 +33,7 @@ class Notice extends Component {
     }
   }
 
-  _getIcon () {
+  _getIcon() {
     const { type } = this.state;
 
     switch (type) {
@@ -52,7 +52,7 @@ class Notice extends Component {
     }
   }
 
-  close () {
+  close() {
     const { onClose } = this.props;
 
     this.setState({
@@ -64,7 +64,7 @@ class Notice extends Component {
     onClose && onClose();
   }
 
-  show (message, type) {
+  show(message, type) {
     this.setState({
       message: message,
       type: type,
@@ -72,7 +72,7 @@ class Notice extends Component {
     });
   }
 
-  render () {
+  render() {
     const { containerClass, children } = this.props;
     const { type, visible, message } = this.state;
 
@@ -88,9 +88,7 @@ class Notice extends Component {
       <div className={containerClass || 'content-row'}>
         <div className={className}>
           <Icon icon={this._getIcon()} marginRight />
-          <span className="notice-text">
-            {children || message}
-          </span>
+          <span className="notice-text">{children || message}</span>
           <span onClick={() => this.close()} className="notice-close">
             <Icon icon={Icon.CLOSE} />
           </span>

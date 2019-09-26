@@ -1,6 +1,6 @@
 import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Tabs from 'components/tabs';
 import Notice from 'components/core/notice';
@@ -16,7 +16,8 @@ import Dialog from 'components/dialog';
 
 import style from './edit.module.scss';
 
-const CONFIRMATION_MESSAGE = 'Are you sure you want to delete this scoring profile?';
+const CONFIRMATION_MESSAGE =
+  'Are you sure you want to delete this scoring profile?';
 
 @observer
 class Edit extends Component {
@@ -30,16 +31,16 @@ class Edit extends Component {
     loading: PropTypes.bool,
     score: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
-    product: PropTypes.object.isRequired,
+    product: PropTypes.object.isRequired
   };
 
   static defaultPropTypes = {
     loading: false,
-    error: '',
+    error: ''
   };
 
   state = {
-    openDeleteConfirmation: false,
+    openDeleteConfirmation: false
   };
 
   onChangeName = name => {
@@ -49,20 +50,13 @@ class Edit extends Component {
   };
 
   handleCancel = () => {
-    const {
-      loading,
-      onCancel,
-    } = this.props;
+    const { loading, onCancel } = this.props;
 
     return !loading && onCancel();
   };
 
   handleSave = () => {
-    const {
-      onSave,
-      loading,
-      onDelete,
-    } = this.props;
+    const { onSave, loading, onDelete } = this.props;
 
     analytics.track(onDelete ? 'Score saved' : 'Score profile created');
 
@@ -70,22 +64,15 @@ class Edit extends Component {
   };
 
   handleDelete = () => {
-    const {
-      loading,
-      onDelete,
-    } = this.props;
+    const { loading, onDelete } = this.props;
 
-    this.setState({ openDeleteConfirmation: false })
+    this.setState({ openDeleteConfirmation: false });
 
     return !loading && onDelete();
   };
 
   handleChangeDefault = () => {
-    const {
-      score,
-      loading,
-      onChangeDefault,
-    } = this.props;
+    const { score, loading, onChangeDefault } = this.props;
 
     return !loading && onChangeDefault(score.id);
   };
@@ -102,12 +89,9 @@ class Edit extends Component {
   };
 
   getHeaderActions = () => {
-    const {
-      onCancel,
-      onDelete,
-    } = this.props;
+    const { onCancel, onDelete } = this.props;
 
-    const actions = [(
+    const actions = [
       <Button
         varienty="primary"
         key="edit-score-save"
@@ -115,7 +99,7 @@ class Edit extends Component {
       >
         Save profile
       </Button>
-    )];
+    ];
 
     if (onCancel) {
       actions.unshift(
@@ -147,10 +131,7 @@ class Edit extends Component {
   };
 
   renderHeader = () => {
-    const {
-      name,
-      score,
-    } = this.props;
+    const { name, score } = this.props;
 
     const badges = [];
 
@@ -159,15 +140,17 @@ class Edit extends Component {
         text: 'Default',
         className: style.badge,
         tooltipPlace: 'right',
-        tooltipContent: 'This profile is shown by default when you first log in.',
+        tooltipContent:
+          'This profile is shown by default when you first log in.'
       });
     } else {
       badges.push({
-        text: 'Set as default profile', 
+        text: 'Set as default profile',
         className: style.button,
         onClick: this.handleChangeDefault,
         tooltipPlace: 'right',
-        tooltipContent: 'Set this profile to be shown by default when you log in. Only applies to your account (each teammate will have their own default).',
+        tooltipContent:
+          'Set this profile to be shown by default when you log in. Only applies to your account (each teammate will have their own default).'
       });
     }
 
@@ -190,11 +173,7 @@ class Edit extends Component {
   };
 
   renderTabs = () => {
-    const {
-      score,
-      openActivationTab,
-      registerActivationPersist,
-    } = this.props;
+    const { score, openActivationTab, registerActivationPersist } = this.props;
 
     const activeIndex = this.getActiveIndex(openActivationTab);
 
@@ -202,43 +181,43 @@ class Edit extends Component {
       {
         key: 'config',
         name: 'Score',
-        render: () => <EventsAndWeights score={score} />,
+        render: () => <EventsAndWeights score={score} />
       },
       {
         key: 'account_activation',
         name: 'Account Activation',
         render: () => (
-          <AccountActivation score={score} registerSave={registerActivationPersist} />
-        ),
+          <AccountActivation
+            score={score}
+            registerSave={registerActivationPersist}
+          />
+        )
       },
       {
         key: 'user_activation',
         name: 'User Activation',
         render: () => (
-          <UserActivation score={score} registerSave={registerActivationPersist} />
-        ),
+          <UserActivation
+            score={score}
+            registerSave={registerActivationPersist}
+          />
+        )
       },
       {
         key: 'filter',
         side: 'right',
         name: 'Filter',
-        render: () => <GlobalFilter score={score} />,
-      },
+        render: () => <GlobalFilter score={score} />
+      }
     ];
 
     return <Tabs tabs={tabs} activeIndex={activeIndex} />;
   };
 
-  render () {
-    const {
-      openDeleteConfirmation,
-    } = this.state;
+  render() {
+    const { openDeleteConfirmation } = this.state;
 
-    const {
-      error,
-      loading,
-    } = this.props;
-    
+    const { error, loading } = this.props;
 
     if (loading) {
       return (
@@ -250,12 +229,10 @@ class Edit extends Component {
 
     return (
       <Fragment>
-        { this.renderHeader() }
+        {this.renderHeader()}
         <div className={style.container}>
           {error && <Notice type="error" message={error} />}
-          <div className={style.sliders}>
-            { this.renderTabs() }
-          </div>
+          <div className={style.sliders}>{this.renderTabs()}</div>
         </div>
         <Dialog
           title="Confirm"
@@ -266,7 +243,7 @@ class Edit extends Component {
         />
       </Fragment>
     );
-  };
+  }
 }
 
 export default Edit;

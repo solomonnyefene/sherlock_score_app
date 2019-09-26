@@ -8,7 +8,7 @@ import Results from 'features/segments/components/show/results';
 
 const stores = {
   segmentsStore: 'segmentsStore',
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const path = ({ scoresStore, id, order, by, limit, offset }) => {
@@ -29,7 +29,7 @@ const defaults = () => ({
   order: 'DESC',
   by: 'score',
   limit: 10,
-  offset: 0,
+  offset: 0
 });
 
 @injectStores(stores)
@@ -43,17 +43,25 @@ class ResultsContainer extends Component {
     lookup: PropTypes.object,
     limit: PropTypes.number,
     offset: PropTypes.number,
-    handleSort: PropTypes.func.isRequired,
+    handleSort: PropTypes.func.isRequired
   };
 
   _handlePageChange = page => {
     const { handleOffset, limit } = this.props;
 
     handleOffset((page - 1) * limit);
-  }
+  };
 
-  render () {
-    const { lookup, scope, segmentsStore, id, offset, limit, handleSort } = this.props;
+  render() {
+    const {
+      lookup,
+      scope,
+      segmentsStore,
+      id,
+      offset,
+      limit,
+      handleSort
+    } = this.props;
     const segment = segmentsStore.segments.get(id);
     const total = get(lookup, 'total', 0);
     const data = get(lookup, 'results', []);

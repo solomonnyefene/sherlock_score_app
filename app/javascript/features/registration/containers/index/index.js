@@ -9,7 +9,7 @@ import Index from 'features/registration/components/index';
 import Timezone from 'features/registration/components/index/timezone';
 
 const stores = {
-  registrationsStore: 'registrationsStore',
+  registrationsStore: 'registrationsStore'
 };
 
 @injectStores(stores)
@@ -19,9 +19,9 @@ class Registration extends React.Component {
     timezones: PropTypes.arrayOf(
       PropTypes.shape({
         label: PropTypes.string,
-        value: PropTypes.string,
+        value: PropTypes.string
       })
-    ).isRequired,
+    ).isRequired
   };
 
   constructor(props) {
@@ -34,21 +34,29 @@ class Registration extends React.Component {
       data: {
         role: '',
         company: '',
-        timezone: '',
-      },
+        timezone: ''
+      }
     };
-  };
+  }
 
   persistProduct = () => {
-    const { data: { timezone } } = this.state;
-    const { registrationsStore: { products } } = this.props;
+    const {
+      data: { timezone }
+    } = this.state;
+    const {
+      registrationsStore: { products }
+    } = this.props;
 
     return products.updateProduct({ timezone });
   };
 
   persistRegistration = () => {
-    const { data: { role, company } } = this.state;
-    const { registrationsStore: { registrations } } = this.props;
+    const {
+      data: { role, company }
+    } = this.state;
+    const {
+      registrationsStore: { registrations }
+    } = this.props;
 
     return registrations.createRegistration({ role, company });
   };
@@ -61,52 +69,51 @@ class Registration extends React.Component {
         user_role,
         created_at,
         account_id,
-        subscription_status,
-      },
+        subscription_status
+      }
     } = this.props;
 
     this.setState({
-      loading: true,
+      loading: true
     });
 
     this.persistRegistration()
       .then(() => this.persistProduct())
-      .then(() => track('Account sign up', {
-        'email': email,
-        'name': name,
-        'CreatedAt': created_at,
-        'User status': subscription_status,
-        'Role': user_role,
-        'GroupID': account_id,
-      }))
+      .then(() =>
+        track('Account sign up', {
+          email: email,
+          name: name,
+          CreatedAt: created_at,
+          'User status': subscription_status,
+          Role: user_role,
+          GroupID: account_id
+        })
+      )
       .then(() => this.setState({ finished: true }));
   };
 
   onSubmitCompany = data => {
     this.setState({
       step: 'timezone',
-      data: merge(this.state.data, data),
+      data: merge(this.state.data, data)
     });
   };
 
   onSubmit = data => {
-    this.setState({
-      data: merge(this.state.data, data),
-    }, this.handlePersist);
+    this.setState(
+      {
+        data: merge(this.state.data, data)
+      },
+      this.handlePersist
+    );
   };
 
   render() {
-    const {
-      step,
-      loading,
-      finished,
-    } = this.state;
+    const { step, loading, finished } = this.state;
 
     const {
       timezones,
-      user: {
-        name,
-      },
+      user: { name }
     } = this.props;
 
     if (step === 'timezone') {
@@ -121,13 +128,8 @@ class Registration extends React.Component {
       );
     }
 
-    return (
-      <Index
-        userName={name}
-        onSubmit={this.onSubmitCompany}
-      />
-    );
-  };
+    return <Index userName={name} onSubmit={this.onSubmitCompany} />;
+  }
 }
 
 export default Registration;

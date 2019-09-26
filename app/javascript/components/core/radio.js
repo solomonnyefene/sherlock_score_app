@@ -17,14 +17,21 @@ class Radio extends Component {
     onChange: noop
   };
 
-  _onChange () {
+  _onChange() {
     const { onChange, value } = this.props;
 
     onChange(value);
   }
 
-  render () {
-    const { className, disabled, name, value, currentValue, children } = this.props;
+  render() {
+    const {
+      className,
+      disabled,
+      name,
+      value,
+      currentValue,
+      children
+    } = this.props;
     const classes = {};
 
     if (className) {
@@ -33,12 +40,14 @@ class Radio extends Component {
 
     return (
       <label className={classNames(classes)}>
-        <input type='radio'
-               disabled={!!disabled}
-               name={name}
-               value={value}
-               checked={value === currentValue}
-               onChange={() => this._onChange()} />
+        <input
+          type="radio"
+          disabled={!!disabled}
+          name={name}
+          value={value}
+          checked={value === currentValue}
+          onChange={() => this._onChange()}
+        />
         {children}
       </label>
     );

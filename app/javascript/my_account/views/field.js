@@ -17,7 +17,7 @@ class Field extends Component {
     onSave: PropTypes.func
   };
 
-  _handleClick () {
+  _handleClick() {
     const { onClick } = this.props;
 
     if (onClick) {
@@ -27,11 +27,11 @@ class Field extends Component {
     }
   }
 
-  _edit () {
+  _edit() {
     this.setState({ isEditing: true });
   }
 
-  _save () {
+  _save() {
     const { onSave } = this.props;
     const { inputValue } = this.state;
 
@@ -39,7 +39,7 @@ class Field extends Component {
     this.setState({ isEditing: false, inputValue: null });
   }
 
-  _renderInput () {
+  _renderInput() {
     return (
       <form onSubmit={() => this._save()}>
         <TextInput
@@ -51,7 +51,7 @@ class Field extends Component {
     );
   }
 
-  render () {
+  render() {
     const { field, value, isEditable, onSave } = this.props;
     const { isEditing } = this.state;
 
@@ -60,10 +60,7 @@ class Field extends Component {
         {field && <span className={styles.field}>{field}</span>}
         <span className={styles.value}>{value}</span>
         {isEditable && (
-          <span
-            className={styles.change}
-            onClick={() => this._handleClick()}
-          >
+          <span className={styles.change} onClick={() => this._handleClick()}>
             change
           </span>
         )}

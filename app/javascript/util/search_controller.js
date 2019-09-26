@@ -3,7 +3,7 @@ import { escape } from 'util/regexp';
 import { createClass } from 'util/classify';
 
 const SearchController = createClass({
-  constructor (items, options) {
+  constructor(items, options) {
     this.setItems(items || []);
     this._searchText = '';
     this._options = _.defaults(options || {}, {
@@ -11,12 +11,12 @@ const SearchController = createClass({
     });
   },
 
-  setItems (items = []) {
+  setItems(items = []) {
     this._items = items.slice();
     this.setSearch(this._searchText);
   },
 
-  setSearch (search) {
+  setSearch(search) {
     var items = this._items;
 
     if (search) {
@@ -32,40 +32,45 @@ const SearchController = createClass({
     this._searchText = search;
   },
 
-  getArrangedItems () {
+  getArrangedItems() {
     return this._arrangedItems.slice();
   },
 
-  _searchIsContinuous (search) {
+  _searchIsContinuous(search) {
     return search.length > 0 && search.indexOf(this._searchText) === 0;
   },
 
-  _filterAndSortItems (search, items) {
-    var regex = '^(.*?)' + search.split('').map(escape).join('(.*?)'),
-        searchPrefix = this._options.searchPrefix,
-        textField = this._options.textField,
-        fuzzyMatcher = new RegExp(regex, 'i'),
-        valueForItem = function (item) {
-          var text;
+  _filterAndSortItems(search, items) {
+    var regex =
+        '^(.*?)' +
+        search
+          .split('')
+          .map(escape)
+          .join('(.*?)'),
+      searchPrefix = this._options.searchPrefix,
+      textField = this._options.textField,
+      fuzzyMatcher = new RegExp(regex, 'i'),
+      valueForItem = function(item) {
+        var text;
 
-          if (item && _.isFunction(item.get)) {
-            text = item.get(textField);
-          }
-          if (!text) {
-            text = _.result(item, textField);
-          }
+        if (item && _.isFunction(item.get)) {
+          text = item.get(textField);
+        }
+        if (!text) {
+          text = _.result(item, textField);
+        }
 
-          if (searchPrefix) {
-            text = searchPrefix + ' ' + text;
-          }
+        if (searchPrefix) {
+          text = searchPrefix + ' ' + text;
+        }
 
-          return text || '';
-        },
-        matches = [];
+        return text || '';
+      },
+      matches = [];
 
-    _.each(items, function (item) {
+    _.each(items, function(item) {
       var match,
-          itemValue = valueForItem(item);
+        itemValue = valueForItem(item);
 
       match = fuzzyMatcher.exec(itemValue);
 
@@ -75,12 +80,18 @@ const SearchController = createClass({
     });
 
     return _.chain(matches)
-            .sortBy(function (pair) {
-              var match = pair[1];
-              return _.chain(match).rest(2).reduce((memo, string) => memo + string.length, 0).value() + match[1].length / 10;
-            })
-            .pluck(0)
-            .value();
+      .sortBy(function(pair) {
+        var match = pair[1];
+        return (
+          _.chain(match)
+            .rest(2)
+            .reduce((memo, string) => memo + string.length, 0)
+            .value() +
+          match[1].length / 10
+        );
+      })
+      .pluck(0)
+      .value();
   }
 });
 

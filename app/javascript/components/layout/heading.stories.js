@@ -6,7 +6,7 @@ export const Heading = () => (
   <Component size={select('Size', ['medium', 'large'], 'medium')}>
     {text('Text', 'Heading')}
   </Component>
-)
+);
 
 export default {
   title: 'System|Molecules|Heading'

@@ -1,5 +1,3 @@
-import { eventsStore, } from './events';
+import { eventsStore } from './events';
 
-export {
-  eventsStore,
-};
+export { eventsStore };

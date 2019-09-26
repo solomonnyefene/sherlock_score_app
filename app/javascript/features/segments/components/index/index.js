@@ -1,32 +1,35 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 import { Link } from 'react-router-dom';
 import Heading from 'components/layout/heading';
 import SegmentsTable from 'features/segments/containers/index/segments_table';
 import { titleize } from 'util/format';
-import { segmentsNewPath, segmentsPath } from 'features/segments/routes/helpers';
+import {
+  segmentsNewPath,
+  segmentsPath
+} from 'features/segments/routes/helpers';
 import { SCOPES } from 'features/filters/constants';
 
 import styles from 'features/segments/components/index/index.module.scss';
 
 const OPPOSITE_SCOPE = {
   user: 'account',
-  account: 'user',
+  account: 'user'
 };
 
 @observer
 class Index extends Component {
   static propTypes = {
     scope: PropTypes.oneOf(SCOPES).isRequired,
-    hasMaxSegments: PropTypes.bool,
+    hasMaxSegments: PropTypes.bool
   };
 
   static defaultProps = {
-    hasMaxSegments: false,
+    hasMaxSegments: false
   };
 
-  _renderScopeToggle () {
+  _renderScopeToggle() {
     const { scope } = this.props;
 
     return (
@@ -39,13 +42,15 @@ class Index extends Component {
     );
   }
 
-  _renderCreateButton () {
+  _renderCreateButton() {
     const { hasMaxSegments } = this.props;
 
     return (
       <div className={styles.editContainer}>
         {hasMaxSegments && (
-          <TooltipButton title="You have met your allowance of custom segments.">?</TooltipButton>
+          <TooltipButton title="You have met your allowance of custom segments.">
+            ?
+          </TooltipButton>
         )}
         <Link
           className={hasMaxSegments ? styles.disabledButton : styles.button}
@@ -55,10 +60,10 @@ class Index extends Component {
           Create Segment
         </Link>
       </div>
-    )
+    );
   }
 
-  render () {
+  render() {
     const { scope } = this.props;
 
     return (

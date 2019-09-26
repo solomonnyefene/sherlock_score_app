@@ -1,12 +1,19 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { find, flatMap, noop, } from 'lodash';
-import { ALL, } from 'features/date_picker/constants/index';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { find, flatMap, noop } from 'lodash';
+import { ALL } from 'features/date_picker/constants/index';
 import Select from 'react-select';
 import AddCondition from 'features/filters/containers/edit/add_condition';
 import ExpressionTree from 'features/filters/containers/expression_tree';
-import { LIST_TYPES, AND, OR, NODE_TYPES, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
+import {
+  LIST_TYPES,
+  AND,
+  OR,
+  NODE_TYPES,
+  DEFAULT_SCOPE,
+  SCOPES
+} from 'features/filters/constants';
 import ErrorList from 'features/filters/components/error_list';
 import ListHeader from 'features/filters/components/list_header';
 
@@ -16,10 +23,8 @@ const DEFAULT_OPTIONS = {
   operandSteps: false,
   listHeader: ListHeader,
   filterTypes: NODE_TYPES.map(({ key }) => key),
-  listTypes: [
-    AND, OR,
-  ],
-  dateRanges: ALL,
+  listTypes: [AND, OR],
+  dateRanges: ALL
 };
 
 @observer
@@ -34,10 +39,12 @@ class List extends Component {
       operandSteps: PropTypes.bool,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       filterTypes: PropTypes.arrayOf(PropTypes.string),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
     }),
     addText: PropTypes.string,
     type: PropTypes.string.isRequired,
@@ -46,7 +53,7 @@ class List extends Component {
     errors: PropTypes.arrayOf(PropTypes.string),
     scope: PropTypes.oneOf(SCOPES),
     onUpdate: PropTypes.func,
-    operandsLimit: PropTypes.number,
+    operandsLimit: PropTypes.number
   };
 
   static defaultProps = {
@@ -55,11 +62,11 @@ class List extends Component {
     options: DEFAULT_OPTIONS,
     errors: [],
     scope: DEFAULT_SCOPE,
-    onUpdate: noop,
+    onUpdate: noop
   };
 
-  _renderHeader () {
-    const { editable, options, } = this.props;
+  _renderHeader() {
+    const { editable, options } = this.props;
     const Header = options.listHeader || DEFAULT_OPTIONS.listHeader;
 
     return (
@@ -69,11 +76,12 @@ class List extends Component {
     );
   }
 
-  _renderOperatorSelect () {
-    const { editable, disabled, type, onChange, } = this.props;
+  _renderOperatorSelect() {
+    const { editable, disabled, type, onChange } = this.props;
     const listTypes = this.props.options.listTypes || DEFAULT_OPTIONS.listTypes;
-    const options = LIST_TYPES.filter(option => listTypes.includes(option.type))
-                              .map(option => ({ value: option.key, label: option.label }));
+    const options = LIST_TYPES.filter(option =>
+      listTypes.includes(option.type)
+    ).map(option => ({ value: option.key, label: option.label }));
     const value = find(options, { value: type });
 
     if (editable) {
@@ -91,7 +99,7 @@ class List extends Component {
   }
 
   _renderOperand = operand => {
-    const { disabled, editable, options, scope, onUpdate, } = this.props;
+    const { disabled, editable, options, scope, onUpdate } = this.props;
 
     const classes = styles[options.operandSteps ? 'operandSteps' : 'operand'];
 
@@ -108,19 +116,24 @@ class List extends Component {
     );
   };
 
-  _renderOperandList () {
-    const { operands, } = this.props;
+  _renderOperandList() {
+    const { operands } = this.props;
 
-    return (
-      <ul>
-        {flatMap(operands, this._renderOperand)}
-      </ul>
-    );
+    return <ul>{flatMap(operands, this._renderOperand)}</ul>;
   }
 
   render() {
     const {
-      list, editable, isNested, errors, disabled, options, scope, onUpdate, operands, operandsLimit
+      list,
+      editable,
+      isNested,
+      errors,
+      disabled,
+      options,
+      scope,
+      onUpdate,
+      operands,
+      operandsLimit
     } = this.props;
 
     return (
@@ -131,7 +144,9 @@ class List extends Component {
         <AddCondition
           editable={editable}
           list={list}
-          disabled={disabled || (operandsLimit && operands.length >= operandsLimit)}
+          disabled={
+            disabled || (operandsLimit && operands.length >= operandsLimit)
+          }
           options={options}
           scope={scope}
           onAdd={onUpdate}

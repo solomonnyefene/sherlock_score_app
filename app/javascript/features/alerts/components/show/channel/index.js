@@ -1,7 +1,11 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getIcon } from '../../../util'
-import { Step, StepFlowSwitch, StepFlow } from 'features/alerts/components/show/step';
+import { getIcon } from '../../../util';
+import {
+  Step,
+  StepFlowSwitch,
+  StepFlow
+} from 'features/alerts/components/show/step';
 import Slack from './slack.js';
 import Email from './email.js';
 import SlackLogo from 'features/alerts/assets/slack';
@@ -13,15 +17,13 @@ export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {
     const newStepData = {
       ...stepData.value,
-      key: newFlow,
+      key: newFlow
     };
     stepData.setValue(newStepData);
-    
-    switch(newFlow) {
+
+    switch (newFlow) {
       case 'slack':
-        stepProgress.setValue(
-          Boolean(newStepData.slackChannel)
-        );
+        stepProgress.setValue(Boolean(newStepData.slackChannel));
         break;
       case 'email':
         stepProgress.setValue(
@@ -31,7 +33,7 @@ export default ({ stepData, stepProgress, isEdit }) => {
   };
 
   if (!isEdit) {
-    channelService[stepData.value.key](stepData, stepProgress)
+    channelService[stepData.value.key](stepData, stepProgress);
   }
 
   const { slackChannel } = stepData.value;
@@ -41,12 +43,14 @@ export default ({ stepData, stepProgress, isEdit }) => {
     email: 'email to'
   };
 
-  const preview = <div>
-    <IconText
-      text={label[stepData.value.key]}
-      icon={getIcon.channel(stepData.value.key)}
-    />
-  </div>
+  const preview = (
+    <div>
+      <IconText
+        text={label[stepData.value.key]}
+        icon={getIcon.channel(stepData.value.key)}
+      />
+    </div>
+  );
 
   return (
     <Step

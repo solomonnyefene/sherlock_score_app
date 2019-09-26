@@ -1,24 +1,30 @@
-import { action, computed, observable, runInAction, } from 'mobx';
-import { CRUDTransport, } from 'lib/transports';
+import { action, computed, observable, runInAction } from 'mobx';
+import { CRUDTransport } from 'lib/transports';
 import PersistedModel from './persisted_model';
 
 class Collection {
   static Model = PersistedModel;
-  @observable registry = observable.map();
+  @observable
+  registry = observable.map();
 
-  @observable syncing = false;
-  @observable error = '';
+  @observable
+  syncing = false;
+  @observable
+  error = '';
   isInitialized = false;
 
-  @observable created = null;
-  @observable cloned = null;
+  @observable
+  created = null;
+  @observable
+  cloned = null;
 
-  @computed get items() {
+  @computed
+  get items() {
     return Array.from(this.registry.values());
   }
 
   constructor({ api, endpoints, idPropMapping } = {}) {
-    this.transportLayer = new CRUDTransport({ api, endpoints, });
+    this.transportLayer = new CRUDTransport({ api, endpoints });
     this.idPropMapping = idPropMapping;
   }
 
@@ -50,7 +56,7 @@ class Collection {
   replace(data) {
     const registry = {};
 
-    data.forEach((model) => {
+    data.forEach(model => {
       const id = this.idPropMapping ? this.idPropMapping(model) : model.id;
       registry[String(id)] = this.initModel(model);
     });
@@ -59,7 +65,7 @@ class Collection {
   }
 
   initModel(data) {
-    const { Model, } = this.constructor;
+    const { Model } = this.constructor;
     return new Model(this, data);
   }
 
@@ -75,7 +81,8 @@ class Collection {
     this.reset();
     this.syncing = true;
 
-    return this.transportLayer.fetch(params)
+    return this.transportLayer
+      .fetch(params)
       .then(this.loadSuccess)
       .catch(this.syncError);
   }
@@ -84,17 +91,21 @@ class Collection {
   create(body = {}, options = {}) {
     this.reset();
 
-    return this.transportLayer.create(body, options)
+    return this.transportLayer
+      .create(body, options)
       .then(this.mutateSuccess, this.syncError)
-      .then((item) => {
-        runInAction(() => { this.created = item; });
+      .then(item => {
+        runInAction(() => {
+          this.created = item;
+        });
         return Promise.resolve(item);
       });
   }
 
   @action
   update(id, body = {}, options = {}) {
-    return this.transportLayer.update(id, body, options)
+    return this.transportLayer
+      .update(id, body, options)
       .then(this.updateSuccess)
       .catch(error => Promise.reject(String(error)));
   }
@@ -103,16 +114,20 @@ class Collection {
   delete(id, options = {}) {
     this.reset();
 
-    return this.transportLayer.delete(id, options)
+    return this.transportLayer
+      .delete(id, options)
       .then(() => this.deleteSuccess(id), this.syncError);
   }
 
   @action
   clone(id) {
-    return this.transportLayer.clone(id)
+    return this.transportLayer
+      .clone(id)
       .then(this.mutateSuccess, this.syncError)
-      .then((item) => {
-        runInAction(() => { this.cloned = item; });
+      .then(item => {
+        runInAction(() => {
+          this.cloned = item;
+        });
         return Promise.resolve(item);
       });
   }

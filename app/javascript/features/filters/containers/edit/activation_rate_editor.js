@@ -1,6 +1,6 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
 import { GROUPED_NUMERIC_COMPARISON_MODES } from 'features/filters/constants/index';
@@ -10,15 +10,15 @@ class ActivationRateEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
     min: PropTypes.number,
-    max: PropTypes.number,
+    max: PropTypes.number
   };
 
   static defaultProps = {
     min: 0,
-    max: 100,
+    max: 100
   };
 
-  render () {
+  render() {
     const { filter } = this.props;
 
     return (

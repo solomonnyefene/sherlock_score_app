@@ -10,30 +10,22 @@ class KpiModal extends React.Component {
   static propTypes = {
     open: PropTypes.bool,
     kpi: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
+    closeModal: PropTypes.func.isRequired
   };
 
   static defaultProps = {
-    open: false,
+    open: false
   };
 
-  render () {
-    const {
-      kpi,
-      open,
-      closeModal,
-    } = this.props;
+  render() {
+    const { kpi, open, closeModal } = this.props;
 
     return (
       <Popup open={open}>
         <div className={styles.popupWrapper}>
           <div className={styles.popupContainer}>
             <OutsideClickHandler onOutsideClick={closeModal}>
-              <Kpi
-                modal
-                kpis={[kpi]}
-                activeKpi={0}
-              />
+              <Kpi modal kpis={[kpi]} activeKpi={0} />
             </OutsideClickHandler>
           </div>
         </div>

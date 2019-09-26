@@ -1,19 +1,19 @@
 export const FREQUENCIES = [
   {
     value: 'at_least',
-    label: 'at least',
+    label: 'at least'
   },
   {
     value: 'at_most',
-    label: 'at most',
+    label: 'at most'
   },
   {
     value: 'exactly',
-    label: 'exactly',
+    label: 'exactly'
   },
   {
     value: 'more_than',
-    label: 'more than',
+    label: 'more than'
   }
   // TODO: Add translation support for first time ever
   // {

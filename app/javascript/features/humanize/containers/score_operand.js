@@ -1,11 +1,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { ALL_COMPARISON_MODES, } from 'features/filters/constants';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { ALL_COMPARISON_MODES } from 'features/filters/constants';
 import HumanizeScoreOperand from 'features/humanize/components/score_operand';
 import HumanizeComparisonMode from 'features/humanize/components/comparison_mode';
 
-const HumanizeScoreOperandContainer = ({ value, }) => (
+const HumanizeScoreOperandContainer = ({ value }) => (
   <HumanizeScoreOperand>
     <HumanizeComparisonMode
       comparisonMode={value.comparisonMode}
@@ -18,7 +18,7 @@ const HumanizeScoreOperandContainer = ({ value, }) => (
 );
 
 HumanizeScoreOperandContainer.propTypes = {
-  value: MobxTypes.observableObject.isRequired,
+  value: MobxTypes.observableObject.isRequired
 };
 
 export default observer(HumanizeScoreOperandContainer);

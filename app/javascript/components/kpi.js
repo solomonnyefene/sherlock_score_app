@@ -8,7 +8,7 @@ import {
   YAxis,
   Line,
   CartesianGrid,
-  Tooltip,
+  Tooltip
 } from 'recharts';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import OutsideClickHandler from 'react-outside-click-handler';
@@ -28,25 +28,25 @@ import LoadingDots from 'components/loading_dots';
 const RANGE_BUFFER = 0.1;
 const RANGE = [
   dataMin => Math.floor(dataMin - dataMin * RANGE_BUFFER),
-  dataMax => Math.ceil(dataMax + dataMax * RANGE_BUFFER),
+  dataMax => Math.ceil(dataMax + dataMax * RANGE_BUFFER)
 ];
 const DEFAULT_X_AXIS_FORMATTER = payload => moment(payload.value).format('ll');
 
-const XAxisTick = ({ x, y, stroke, payload, xAxisFormatter = DEFAULT_X_AXIS_FORMATTER }) => {
+const XAxisTick = ({
+  x,
+  y,
+  stroke,
+  payload,
+  xAxisFormatter = DEFAULT_X_AXIS_FORMATTER
+}) => {
   return (
     <g transform={`translate(${x},${y})`}>
-      <text
-        className={styles.label}
-        x={0}
-        y={0}
-        dy={16}
-        textAnchor="middle"
-      >
+      <text className={styles.label} x={0} y={0} dy={16} textAnchor="middle">
         {xAxisFormatter(payload)}
       </text>
     </g>
   );
-}
+};
 
 const YAxisTick = ({ x, y, stroke, payload, formatter }) => {
   return (
@@ -63,35 +63,37 @@ const YAxisTick = ({ x, y, stroke, payload, formatter }) => {
       </text>
     </g>
   );
-}
+};
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const HUMANIZE_DELTA = {
   1: 'yesterday',
   7: '7 days ago',
-  30: '30 days ago',
+  30: '30 days ago'
 };
 
 @injectStores(stores)
 export default class Kpi extends React.Component {
   static propTypes = {
     className: PropTypes.string,
-    kpis: PropTypes.arrayOf(PropTypes.shape({
-      title: PropTypes.string,
-      metric: PropTypes.string,
-      percentage: PropTypes.number,
-      current: PropTypes.number,
-      previous: PropTypes.number,
-      icon: PropTypes.string,
-      tooltip: PropTypes.func,
-      graph: PropTypes.array,
-      description: PropTypes.string,
-      color: PropTypes.string,
-      formatter: PropTypes.func,
-      xAxisFormatter: PropTypes.func,
-    }))
+    kpis: PropTypes.arrayOf(
+      PropTypes.shape({
+        title: PropTypes.string,
+        metric: PropTypes.string,
+        percentage: PropTypes.number,
+        current: PropTypes.number,
+        previous: PropTypes.number,
+        icon: PropTypes.string,
+        tooltip: PropTypes.func,
+        graph: PropTypes.array,
+        description: PropTypes.string,
+        color: PropTypes.string,
+        formatter: PropTypes.func,
+        xAxisFormatter: PropTypes.func
+      })
+    )
   };
 
   constructor(props) {
@@ -100,7 +102,7 @@ export default class Kpi extends React.Component {
     this.state = {
       activeKpi: props.activeKpi || 0,
       hover: false,
-      open: false,
+      open: false
     };
   }
 
@@ -142,11 +144,13 @@ export default class Kpi extends React.Component {
         round(initial + tick),
         round(initial + tick * 2),
         round(initial + tick * 3),
-        final,
+        final
       ];
     }
 
-    const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
+    const chartMargins = modal
+      ? { top: 5, right: 50, left: 20, bottom: 5 }
+      : {};
 
     if (kpi.loading) {
       return (
@@ -155,7 +159,7 @@ export default class Kpi extends React.Component {
             styles.container,
             className,
             hover && styles.containerHover,
-            modal && styles.containerExpanded,
+            modal && styles.containerExpanded
           )}
         >
           <div className={styles.title}>{kpi.title}</div>
@@ -192,7 +196,7 @@ export default class Kpi extends React.Component {
             className,
             hover && styles.containerHover,
             modal && styles.containerExpanded,
-            !kpi.graph && !kpi.loading && styles.noGraph,
+            !kpi.graph && !kpi.loading && styles.noGraph
           )}
         >
           <div className={styles.title}>{kpi.title}</div>
@@ -228,7 +232,7 @@ export default class Kpi extends React.Component {
                         />
                       )}
                       <XAxis
-                        dataKey={kpi.xAxisDataKey || "Date"}
+                        dataKey={kpi.xAxisDataKey || 'Date'}
                         hide={!modal}
                         tick={<XAxisTick xAxisFormatter={kpi.xAxisFormatter} />}
                         axisLine={false}
@@ -245,7 +249,10 @@ export default class Kpi extends React.Component {
                         ticks={ticks}
                         interval={0}
                       />
-                      <Tooltip content={kpi.tooltip} formatter={kpi.formatter} />
+                      <Tooltip
+                        content={kpi.tooltip}
+                        formatter={kpi.formatter}
+                      />
                       <Line
                         dataKey={kpi.dataKey}
                         type="monotone"
@@ -254,8 +261,8 @@ export default class Kpi extends React.Component {
                           color
                             ? color
                             : modal
-                            ? theme.carribbeanGreen
-                            : theme.linkColor
+                              ? theme.carribbeanGreen
+                              : theme.linkColor
                         }
                         dot={false}
                         animationDuration={500}
@@ -267,7 +274,9 @@ export default class Kpi extends React.Component {
             </React.Fragment>
           ) : (
             <div className={styles.graph}>
-              <p style={{ textAlign: "center", color: '#858585' }}>{labelCondition}</p>
+              <p style={{ textAlign: 'center', color: '#858585' }}>
+                {labelCondition}
+              </p>
             </div>
           )}
           <div className={styles.description}>{kpi.description}</div>

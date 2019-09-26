@@ -11,17 +11,19 @@ class StripeModal extends Component {
     onSubmit: PropTypes.func.isRequired
   };
 
-  render () {
+  render() {
     const { onSubmit, onClose } = this.props;
 
     return (
       <BaseModal>
         <Elements>
           <div>
-            <div onClick={onClose} className={styles.screen}></div>
+            <div onClick={onClose} className={styles.screen} />
             <div className={styles.modal}>
-              <button onClick={onClose} className={styles.close}><i className="fas fa-times"></i></button>
-              <CheckoutForm onSubmit={onSubmit}/>
+              <button onClick={onClose} className={styles.close}>
+                <i className="fas fa-times" />
+              </button>
+              <CheckoutForm onSubmit={onSubmit} />
             </div>
           </div>
         </Elements>

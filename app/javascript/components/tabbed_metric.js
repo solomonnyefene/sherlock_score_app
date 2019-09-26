@@ -8,34 +8,36 @@ import Select from 'components/km_select';
 import MetricsCard from 'components/metrics_card';
 
 const LOOKBACK_OPTIONS = [
-  { name: 'Today', key: 0 },	
-  { name: 'Yesterday', key: 1 },	
-  { name: 'Last 7 days', key: 7 },	
-  { name: 'Last 30 days', key: 30 },	
-  { name: 'Last 90 days', key: 90 },	
-  { name: 'Ever', key: -1 }	
+  { name: 'Today', key: 0 },
+  { name: 'Yesterday', key: 1 },
+  { name: 'Last 7 days', key: 7 },
+  { name: 'Last 30 days', key: 30 },
+  { name: 'Last 90 days', key: 90 },
+  { name: 'Ever', key: -1 }
 ];
 
 class TabbedMetric extends Component {
   static propTypes = {
-    tabs: PropTypes.arrayOf(PropTypes.shape({
-      key: PropTypes.string.isRequired,
-      name: PropTypes.string.isRequired,
-      render: PropTypes.func.isRequired,
-    })).isRequired,
+    tabs: PropTypes.arrayOf(
+      PropTypes.shape({
+        key: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        render: PropTypes.func.isRequired
+      })
+    ).isRequired,
     fullWidth: PropTypes.bool,
     breakLine: PropTypes.bool,
     smallTitle: PropTypes.bool,
-    onChangeLookback: PropTypes.func,
+    onChangeLookback: PropTypes.func
   };
 
   static defaultProps = {
     fullWidth: false,
     breakLine: false,
-    smallTitle: false,
+    smallTitle: false
   };
 
-  constructor ({ tabs, activeIndex }) {
+  constructor({ tabs, activeIndex }) {
     super();
 
     const activeTab = (activeIndex ? tabs[activeIndex] : tabs[0]) || {};
@@ -45,38 +47,36 @@ class TabbedMetric extends Component {
     };
   }
 
-  _tabTo (activeTab) {
+  _tabTo(activeTab) {
     this.setState({ activeTab });
   }
 
-  _getActiveTab () {
+  _getActiveTab() {
     const { activeTab } = this.state;
     const { tabs } = this.props;
 
     return findWhere(tabs, { key: activeTab });
   }
 
-  _renderTab ({ key, name, onClick, ...tab }) {
+  _renderTab({ key, name, onClick, ...tab }) {
     const { activeTab } = this.state;
-    const {
-      fullWidth,
-      breakLine,
-      smallTitle,
-    } = this.props;
+    const { fullWidth, breakLine, smallTitle } = this.props;
 
-    const metrics = [{
-      key,
-      name,
-      ...tab,
-    }];
+    const metrics = [
+      {
+        key,
+        name,
+        ...tab
+      }
+    ];
 
     const classname = classNames(styles.metricsContainer, {
       [styles.active]: activeTab === key,
-      [styles.minWidth]: !fullWidth,
+      [styles.minWidth]: !fullWidth
     });
 
     const tabContainerClassname = classNames(styles.tabContainer, {
-      [styles.fullWidth]: fullWidth,
+      [styles.fullWidth]: fullWidth
     });
 
     const handleClick = () => {
@@ -88,11 +88,7 @@ class TabbedMetric extends Component {
     };
 
     return (
-      <div
-        key={key}
-        onClick={handleClick}
-        className={tabContainerClassname}
-      >
+      <div key={key} onClick={handleClick} className={tabContainerClassname}>
         <MetricsCard
           metrics={metrics}
           breakLine={breakLine}
@@ -107,42 +103,38 @@ class TabbedMetric extends Component {
     const { fullWidth } = this.props;
 
     const classnames = classNames(styles.tabs, {
-      [styles.fullWidth]: fullWidth,
+      [styles.fullWidth]: fullWidth
     });
 
-    return Boolean(tabs.length) && (
-      <div className={classnames}>
-        { tabs.map(tab => this._renderTab(tab)) }
-      </div>
+    return (
+      Boolean(tabs.length) && (
+        <div className={classnames}>
+          {tabs.map(tab => this._renderTab(tab))}
+        </div>
+      )
     );
   };
 
-  render () {
-    const {
-      tabs,
-      lookback,
-      onChangeLookback,
-    } = this.props;
+  render() {
+    const { tabs, lookback, onChangeLookback } = this.props;
 
     const activeTab = this._getActiveTab();
 
     return (
       <div className={styles.container}>
         <div className={styles.header}>
-          { this.renderTabs(tabs) }
+          {this.renderTabs(tabs)}
           {onChangeLookback && (
             <div className={styles.lookbackSelector}>
-              <Select	
+              <Select
                 value={lookback}
-                options={LOOKBACK_OPTIONS}	
-                onChange={onChangeLookback}	
+                options={LOOKBACK_OPTIONS}
+                onChange={onChangeLookback}
               />
             </div>
           )}
         </div>
-        <div>
-          {activeTab.render()}
-        </div>
+        <div>{activeTab.render()}</div>
       </div>
     );
   }

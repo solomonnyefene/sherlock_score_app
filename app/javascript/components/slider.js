@@ -21,33 +21,31 @@ class Slider extends Component {
     afterUpdate: noop
   };
 
-  constructor ({ value }) {
+  constructor({ value }) {
     super();
     this.state = { value };
   }
 
-  _updateValue (value) {
+  _updateValue(value) {
     const { onChange } = this.props;
-    
+
     this.setState({ value });
     onChange(value);
   }
 
-  _afterUpdated (value) {
+  _afterUpdated(value) {
     const { afterUpdate } = this.props;
     afterUpdate(value);
   }
 
   // NOTE: "value" is used in props, state, and in the input handler
-  render () {
+  render() {
     const { name, min, max, step, trackLabels } = this.props;
-    const width = this.state.value / max * 100 + '%';
+    const width = (this.state.value / max) * 100 + '%';
 
     return (
       <div className={styles.container}>
-        <h3 className={styles.header}>
-          {name}
-        </h3>
+        <h3 className={styles.header}>{name}</h3>
         <input
           className={styles.rangeInput}
           type="range"
@@ -62,9 +60,11 @@ class Slider extends Component {
         <div className={styles.bar}>
           <div className={styles.fill} style={{ width }} />
         </div>
-        {trackLabels.map((label, index) =>
-          <label key={index} className={styles.label}>{label}</label>
-        )}
+        {trackLabels.map((label, index) => (
+          <label key={index} className={styles.label}>
+            {label}
+          </label>
+        ))}
       </div>
     );
   }

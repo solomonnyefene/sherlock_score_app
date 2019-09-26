@@ -21,20 +21,18 @@ class Index extends React.Component {
     alerts: PropTypes.array,
     loading: PropTypes.bool,
     toggleLive: PropTypes.func,
-    deleteAlert: PropTypes.func,
+    deleteAlert: PropTypes.func
   };
 
   state = {
     alerts: [],
     loading: false,
     toggleLive: noop,
-    deleteAlert: noop,
+    deleteAlert: noop
   };
 
   mapAlerts = () => {
-    const {
-      alerts,
-    } = this.props;
+    const { alerts } = this.props;
 
     return map(alerts, alert => {
       const {
@@ -44,7 +42,7 @@ class Index extends React.Component {
         type,
         channel,
         frequency,
-        slack_channel_name,
+        slack_channel_name
       } = alert;
 
       return {
@@ -53,16 +51,16 @@ class Index extends React.Component {
         live,
         channel: {
           type: channel,
-          label: channel === 'slack' ? `#${slack_channel_name}` : '',
+          label: channel === 'slack' ? `#${slack_channel_name}` : ''
         },
         trigger: {
           type,
-          label: LABEL_TRIGGER_TYPES[type],
+          label: LABEL_TRIGGER_TYPES[type]
         },
         frequency: {
           type: frequency,
-          label: frequency,
-        },
+          label: frequency
+        }
       };
     });
   };
@@ -79,23 +77,14 @@ class Index extends React.Component {
   );
 
   render() {
-    const {
-      alerts,
-      loading,
-      toggleLive,
-      deleteAlert,
-    } = this.props;
+    const { alerts, loading, toggleLive, deleteAlert } = this.props;
 
     return (
       <Fragment>
         <PageHeader
           box
-          title={
-            <PageTitle value="Alerts" />
-          }
-          actions={[
-            this.renderNewButton(),
-          ]}
+          title={<PageTitle value="Alerts" />}
+          actions={[this.renderNewButton()]}
         />
         <div className={styles.container}>
           <Card className={styles.tableCard}>
@@ -106,16 +95,18 @@ class Index extends React.Component {
                 toggleLive={toggleLive}
                 deleteAlert={deleteAlert}
               />
-            ) : !loading && (
-              <div className={styles.emptyContainer}>
-                <div className={styles.title}>
-                  You don't have any alerts yet
+            ) : (
+              !loading && (
+                <div className={styles.emptyContainer}>
+                  <div className={styles.title}>
+                    You don't have any alerts yet
+                  </div>
+                  <div className={styles.subtitle}>
+                    Get real-time and daily notifications on key events
+                  </div>
+                  {this.renderNewButton()}
                 </div>
-                <div className={styles.subtitle}>
-                  Get real-time and daily notifications on key events
-                </div>
-                { this.renderNewButton() }
-              </div>
+              )
             )}
           </Card>
         </div>

@@ -1,5 +1,3 @@
-import { traitsStore, } from './traits';
+import { traitsStore } from './traits';
 
-export {
-  traitsStore,
-};
+export { traitsStore };

@@ -5,16 +5,14 @@ import ConnectSegmentComponent from 'features/registration/components/connect_se
 
 class ConnectSegment extends React.Component {
   static propTypes = {
-    apiKey: PropTypes.string.isRequired,
+    apiKey: PropTypes.string.isRequired
   };
 
   render() {
     const { apiKey } = this.props;
 
-    return (
-      <ConnectSegmentComponent apiKey={apiKey} />
-    );
-  };
+    return <ConnectSegmentComponent apiKey={apiKey} />;
+  }
 }
 
 export default ConnectSegment;

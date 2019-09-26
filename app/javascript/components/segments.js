@@ -6,71 +6,69 @@ import Badge from 'components/badge';
 import styles from './segments.module.scss';
 import {
   usersSegmentPath,
-  accountsSegmentPath,
+  accountsSegmentPath
 } from 'features/segments/routes/helpers';
 
 class Segments extends Component {
   static propTypes = {
     label: PropTypes.string,
-    segments: PropTypes.array,
+    segments: PropTypes.array
   };
 
   static defaultProps = {
-    label: 'account',
+    label: 'account'
   };
 
   state = {
     clickedSegment: null,
-    redirectToSegment: false,
+    redirectToSegment: false
   };
 
   _handleClick = segmentId => {
     this.setState({
       clickedSegment: segmentId,
-      redirectToSegment: true,
+      redirectToSegment: true
     });
   };
-  
-  render () {
-    const {
-      clickedSegment,
-      redirectToSegment,
-    } = this.state;
 
-    const {
-      label,
-      segments,
-    } = this.props;
+  render() {
+    const { clickedSegment, redirectToSegment } = this.state;
+
+    const { label, segments } = this.props;
 
     if (redirectToSegment) {
       return (
-        <Redirect to={{
-          pathname: label === 'user' ? usersSegmentPath() : accountsSegmentPath(),
-          search: `?segment=${clickedSegment}`
-        }} />
+        <Redirect
+          to={{
+            pathname:
+              label === 'user' ? usersSegmentPath() : accountsSegmentPath(),
+            search: `?segment=${clickedSegment}`
+          }}
+        />
       );
     }
 
     let content = <p>-</p>;
 
-    content = !segments || !segments.length
-      ? <p>No segments yet for this {label}.</p>
-      : segments.map(segment => (
-        <div
-          key={segment.id}
-          className={styles.segment}
-          onClick={() => this._handleClick(segment.id)}
-        >
-          <Badge>{segment.name}</Badge>
-        </div>
-      ));
-  
+    content =
+      !segments || !segments.length ? (
+        <p>No segments yet for this {label}.</p>
+      ) : (
+        segments.map(segment => (
+          <div
+            key={segment.id}
+            className={styles.segment}
+            onClick={() => this._handleClick(segment.id)}
+          >
+            <Badge>{segment.name}</Badge>
+          </div>
+        ))
+      );
+
     return (
       <div className={styles.segmentsContainer}>
         <h5>Segments</h5>
-        <div className={styles.segments}>
-          {content}
-        </div>
+        <div className={styles.segments}>{content}</div>
       </div>
     );
   }

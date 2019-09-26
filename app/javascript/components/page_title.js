@@ -16,12 +16,14 @@ class PageTitle extends Component {
     editable: PropTypes.bool,
     clickable: PropTypes.bool,
     small: PropTypes.bool,
-    badges: PropTypes.arrayOf(PropTypes.shape({
-      text: PropTypes.string.isRequired,
-      type: PropTypes.string,
-      style: PropTypes.object,
-      className: PropTypes.string,
-    })),
+    badges: PropTypes.arrayOf(
+      PropTypes.shape({
+        text: PropTypes.string.isRequired,
+        type: PropTypes.string,
+        style: PropTypes.object,
+        className: PropTypes.string
+      })
+    )
   };
 
   static defaultProps = {
@@ -31,13 +33,13 @@ class PageTitle extends Component {
     editable: false,
     clickable: false,
     small: false,
-    badges: [],
+    badges: []
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
-    this.inputRef = React.createRef();    
+    this.inputRef = React.createRef();
   }
 
   onKeyPress = e => {
@@ -57,21 +59,16 @@ class PageTitle extends Component {
   };
 
   renderInput = () => {
-    const {
-      small,
-      editable,
-      clickable,
-      value,
-    } = this.props;
+    const { small, editable, clickable, value } = this.props;
 
     const style = {
-      fontSize: parseInt(styles.inputFontSize),
+      fontSize: parseInt(styles.inputFontSize)
     };
 
     const inputClasses = classnames(styles.title, {
       [styles.small]: small,
       [styles.clickable]: clickable,
-      [styles.editable]: editable,
+      [styles.editable]: editable
     });
 
     return (
@@ -89,30 +86,21 @@ class PageTitle extends Component {
   };
 
   renderEdit = () => {
-    const {
-      editable,
-    } = this.props;
+    const { editable } = this.props;
 
     if (!editable) {
       return null;
     }
 
     return (
-      <div
-        className={styles.edit}
-        onClick={this.onClickEdit}
-      >
+      <div className={styles.edit} onClick={this.onClickEdit}>
         <Icon icon={Icon.EDIT} />
       </div>
     );
   };
 
-  
-
   renderBadges = () => {
-    const {
-      badges,
-    } = this.props;
+    const { badges } = this.props;
 
     if (!badges.length) {
       return null;
@@ -120,7 +108,7 @@ class PageTitle extends Component {
 
     return (
       <div className={styles.bagdesContainer}>
-        { badges.map((props, index) => (
+        {badges.map((props, index) => (
           <Badge key={index} {...props}>
             {props.text}
           </Badge>
@@ -129,21 +117,18 @@ class PageTitle extends Component {
     );
   };
 
-  render () {
-    const {
-      badges,
-      editable,
-    } = this.props;
+  render() {
+    const { badges, editable } = this.props;
 
     const hasBadges = Boolean(badges.length);
 
     return (
       <div className={styles.container}>
-        { this.renderInput() }
-        { (editable || hasBadges) && (
+        {this.renderInput()}
+        {(editable || hasBadges) && (
           <div className={styles.extraContainer}>
-            { this.renderEdit() }
-            { this.renderBadges() }
+            {this.renderEdit()}
+            {this.renderBadges()}
           </div>
         )}
       </div>

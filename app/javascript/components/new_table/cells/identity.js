@@ -8,7 +8,7 @@ import Avatar from 'components/avatar';
 import ExternalProfileLink from 'components/external_profile_link';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
@@ -16,16 +16,11 @@ const stores = {
 @withRouter
 class Identity extends Component {
   static defaultProps = {
-    onClick: () => {},
+    onClick: () => {}
   };
 
   handleClick = () => {
-    const {
-      value,
-      history,
-      scoresStore,
-      onClick,
-    } = this.props;
+    const { value, history, scoresStore, onClick } = this.props;
 
     const id = value && value.id;
 
@@ -36,38 +31,44 @@ class Identity extends Component {
   renderExternalLink = () => {
     const { value } = this.props;
 
-    return value && value.connected_urls && (
-      <ExternalProfileLink
-        connectedUrls={value.connected_urls}
-        containerClassName={styles.externalLink}
-      />
+    return (
+      value &&
+      value.connected_urls && (
+        <ExternalProfileLink
+          connectedUrls={value.connected_urls}
+          containerClassName={styles.externalLink}
+        />
+      )
     );
   };
 
-  render () {
+  render() {
     const { value } = this.props;
 
     let trackingId, name, displayName, displayNameWithGroup;
-    let email = value
+    let email = value;
 
     if (typeof value === 'object') {
-      email = value.email
-      name = value.name
-      trackingId = value.tracking_id
+      email = value.email;
+      name = value.name;
+      trackingId = value.tracking_id;
       displayName = value.display_name_with_group;
       displayNameWithGroup = value.display_name_with_group;
     }
 
     return (
-      <div
-        onClick={this.handleClick}  
-        className={styles.wrapper}
-      >
+      <div onClick={this.handleClick} className={styles.wrapper}>
         <Avatar className={styles.avatar} email={email} />
-        <div className={styles.email}>{displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}</div>
+        <div className={styles.email}>
+          {displayNameWithGroup ||
+            displayName ||
+            name ||
+            email ||
+            trackingId || <i>No email trait</i>}
+        </div>
         {this.renderExternalLink()}
       </div>
-    )
+    );
   }
 }
 

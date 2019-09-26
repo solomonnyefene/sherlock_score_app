@@ -4,8 +4,8 @@ import Select from 'react-select';
 import unescape from 'unescape';
 
 import { track } from 'util/track';
-import useFetch, { method } from "util/hooks/use_fetch";
-import { segmentationPath } from "features/segmentation/routes/helpers";
+import useFetch, { method } from 'util/hooks/use_fetch';
+import { segmentationPath } from 'features/segmentation/routes/helpers';
 import traitsStore from 'features/traits/stores/traits';
 import GroupButton from 'components/group_button';
 import Graph from 'features/segmentation/components/graph';
@@ -21,13 +21,14 @@ const Segmentation = ({ scope, segmentId }) => {
   const traitOptions = scopedTraits
     .filter(trait => !trait.name.startsWith('sherlock_'))
     .map(trait => ({
-      value: trait.id, label: unescape(trait.name),
+      value: trait.id,
+      label: unescape(trait.name)
     }));
 
-  const [trait, setTrait] = useState(null)
-  const [active, setActive] = useState(true)
+  const [trait, setTrait] = useState(null);
+  const [active, setActive] = useState(true);
 
-  const [response = {values: []}, isLoading, isError, doUpdate] = useFetch({
+  const [response = { values: [] }, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
     url: segmentationPath({
       trait: trait && trait.value,
@@ -35,14 +36,14 @@ const Segmentation = ({ scope, segmentId }) => {
       active,
       segment: segmentId
     }),
-    condition: () => trait,
+    condition: () => trait
   });
 
-  useEffect(doUpdate, [trait, active, segmentId])
+  useEffect(doUpdate, [trait, active, segmentId]);
 
-  const data = response.values || []
+  const data = response.values || [];
 
-  const displayScope = scope === USER ? 'user' : 'account'
+  const displayScope = scope === USER ? 'user' : 'account';
 
   const changeTrait = newTrait => {
     track(`Segment segmented - ${displayScope}`);
@@ -76,23 +77,24 @@ const Segmentation = ({ scope, segmentId }) => {
         <section className={styles.dataSection}>
           <header>
             <h5>
-              {response.total} trait value{response.total === 1 ? '' : 's'}
+              {response.total} trait value
+              {response.total === 1 ? '' : 's'}
             </h5>
             <aside>
               <GroupButton
-                  onClick={setActive}
-                  value={active}
-                  className={styles.customGroup}
-                  buttons={[
-                    {
-                      title: `Active ${displayScope}s`,
-                      value: true
-                    },
-                    {
-                      title: `Total ${displayScope}s`,
-                      value: false
-                    }
-                  ]}
+                onClick={setActive}
+                value={active}
+                className={styles.customGroup}
+                buttons={[
+                  {
+                    title: `Active ${displayScope}s`,
+                    value: true
+                  },
+                  {
+                    title: `Total ${displayScope}s`,
+                    value: false
+                  }
+                ]}
               />
             </aside>
           </header>
@@ -107,16 +109,16 @@ const Segmentation = ({ scope, segmentId }) => {
         </section>
       )}
     </div>
-  )
-}
+  );
+};
 
 Segmentation.propTypes = {
   scope: PropTypes.oneOf(['group', 'user']).isRequired,
-  segmentId: PropTypes.number,
+  segmentId: PropTypes.number
 };
 
 Segmentation.defaultProps = {
-  segmentId: 0,
+  segmentId: 0
 };
 
 export default Segmentation;

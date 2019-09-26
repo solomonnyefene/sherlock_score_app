@@ -1,24 +1,24 @@
-import PropTypes from "prop-types";
-import React, { Component } from "react";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
-import { withRouter } from "react-router-dom";
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
-import "./FontAwesome";
-import ConnectSegment from "features/registration/containers/connect_segment";
-import Footer from "components/layout/footer";
-import Header from "components/layout/header";
-import NewScore from "features/score/containers/new";
-import NoDataYet from "components/blank";
-import Paywall from "views/paywall";
-import Registration from "features/registration/containers/index";
-import Router from "./Router";
-import ScoreStatus from "components/score_status";
-import ScoreUpdating from "features/score/containers/updating";
-import { injectStores } from "lib/stores";
+import './FontAwesome';
+import ConnectSegment from 'features/registration/containers/connect_segment';
+import Footer from 'components/layout/footer';
+import Header from 'components/layout/header';
+import NewScore from 'features/score/containers/new';
+import NoDataYet from 'components/blank';
+import Paywall from 'views/paywall';
+import Registration from 'features/registration/containers/index';
+import Router from './Router';
+import ScoreStatus from 'components/score_status';
+import ScoreUpdating from 'features/score/containers/updating';
+import { injectStores } from 'lib/stores';
 
 const stores = {
-  currentProductStore: "currentProductStore",
-  scoresStore: "scoresStore"
+  currentProductStore: 'currentProductStore',
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
@@ -71,9 +71,10 @@ class App extends Component {
       if (scores.find(score => score.id === urlId)) {
         scoresStore.currentScoreId = urlId;
       } else {
-        const { id: fallbackId } = scores.find(score => score.default) || scores[0];
+        const { id: fallbackId } =
+          scores.find(score => score.default) || scores[0];
         scoresStore.currentScoreId = fallbackId;
-        if (history.location.pathname.startsWith("/score")) {
+        if (history.location.pathname.startsWith('/score')) {
           history.push(`/scores/${fallbackId}/dashboard`);
         }
       }

@@ -8,7 +8,7 @@ import styles from 'features/dashboard/components/summary.module.scss';
 const HUMANIZE = {
   1: 'Daily',
   7: 'Weekly',
-  30: 'Monthly',
+  30: 'Monthly'
 };
 
 class Summary extends Component {
@@ -17,33 +17,39 @@ class Summary extends Component {
     totalScore: PropTypes.number,
     totalScoreOverTime: PropTypes.array.isRequired,
     averageScore: PropTypes.number,
-    totalActiveUsers: PropTypes.number,
+    totalActiveUsers: PropTypes.number
   };
 
   static defaultProps = {
     totalScore: 0,
     averageScore: 0,
-    totalActiveUsers: 0,
+    totalActiveUsers: 0
   };
 
-  render () {
-    const { lookback, totalScore, totalScoreOverTime, averageScore, totalActiveUsers } = this.props;
+  render() {
+    const {
+      lookback,
+      totalScore,
+      totalScoreOverTime,
+      averageScore,
+      totalActiveUsers
+    } = this.props;
     const overtime = totalScoreOverTime.slice(0, lookback - 1);
     const trend = overtime.map(datum => datum.total_score).reverse();
     const stats = [
       {
         title: `${HUMANIZE[lookback]} total score`,
         value: numeric(round(totalScore * 100, 0)),
-        trend,
+        trend
       },
       {
         title: `${HUMANIZE[lookback]} average score`,
-        value: round(averageScore * 100, 1),
+        value: round(averageScore * 100, 1)
       },
       {
         title: `${HUMANIZE[lookback]} active users`,
-        value: numeric(totalActiveUsers),
-      },
+        value: numeric(totalActiveUsers)
+      }
     ];
 
     return (

@@ -16,12 +16,11 @@ const path = () => {
   return alertsPath();
 };
 
-const shouldUpdate = (prevProps, props) => (
-  prevProps.product.id !== props.product.id
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.product.id !== props.product.id;
 
 const stores = {
-  alertsStore: 'alertsStore',
+  alertsStore: 'alertsStore'
 };
 
 @withRouter
@@ -29,34 +28,33 @@ const stores = {
 @lookup({ path, shouldUpdate })
 @observer
 class Alerts extends React.Component {
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.state = {
       loading: false,
-      slackChannels: [],
+      slackChannels: []
     };
   }
 
-  componentDidMount () {
+  componentDidMount() {
     this.fetchData();
     track('Alerts list viewed');
   }
 
   fetchData = () => {
-    const {
-      alertsStore,
-    } = this.props;
+    const { alertsStore } = this.props;
 
     this.setState({ loading: true });
 
-    return alertsStore.alerts.loadAlerts()
+    return alertsStore.alerts
+      .loadAlerts()
       .then(() => fetch(slackChannelsPath()))
       .then(response => response.json())
       .then(({ channels }) => {
         this.setState({
           loading: false,
-          slackChannels: channels,
+          slackChannels: channels
         });
       })
       .catch();
@@ -67,7 +65,7 @@ class Alerts extends React.Component {
       .then(() => this.props.reload())
       .then(() => {
         const bodyTrack = this.getBodyTrack(alert);
-        track(live ? 'Alert set live' : 'Alert paused', bodyTrack)
+        track(live ? 'Alert set live' : 'Alert paused', bodyTrack);
       });
   };
 
@@ -75,46 +73,38 @@ class Alerts extends React.Component {
     'Alert name': alert.name,
     'Delivery type': alert.channel.type,
     'Alert type': alert.trigger.type,
-    'Frequency': alert.frequency.type,
-  })
+    Frequency: alert.frequency.type
+  });
 
   deleteAlert = alert => id => {
     return destroy(alertsPath(id))
       .then(() => this.props.reload())
       .then(() => {
         const bodyTrack = this.getBodyTrack(alert);
-        track('Alert deleted', bodyTrack)
+        track('Alert deleted', bodyTrack);
       });
   };
 
   mapAlerts = () => {
-    const {
-      slackChannels,
-    } = this.state;
+    const { slackChannels } = this.state;
 
-    const {
-      lookup,
-    } = this.props;
+    const { lookup } = this.props;
 
     return map(lookup, alert => {
-      const {
-        slack_channel_id: slackId,
-      } = alert;
+      const { slack_channel_id: slackId } = alert;
 
       const channel = find(slackChannels, { id: slackId });
       const channelName = (channel && channel.name) || slackId;
 
       return {
         ...alert,
-        slack_channel_name: channelName,
+        slack_channel_name: channelName
       };
     });
   };
 
   render() {
-    const {
-      loading,
-    } = this.state;
+    const { loading } = this.state;
 
     const alerts = this.mapAlerts();
 

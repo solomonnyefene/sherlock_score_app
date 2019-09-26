@@ -1,11 +1,11 @@
 import React from 'react';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
-import { ALL_COMPARISON_MODES, } from 'features/filters/constants';
+import { ALL_COMPARISON_MODES } from 'features/filters/constants';
 import HumanizeActivationRateOperand from 'features/humanize/components/activation_rate_operand';
 import HumanizeComparisonMode from 'features/humanize/components/comparison_mode';
 
-const HumanizeActivationRateOperandContainer = ({ value, }) => (
+const HumanizeActivationRateOperandContainer = ({ value }) => (
   <HumanizeActivationRateOperand>
     <HumanizeComparisonMode
       comparisonMode={value.comparisonMode}
@@ -18,7 +18,7 @@ const HumanizeActivationRateOperandContainer = ({ value, }) => (
 );
 
 HumanizeActivationRateOperandContainer.propTypes = {
-  value: MobxTypes.observableObject.isRequired,
+  value: MobxTypes.observableObject.isRequired
 };
 
 export default observer(HumanizeActivationRateOperandContainer);

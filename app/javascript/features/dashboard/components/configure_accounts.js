@@ -8,13 +8,13 @@ import styles from './configure_accounts.module.scss';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
 export default class ConfigureAccounts extends React.Component {
   static propTypes = {
-    className: PropTypes.string,
+    className: PropTypes.string
   };
 
   render() {
@@ -30,13 +30,16 @@ export default class ConfigureAccounts extends React.Component {
           See your most (and least) engaged accounts
         </div>
         <div className={styles.subtitle}>
-          Get started by mapping the properties where your account data is stored.
+          Get started by mapping the properties where your account data is
+          stored.
         </div>
         <div className={styles.save}>
-          <Button to={{
-            pathname: `/scores/${scoreId}/accounts`,
-            state: { configureAccounts: true }
-          }}>
+          <Button
+            to={{
+              pathname: `/scores/${scoreId}/accounts`,
+              state: { configureAccounts: true }
+            }}
+          >
             Configure account mapping
           </Button>
         </div>

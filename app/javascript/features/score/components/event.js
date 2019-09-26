@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 import { noop } from 'lodash';
 import cx from 'classnames';
 import MaterialIcon from 'material-icons-react';
@@ -16,27 +16,24 @@ class Event extends Component {
     name: PropTypes.string.isRequired,
     weighted: PropTypes.bool,
     onClick: PropTypes.func,
-    disabled: PropTypes.bool,
+    disabled: PropTypes.bool
   };
 
   static defaultProps = {
     onClick: noop,
     weighted: false,
-    disabled: false,
+    disabled: false
   };
 
-  render () {
-    const {
-      name,
-      count,
-      weighted,
-      onClick,
-      disabled
-    } = this.props;
+  render() {
+    const { name, count, weighted, onClick, disabled } = this.props;
 
     return (
       <li
-        className={cx(styles.item, { [styles.weighted]: weighted, [styles.disabled]: !weighted && disabled })}
+        className={cx(styles.item, {
+          [styles.weighted]: weighted,
+          [styles.disabled]: !weighted && disabled
+        })}
         onClick={!weighted && disabled ? noop : onClick}
       >
         <div className={styles.content}>
@@ -46,20 +43,16 @@ class Event extends Component {
             icon={weighted ? 'check' : 'add'}
           />
           {name}
-          <div 
+          <div
             data-tip
             data-for={name}
             className={cx(styles.badge, { [styles.weighted]: weighted })}
           >
-            { numeral(count).format('0a') }
+            {numeral(count).format('0a')}
           </div>
-          <ReactTooltip
-            id={name}
-            effect="solid"
-            place="bottom"
-          >
+          <ReactTooltip id={name} effect="solid" place="bottom">
             <strong>Number of events ever: </strong>
-            { numeric(count) }
+            {numeric(count)}
           </ReactTooltip>
         </div>
       </li>

@@ -1,7 +1,11 @@
 import React, { Suspense } from 'react';
 import Select from 'react-select';
 
-import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
+import {
+  Section,
+  SectionTitle,
+  SectionContent
+} from 'features/alerts/components/show/step';
 import AddToSlackButton from 'features/alerts/assets/add-to-slack.svg';
 import styles from './slack.module.scss';
 import channelService from './channel_service';
@@ -27,7 +31,7 @@ const MissingSlackIntegration = () => (
 );
 
 const ChannelSelector = ({ stepData, stepProgress }) => {
-  const slack = channelService[stepData.value.key](stepData, stepProgress)
+  const slack = channelService[stepData.value.key](stepData, stepProgress);
 
   if (slack.isError) {
     return <MissingSlackIntegration />;

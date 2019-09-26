@@ -1,6 +1,6 @@
-import Modal from "./modal";
-import React from "react";
-import { noop } from "lodash";
+import Modal from './modal';
+import React from 'react';
+import { noop } from 'lodash';
 
 export default ({
   message,
@@ -16,16 +16,16 @@ export default ({
         onClose();
         onConfirm();
       },
-      text: "Confirm",
-      varienty: "primary"
+      text: 'Confirm',
+      varienty: 'primary'
     },
     {
       onClick: () => {
         onClose();
         onCancel();
       },
-      text: "Cancel",
-      varienty: "normal"
+      text: 'Cancel',
+      varienty: 'normal'
     }
   ];
 

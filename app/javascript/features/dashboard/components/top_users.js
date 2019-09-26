@@ -20,22 +20,22 @@ const COLUMNS = [
   {
     name: 'Score',
     type: 'donut',
-    render: ({ score }) => round((score * 100), 1)
+    render: ({ score }) => round(score * 100, 1)
   },
   {
     name: 'Change',
     type: 'scoreChange',
     render: identity
-  },
+  }
 ];
 
 class TopUsers extends Component {
   static propTypes = {
     topUsers: PropTypes.array.isRequired,
-    className: PropTypes.string,
+    className: PropTypes.string
   };
 
-  _renderContents () {
+  _renderContents() {
     const { topUsers } = this.props;
 
     if (topUsers.length === 0) {
@@ -51,7 +51,7 @@ class TopUsers extends Component {
     return <Table data={topUsers} columns={COLUMNS} />;
   }
 
-  render () {
+  render() {
     return (
       <div className={classnames(styles.container, this.props.className)}>
         <h1 className={styles.header}>Top users</h1>

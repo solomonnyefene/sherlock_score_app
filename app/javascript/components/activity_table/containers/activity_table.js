@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 
 import lookup from 'decorators/simple_lookup_with_pagination';
@@ -18,14 +18,13 @@ const path = ({ scope, order, by, limit, offset, lookback, segmentId }) => {
     limit,
     offset,
     lookback,
-    segmentId,
+    segmentId
   });
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segmentId !== props.segmentId)
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
+  prevProps.segmentId !== props.segmentId;
 
 const defaults = () => ({
   order: 'DESC',
@@ -57,15 +56,13 @@ class ActivityTableContainer extends React.Component {
   };
 
   componentDidMount() {
-    const {
-      scope,
-    } = this.props;
+    const { scope } = this.props;
     const scopeName = scope === 'group' ? 'account' : scope;
 
     track(`${titleize(scopeName)} activity breakdown viewed`);
   }
 
-  render () {
+  render() {
     const {
       scope,
       lookup,
@@ -75,7 +72,7 @@ class ActivityTableContainer extends React.Component {
       totalActiveCount,
       offset,
       handleSort,
-      handleOffset,
+      handleOffset
     } = this.props;
 
     let data = [];

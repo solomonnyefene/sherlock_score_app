@@ -9,15 +9,17 @@ import styles from './trait_list.module.scss';
 
 export default class TraitList extends React.Component {
   static propTypes = {
-    traits: PropTypes.arrayOf(PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      value: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.number,
-        PropTypes.node
-      ]).isRequired,
-      visible: PropTypes.bool
-    })).isRequired,
+    traits: PropTypes.arrayOf(
+      PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        value: PropTypes.oneOfType([
+          PropTypes.string,
+          PropTypes.number,
+          PropTypes.node
+        ]).isRequired,
+        visible: PropTypes.bool
+      })
+    ).isRequired,
     className: PropTypes.string
   };
 
@@ -29,25 +31,30 @@ export default class TraitList extends React.Component {
     showMore: false
   };
 
-  toggleShowMore () {
+  toggleShowMore() {
     this.setState({ showMore: !this.state.showMore });
   }
 
-  getHref (value) {
-    return (startsWith(value, 'https://')
-      || startsWith(value, 'http://')) ? value : null;
+  getHref(value) {
+    return startsWith(value, 'https://') || startsWith(value, 'http://')
+      ? value
+      : null;
   }
 
-  render () {
+  render() {
     const { traits, className } = this.props;
     const { showMore } = this.state;
     let showMoreText;
 
     if (some(traits, trait => !trait.visible)) {
-      showMoreText = this.state.showMore ? 'Show less traits' : 'Show more traits';
+      showMoreText = this.state.showMore
+        ? 'Show less traits'
+        : 'Show more traits';
     }
 
-    const visibleTraits = showMore ? traits : traits.filter(trait => trait.visible);
+    const visibleTraits = showMore
+      ? traits
+      : traits.filter(trait => trait.visible);
 
     return (
       <div className={styles.traitsContainer}>
@@ -58,7 +65,9 @@ export default class TraitList extends React.Component {
               className={classNames(styles.trait, trait.className)}
               key={trait.id || trait.name}
             >
-              <div><TruncatedText value={trait.name} /></div>
+              <div>
+                <TruncatedText value={trait.name} />
+              </div>
               <div>
                 <TruncatedText
                   value={trait.value}
@@ -67,7 +76,7 @@ export default class TraitList extends React.Component {
               </div>
             </div>
           ))}
-          { showMoreText && (
+          {showMoreText && (
             <div
               className={styles.showMore}
               onClick={() => this.toggleShowMore()}
@@ -77,6 +86,6 @@ export default class TraitList extends React.Component {
           )}
         </div>
       </div>
-    )
+    );
   }
 }

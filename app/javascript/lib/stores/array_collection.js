@@ -1,11 +1,13 @@
-import { action, computed, observable, } from 'mobx';
+import { action, computed, observable } from 'mobx';
 import BaseModel from './model';
 
 class ArrayCollection {
   static Model = BaseModel;
-  @observable registry = observable.array();
+  @observable
+  registry = observable.array();
 
-  @computed get items() {
+  @computed
+  get items() {
     return this.registry;
   }
 
@@ -15,7 +17,7 @@ class ArrayCollection {
   }
 
   initModel(data) {
-    const { Model, } = this.constructor;
+    const { Model } = this.constructor;
     return new Model(this, data);
   }
 

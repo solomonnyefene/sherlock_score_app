@@ -1,5 +1,5 @@
-import React from "react";
-import Table from "components/new_table";
+import React from 'react';
+import Table from 'components/new_table';
 
 const LIST_LIMIT = 10;
 

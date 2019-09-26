@@ -16,15 +16,15 @@ class ProfileTab extends Component {
     user: PropTypes.object.isRequired
   };
 
-  _renderField (props) {
+  _renderField(props) {
     return <Field {...props} />;
   }
 
-  _editWithDevise () {
+  _editWithDevise() {
     window.location.href = '/users/edit';
   }
 
-  render () {
+  render() {
     const { history } = this.props;
     const { user } = this.context;
     const fields = [
@@ -51,13 +51,13 @@ class ProfileTab extends Component {
       }
     ];
 
-    return(
+    return (
       <div className={styles.container}>
-        <Notice ref={notice => this._notice = notice} />
+        <Notice ref={notice => (this._notice = notice)} />
         <h2 className={styles.header}>My Profile</h2>
         <ul>{fields.map(this._renderField)}</ul>
       </div>
-    )
+    );
   }
 }
 

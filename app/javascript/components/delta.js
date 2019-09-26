@@ -21,9 +21,12 @@ export default ({
   }
 
   const positiveDelta = improvement(current, previous) > 0;
-  const classes = classnames({
-    [styles.number]: true
-  }, className);
+  const classes = classnames(
+    {
+      [styles.number]: true
+    },
+    className
+  );
 
   const deltaStyle = {
     color: positiveDelta ? positiveColor : negativeColor
@@ -36,5 +39,5 @@ export default ({
       </span>
       {'  '} {!period ? null : `vs ${period}`}
     </React.Fragment>
-  )
+  );
 };

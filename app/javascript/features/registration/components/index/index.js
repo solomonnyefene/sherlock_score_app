@@ -22,18 +22,18 @@ const ROLE_OPTIONS = [
   { label: 'Marketing', value: 'Marketing' },
   { label: 'Customer Success', value: 'Customer Success' },
   { label: 'Sales', value: 'Sales' },
-  { label: 'Other', value: 'Other' },
+  { label: 'Other', value: 'Other' }
 ];
 
 class Index extends React.Component {
   static propTypes = {
     userName: PropTypes.string,
-    onSubmit: PropTypes.func,
+    onSubmit: PropTypes.func
   };
 
   static defaultProps = {
     userName: '',
-    onSubmit: noop,
+    onSubmit: noop
   };
 
   constructor(props) {
@@ -41,17 +41,17 @@ class Index extends React.Component {
 
     this.state = {
       role: '',
-      company: '',
+      company: ''
     };
-  };
+  }
 
   handleSubmit = () => {
     const { role, company } = this.state;
 
     return this.props.onSubmit({
       company,
-      role: role.value,
-    })
+      role: role.value
+    });
   };
 
   renderTestimonial = () => (
@@ -59,12 +59,13 @@ class Index extends React.Component {
       author="Wade Warren"
       company="CEO @Resource.io"
       image={WadeWarren}
-      quote={(
+      quote={
         <span>
           Sherlock helps us <b>prioritize</b> the right accounts, <b>build </b>
-          the most important features and <b>engage</b> customers struggling to adopt.
+          the most important features and <b>engage</b> customers struggling to
+          adopt.
         </span>
-      )}
+      }
     />
   );
 
@@ -79,14 +80,18 @@ class Index extends React.Component {
     const selectClasses = base => ({
       ...base,
       border: 'none',
-      background: 'transparent',
+      background: 'transparent'
     });
 
     return (
       <div className={styles.formContainer}>
         <div className={styles.formTitle}>
           <h3>{`Excellent, ${userName}!`}</h3>
-          <h1>Tell us a little more<br />for tailored support</h1>
+          <h1>
+            Tell us a little more
+            <br />
+            for tailored support
+          </h1>
         </div>
         <div className={styles.field}>
           <ReactSelect
@@ -114,32 +119,27 @@ class Index extends React.Component {
             Continue
           </Button>
         </div>
-        <Progress
-          currentStep={2}
-          stepsLength={5}
-        />
+        <Progress currentStep={2} stepsLength={5} />
       </div>
     );
   };
 
   render() {
     return (
-      <SidePanelContainer
-        rightPanelContent={this.renderTestimonial()}
-      >
+      <SidePanelContainer rightPanelContent={this.renderTestimonial()}>
         <ResponsiveLogo image={SherlockLogo} />
         <div className={styles.topMarketingText}>
           <h1>Try free for 17 days</h1>
           <h3>No credit card required</h3>
         </div>
-        { this.renderForm() }
+        {this.renderForm()}
         <div className={styles.bottomMarketingText}>
           <h3>No credit card required</h3>
           <h1>Try Sherlock free for 17 days</h1>
         </div>
       </SidePanelContainer>
     );
-  };
+  }
 }
 
 export default Index;

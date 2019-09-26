@@ -18,14 +18,14 @@ class SegmentsTable extends Component {
     handleDelete: PropTypes.func,
     scope: PropTypes.string.isRequired,
     isLoading: PropTypes.bool,
-    handleSort: PropTypes.func,
+    handleSort: PropTypes.func
   };
 
   static defaultProps = {
     handleEdit: noop,
     handleDelete: noop,
     handleSort: noop,
-    isLoading: false,
+    isLoading: false
   };
 
   _handleSort = ({ sortBy, sortDirection }) => {
@@ -34,16 +34,14 @@ class SegmentsTable extends Component {
     handleSort({ by: sortBy, order: sortDirection });
   };
 
-  _getColumns () {
+  _getColumns() {
     const { scope, handleEdit, handleDelete } = this.props;
 
     return [
       {
         id: 'name',
         name: 'Segment',
-        render: ({ name, id }) => (
-          <Link to={segmentPath({ id })}>{name}</Link>
-        )
+        render: ({ name, id }) => <Link to={segmentPath({ id })}>{name}</Link>
       },
       {
         id: 'count',
@@ -81,11 +79,13 @@ class SegmentsTable extends Component {
     ];
   }
 
-  render () {
+  render() {
     const { segments, isLoading } = this.props;
 
     if (isLoading) {
-      return <LoadingTable rows={segments.length} columns={4} styles={styles} />;
+      return (
+        <LoadingTable rows={segments.length} columns={4} styles={styles} />
+      );
     }
 
     return (

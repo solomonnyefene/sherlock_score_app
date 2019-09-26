@@ -1,5 +1,5 @@
-import React, { Component, } from 'react';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import React, { Component } from 'react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import curry from 'lodash/curry';
 import startsWith from 'lodash/startsWith';
@@ -10,7 +10,7 @@ import { get } from 'util/request_helpers';
 
 const stores = {
   traitsStore: 'traitsStore',
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
@@ -19,7 +19,7 @@ class GroupTraitEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
     traitsStore: MobxTypes.observableObject.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
   };
 
   _handleUpdate = (key, { value }) => {
@@ -28,17 +28,19 @@ class GroupTraitEditorContainer extends Component {
     filter.update({ [key]: value });
   };
 
-  search = (query) => {
+  search = query => {
     const trait = window.encodeURIComponent(this.props.filter.property);
     const { currentScoreId } = this.props.scoresStore;
     const escapedQuery = window.encodeURIComponent(query || '');
     const url = `/app/scores/${currentScoreId}/traits/${trait}/${escapedQuery}?scope=group`;
 
-    return get(url)
-      .then(response => (response && response.results) || [], () => []);
+    return get(url).then(
+      response => (response && response.results) || [],
+      () => []
+    );
   };
 
-  render () {
+  render() {
     const { filter, traitsStore } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
     const traits = traitsStore.traits.alphabetize;
@@ -55,10 +57,7 @@ class GroupTraitEditorContainer extends Component {
         onChangeTrait={curriedUpdate('property')}
         onChangeNegate={curriedUpdate('negate')}
       >
-        <ComparisonEditor
-          getSuggestions={this.search}
-          filter={filter}
-        />
+        <ComparisonEditor getSuggestions={this.search} filter={filter} />
       </GroupTraitEditor>
     );
   }

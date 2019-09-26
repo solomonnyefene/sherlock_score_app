@@ -14,27 +14,27 @@ export default class TruncatedText extends React.Component {
       PropTypes.node
     ]).isRequired
   };
-  
+
   state = {
     overflow: false
   };
 
-  componentDidMount () {
+  componentDidMount() {
     this.checkOverflow();
   }
 
-  componentWillReceiveProps () {
+  componentWillReceiveProps() {
     this.setState({ overflow: false });
   }
 
-  componentDidUpdate () {
+  componentDidUpdate() {
     this.checkOverflow();
   }
 
-  checkOverflow () {
+  checkOverflow() {
     const element = this.textContainer;
 
-    if(!element) {
+    if (!element) {
       return;
     }
 
@@ -44,41 +44,37 @@ export default class TruncatedText extends React.Component {
     }
   }
 
-  setTextContainer = (textContainer) => {
+  setTextContainer = textContainer => {
     this.textContainer = textContainer;
-  }
+  };
 
-  render () {
+  render() {
     const { value, href, aProps } = this.props;
     const { overflow } = this.state;
 
-    if(!isString(value) && !isNumber(value)) {
+    if (!isString(value) && !isNumber(value)) {
       return value;
     }
 
     const hrefProps = {};
-    if(href) {
+    if (href) {
       hrefProps.href = href;
     }
 
     return (
       <div className={styles.tooltipContainer} {...hrefProps}>
-        { overflow && (
-            <TooltipButton
-              size="minimal"
-              theme="transparent"
-              title={value}
-              additionalClassNames={styles.tooltipBtn}
-              element="a"
-              target="_blank"
-              {...hrefProps}
-            />
-          )
-        }
-        <div
-          className={styles.text}
-          ref={ ref => this.setTextContainer(ref) }
-        >
+        {overflow && (
+          <TooltipButton
+            size="minimal"
+            theme="transparent"
+            title={value}
+            additionalClassNames={styles.tooltipBtn}
+            element="a"
+            target="_blank"
+            {...hrefProps}
+          />
+        )}
+        <div className={styles.text} ref={ref => this.setTextContainer(ref)}>
           {value}
         </div>
       </div>

@@ -26,44 +26,38 @@ export default class ActivityTable extends React.Component {
     comparisonBaseName: null,
     comparisonBase: null,
     showUnscored: false,
-    lookback: 7,
+    lookback: 7
   };
 
-  mapDefaultOptions () {
+  mapDefaultOptions() {
     const scopeName = this.getScopeName();
 
     return [
       { id: 0, key: 0, name: `All ${scopeName}s` },
-      { id: -1, key: -1, name: `All active ${scopeName}s` },
+      { id: -1, key: -1, name: `All active ${scopeName}s` }
     ];
-  };
+  }
 
-  mapSegmentOptions () {
-    const {
-      segments,
-    } = this.props;
+  mapSegmentOptions() {
+    const { segments } = this.props;
 
     return map(segments, ({ id, name }) => {
       return {
         id,
         name,
-        key: id,
+        key: id
       };
     });
-  };
+  }
 
   getScopeName = () => {
-    const {
-      scope,
-    } = this.props;
+    const { scope } = this.props;
 
     return scope === 'group' ? 'account' : scope;
   };
 
   getSegmentName(segmentId) {
-    const {
-      segments,
-    } = this.props;
+    const { segments } = this.props;
 
     if (!segmentId) {
       return `All ${this.getScopeName()}s`;
@@ -74,14 +68,10 @@ export default class ActivityTable extends React.Component {
     }
 
     return find(segments, { id: segmentId }).name;
-  };
+  }
 
   getAdoptionTotal(segmentId) {
-    const {
-      segments,
-      totalCount,
-      totalActiveCount,
-    } = this.props;
+    const { segments, totalCount, totalActiveCount } = this.props;
 
     if (!segmentId) {
       return totalCount;
@@ -100,20 +90,15 @@ export default class ActivityTable extends React.Component {
   }
 
   getAdoptionComparisonOptions() {
-    const {
-      segmentId,
-    } = this.props;
+    const { segmentId } = this.props;
 
-    const options = [
-      ...this.mapDefaultOptions(),
-      ...this.mapSegmentOptions(),
-    ];
+    const options = [...this.mapDefaultOptions(), ...this.mapSegmentOptions()];
 
     remove(options, { id: segmentId || 0 });
 
     return {
       options,
-      defaultSegment: segmentId === -1 ? null : -1,
+      defaultSegment: segmentId === -1 ? null : -1
     };
   }
 
@@ -133,7 +118,7 @@ export default class ActivityTable extends React.Component {
             {titleize(name)}
           </Link>
         ),
-        accessor: row => row.name,
+        accessor: row => row.name
       },
       {
         id: 'adoption',
@@ -144,12 +129,12 @@ export default class ActivityTable extends React.Component {
           <NumberCell
             value={
               value
-              ? `${this.getAdoption(value, this.props.segmentId)} %`
-              : null
+                ? `${this.getAdoption(value, this.props.segmentId)} %`
+                : null
             }
           />
         ),
-        accessor: row => row[`total_${this.props.scope}s`],
+        accessor: row => row[`total_${this.props.scope}s`]
       },
       {
         id: 'comparison',
@@ -166,7 +151,9 @@ export default class ActivityTable extends React.Component {
             onComparisonBaseChange={this.handleComparisonBaseChange}
           />
         ),
-        render: ({ row: { id, name, total_users, total_groups, _original } }) => {
+        render: ({
+          row: { id, name, total_users, total_groups, _original }
+        }) => {
           const { comparisonBase, comparisonBaseName } = this.state;
           const { scope, scoreId, segmentId } = this.props;
 
@@ -177,8 +164,12 @@ export default class ActivityTable extends React.Component {
           const value = scope === 'group' ? totalGroups : totalUsers;
 
           const adoption = this.getAdoption(value, segmentId);
-          const baseAdoptionData = comparisonBase ? comparisonBase[eventId] : null;
-          const baseAdoption = baseAdoptionData ? baseAdoptionData.baseAdoption : 0;
+          const baseAdoptionData = comparisonBase
+            ? comparisonBase[eventId]
+            : null;
+          const baseAdoption = baseAdoptionData
+            ? baseAdoptionData.baseAdoption
+            : 0;
 
           return (
             <RateCompare
@@ -191,7 +182,7 @@ export default class ActivityTable extends React.Component {
             />
           );
         },
-        accessor: row => row.id,
+        accessor: row => row.id
       }
     ];
   }
@@ -208,7 +199,7 @@ export default class ActivityTable extends React.Component {
   handleComparisonBaseChange = (comparisonBaseName, comparisonBase) => {
     this.setState({
       comparisonBase,
-      comparisonBaseName,
+      comparisonBaseName
     });
   };
 
@@ -225,9 +216,9 @@ export default class ActivityTable extends React.Component {
   render() {
     const { events, isLoading } = this.props;
 
-    const filteredData = this.state.showUnscored ? events : filter(
-      events, event => event.weight
-    );
+    const filteredData = this.state.showUnscored
+      ? events
+      : filter(events, event => event.weight);
 
     return (
       <div className={styles.tableContainer}>
@@ -248,10 +239,10 @@ export default class ActivityTable extends React.Component {
             defaultSorted={[
               {
                 id: 'adoption',
-                desc: true,
-              },
+                desc: true
+              }
             ]}
-            title='Segment Adoption'
+            title="Segment Adoption"
             getTheadProps={() => ({ className: styles.tableHeader })}
           />
           <div className={styles.unscoredToggle}>

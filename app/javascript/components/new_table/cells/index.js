@@ -33,5 +33,5 @@ export {
   PercentChange,
   RateCompare,
   ScoreChange,
-  AccountLink,
+  AccountLink
 };

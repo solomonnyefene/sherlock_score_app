@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import { find, get, orderBy } from 'lodash';
 import lookup from 'decorators/simple_lookup_with_pagination';
@@ -25,12 +25,12 @@ const defaults = () => ({
   order: 'DESC',
   by: 'average_score',
   limit: 50,
-  offset: 0,
+  offset: 0
 });
 
 const stores = {
   scoresStore: 'scoresStore',
-  segmentsStore: 'segmentsStore',
+  segmentsStore: 'segmentsStore'
 };
 
 @withRouter
@@ -48,7 +48,7 @@ class SegmentsTableContainer extends Component {
     offset: PropTypes.number,
     order: PropTypes.string,
     by: PropTypes.string,
-    handleSort: PropTypes.func.isRequired,
+    handleSort: PropTypes.func.isRequired
   };
 
   _handleEdit = ({ id }) => {
@@ -63,7 +63,7 @@ class SegmentsTableContainer extends Component {
     segmentsStore.segments.deleteSegment(id);
   };
 
-  _getData () {
+  _getData() {
     const { segmentsStore, lookup, scope } = this.props;
     const defaults = segmentsStore.segments.default(scope);
     const custom = segmentsStore.segments.scope(scope);
@@ -82,7 +82,7 @@ class SegmentsTableContainer extends Component {
     });
   }
 
-  render () {
+  render() {
     const { lookup, scope, handleSort, by, order } = this.props;
     const data = this._getData();
     const sortedData = orderBy(data, by, order);

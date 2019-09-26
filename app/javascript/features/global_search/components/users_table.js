@@ -10,36 +10,38 @@ export default ({ results, closeResults }) => {
       id: 'name',
       name: '👨 Users',
       width: 240,
-      render: ({row: { _original }}) => (
+      render: ({ row: { _original } }) => (
         <Identity value={_original} onClick={closeResults} />
       ),
-      accessor: row => row.email,
+      accessor: row => row.email
     },
     {
       id: 'score',
       name: 'Score',
       width: 125,
       render: ({ value }) => <Donut value={round(value * 100, 1)} />,
-      accessor: row => row.score,
+      accessor: row => row.score
     },
     {
       id: 'change',
       name: 'Change',
       width: 125,
       render: ({ value }) => <ScoreChange value={value} />,
-      accessor: row => row.score_change,
-    },
+      accessor: row => row.score_change
+    }
   ];
 
-  return !results || !results.length || (
-    <Table
-      columns={columns}
-      data={results}
-      showPagination={false}
-      pageSize={results.length}
-      sortable={false}
-      thin
-    />
+  return (
+    !results ||
+    !results.length || (
+      <Table
+        columns={columns}
+        data={results}
+        showPagination={false}
+        pageSize={results.length}
+        sortable={false}
+        thin
+      />
+    )
   );
-}
-
+};

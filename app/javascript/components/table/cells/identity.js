@@ -1,18 +1,18 @@
 import React, { Component } from 'react';
 import Avatar from 'components/avatar';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { Link } from 'react-router-dom';
 import styles from './identity.module.scss';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
 @observer
 class Identity extends Component {
-  render () {
+  render() {
     const { cellData, rowData, scoresStore, display_name } = this.props;
     const user = typeof cellData === 'object' ? cellData : rowData;
 
@@ -24,13 +24,20 @@ class Identity extends Component {
     const displayNameWithGroup = user.display_name_with_group;
 
     return (
-      <Link className={styles.link} to={`/scores/${scoresStore.currentScoreId}/users/${id}`}>
+      <Link
+        className={styles.link}
+        to={`/scores/${scoresStore.currentScoreId}/users/${id}`}
+      >
         <Avatar className={styles.avatar} email={email} />
         <div className={styles.email}>
-          {displayNameWithGroup || displayName || name || email || trackingId || <i>No email trait</i>}
+          {displayNameWithGroup ||
+            displayName ||
+            name ||
+            email ||
+            trackingId || <i>No email trait</i>}
         </div>
       </Link>
-    )
+    );
   }
 }
 

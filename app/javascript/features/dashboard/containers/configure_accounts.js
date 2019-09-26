@@ -5,7 +5,7 @@ import ConfigureAccounts from 'features/dashboard/components/configure_accounts'
 
 export default class ConfigureAccountsContainer extends React.Component {
   static propTypes = {
-    className: PropTypes.string,
+    className: PropTypes.string
   };
 
   render() {

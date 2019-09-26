@@ -4,11 +4,11 @@ import PropTypes from 'prop-types';
 class ConnectSegmentButton extends Component {
   static propTypes = {
     apiKey: PropTypes.string.isRequired,
-    redirectUrl: PropTypes.string,
+    redirectUrl: PropTypes.string
   };
 
   static defaultProps = {
-    redirectUrl: `${process.env.APP_ROOT}/connect-segment-success`,
+    redirectUrl: `${process.env.APP_ROOT}/connect-segment-success`
   };
 
   componentDidMount() {
@@ -20,11 +20,8 @@ class ConnectSegmentButton extends Component {
     document.body.appendChild(script);
   }
 
-  render () {
-    const {
-      apiKey,
-      redirectUrl,
-    } = this.props;
+  render() {
+    const { apiKey, redirectUrl } = this.props;
 
     const settings = { apiKey };
 

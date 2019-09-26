@@ -1,25 +1,25 @@
-import classnames from "classnames";
-import PropTypes from "prop-types";
-import React, { Component } from "react";
-import { round } from "util/format";
+import classnames from 'classnames';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { round } from 'util/format';
 
-import EmptyState from "components/empty_state";
-import styles from "features/dashboard/components/top_accounts.module.scss";
-import Table from "components/table/simple";
+import EmptyState from 'components/empty_state';
+import styles from 'features/dashboard/components/top_accounts.module.scss';
+import Table from 'components/table/simple';
 
-const EMPTY_HEADLINE = "Missing something?";
-const EMPTY_DESCRIPTION = "No top accounts found.";
+const EMPTY_HEADLINE = 'Missing something?';
+const EMPTY_DESCRIPTION = 'No top accounts found.';
 
 const COLUMNS = [
   {
-    name: "Account",
-    type: "company",
+    name: 'Account',
+    type: 'company',
     width: 300,
     render: ({ id, name }) => ({ id, name })
   },
   {
-    name: "Score",
-    type: "donut",
+    name: 'Score',
+    type: 'donut',
     render: ({ score }) => round(score * 100, 1)
   }
 ];

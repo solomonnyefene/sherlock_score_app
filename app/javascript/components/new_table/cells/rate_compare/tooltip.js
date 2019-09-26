@@ -6,22 +6,15 @@ import cx from 'classnames';
 import styles from './tooltip.module.scss';
 
 const ContentPartial = ({ title, value, isWorse, isBetter }) => {
-  const partialValueClasses = cx(
-    styles.partialValue,
-    {
-      [styles.worse]: isWorse,
-      [styles.better]: isBetter,
-    },
-  );
+  const partialValueClasses = cx(styles.partialValue, {
+    [styles.worse]: isWorse,
+    [styles.better]: isBetter
+  });
 
   return (
-    <div className={ styles.partial }>
-      <span className={ styles.partialTitle }>
-        {title}
-      </span>
-      <span className={ partialValueClasses }>
-        {`${value}%`}
-      </span>
+    <div className={styles.partial}>
+      <span className={styles.partialTitle}>{title}</span>
+      <span className={partialValueClasses}>{`${value}%`}</span>
     </div>
   );
 };
@@ -34,17 +27,15 @@ class RateCompareTooltip extends Component {
     rateDiff: PropTypes.number.isRequired,
     segmentName: PropTypes.string.isRequired,
     baseComparison: PropTypes.number.isRequired,
-    baseComparisonName: PropTypes.string,
+    baseComparisonName: PropTypes.string
   };
 
   static defaultProps = {
-    baseComparisonName: '',
+    baseComparisonName: ''
   };
 
   getComparisonText = (isWorse, isBetter) => {
-    const {
-      rateDiff,
-    } = this.props;
+    const { rateDiff } = this.props;
 
     if (rateDiff === 0) {
       return ' EVEN with ';
@@ -52,7 +43,7 @@ class RateCompareTooltip extends Component {
 
     const textClasses = cx({
       [styles.worse]: isWorse,
-      [styles.better]: isBetter,
+      [styles.better]: isBetter
     });
 
     return (
@@ -62,28 +53,25 @@ class RateCompareTooltip extends Component {
         </span>
         than{' '}
       </Fragment>
-      
     );
   };
 
   getDescriptionText = (isWorse, isBetter) => {
-    const {
-      baseComparisonName,
-    } = this.props;
+    const { baseComparisonName } = this.props;
 
     const baseText = 'Adoption rate of this segment is';
     const baseName = (baseComparisonName || '').toLowerCase();
 
     return (
       <Fragment>
-        { baseText }
-        { this.getComparisonText(isWorse, isBetter) }
-        { baseName }
+        {baseText}
+        {this.getComparisonText(isWorse, isBetter)}
+        {baseName}
       </Fragment>
     );
   };
 
-  render () {
+  render() {
     const {
       id,
       name,
@@ -91,24 +79,19 @@ class RateCompareTooltip extends Component {
       rateDiff,
       segmentName,
       baseComparison,
-      baseComparisonName,
+      baseComparisonName
     } = this.props;
 
     const isWorse = rateDiff < 0;
     const isBetter = rateDiff > 0;
 
     return (
-      <ReactTooltip
-        id={`details-${id}`}
-        effect="solid"
-      >
+      <ReactTooltip id={`details-${id}`} effect="solid">
         <div className={styles.container}>
           <div className={`${styles.section} ${styles.border}`}>
-            <span className={styles.title}>
-              EVENT: {name}
-            </span>
+            <span className={styles.title}>EVENT: {name}</span>
           </div>
-          <div 
+          <div
             className={`
               ${styles.section}
               ${styles.border}
@@ -122,10 +105,7 @@ class RateCompareTooltip extends Component {
               title={segmentName}
               value={value}
             />
-            <ContentPartial
-              title={baseComparisonName}
-              value={baseComparison}
-            />
+            <ContentPartial title={baseComparisonName} value={baseComparison} />
           </div>
           <div className={`${styles.section} ${styles.normalLineHeight}`}>
             <span className={styles.description}>
@@ -134,7 +114,7 @@ class RateCompareTooltip extends Component {
           </div>
         </div>
       </ReactTooltip>
-    )
+    );
   }
 }
 

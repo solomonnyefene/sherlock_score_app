@@ -8,24 +8,27 @@ export default class Popup extends React.Component {
   static propTypes = {
     open: PropTypes.bool,
     children: PropTypes.node,
-    onOutsideClick: PropTypes.func,
+    onOutsideClick: PropTypes.func
   };
 
   static defaultProps = {
     open: false,
     children: null,
-    onOutsideClick: () => {},
+    onOutsideClick: () => {}
   };
 
-  render () {
+  render() {
     const { open, children, onOutsideClick } = this.props;
 
-    return open && children && (
-      <BaseModal>
-        <OutsideClickHandler onOutsideClick={onOutsideClick}>
-          {children}
-        </OutsideClickHandler>
-      </BaseModal>
-    )
+    return (
+      open &&
+      children && (
+        <BaseModal>
+          <OutsideClickHandler onOutsideClick={onOutsideClick}>
+            {children}
+          </OutsideClickHandler>
+        </BaseModal>
+      )
+    );
   }
 }

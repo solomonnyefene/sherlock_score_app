@@ -26,7 +26,7 @@ class CheckoutForm extends Component {
     }).isRequired
   };
 
-  _onSubmit (e) {
+  _onSubmit(e) {
     e.preventDefault();
     const { stripe, onSubmit } = this.props;
     const { discount } = this.state;
@@ -34,18 +34,18 @@ class CheckoutForm extends Component {
 
     this.setState({ loading: true }, () => {
       stripe.createToken({ name, email }).then(({ token }) => {
-        onSubmit(token, discount)
+        onSubmit(token, discount);
       });
     });
   }
 
-  render () {
+  render() {
     const { loading } = this.state;
 
     return (
       <div className={styles.container}>
         <form className={styles.form} onSubmit={e => this._onSubmit(e)}>
-          <Title css={{ padding: "20px 0 15px" }}>Credit Card</Title>
+          <Title css={{ padding: '20px 0 15px' }}>Credit Card</Title>
           <CheckoutFormField
             name="cardholder-name"
             placeholder="Jane Doe"

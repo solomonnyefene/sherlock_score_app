@@ -1,13 +1,13 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import classnames from 'classnames'
-import { NavLink } from 'react-router-dom'
-import isNumber from 'lodash/isNumber'
+import React from 'react';
+import PropTypes from 'prop-types';
+import classnames from 'classnames';
+import { NavLink } from 'react-router-dom';
+import isNumber from 'lodash/isNumber';
 
-import styles from './page_header.module.scss'
+import styles from './page_header.module.scss';
 
 const PageHeader = props => {
-  const { box, title, actions, className, scoreId, showNavigation } = props
+  const { box, title, actions, className, scoreId, showNavigation } = props;
 
   const links = [
     {
@@ -26,11 +26,11 @@ const PageHeader = props => {
       label: 'Activity',
       to: `/scores/${scoreId}/activity`
     }
-  ]
+  ];
 
   const containerClasses = classnames(styles.container, className, {
     [styles.box]: box
-  })
+  });
 
   return (
     <div className={containerClasses}>
@@ -50,8 +50,8 @@ const PageHeader = props => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
 PageHeader.propTypes = {
   title: PropTypes.oneOfType([PropTypes.string, PropTypes.element]).isRequired,
@@ -60,27 +60,27 @@ PageHeader.propTypes = {
   className: PropTypes.string,
   showNavigation: PropTypes.bool,
   scoreId: (props, propName, componentName) => {
-    const { scoreId, showNavigation } = props
+    const { scoreId, showNavigation } = props;
 
     if (showNavigation && !scoreId) {
       return new Error(
         `\`${propName}\` prop is needed on \`${componentName}\` when \`showNavigation\` is true.`
-      )
+      );
     }
 
     if (showNavigation && !isNumber(scoreId)) {
       return new Error(
         `Invalid \`${propName}\` prop provided to \`${componentName}\` component. Expected \`number\` got \`${typeof scoreId}\`.`
-      )
+      );
     }
   }
-}
+};
 
 PageHeader.defaultProps = {
   box: false,
   actions: [],
   className: '',
   showNavigation: false
-}
+};
 
-export default PageHeader
+export default PageHeader;

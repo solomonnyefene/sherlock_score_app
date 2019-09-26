@@ -1,13 +1,13 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import TrendEditor from 'features/filters/components/edit/trend_editor';
 import ScoreEditor from 'features/filters/containers/edit/score_editor';
 
 @observer
 class TrendEditorContainer extends Component {
   static propTypes = {
-    filter: MobxTypes.observableObject.isRequired,
+    filter: MobxTypes.observableObject.isRequired
   };
 
   _handleChangeNegate = ({ value }) => {
@@ -22,7 +22,7 @@ class TrendEditorContainer extends Component {
     filter.update({ compareTo: value });
   };
 
-  render () {
+  render() {
     const { filter } = this.props;
 
     return (

@@ -1,20 +1,21 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { FREQUENCIES, ALL_COMPARISON_MODES, } from 'features/filters/constants/index';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import {
+  FREQUENCIES,
+  ALL_COMPARISON_MODES
+} from 'features/filters/constants/index';
 import HumanizeEventOperand from 'features/humanize/components/event_operand';
 
 @observer
 class HumanizeEventOperandContainer extends Component {
   static propTypes = {
-    value: MobxTypes.observableObject.isRequired,
+    value: MobxTypes.observableObject.isRequired
   };
 
-  static defaultProps = {
+  static defaultProps = {};
 
-  };
-
-  render () {
+  render() {
     const { value } = this.props;
 
     return (

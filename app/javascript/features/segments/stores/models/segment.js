@@ -3,39 +3,39 @@ import { isObject, isArray, isString, isEmpty } from 'lodash';
 import PersistedModel from 'lib/stores/persisted_model';
 import Filter from 'features/filters/stores/models/filter';
 
-const VALID_SCOPES = [
-  'user',
-  'account',
-];
+const VALID_SCOPES = ['user', 'account'];
 
 class Segment extends PersistedModel {
-  constructor (collection, props) {
+  constructor(collection, props) {
     super(collection, props);
 
     this.filter = observable(Filter.parse(toJS(this.filter_definition)));
   }
 
-  @computed get isValid () {
+  @computed
+  get isValid() {
     return (
-      this.hasValidName &&
-      this.hasValidScope &&
-      this.hasValidFilterDefinition
+      this.hasValidName && this.hasValidScope && this.hasValidFilterDefinition
     );
   }
 
-  @computed get hasValidScope () {
+  @computed
+  get hasValidScope() {
     return isString(this.scope) && VALID_SCOPES.includes(this.scope);
   }
 
-  @computed get hasValidName () {
+  @computed
+  get hasValidName() {
     return isString(this.name) && !isEmpty(this.name);
   }
 
-  @computed get hasValidFilterDefinition () {
+  @computed
+  get hasValidFilterDefinition() {
     return this.filter.isValid;
   }
 
-  @computed get errorMessage () {
+  @computed
+  get errorMessage() {
     if (!this.hasValidName) {
       return 'Name cannot be blank';
     }
@@ -45,19 +45,23 @@ class Segment extends PersistedModel {
     }
   }
 
-  @computed get isUpdating () {
+  @computed
+  get isUpdating() {
     return this.status === 'enqueued' || this.status === 'in_progress';
   }
 
-  @computed get hasCrashed () {
+  @computed
+  get hasCrashed() {
     return this.status === 'cancelled' || this.status === 'errored';
   }
 
-  @action set (body) {
+  @action
+  set(body) {
     set(this, body);
   }
 
-  @action load () {
+  @action
+  load() {
     return this.getAction().then(response => this.parse(response));
   }
 }

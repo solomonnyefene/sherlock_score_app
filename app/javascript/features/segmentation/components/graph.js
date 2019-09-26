@@ -1,10 +1,10 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import styles from './graph.module.scss';
-import filter from 'lodash/filter'
+import filter from 'lodash/filter';
 
-export const colors = filter(styles, (hex, name) => name.startsWith('graph'))
-export const colorOthers = styles.others
+export const colors = filter(styles, (hex, name) => name.startsWith('graph'));
+export const colorOthers = styles.others;
 
 export default ({ data }) => (
   <div>

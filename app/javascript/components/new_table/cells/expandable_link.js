@@ -10,23 +10,17 @@ class ExpandableLink extends Component {
   static propTypes = {
     text: PropTypes.string.isRequired,
     linkTo: PropTypes.string.isRequired,
-    onExpandClick: PropTypes.func.isRequired,
+    onExpandClick: PropTypes.func.isRequired
   };
 
   state = {
-    hover: false,
+    hover: false
   };
 
-  render () {
-    const {
-      hover,
-    } = this.state;
+  render() {
+    const { hover } = this.state;
 
-    const {
-      text,
-      linkTo,
-      onExpandClick,
-    } = this.props;
+    const { text, linkTo, onExpandClick } = this.props;
 
     return (
       <div
@@ -34,16 +28,10 @@ class ExpandableLink extends Component {
         onMouseEnter={() => this.setState({ hover: true })}
         onMouseLeave={() => this.setState({ hover: false })}
       >
-        <Link
-          value={text}
-          to={linkTo}
-        >
+        <Link value={text} to={linkTo}>
           {titleize(text)}
         </Link>
-        <div
-          onClick={onExpandClick}
-          className={styles.expand}
-        >
+        <div onClick={onExpandClick} className={styles.expand}>
           <FontAwesomeIcon
             icon="expand"
             style={{ display: hover ? 'block' : 'none' }}

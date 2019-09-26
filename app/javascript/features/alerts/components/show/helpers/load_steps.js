@@ -1,13 +1,13 @@
-import { useStateful } from "react-hanger";
+import { useStateful } from 'react-hanger';
 
 import {
   DISPLAY_TRAITS,
   DEFAULT_USER_TRAITS,
-  DEFAULT_GROUP_TRAITS,
+  DEFAULT_GROUP_TRAITS
 } from '../../../constants';
-import traitsStore from "../../../../traits/stores/traits";
-import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
-import keyBy from "lodash/keyBy";
+import traitsStore from '../../../../traits/stores/traits';
+import { COMPARE_TO_OPTIONS } from 'features/filters/components/edit/trend_editor';
+import keyBy from 'lodash/keyBy';
 import filter from 'lodash/filter';
 import includes from 'lodash/includes';
 
@@ -15,16 +15,16 @@ export default (alert, scoresStore) => {
   const initialScoreProfile =
     scoresStore.scores.items.find(({ id }) => id === alert.score_id) || {};
 
-  const scope = alert.scope || "user";
-  const filterType = (alert.custom_filter && alert.custom_filter.type) || "and";
+  const scope = alert.scope || 'user';
+  const filterType = (alert.custom_filter && alert.custom_filter.type) || 'and';
   const operands = alert.custom_filter && alert.custom_filter.operands;
   const scoreOperands = (alert.score_filter && operands) || null;
   const innerScoreType = alert.score_filter && alert.score_filter.type;
-  const optionsByValue = keyBy(COMPARE_TO_OPTIONS, "value");
+  const optionsByValue = keyBy(COMPARE_TO_OPTIONS, 'value');
 
   const defaultScoreType = {
-    value: "increase",
-    label: "increases by"
+    value: 'increase',
+    label: 'increases by'
   };
 
   let scoreType = { ...defaultScoreType };
@@ -39,86 +39,87 @@ export default (alert, scoresStore) => {
     const { display_traits } = alert;
 
     const {
-      traits: {
-        items = [],
-      },
+      traits: { items = [] }
     } = traitsStore;
-    
-    const activation = isActivation
-      ? [{
-          value: 'activation_rate',
-          label: 'Activation',
-      }] : [];
 
-    const traits = scope === 'user' ? DEFAULT_USER_TRAITS : DEFAULT_GROUP_TRAITS;
+    const activation = isActivation
+      ? [
+          {
+            value: 'activation_rate',
+            label: 'Activation'
+          }
+        ]
+      : [];
+
+    const traits =
+      scope === 'user' ? DEFAULT_USER_TRAITS : DEFAULT_GROUP_TRAITS;
     const allTraits = DISPLAY_TRAITS[scope];
 
     if (display_traits) {
-      const defaultTraits = filter(allTraits, ({ value }) => includes(display_traits, value));
-      const customTraits = filter(items, ({ id, scope: itemScope }) => (
-        itemScope === scope && includes(display_traits, `${scope}_trait_${id}`)
-      )).map(({ id, name }) => ({
+      const defaultTraits = filter(allTraits, ({ value }) =>
+        includes(display_traits, value)
+      );
+      const customTraits = filter(
+        items,
+        ({ id, scope: itemScope }) =>
+          itemScope === scope &&
+          includes(display_traits, `${scope}_trait_${id}`)
+      ).map(({ id, name }) => ({
         value: `${scope}_trait_${id}`,
-        label: name,
+        label: name
       }));
 
-      return [
-        ...customTraits,
-        ...defaultTraits,
-      ];
+      return [...customTraits, ...defaultTraits];
     }
-  
-    return [
-      ...activation,
-      ...traits,
-    ];
+
+    return [...activation, ...traits];
   };
 
   const getScore = _scope => ({
     scope: {
-      value: _scope === "user" ? "user" : "group",
-      label: _scope === "user" ? "user" : "account"
+      value: _scope === 'user' ? 'user' : 'group',
+      label: _scope === 'user' ? 'user' : 'account'
     }
   });
 
   switch (innerScoreType) {
-    case "score_trend":
+    case 'score_trend':
       scoreType = alert.score_filter.negate
         ? {
-            value: "decrease",
-            label: "decreases by"
+            value: 'decrease',
+            label: 'decreases by'
           }
         : {
-            value: "increase",
-            label: "increases by"
+            value: 'increase',
+            label: 'increases by'
           };
 
       compareOption = optionsByValue[alert.score_filter.compare_to || null];
       break;
 
-    case "score":
+    case 'score':
       scoreType =
-        alert.score_filter.comparison_mode === "greater_than"
+        alert.score_filter.comparison_mode === 'greater_than'
           ? {
-              value: "rise",
-              label: "rises above"
+              value: 'rise',
+              label: 'rises above'
             }
           : {
-              value: "drop",
-              label: "drops below"
+              value: 'drop',
+              label: 'drops below'
             };
       break;
 
     default:
       scoreType = {
-        value: "increase",
-        label: "increases by"
+        value: 'increase',
+        label: 'increases by'
       };
   }
 
-  const isCustom = alert.type === "custom";
-  const isNewUser = alert.type === "new_user";
-  const isNewAccount = alert.type === "new_account";
+  const isCustom = alert.type === 'custom';
+  const isNewUser = alert.type === 'new_user';
+  const isNewAccount = alert.type === 'new_account';
 
   return {
     channel: useStateful({
@@ -129,22 +130,22 @@ export default (alert, scoresStore) => {
       }
     }),
     trigger: useStateful({
-      key: isNewAccount || isNewUser ? "new_user" : alert.type,
+      key: isNewAccount || isNewUser ? 'new_user' : alert.type,
       segment: {
         ...getScore(scope),
         value: alert.segment_id,
         user: {
-          operands: (scope === "user" && operands) || null,
+          operands: (scope === 'user' && operands) || null,
           filterType: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         },
         group: {
-          operands: (scope === "user" && operands) || null,
+          operands: (scope === 'user' && operands) || null,
           filterType: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         }
       },
@@ -156,73 +157,73 @@ export default (alert, scoresStore) => {
         ...getScore(scope),
         user: {
           id: alert.activation_id || 0,
-          amount: (scope === "user" && ActivationAmount) || 0,
-          operands: (scope === "user" && scoreOperands) || null,
+          amount: (scope === 'user' && ActivationAmount) || 0,
+          operands: (scope === 'user' && scoreOperands) || null,
           filterType: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         },
         group: {
           id: alert.activation_id || 0,
-          amount: (scope !== "user" && ActivationAmount) || 0,
-          operands: (scope !== "user" && scoreOperands) || null,
+          amount: (scope !== 'user' && ActivationAmount) || 0,
+          operands: (scope !== 'user' && scoreOperands) || null,
           filterType: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         }
       },
       custom: {
         scope: {
-          value: isCustom && scope !== "user" ? "group" : "user",
-          label: isCustom && scope !== "user" ? "account" : "user"
+          value: isCustom && scope !== 'user' ? 'group' : 'user',
+          label: isCustom && scope !== 'user' ? 'account' : 'user'
         },
         user: {
-          operands: (scope === "user" && operands) || [],
+          operands: (scope === 'user' && operands) || [],
           type: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         },
         group: {
-          operands: (scope === "account" && operands) || [],
+          operands: (scope === 'account' && operands) || [],
           type: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         }
       },
       new_user: {
-        scope: "user",
-        type: alert.new_user_action || "signed_up",
-        operands: (scope === "user" && scoreOperands) || null,
-        new_user_action: "signed_up",
+        scope: 'user',
+        type: alert.new_user_action || 'signed_up',
+        operands: (scope === 'user' && scoreOperands) || null,
+        new_user_action: 'signed_up',
         filterType: {
           value: filterType,
-          label: filterType === "and" ? "all" : "any"
+          label: filterType === 'and' ? 'all' : 'any'
         }
       },
       score: {
         ...getScore(scope),
         user: {
-          type: (scope === "user" && scoreType) || defaultScoreType,
-          amount: (scope === "user" && scoreAmount) || 0,
-          operands: (scope === "user" && scoreOperands) || null,
-          compare: (scope === "user" && compareOption) || defaultScoreCompare,
+          type: (scope === 'user' && scoreType) || defaultScoreType,
+          amount: (scope === 'user' && scoreAmount) || 0,
+          operands: (scope === 'user' && scoreOperands) || null,
+          compare: (scope === 'user' && compareOption) || defaultScoreCompare,
           filterType: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         },
         group: {
-          type: (scope !== "user" && scoreType) || defaultScoreType,
-          amount: (scope !== "user" && scoreAmount) || 0,
-          operands: (scope !== "user" && scoreOperands) || null,
-          compare: (scope === "user" && compareOption) || defaultScoreCompare,
+          type: (scope !== 'user' && scoreType) || defaultScoreType,
+          amount: (scope !== 'user' && scoreAmount) || 0,
+          operands: (scope !== 'user' && scoreOperands) || null,
+          compare: (scope === 'user' && compareOption) || defaultScoreCompare,
           filterType: {
             value: filterType,
-            label: filterType === "and" ? "all" : "any"
+            label: filterType === 'and' ? 'all' : 'any'
           }
         }
       }
@@ -234,8 +235,8 @@ export default (alert, scoresStore) => {
       key: 'display_traits',
       display: {
         user: getTraits('user', Boolean(alert.activation_id)),
-        group: getTraits('group', Boolean(alert.activation_id)),
-      },
-    }),
+        group: getTraits('group', Boolean(alert.activation_id))
+      }
+    })
   };
 };

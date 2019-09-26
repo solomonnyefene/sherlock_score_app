@@ -40,21 +40,21 @@ class AccountTab extends Component {
   };
 
   state = {
-    name: '',
-  }
+    name: ''
+  };
 
-  _updateProduct ({ name }) {
+  _updateProduct({ name }) {
     const { product } = this.props;
 
     put(`/products/${product.id}`, { name }, ({ status, messages }) => {
       this._handleSave({ status, messages, name });
       this.setState({
-        name,
-      })
+        name
+      });
     });
   }
 
-  _handleSave ({ status, messages, name }) {
+  _handleSave({ status, messages, name }) {
     if (status && status !== 200) {
       this._onFailure({ messages });
     } else {
@@ -62,20 +62,21 @@ class AccountTab extends Component {
     }
   }
 
-  _onSuccess ({ name }) {
+  _onSuccess({ name }) {
     const { product } = this.props;
 
     product.set('name', name);
     this._notice.show('Your team name has been updated!', 'success');
   }
 
-  _onFailure ({ messages }) {
+  _onFailure({ messages }) {
     this._notice.show(
       `There was an error saving your team name: ${messages.join(', ')}`,
-    'error');
+      'error'
+    );
   }
 
-  _renderPlanInfo () {
+  _renderPlanInfo() {
     const { status, stripe_plan_id, trial_end } = this.context.subscription;
 
     if (status === 'trialing') {
@@ -87,7 +88,7 @@ class AccountTab extends Component {
     return titleize(humanize(stripe_plan_id));
   }
 
-  _renderCategory (category, fields) {
+  _renderCategory(category, fields) {
     return (
       <div className={styles.category}>
         <h2 className={styles.header}>{category}</h2>
@@ -96,21 +97,25 @@ class AccountTab extends Component {
     );
   }
 
-  _renderField (props) {
+  _renderField(props) {
     return <Field {...props} />;
   }
 
   componentDidMount() {
     const { product } = this.props;
     this.setState({
-      name: product.get('name') || 'N/A',
-    })
+      name: product.get('name') || 'N/A'
+    });
   }
 
-  render () {
-    const { account: { custom_segments_allowed } } = this.context
+  render() {
+    const {
+      account: { custom_segments_allowed }
+    } = this.context;
     const { product } = this.props;
-    const { data: { account, usage } } = this.props.account;
+    const {
+      data: { account, usage }
+    } = this.props.account;
     const { name } = this.state;
     const companyFields = [
       {
@@ -140,17 +145,19 @@ class AccountTab extends Component {
       {
         key: 'mau',
         field: 'Monthly active users',
-        value: `${numeric(usage.monthly_active_users)} of ${numeric(usage.monthly_active_users_allowed)}`
+        value: `${numeric(usage.monthly_active_users)} of ${numeric(
+          usage.monthly_active_users_allowed
+        )}`
       }
     ];
 
-    return(
+    return (
       <div className={styles.container}>
-        <Notice ref={notice => this._notice = notice} />
+        <Notice ref={notice => (this._notice = notice)} />
         {this._renderCategory('Company', companyFields)}
         {this._renderCategory('Usage', usageFields)}
       </div>
-    )
+    );
   }
 }
 

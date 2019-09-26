@@ -6,24 +6,23 @@ import { injectStores } from 'lib/stores';
 import { numeric } from 'util/format';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const HUMANIZE_TITLE = {
   1: 'Daily',
   7: 'Weekly',
-  30: 'Monthly',
+  30: 'Monthly'
 };
 
 const HUMANIZE_TEXT = {
   1: 'day',
   7: '7 days',
-  30: '30 days',
+  30: '30 days'
 };
 
-const formatUserCount = count => count > 10000
-  ? numeral(count).format('0.0a')
-  : numeric(count);
+const formatUserCount = count =>
+  count > 10000 ? numeral(count).format('0.0a') : numeric(count);
 
 @injectStores(stores)
 export default class ActiveUsers extends React.Component {
@@ -31,8 +30,16 @@ export default class ActiveUsers extends React.Component {
     const { scoresStore, className, data = {}, graph } = this.props;
     const { lookback } = scoresStore.currentScore;
 
-    const usersDescription = `${numeric(data.active_users)} users have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;
-    const accountsDescription = `${numeric(data.active_accounts)} accounts have done at least one scored event in the last ${HUMANIZE_TEXT[lookback]}.`;      
+    const usersDescription = `${numeric(
+      data.active_users
+    )} users have done at least one scored event in the last ${
+      HUMANIZE_TEXT[lookback]
+    }.`;
+    const accountsDescription = `${numeric(
+      data.active_accounts
+    )} accounts have done at least one scored event in the last ${
+      HUMANIZE_TEXT[lookback]
+    }.`;
 
     const kpis = [
       {
@@ -50,14 +57,16 @@ export default class ActiveUsers extends React.Component {
       {
         title: `${HUMANIZE_TITLE[lookback]} active accounts`,
         icon: 'building',
-        metric: data.active_accounts ? formatUserCount(data.active_accounts) : '-',
+        metric: data.active_accounts
+          ? formatUserCount(data.active_accounts)
+          : '-',
         description: data.active_accounts ? accountsDescription : '',
         current: data.active_accounts,
         previous: data.active_accounts_previous,
         graph,
         dataKey: 'Active accounts',
         formatter: value => Math.round(value)
-      },
+      }
     ];
 
     return <Kpi className={className} kpis={kpis} />;

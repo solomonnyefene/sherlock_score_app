@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import HumanizeEventOperand from 'features/humanize/containers/event_operand';
 import HumanizeTraitOperand from 'features/humanize/containers/trait_operand';
 import HumanizeScoreOperand from 'features/humanize/containers/score_operand';
@@ -22,10 +22,10 @@ const TYPE_MAP = {
   group_trait: HumanizeGroupTraitOperand,
   count: HumanizeCountOperand,
   activation_rate: HumanizeActivationRateOperand,
-  activation_criteria: HumanizeActivationCriteria,
+  activation_criteria: HumanizeActivationCriteria
 };
 
-const HumanizeOperand = ({ value, scope, }) => {
+const HumanizeOperand = ({ value, scope }) => {
   const Humanizer = TYPE_MAP[value.type];
 
   return <Humanizer type={value.type} value={value.filter} scope={scope} />;
@@ -37,7 +37,7 @@ HumanizeOperand.propTypes = {
 };
 
 HumanizeOperand.defaultProps = {
-  scope: 'user',
+  scope: 'user'
 };
 
 export default observer(HumanizeOperand);

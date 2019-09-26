@@ -13,13 +13,19 @@ import { Link } from 'react-router-dom';
 import { lastActive, tenure } from 'util/format';
 import styles from 'components/trait_list.module.scss';
 
-
 export default ({
-  traits, firstSeen, lastSeen, account, scoreId, lookback,
-  scoringProfileEvents, overallScoredEvents, recentlyScoredEvents
+  traits,
+  firstSeen,
+  lastSeen,
+  account,
+  scoreId,
+  lookback,
+  scoringProfileEvents,
+  overallScoredEvents,
+  recentlyScoredEvents
 }) => {
   let adoptionRateLabel, adoptionRateSuffix, frequencyLabel;
-  switch(lookback) {
+  switch (lookback) {
     case 1:
       frequencyLabel = 'Frequency - yesterday';
       adoptionRateLabel = 'Adoption - yesterday';
@@ -40,14 +46,14 @@ export default ({
   const className = styles.overflow;
 
   let mappedTraits = [
-    { id: uuid(), value: '-', visible: true, name: 'Account'             },
-    { id: uuid(), value: '-', visible: true, name: 'Last active'         },
-    { id: uuid(), value: '-', visible: true, name: 'Tenure', className   },
-    { id: uuid(), value: '-', visible: true, name: adoptionRateLabel     },
-    { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' },
+    { id: uuid(), value: '-', visible: true, name: 'Account' },
+    { id: uuid(), value: '-', visible: true, name: 'Last active' },
+    { id: uuid(), value: '-', visible: true, name: 'Tenure', className },
+    { id: uuid(), value: '-', visible: true, name: adoptionRateLabel },
+    { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' }
   ];
 
-  if(traits) {
+  if (traits) {
     if (account && account.id) {
       mappedTraits[0].value = (
         <Link
@@ -56,13 +62,11 @@ export default ({
         >
           {account.name || account.id}
         </Link>
-      )
+      );
     }
 
     mappedTraits[1].value = lastActive(lastSeen);
-    mappedTraits[2].value = isNil(firstSeen)
-      ? <NoTenure />
-      : tenure(firstSeen);
+    mappedTraits[2].value = isNil(firstSeen) ? <NoTenure /> : tenure(firstSeen);
     mappedTraits[3].value = (
       <AdoptionRate
         scope="user"
@@ -109,14 +113,14 @@ export default ({
       accountTraits.splice(mrrIndex, 1);
     }
 
-    const filteredAccountTraits = filter(
-      accountTraits, trait => {
-        return trait.name
-          && !startsWith(trait.name, 'sherlock_')
-          && trait.name.toLowerCase().indexOf('email') === -1
-          && trait.name !== 'created_at';
-      }
-    );
+    const filteredAccountTraits = filter(accountTraits, trait => {
+      return (
+        trait.name &&
+        !startsWith(trait.name, 'sherlock_') &&
+        trait.name.toLowerCase().indexOf('email') === -1 &&
+        trait.name !== 'created_at'
+      );
+    });
     mappedTraits = mappedTraits
       .concat(filteredAccountTraits)
       .filter(trait => trait.value);

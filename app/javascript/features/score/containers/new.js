@@ -14,7 +14,7 @@ import { NEW_SCORE_ATTRIBUTES } from 'features/score/constants';
 const GENERAL_ERROR = 'There was a problem creating your score.';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
@@ -25,14 +25,14 @@ class NewContainer extends Component {
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
-    firstScore: PropTypes.bool,
+    firstScore: PropTypes.bool
   };
 
   static defaultProps = {
-    firstScore: false,
+    firstScore: false
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.state = {
@@ -40,7 +40,7 @@ class NewContainer extends Component {
       error: null,
       score: new Score(null, NEW_SCORE_ATTRIBUTES),
       firstScore: props.firstScore,
-      activationPersistance: {},
+      activationPersistance: {}
     };
   }
 
@@ -48,20 +48,15 @@ class NewContainer extends Component {
     this.setState(({ activationPersistance }) => ({
       activationPersistance: {
         ...activationPersistance,
-        [key]: fn,
-      },
+        [key]: fn
+      }
     }));
   };
 
   _handleSave = () => {
-    const {
-      activationPersistance,
-    } = this.state;
+    const { activationPersistance } = this.state;
 
-    const {
-      scoresStore,
-      history,
-    } = this.props;
+    const { scoresStore, history } = this.props;
 
     this.setState({ loading: true }, () => {
       this._saveScore()
@@ -76,22 +71,24 @@ class NewContainer extends Component {
           });
 
           return Promise.all(promises);
-        }).then(() => {
+        })
+        .then(() => {
           history.push(`/scores/${score.id}/dashboard`);
-        }).catch(errorMessage => (
+        })
+        .catch(errorMessage =>
           this.setState({
             loading: false,
-            error: errorMessage || GENERAL_ERROR,
+            error: errorMessage || GENERAL_ERROR
           })
-        ));
+        );
     });
-   };
+  };
 
   handleClickFirstScore = () => {
     this.setState({ firstScore: false });
   };
 
-  _saveScore () {
+  _saveScore() {
     const { scoresStore } = this.props;
     const { score } = this.state;
 
@@ -108,16 +105,12 @@ class NewContainer extends Component {
     }
   }
 
-  render () {
+  render() {
     const { product } = this.props;
     const { loading, error, score, firstScore } = this.state;
 
     if (firstScore) {
-      return (
-        <FirstScorePlaceholder
-          handleClick={this.handleClickFirstScore}
-        />
-      );
+      return <FirstScorePlaceholder handleClick={this.handleClickFirstScore} />;
     }
 
     return (
@@ -136,4 +129,3 @@ class NewContainer extends Component {
 }
 
 export default NewContainer;
-

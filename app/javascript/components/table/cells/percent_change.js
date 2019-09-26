@@ -8,21 +8,21 @@ const PercentChange = ({ cellData, rowData }) => {
   let changeText = `${change}%`;
   let changeClass = change > 0 ? styles.plus : styles.minus;
 
-  if (change === 0){
+  if (change === 0) {
     changeText = '-';
     changeClass = '';
   }
 
-  if (original === null){
+  if (original === null) {
     changeText = 'new';
     changeClass = styles.new;
   }
 
   return (
-    <div className={ styles.container }>
-      <span className={changeClass}>{ changeText }</span>
+    <div className={styles.container}>
+      <span className={changeClass}>{changeText}</span>
     </div>
   );
-}
+};
 
 export default PercentChange;

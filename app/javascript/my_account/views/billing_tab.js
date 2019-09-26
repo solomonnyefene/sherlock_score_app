@@ -166,9 +166,7 @@ class BillingTab extends Component {
             </div>
             <div>
               <Header>Credit card</Header>
-              <Body>
-                {last_four || ''}
-              </Body>
+              <Body>{last_four || ''}</Body>
               {last_four && (
                 <Link onClick={() => this._showModal()}>change</Link>
               )}
@@ -196,6 +194,8 @@ const Row = props => (
   />
 );
 
-const Link = props => <a css={{ cursor: 'pointer', fontSize: 14 }} {...props} />;
+const Link = props => (
+  <a css={{ cursor: 'pointer', fontSize: 14 }} {...props} />
+);
 
 export default BillingTab;

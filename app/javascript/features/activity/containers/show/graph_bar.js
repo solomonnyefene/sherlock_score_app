@@ -1,5 +1,5 @@
-import React from "react";
-import classnames from "classnames";
+import React from 'react';
+import classnames from 'classnames';
 import {
   BarChart,
   Bar,
@@ -8,10 +8,10 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid
-} from "recharts";
-import styles from "./graph_bar.module.scss";
-import moment from "moment";
-import { numeric } from "util/format";
+} from 'recharts';
+import styles from './graph_bar.module.scss';
+import moment from 'moment';
+import { numeric } from 'util/format';
 moment.locale();
 
 export default ({
@@ -25,9 +25,9 @@ export default ({
 }) => {
   const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
   const scopeLabel = {
-    users: "users",
-    group: "accounts",
-    events: "times"
+    users: 'users',
+    group: 'accounts',
+    events: 'times'
   };
 
   const CustomTooltip = props => {
@@ -53,8 +53,8 @@ export default ({
 
   const parseData = _item => {
     const days_ago = moment(new Date())
-      .subtract(_item.days_ago, "days")
-      .format("MMM DD");
+      .subtract(_item.days_ago, 'days')
+      .format('MMM DD');
 
     return {
       ..._item,
@@ -82,7 +82,7 @@ export default ({
     <div className={classnames(styles.container, className)}>
       {condition() ? (
         <React.Fragment>
-          <div className={styles.title}>{titleComponent || ""}</div>
+          <div className={styles.title}>{titleComponent || ''}</div>
           {data && (
             <div className={styles.graph}>
               <ResponsiveContainer

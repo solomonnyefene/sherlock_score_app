@@ -10,7 +10,7 @@ import EmptyPreview from 'features/segments/components/shared/empty_preview';
 const DEBOUNCE = 500;
 
 const stores = {
-  score: 'scoresStore.currentScore',
+  score: 'scoresStore.currentScore'
 };
 
 @injectStores(stores)
@@ -19,33 +19,36 @@ class PreviewContainer extends Component {
   static propTypes = {
     segment: MobxTypes.observableObject.isRequired,
     filter: MobxTypes.observableObject.isRequired,
-    score: MobxTypes.observableObject.isRequired,
+    score: MobxTypes.observableObject.isRequired
   };
 
   state = {
     preview: [],
-    loading: false,
+    loading: false
   };
 
-  constructor () {
-    super()
+  constructor() {
+    super();
 
     this._debouncedFetch = debounce(() => this._fetch(), DEBOUNCE);
   }
 
-  componentDidMount () {
+  componentDidMount() {
     this._debouncedFetch();
   }
 
-  componentDidUpdate (prevProps) {
+  componentDidUpdate(prevProps) {
     const { filter } = this.props;
 
-    if (JSON.stringify(prevProps.filter.toObject) !== JSON.stringify(filter.toObject)) {
+    if (
+      JSON.stringify(prevProps.filter.toObject) !==
+      JSON.stringify(filter.toObject)
+    ) {
       this._debouncedFetch();
     }
   }
 
-  _fetch () {
+  _fetch() {
     const { score, segment, filter } = this.props;
 
     if (filter.isValid) {
@@ -53,12 +56,12 @@ class PreviewContainer extends Component {
       const params = window.encodeURIComponent(JSON.stringify(json));
       const url = `/app/scores/${score.id}/previews?segment=${params}`;
 
-      this.setState({ loading: true })
-      get(url, ({ preview }) => this.setState({ preview, loading: false, }));
+      this.setState({ loading: true });
+      get(url, ({ preview }) => this.setState({ preview, loading: false }));
     }
   }
 
-  render () {
+  render() {
     const { score, filter, segment } = this.props;
     const { preview = [], loading = false } = this.state;
 
@@ -67,11 +70,7 @@ class PreviewContainer extends Component {
     }
 
     return (
-      <Preview
-        results={preview}
-        loading={loading}
-        scope={segment.scope}
-      />
+      <Preview results={preview} loading={loading} scope={segment.scope} />
     );
   }
 }

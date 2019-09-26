@@ -7,7 +7,7 @@ import { injectStores } from 'lib/stores';
 const LIST_LIMIT = 5;
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const path = ({ scoresStore, view }) => {
@@ -22,11 +22,12 @@ const path = ({ scoresStore, view }) => {
   return `/app/scores/${scoreId}/${scope}?segment=${segmentId}&limit=${listSize}&column[]=display_name_with_group`;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id) ||
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
   (!prevProps.view && props.view) ||
-  (prevProps.view && props.view && (prevProps.view.segmentId !== props.view.segmentId))
-);
+  (prevProps.view &&
+    props.view &&
+    prevProps.view.segmentId !== props.view.segmentId);
 
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
@@ -46,6 +47,6 @@ export default class ScopedListView extends React.Component {
         loading={false}
         noDataText={null}
       />
-    )
+    );
   }
 }

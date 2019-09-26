@@ -11,7 +11,7 @@ import TextInput from 'components/core/text_input';
 import Popup from 'components/popup';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
@@ -19,10 +19,10 @@ const stores = {
 export default class GlobalSearchContainer extends React.Component {
   state = {
     loading: false,
-    results: null,
+    results: null
   };
 
-  search (query) {
+  search(query) {
     if (!query) {
       return this.setState({ results: [] });
     }
@@ -32,9 +32,9 @@ export default class GlobalSearchContainer extends React.Component {
     const url = `/app/scores/${currentScoreId}/globosearches/${escapedQuery}`;
 
     this.setState({ loading: true });
-    get(url, results => (
+    get(url, results =>
       this.setState({ results, loading: false, open: some(results, 'length') })
-    ));
+    );
   }
 
   debouncedSearch = debounce(this.search, 500);
@@ -49,9 +49,9 @@ export default class GlobalSearchContainer extends React.Component {
     this.setState({ open: false });
   };
 
-  render () {
+  render() {
     const { loading, results, open } = this.state;
-    
+
     return (
       <div className={styles.container}>
         <TextInput
@@ -72,6 +72,6 @@ export default class GlobalSearchContainer extends React.Component {
           </div>
         </Popup>
       </div>
-    )
+    );
   }
 }

@@ -1,10 +1,10 @@
-import PropTypes from "prop-types";
-import React, { Component } from "react";
-import { StripeProvider } from "react-stripe-elements";
-import { positions, Provider as AlertProvider } from "react-alert";
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { StripeProvider } from 'react-stripe-elements';
+import { positions, Provider as AlertProvider } from 'react-alert';
 
-import Notification from "components/notification";
-import StoreProvider from "./providers/store";
+import Notification from 'components/notification';
+import StoreProvider from './providers/store';
 
 class AppProvider extends Component {
   static propTypes = {
@@ -30,8 +30,8 @@ class AppProvider extends Component {
       this._setStripe(stripeApiKey);
     } else {
       document
-        .querySelector("#stripe-js")
-        .addEventListener("load", () => this._setStripe(stripeApiKey));
+        .querySelector('#stripe-js')
+        .addEventListener('load', () => this._setStripe(stripeApiKey));
     }
   }
 

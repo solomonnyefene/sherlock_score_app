@@ -1,3 +1,3 @@
 import CRUDTransport from './crud';
 
-export { CRUDTransport, };
+export { CRUDTransport };

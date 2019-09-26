@@ -19,27 +19,39 @@ class Actions extends Component {
     }
   };
 
-  _handleChange ({ target: { value } }) {
-    const { cellData: { actions, rowData } } = this.props;
+  _handleChange({ target: { value } }) {
+    const {
+      cellData: { actions, rowData }
+    } = this.props;
     const selected = findWhere(actions, { value });
 
     this.setState({ selected }, () => selected.onChange(rowData));
   }
 
-  _renderAction ({ text, value }) {
-    return <option key={value} value={value}>{text}</option>;
+  _renderAction({ text, value }) {
+    return (
+      <option key={value} value={value}>
+        {text}
+      </option>
+    );
   }
 
-  _renderPlaceholder (text) {
-    return <option value='' disabled hidden>{text}</option>;
+  _renderPlaceholder(text) {
+    return (
+      <option value="" disabled hidden>
+        {text}
+      </option>
+    );
   }
 
-  render () {
+  render() {
     const { selected } = this.state;
-    const { cellData: { actions, disabled, message } } = this.props;
+    const {
+      cellData: { actions, disabled, message }
+    } = this.props;
 
     if (disabled && !!message) {
-      return <i className={styles.message}>{ message }</i>
+      return <i className={styles.message}>{message}</i>;
     }
 
     return (

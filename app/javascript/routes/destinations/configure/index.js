@@ -81,7 +81,9 @@ export default class ConfigureDestination extends Component {
 
   renderScores = provider => {
     const { authorization, connections } = this.state;
-    const { scoresStore: { scores } } = this.props;
+    const {
+      scoresStore: { scores }
+    } = this.props;
 
     return scores.items.map(score => {
       const connection = connections.find(c => c.score_id === score.id);

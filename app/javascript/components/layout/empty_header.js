@@ -8,7 +8,9 @@ const EmptyHeader = () => (
     <nav className={style.container}>
       <div className={style.content}>
         <img src={logo} className={style.logo} />
-        <a href="/logout" className={style.link}>Log out</a>
+        <a href="/logout" className={style.link}>
+          Log out
+        </a>
       </div>
     </nav>
   </header>

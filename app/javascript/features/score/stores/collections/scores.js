@@ -1,41 +1,41 @@
-import { action, } from 'mobx';
-import { Collection, } from 'lib/stores';
+import { action } from 'mobx';
+import { Collection } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 import { Score } from '../models';
 
 class Scores extends Collection {
   static Model = Score;
 
-  constructor (config = {}) {
+  constructor(config = {}) {
     const endpoints = {
       load: `/app/products/${currentProductStore.id}/scores`,
-      mutate: `/app/scores`,
+      mutate: `/app/scores`
     };
 
-    super(Object.assign(config, { endpoints, }));
+    super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
-  loadScores () {
+  loadScores() {
     return this.load();
   }
 
-  getScore (id) {
+  getScore(id) {
     return this.get(id);
   }
 
   @action.bound
-  createScore ({ name, config, filter }) {
+  createScore({ name, config, filter }) {
     return this.create({
       name,
       config,
       filter,
-      product_id: currentProductStore.id,
+      product_id: currentProductStore.id
     });
   }
 
   @action.bound
-  deleteScore (id) {
+  deleteScore(id) {
     return this.delete(id);
   }
 

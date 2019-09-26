@@ -15,32 +15,35 @@ export default ({ results, closeResults, lookback }) => {
       render: ({ row: { _original } }) => (
         <Event value={_original} onClick={closeResults} />
       ),
-      accessor: row => row.name,
+      accessor: row => row.name
     },
     {
       id: 'user_count',
       name: 'Users',
       width: 125,
       render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-      accessor: row => row.user_count,
+      accessor: row => row.user_count
     },
     {
       id: 'count',
       name: 'Total events',
       width: 125,
       render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-      accessor: row => row.count,
-    },
+      accessor: row => row.count
+    }
   ];
 
-  return !results || !results.length || (
-    <Table
-      columns={columns}
-      data={results}
-      showPagination={false}
-      pageSize={results.length}
-      sortable={false}
-      thin
-    />
+  return (
+    !results ||
+    !results.length || (
+      <Table
+        columns={columns}
+        data={results}
+        showPagination={false}
+        pageSize={results.length}
+        sortable={false}
+        thin
+      />
+    )
   );
-}
+};

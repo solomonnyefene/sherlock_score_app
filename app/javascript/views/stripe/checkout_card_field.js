@@ -18,7 +18,7 @@ class CheckoutCardField extends Component {
     value: ''
   };
 
-  render () {
+  render() {
     const { name, type, placeholder, label } = this.props;
     const { isFocused, value } = this.state;
     const classes = classnames({
@@ -34,9 +34,13 @@ class CheckoutCardField extends Component {
           onBlur={() => this.setState({ isFocused: false })}
           onChange={e => this.setState({ value: '***********' })}
           className={classes}
-          style={{ base: { '::placeholder': { color: '#acacac', fontWeight: 300 }}}}
+          style={{
+            base: { '::placeholder': { color: '#acacac', fontWeight: 300 } }
+          }}
         />
-        <span><span>Credit or debit card</span></span>
+        <span>
+          <span>Credit or debit card</span>
+        </span>
       </label>
     );
   }

@@ -2,7 +2,11 @@ import React from 'react';
 import { useStateful } from 'react-hanger';
 import CreatableSelect from 'react-select/lib/Creatable';
 
-import { Section, SectionTitle, SectionContent } from 'features/alerts/components/show/step';
+import {
+  Section,
+  SectionTitle,
+  SectionContent
+} from 'features/alerts/components/show/step';
 import styles from './email.module.scss';
 
 const isEmailValid = email => email && email.match(/^\S+@\S+$/);
@@ -14,11 +18,14 @@ export default ({ stepData, stepProgress }) => {
   const inputEmail = useStateful('');
 
   const addEmail = newEmail => {
-    if(isEmailValid(newEmail)) {
-      const newEmails = [...emails, {
-        value: newEmail,
-        label: newEmail,
-      }];
+    if (isEmailValid(newEmail)) {
+      const newEmails = [
+        ...emails,
+        {
+          value: newEmail,
+          label: newEmail
+        }
+      ];
 
       setEmails(newEmails);
       inputEmail.setValue('');
@@ -29,7 +36,7 @@ export default ({ stepData, stepProgress }) => {
     const newStepData = {
       ...stepData.value,
       key: 'email',
-      emails: newEmails,
+      emails: newEmails
     };
 
     stepData.setValue(newStepData);
@@ -41,23 +48,23 @@ export default ({ stepData, stepProgress }) => {
       <SectionTitle>Enter the email addresses</SectionTitle>
       <SectionContent>
         <CreatableSelect
-            components={{ DropdownIndicator: null }}
-            isClearable
-            isMulti
-            menuIsOpen={false}
-            onBlur={() => addEmail(inputEmail.value)}
-            placeholder="Enter the email addressses separated by commas"
-            value={emails}
-            inputValue={inputEmail.value}
-            onChange={setEmails}
-            onInputChange={newEmail => inputEmail.setValue(newEmail)}
-            onKeyDown={event => {
-              if(isAddKey(event.key)) {
-                event.preventDefault();
-                addEmail(inputEmail.value);
-              }
-            }}
-          />
+          components={{ DropdownIndicator: null }}
+          isClearable
+          isMulti
+          menuIsOpen={false}
+          onBlur={() => addEmail(inputEmail.value)}
+          placeholder="Enter the email addressses separated by commas"
+          value={emails}
+          inputValue={inputEmail.value}
+          onChange={setEmails}
+          onInputChange={newEmail => inputEmail.setValue(newEmail)}
+          onKeyDown={event => {
+            if (isAddKey(event.key)) {
+              event.preventDefault();
+              addEmail(inputEmail.value);
+            }
+          }}
+        />
       </SectionContent>
     </Section>
   );

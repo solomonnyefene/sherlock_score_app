@@ -1,17 +1,22 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { noop } from 'lodash';
-import { ALL, } from 'features/date_picker/constants/index';
+import { ALL } from 'features/date_picker/constants/index';
 import List from 'features/filters/containers/show/list';
 import Node from 'features/filters/containers/show/node';
-import { AND, OR, DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants/index';
+import {
+  AND,
+  OR,
+  DEFAULT_SCOPE,
+  SCOPES
+} from 'features/filters/constants/index';
 import Loading from 'components/loading';
 
 const stores = {
   eventsStore: 'eventsStore',
-  traitsStore: 'traitsStore',
+  traitsStore: 'traitsStore'
 };
 
 const TYPES = {
@@ -25,7 +30,7 @@ const TYPES = {
   last_active: Node,
   group_trait: Node,
   count: Node,
-  activation_rate: Node,
+  activation_rate: Node
 };
 
 @injectStores(stores)
@@ -41,16 +46,16 @@ class ExpressionTree extends Component {
       allowDelete: PropTypes.bool,
       operandSteps: PropTypes.bool,
       filterTypes: PropTypes.arrayOf(PropTypes.string),
-      listTypes: PropTypes.arrayOf(PropTypes.oneOf([
-        AND, OR,
-      ])),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
+      listTypes: PropTypes.arrayOf(PropTypes.oneOf([AND, OR])),
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
     }),
     onUpdate: PropTypes.func,
-    operandsLimit: PropTypes.number,
+    operandsLimit: PropTypes.number
   };
 
   static defaultProps = {
@@ -58,15 +63,13 @@ class ExpressionTree extends Component {
     options: {
       allowDelete: true,
       operandSteps: false,
-      listTypes: [
-        AND, OR,
-      ],
-      dateRanges: ALL,
+      listTypes: [AND, OR],
+      dateRanges: ALL
     },
-    onUpdate: noop,
+    onUpdate: noop
   };
 
-  componentDidMount () {
+  componentDidMount() {
     const { eventsStore, traitsStore } = this.props;
 
     if (!eventsStore.events.items.length) {
@@ -80,7 +83,14 @@ class ExpressionTree extends Component {
 
   render() {
     const {
-      editable, expressionTree, options, eventsStore, traitsStore, scope, onUpdate, operandsLimit
+      editable,
+      expressionTree,
+      options,
+      eventsStore,
+      traitsStore,
+      scope,
+      onUpdate,
+      operandsLimit
     } = this.props;
     const Editor = TYPES[expressionTree.type];
     if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {

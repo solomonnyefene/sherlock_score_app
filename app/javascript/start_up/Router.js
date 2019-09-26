@@ -1,32 +1,32 @@
-import PropTypes from "prop-types";
-import React, { Component } from "react";
-import { Route, Switch, Redirect, withRouter } from "react-router-dom";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
-import AccountDetails from "features/accounts/containers/show/details";
-import Accounts from "features/accounts/containers/index";
-import Activation from "features/activation/containers/index";
-import Activity from "features/activity/containers/index";
-import ActivityDetails from "features/activity/containers/show/index";
-import AlertDetails from "features/alerts/containers/show/details";
-import Alerts from "features/alerts/containers/index";
-import Score from "features/score/containers/index";
+import AccountDetails from 'features/accounts/containers/show/details';
+import Accounts from 'features/accounts/containers/index';
+import Activation from 'features/activation/containers/index';
+import Activity from 'features/activity/containers/index';
+import ActivityDetails from 'features/activity/containers/show/index';
+import AlertDetails from 'features/alerts/containers/show/details';
+import Alerts from 'features/alerts/containers/index';
+import Score from 'features/score/containers/index';
 import {
   ConfigureDestination,
   ConnectDestination,
   Destinations
-} from "routes/destinations";
-import Dashboard from "features/dashboard/containers/dashboard";
-import EditScore from "features/score/containers/edit";
-import MyAccount from "my_account";
-import NewScore from "features/score/containers/new";
-import Settings from "settings";
-import UserDetails from "features/users/containers/show/details";
-import Users from "features/users/containers/index";
-import { injectStores } from "lib/stores";
+} from 'routes/destinations';
+import Dashboard from 'features/dashboard/containers/dashboard';
+import EditScore from 'features/score/containers/edit';
+import MyAccount from 'my_account';
+import NewScore from 'features/score/containers/new';
+import Settings from 'settings';
+import UserDetails from 'features/users/containers/show/details';
+import Users from 'features/users/containers/index';
+import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: "scoresStore"
+  scoresStore: 'scoresStore'
 };
 
 @withRouter

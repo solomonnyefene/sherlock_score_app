@@ -7,48 +7,41 @@ import styles from './metrics_card.module.scss';
 
 export default class MetricsCard extends React.Component {
   static propTypes = {
-    metrics: PropTypes.arrayOf(PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      key: PropTypes.string.isRequired,
-      metric: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-      percentage: PropTypes.number,
-      delta: PropTypes.number,
-      deltaLabel: PropTypes.string,
-      color: PropTypes.string,
-    })).isRequired,
+    metrics: PropTypes.arrayOf(
+      PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        key: PropTypes.string.isRequired,
+        metric: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+        percentage: PropTypes.number,
+        delta: PropTypes.number,
+        deltaLabel: PropTypes.string,
+        color: PropTypes.string
+      })
+    ).isRequired,
     titleClassnames: PropTypes.string,
-    containerClassnames: PropTypes.string,
+    containerClassnames: PropTypes.string
   };
 
   state = {
     selectedMetric: this.props.metrics[0].key
   };
 
-  handleChangeMetric = (selectedMetric) => {
+  handleChangeMetric = selectedMetric => {
     this.setState({ selectedMetric });
-  }
+  };
 
   render() {
     const { selectedMetric } = this.state;
-    const {
-      metrics,
-      titleClassnames,
-      containerClassnames,
-    } = this.props;
+    const { metrics, titleClassnames, containerClassnames } = this.props;
 
     const metricObj = metrics.find(metric => metric.key === selectedMetric);
-    const {
-      name,
-      metric,
-      key,
-      subtitle
-    } = metricObj;
+    const { name, metric, key, subtitle } = metricObj;
 
     const containerClasses = containerClassnames || styles.cardContainer;
 
     return (
       <div className={containerClasses}>
-        { metrics.length > 1 ? (
+        {metrics.length > 1 ? (
           <MetricSelector
             key={metric}
             containerClass={styles.metricSelectContainer}
@@ -61,12 +54,8 @@ export default class MetricsCard extends React.Component {
           <h5 className={titleClassnames}>{name}</h5>
         )}
         <Metric {...this.props} {...metricObj} />
-        {subtitle && (
-          <div className={styles.subtitle}>
-            {subtitle}
-          </div>
-        )}
+        {subtitle && <div className={styles.subtitle}>{subtitle}</div>}
       </div>
-    )
+    );
   }
 }

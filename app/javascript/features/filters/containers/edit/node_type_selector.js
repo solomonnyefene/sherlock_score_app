@@ -1,37 +1,49 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { orderBy } from 'lodash';
 import RadioList from 'components/radio_list';
-import { NODE_TYPES, SCOPES, DEFAULT_SCOPE, } from 'features/filters/constants/index';
+import {
+  NODE_TYPES,
+  SCOPES,
+  DEFAULT_SCOPE
+} from 'features/filters/constants/index';
 
 const stores = {
   scoresStore: 'scoresStore',
   eventsStore: 'eventsStore',
-  traitsStore: 'traitsStore',
+  traitsStore: 'traitsStore'
 };
 
 const ATTRIBUTES = {
-  event: ({ eventsStore }) => ({ event: eventsStore.events.alphabetize[0].name }),
+  event: ({ eventsStore }) => ({
+    event: eventsStore.events.alphabetize[0].name
+  }),
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   signed_up_at: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   count: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   last_active: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
-  activation_rate: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
+  activation_rate: ({ scoresStore }) => ({
+    scoreId: scoresStore.currentScoreId
+  }),
   property: ({ traitsStore, scope }) => {
-    const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === scope);
+    const traits = traitsStore.traits.alphabetize.filter(
+      trait => trait.scope === scope
+    );
     const property = traits.length ? traits[0].name : null;
 
     return { property };
   },
   group_trait: ({ traitsStore }) => {
-    const traits = traitsStore.traits.alphabetize.filter(trait => trait.scope === 'group');
+    const traits = traitsStore.traits.alphabetize.filter(
+      trait => trait.scope === 'group'
+    );
     const property = traits.length ? traits[0].name : null;
 
     return { property };
-  },
+  }
 };
 
 @injectStores(stores)
@@ -47,28 +59,31 @@ class NodeTypeSelector extends Component {
       listHeader: PropTypes.func,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       filterTypes: PropTypes.arrayOf(PropTypes.string),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
-    }),
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
+    })
   };
 
   static defaultProps = {
-    scope: DEFAULT_SCOPE,
+    scope: DEFAULT_SCOPE
   };
 
   onChange = type => {
-    const { node, } = this.props;
+    const { node } = this.props;
     const attributes = ATTRIBUTES[type](this.props) || {};
 
     node.update({ type, ...attributes });
   };
 
-  _getAllowedNodeTypes () {
+  _getAllowedNodeTypes() {
     const { node, scope, traitsStore, options } = this.props;
     const traits = traitsStore.traits[scope];
-    const allowedTypes = options.filterTypes || NODE_TYPES.map(({ key }) => key);
+    const allowedTypes =
+      options.filterTypes || NODE_TYPES.map(({ key }) => key);
     let nodeTypes = NODE_TYPES.filter(({ key }) => allowedTypes.includes(key));
 
     if (!traits.length) {

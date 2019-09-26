@@ -8,7 +8,7 @@ export default class BigButtonList extends React.Component {
     super(props);
 
     this.state = {
-      selected: props.initialIndex,
+      selected: props.initialIndex
     };
   }
 
@@ -24,11 +24,11 @@ export default class BigButtonList extends React.Component {
           {this.props.buttons.map((button, index) => (
             <li className={styles.item} key={button.title}>
               <BigButton
-                onSelect={() => this.onSelect((button.value || index))}
+                onSelect={() => this.onSelect(button.value || index)}
                 selected={
-                  this.props.controlled ?
-                  this.props.selected === (button.value || index) :
-                  this.state.selected === (button.value || index)
+                  this.props.controlled
+                    ? this.props.selected === (button.value || index)
+                    : this.state.selected === (button.value || index)
                 }
                 {...button}
               />
@@ -36,6 +36,6 @@ export default class BigButtonList extends React.Component {
           ))}
         </ul>
       </div>
-    )
+    );
   }
 }

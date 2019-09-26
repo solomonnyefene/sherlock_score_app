@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
 import isNil from 'lodash/isNil';
@@ -14,15 +14,35 @@ import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
 
-const defaultColumns = ['display_name', 'score', 'score_change', 'activation_rate', 'first_seen', 'last_seen'];
+const defaultColumns = [
+  'display_name',
+  'score',
+  'score_change',
+  'activation_rate',
+  'first_seen',
+  'last_seen'
+];
 
-const path = ({ scoresStore, order, by = 'score', limit, offset, segment, account, columns, format }) => {
+const path = ({
+  scoresStore,
+  order,
+  by = 'score',
+  limit,
+  offset,
+  segment,
+  account,
+  columns,
+  format
+}) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
 
   url += account ? `accounts/${account}/users` : 'users';
   url += format ? `.${format}` : '';
 
-  columns = columns || JSON.parse(localStorage.getItem('user_traits')) || defaultColumns;
+  columns =
+    columns ||
+    JSON.parse(localStorage.getItem('user_traits')) ||
+    defaultColumns;
   if (columns.indexOf(by) === -1) {
     by = 'score';
   }
@@ -32,19 +52,19 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
     query.push(`segment=${segment}`);
   }
   if (order) {
-    query.push(`order=${order}`)
+    query.push(`order=${order}`);
   }
   if (by) {
-    query.push(`by=${by}`)
+    query.push(`by=${by}`);
   }
   if (limit) {
-    query.push(`limit=${limit}`)
+    query.push(`limit=${limit}`);
   }
   if (offset) {
-    query.push(`offset=${offset}`)
+    query.push(`offset=${offset}`);
   }
 
-  columns.forEach((column) => {
+  columns.forEach(column => {
     if (startsWith(column, 'user_trait_')) {
       query.push(`traits[]=${column.split('user_trait_')[1]}`);
     } else {
@@ -53,17 +73,16 @@ const path = ({ scoresStore, order, by = 'score', limit, offset, segment, accoun
   });
 
   if (query.length) {
-    url += `?${query.join('&')}`
+    url += `?${query.join('&')}`;
   }
 
   return url;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segment !== props.segment) ||
-  (prevProps.account !== props.account)
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
+  prevProps.segment !== props.segment ||
+  prevProps.account !== props.account;
 
 const defaults = () => ({
   order: 'DESC',
@@ -74,7 +93,7 @@ const defaults = () => ({
 
 const stores = {
   traitsStore: 'traitsStore',
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
@@ -94,7 +113,7 @@ class UsersTableContainer extends React.Component {
     handleOffset: PropTypes.func.isRequired
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.props.traitsStore.traits.loadTraits();
@@ -103,32 +122,28 @@ class UsersTableContainer extends React.Component {
   getCustomTraits = () => {
     const {
       traitsStore: {
-        traits: { items },
-      },
+        traits: { items }
+      }
     } = this.props;
 
     const traits = filter(items, trait => {
-      const {
-        name,
-        scope,
-      } = trait;
+      const { name, scope } = trait;
 
-      return scope === 'user'
-        && name !== 'group id'
-        && name !== 'tracking id'
-        && !startsWith(name, 'sherlock_');
+      return (
+        scope === 'user' &&
+        name !== 'group id' &&
+        name !== 'tracking id' &&
+        !startsWith(name, 'sherlock_')
+      );
     });
 
     const shownCols = JSON.parse(localStorage.getItem('user_traits'));
 
     return map(traits, trait => {
-      const {
-        id,
-        name,
-      } = trait;
+      const { id, name } = trait;
 
       const row_id = `user_trait_${id}`;
-      const width = 130 + (name.length > 10 ? 50 + ((name.length - 10) * 5) : 0);
+      const width = 130 + (name.length > 10 ? 50 + (name.length - 10) * 5 : 0);
 
       return {
         width,
@@ -141,18 +156,21 @@ class UsersTableContainer extends React.Component {
         render: ({ row }) => {
           const data = row[row_id];
           return name === 'created_at' ? date(data, 'L') : data;
-        },
+        }
       };
     });
   };
 
   saveColumns = cols => {
-    const columns = map(filter(cols, col => {
-      return col.show;
-    }), col => col.id);
+    const columns = map(
+      filter(cols, col => {
+        return col.show;
+      }),
+      col => col.id
+    );
 
     localStorage.setItem('user_traits', JSON.stringify(columns));
-  }
+  };
 
   onChangeColumnSelection = (cols, selectedCol) => {
     const columns = filter(cols, col => {
@@ -172,7 +190,7 @@ class UsersTableContainer extends React.Component {
 
     track('Data export - user', {
       'Export type': currentOnly ? 'Selected traits' : 'All traits'
-    })
+    });
 
     window.location.href = path({
       scoresStore,
@@ -181,20 +199,18 @@ class UsersTableContainer extends React.Component {
       columns: columns.map(col => col.id),
       format: 'csv'
     });
-  }
+  };
 
-  render () {
+  render() {
     const {
       lookup,
       offset,
       handleSort,
       handleOffset,
       scoresStore: {
-        currentScore: {
-          lookback,
-        },
+        currentScore: { lookback }
       },
-      traitsStore,
+      traitsStore
     } = this.props;
 
     if (traitsStore.traits.syncing) {

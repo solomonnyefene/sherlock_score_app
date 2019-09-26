@@ -11,14 +11,14 @@ export default class MenuDropdown extends React.Component {
   static defaultProps = {
     openLeft: false,
     leftOffset: null,
-    buttonComponent: <i className="fa fa-ellipsis-h" />,
+    buttonComponent: <i className="fa fa-ellipsis-h" />
   };
 
-  componentWillMount () {
+  componentWillMount() {
     document.addEventListener('mousedown', this.handleClick, false);
   }
 
-  componentWillUnmount () {
+  componentWillUnmount() {
     document.removeEventListener('mousedown', this.handleClick, false);
   }
 
@@ -55,54 +55,38 @@ export default class MenuDropdown extends React.Component {
         {option.label}
       </li>
     );
-  }
+  };
 
   render() {
     const { expanded } = this.state;
     const { openLeft, leftOffset, buttonComponent } = this.props;
 
-    const containerClasses = classnames(
-      styles.container,
-      {
-        [styles.openleft]: openLeft,
-      }
-    );
+    const containerClasses = classnames(styles.container, {
+      [styles.openleft]: openLeft
+    });
 
-    const dropdownClasses = classnames(
-      styles.dropdown,
-      {
-        [styles.active]: expanded,
-        [styles.openleft]: openLeft,
-      }
-    );
+    const dropdownClasses = classnames(styles.dropdown, {
+      [styles.active]: expanded,
+      [styles.openleft]: openLeft
+    });
 
-    const valueClasses = classnames(
-      styles.value,
-      {
-        [styles.active]: expanded,
-      }
-    );
+    const valueClasses = classnames(styles.value, {
+      [styles.active]: expanded
+    });
 
-    const dropdownStyle = openLeft && leftOffset
-      ? { left: leftOffset }
-      : {};
+    const dropdownStyle = openLeft && leftOffset ? { left: leftOffset } : {};
 
     return (
       <div
         className={containerClasses}
-        ref={ref => { this.ref = ref; }}
+        ref={ref => {
+          this.ref = ref;
+        }}
         onClick={() => this.setState({ expanded: !expanded })}
       >
-        <div className={valueClasses}>
-          { buttonComponent }
-        </div>
-        <div
-          style={dropdownStyle}
-          className={dropdownClasses}
-        >
-          <ul>
-          {this.props.options.map(this.renderOption)}
-          </ul>
+        <div className={valueClasses}>{buttonComponent}</div>
+        <div style={dropdownStyle} className={dropdownClasses}>
+          <ul>{this.props.options.map(this.renderOption)}</ul>
         </div>
       </div>
     );

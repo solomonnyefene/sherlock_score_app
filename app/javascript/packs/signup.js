@@ -1,2 +1,2 @@
-import 'jquery'
-import 'jquery-ujs'
+import 'jquery';
+import 'jquery-ujs';

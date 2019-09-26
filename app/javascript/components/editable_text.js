@@ -14,7 +14,7 @@ class EditableText extends Component {
 
   state = {
     width: 225
-  }
+  };
 
   componentDidMount() {
     this._updateWidth();
@@ -24,53 +24,58 @@ class EditableText extends Component {
     if (prevProps.text !== this.props.text) {
       setTimeout(() => {
         this._updateWidth();
-      },30);
+      }, 30);
     }
   }
 
-  _onPress (e) {
-    const { onEnter, text } = this.props
+  _onPress(e) {
+    const { onEnter, text } = this.props;
     if (e.key === 'Enter') {
       e.target.blur();
-      !!onEnter && onEnter(text)
+      !!onEnter && onEnter(text);
     }
   }
 
-  _updateWidth () {
+  _updateWidth() {
     const width = this._pre.offsetWidth + 32;
 
     this.setState({ width });
   }
 
-  _updateValue (text) {
+  _updateValue(text) {
     this._updateWidth();
-    this.props.onChange(text)
+    this.props.onChange(text);
   }
 
-  render () {
-    const { text, disabled } = this.props
+  render() {
+    const { text, disabled } = this.props;
     const { width } = this.state;
 
     return (
-      <div className={ s.container }>
+      <div className={s.container}>
         <input
           disabled={disabled}
-          ref={n => { this.input = n }}
+          ref={n => {
+            this.input = n;
+          }}
           value={text}
           onKeyPress={e => this._onPress(e)}
           onKeyUp={() => this._updateWidth()}
           onChange={e => this._updateValue(e.target.value)}
           style={{ width }}
         />
-        { !disabled && (
-          <span
-            className={s.edit}
-            onClick={() => this.input.focus()}  
-          >
+        {!disabled && (
+          <span className={s.edit} onClick={() => this.input.focus()}>
             <Icon icon={Icon.EDIT} />
           </span>
         )}
-        <pre ref={pre => {this._pre = pre}}>{text}</pre>
+        <pre
+          ref={pre => {
+            this._pre = pre;
+          }}
+        >
+          {text}
+        </pre>
       </div>
     );
   }

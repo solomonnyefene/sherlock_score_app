@@ -20,7 +20,7 @@ export default class Score extends React.Component {
         graph,
         dataKey: 'Total score',
         description: 'Total raw engagement score for you active user base',
-        formatter: val => val < 1000 ? val : numeral(val).format('0.00a'),
+        formatter: val => (val < 1000 ? val : numeral(val).format('0.00a'))
       },
       {
         title: 'Average score',
@@ -32,8 +32,8 @@ export default class Score extends React.Component {
         percentage: data.average_score,
         graph,
         dataKey: 'Average score',
-        description: 'Average engagement score for your active users',
-      },
+        description: 'Average engagement score for your active users'
+      }
     ];
 
     return <Kpi kpis={kpis} className={className} />;

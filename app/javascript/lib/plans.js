@@ -1,5 +1,5 @@
-'use strict'
+'use strict';
 
-import API from '../api'
+import API from '../api';
 
-export const fetchPlans = () => API.get('/app/plans')
+export const fetchPlans = () => API.get('/app/plans');

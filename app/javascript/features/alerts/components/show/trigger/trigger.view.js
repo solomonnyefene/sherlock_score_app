@@ -1,8 +1,8 @@
-import React from "react";
-import Select from "react-select";
-import { getIcon } from "../../../util";
-import { injectStores } from "lib/stores";
-import { IconText } from "components/new_table/cells";
+import React from 'react';
+import Select from 'react-select';
+import { getIcon } from '../../../util';
+import { injectStores } from 'lib/stores';
+import { IconText } from 'components/new_table/cells';
 import {
   Step,
   StepFlowSwitch,
@@ -10,21 +10,23 @@ import {
   Section,
   SectionTitle,
   SectionContent
-} from "features/alerts/components/show/step";
-import Segment from "./segment";
+} from 'features/alerts/components/show/step';
+import Segment from './segment';
 import * as Triggers from './';
 import Custom from './custom';
 import Score from './score';
 import NewUsers from './new_user';
-import styles from "./trigger.view.module.scss";
-import Activation from "./activation";
+import styles from './trigger.view.module.scss';
+import Activation from './activation';
 import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {
-    return Triggers[flow] &&
+    return (
+      Triggers[flow] &&
       Triggers[flow].isDone &&
-      Triggers[flow].isDone(stepData.value);
+      Triggers[flow].isDone(stepData.value)
+    );
   };
 
   const updateProgress = newFlow => {
@@ -48,7 +50,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
     }
   };
 
-  const handleStepCompleted = (forceFalse) => {
+  const handleStepCompleted = forceFalse => {
     if (forceFalse) {
       stepProgress.setFalse();
       return;
@@ -75,41 +77,41 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
 
   const stepFlowSwitch = [
     {
-      flow: "score",
-      title: "Score changes",
+      flow: 'score',
+      title: 'Score changes',
       icon: <getIcon.Component type="score" size="lg" />,
-      children: <Score stepData={stepData} />,
+      children: <Score stepData={stepData} />
     },
     {
-      flow: "new_user",
-      title: "New users",
+      flow: 'new_user',
+      title: 'New users',
       icon: <getIcon.Component type="new_user" size="lg" />,
-      children: <NewUsers stepData={stepData} />,
+      children: <NewUsers stepData={stepData} />
     },
     {
-      flow: "activation_rate",
-      title: "Activation changes",
+      flow: 'activation_rate',
+      title: 'Activation changes',
       icon: <getIcon.Component type="activation_rate" size="lg" />,
       children: (
         <Activation stepData={stepData} completeStep={handleStepCompleted} />
-      ),
+      )
     },
     {
-      flow: "segment",
-      title: "Entering a segment",
+      flow: 'segment',
+      title: 'Entering a segment',
       icon: <getIcon.Component type="segment" size="lg" />,
       children: (
         <Segment stepData={stepData} completeStep={handleStepCompleted} />
-      ),
+      )
     },
     {
-      flow: "custom",
-      title: "Custom alert",
+      flow: 'custom',
+      title: 'Custom alert',
       icon: <getIcon.Component type="custom" size="lg" />,
       children: (
         <Custom stepData={stepData} completeStep={handleStepCompleted} />
-      ),
-    },
+      )
+    }
   ];
 
   return (
@@ -144,7 +146,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
 };
 
 const stores = {
-  scoresStore: "scoresStore"
+  scoresStore: 'scoresStore'
 };
 
 export default injectStores(stores)(Trigger);

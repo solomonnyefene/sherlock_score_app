@@ -10,7 +10,7 @@ import Button from 'components/button_with_icon';
 
 export default compose(
   withRouter,
-  memo,
+  memo
 )(({ history }) => (
   <PageHeader
     box

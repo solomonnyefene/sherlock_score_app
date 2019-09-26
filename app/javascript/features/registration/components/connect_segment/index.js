@@ -12,13 +12,13 @@ import SidePanelContainer from 'features/registration/components/shared/side_pan
 const CollapseHeader = () => (
   <Fragment>
     <h5>How do I do this? / I don't have access</h5>
-    <i className="arrow"></i>
+    <i className="arrow" />
   </Fragment>
 );
 
 class ConnectSegment extends React.Component {
   static propTypes = {
-    apiKey: PropTypes.string.isRequired,
+    apiKey: PropTypes.string.isRequired
   };
 
   constructor(props) {
@@ -26,20 +26,16 @@ class ConnectSegment extends React.Component {
 
     this.state = {
       collapsed: 'api',
-      helperTextOpen: false,
+      helperTextOpen: false
     };
-  };
+  }
 
   setCollapsed = collapsed => this.setState({ collapsed });
 
-  renderForm = (containerClassName) => {
-    const {
-      collapsed,
-    } = this.state;
+  renderForm = containerClassName => {
+    const { collapsed } = this.state;
 
-    const {
-      apiKey,
-    } = this.props;
+    const { apiKey } = this.props;
 
     return (
       <SegmentConnectBox
@@ -60,20 +56,32 @@ class ConnectSegment extends React.Component {
       >
         <div className={styles.collapseContent}>
           <p>
-            We suggest emailing your <strong> product team</strong>.
-            Not sure what to say? Try this:
+            We suggest emailing your <strong> product team</strong>. Not sure
+            what to say? Try this:
           </p>
-          <p className={styles.quote}>{
-            <Fragment>
-              Dear [amazing product manager],<br /><br />
-              Are we using Segment?<br /><br />
-              If we are, I'd like to try out a product called
-              <a href="https://www.sherlockscore.com/" target="_blank"> Sherlock</a>.
-              Would you mind enabling with our production data?<br /><br />
-              The API key is <strong>{`${this.props.apiKey}`}</strong>.<br /><br />
-              Thanks!
-            </Fragment>
-          }</p>
+          <p className={styles.quote}>
+            {
+              <Fragment>
+                Dear [amazing product manager],
+                <br />
+                <br />
+                Are we using Segment?
+                <br />
+                <br />
+                If we are, I'd like to try out a product called
+                <a href="https://www.sherlockscore.com/" target="_blank">
+                  {' '}
+                  Sherlock
+                </a>
+                . Would you mind enabling with our production data?
+                <br />
+                <br />
+                The API key is <strong>{`${this.props.apiKey}`}</strong>.<br />
+                <br />
+                Thanks!
+              </Fragment>
+            }
+          </p>
         </div>
       </Panel>
     </Collapse>
@@ -81,23 +89,21 @@ class ConnectSegment extends React.Component {
 
   render() {
     return (
-      <SidePanelContainer
-        rightPanelContent={this.renderForm()}
-      >
+      <SidePanelContainer rightPanelContent={this.renderForm()}>
         <ResponsiveLogo image={SherlockLogo} />
         <div className={styles.topMarketingText}>
           <h1>Connect your data source</h1>
           <h3>to start scoring users and accounts</h3>
         </div>
-        { this.renderForm(styles.hideOnLargeScreens) }
-        { this.renderHelperText() }
+        {this.renderForm(styles.hideOnLargeScreens)}
+        {this.renderHelperText()}
         <div className={styles.bottomMarketingText}>
           <h3>Remember, you can always come back later.</h3>
           <h1>We'll save your progress!</h1>
         </div>
       </SidePanelContainer>
     );
-  };
+  }
 }
 
 export default ConnectSegment;

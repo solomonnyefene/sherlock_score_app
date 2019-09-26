@@ -1,7 +1,7 @@
-import React from "react";
-import styles from "./search-field.module.scss";
-import Fuse from "fuse.js";
-import TextInput from './core/text_input'
+import React from 'react';
+import styles from './search-field.module.scss';
+import Fuse from 'fuse.js';
+import TextInput from './core/text_input';
 
 export default ({ list, onSearch, placeholder = '', keys = [] }) => {
   const handleSearch = text => {
@@ -12,10 +12,10 @@ export default ({ list, onSearch, placeholder = '', keys = [] }) => {
       distance: 100,
       maxPatternLength: 32,
       minMatchCharLength: 1,
-      keys,
+      keys
     });
 
-    onSearch(text === "" ? list : fuse.search(text));
+    onSearch(text === '' ? list : fuse.search(text));
   };
 
   return (

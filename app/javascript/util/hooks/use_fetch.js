@@ -1,16 +1,22 @@
-import { useState, useEffect } from "react";
-import to from "../to";
-import * as request from "../request_helpers";
+import { useState, useEffect } from 'react';
+import to from '../to';
+import * as request from '../request_helpers';
 
 export const method = {
-  POST: "post",
-  GET: "get",
-  PUT: "put",
-  DELETE: "destroy"
+  POST: 'post',
+  GET: 'get',
+  PUT: 'put',
+  DELETE: 'destroy'
 };
 
 export default (
-  { method = 'get', payload = undefined, url, condition = () => true, callback = () => {} },
+  {
+    method = 'get',
+    payload = undefined,
+    url,
+    condition = () => true,
+    callback = () => {}
+  },
   initialData = undefined
 ) => {
   const [data, setData] = useState(initialData);

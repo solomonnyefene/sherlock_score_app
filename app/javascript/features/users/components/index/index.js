@@ -1,31 +1,31 @@
-import React, { Fragment } from "react";
-import PropTypes from "prop-types";
-import find from "lodash/find";
-import isFunction from "lodash/isFunction";
-import { observer } from "mobx-react";
+import React, { Fragment } from 'react';
+import PropTypes from 'prop-types';
+import find from 'lodash/find';
+import isFunction from 'lodash/isFunction';
+import { observer } from 'mobx-react';
 
-import Loading from "components/loading";
-import SegmentsMenu from "components/segments_menu";
-import SegmentTitle from "components/segment_title";
-import Card from "components/card";
-import TabbedView from "components/tabbed_view";
-import Dropdown from "components/menu_dropdown";
-import ShowFiltersButton from "components/show_filters_button";
-import Stats from "features/users/containers/index/stats";
-import UsersTable from "features/users/containers/index/users_table";
-import ActivityTable from "components/activity_table/containers/activity_table";
-import Segmentation from "features/segmentation/containers"
-import NewContainer from "features/segments/containers/new/new";
-import Edit from "features/segments/containers/edit/edit";
-import GlobalSearch from "features/global_search/containers/index";
-import Button from "components/button_with_icon";
-import PageTitle from "components/page_title";
-import PageHeader from "components/page_header";
-import ToggleMenu from "components/toggle_menu";
-import { BreakdownTable } from "features/breakdown_table";
-import { track } from "util/track";
+import Loading from 'components/loading';
+import SegmentsMenu from 'components/segments_menu';
+import SegmentTitle from 'components/segment_title';
+import Card from 'components/card';
+import TabbedView from 'components/tabbed_view';
+import Dropdown from 'components/menu_dropdown';
+import ShowFiltersButton from 'components/show_filters_button';
+import Stats from 'features/users/containers/index/stats';
+import UsersTable from 'features/users/containers/index/users_table';
+import ActivityTable from 'components/activity_table/containers/activity_table';
+import Segmentation from 'features/segmentation/containers';
+import NewContainer from 'features/segments/containers/new/new';
+import Edit from 'features/segments/containers/edit/edit';
+import GlobalSearch from 'features/global_search/containers/index';
+import Button from 'components/button_with_icon';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
+import ToggleMenu from 'components/toggle_menu';
+import { BreakdownTable } from 'features/breakdown_table';
+import { track } from 'util/track';
 
-import styles from "./index.module.scss";
+import styles from './index.module.scss';
 
 @observer
 class Index extends React.Component {
@@ -87,7 +87,7 @@ class Index extends React.Component {
         <ShowFiltersButton
           standalone
           key="show-filters"
-          label={showFilters ? "Close filters" : "Show filters"}
+          label={showFilters ? 'Close filters' : 'Show filters'}
           active={showFilters}
           onClick={this.onShowFiltersClick}
         />
@@ -97,8 +97,8 @@ class Index extends React.Component {
     if (isRegularSegment) {
       const options = [
         {
-          key: "delete",
-          label: "Delete",
+          key: 'delete',
+          label: 'Delete',
           onPress: this.props.onDeleteSegment
         }
       ];
@@ -131,17 +131,17 @@ class Index extends React.Component {
     const { nameSegment } = this.state;
 
     if (selectedSegmentId === null) {
-      return "All users";
+      return 'All users';
     } else if (selectedSegmentId === -1) {
-      return "All active users";
+      return 'All active users';
     } else {
       const segment = find(segments, { id: selectedSegmentId });
 
-      if (typeof nameSegment === "string") {
+      if (typeof nameSegment === 'string') {
         return nameSegment;
       }
 
-      return segment ? segment.name : "-";
+      return segment ? segment.name : '-';
     }
   };
 
@@ -171,8 +171,8 @@ class Index extends React.Component {
     const { onCreateSegment } = this.props;
     const { showCreateSegment } = this.state;
 
-    track(`User segment ${showCreateSegment ? "created" : "saved"}`, {
-      "Segment name": name
+    track(`User segment ${showCreateSegment ? 'created' : 'saved'}`, {
+      'Segment name': name
     });
 
     this.resetState();
@@ -281,10 +281,7 @@ class Index extends React.Component {
               />
             </TabbedView.View>
             <TabbedView.View tab="segmentation" label="Segmentation">
-              <Segmentation
-                scope="user"
-                segmentId={selectedSegmentId}
-              />
+              <Segmentation scope="user" segmentId={selectedSegmentId} />
             </TabbedView.View>
             <TabbedView.View tab="breakdown" label="Event Breakdown">
               <BreakdownTable

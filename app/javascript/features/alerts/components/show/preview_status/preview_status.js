@@ -1,9 +1,9 @@
-import React from "react";
-import * as Triggers from "features/alerts/components/show/trigger/index";
-import to from "util/to";
+import React from 'react';
+import * as Triggers from 'features/alerts/components/show/trigger/index';
+import to from 'util/to';
 import map from 'lodash/map';
-import size from "lodash/size";
-import every from "lodash/every";
+import size from 'lodash/size';
+import every from 'lodash/every';
 import filter from 'lodash/filter';
 import extend from 'lodash/extend';
 
@@ -13,21 +13,21 @@ import {
   Section,
   SectionTitle,
   SectionContent
-} from "features/alerts/components/show/step";
-import styles from "./preview_status.module.scss";
+} from 'features/alerts/components/show/step';
+import styles from './preview_status.module.scss';
 import Badge from 'components/badge';
-import SlackMessagePreview from "./slack_preview";
-import { DISPLAY_TRAITS } from "../../../constants";
-import traitsStore from "../../../../traits/stores/traits";
-import { alertsPreviewPath } from "./../../../routes/helpers";
-import { post } from "util/request_helpers";
-import equal from "deep-equal";
+import SlackMessagePreview from './slack_preview';
+import { DISPLAY_TRAITS } from '../../../constants';
+import traitsStore from '../../../../traits/stores/traits';
+import { alertsPreviewPath } from './../../../routes/helpers';
+import { post } from 'util/request_helpers';
+import equal from 'deep-equal';
 
 const renderBadge = (alert, isLive) => {
   const type =
-    size(alert) > 0 ? (isLive.value ? "active" : "inactive") : "inverted";
+    size(alert) > 0 ? (isLive.value ? 'active' : 'inactive') : 'inverted';
 
-  const text = size(alert) > 0 ? (isLive.value ? "Live" : "Paused") : "Draft";
+  const text = size(alert) > 0 ? (isLive.value ? 'Live' : 'Paused') : 'Draft';
 
   return (
     <Badge type={type} style={{ marginLeft: 10 }}>
@@ -45,21 +45,19 @@ export default class PreviewStatus extends React.Component {
 
   getScope() {
     const {
-      alert: {
-        scope,
-      },
-      stepData: {
-        trigger,
-      },
+      alert: { scope },
+      stepData: { trigger }
     } = this.props;
 
-    return (trigger
-      && trigger.value
-      && trigger.value.key
-      && trigger.value[trigger.value.key]
-      && trigger.value[trigger.value.key].scope
-      && trigger.value[trigger.value.key].scope.value)
-      || (scope || 'user');
+    return (
+      (trigger &&
+        trigger.value &&
+        trigger.value.key &&
+        trigger.value[trigger.value.key] &&
+        trigger.value[trigger.value.key].scope &&
+        trigger.value[trigger.value.key].scope.value) ||
+      (scope || 'user')
+    );
   }
 
   getPayloadTrigger(trigger) {
@@ -90,10 +88,8 @@ export default class PreviewStatus extends React.Component {
         value: { key: frequency }
       },
       traits: {
-        value: {
-          display,
-        },
-      },
+        value: { display }
+      }
     } = stepData;
 
     if (newTraits) {
@@ -105,7 +101,7 @@ export default class PreviewStatus extends React.Component {
 
     const prePayload = {
       ...alert,
-      name: alertTitle.value || "preview alert",
+      name: alertTitle.value || 'preview alert',
       channel,
       frequency,
       display_traits,
@@ -176,9 +172,7 @@ export default class PreviewStatus extends React.Component {
 
   getCustomTraits() {
     const {
-      traits: {
-        items = [],
-      },
+      traits: { items = [] }
     } = traitsStore;
 
     const scope = this.getScope();
@@ -186,7 +180,7 @@ export default class PreviewStatus extends React.Component {
 
     return map(scoppedTraits, trait => ({
       value: `${scope}_trait_${trait.id}`,
-      label: trait.name,
+      label: trait.name
     }));
   }
 
@@ -196,23 +190,16 @@ export default class PreviewStatus extends React.Component {
   }
 
   getTraits() {
-    return [
-      ...this.getDefaultTraits(),
-      ...this.getCustomTraits(),
-    ];
+    return [...this.getDefaultTraits(), ...this.getCustomTraits()];
   }
 
   getDisplayTraits() {
-    const {
-      stepData,
-    } = this.props;
+    const { stepData } = this.props;
 
     const {
       traits: {
-        value: {
-          display,
-        },
-      },
+        value: { display }
+      }
     } = stepData;
 
     const scope = this.getScope();
@@ -220,12 +207,10 @@ export default class PreviewStatus extends React.Component {
   }
 
   getShowEditTraits() {
-    const {
-      isEdit,
-      stepData,
-    } = this.props;
+    const { isEdit, stepData } = this.props;
 
-    const isRealTime = stepData.frequency && stepData.frequency.value.key === 'realtime';
+    const isRealTime =
+      stepData.frequency && stepData.frequency.value.key === 'realtime';
 
     return isEdit && isRealTime;
   }
@@ -239,11 +224,8 @@ export default class PreviewStatus extends React.Component {
   handleTraitsUpdate(traits) {
     const {
       stepData: {
-        traits: {
-          value,
-          setValue,
-        },
-      },
+        traits: { value, setValue }
+      }
     } = this.props;
 
     const scope = this.getScope();
@@ -252,7 +234,7 @@ export default class PreviewStatus extends React.Component {
 
     setValue({
       ...value,
-      display: newTraits,
+      display: newTraits
     });
     this.loadPreview(newTraits);
   }
@@ -284,46 +266,49 @@ export default class PreviewStatus extends React.Component {
     return (
       <StepBox>
         <StepBoxHeader title="Preview & Status" number={4} done={showPreview} />
-          <Section>
-            {!showPreview || isError ? (
-              <SectionTitle>
-                Almost there! Finish configuring your alert.
-              </SectionTitle>
-            ) : (
-              <div className={styles.sections}>
-                <div>
-                  <SectionTitle>Slack Preview</SectionTitle>
-                  <SectionContent>
-                    {slackMessage && slackMessage.message && (
+        <Section>
+          {!showPreview || isError ? (
+            <SectionTitle>
+              Almost there! Finish configuring your alert.
+            </SectionTitle>
+          ) : (
+            <div className={styles.sections}>
+              <div>
+                <SectionTitle>Slack Preview</SectionTitle>
+                <SectionContent>
+                  {slackMessage &&
+                    slackMessage.message && (
                       <SlackMessagePreview
                         message={slackMessage.message}
                         isEdit={showEditTraits}
                         traits={traits}
                         displayTraits={displayTraits}
-                        onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                        onChangeTraits={traits =>
+                          this.handleTraitsUpdate(traits)
+                        }
                         analyticsTrack={analyticsTrack}
                       />
                     )}
-                  </SectionContent>
-                </div>
-                <div>
-                  <SectionTitle>Status</SectionTitle>
-                  <SectionContent>
-                    <small>
-                      <strong>This alert is currently</strong>
-                      {renderBadge(alert, isLive)}
-                    </small>
-                    <p className={styles.text}>
-                      When you save it, the alert will be updated to reflect
-                      your changes.
-                    </p>
-
-                    <SaveButton />
-                  </SectionContent>
-                </div>
+                </SectionContent>
               </div>
-            )}
-          </Section>
+              <div>
+                <SectionTitle>Status</SectionTitle>
+                <SectionContent>
+                  <small>
+                    <strong>This alert is currently</strong>
+                    {renderBadge(alert, isLive)}
+                  </small>
+                  <p className={styles.text}>
+                    When you save it, the alert will be updated to reflect your
+                    changes.
+                  </p>
+
+                  <SaveButton />
+                </SectionContent>
+              </div>
+            </div>
+          )}
+        </Section>
       </StepBox>
     );
   }

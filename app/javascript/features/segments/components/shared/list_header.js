@@ -10,7 +10,9 @@ const ListHeader = ({ scope, children, editable }) => {
 
   return (
     <div className={styles.container}>
-      <span>{`${capitalize(scope)} segment will include ${scope}s that match `}</span>
+      <span>{`${capitalize(
+        scope
+      )} segment will include ${scope}s that match `}</span>
       <span className={childClasses}>{children}</span>
       <span> filters.</span>
     </div>
@@ -20,13 +22,13 @@ const ListHeader = ({ scope, children, editable }) => {
 ListHeader.propTypes = {
   scope: PropTypes.string,
   editable: PropTypes.bool,
-  children: PropTypes.node,
+  children: PropTypes.node
 };
 
 ListHeader.defaultProps = {
   scope: 'User',
   editable: false,
-  children: null,
+  children: null
 };
 
 export default ListHeader;

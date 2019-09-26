@@ -19,7 +19,7 @@ class Paginator extends Component {
     perPage: PropTypes.number,
     currentPage: PropTypes.number,
     onPerPageChange: PropTypes.func,
-    onPageChange: PropTypes.func,
+    onPageChange: PropTypes.func
   };
 
   static defaultProps = {
@@ -27,7 +27,7 @@ class Paginator extends Component {
     perPage: 0,
     currentPage: 0,
     onPerPageChange: noop,
-    onPageChange: noop,
+    onPageChange: noop
   };
 
   _renderResultsRange = () => {
@@ -37,11 +37,17 @@ class Paginator extends Component {
     const end = Math.min(total, maxEnd);
 
     return (
-      <span> <strong>{start}-{end}</strong> of {total} </span>
+      <span>
+        {' '}
+        <strong>
+          {start}-{end}
+        </strong>{' '}
+        of {total}{' '}
+      </span>
     );
-  }
+  };
 
-  render () {
+  render() {
     return (
       <div className={styles.paginator}>
         <strong>Showing:</strong>

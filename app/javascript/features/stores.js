@@ -16,5 +16,5 @@ export {
   registrationsStore,
   scoresStore,
   segmentsStore,
-  traitsStore,
+  traitsStore
 };

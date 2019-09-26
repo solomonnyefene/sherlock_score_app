@@ -5,10 +5,7 @@ import classNames from 'classnames';
 
 import styles from './overlay.module.scss';
 
-const TYPES = [
-  'absolute',
-  'fixed'
-];
+const TYPES = ['absolute', 'fixed'];
 
 const Overlay = ({ type, className, onClick }) => (
   <div

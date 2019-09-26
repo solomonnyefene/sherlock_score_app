@@ -1,5 +1,3 @@
 import Scores from './scores';
 
-export {
-  Scores
-};
+export { Scores };

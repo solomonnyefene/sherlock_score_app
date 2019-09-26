@@ -16,20 +16,22 @@ const Actions = ({ actions }) => (
   <div className={styles.container}>
     <Dropdown
       openLeft
-      key='dropdown'
-      leftOffset='-160px'
+      key="dropdown"
+      leftOffset="-160px"
       options={actions}
       buttonComponent={Button}
     />
   </div>
-)
+);
 
 Actions.propTypes = {
-  actions: PropTypes.arrayOf(PropTypes.shape({
-    key: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-    onPress: PropTypes.func.isRequired,
-  })).isRequired,
+  actions: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired,
+      onPress: PropTypes.func.isRequired
+    })
+  ).isRequired
 };
 
 export default Actions;

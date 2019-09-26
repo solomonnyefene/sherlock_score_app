@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { Link } from 'react-router-dom';
 import Table from 'components/table/simple';
 import { round, numeric, titleize } from 'util/format';
@@ -10,16 +10,18 @@ import styles from 'features/dashboard/components/event_breakdown.module.scss';
 class EventBreakdown extends Component {
   static propTypes = {
     events: PropTypes.array.isRequired,
-    eventPath: PropTypes.func.isRequired,
+    eventPath: PropTypes.func.isRequired
   };
 
-  render () {
+  render() {
     const { events, eventPath } = this.props;
     const columns = [
       {
         id: 'name',
         name: 'Event Name',
-        render: ({ id, name }) => <Link to={eventPath(id)}>{titleize(name)}</Link>
+        render: ({ id, name }) => (
+          <Link to={eventPath(id)}>{titleize(name)}</Link>
+        )
       },
       {
         id: 'counts',

@@ -1,9 +1,9 @@
 import React from 'react';
 import { isNumber } from 'lodash';
-import { round } from 'util/format'
+import { round } from 'util/format';
 import styles from './score_change.module.scss';
 
-const EMOJI_WORTHY = 0.10;
+const EMOJI_WORTHY = 0.1;
 
 const emoji = change => {
   if (change >= EMOJI_WORTHY) {
@@ -15,7 +15,7 @@ const emoji = change => {
   }
 
   return '';
-}
+};
 
 const ScoreChange = ({ cellData }) => {
   const { score_change } = cellData || {};
@@ -33,6 +33,6 @@ const ScoreChange = ({ cellData }) => {
       <span>{emoji(score_change)}</span>
     </div>
   );
-}
+};
 
 export default ScoreChange;

@@ -1,74 +1,69 @@
-import React, { Fragment, useState, useEffect } from "react";
+import React, { Fragment, useState, useEffect } from 'react';
 import ReactSelect from 'react-select';
 import map from 'lodash/map';
 import find from 'lodash/find';
 import differenceBy from 'lodash/differenceBy';
 import pullAt from 'lodash/pullAt';
 
-import styles from "./slack_preview.module.scss";
+import styles from './slack_preview.module.scss';
 
 export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
-    selectedTraits: displayTraits || [],
+    selectedTraits: displayTraits || []
   });
 
-  useEffect(() => {
-    setState({
-      selectedTraits: displayTraits || [],
-    });
-  }, [displayTraits]);
+  useEffect(
+    () => {
+      setState({
+        selectedTraits: displayTraits || []
+      });
+    },
+    [displayTraits]
+  );
 
   const addTrait = () => {
-    const {
-      selectedTraits,
-    } = state;
+    const { selectedTraits } = state;
 
     setState({
       selectedTraits: [
         ...selectedTraits,
         {
           label: '',
-          value: '',
-        },
-      ],
+          value: ''
+        }
+      ]
     });
   };
 
   const deleteTrait = id => {
-    const {
-      selectedTraits,
-    } = state;
+    const { selectedTraits } = state;
 
     const newTraits = [...selectedTraits];
     pullAt(newTraits, [id]);
 
     setState({
-      selectedTraits: newTraits,
+      selectedTraits: newTraits
     });
 
     onChangeTraits(newTraits);
   };
 
   const updateTrait = (index, value) => {
-    const {
-      selectedTraits,
-    } = state;
+    const { selectedTraits } = state;
 
     const newTraits = [...selectedTraits];
     const selectedTrait = find(traits, { value });
     newTraits[index] = selectedTrait;
 
     setState({
-      selectedTraits: newTraits,
+      selectedTraits: newTraits
     });
 
     onChangeTraits(newTraits);
   };
 
   const renderTraits = () => {
-    const {
-      selectedTraits,
-    } = state;
+    const { selectedTraits } = state;
 
     if (!traits) {
       return null;
@@ -80,10 +75,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     return (
       <div className={styles.traitsContainer}>
         {map(selectedTraits, (trait, index) => (
-          <div
-            key={trait.value}
-            className={styles.selectContainer}
-          >
+          <div key={trait.value} className={styles.selectContainer}>
             <ReactSelect
               value={trait}
               options={filteredTraits}
@@ -99,10 +91,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
           </div>
         ))}
         {allTraitsValid && (
-          <div
-            onClick={addTrait}
-            className={styles.addTrait}
-          >
+          <div onClick={addTrait} className={styles.addTrait}>
             + add field
           </div>
         )}
@@ -119,9 +108,5 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     />
   );
 
-  return (
-    <Fragment>
-      {edit ? renderTraits() : renderFields()}
-    </Fragment>
-  );
+  return <Fragment>{edit ? renderTraits() : renderFields()}</Fragment>;
 };

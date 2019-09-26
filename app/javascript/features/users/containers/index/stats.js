@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import last from 'lodash/last';
 import { numeric, percentage, round } from 'util/format';
@@ -14,16 +14,15 @@ const path = ({ scoresStore, segment }) => {
   const scoreId = scoresStore.currentScoreId;
   let url = `/app/scores/${scoreId}/users-stats`;
   if (!isNil(segment)) {
-    url += `?segment=${segment}`
+    url += `?segment=${segment}`;
   }
 
   return url;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id) ||
-  (prevProps.segment !== props.segment)
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
+  prevProps.segment !== props.segment;
 
 @lookup({ path, shouldUpdate })
 @observer
@@ -42,8 +41,7 @@ export default class StatsContainer extends React.Component {
     return !isNil(value) ? round(value * 100, 1) : '-';
   }
 
-  render () {
-  
+  render() {
     const {
       total_users,
       active_users,
@@ -58,8 +56,8 @@ export default class StatsContainer extends React.Component {
       all_avg_score,
       all_avg_adoption_rate,
       all_avg_overall_adoption_rate,
-      all_avg_activation_rate,
-    } = (this.props.lookup || {});
+      all_avg_activation_rate
+    } = this.props.lookup || {};
 
     const {
       segment,
@@ -78,18 +76,22 @@ export default class StatsContainer extends React.Component {
         current: active_users,
         previous: active_users_last_period,
         color: theme.darkTextColor,
-        subtitle: segment && !isNil(all_active_users) &&
+        subtitle:
+          segment &&
+          !isNil(all_active_users) &&
           `vs ${this.toNumeric(all_active_users)} all active users`,
-        deltaLabel,
+        deltaLabel
       },
       {
         name: 'Total users',
         key: 'numUsers',
         metric: this.toNumeric(total_users),
         color: theme.darkTextColor,
-        subtitle: segment && !isNil(all_total_users) &&
+        subtitle:
+          segment &&
+          !isNil(all_total_users) &&
           `vs ${this.toNumeric(all_total_users)} all users`
-      },
+      }
     ];
 
     const scoreMetrics = [
@@ -100,13 +102,13 @@ export default class StatsContainer extends React.Component {
         percentage: avg_score,
         current: avg_score,
         previous: avg_score_last_period,
-        color: avg_score
-          ? PercentageColors(avg_score * 100)
-          : last(colors),
-        subtitle: segment && !isNil(all_avg_score) &&
+        color: avg_score ? PercentageColors(avg_score * 100) : last(colors),
+        subtitle:
+          segment &&
+          !isNil(all_avg_score) &&
           `vs ${this.toRound(all_avg_score)} all users average`,
-        deltaLabel,
-      },
+        deltaLabel
+      }
     ];
 
     const adoptionMetrics = [
@@ -115,7 +117,9 @@ export default class StatsContainer extends React.Component {
         key: 'adoption',
         metric: percentage(avg_adoption_rate),
         percentage: avg_adoption_rate,
-        subtitle: segment && !isNil(all_avg_adoption_rate) &&
+        subtitle:
+          segment &&
+          !isNil(all_avg_adoption_rate) &&
           `vs ${percentage(all_avg_adoption_rate)} all users average`
       },
       {
@@ -123,7 +127,9 @@ export default class StatsContainer extends React.Component {
         key: 'overallAdoption',
         metric: percentage(avg_overall_adoption_rate),
         percentage: avg_overall_adoption_rate,
-        subtitle: segment && !isNil(all_avg_overall_adoption_rate) &&
+        subtitle:
+          segment &&
+          !isNil(all_avg_overall_adoption_rate) &&
           `vs ${percentage(all_avg_overall_adoption_rate)} all users average`
       },
       {
@@ -131,13 +137,13 @@ export default class StatsContainer extends React.Component {
         key: 'activationRate',
         metric: percentage(avg_activation_rate),
         percentage: avg_activation_rate,
-        subtitle: segment && !isNil(all_avg_activation_rate) &&
+        subtitle:
+          segment &&
+          !isNil(all_avg_activation_rate) &&
           `vs ${percentage(all_avg_activation_rate)} all users average`
-      },
-    ]
+      }
+    ];
 
-    return (
-      <StatsBar metrics={[userMetrics, scoreMetrics, adoptionMetrics]} />
-    );
+    return <StatsBar metrics={[userMetrics, scoreMetrics, adoptionMetrics]} />;
   }
 }

@@ -1,33 +1,33 @@
-import React from "react";
-import PropTypes from "prop-types";
-import { observer, PropTypes as MobxTypes } from "mobx-react";
-import { withRouter } from "react-router-dom";
-import map from "lodash/map";
-import isNil from "lodash/isNil";
-import filter from "lodash/filter";
-import replace from "lodash/replace";
-import startsWith from "lodash/startsWith";
+import React from 'react';
+import PropTypes from 'prop-types';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
+import map from 'lodash/map';
+import isNil from 'lodash/isNil';
+import filter from 'lodash/filter';
+import replace from 'lodash/replace';
+import startsWith from 'lodash/startsWith';
 
-import { date } from "util/format";
-import { track } from "util/track";
-import { injectStores } from "lib/stores";
-import lookup from "decorators/simple_lookup_with_pagination";
-import AccountsTable from "features/accounts/components/index/accounts_table";
+import { date } from 'util/format';
+import { track } from 'util/track';
+import { injectStores } from 'lib/stores';
+import lookup from 'decorators/simple_lookup_with_pagination';
+import AccountsTable from 'features/accounts/components/index/accounts_table';
 
 const defaultColumns = [
-  "name",
-  "score",
-  "score_change",
-  "activation_rate",
-  "active_users",
-  "total_users",
-  "active_user_percentage"
+  'name',
+  'score',
+  'score_change',
+  'activation_rate',
+  'active_users',
+  'total_users',
+  'active_user_percentage'
 ];
 
 const path = ({
   scoresStore,
   order,
-  by = "score",
+  by = 'score',
   limit,
   offset,
   segment,
@@ -35,14 +35,14 @@ const path = ({
   format
 }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/accounts`;
-  url += format ? `.${format}` : "";
+  url += format ? `.${format}` : '';
 
   columns =
     columns ||
-    JSON.parse(localStorage.getItem("account_traits")) ||
+    JSON.parse(localStorage.getItem('account_traits')) ||
     defaultColumns;
   if (columns.indexOf(by) === -1) {
-    by = "score";
+    by = 'score';
   }
 
   const query = [];
@@ -63,15 +63,15 @@ const path = ({
   }
 
   columns.forEach(column => {
-    if (startsWith(column, "group_trait_")) {
-      query.push(`traits[]=${column.split("group_trait_")[1]}`);
+    if (startsWith(column, 'group_trait_')) {
+      query.push(`traits[]=${column.split('group_trait_')[1]}`);
     } else {
       query.push(`column[]=${column}`);
     }
   });
 
   if (query.length) {
-    url += `?${query.join("&")}`;
+    url += `?${query.join('&')}`;
   }
 
   return url;
@@ -82,15 +82,15 @@ const shouldUpdate = (prevProps, props) =>
   prevProps.segment !== props.segment;
 
 const defaults = () => ({
-  order: "DESC",
-  by: "score",
+  order: 'DESC',
+  by: 'score',
   limit: 50,
   offset: 0
 });
 
 const stores = {
-  traitsStore: "traitsStore",
-  scoresStore: "scoresStore"
+  traitsStore: 'traitsStore',
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
@@ -131,14 +131,14 @@ class AccountsTableContainer extends React.Component {
       const { name, scope } = trait;
 
       return (
-        scope === "group" &&
-        name !== "group id" &&
-        name !== "tracking id" &&
-        !startsWith(name, "sherlock_")
+        scope === 'group' &&
+        name !== 'group id' &&
+        name !== 'tracking id' &&
+        !startsWith(name, 'sherlock_')
       );
     });
 
-    const shownCols = JSON.parse(localStorage.getItem("account_traits"));
+    const shownCols = JSON.parse(localStorage.getItem('account_traits'));
 
     return map(traits, trait => {
       const { id, name } = trait;
@@ -150,13 +150,13 @@ class AccountsTableContainer extends React.Component {
         width,
         id: row_id,
         name: name,
-        type: "normal",
+        type: 'normal',
         show: shownCols && shownCols.indexOf(row_id) !== -1,
-        group: "custom",
+        group: 'custom',
         accessor: row => row[row_id],
         render: ({ row }) => {
           const data = row[row_id];
-          return name === "created_at" ? date(data, "L") : data;
+          return name === 'created_at' ? date(data, 'L') : data;
         }
       };
     });
@@ -170,16 +170,16 @@ class AccountsTableContainer extends React.Component {
       col => col.id
     );
 
-    localStorage.setItem("account_traits", JSON.stringify(columns));
+    localStorage.setItem('account_traits', JSON.stringify(columns));
   };
 
   onChangeColumnSelection = (cols, selectedCol) => {
     const columns = filter(cols, col => {
-      return col.show && startsWith(col.id, "group_trait_");
+      return col.show && startsWith(col.id, 'group_trait_');
     });
 
     if (!selectedCol.show) {
-      track("Column selected - account");
+      track('Column selected - account');
     }
 
     this.saveColumns(cols);
@@ -189,8 +189,8 @@ class AccountsTableContainer extends React.Component {
   exportTable = (columns, currentOnly) => {
     const { scoresStore, segment, account } = this.props;
 
-    track("Data export - account", {
-      "Export type": currentOnly ? "Selected traits" : "All traits"
+    track('Data export - account', {
+      'Export type': currentOnly ? 'Selected traits' : 'All traits'
     });
 
     window.location.href = path({
@@ -198,7 +198,7 @@ class AccountsTableContainer extends React.Component {
       segment,
       account,
       columns: columns.map(col => col.id),
-      format: "csv"
+      format: 'csv'
     });
   };
 

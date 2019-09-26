@@ -10,22 +10,22 @@ import { track } from 'util/track';
 
 const SCOPES = {
   user: 'user',
-  account: 'group',
+  account: 'group'
 };
 
 @observer
 class ConditionsContainer extends Component {
   static propTypes = {
     onUpdate: PropTypes.func,
-    segment: MobxTypes.observableObject.isRequired,
+    segment: MobxTypes.observableObject.isRequired
   };
 
-  _handleUpdate (node) {
+  _handleUpdate(node) {
     const { onUpdate } = this.props;
 
     if (node && node.type) {
       track('Segment filter updated', {
-        'Filter type': node.type,
+        'Filter type': node.type
       });
     }
 
@@ -34,7 +34,7 @@ class ConditionsContainer extends Component {
     }
   }
 
-  render () {
+  render() {
     const { segment, editable } = this.props;
     const scope = SCOPES[segment.scope];
 
@@ -51,7 +51,7 @@ class ConditionsContainer extends Component {
           options={{
             allowDelete: true,
             scope: segment.scope,
-            listHeader: ListHeader,
+            listHeader: ListHeader
           }}
         />
       </div>

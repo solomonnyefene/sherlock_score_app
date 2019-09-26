@@ -1,6 +1,6 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop } from 'lodash';
 import Icon from 'components/core/icon';
 import NodeTypeSelector from 'features/filters/containers/edit/node_type_selector';
@@ -19,10 +19,14 @@ class Node extends Component {
     scope: PropTypes.oneOf(SCOPES),
     clone: MobxTypes.observableObject.isRequired,
     text: PropTypes.oneOfType([
-      PropTypes.string, PropTypes.func, PropTypes.element,
+      PropTypes.string,
+      PropTypes.func,
+      PropTypes.element
     ]).isRequired,
     dateRangeText: PropTypes.oneOfType([
-      PropTypes.string, PropTypes.func, PropTypes.element,
+      PropTypes.string,
+      PropTypes.func,
+      PropTypes.element
     ]).isRequired,
     onRemove: PropTypes.func,
     onSave: PropTypes.func,
@@ -32,11 +36,13 @@ class Node extends Component {
       allowDelete: PropTypes.bool.isRequired,
       filterTypes: PropTypes.arrayOf(PropTypes.string),
       listTypes: PropTypes.arrayOf(PropTypes.string),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
-    }).isRequired,
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
+    }).isRequired
   };
 
   static defaultProps = {
@@ -44,40 +50,46 @@ class Node extends Component {
     isNestable: false,
     onRemove: noop,
     onSave: noop,
-    scope: DEFAULT_SCOPE,
+    scope: DEFAULT_SCOPE
   };
 
   state = {
-    editing: false,
+    editing: false
   };
 
   _onEdit = () => {
-    const { editable, } = this.props;
+    const { editable } = this.props;
 
     if (editable) {
-      this.setState({ editing: true, });
+      this.setState({ editing: true });
     }
   };
 
   _onSave = clone => {
     const { onSave } = this.props;
 
-    this.setState({ editing: false, }, () => onSave(clone));
+    this.setState({ editing: false }, () => onSave(clone));
   };
 
   _onCancel = () => {
-    this.setState({ editing: false, });
+    this.setState({ editing: false });
   };
 
-  _renderActions () {
-    const { editable, onRemove, options: { allowDelete } } = this.props;
+  _renderActions() {
+    const {
+      editable,
+      onRemove,
+      options: { allowDelete }
+    } = this.props;
     const ACTIONS = [
       {
         shouldRender: editable && allowDelete,
         render: () => (
-          <a key="trash" className={styles.action} onClick={onRemove}>X</a>
+          <a key="trash" className={styles.action} onClick={onRemove}>
+            X
+          </a>
         )
-      },
+      }
     ];
 
     return ACTIONS.map(action => {
@@ -87,7 +99,7 @@ class Node extends Component {
     });
   }
 
-  _renderSummaryText () {
+  _renderSummaryText() {
     const { dateRangeText, showDateRange, text, editable } = this.props;
     const handler = editable ? this._onEdit : noop;
 
@@ -98,7 +110,7 @@ class Node extends Component {
     );
   }
 
-  _renderSummary () {
+  _renderSummary() {
     const { editable } = this.props;
 
     return (
@@ -109,8 +121,8 @@ class Node extends Component {
     );
   }
 
-  _renderEditor () {
-    const { clone, options, scope, } = this.props;
+  _renderEditor() {
+    const { clone, options, scope } = this.props;
 
     return (
       <EditModal

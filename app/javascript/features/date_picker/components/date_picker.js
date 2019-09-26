@@ -1,6 +1,6 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import Humanize from 'features/humanize/containers/humanize';
 import TypeSelector from 'features/date_picker/containers/type_selector';
 import LastXDays from 'features/date_picker/containers/last_x_days';
@@ -24,7 +24,7 @@ const DATE_EDITORS = {
   on: StaticDate,
   between: StaticInterval,
   score_lookback: null,
-  ever: null,
+  ever: null
 };
 
 const propTypes = {
@@ -32,10 +32,12 @@ const propTypes = {
   disabled: PropTypes.bool.isRequired,
   onChange: PropTypes.func.isRequired,
   editor: PropTypes.oneOf(Object.keys(DATE_EDITORS)).isRequired,
-  options: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-  })).isRequired,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired
+    })
+  ).isRequired
 };
 
 @observer
@@ -43,7 +45,7 @@ class DatePicker extends Component {
   static propTypes = propTypes;
 
   render() {
-    const { period, options, editor, onChange, disabled, } = this.props;
+    const { period, options, editor, onChange, disabled } = this.props;
     const DateEditor = DATE_EDITORS[editor];
 
     if (disabled) {

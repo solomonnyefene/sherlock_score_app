@@ -1,9 +1,11 @@
-import { observable, } from 'mobx';
-import { setter, } from 'mobx-decorators';
+import { observable } from 'mobx';
+import { setter } from 'mobx-decorators';
 
 class CurrentProductStore {
-  @setter @observable id;
+  @setter
+  @observable
+  id;
 }
 
-export { CurrentProductStore, };
+export { CurrentProductStore };
 export default new CurrentProductStore();

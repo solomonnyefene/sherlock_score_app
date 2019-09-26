@@ -18,7 +18,7 @@ const NON_EVENT_COLUMNS = [
   'user_id',
   'score',
   'score_yesterday',
-  'score_last_period',
+  'score_last_period'
 ];
 
 const SHARED_COLUMNS = [
@@ -33,7 +33,9 @@ const SHARED_COLUMNS = [
     name: 'Change',
     type: 'scoreChange',
     render: ({ score, score_change, score_last_period }) => ({
-      score, score_change, score_last_period,
+      score,
+      score_change,
+      score_last_period
     })
   }
 ];
@@ -72,7 +74,7 @@ class Results extends Component {
     onPageChange: PropTypes.func.isRequired,
     perPage: PropTypes.number.isRequired,
     currentPage: PropTypes.number.isRequired,
-    totalPages: PropTypes.number.isRequired,
+    totalPages: PropTypes.number.isRequired
   };
 
   static defaultProps = {
@@ -80,7 +82,7 @@ class Results extends Component {
     data: [],
     errors: [],
     isLoading: false,
-    onSort: noop,
+    onSort: noop
   };
 
   _handleSort = ({ sortBy, sortDirection }) => {
@@ -89,7 +91,7 @@ class Results extends Component {
     onSort({ by: sortBy, order: sortDirection });
   };
 
-  _getEventColumns () {
+  _getEventColumns() {
     const { total, isLoading, errors, data } = this.props;
 
     if (!total || isLoading || errors.length || !data || !data[0]) {
@@ -97,23 +99,32 @@ class Results extends Component {
     }
 
     const allKeys = Object.keys(data[0]);
-    const eventColumns = allKeys.filter(key => !NON_EVENT_COLUMNS.includes(key));
+    const eventColumns = allKeys.filter(
+      key => !NON_EVENT_COLUMNS.includes(key)
+    );
 
     return eventColumns.map(key => ({
       id: key,
       name: titleize(key),
       type: 'number',
       width: 150,
-      render ({ [key]: value }) {
+      render({ [key]: value }) {
         return round(value, 0);
       }
     }));
   }
 
-  render () {
+  render() {
     const {
-      data, total, scope, isLoading, errors, onPageChange, perPage,
-      currentPage, totalPages,
+      data,
+      total,
+      scope,
+      isLoading,
+      errors,
+      onPageChange,
+      perPage,
+      currentPage,
+      totalPages
     } = this.props;
     const eventColumns = this._getEventColumns();
     const columns = [SCOPED_COLUMN[scope], ...SHARED_COLUMNS, ...eventColumns];

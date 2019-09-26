@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
 
 import style from './header.module.scss';
@@ -21,31 +21,30 @@ class Header extends Component {
   static propTypes = {
     history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  render () {
+  render() {
     const {
       scoresStore,
-      history: {	
-        location: {	
-          pathname,
-        },	
-      },
+      history: {
+        location: { pathname }
+      }
     } = this.props;
 
     const id = scoresStore.currentScoreId;
-    const profilesActive = !pathname.match(/\/alerts/) && !pathname.includes('/destinations');
+    const profilesActive =
+      !pathname.match(/\/alerts/) && !pathname.includes('/destinations');
 
     const links = [
       {
         name: 'Alerts',
-        to: '/alerts',
+        to: '/alerts'
       },
       {
         name: 'Connections',
-        to: `/scores/${id}/destinations`,
-      },
+        to: `/scores/${id}/destinations`
+      }
     ];
 
     return (
@@ -57,15 +56,8 @@ class Header extends Component {
           <div className={style.links}>
             <ScoreSelector active={profilesActive} />
             {links.map(({ name, to }) => (
-              <div
-                key={`link-to-${name}`}
-                className={style.link}
-              >
-                <NavLink
-                  exact
-                  to={to}
-                  activeClassName={style.active}
-                >
+              <div key={`link-to-${name}`} className={style.link}>
+                <NavLink exact to={to} activeClassName={style.active}>
                   {name}
                 </NavLink>
               </div>

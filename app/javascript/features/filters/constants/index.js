@@ -1,4 +1,4 @@
-import { FREQUENCIES } from "./frequencies";
+import { FREQUENCIES } from './frequencies';
 import {
   ALL_COMPARISON_MODES,
   GROUPED_COMPARISON_MODES,
@@ -7,7 +7,7 @@ import {
   NUMERIC_MODES,
   ONLY_NUMERIC_COMPARISON_MODES,
   TEXT_COMPARISON_MODES
-} from "./comparison_modes";
+} from './comparison_modes';
 import {
   AND,
   LIST_TYPES,
@@ -15,7 +15,7 @@ import {
   OPERATORS,
   OR,
   THEN
-} from "./list_types";
+} from './list_types';
 import {
   DEFAULT_COMPARISON_MODE,
   DEFAULT_COMPARISON_RANGE_MAX,
@@ -25,20 +25,20 @@ import {
   DEFAULT_NUMERIC_COMPARISON_STRING,
   DEFAULT_SCOPE,
   DEFAULT_TEXT_COMPARISON_STRING
-} from "./defaults";
-import { NODE_TYPES } from "./node_types";
+} from './defaults';
+import { NODE_TYPES } from './node_types';
 
 const DEFAULT_FILTER = {
-  type: "and",
+  type: 'and',
   operands: []
 };
 
 const EMPTY_FILTER = {
-  type: "and",
+  type: 'and',
   operands: []
 };
 
-const SCOPES = ["user", "group"];
+const SCOPES = ['user', 'group'];
 
 export {
   ALL_COMPARISON_MODES,

@@ -8,7 +8,7 @@ const POLL_INTERVAL = 3000;
 
 const stores = {
   scoresStore: 'scoresStore',
-  segmentsStore: 'segmentsStore',
+  segmentsStore: 'segmentsStore'
 };
 
 @injectStores(stores)
@@ -17,10 +17,10 @@ class UpdatingContainer extends Component {
   static propTypes = {
     id: PropTypes.string.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    segmentsStore: MobxTypes.observableObject.isRequired,
+    segmentsStore: MobxTypes.observableObject.isRequired
   };
 
-  componentDidMount () {
+  componentDidMount() {
     this._fetchStatus();
   }
 
@@ -29,13 +29,14 @@ class UpdatingContainer extends Component {
     const segment = segmentsStore.segments.get(id);
 
     if (segment.isUpdating) {
-      setTimeout(() => (
-        segmentsStore.segments.loadSegments().then(this._fetchStatus)
-      ), POLL_INTERVAL);
+      setTimeout(
+        () => segmentsStore.segments.loadSegments().then(this._fetchStatus),
+        POLL_INTERVAL
+      );
     }
   };
 
-  render () {
+  render() {
     return <Updating />;
   }
 }

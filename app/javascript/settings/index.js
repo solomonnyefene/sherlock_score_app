@@ -4,21 +4,20 @@ import styles from './index.module.scss';
 
 import Heading from 'components/layout/heading';
 
-
 class Settings extends Component {
-  render () {
+  render() {
     const { product } = this.props;
     const containerClasses = classNames(styles.cell, styles.container);
 
-    return(
+    return (
       <div>
         <Heading>Settings</Heading>
 
         <div className={containerClasses}>
-          <h1>Auth token: {product.get('km_key') || "none"}</h1>
+          <h1>Auth token: {product.get('km_key') || 'none'}</h1>
         </div>
       </div>
-    )
+    );
   }
 }
 

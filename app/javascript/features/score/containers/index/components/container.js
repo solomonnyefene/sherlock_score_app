@@ -9,9 +9,7 @@ import styles from './container.module.scss';
 export default memo(({ scores, scope, setScope, empty }) => (
   <div className={styles.container}>
     <div className={styles.header}>
-      <div className={styles.left}>
-        {`${scores.length} profiles`}
-      </div>
+      <div className={styles.left}>{`${scores.length} profiles`}</div>
       <div className={styles.right}>
         <GroupButton
           onClick={value => setScope(value)}

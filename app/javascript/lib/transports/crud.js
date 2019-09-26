@@ -1,8 +1,8 @@
-import { compact, isFunction, } from 'lodash';
+import { compact, isFunction } from 'lodash';
 import Api from 'api';
 
 class CRUDTransport {
-  constructor({ api = Api, endpoints, }) {
+  constructor({ api = Api, endpoints }) {
     this.api = api;
     this.endpoints = endpoints;
   }
@@ -28,7 +28,7 @@ class CRUDTransport {
   }
 
   getAction(id, action, params = {}, options = {}) {
-    return this.api.get(this.mutateEndpoint(id, action, options), { params, });
+    return this.api.get(this.mutateEndpoint(id, action, options), { params });
   }
 
   postAction(id, action, params = {}) {
@@ -36,16 +36,16 @@ class CRUDTransport {
   }
 
   mutateEndpoint(id, verb, options = {}) {
-    const { mutate, } = this.endpoints;
+    const { mutate } = this.endpoints;
     return compact([
       isFunction(mutate) ? mutate(options) : mutate,
       id,
-      verb,
+      verb
     ]).join('/');
   }
 
   loadEndpoint(params = {}) {
-    const { load, } = this.endpoints;
+    const { load } = this.endpoints;
     return isFunction(load) ? load(params) : load;
   }
 }

@@ -1,18 +1,18 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, } from 'lodash';
-import { deepCamelizeKeys, } from 'util/object';
+import { noop } from 'lodash';
+import { deepCamelizeKeys } from 'util/object';
 import Node from 'features/filters/stores/models/node';
 import AddCondition from 'features/filters/components/edit/add_condition';
 import EditModal from 'features/filters/containers/edit/modal';
-import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
+import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 
 import styles from 'features/filters/components/edit/add_condition.module.scss';
 
 const stores = {
-  eventsStore: 'eventsStore',
+  eventsStore: 'eventsStore'
 };
 
 @injectStores(stores)
@@ -29,48 +29,50 @@ class AddConditionContainer extends Component {
       listHeader: PropTypes.func,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       filterTypes: PropTypes.arrayOf(PropTypes.string),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
-    }),
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
+    })
   };
 
   static defaultProps = {
     disabled: false,
     editable: true,
     onAdd: noop,
-    scope: DEFAULT_SCOPE,
+    scope: DEFAULT_SCOPE
   };
 
   state = {
-    node: null,
+    node: null
   };
 
   onClick = () => {
-    const { list, onAdd, eventsStore, } = this.props;
+    const { list, onAdd, eventsStore } = this.props;
     const event = eventsStore.events.alphabetize[0].name;
     const node = new Node({
       type: 'event',
       negate: false,
-      event,
+      event
     });
 
     this.setState({ node });
   };
 
   _handleSave = () => {
-    const { list, onAdd, } = this.props;
+    const { list, onAdd } = this.props;
     const { node } = this.state;
     const operand = list.createFilterOperand(deepCamelizeKeys(node.toObject));
 
     onAdd(operand);
     this.setState({ node: null });
-  }
+  };
 
   _handleCancel = () => {
     this.setState({ node: null });
-  }
+  };
 
   render() {
     const { list, disabled, editable, options, scope } = this.props;

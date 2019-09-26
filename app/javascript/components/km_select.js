@@ -19,17 +19,20 @@ class Select extends Component {
     containerClass: 'select-container'
   };
 
-  _findOption (key) {
+  _findOption(key) {
     let { options, useGroups } = this.props;
 
     if (useGroups) {
-      options = chain(options).pluck('options').flatten().value();
+      options = chain(options)
+        .pluck('options')
+        .flatten()
+        .value();
     }
 
     return options.find(option => String(result(option, 'key')) === key);
   }
 
-  _selectionChanged ({ target }) {
+  _selectionChanged({ target }) {
     const option = this._findOption(target.value);
 
     if (option) {
@@ -37,7 +40,7 @@ class Select extends Component {
     }
   }
 
-  setSelectedItem (item) {
+  setSelectedItem(item) {
     const { onChange } = this.props;
     this.selectedItem = item;
 
@@ -46,38 +49,44 @@ class Select extends Component {
     }
   }
 
-  clearSelection () {
+  clearSelection() {
     this._setSelection(null);
   }
 
-  _renderOptGroups () {
+  _renderOptGroups() {
     const { options } = this.props;
 
-    return options.map(group =>
+    return options.map(group => (
       <optgroup key={`group_${group.name}`} label={group.name}>
         {this._renderOptions(group.options)}
       </optgroup>
-    );
+    ));
   }
 
-  _renderOptions (options) {
-    return options.map(option =>
-      <option
-        key={result(option, 'key')}
-        value={result(option, 'key')}
-      >
+  _renderOptions(options) {
+    return options.map(option => (
+      <option key={result(option, 'key')} value={result(option, 'key')}>
         {result(option, 'name')}
       </option>
-    );
+    ));
   }
 
-  render () {
+  render() {
     const { containerClass, defaultLabel, options, useGroups } = this.props;
-    const selectProps = omit(this.props, 'defaultLabel', 'options', 'containerClass');
+    const selectProps = omit(
+      this.props,
+      'defaultLabel',
+      'options',
+      'containerClass'
+    );
 
     return (
       <div className={classNames('core-select', containerClass)}>
-        <select {...selectProps} onChange={e => this._selectionChanged(e)} className={styles.select}>
+        <select
+          {...selectProps}
+          onChange={e => this._selectionChanged(e)}
+          className={styles.select}
+        >
           {defaultLabel && <option value="">{defaultLabel}</option>}
           {useGroups ? this._renderOptGroups() : this._renderOptions(options)}
         </select>

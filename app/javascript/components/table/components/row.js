@@ -7,23 +7,28 @@ const Cell = ({ column, cellData, rowData }) => {
   const columnWidth = column.width || 200;
 
   const Cell = CELLS[columnType];
-  const renderedCellData = column.render && column.render(rowData)
+  const renderedCellData = column.render && column.render(rowData);
 
-  const loading = (column.loading && column.loading(rowData)) || (column.render && !renderedCellData)
+  const loading =
+    (column.loading && column.loading(rowData)) ||
+    (column.render && !renderedCellData);
 
   return (
     <td style={{ width: columnWidth, maxWidth: columnWidth }}>
-      {loading ? <CELLS.blank /> : (
-        <Cell cellData={column.render ? renderedCellData : cellData} rowData={rowData} />
+      {loading ? (
+        <CELLS.blank />
+      ) : (
+        <Cell
+          cellData={column.render ? renderedCellData : cellData}
+          rowData={rowData}
+        />
       )}
     </td>
   );
-}
+};
 
-const Row = ({ columns, rowData, rowIndex, onRowClick=noop }) => (
-  <tr
-    onClick={() => onRowClick(rowIndex)}
-  >
+const Row = ({ columns, rowData, rowIndex, onRowClick = noop }) => (
+  <tr onClick={() => onRowClick(rowIndex)}>
     {columns.map((column, index) => (
       <Cell
         key={index}

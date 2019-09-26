@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import orderBy from 'lodash/orderBy';
 
 import { injectStores } from 'lib/stores';
 import EventList from 'features/score/components/event_list';
 
 const stores = {
-  eventsStore: 'eventsStore',
+  eventsStore: 'eventsStore'
 };
 
 @injectStores(stores)
@@ -14,10 +14,10 @@ const stores = {
 class EventListContainer extends Component {
   static propTypes = {
     eventsStore: MobxTypes.observableObject.isRequired,
-    score: MobxTypes.observableObject.isRequired,
+    score: MobxTypes.observableObject.isRequired
   };
 
-  componentWillMount () {
+  componentWillMount() {
     const { eventsStore } = this.props;
 
     if (!eventsStore.events.items.length) {
@@ -25,7 +25,7 @@ class EventListContainer extends Component {
     }
   }
 
-  _toggleEvent (event) {
+  _toggleEvent(event) {
     const { score } = this.props;
 
     if (score.events.includes(event.name)) {
@@ -39,14 +39,14 @@ class EventListContainer extends Component {
     }
   }
 
-  render () {
+  render() {
     const { eventsStore, score } = this.props;
     const weighted = score.events;
     const events = eventsStore.events.items.map(event => ({
       id: event.name,
       name: event.name,
       count: event.count,
-      isWeighted: weighted.includes(event.name),
+      isWeighted: weighted.includes(event.name)
     }));
 
     if (eventsStore.events.syncing) {

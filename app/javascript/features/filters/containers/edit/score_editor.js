@@ -1,8 +1,8 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, } from 'lodash';
+import { noop } from 'lodash';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
 import { ONLY_NUMERIC_COMPARISON_MODES } from 'features/filters/constants/index';
 
@@ -11,12 +11,12 @@ class ScoreEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
     min: PropTypes.number,
-    max: PropTypes.number,
+    max: PropTypes.number
   };
 
   static defaultProps = {
     min: 0,
-    max: 100,
+    max: 100
   };
 
   _handleChangeComparisonMode = ({ value }) => {
@@ -28,12 +28,12 @@ class ScoreEditorContainer extends Component {
   _handleChangeComparisonString = ({ target: { value } }) => {
     const { filter, min, max } = this.props;
     const coerced = parseInt(value, 10) || 0;
-    const bounded = Math.max(min, Math.min(max, coerced))
+    const bounded = Math.max(min, Math.min(max, coerced));
 
     filter.update({ comparisonString: bounded });
   };
 
-  render () {
+  render() {
     const { filter } = this.props;
 
     return (

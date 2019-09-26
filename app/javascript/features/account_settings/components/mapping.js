@@ -9,17 +9,21 @@ import styles from 'features/account_settings/components/mapping.module.scss';
 
 const Mapping = props => {
   const {
-    accountId, accountDisplayName, idTraits, displayTraits, onChangeAccountId,
-    onChangeAccountDisplayName, onSave, isValid,
+    accountId,
+    accountDisplayName,
+    idTraits,
+    displayTraits,
+    onChangeAccountId,
+    onChangeAccountDisplayName,
+    onSave,
+    isValid
   } = props;
 
   return (
     <div className={styles.container}>
       <div className={styles.grid}>
         <div className={styles.field}>
-          <label className={styles.label}>
-            Account ID
-          </label>
+          <label className={styles.label}>Account ID</label>
           <ReactSelect
             value={accountId}
             options={idTraits}
@@ -27,9 +31,7 @@ const Mapping = props => {
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>
-            Account Display Name
-          </label>
+          <label className={styles.label}>Account Display Name</label>
           <ReactSelect
             value={accountDisplayName}
             options={displayTraits}
@@ -55,31 +57,35 @@ const Mapping = props => {
 Mapping.propTypes = {
   accountId: PropTypes.shape({
     value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired
   }),
   accountDisplayName: PropTypes.shape({
     value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired
   }),
-  idTraits: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-  })),
-  displayTraits: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-  })),
+  idTraits: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired
+    })
+  ),
+  displayTraits: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired
+    })
+  ),
   isValid: PropTypes.bool,
   onChangeAccountIdTrait: PropTypes.func,
   onChangeAccountDisplayNameTrait: PropTypes.func,
-  onSave: PropTypes.func,
+  onSave: PropTypes.func
 };
 
 Mapping.defaultProps = {
   isValid: false,
   onChangeAccountIdTrait: noop,
   onChangeAccountDisplayNameTrait: noop,
-  onSave: noop,
+  onSave: noop
 };
 
 export default observer(Mapping);

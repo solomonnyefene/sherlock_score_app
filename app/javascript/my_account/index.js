@@ -25,10 +25,10 @@ class MyAccount extends Component {
 
   static contextTypes = {
     account: PropTypes.object.isRequired,
-    user: PropTypes.object.isRequired,
+    user: PropTypes.object.isRequired
   };
 
-  componentDidMount () {
+  componentDidMount() {
     const { account } = this.context;
 
     get(`/accounts/${account.id}/invoices`, invoices => {
@@ -36,7 +36,7 @@ class MyAccount extends Component {
     });
   }
 
-  render () {
+  render() {
     const { product } = this.props;
     const { account, user } = this.context;
     const { invoices } = this.state;
@@ -57,24 +57,28 @@ class MyAccount extends Component {
         name: 'Team',
         render: () => <TeamTab account={account} />
       },
-      ...(user.role === 'owner' ? [{
-        key: 'billing',
-        name: 'Billing',
-        render: () => <BillingTab invoices={invoices} />
-      },
-      {
-        key: 'plans',
-        name: 'Plans',
-        render: () => <PlansTab />
-      }] : [])
+      ...(user.role === 'owner'
+        ? [
+            {
+              key: 'billing',
+              name: 'Billing',
+              render: () => <BillingTab invoices={invoices} />
+            },
+            {
+              key: 'plans',
+              name: 'Plans',
+              render: () => <PlansTab />
+            }
+          ]
+        : [])
     ];
 
-    return(
+    return (
       <div>
         <Heading size="large">My account</Heading>
         <Tabs tabs={tabs} />
       </div>
-    )
+    );
   }
 }
 

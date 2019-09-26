@@ -6,8 +6,7 @@ export default ({ image, quote, author, company }) => (
     <div
       className={styles.quoteAuthorImage}
       style={{ backgroundImage: `url(${image})` }}
-    >
-    </div>
+    />
     <div className={styles.quote}>
       <blockquote>{quote}</blockquote>
       <div>

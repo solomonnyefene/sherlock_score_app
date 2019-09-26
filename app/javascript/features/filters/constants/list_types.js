@@ -6,32 +6,32 @@ const LIST_TYPES = [
   {
     key: OR,
     type: OR,
-    label: 'any',
+    label: 'any'
   },
   {
     key: AND,
     type: AND,
-    label: 'all',
-  },
+    label: 'all'
+  }
 ];
 
 const NESTED_LIST_TYPES = [
   {
     key: OR,
     type: OR,
-    label: 'OR',
+    label: 'OR'
   },
   {
     key: AND,
     type: AND,
-    label: 'AND',
-  },
+    label: 'AND'
+  }
 ];
 
 const OPERATORS = {
   and: AND,
   or: OR,
-  then: THEN,
+  then: THEN
 };
 
-export { AND, OR, THEN, LIST_TYPES, NESTED_LIST_TYPES, OPERATORS, };
+export { AND, OR, THEN, LIST_TYPES, NESTED_LIST_TYPES, OPERATORS };

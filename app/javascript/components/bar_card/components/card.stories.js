@@ -19,15 +19,15 @@ export const BarCard = () => {
             unit: '',
             units: '',
             label: 'ever',
-            suffix: '',
+            suffix: ''
           }
         }
-      },
-    },
-  }
+      }
+    }
+  };
 
-  return <Component data={mockData}/>;
-}
+  return <Component data={mockData} />;
+};
 
 export default {
   title: 'System|Organisms|BarCard'

@@ -23,21 +23,28 @@ import styles from './tooltip_button.module.scss';
  * @param {object} [props.passedProps] - Extra props passed to button
  */
 const TooltipButton = ({
-  size='small', theme='gray', placement='above', shape='circle',
-  title, children, additionalClassNames, element = 'span', ...passedProps
+  size = 'small',
+  theme = 'gray',
+  placement = 'above',
+  shape = 'circle',
+  title,
+  children,
+  additionalClassNames,
+  element = 'span',
+  ...passedProps
 }) => {
-
   const classes = classNames(
     styles.tooltipButton,
     styles[shape],
     styles[size],
     styles[theme],
-    styles[placement], {
+    styles[placement],
+    {
       'kms-button': theme !== 'text',
       [additionalClassNames]: !!additionalClassNames
     }
   );
-  
+
   const props = {
     'data-title': title,
     className: classes,

@@ -1,10 +1,10 @@
-import { inject, observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { inject, observer, PropTypes as MobxTypes } from 'mobx-react';
 import React from 'react';
-import { find, get, isFunction, mapValues, pick, } from 'lodash';
+import { find, get, isFunction, mapValues, pick } from 'lodash';
 
 const STATUS_ATTRS = {
   error: '',
-  syncing: false,
+  syncing: false
 };
 
 /**
@@ -26,8 +26,8 @@ const STATUS_ATTRS = {
  * class ConcernComponent extends Component {}
  */
 
-const loadStores = storeProps => (stores, props) => (
-  mapValues(storeProps, (pathString) => {
+const loadStores = storeProps => (stores, props) =>
+  mapValues(storeProps, pathString => {
     const store = get(stores, pathString);
 
     if (isFunction(store.onInject)) {
@@ -35,39 +35,36 @@ const loadStores = storeProps => (stores, props) => (
     }
 
     return store;
-  })
-);
+  });
 
 function getStatus(storeProps, attr) {
   const target = find(storeProps, store => store[attr]) || {};
   return target[attr];
 }
 
-const injectStores = storeDescription => (Component) => {
+const injectStores = storeDescription => Component => {
   const loadedStores = loadStores(storeDescription);
 
-  @inject(loadedStores) @observer
+  @inject(loadedStores)
+  @observer
   class Injector extends React.Component {
     static displayName = `injectStore-${Component.name}`;
-    static propTypes = mapValues(storeDescription, () => (
-      MobxTypes.objectOrObservableObject
-    ));
+    static propTypes = mapValues(
+      storeDescription,
+      () => MobxTypes.objectOrObservableObject
+    );
 
     getStatusProps() {
       const storeProps = pick(this.props, Object.keys(storeDescription));
 
-      return mapValues(STATUS_ATTRS, (fallback, status) => (
-        getStatus(storeProps, status) || fallback
-      ));
+      return mapValues(
+        STATUS_ATTRS,
+        (fallback, status) => getStatus(storeProps, status) || fallback
+      );
     }
 
     render() {
-      return (
-        <Component
-          {...this.getStatusProps()}
-          {...this.props}
-        />
-      );
+      return <Component {...this.getStatusProps()} {...this.props} />;
     }
   }
 

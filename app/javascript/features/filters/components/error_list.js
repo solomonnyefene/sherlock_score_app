@@ -2,10 +2,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 const propTypes = {
-  errors: PropTypes.arrayOf(PropTypes.string).isRequired,
+  errors: PropTypes.arrayOf(PropTypes.string).isRequired
 };
 
-const ErrorList = ({ errors, }) => (
+const ErrorList = ({ errors }) => (
   <ul>
     {errors.map(message => (
       <li key={message} color="error">

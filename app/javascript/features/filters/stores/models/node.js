@@ -1,6 +1,6 @@
-import { observable, computed, action, } from 'mobx';
-import { Model, } from 'lib/stores';
-import { noop, isNil, omitBy, uniqueId, } from 'lodash';
+import { observable, computed, action } from 'mobx';
+import { Model } from 'lib/stores';
+import { noop, isNil, omitBy, uniqueId } from 'lodash';
 import Event from './event';
 import Property from './property';
 import Score from './score';
@@ -8,7 +8,7 @@ import Count from './count';
 import SignedUpAt from './signed_up_at';
 import LastActive from './last_active';
 import ActivationRate from './activation_rate';
-import { AND, OR, } from '../../constants';
+import { AND, OR } from '../../constants';
 
 const FILTER_TYPES = {
   event: Event,
@@ -19,7 +19,7 @@ const FILTER_TYPES = {
   last_active: LastActive,
   group_trait: Property,
   count: Count,
-  activation_rate: ActivationRate,
+  activation_rate: ActivationRate
 };
 
 const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);
@@ -27,37 +27,46 @@ const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);
 class Node extends Model {
   nodeId = uniqueId('node_');
   isList = false;
-  @observable parentNode;
-  @observable type;
-  @observable filter;
+  @observable
+  parentNode;
+  @observable
+  type;
+  @observable
+  filter;
 
-  constructor (props) {
+  constructor(props) {
     super(null, props);
 
     this.update(props);
   }
 
-  @computed get isValid () {
+  @computed
+  get isValid() {
     return this.hasValidType && this.hasValidFilter;
   }
 
-  @computed get hasValidType () {
+  @computed
+  get hasValidType() {
     return VALID_NODE_TYPES.includes(this.type);
   }
 
-  @computed get hasValidFilter () {
+  @computed
+  get hasValidFilter() {
     return !this.filter || this.filter.isValid;
   }
 
-  @computed get requiresDateRange () {
+  @computed
+  get requiresDateRange() {
     return true;
   }
 
-  @computed get errorMessages () {
+  @computed
+  get errorMessages() {
     return this.filter.errorMessages;
   }
 
-  @computed get rootNode () {
+  @computed
+  get rootNode() {
     if (this.parentNode) {
       return this.parentNode.rootNode;
     }
@@ -65,25 +74,27 @@ class Node extends Model {
     return this;
   }
 
-  @computed get isRootNode () {
+  @computed
+  get isRootNode() {
     return this === this.rootNode;
   }
 
-  @computed get flattenedNodes () {
+  @computed
+  get flattenedNodes() {
     if (FILTER_TYPES[this.type]) {
-      return [
-        this,
-      ];
+      return [this];
     }
 
     return [];
   }
 
-  @computed get isNested () {
+  @computed
+  get isNested() {
     return this.depth > 0;
   }
 
-  @computed get depth () {
+  @computed
+  get depth() {
     if (this.parentNode) {
       return this.parentNode.depth + 1;
     }
@@ -91,16 +102,18 @@ class Node extends Model {
     return 0;
   }
 
-  @computed get isEmpty () {
+  @computed
+  get isEmpty() {
     return false;
   }
 
-  @computed get toObject () {
+  @computed
+  get toObject() {
     return this.getObject();
   }
 
   // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
-  getObject () {
+  getObject() {
     const js = this.isList ? {} : this.filter.toObject;
 
     js.type = this.type;
@@ -112,7 +125,8 @@ class Node extends Model {
     return omitBy(js, isNil);
   }
 
-  @action setType = (type) => {
+  @action
+  setType = type => {
     const FilterModel = FILTER_TYPES[type];
 
     this.type = type;
@@ -122,7 +136,8 @@ class Node extends Model {
     }
   };
 
-  @action updateFilter = (attributes) => {
+  @action
+  updateFilter = attributes => {
     if (attributes && this.filter) {
       this.filter.update(attributes);
     }
@@ -136,11 +151,13 @@ class Node extends Model {
     this.updateFilter(attrs);
   };
 
-  @action setParentNode = (node) => {
+  @action
+  setParentNode = node => {
     this.parentNode = node;
   };
 
-  @action nestNode = (list) => {
+  @action
+  nestNode = list => {
     const parent = this.parentNode;
 
     if (parent) {
@@ -157,7 +174,8 @@ class Node extends Model {
     return undefined;
   };
 
-  @action swapChild = (child, newChild) => {
+  @action
+  swapChild = (child, newChild) => {
     if (this.operands) {
       const index = this.operands.indexOf(child);
 

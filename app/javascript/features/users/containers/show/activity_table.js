@@ -17,25 +17,21 @@ export default class ActivityTableContainer extends React.Component {
   state = {
     lookback: 7,
     totalEvents: 0,
-    totalEvents: 0,
+    totalEvents: 0
   };
 
-  setTitle = ({ adoptedEvents, totalEvents }) => (
+  setTitle = ({ adoptedEvents, totalEvents }) =>
     this.setState({
       adoptedEvents,
-      totalEvents,
-    })
-  );
+      totalEvents
+    });
 
   onLookbackChange = ({ key }) => {
-    this.setState({ lookback: key })
+    this.setState({ lookback: key });
   };
 
   render() {
-    const {
-      adoptedEvents,
-      totalEvents,
-    } = this.state;
+    const { adoptedEvents, totalEvents } = this.state;
 
     return (
       <div>

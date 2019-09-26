@@ -1,3 +1,3 @@
-import { currentUserStore, } from './stores';
+import { currentUserStore } from './stores';
 
-export { currentUserStore, };
+export { currentUserStore };

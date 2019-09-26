@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import noop from 'lodash/noop';
 
@@ -14,26 +14,21 @@ class AlertsTableContainer extends React.Component {
     data: PropTypes.array.isRequired,
     loading: PropTypes.bool,
     toggleLive: PropTypes.func,
-    deleteAlert: PropTypes.func,
+    deleteAlert: PropTypes.func
   };
 
   static defaultProps = {
     loading: false,
     toggleLive: noop,
-    deleteAlert: noop,
+    deleteAlert: noop
   };
 
   onClickItem = id => {
     this.props.history.push(`/alerts/${id}`);
   };
 
-  render () {
-    const {
-      data,
-      loading,
-      toggleLive,
-      deleteAlert,
-    } = this.props;
+  render() {
+    const { data, loading, toggleLive, deleteAlert } = this.props;
 
     return (
       <AlertsTable

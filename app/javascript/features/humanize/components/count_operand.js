@@ -16,11 +16,9 @@ const HumanizeCountOperand = ({ ambit, children }) => {
 };
 
 HumanizeCountOperand.propTypes = {
-  ambit: PropTypes.string.isRequired,
+  ambit: PropTypes.string.isRequired
 };
 
-HumanizeCountOperand.defaultProps = {
-
-};
+HumanizeCountOperand.defaultProps = {};
 
 export default observer(HumanizeCountOperand);

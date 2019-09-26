@@ -1,5 +1,3 @@
 import Events from './events';
 
-export {
-  Events
-};
+export { Events };

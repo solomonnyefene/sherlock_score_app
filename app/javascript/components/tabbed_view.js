@@ -34,13 +34,19 @@ export default class TabbedView extends React.Component {
     return (
       <React.Fragment>
         <div className={styles.tabs}>
-          {views.map(view => !view.hidden && (
-            <span key={view.tab} onClick={() => this.setActiveTab(view.tab)}>
-              <TabbedView.Tab isActive={activeTabName === view.tab}>
-                {view.label}
-              </TabbedView.Tab>
-            </span>
-          ))}
+          {views.map(
+            view =>
+              !view.hidden && (
+                <span
+                  key={view.tab}
+                  onClick={() => this.setActiveTab(view.tab)}
+                >
+                  <TabbedView.Tab isActive={activeTabName === view.tab}>
+                    {view.label}
+                  </TabbedView.Tab>
+                </span>
+              )
+          )}
         </div>
         {activeTab.children}
       </React.Fragment>

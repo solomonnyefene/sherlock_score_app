@@ -5,6 +5,6 @@ const Dash = () => (
   <div className={styles.container}>
     <span>-</span>
   </div>
-)
+);
 
 export default Dash;

@@ -8,26 +8,28 @@ import styles from './scoped_list.module.scss';
 import ScopedListView from './scoped_list_view';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
 export default class ScopedList extends React.Component {
   static propTypes = {
     className: PropTypes.string,
-    views: PropTypes.arrayOf(PropTypes.shape({
-      title: PropTypes.string,
-      tab: PropTypes.string,
-      columns: PropTypes.array,
-      seeAll: PropTypes.string,
-    }))
+    views: PropTypes.arrayOf(
+      PropTypes.shape({
+        title: PropTypes.string,
+        tab: PropTypes.string,
+        columns: PropTypes.array,
+        seeAll: PropTypes.string
+      })
+    )
   };
 
   state = {
     activeTab: 0
   };
 
-  handleChangeActiveTab = (activeTab) => {
+  handleChangeActiveTab = activeTab => {
     this.setState({ activeTab });
   };
 
@@ -55,18 +57,22 @@ export default class ScopedList extends React.Component {
           ))}
         </div>
         <div className={styles.table}>
-          { (view.segmentId || view.url) && <ScopedListView view={view} /> }
+          {(view.segmentId || view.url) && <ScopedListView view={view} />}
         </div>
 
         <div className={styles.seeAll}>
-          <Link to={{
-            pathname: `/scores/${scoreId}/${view.account ? 'accounts' : 'users'}`,
-            search: view.seeAll ? view.seeAll : `?segment=${view.segmentId}`,
-          }}>
+          <Link
+            to={{
+              pathname: `/scores/${scoreId}/${
+                view.account ? 'accounts' : 'users'
+              }`,
+              search: view.seeAll ? view.seeAll : `?segment=${view.segmentId}`
+            }}
+          >
             See all
           </Link>
         </div>
       </div>
-    )
+    );
   }
 }

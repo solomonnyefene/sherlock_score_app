@@ -2,12 +2,12 @@ import BaseModel from 'models/base_model';
 import moment from 'moment';
 
 var ParticleBase = BaseModel.extend({
-  constructor: function () {
+  constructor: function() {
     BaseModel.apply(this, arguments);
     this.key = this.type + '-' + this.id;
   },
 
-  getDisplayName: function () {
+  getDisplayName: function() {
     return this.get('utf8_display_name');
   }
 });

@@ -9,4 +9,4 @@ export const colors = [
   theme.percent100
 ];
 
-export default (percentage) => colors[Math.ceil(percentage / 20)];
+export default percentage => colors[Math.ceil(percentage / 20)];

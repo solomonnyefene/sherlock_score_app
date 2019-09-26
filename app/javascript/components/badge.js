@@ -14,11 +14,7 @@ export default ({
   ...props
 }) => {
   const uniqueId = uuid();
-  const tooltipClasses = classNames(
-    styles.badge,
-    className,
-    styles[type],
-  );
+  const tooltipClasses = classNames(styles.badge, className, styles[type]);
 
   return (
     <Fragment>
@@ -26,7 +22,7 @@ export default ({
         data-tip
         data-for={`tooltip-${uniqueId}`}
         className={tooltipClasses}
-        { ...props }
+        {...props}
       >
         {children}
       </div>

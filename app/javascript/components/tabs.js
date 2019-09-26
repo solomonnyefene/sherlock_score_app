@@ -11,7 +11,7 @@ class Tabs extends Component {
     tabs: PropTypes.array.isRequired
   };
 
-  constructor ({ tabs, activeIndex }) {
+  constructor({ tabs, activeIndex }) {
     super();
 
     const activeTab = (activeIndex ? tabs[activeIndex] : tabs[0]) || {};
@@ -21,18 +21,18 @@ class Tabs extends Component {
     };
   }
 
-  _tabTo (activeTab) {
+  _tabTo(activeTab) {
     this.setState({ activeTab });
   }
 
-  _getActiveTab () {
+  _getActiveTab() {
     const { activeTab } = this.state;
     const { tabs } = this.props;
 
     return findWhere(tabs, { key: activeTab });
   }
 
-  _renderTab ({ key, name }) {
+  _renderTab({ key, name }) {
     const { activeTab } = this.state;
     const classname = classNames({ [styles.active]: activeTab === key });
 
@@ -44,14 +44,14 @@ class Tabs extends Component {
   }
 
   renderTabs = tabs => {
-    return Boolean(tabs.length) && (
-      <span>
-        {tabs.map(tab => this._renderTab(tab))}
-      </span>
-    )
+    return (
+      Boolean(tabs.length) && (
+        <span>{tabs.map(tab => this._renderTab(tab))}</span>
+      )
+    );
   };
 
-  render () {
+  render() {
     const { tabs } = this.props;
     const activeTab = this._getActiveTab();
 
@@ -61,12 +61,10 @@ class Tabs extends Component {
     return (
       <div>
         <div className={styles.tabs}>
-          { this.renderTabs(leftTabs) }
-          { this.renderTabs(rightTabs) }
+          {this.renderTabs(leftTabs)}
+          {this.renderTabs(rightTabs)}
         </div>
-        <div>
-          {activeTab.render()}
-        </div>
+        <div>{activeTab.render()}</div>
       </div>
     );
   }

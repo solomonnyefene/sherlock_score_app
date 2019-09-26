@@ -162,7 +162,9 @@ const activationState = activationRate => {
 };
 
 const activationText = ({ activation, tenure }) => {
-  if (tenure === 'mature') { return null }
+  if (tenure === 'mature') {
+    return null;
+  }
   return {
     new: {
       few: 'it has not made a lot of progress toward Activation',

@@ -16,13 +16,13 @@ export default ({
 }) => {
   const prioritySegments = segments
     ? segments.filter(segment => {
-      const hideActivation = !hasActivation && (
-        segment.name === 'Activated accounts'
-        || segment.name === 'Activated users'
-      );
+        const hideActivation =
+          !hasActivation &&
+          (segment.name === 'Activated accounts' ||
+            segment.name === 'Activated users');
 
-      return segment.default && !hideActivation;
-    })
+        return segment.default && !hideActivation;
+      })
     : [];
 
   return (
@@ -50,7 +50,9 @@ export default ({
         selectedFilter={selectedSegmentId}
       />
       <FilterSection
-        filterOptions={segments ? segments.filter(segment => !segment.default) : []}
+        filterOptions={
+          segments ? segments.filter(segment => !segment.default) : []
+        }
         sectionTitle={'Custom segments'}
         onClick={id => onSelectSegment(id)}
         selectedFilter={selectedSegmentId}

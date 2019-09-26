@@ -15,14 +15,8 @@ export default class ResultsComponent extends React.Component {
 
     return (
       <div>
-        <AccountsTable
-          results={results.accounts}
-          closeResults={closeResults}
-        />
-        <UsersTable
-          results={results.users}
-          closeResults={closeResults}
-        />
+        <AccountsTable results={results.accounts} closeResults={closeResults} />
+        <UsersTable results={results.users} closeResults={closeResults} />
         <EventsTable
           results={results.events}
           closeResults={closeResults}

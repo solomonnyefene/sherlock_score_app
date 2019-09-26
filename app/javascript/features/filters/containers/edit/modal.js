@@ -1,8 +1,8 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, } from 'lodash';
+import { noop } from 'lodash';
 import EditModal from 'features/filters/components/edit/modal';
 import EventEditor from 'features/filters/containers/edit/event_editor';
 import TraitEditor from 'features/filters/containers/edit/trait_editor';
@@ -13,10 +13,10 @@ import LastActiveEditor from 'features/filters/containers/edit/last_active_edito
 import GroupTraitEditor from 'features/filters/containers/edit/group_trait_editor';
 import CountEditor from 'features/filters/containers/edit/count_editor';
 import ActivationRateEditor from 'features/filters/containers/edit/activation_rate_editor';
-import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
+import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const EDITORS = {
@@ -28,7 +28,7 @@ const EDITORS = {
   last_active: LastActiveEditor,
   group_trait: GroupTraitEditor,
   count: CountEditor,
-  activation_rate: ActivationRateEditor,
+  activation_rate: ActivationRateEditor
 };
 
 @injectStores(stores)
@@ -45,22 +45,24 @@ class EditModalContainer extends Component {
       listHeader: PropTypes.func,
       listTypes: PropTypes.arrayOf(PropTypes.string),
       filterTypes: PropTypes.arrayOf(PropTypes.string),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
-    }),
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
+    })
   };
 
   static defaultProps = {
     onSave: noop,
     onCancel: noop,
     scope: DEFAULT_SCOPE,
-    changeText: 'Update',
+    changeText: 'Update'
   };
 
-  render () {
-    const { node, onCancel, onSave, options, changeText, scope, } = this.props;
+  render() {
+    const { node, onCancel, onSave, options, changeText, scope } = this.props;
     const Editor = EDITORS[node.type];
 
     return (

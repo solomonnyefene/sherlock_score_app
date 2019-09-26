@@ -5,24 +5,24 @@ import { observer } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
 @observer
 class AccountLink extends Component {
-  render () {
+  render() {
     const { id, name, scoresStore } = this.props;
 
     if (!id) {
-      return <Dash />
+      return <Dash />;
     }
 
     return (
       <Link to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}>
         {name || id}
       </Link>
-    )
+    );
   }
 }
 

@@ -7,24 +7,22 @@ import styles from './detail_avatar_box.module.scss';
 import AvatarBox from 'components/avatar_box';
 
 const REQUESTS = {
-  include: (score, scope, id) => destroy(
-    `/queries/scores/${score}/blacklist/${scope}s/${id}`
-  ),
-  exclude: (score, scope, id) => post(
-    `/queries/scores/${score}/blacklist/${scope}s`, { id }
-  )
+  include: (score, scope, id) =>
+    destroy(`/queries/scores/${score}/blacklist/${scope}s/${id}`),
+  exclude: (score, scope, id) =>
+    post(`/queries/scores/${score}/blacklist/${scope}s`, { id })
 };
 
 export default class DetailAvatarBox extends React.Component {
   static propTypes = {
     scoreId: PropTypes.number.isRequired,
     scope: PropTypes.string.isRequired,
-    id: PropTypes.string.isRequired,
+    id: PropTypes.string.isRequired
   };
 
   state = {};
 
-  toggleExcludedScore = (requestType) => {
+  toggleExcludedScore = requestType => {
     if (this.state.loading) {
       return;
     }
@@ -47,18 +45,22 @@ export default class DetailAvatarBox extends React.Component {
     const actions = [];
 
     if (!isNil(excluded)) {
-      actions.push(excluded ? {
-        key: 'enable',
-        primary: true,
-        className: styles.enableUserBtn,
-        onPress: () => this.toggleExcludedScore('include')
-      } : {
-        key: 'disable',
-        label: `Exclude ${scope} from score`,
-        onPress: () => this.toggleExcludedScore('exclude')
-      });
+      actions.push(
+        excluded
+          ? {
+              key: 'enable',
+              primary: true,
+              className: styles.enableUserBtn,
+              onPress: () => this.toggleExcludedScore('include')
+            }
+          : {
+              key: 'disable',
+              label: `Exclude ${scope} from score`,
+              onPress: () => this.toggleExcludedScore('exclude')
+            }
+      );
     }
 
-    return <AvatarBox actions={actions} {...this.props} />
+    return <AvatarBox actions={actions} {...this.props} />;
   }
 }

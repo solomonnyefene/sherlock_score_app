@@ -1,10 +1,10 @@
-import React, { Suspense } from "react";
+import React, { Suspense } from 'react';
 
-import Details from "features/alerts/components/show/details";
-import { alertsPath } from "features/alerts/routes/helpers";
-import useFetch, { method } from "util/hooks/use_fetch";
-import { post, put, destroy } from "util/request_helpers";
-import isEmpty from "lodash/isEmpty";
+import Details from 'features/alerts/components/show/details';
+import { alertsPath } from 'features/alerts/routes/helpers';
+import useFetch, { method } from 'util/hooks/use_fetch';
+import { post, put, destroy } from 'util/request_helpers';
+import isEmpty from 'lodash/isEmpty';
 import { track } from 'util/track';
 
 const AlertNotFound = () => <div>Alert not found</div>;
@@ -13,7 +13,7 @@ export default ({ id, history, location }) => {
   const [alert, isLoading, isError] = useFetch({
     method: method.GET,
     url: alertsPath(id),
-    condition: () => id !== "new"
+    condition: () => id !== 'new'
   });
   const deleteAlert = async id => {
     await destroy(alertsPath(id));
@@ -21,11 +21,11 @@ export default ({ id, history, location }) => {
       'Alert name': alert.name,
       'Delivery type': alert.channel,
       'Alert type': alert.type,
-      'Frequency': alert.frequency,
+      Frequency: alert.frequency
     };
 
-    track('Alert deleted', bodyTrack)
-    history.push("/alerts");
+    track('Alert deleted', bodyTrack);
+    history.push('/alerts');
   };
 
   const saveAlert = async (newAlert, redirect = true) => {
@@ -33,16 +33,16 @@ export default ({ id, history, location }) => {
     const promise = method(alertsPath(newAlert.id), newAlert);
 
     return promise.then(res => {
-      if ((res||{}).status && res.status !== 200) {
+      if ((res || {}).status && res.status !== 200) {
         throw new Error(res.messages[0]);
       } else if (redirect) {
-        history.push("/alerts");
+        history.push('/alerts');
       }
       return res;
     });
   };
 
-  if (id === "new") {
+  if (id === 'new') {
     return (
       <Details
         id={id}

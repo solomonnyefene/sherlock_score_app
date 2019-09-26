@@ -1,4 +1,4 @@
-import React  from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import { clone } from 'underscore';
 
@@ -8,12 +8,12 @@ import Keycodes from 'util/keycodes';
 export default class TextInput extends React.Component {
   static propTypes = {
     type: PropTypes.string,
-    loading: PropTypes.bool,
+    loading: PropTypes.bool
   };
 
   static defaultProps = {
     type: 'text',
-    loading: false,
+    loading: false
   };
 
   focus() {
@@ -45,7 +45,7 @@ export default class TextInput extends React.Component {
     onFocus && onFocus(value);
   };
 
-  _onKeyDown = (event) => {
+  _onKeyDown = event => {
     const { onSubmit, onKeyDown } = this.props;
 
     switch (event.keyCode) {
@@ -72,7 +72,7 @@ export default class TextInput extends React.Component {
       <React.Fragment>
         <Input
           {...props}
-          ref={component => this._input = component}
+          ref={component => (this._input = component)}
           onChange={this._onChange}
           onBlur={this._onBlur}
           onFocus={this._onFocus}
@@ -80,7 +80,7 @@ export default class TextInput extends React.Component {
         />
         {loading && (
           <span className={styles.spinner}>
-            <span className="fa fa-circle-notch fa-spin"/>
+            <span className="fa fa-circle-notch fa-spin" />
           </span>
         )}
       </React.Fragment>

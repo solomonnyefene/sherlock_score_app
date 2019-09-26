@@ -1,13 +1,14 @@
 import React from 'react';
-import Table from 'components/new_table'
-import { colors, colorOthers } from 'features/segmentation/components/graph'
-import { percentage } from 'util/format'
-import styles from './table.module.scss'
+import Table from 'components/new_table';
+import { colors, colorOthers } from 'features/segmentation/components/graph';
+import { percentage } from 'util/format';
+import styles from './table.module.scss';
 
 export default ({ scope, data, active }) => {
   const total = data.reduce(
-    (acc, currentValue) => acc += currentValue.occurrence, 0
-  )
+    (acc, currentValue) => (acc += currentValue.occurrence),
+    0
+  );
 
   const columns = [
     {
@@ -24,22 +25,24 @@ export default ({ scope, data, active }) => {
           {value}
         </div>
       ),
-      accessor: row => row.value,
+      accessor: row => row.value
     },
     {
       id: 'occurrence',
-      name: `${active ? 'Active' : 'Total'} ${scope === 'user' ? 'users' : 'accounts'}`,
-      render: ({ value }) => `${value} (${percentage(value/total)})`,
-      accessor: row => row.occurrence,
-    },
-  ]
+      name: `${active ? 'Active' : 'Total'} ${
+        scope === 'user' ? 'users' : 'accounts'
+      }`,
+      render: ({ value }) => `${value} (${percentage(value / total)})`,
+      accessor: row => row.occurrence
+    }
+  ];
 
   return (
-    <Table 
+    <Table
       data={data.filter(row => row.occurrence)}
       columns={columns}
       showPagination={false}
       pageSize={6}
     />
-  )
-}
+  );
+};

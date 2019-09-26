@@ -7,7 +7,13 @@ import { numeric } from 'util/format';
 import styles from './filter_button.module.scss';
 
 const FilterButton = ({
-  id, label, count, active, standalone, onClick, className
+  id,
+  label,
+  count,
+  active,
+  standalone,
+  onClick,
+  className
 }) => {
   const containerClasses = classnames(
     styles.buttonContainer,
@@ -15,23 +21,15 @@ const FilterButton = ({
     className
   );
 
-  const buttonClasses = classnames(
-    styles.buttonContent,
-    { [styles.activeFilter]: active }
-  );
+  const buttonClasses = classnames(styles.buttonContent, {
+    [styles.activeFilter]: active
+  });
 
   return (
-    <div
-      className={containerClasses}
-      onClick={() => onClick(id)}
-    >
+    <div className={containerClasses} onClick={() => onClick(id)}>
       <div className={buttonClasses}>
-        <div>
-          {label}
-        </div>
-        <div>
-          {isNil(count) ? '-' : numeric(count)}
-        </div>
+        <div>{label}</div>
+        <div>{isNil(count) ? '-' : numeric(count)}</div>
       </div>
     </div>
   );

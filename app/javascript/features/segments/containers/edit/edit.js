@@ -17,7 +17,7 @@ const stores = {
   segmentsStore: 'segmentsStore',
   scoresStore: 'scoresStore',
   eventsStore: 'eventsStore',
-  traitsStore: 'traitsStore',
+  traitsStore: 'traitsStore'
 };
 
 @withRouter
@@ -37,37 +37,43 @@ class EditContainer extends Component {
   };
 
   static defaultProps = {
-    simplified: false,
+    simplified: false
   };
 
   state = {
     loading: false,
-    error: null,
+    error: null
   };
 
-  componentDidMount () {
+  componentDidMount() {
     const { segmentsStore, eventsStore, traitsStore } = this.props;
 
-    this._load(() => (
-      eventsStore.events.loadEvents().then(() => (
-        traitsStore.traits.loadTraits().then(() => (
-          segmentsStore.segments.loadSegments()
-        ))
-      ))
-    ));
+    this._load(() =>
+      eventsStore.events
+        .loadEvents()
+        .then(() =>
+          traitsStore.traits
+            .loadTraits()
+            .then(() => segmentsStore.segments.loadSegments())
+        )
+    );
   }
 
-  _load (fn, onSuccess = noop) {
+  _load(fn, onSuccess = noop) {
     this.setState({ loading: true, error: null }, () => {
-      fn().then(response => {
-        this.setState({ loading: false, error: null }, () => onSuccess(response));
-      }).catch(message => {
-        this.setState({ loading: false, error: message });
-      })
+      fn()
+        .then(response => {
+          this.setState({ loading: false, error: null }, () =>
+            onSuccess(response)
+          );
+        })
+        .catch(message => {
+          this.setState({ loading: false, error: message });
+        });
     });
   }
 
-  _renderLoading () {
+  _renderLoading() {
     return (
       <div className={styles.loadingContainer}>
         <Loading />
@@ -75,7 +81,7 @@ class EditContainer extends Component {
     );
   }
 
-  _renderError () {
+  _renderError() {
     const { error } = this.state;
 
     return <p>{error}</p>;
@@ -96,44 +102,43 @@ class EditContainer extends Component {
   };
 
   _onSave = () => {
-    const {
-      id,
-      onSave,
-      scoresStore,
-      segmentsStore,
-      nameSegment
-    } = this.props;
+    const { id, onSave, scoresStore, segmentsStore, nameSegment } = this.props;
 
     const segment = segmentsStore.segments.get(id);
 
     if (segment.isValid) {
-      this._load(() => (
-        segment.update({
-          name: nameSegment || segment.name,
-          filter_definition: segment.filter.toObject,
-          scope: segment.scope,
-        }, { scoreId: scoresStore.currentScoreId })
-      ), ({ id }) => {
-        track('Segment saved');
-        this.setState({ loading: true });
+      this._load(
+        () =>
+          segment.update(
+            {
+              name: nameSegment || segment.name,
+              filter_definition: segment.filter.toObject,
+              scope: segment.scope
+            },
+            { scoreId: scoresStore.currentScoreId }
+          ),
+        ({ id }) => {
+          track('Segment saved');
+          this.setState({ loading: true });
 
-        const checkSegmentCreation = () => {
-          segmentsStore.segments.loadSegments().then(() => {
-            const segment = segmentsStore.segments.get(id);
-            if (segment && !segment.isUpdating) {
-              this.setState({ loading: false });
+          const checkSegmentCreation = () => {
+            segmentsStore.segments.loadSegments().then(() => {
+              const segment = segmentsStore.segments.get(id);
+              if (segment && !segment.isUpdating) {
+                this.setState({ loading: false });
 
-              if (isFunction(onSave)) {
-                onSave(id, segment);
+                if (isFunction(onSave)) {
+                  onSave(id, segment);
+                }
+              } else {
+                setTimeout(checkSegmentCreation, 1000);
               }
-            } else {
-              setTimeout(checkSegmentCreation, 1000);
-            }
-          });
-        };
+            });
+          };
 
-        checkSegmentCreation();
-      });
+          checkSegmentCreation();
+        }
+      );
     }
   };
 
@@ -142,12 +147,13 @@ class EditContainer extends Component {
     const segment = segmentsStore.segments.get(id);
     const scope = segment.scope;
 
-    this._load(() => segmentsStore.segments.loadSegments(), () => (
-      history.push(segmentsPath({ scope, segmentId: id }))
-    ));
+    this._load(
+      () => segmentsStore.segments.loadSegments(),
+      () => history.push(segmentsPath({ scope, segmentId: id }))
+    );
   };
 
-  _renderEdit () {
+  _renderEdit() {
     const {
       id,
       simplified,
@@ -188,7 +194,7 @@ class EditContainer extends Component {
     );
   }
 
-  render () {
+  render() {
     const { loading, error } = this.state;
 
     if (loading) return this._renderLoading();

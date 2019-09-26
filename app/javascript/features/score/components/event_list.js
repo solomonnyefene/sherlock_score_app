@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 import TextInput from 'components/core/text_input';
 import Event from 'features/score/components/event';
 import SearchController from 'util/search_controller';
@@ -12,19 +12,19 @@ class EventList extends Component {
   static propTypes = {
     events: PropTypes.array.isRequired,
     onClick: PropTypes.func.isRequired,
-    atCapacity: PropTypes.bool,
+    atCapacity: PropTypes.bool
   };
 
   static defaultProps = {
-    atCapacity: false,
+    atCapacity: false
   };
 
   state = {
     query: '',
-    displayedEvents: [],
+    displayedEvents: []
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.searchController = new SearchController(props.events);
@@ -34,7 +34,7 @@ class EventList extends Component {
     this.updateItems();
   }
 
-  componentDidUpdate (prevProps) {
+  componentDidUpdate(prevProps) {
     const { query } = this.state;
     const { events } = this.props;
 
@@ -48,26 +48,25 @@ class EventList extends Component {
 
   updateItems = () => {
     this.setState({
-      displayedEvents: this.searchController.getArrangedItems(),
+      displayedEvents: this.searchController.getArrangedItems()
     });
   };
 
-  _handleSearch (query) {
+  _handleSearch(query) {
     this.searchController.setSearch(query);
 
-    this.setState({ query, displayedEvents: this.searchController.getArrangedItems() });
+    this.setState({
+      query,
+      displayedEvents: this.searchController.getArrangedItems()
+    });
   }
 
-  render () {
+  render() {
     const { events, onClick, atCapacity } = this.props;
     const { query, displayedEvents } = this.state;
 
     if (!events.length) {
-      return (
-        <p>
-          Still waiting for your events. It won't be long now...
-        </p>
-      );
+      return <p>Still waiting for your events. It won't be long now...</p>;
     }
 
     return (

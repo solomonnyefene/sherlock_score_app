@@ -1,13 +1,14 @@
-import { uniqueId, } from 'lodash';
-import { observable, set, } from 'mobx';
+import { uniqueId } from 'lodash';
+import { observable, set } from 'mobx';
 
 class Model {
   static attributes = {};
 
-  @observable cid = uniqueId('cid_');
+  @observable
+  cid = uniqueId('cid_');
 
   constructor(collection, props) {
-    const { attributes, } = this.constructor;
+    const { attributes } = this.constructor;
     const modelAttrs = Object.assign({}, attributes, props);
 
     this.collection = collection;

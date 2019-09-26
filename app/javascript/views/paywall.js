@@ -5,7 +5,7 @@ import PlansTab from 'my_account/views/plans_tab';
 import styles from 'my_account/views/tabs.module.scss';
 
 class Paywall extends Component {
-  render () {
+  render() {
     return (
       <div>
         <EmptyHeader />

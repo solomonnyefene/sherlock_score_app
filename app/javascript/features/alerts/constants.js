@@ -5,15 +5,15 @@ const BASE_TRAITS = [
   },
   {
     value: 'activation_rate',
-    label: 'Activation',
+    label: 'Activation'
   },
   {
     value: 'segments',
-    label: 'Segments',
+    label: 'Segments'
   },
   {
     value: 'adoption_rate_recent',
-    label: 'Adoption rate (recent)',
+    label: 'Adoption rate (recent)'
   },
   {
     value: 'adoption_rate_overall',
@@ -21,12 +21,12 @@ const BASE_TRAITS = [
   },
   {
     value: 'first_seen',
-    label: 'Tenure',
+    label: 'Tenure'
   },
   {
     value: 'last_seen',
-    label: 'Last active',
-  },
+    label: 'Last active'
+  }
 ];
 
 export const DISPLAY_TRAITS = {
@@ -34,28 +34,28 @@ export const DISPLAY_TRAITS = {
     ...BASE_TRAITS,
     {
       value: 'email',
-      label: 'Email',
+      label: 'Email'
     },
     {
       value: 'group_name',
-      label: 'Account name',
-    },
+      label: 'Account name'
+    }
   ],
   group: [
     ...BASE_TRAITS,
     {
       value: 'total_users',
-      label: 'Total users',
+      label: 'Total users'
     },
     {
       value: 'active_users',
-      label: 'Active users',
+      label: 'Active users'
     },
     {
       value: 'active_user_percentage',
-      label: 'Active users (%)',
-    },
-  ],
+      label: 'Active users (%)'
+    }
+  ]
 };
 
 export const DEFAULT_USER_TRAITS = [
@@ -65,12 +65,12 @@ export const DEFAULT_USER_TRAITS = [
   },
   {
     value: 'email',
-    label: 'Email',
+    label: 'Email'
   },
   {
     value: 'group_name',
-    label: 'Account name',
-  },
+    label: 'Account name'
+  }
 ];
 
 export const DEFAULT_GROUP_TRAITS = [
@@ -80,18 +80,18 @@ export const DEFAULT_GROUP_TRAITS = [
   },
   {
     value: 'active_users',
-    label: 'Active users',
+    label: 'Active users'
   },
   {
     value: 'total_users',
-    label: 'Total users',
-  },
+    label: 'Total users'
+  }
 ];
 
 export const LABEL_TRIGGER_TYPES = {
-  segment: "Entering a segment",
-  custom: "Custom alert",
-  score: "Score changes",
-  activation_rate: "Activation changes",
-  new_user: "New users",
+  segment: 'Entering a segment',
+  custom: 'Custom alert',
+  score: 'Score changes',
+  activation_rate: 'Activation changes',
+  new_user: 'New users'
 };

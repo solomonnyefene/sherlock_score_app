@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
-import { ALL_COMPARISON_MODES, } from 'features/filters/constants';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { ALL_COMPARISON_MODES } from 'features/filters/constants';
 import HumanizeCountOperand from 'features/humanize/components/count_operand';
 import HumanizeComparisonMode from 'features/humanize/components/comparison_mode';
 
@@ -9,14 +9,14 @@ import HumanizeComparisonMode from 'features/humanize/components/comparison_mode
 class HumanizeCountOperandContainer extends Component {
   static propTypes = {
     value: MobxTypes.observableObject.isRequired,
-    scope: PropTypes.oneOf(['user', 'group']),
+    scope: PropTypes.oneOf(['user', 'group'])
   };
 
   static defaultProps = {
-    scope: 'user',
+    scope: 'user'
   };
 
-  render () {
+  render() {
     const { value, scope } = this.props;
 
     return (

@@ -28,7 +28,7 @@ export default class Table extends Component {
     onRowClick: PropTypes.func,
     fixedColumn: PropTypes.bool,
     tableWidth: PropTypes.number,
-    sortable: PropTypes.bool,
+    sortable: PropTypes.bool
   };
 
   static defaultProps = {
@@ -43,22 +43,22 @@ export default class Table extends Component {
     sortable: true
   };
 
-  componentDidMount () {
-    const { initialSortBy=null, initialSortDirection=null } = this.props;
+  componentDidMount() {
+    const { initialSortBy = null, initialSortDirection = null } = this.props;
 
     this.setState({
       sortBy: initialSortBy,
       sortDirection: initialSortDirection
-    })
+    });
   }
 
-  _containerWidth (width) {
+  _containerWidth(width) {
     const { tableWidth } = this.props;
 
     return tableWidth || width;
   }
 
-  _tableWidth (width) {
+  _tableWidth(width) {
     const { columns, fixedColumn } = this.props;
     if (!fixedColumn) {
       return '100%';
@@ -71,7 +71,7 @@ export default class Table extends Component {
     return tableWidth;
   }
 
-  _firstColumnWidth () {
+  _firstColumnWidth() {
     const { columns, fixedColumn } = this.props;
     if (!fixedColumn) {
       return 0;
@@ -80,16 +80,17 @@ export default class Table extends Component {
     return (columns[0].width || 200) + 50;
   }
 
-  _onSort (index) {
-    const { columns, onSort=noop, sortable } = this.props;
+  _onSort(index) {
+    const { columns, onSort = noop, sortable } = this.props;
     const { sortBy, sortDirection } = this.state;
 
     if (!sortable) {
-      return
+      return;
     }
 
     const newSortBy = columns[index].id;
-    const newSortDirection = (sortBy === newSortBy && sortDirection === 'DESC') ? 'ASC' : 'DESC';
+    const newSortDirection =
+      sortBy === newSortBy && sortDirection === 'DESC' ? 'ASC' : 'DESC';
 
     this.setState({
       sortBy: newSortBy,
@@ -103,22 +104,49 @@ export default class Table extends Component {
   }
 
   render() {
-    const { loaderRowCount, loaderColumns, columns, data, fixedColumn, onSort=noop, sortable, rowIndex, onRowClick, loading, emptyMessage } = this.props;
+    const {
+      loaderRowCount,
+      loaderColumns,
+      columns,
+      data,
+      fixedColumn,
+      onSort = noop,
+      sortable,
+      rowIndex,
+      onRowClick,
+      loading,
+      emptyMessage
+    } = this.props;
     const { sortBy, sortDirection } = this.state;
     const tableClasses = classNames(styles.table, {
       [styles.fixedColumn]: fixedColumn
     });
     if (loading) {
-      return <LoadingTable rows={loaderRowCount} columns={loaderColumns || columns} fixedColumn={fixedColumn}/>
+      return (
+        <LoadingTable
+          rows={loaderRowCount}
+          columns={loaderColumns || columns}
+          fixedColumn={fixedColumn}
+        />
+      );
     }
 
     return (
       <div>
         <AutoSizer disableHeight>
           {({ width }) => (
-            <div className={tableClasses} style={{ width: this._containerWidth(width) }}>
-              <div className={styles.scroller} style={{ marginLeft: this._firstColumnWidth() }}>
-                <div className={styles.shadow} style={{ width: this._firstColumnWidth() }}></div>
+            <div
+              className={tableClasses}
+              style={{ width: this._containerWidth(width) }}
+            >
+              <div
+                className={styles.scroller}
+                style={{ marginLeft: this._firstColumnWidth() }}
+              >
+                <div
+                  className={styles.shadow}
+                  style={{ width: this._firstColumnWidth() }}
+                />
 
                 <table style={{ width: this._tableWidth(width) }}>
                   <thead>
@@ -131,13 +159,22 @@ export default class Table extends Component {
                     />
                   </thead>
                   <tbody>
-                    { !!data.length && data.map((column, index) => (
-                      <Row key={index} columns={columns} rowData={column} rowIndex={index} onRowClick={onRowClick} />
-                    )) }
+                    {!!data.length &&
+                      data.map((column, index) => (
+                        <Row
+                          key={index}
+                          columns={columns}
+                          rowData={column}
+                          rowIndex={index}
+                          onRowClick={onRowClick}
+                        />
+                      ))}
                   </tbody>
                 </table>
 
-                { !data.length && <div className={styles.emptyMessage}>{ emptyMessage }</div> }
+                {!data.length && (
+                  <div className={styles.emptyMessage}>{emptyMessage}</div>
+                )}
               </div>
             </div>
           )}
@@ -145,4 +182,4 @@ export default class Table extends Component {
       </div>
     );
   }
-};
+}

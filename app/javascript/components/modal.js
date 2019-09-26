@@ -1,15 +1,15 @@
-import Button from "components/button_with_icon.js";
-import OutsideClickHandler from "react-outside-click-handler";
-import React, { useEffect } from "react";
-import ReactDOM from "react-dom";
-import classNames from "classnames";
-import styles from "./modal.module.scss";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes } from "start_up/FontAwesome";
+import Button from 'components/button_with_icon.js';
+import OutsideClickHandler from 'react-outside-click-handler';
+import React, { useEffect } from 'react';
+import ReactDOM from 'react-dom';
+import classNames from 'classnames';
+import styles from './modal.module.scss';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTimes } from 'start_up/FontAwesome';
 
 const RootModalElement = ({ children }) => {
-  const AppRoot = document.getElementById("app-root");
-  const elementRoot = document.createElement("div");
+  const AppRoot = document.getElementById('app-root');
+  const elementRoot = document.createElement('div');
   const didUnmount = () =>
     setTimeout(() => AppRoot.removeChild(elementRoot), 400);
   const didUpdate = () => {

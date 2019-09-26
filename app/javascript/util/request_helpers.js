@@ -5,43 +5,43 @@ const getConfig = () => ({
   credentials: 'same-origin',
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     'X-CSRF-Token': getCSRFToken()
   }
 });
 
-const postConfig = (params) => ({
+const postConfig = params => ({
   method: 'POST',
   body: JSON.stringify(params),
   credentials: 'same-origin',
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     'X-CSRF-Token': getCSRFToken()
   }
 });
 
-const patchConfig = (params) => ({
+const patchConfig = params => ({
   method: 'PATCH',
   body: JSON.stringify(params),
   credentials: 'same-origin',
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     'X-CSRF-Token': getCSRFToken()
   }
 });
 
-const putConfig = (params) => ({
+const putConfig = params => ({
   method: 'PUT',
   body: JSON.stringify(params),
   credentials: 'same-origin',
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     'X-CSRF-Token': getCSRFToken()
   }
@@ -52,7 +52,7 @@ const deleteConfig = () => ({
   credentials: 'same-origin',
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     'X-CSRF-Token': getCSRFToken()
   }
@@ -66,14 +66,15 @@ const getCSRFToken = () => {
   }
 };
 
-const request = (url, config) => window.fetch(url, config).then(results => results.json());
+const request = (url, config) =>
+  window.fetch(url, config).then(results => results.json());
 
 export const get = (url = '/', callback = noop) => {
   const config = getConfig();
 
   return request(url, config).then(r => {
-    callback(r)
-    return r
+    callback(r);
+    return r;
   });
 };
 
@@ -81,8 +82,8 @@ export const post = (url = '/', params = {}, callback = noop) => {
   const config = postConfig(params);
 
   return request(url, config).then(r => {
-    callback(r)
-    return r
+    callback(r);
+    return r;
   });
 };
 

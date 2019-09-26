@@ -8,14 +8,20 @@ import Delta from 'components/delta';
 import styles from './metric.module.scss';
 
 export default ({
-  metric, percentage, current, previous, deltaLabel, color, breakLine = false,
+  metric,
+  percentage,
+  current,
+  previous,
+  deltaLabel,
+  color,
+  breakLine = false
 }) => (
   <div className={!breakLine ? styles.container : undefined}>
     <div className={styles.container}>
       <span className={styles.metric} style={{ color }}>
         {metric ? metric : '-'}
       </span>
-      { percentage ? (
+      {percentage ? (
         <div className={styles.donutWrapper}>
           <Donut
             percent={percentage * 100}
@@ -26,8 +32,12 @@ export default ({
         </div>
       ) : null}
     </div>
-    { !isNil(previous) ? (
-      <div className={classnames(styles.deltaContainer, { [styles.breakLine]: breakLine })}>
+    {!isNil(previous) ? (
+      <div
+        className={classnames(styles.deltaContainer, {
+          [styles.breakLine]: breakLine
+        })}
+      >
         <Delta
           current={current}
           previous={previous}
@@ -36,6 +46,6 @@ export default ({
           className={styles.delta}
         />
       </div>
-    ): null}
+    ) : null}
   </div>
 );

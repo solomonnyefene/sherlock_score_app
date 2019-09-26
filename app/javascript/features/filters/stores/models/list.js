@@ -1,8 +1,8 @@
-import { observable, computed, action, set, } from 'mobx';
-import { every, without, invokeMap, map, } from 'lodash';
+import { observable, computed, action, set } from 'mobx';
+import { every, without, invokeMap, map } from 'lodash';
 import Period from 'features/date_picker/stores/models/period';
 import Node from './node';
-import { AND, OR, THEN, DEFAULT_DATE_RANGE, } from '../../constants';
+import { AND, OR, THEN, DEFAULT_DATE_RANGE } from '../../constants';
 
 const FILTER_TYPES = {
   event: Node,
@@ -13,19 +13,21 @@ const FILTER_TYPES = {
   last_active: Node,
   group_trait: Node,
   count: Node,
-  activation_rate: Node,
+  activation_rate: Node
 };
 
 class List extends Node {
   isList = true;
-  @observable type = AND;
-  @observable operands = [];
-  @observable options = {};
-  @observable dateRange;
+  @observable
+  type = AND;
+  @observable
+  operands = [];
+  @observable
+  options = {};
+  @observable
+  dateRange;
 
-  constructor({
-    type, operands, dateRange = DEFAULT_DATE_RANGE, ...props
-  }) {
+  constructor({ type, operands, dateRange = DEFAULT_DATE_RANGE, ...props }) {
     super(props);
 
     this.setOperator(type);
@@ -36,49 +38,55 @@ class List extends Node {
     }
   }
 
-  @computed get isValid() {
-    return (
-      !this.isEmpty &&
-      this.hasValidOperands &&
-      this.hasValidDateRange
-    );
+  @computed
+  get isValid() {
+    return !this.isEmpty && this.hasValidOperands && this.hasValidDateRange;
   }
 
-  @computed get requiresDateRange() {
+  @computed
+  get requiresDateRange() {
     return false;
   }
 
-  @computed get hasValidDateRange() {
+  @computed
+  get hasValidDateRange() {
     return !this.requiresDateRange || this.dateRange.isValid;
   }
 
-  @computed get hasValidOperands() {
+  @computed
+  get hasValidOperands() {
     return every(this.operands, 'isValid');
   }
 
   // eslint-disable-next-line class-methods-use-this
-  @computed get errorMessages() {
+  @computed
+  get errorMessages() {
     return [];
   }
 
-  @computed get isEmpty() {
+  @computed
+  get isEmpty() {
     return this.operands.length === 0;
   }
 
-  @computed get hasMany() {
+  @computed
+  get hasMany() {
     return this.operands.length > 1;
   }
 
-  @computed get flattenedNodes() {
-    return this.operands.reduce((memo, operand) => (
-      memo.concat(operand.flattenedNodes)
-    ), []);
+  @computed
+  get flattenedNodes() {
+    return this.operands.reduce(
+      (memo, operand) => memo.concat(operand.flattenedNodes),
+      []
+    );
   }
 
-  @computed get toObject() {
+  @computed
+  get toObject() {
     const js = {
       ...super.getObject(),
-      operands: map(this.operands, 'toObject'),
+      operands: map(this.operands, 'toObject')
     };
 
     if (this.requiresDateRange) {
@@ -88,7 +96,8 @@ class List extends Node {
     return js;
   }
 
-  @action setOperator = (operator) => {
+  @action
+  setOperator = operator => {
     this.type = operator;
 
     if (this.type !== THEN) {
@@ -96,7 +105,8 @@ class List extends Node {
     }
   };
 
-  @action addOperand = (operand) => {
+  @action
+  addOperand = operand => {
     if (operand instanceof Node) {
       operand.setParentNode(this);
       this.operands.push(operand);
@@ -105,7 +115,8 @@ class List extends Node {
     return undefined;
   };
 
-  @action createFilterOperand = (attributes) => {
+  @action
+  createFilterOperand = attributes => {
     const Model = FILTER_TYPES[attributes.type];
 
     if (Model) {
@@ -118,7 +129,8 @@ class List extends Node {
     return undefined;
   };
 
-  @action removeOperand = (operand) => {
+  @action
+  removeOperand = operand => {
     this.operands = without(this.operands, operand);
     operand.setParentNode(null);
 
@@ -131,11 +143,13 @@ class List extends Node {
     }
   };
 
-  @action setChildDateRanges = (dateRange) => {
-    this.flattenedNodes.map(operand => operand.update({ dateRange, }));
+  @action
+  setChildDateRanges = dateRange => {
+    this.flattenedNodes.map(operand => operand.update({ dateRange }));
   };
 
-  @action update = (attributes) => {
+  @action
+  update = attributes => {
     set(this, attributes);
   };
 }

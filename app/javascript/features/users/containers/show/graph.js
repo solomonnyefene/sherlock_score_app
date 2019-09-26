@@ -31,9 +31,7 @@ export default class GraphContainer extends React.Component {
   };
 
   handleChangePeriod = ({ key }) => {
-    const {
-      onChangeLookback,
-    } = this.props;
+    const { onChangeLookback } = this.props;
 
     this.setState({ period: key });
 
@@ -44,20 +42,28 @@ export default class GraphContainer extends React.Component {
 
   getGraphData = (scoreOverTime, range, lastExport) => {
     moment.locale();
-  
+
     return createRange(range)
-    .map(days_ago => scoreOverTime.find(s => s.days_ago === days_ago) || ({ days_ago, score: 0 }))
-    .reverse()
-    .map(({ days_ago, ...props }) => {
-      const score = props.score;
-      const roundedScore = round(score * 100, 1);
-      const date = moment(lastExport).subtract(days_ago, 'days').format(DATE_FORMAT);
-  
-      return {
-        date,
-        score: roundedScore
-      }
-    })
+      .map(
+        days_ago =>
+          scoreOverTime.find(s => s.days_ago === days_ago) || {
+            days_ago,
+            score: 0
+          }
+      )
+      .reverse()
+      .map(({ days_ago, ...props }) => {
+        const score = props.score;
+        const roundedScore = round(score * 100, 1);
+        const date = moment(lastExport)
+          .subtract(days_ago, 'days')
+          .format(DATE_FORMAT);
+
+        return {
+          date,
+          score: roundedScore
+        };
+      });
   };
 
   render() {
@@ -67,30 +73,28 @@ export default class GraphContainer extends React.Component {
     let last_period;
     let donutColor = colors[0];
     let mappedGraphData;
-  
+
     if (scoreOverTime) {
       mappedGraphData = this.getGraphData(
         scoreOverTime,
         this.state.period,
         this.context.lastExport
       );
-    
+
       score = last(mappedGraphData).score;
       donutColor = PercentageColors(score);
 
       const lastPeriodIndex = mappedGraphData.length - lookback - 1;
-      last_period = mappedGraphData[lastPeriodIndex] && mappedGraphData[lastPeriodIndex].score;
+      last_period =
+        mappedGraphData[lastPeriodIndex] &&
+        mappedGraphData[lastPeriodIndex].score;
     }
 
     const period = lookback > 1 ? `${lookback} days ago` : 'yesterday';
 
     return (
       <React.Fragment>
-        {!lite && (
-          <div className={styles.chartHeader}>
-            Score
-          </div>
-        )}
+        {!lite && <div className={styles.chartHeader}>Score</div>}
         <div className={styles.chartBody}>
           {!lite && (
             <div className={styles.chartMetrics}>
@@ -108,7 +112,11 @@ export default class GraphContainer extends React.Component {
                   />
                 </div>
                 <div className={styles.numberWrapper}>
-                  <Delta current={score} previous={last_period} period={period} />
+                  <Delta
+                    current={score}
+                    previous={last_period}
+                    period={period}
+                  />
                 </div>
               </div>
             </div>
@@ -138,6 +146,6 @@ export default class GraphContainer extends React.Component {
           </div>
         </div>
       </React.Fragment>
-    )
+    );
   }
 }

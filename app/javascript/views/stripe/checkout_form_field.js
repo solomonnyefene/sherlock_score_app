@@ -23,14 +23,14 @@ class CheckoutFormField extends Component {
     value: ''
   };
 
-  _onChange (value) {
+  _onChange(value) {
     const { onChange } = this.props;
 
     onChange(value);
     this.setState({ value });
   }
 
-  render () {
+  render() {
     const { name, type, placeholder, label } = this.props;
     const { isFocused, value } = this.state;
     const classes = classnames({
@@ -51,7 +51,9 @@ class CheckoutFormField extends Component {
           onBlur={() => this.setState({ isFocused: false })}
           onChange={e => this._onChange(e.target.value)}
         />
-        <span><span>{label}</span></span>
+        <span>
+          <span>{label}</span>
+        </span>
       </label>
     );
   }

@@ -4,21 +4,13 @@ import PropTypes from 'prop-types';
 
 import styles from './show_filters_button.module.scss';
 
-const FilterButton = ({
-  label, active, onClick
-}) => {
-  const buttonClasses = classnames(
-    styles.buttonContainer,
-    {
-      [styles.active]: active,
-    }
-  );
+const FilterButton = ({ label, active, onClick }) => {
+  const buttonClasses = classnames(styles.buttonContainer, {
+    [styles.active]: active
+  });
 
   return (
-    <div
-      onClick={onClick}
-      className={buttonClasses}
-    >
+    <div onClick={onClick} className={buttonClasses}>
       {label}
     </div>
   );

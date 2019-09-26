@@ -1,51 +1,51 @@
-import React, { useEffect, useState } from "react";
-import compose from "lib/compose";
-import { withRouter } from "react-router-dom";
-import useFetch from "util/hooks/use_fetch";
+import React, { useEffect, useState } from 'react';
+import compose from 'lib/compose';
+import { withRouter } from 'react-router-dom';
+import useFetch from 'util/hooks/use_fetch';
 import {
   activityDetailPath,
   adoptionPath,
   eventNamesPath
-} from "features/activity/routes/helpers";
-import PageHeader from "./page_header";
-import styles from "./index.module.scss";
-import first from "lodash/first";
-import last from "lodash/last";
-import capitalize from "lodash/capitalize";
-import Selector from "components/select";
-import GroupButton from "components/group_button";
-import Select from "components/core/select";
-import scoresStore from "features/score/stores/stores";
-import GraphAdoptionRate from "components/kpi";
-import Tooltip from "features/activity/components/show/tooltip";
-import Stats from "../../components/show/stats";
-import GraphBar from "./graph_bar";
-import TableScoped from "../../components/show/table_scoped";
-import { Identity, Company, Donut } from "components/new_table/cells";
-import { round, percentage, numeric } from "util/format";
-import { track } from "util/track";
-import moment from "moment";
+} from 'features/activity/routes/helpers';
+import PageHeader from './page_header';
+import styles from './index.module.scss';
+import first from 'lodash/first';
+import last from 'lodash/last';
+import capitalize from 'lodash/capitalize';
+import Selector from 'components/select';
+import GroupButton from 'components/group_button';
+import Select from 'components/core/select';
+import scoresStore from 'features/score/stores/stores';
+import GraphAdoptionRate from 'components/kpi';
+import Tooltip from 'features/activity/components/show/tooltip';
+import Stats from '../../components/show/stats';
+import GraphBar from './graph_bar';
+import TableScoped from '../../components/show/table_scoped';
+import { Identity, Company, Donut } from 'components/new_table/cells';
+import { round, percentage, numeric } from 'util/format';
+import { track } from 'util/track';
+import moment from 'moment';
 moment.locale();
 
 const LOOKBACK_OPTIONS = [
-  { name: "Today", short: "today", key: 0 },
-  { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
-  { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
-  { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
-  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 }
+  { name: 'Today', short: 'today', key: 0 },
+  { name: 'Yesterday', ago: 'yesterday', short: 'yesterday', key: 1 },
+  { name: 'Last 7 days', ago: '7 days ago', short: '7-days', key: 7 },
+  { name: 'Last 30 days', ago: '30 days ago', short: '30-days', key: 30 },
+  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 }
 ];
 
-const GROUP = "group";
-const USERS = "users";
+const GROUP = 'group';
+const USERS = 'users';
 
 const makeAdoptionRateOverTime = (scope, lookup) => {
   const isGroup = scope === GROUP;
-  return lookup["adoption_rate_over_time"]
+  return lookup['adoption_rate_over_time']
     .map(adoption => {
       return {
         daysAgo: moment(new Date())
-          .subtract(adoption.days_ago, "days")
-          .format("MMM DD"),
+          .subtract(adoption.days_ago, 'days')
+          .format('MMM DD'),
         adoption: isGroup ? adoption.group_adoption : adoption.user_adoption,
         adoptionRate: isGroup
           ? adoption.group_adoption_rate
@@ -97,12 +97,12 @@ const parseToDetails = lookup => ({
 
 const graphsBarTitle = currentScope => [
   {
-    name: currentScope === GROUP ? "Accounts over time" : "Users over time",
-    key: "scope"
+    name: currentScope === GROUP ? 'Accounts over time' : 'Users over time',
+    key: 'scope'
   },
   {
-    name: "Events over time",
-    key: "event"
+    name: 'Events over time',
+    key: 'event'
   }
 ];
 
@@ -114,7 +114,7 @@ const GraphOverTime = ({
   labelCondition,
   condition
 }) => {
-  const [overTime, setOverTime] = useState("scope");
+  const [overTime, setOverTime] = useState('scope');
 
   const changeDataBar = value => setOverTime(value);
 
@@ -131,7 +131,7 @@ const GraphOverTime = ({
           fontSize: 14,
           fontWeight: 400
         }}
-        children={lookback.key === -1 ? "Last 90 days" : lookback.name}
+        children={lookback.key === -1 ? 'Last 90 days' : lookback.name}
       />
     </React.Fragment>
   );
@@ -139,10 +139,10 @@ const GraphOverTime = ({
   return (
     <GraphBar
       titleComponent={<GraphBarTitle />}
-      data={overTime === "scope" ? scopeOverTime : eventsOverTime}
+      data={overTime === 'scope' ? scopeOverTime : eventsOverTime}
       labelCondition={labelCondition}
       condition={condition}
-      scope={overTime === "scope" ? scope : "events"}
+      scope={overTime === 'scope' ? scope : 'events'}
     />
   );
 };
@@ -161,7 +161,7 @@ export default compose(withRouter)(props => {
   const hideOverTime = lookback.key === 0 || lookback.key === 1;
 
   const doDetailsUpdate = useFetch({
-    method: "get",
+    method: 'get',
     url: activityDetailPath({
       id: match.params.id,
       lookback: lookback.key
@@ -170,13 +170,13 @@ export default compose(withRouter)(props => {
       setDetails(parseToDetails(lookup));
 
       track('Activity detail viewed', {
-        'Event name': lookup.name,
+        'Event name': lookup.name
       });
-    },
+    }
   }).doUpdate;
 
   useFetch({
-    method: "get",
+    method: 'get',
     url: eventNamesPath(),
     callback: (results = []) => {
       setOptions(results);
@@ -185,7 +185,7 @@ export default compose(withRouter)(props => {
   });
 
   const adoptionFetch = useFetch({
-    method: "get",
+    method: 'get',
     url: adoptionPath({
       id: match.params.id,
       lookback: lookback.key === -1 ? 90 : lookback.key
@@ -236,11 +236,11 @@ export default compose(withRouter)(props => {
             value={scope}
             buttons={[
               {
-                title: "Account",
+                title: 'Account',
                 value: GROUP
               },
               {
-                title: "Users",
+                title: 'Users',
                 value: USERS
               }
             ]}
@@ -260,8 +260,8 @@ export default compose(withRouter)(props => {
   const TopScoped = () => {
     const columns = [
       {
-        id: "company",
-        name: "Account",
+        id: 'company',
+        name: 'Account',
         render: ({ row: { _original } }) =>
           scope === GROUP ? (
             <Company value={_original} />
@@ -271,19 +271,19 @@ export default compose(withRouter)(props => {
         accessor: row => row.name || row.display_name_with_group
       },
       {
-        id: "score",
-        name: "Score",
+        id: 'score',
+        name: 'Score',
         width: 125,
         render: ({ value }) => (
-          <div style={{ margin: "0 auto" }}>
+          <div style={{ margin: '0 auto' }}>
             <Donut value={round(value * 100, 1)} />
           </div>
         ),
         accessor: row => row.score
       },
       {
-        id: "events",
-        name: "Events",
+        id: 'events',
+        name: 'Events',
         width: 125,
         render: ({ value }) => numeric(value),
         accessor: row => row.event_count
@@ -294,9 +294,9 @@ export default compose(withRouter)(props => {
       <div className={styles.tables}>
         <div>
           <TableScoped
-            title={`Top ${scope === GROUP ? "accounts" : "users"} by events`}
+            title={`Top ${scope === GROUP ? 'accounts' : 'users'} by events`}
             subtitle={`${
-              scope === GROUP ? "Accounts" : "Users"
+              scope === GROUP ? 'Accounts' : 'Users'
             } that did this event the most times`}
             columns={columns}
             data={details[scope].topEvent}
@@ -305,9 +305,9 @@ export default compose(withRouter)(props => {
         </div>
         <div>
           <TableScoped
-            title={`Top ${scope === GROUP ? "accounts" : "users"} by score`}
+            title={`Top ${scope === GROUP ? 'accounts' : 'users'} by score`}
             subtitle={`${
-              scope === GROUP ? "Accounts" : "Users"
+              scope === GROUP ? 'Accounts' : 'Users'
             } that did this event at least 1 time with the highest score`}
             columns={columns}
             data={details[scope].topScore}
@@ -319,13 +319,13 @@ export default compose(withRouter)(props => {
   };
 
   const chartData = adoptionRateOverTime[scope];
-  const scopeLabel = scope === GROUP ? "accounts" : "users";
+  const scopeLabel = scope === GROUP ? 'accounts' : 'users';
   const current = last(chartData);
   const previous = first(chartData);
-  const metric = current ? percentage(current.adoptionRate) : "";
-  const eventName = details[scope] ? capitalize(details[scope].name) : "";
+  const metric = current ? percentage(current.adoptionRate) : '';
+  const eventName = details[scope] ? capitalize(details[scope].name) : '';
   const lookbackStr =
-    scoreLookback === 1 ? "yesterday" : `in the last ${scoreLookback} days`;
+    scoreLookback === 1 ? 'yesterday' : `in the last ${scoreLookback} days`;
   const description = !current
     ? null
     : `${metric} of users that did any event ${lookbackStr} also did '${eventName}'.`;
@@ -339,20 +339,20 @@ export default compose(withRouter)(props => {
           kpis={[
             {
               current: current && current.adoptionRate,
-              dataKey: "adoptionRate",
-              deltaLabel: lookback.key === -1 ? "90 days ago" : lookback.ago,
+              dataKey: 'adoptionRate',
+              deltaLabel: lookback.key === -1 ? '90 days ago' : lookback.ago,
               description,
               formatter: val => percentage(val),
               graph: hideOverTime ? null : adoptionRateOverTime[scope],
-              icon: "equals",
+              icon: 'equals',
               loading: isLoading,
               metric,
               previous: isLoading ? null : previous && previous.adoptionRate,
               range: [0, 1],
               ticks: [0, 0.25, 0.5, 0.75, 1],
-              title: `${scope === GROUP ? "Account" : "User"} adoption rate`,
+              title: `${scope === GROUP ? 'Account' : 'User'} adoption rate`,
               tooltip: Tooltip,
-              xAxisDataKey: "daysAgo",
+              xAxisDataKey: 'daysAgo',
               xAxisFormatter: payload => payload.value
             }
           ]}

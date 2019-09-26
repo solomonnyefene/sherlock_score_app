@@ -7,14 +7,14 @@ import styles from 'features/dashboard/components/loading/bar_chart.module.scss'
 class LoadingBarChart extends Component {
   static propTypes = {
     header: PropTypes.string,
-    labels: PropTypes.array.isRequired,
+    labels: PropTypes.array.isRequired
   };
 
   static defaultProps = {
-    header: 'Loading…',
+    header: 'Loading…'
   };
 
-  render () {
+  render() {
     const { header, labels } = this.props;
     const data = labels.map(name => ({ name, value: 0, fill: '#eee' }));
 

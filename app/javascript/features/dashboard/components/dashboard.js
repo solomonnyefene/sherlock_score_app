@@ -25,46 +25,34 @@ import theme from 'lib/ui_common/score_theme.module.scss';
 @observer
 class Dashboard extends Component {
   static propTypes = {
-    name: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired
   };
 
   getHeaderActions = () => {
-    const {
-      product,
-    } = this.props;
+    const { product } = this.props;
 
     return [
       <GlobalSearch key="dashboard-global-search" product={product} />,
-      (
-        <Button
-          varienty="outline"
-          key="dashboard-edit-score"
-          onClick={this.handleEditClick}
-          className={styles.configureProfile}
-        >
-          Configure profile
-        </Button>
-      ),
+      <Button
+        varienty="outline"
+        key="dashboard-edit-score"
+        onClick={this.handleEditClick}
+        className={styles.configureProfile}
+      >
+        Configure profile
+      </Button>
     ];
   };
 
   handleEditClick = () => {
-    const {
-      scoreId,
-      history,
-    } = this.props;
+    const { scoreId, history } = this.props;
 
     return history.push(`/scores/${scoreId}/edit`);
   };
 
-  render () {
-    const {
-      name,
-      data,
-      scoreId,
-      hasAccountMapping,
-    } = this.props;
-    
+  render() {
+    const { name, data, scoreId, hasAccountMapping } = this.props;
+
     let graph;
     if (data && data.over_time) {
       const overTime = [...data.over_time].reverse();
@@ -74,7 +62,9 @@ class Dashboard extends Component {
         'Total score': dataPoint.total_score,
         'Active users': dataPoint.active_users,
         'Active accounts': dataPoint.active_groups,
-        'Date': moment().subtract(dataPoint.days_ago, 'days').format('ll')
+        Date: moment()
+          .subtract(dataPoint.days_ago, 'days')
+          .format('ll')
       }));
     }
 
@@ -96,41 +86,36 @@ class Dashboard extends Component {
             data={data}
             graph={graph}
           />
-          <Score
-            className={styles.score}
-            data={data}
-            graph={graph}
-          />
+          <Score className={styles.score} data={data} graph={graph} />
           <h4 className={styles.accountsTitle}>Accounts and users</h4>
           <TopUsers className={styles.topUsers} data={data} />
-          {
-            hasAccountMapping &&
+          {hasAccountMapping && (
             <TopAccounts className={styles.topAccounts} data={data} />
-          }
+          )}
           <RedHotUsers className={styles.redHotUsers} data={data} />
-          {
-            hasAccountMapping
-            ? <RedHotAccounts 
-                className={styles.redHotAccounts}
-                data={data}
-              />
-            : <ConfigureAccounts
-                className={styles.configureAccounts}
-                data={data}
-              />
-          }
+          {hasAccountMapping ? (
+            <RedHotAccounts className={styles.redHotAccounts} data={data} />
+          ) : (
+            <ConfigureAccounts
+              className={styles.configureAccounts}
+              data={data}
+            />
+          )}
         </div>
         <div className={styles.banner}>
-          {
-            !integratedConnections
-            && <Banner
+          {!integratedConnections && (
+            <Banner
               title="Send account and user scores to Slack & other tools"
               subtitle="Set up connections to see engagement scores in tools that you're already using"
-              onClick={() => this.props.history.push(`/scores/${this.props.scoreId}/destinations`)}
+              onClick={() =>
+                this.props.history.push(
+                  `/scores/${this.props.scoreId}/destinations`
+                )
+              }
               icon="code-branch"
               color={theme.carribbeanGreen}
             />
-          }
+          )}
         </div>
       </div>
     );

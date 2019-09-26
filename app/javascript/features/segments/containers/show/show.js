@@ -12,7 +12,7 @@ import styles from 'features/segments/components/shared/edit.module.scss';
 
 const stores = {
   segmentsStore: 'segmentsStore',
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 const ERROR_TITLE = 'Error updating segment';
@@ -24,21 +24,21 @@ class ShowContainer extends Component {
   static propTypes = {
     id: PropTypes.string.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
   };
 
   state = {
     loading: false,
-    error: null,
+    error: null
   };
 
-  componentDidMount () {
+  componentDidMount() {
     const { segmentsStore, id } = this.props;
 
     this._load(() => this._loadSegment());
   }
 
-  _loadSegment () {
+  _loadSegment() {
     const { segmentsStore, id } = this.props;
 
     return new Promise((resolve, reject) => {
@@ -47,27 +47,29 @@ class ShowContainer extends Component {
 
         if (segment) {
           track('Segment viewed', {
-            'Segment name': segment.name,
+            'Segment name': segment.name
           });
           resolve();
         } else {
           return reject(`Could not find segment with ID ${id}`);
         }
-      })
+      });
     });
   }
 
-  _load (fn) {
+  _load(fn) {
     this.setState({ loading: true, error: null }, () => {
-      fn().then(() => {
-        this.setState({ loading: false, error: null });
-      }).catch(message => {
-        this.setState({ loading: false, error: message });
-      })
+      fn()
+        .then(() => {
+          this.setState({ loading: false, error: null });
+        })
+        .catch(message => {
+          this.setState({ loading: false, error: message });
+        });
     });
   }
 
-  _renderLoading () {
+  _renderLoading() {
     return (
       <div className={styles.loadingContainer}>
         <Loading />
@@ -75,13 +77,13 @@ class ShowContainer extends Component {
     );
   }
 
-  _renderError () {
+  _renderError() {
     const { error } = this.state;
 
     return <p>{error}</p>;
   }
 
-  _renderSegment () {
+  _renderSegment() {
     const { segmentsStore, id } = this.props;
     const segment = segmentsStore.segments.get(id);
 
@@ -94,12 +96,7 @@ class ShowContainer extends Component {
     }
 
     if (segment.hasCrashed) {
-      return (
-        <EmptyState
-          headline={ERROR_TITLE}
-          description={ERROR_SUBTITLE}
-        />
-      );
+      return <EmptyState headline={ERROR_TITLE} description={ERROR_SUBTITLE} />;
     }
 
     return (
@@ -112,7 +109,7 @@ class ShowContainer extends Component {
     );
   }
 
-  render () {
+  render() {
     const { loading, error } = this.state;
 
     if (loading) return this._renderLoading();

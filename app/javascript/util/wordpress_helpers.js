@@ -5,13 +5,12 @@ const BASE_CONFIG = {
   method: 'GET',
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  },
+    Accept: 'application/json'
+  }
 };
 
-const externalResourcePath = ({ postId }) => (
-  `https://www.sherlockscore.com/wp-json/wp/v2/posts/${postId}`
-);
+const externalResourcePath = ({ postId }) =>
+  `https://www.sherlockscore.com/wp-json/wp/v2/posts/${postId}`;
 
 const request = (url, config = BASE_CONFIG) => {
   return window.fetch(url, config).then(results => results.json());
@@ -38,11 +37,10 @@ const getDefaultImage = postId => {
 };
 
 export const getPost = ({ id, ...postData }) => {
-  return getPostData(id)
-    .then(post => ({
-      id: get(post, 'id'),
-      link: get(post, 'link'),
-      title: get(post, 'title.rendered'),
-      ...postData,
-    }));
+  return getPostData(id).then(post => ({
+    id: get(post, 'id'),
+    link: get(post, 'link'),
+    title: get(post, 'title.rendered'),
+    ...postData
+  }));
 };

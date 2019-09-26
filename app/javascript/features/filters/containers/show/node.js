@@ -1,11 +1,11 @@
 import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop, isFunction } from 'lodash';
 import Humanize from 'features/humanize/containers/humanize';
 import Node from 'features/filters/components/show/node';
-import { deepCamelizeKeys, } from 'util/object';
-import { DEFAULT_SCOPE, SCOPES, } from 'features/filters/constants';
+import { deepCamelizeKeys } from 'util/object';
+import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 import Filter from 'features/filters/stores/models/filter';
 import Dialog from 'components/dialog';
 
@@ -20,26 +20,28 @@ class NodeContainer extends Component {
     options: PropTypes.shape({
       allowDelete: PropTypes.bool.isRequired,
       filterTypes: PropTypes.arrayOf(PropTypes.string),
-      dateRanges: PropTypes.arrayOf(PropTypes.shape({
-        value: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-      })),
+      dateRanges: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired
+        })
+      )
     }).isRequired,
-    onUpdate: PropTypes.func,
+    onUpdate: PropTypes.func
   };
 
   static defaultProps = {
     scope: DEFAULT_SCOPE,
-    onUpdate: noop,
+    onUpdate: noop
   };
 
   state = {
-    hasConfirmationToRemove: false,
-  }
+    hasConfirmationToRemove: false
+  };
 
   _onRemove = () => {
     const { node, onUpdate } = this.props;
-    const { hasConfirmationToRemove } = this.state
+    const { hasConfirmationToRemove } = this.state;
     const list = node.parentNode;
 
     if (hasConfirmationToRemove) {
@@ -59,22 +61,30 @@ class NodeContainer extends Component {
   };
 
   render() {
-    const { editable, node, options, scope, } = this.props;
+    const { editable, node, options, scope } = this.props;
     const { hasConfirmationToRemove } = this.state;
     const hasDate = node.filter.requiresDateRange;
     const text = <Humanize type="operand" value={node} scope={scope} />;
-    const dateRangeText = hasDate ?
-      <Humanize type="period" value={node.filter.dateRange} /> :
-      '';
+    const dateRangeText = hasDate ? (
+      <Humanize type="period" value={node.filter.dateRange} />
+    ) : (
+      ''
+    );
     const clone = Filter.parse(node.toObject);
 
     return (
       <Fragment>
-        <Dialog title="Confirm" message={CONFIRMATION} opened={hasConfirmationToRemove} onConfirm={() => {
-          this._onRemove()
-        }} onClose={() => {
-          this.setState({ hasConfirmationToRemove: false })
-        }} />
+        <Dialog
+          title="Confirm"
+          message={CONFIRMATION}
+          opened={hasConfirmationToRemove}
+          onConfirm={() => {
+            this._onRemove();
+          }}
+          onClose={() => {
+            this.setState({ hasConfirmationToRemove: false });
+          }}
+        />
         <Node
           editable={editable}
           node={node}
@@ -82,7 +92,7 @@ class NodeContainer extends Component {
           text={text}
           dateRangeText={dateRangeText}
           onRemove={e => {
-            this.setState({ hasConfirmationToRemove: true })
+            this.setState({ hasConfirmationToRemove: true });
           }}
           onSave={this._onSave}
           errors={node.errorMessages}
@@ -91,7 +101,6 @@ class NodeContainer extends Component {
           scope={scope}
         />
       </Fragment>
-      
     );
   }
 }

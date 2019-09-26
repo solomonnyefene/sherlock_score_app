@@ -10,10 +10,19 @@ export const VARIENTY_BUTTON = {
   primary: 'primary',
   second: 'second',
   danger: 'danger',
-  grey: 'grey',
-}
+  grey: 'grey'
+};
 
-const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, varienty, ...props}) => {
+const ButtonWithIcon = ({
+  children,
+  className,
+  disabled,
+  tooltip,
+  icon,
+  text,
+  varienty,
+  ...props
+}) => {
   const classes = classnames(styles.button, className, {
     [styles.disabled]: disabled,
     [styles[varienty]]: true,
@@ -21,14 +30,14 @@ const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, var
   });
 
   const style = {
-    justifyContent: icon ? 'flex-start' : 'center',
-  }
+    justifyContent: icon ? 'flex-start' : 'center'
+  };
 
   return (
     <button style={style} className={classes} {...props}>
-      { icon && <FontAwesomeIcon className={styles.icon} icon={icon} /> }
-      { text ? <span>{text}</span> : children }
-      { tooltip && (
+      {icon && <FontAwesomeIcon className={styles.icon} icon={icon} />}
+      {text ? <span>{text}</span> : children}
+      {tooltip && (
         <TooltipButton
           size="minimal"
           theme="transparent"
@@ -36,9 +45,9 @@ const ButtonWithIcon = ({children, className, disabled, tooltip, icon, text, var
           title={tooltip}
           additionalClassNames={styles.tooltipBtn}
         />
-     )}
+      )}
     </button>
   );
-}
+};
 
 export default ButtonWithIcon;

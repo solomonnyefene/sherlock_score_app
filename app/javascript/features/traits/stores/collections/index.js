@@ -1,5 +1,3 @@
 import Traits from './traits';
 
-export {
-  Traits
-};
+export { Traits };

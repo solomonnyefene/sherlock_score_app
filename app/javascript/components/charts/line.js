@@ -1,5 +1,13 @@
 import React from 'react';
-import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
+import {
+  ResponsiveContainer,
+  LineChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Line
+} from 'recharts';
 import startCase from 'lodash/startCase';
 
 import styles from './line.module.scss';
@@ -8,30 +16,29 @@ import theme from '../../lib/ui_common/score_theme.module.scss';
 const XAxisTick = ({ x, y, stroke, payload, hideDate }) => {
   return hideDate ? null : (
     <g transform={`translate(${x},${y})`}>
-      <text className={styles.label} x={0} y={0} dy={16} textAnchor="middle">{payload.value}</text>
+      <text className={styles.label} x={0} y={0} dy={16} textAnchor="middle">
+        {payload.value}
+      </text>
     </g>
   );
-}
+};
 
 const YAxisTick = ({ x, y, stroke, payload }) => {
   return (
     <g transform={`translate(${x},${y})`}>
-      <text className={styles.label} x={0} y={0} dy={4} textAnchor="middle">{payload.value}</text>
+      <text className={styles.label} x={0} y={0} dy={4} textAnchor="middle">
+        {payload.value}
+      </text>
     </g>
   );
-}
+};
 
 const CustomTooltip = props => {
   if (!props.payload || !props.payload.length) {
     return null;
   }
 
-  const [
-    {
-      dataKey,
-      payload,
-    }
-  ] = props.payload;
+  const [{ dataKey, payload }] = props.payload;
 
   const { date } = payload;
   const data = payload[dataKey];
@@ -49,7 +56,7 @@ const Chart = ({
   percent,
   radius = 125,
   strokeWidth = 20,
-  showNum = true, 
+  showNum = true,
   fillColor = null,
   textColor = theme.blueSherlock,
   topLabel = null,
@@ -63,9 +70,7 @@ const Chart = ({
   ...props
 }) => (
   <ResponsiveContainer width="100%" height={height}>
-    <LineChart
-      data={data}
-      margin={{ top: 5, right: 50, left: 20, bottom: 5 }}>
+    <LineChart data={data} margin={{ top: 5, right: 50, left: 20, bottom: 5 }}>
       <CartesianGrid strokeDasharray="3 3" vertical={false} axisLine={false} />
       <XAxis
         dataKey="date"
@@ -94,6 +99,6 @@ const Chart = ({
       />
     </LineChart>
   </ResponsiveContainer>
-)
+);
 
 export default Chart;

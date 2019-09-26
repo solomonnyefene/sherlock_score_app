@@ -10,7 +10,7 @@ import styles from 'features/segments/components/shared/edit.module.scss';
 
 const stores = {
   segmentsStore: 'segmentsStore',
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @injectStores(stores)
@@ -19,39 +19,41 @@ class IndexContainer extends Component {
   static propTypes = {
     scope: PropTypes.string.isRequired,
     segmentsStore: MobxTypes.observableObject.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
   };
 
   // TODO: Remove context once stores implemented
   static contextTypes = {
     account: PropTypes.shape({
-      custom_segments_allowed: PropTypes.number,
-    }),
+      custom_segments_allowed: PropTypes.number
+    })
   };
 
   state = {
     loading: false,
-    error: null,
+    error: null
   };
 
-  componentDidMount () {
+  componentDidMount() {
     const { segmentsStore } = this.props;
 
     this._load(() => segmentsStore.segments.loadSegments());
     track('Segment tab viewed');
   }
 
-  _load (fn) {
+  _load(fn) {
     this.setState({ loading: true, error: null }, () => {
-      fn().then(() => {
-        this.setState({ loading: false, error: null });
-      }).catch(message => {
-        this.setState({ loading: false, error: message });
-      })
+      fn()
+        .then(() => {
+          this.setState({ loading: false, error: null });
+        })
+        .catch(message => {
+          this.setState({ loading: false, error: message });
+        });
     });
   }
 
-  _renderLoading () {
+  _renderLoading() {
     return (
       <div className={styles.loadingContainer}>
         <Loading />
@@ -59,26 +61,24 @@ class IndexContainer extends Component {
     );
   }
 
-  _renderError () {
+  _renderError() {
     const { error } = this.state;
 
     return <p>{error}</p>;
   }
 
-  _renderSegments () {
+  _renderSegments() {
     const { scope, segmentsStore } = this.props;
-    const { account: { custom_segments_allowed } } = this.context;
-    const hasMaxSegments = segmentsStore.segments.length >= custom_segments_allowed;
+    const {
+      account: { custom_segments_allowed }
+    } = this.context;
+    const hasMaxSegments =
+      segmentsStore.segments.length >= custom_segments_allowed;
 
-    return (
-      <Index
-        scope={scope}
-        hasMaxSegments={hasMaxSegments}
-      />
-    );
+    return <Index scope={scope} hasMaxSegments={hasMaxSegments} />;
   }
 
-  render () {
+  render() {
     const { loading, error } = this.state;
 
     if (loading) return this._renderLoading();
@@ -89,4 +89,3 @@ class IndexContainer extends Component {
 }
 
 export default IndexContainer;
-

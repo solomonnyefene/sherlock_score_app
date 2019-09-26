@@ -1,12 +1,12 @@
-import React from "react";
-import scoresStore from "features/score/stores/stores";
-import PageTitle from "components/page_title";
-import PageHeader from "components/page_header";
-import { withRouter } from "react-router-dom";
-import GlobalSearch from "features/global_search/containers/index";
-import Button from "components/button_with_icon";
-import compose from "lib/compose";
-import styles from "./index.module.scss";
+import React from 'react';
+import scoresStore from 'features/score/stores/stores';
+import PageTitle from 'components/page_title';
+import PageHeader from 'components/page_header';
+import { withRouter } from 'react-router-dom';
+import GlobalSearch from 'features/global_search/containers/index';
+import Button from 'components/button_with_icon';
+import compose from 'lib/compose';
+import styles from './index.module.scss';
 
 export default compose(withRouter)(({ product, history }) => {
   const {

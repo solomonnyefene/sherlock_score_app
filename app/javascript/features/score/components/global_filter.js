@@ -17,7 +17,7 @@ class GlobalFilter extends Component {
     onChange: PropTypes.func,
     error: PropTypes.string,
     hasFilter: PropTypes.bool,
-    loading: PropTypes.bool,
+    loading: PropTypes.bool
   };
 
   static defaultProps = {
@@ -26,21 +26,31 @@ class GlobalFilter extends Component {
     onChange: noop,
     error: '',
     hasFilter: false,
-    loading: false,
+    loading: false
   };
 
-  _renderChoice ({ text, handler, isSelected, customStyles }) {
-    const classNames = cx(
-      styles.filterButton,
-      customStyles,
-      { [styles.selected]: isSelected }
-    );
+  _renderChoice({ text, handler, isSelected, customStyles }) {
+    const classNames = cx(styles.filterButton, customStyles, {
+      [styles.selected]: isSelected
+    });
 
-    return <a className={classNames} onClick={handler}>{text}</a>;
+    return (
+      <a className={classNames} onClick={handler}>
+        {text}
+      </a>
+    );
   }
 
-  render () {
-    const { createFilter, destroyFilter, filter, onChange, loading, hasFilter, error } = this.props;
+  render() {
+    const {
+      createFilter,
+      destroyFilter,
+      filter,
+      onChange,
+      loading,
+      hasFilter,
+      error
+    } = this.props;
     const all = cx(styles.filterButton, styles.left, {
       [styles.selected]: !hasFilter
     });
@@ -58,8 +68,12 @@ class GlobalFilter extends Component {
         <h2 className={styles.header}>
           Who should be included in this scoring profile?
         </h2>
-        <a className={all} onClick={destroyFilter}>All users</a>
-        <a className={some} onClick={createFilter}>Only some users</a>
+        <a className={all} onClick={destroyFilter}>
+          All users
+        </a>
+        <a className={some} onClick={createFilter}>
+          Only some users
+        </a>
         {hasFilter && (
           <EditFilter
             editable

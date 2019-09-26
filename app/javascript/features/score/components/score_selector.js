@@ -17,24 +17,24 @@ class ScoreSelector extends Component {
     currentName: PropTypes.string.isRequired,
     editLink: PropTypes.string.isRequired,
     onNew: PropTypes.func,
-    active: PropTypes.bool,
+    active: PropTypes.bool
   };
 
   static defaultProps = {
     onClickLabel: noop,
     onChange: noop,
     onNew: noop,
-    active: true,
+    active: true
   };
 
-  render () {
+  render() {
     const {
       value,
       options,
       onNew,
       onChange,
       onClickLabel,
-      active,
+      active
     } = this.props;
 
     if (!options.length) {
@@ -42,14 +42,10 @@ class ScoreSelector extends Component {
     }
 
     const labelClassnames = classnames(styles.selectLabel, {
-      [styles.active]: active,
+      [styles.active]: active
     });
 
-    const label = (
-      <span className={labelClassnames}>
-        Score Profiles
-      </span>
-    );
+    const label = <span className={labelClassnames}>Score Profiles</span>;
 
     return (
       <div className={styles.score}>

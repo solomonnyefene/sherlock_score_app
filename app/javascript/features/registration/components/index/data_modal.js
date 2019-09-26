@@ -23,18 +23,18 @@ export default ({ open }) => (
         Continue to data integration
       </Button>
       <div className={styles.description}>
-        <p>You'll need to integrate with a data source before you can use Sherlock.</p>
+        <p>
+          You'll need to integrate with a data source before you can use
+          Sherlock.
+        </p>
         <p>Indeed, it's how we score users and accounts.</p>
-        <div className={styles.separator}></div>
+        <div className={styles.separator} />
         <p>
           Not ready to integrate? Very well. You can return later.
           <b> We always save your progress.</b>
         </p>
       </div>
-      <Progress
-        currentStep={4}
-        stepsLength={5}
-      />
+      <Progress currentStep={4} stepsLength={5} />
     </div>
   </Popup>
 );

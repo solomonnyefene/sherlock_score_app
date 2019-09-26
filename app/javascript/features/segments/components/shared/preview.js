@@ -37,14 +37,14 @@ class Preview extends Component {
   static propTypes = {
     results: PropTypes.arrayOf(PropTypes.object).isRequired,
     loading: PropTypes.bool,
-    scope: PropTypes.string.isRequired,
+    scope: PropTypes.string.isRequired
   };
 
   static defaultProps = {
-    loading: false,
+    loading: false
   };
 
-  render () {
+  render() {
     const { results, scope, loading } = this.props;
 
     return (

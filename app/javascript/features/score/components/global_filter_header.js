@@ -9,7 +9,7 @@ import styles from 'features/score/components/global_filter.module.scss';
 
 const OPTIONS = [
   { value: 'all', label: 'all users' },
-  { value: 'some', label: 'only some users' },
+  { value: 'some', label: 'only some users' }
 ];
 
 @observer
@@ -17,13 +17,13 @@ class GlobalFilterHeader extends Component {
   static propTypes = {
     hasFilter: PropTypes.bool,
     onCreate: PropTypes.func,
-    onDestroy: PropTypes.func,
+    onDestroy: PropTypes.func
   };
 
   static defaultProps = {
     hasFilter: false,
     onCreate: noop,
-    onDestroy: noop,
+    onDestroy: noop
   };
 
   _handleChange = ({ value }) => {
@@ -32,7 +32,7 @@ class GlobalFilterHeader extends Component {
     value === 'all' ? onDestroy() : onCreate();
   };
 
-  render () {
+  render() {
     const { onCreate, onDestroy, hasFilter } = this.props;
     const value = find(OPTIONS, { value: hasFilter ? 'some' : 'all' });
     const all = cx(styles.filterButton, styles.left, {
@@ -44,9 +44,7 @@ class GlobalFilterHeader extends Component {
 
     return (
       <div className={styles.container}>
-        <span className={styles.header}>
-          This score profile will include
-        </span>
+        <span className={styles.header}>This score profile will include</span>
         <ReactSelect
           options={OPTIONS}
           onChange={this._handleChange}

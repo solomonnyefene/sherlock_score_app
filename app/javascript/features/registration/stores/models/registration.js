@@ -5,21 +5,25 @@ import PersistedModel from 'lib/stores/persisted_model';
 class Registration extends PersistedModel {
   constructor(props) {
     super(props);
-  };
+  }
 
-  @computed get isValid () {
+  @computed
+  get isValid() {
     return this.hasValidRole && this.hasValidCompanyName;
   }
 
-  @computed get hasValidRole () {
+  @computed
+  get hasValidRole() {
     return isString(this.role) && !!this.role.length;
   }
 
-  @computed get hasValidCompamyName () {
+  @computed
+  get hasValidCompamyName() {
     return isString(this.companyName) && !!this.companyName.length;
   }
 
-  @computed get errorMessage () {
+  @computed
+  get errorMessage() {
     if (!this.hasValidRole) {
       return 'Role cannot be blank';
     }
@@ -29,7 +33,8 @@ class Registration extends PersistedModel {
     }
   }
 
-  @action set (body) {
+  @action
+  set(body) {
     set(this, body);
   }
 }

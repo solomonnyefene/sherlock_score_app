@@ -5,19 +5,19 @@ import { Registration } from '../models';
 class Registrations extends Collection {
   static Model = Registration;
 
-  constructor (config = {}) {
+  constructor(config = {}) {
     const endpoints = {
-      mutate: '/app/registrations',
+      mutate: '/app/registrations'
     };
 
     super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
-  createRegistration ({ role, company }) {
+  createRegistration({ role, company }) {
     return this.create({
       role,
-      company,
+      company
     });
   }
 }

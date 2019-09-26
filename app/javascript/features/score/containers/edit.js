@@ -33,32 +33,36 @@ class EditContainer extends Component {
     scoresStore: MobxTypes.observableObject.isRequired,
     traitsStore: MobxTypes.observableObject.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
-    history: PropTypes.object.isRequired,
+    history: PropTypes.object.isRequired
   };
 
   state = {
     loading: false,
     error: null,
-    activationPersistance: {},
+    activationPersistance: {}
   };
 
-  componentDidMount () {
+  componentDidMount() {
     const { eventsStore, traitsStore } = this.props;
 
-    this._load(() => (
-      eventsStore.events.loadEvents().then(() => (
-        traitsStore.traits.loadTraits()
-      ))
-    ));
+    this._load(() =>
+      eventsStore.events
+        .loadEvents()
+        .then(() => traitsStore.traits.loadTraits())
+    );
   }
 
-  _load (fn, onSuccess = noop) {
+  _load(fn, onSuccess = noop) {
     this.setState({ loading: true, error: null }, () => {
-      fn().then(response => {
-        this.setState({ loading: false, error: null }, () => onSuccess(response));
-      }).catch(message => {
-        this.setState({ loading: false, error: message });
-      })
+      fn()
+        .then(response => {
+          this.setState({ loading: false, error: null }, () =>
+            onSuccess(response)
+          );
+        })
+        .catch(message => {
+          this.setState({ loading: false, error: message });
+        });
     });
   }
 
@@ -66,8 +70,8 @@ class EditContainer extends Component {
     this.setState(({ activationPersistance }) => ({
       activationPersistance: {
         ...activationPersistance,
-        [key]: fn,
-      },
+        [key]: fn
+      }
     }));
   };
 
@@ -79,7 +83,9 @@ class EditContainer extends Component {
     const { scoresStore, history } = this.props;
 
     this._handleChange(score => {
-      const anotherScore = scoresStore.scores.items.find(item => item.id !== score.id);
+      const anotherScore = scoresStore.scores.items.find(
+        item => item.id !== score.id
+      );
 
       if (anotherScore) {
         return scoresStore.scores.deleteScore(score.id).then(() => {
@@ -94,9 +100,7 @@ class EditContainer extends Component {
   };
 
   _handleSave = () => {
-    const {
-      activationPersistance,
-    } = this.state;
+    const { activationPersistance } = this.state;
 
     const promises = [];
 
@@ -106,22 +110,23 @@ class EditContainer extends Component {
       }
     });
 
-    return Promise.all(promises)
-      .then(() => {
-        this._handleChange(score => {
-          score.cullUnweighted();
-    
-          if (score.isValid) {
-            return score.update({
-              name: score.name,
-              config: score.config,
-              filter: score.globalFilter ? score.globalFilter.toObject : score.filter
-            });
-          } else {
-            return Promise.reject(score.errorMessage);
-          }
-        });
+    return Promise.all(promises).then(() => {
+      this._handleChange(score => {
+        score.cullUnweighted();
+
+        if (score.isValid) {
+          return score.update({
+            name: score.name,
+            config: score.config,
+            filter: score.globalFilter
+              ? score.globalFilter.toObject
+              : score.filter
+          });
+        } else {
+          return Promise.reject(score.errorMessage);
+        }
       });
+    });
   };
 
   _handleChange = callback => {
@@ -129,22 +134,24 @@ class EditContainer extends Component {
     const score = scoresStore.scores.get(id);
 
     this.setState({ loading: true }, () => {
-      callback(score).then(() => {
-        if (this) {
-          this.setState({ loading: false }, () => {
-            ActivationsStore.activations.clearOperands();
-            history.push(`/scores/${id}/dashboard`);
-          });
-        }
-      }).catch(this._handleError);
+      callback(score)
+        .then(() => {
+          if (this) {
+            this.setState({ loading: false }, () => {
+              ActivationsStore.activations.clearOperands();
+              history.push(`/scores/${id}/dashboard`);
+            });
+          }
+        })
+        .catch(this._handleError);
     });
   };
 
   _handleSetDefault = () => {
     const { scoresStore } = this.props;
 
-    this._handleChange(({ id }) => (
-      patch(scoresPath(id), { default: true }).then(() => (
+    this._handleChange(({ id }) =>
+      patch(scoresPath(id), { default: true }).then(() =>
         each(scoresStore.scores.items, score => {
           const isDefault = score.id === id;
           const windowScore = find(window.Score.scores, { id: score.id });
@@ -154,22 +161,22 @@ class EditContainer extends Component {
 
           if (isDefault) {
             track('Default profile selected', {
-              'Score name': score.name,
+              'Score name': score.name
             });
           }
         })
-      ))
-    ));
+      )
+    );
   };
 
   _handleError = errorMessage => {
     this.setState({
       loading: false,
-      error: errorMessage || GENERAL_ERROR,
+      error: errorMessage || GENERAL_ERROR
     });
   };
 
-  render () {
+  render() {
     const { scoresStore, id, history, product } = this.props;
     const { loading, error } = this.state;
     const score = scoresStore.scores.get(id);
@@ -179,11 +186,7 @@ class EditContainer extends Component {
     }
 
     const {
-      location: {
-        state: {
-          openActivationTab = null,
-        } = {},
-      },
+      location: { state: { openActivationTab = null } = {} }
     } = history;
 
     return (

@@ -1,14 +1,16 @@
-import { observable, computed, action, set, } from 'mobx';
-import { Model, } from 'lib/stores';
-import { toInteger, find, omitBy, isNil, } from 'lodash';
+import { observable, computed, action, set } from 'mobx';
+import { Model } from 'lib/stores';
+import { toInteger, find, omitBy, isNil } from 'lodash';
 import moment from 'moment';
-import { ALL, LAST, } from '../../constants';
+import { ALL, LAST } from '../../constants';
 
-const VALID_TYPES = [
-  'preset', 'between', 'before', 'after', 'on',
-];
+const VALID_TYPES = ['preset', 'between', 'before', 'after', 'on'];
 const VALID_PRESETS = [
-  'today', 'yesterday', 'this_month_to_date', 'ever', 'score_lookback'
+  'today',
+  'yesterday',
+  'this_month_to_date',
+  'ever',
+  'score_lookback'
 ];
 
 const DURATION = /^-P(\d+)D(\/-P\d+D)?$/;
@@ -37,23 +39,25 @@ const LAST_X_DAYS = /^last_(\d+)_days$/i;
  *    - Intervals: { type: 'between', date: '2017-01-01/2017-01-15' }
  */
 class Period extends Model {
-  @observable type;
-  @observable date;
-  @observable preset;
+  @observable
+  type;
+  @observable
+  date;
+  @observable
+  preset;
 
-  @computed get isValid() {
-    return (
-      this.hasValidType &&
-      this.hasValidPreset &&
-      this.hasValidDate
-    );
+  @computed
+  get isValid() {
+    return this.hasValidType && this.hasValidPreset && this.hasValidDate;
   }
 
-  @computed get hasValidType() {
+  @computed
+  get hasValidType() {
     return VALID_TYPES.includes(this.type);
   }
 
-  @computed get hasValidPreset() {
+  @computed
+  get hasValidPreset() {
     return (
       !this.isPreset ||
       VALID_PRESETS.includes(this.preset) ||
@@ -61,7 +65,8 @@ class Period extends Model {
     );
   }
 
-  @computed get hasValidDate () {
+  @computed
+  get hasValidDate() {
     if (this.isInterval) {
       return this.hasValidInterval;
     }
@@ -73,19 +78,23 @@ class Period extends Model {
     );
   }
 
-  @computed get hasISO8601Date() {
+  @computed
+  get hasISO8601Date() {
     return DATE.test(this.date);
   }
 
-  @computed get hasISO8601Duration() {
+  @computed
+  get hasISO8601Duration() {
     return DURATION.test(this.date);
   }
 
-  @computed get hasValidInterval () {
+  @computed
+  get hasValidInterval() {
     return this.hasValidDurationInterval || this.hasValidDateInterval;
   }
 
-  @computed get hasValidDateInterval () {
+  @computed
+  get hasValidDateInterval() {
     const [startDate, endDate] = this.date.split('/');
 
     return (
@@ -95,19 +104,22 @@ class Period extends Model {
     );
   }
 
-  @computed get hasValidDurationInterval () {
+  @computed
+  get hasValidDurationInterval() {
     const [startDate, endDate] = this.date.split('/');
 
     return (
       DURATION.test(startDate) &&
       DURATION.test(endDate) &&
-      toInteger(startDate.match(DURATION)[1]) > toInteger(endDate.match(DURATION)[1]) &&
+      toInteger(startDate.match(DURATION)[1]) >
+        toInteger(endDate.match(DURATION)[1]) &&
       toInteger(endDate.match(DURATION)[1]) > 0 &&
       toInteger(startDate.match(DURATION)[1]) > 1
     );
   }
 
-  @computed get errorMessages() {
+  @computed
+  get errorMessages() {
     const errors = [];
 
     if (this.isInterval && !this.hasValidInterval) {
@@ -121,11 +133,13 @@ class Period extends Model {
     return errors;
   }
 
-  @computed get isRolling() {
+  @computed
+  get isRolling() {
     return this.hasDuration || (this.isPreset && this.preset !== 'ever');
   }
 
-  @computed get definition() {
+  @computed
+  get definition() {
     if (this.isLastXDays) {
       return LAST;
     }
@@ -133,7 +147,7 @@ class Period extends Model {
     const criteria = {
       type: this.type,
       rolling: this.isRolling,
-      preset: this.preset,
+      preset: this.preset
     };
 
     return find(ALL, omitBy(criteria, isNil));
@@ -141,21 +155,25 @@ class Period extends Model {
 
   // Methods for presets
 
-  @computed get isPreset() {
+  @computed
+  get isPreset() {
     return this.type === 'preset';
   }
 
-  @computed get isEver() {
+  @computed
+  get isEver() {
     return this.isPreset && this.preset === 'ever';
   }
 
   // Methods for durations
 
-  @computed get hasDuration() {
+  @computed
+  get hasDuration() {
     return DURATION.test(this.date);
   }
 
-  @computed get toDays() {
+  @computed
+  get toDays() {
     if (this.hasDuration) {
       return toInteger(this.date.match(DURATION)[1]);
     }
@@ -165,30 +183,37 @@ class Period extends Model {
 
   // Methods for intervals
 
-  @computed get isInterval() {
+  @computed
+  get isInterval() {
     return this.type === 'between';
   }
 
-  @computed get interval() {
+  @computed
+  get interval() {
     const interval = this.date || '/';
 
     return interval.split('/');
   }
 
-  @computed get intervalAsDays() {
+  @computed
+  get intervalAsDays() {
     if (this.hasDuration && this.isInterval) {
-      return this.interval.map(duration => toInteger(duration.match(DURATION)[1]));
+      return this.interval.map(duration =>
+        toInteger(duration.match(DURATION)[1])
+      );
     }
     return undefined;
   }
 
   // Methods for last x days
 
-  @computed get isLastXDays() {
+  @computed
+  get isLastXDays() {
     return this.isPreset && LAST_X_DAYS.test(this.preset);
   }
 
-  @computed get lastXDays() {
+  @computed
+  get lastXDays() {
     if (!this.isLastXDays) {
       return 0;
     }
@@ -196,35 +221,38 @@ class Period extends Model {
     return toInteger((this.preset || '').match(LAST_X_DAYS)[1]);
   }
 
-  @computed get toObject() {
-    const js = { type: this.type, };
+  @computed
+  get toObject() {
+    const js = { type: this.type };
 
     if (this.isPreset) {
-      return { ...js, preset: this.preset, };
+      return { ...js, preset: this.preset };
     }
 
-    return { ...js, date: this.date, };
+    return { ...js, date: this.date };
   }
 
   // Methods for updating
 
-  @action updatePeriod = (period, attributes) => {
+  @action
+  updatePeriod = (period, attributes) => {
     set(period, attributes);
   };
 
-  @action update = (attributes) => {
+  @action
+  update = attributes => {
     set(this, attributes);
   };
 
-  @action setLastXDays = (numberOfDays) => {
+  @action
+  setLastXDays = numberOfDays => {
     this.preset = `last_${toInteger(numberOfDays)}_days`;
   };
 
-  @action setInterval = (newInterval) => {
-    const [
-      currentStart, currentEnd,
-    ] = this.interval;
-    const { start = currentStart, end = currentEnd, } = newInterval || {};
+  @action
+  setInterval = newInterval => {
+    const [currentStart, currentEnd] = this.interval;
+    const { start = currentStart, end = currentEnd } = newInterval || {};
 
     this.date = `${start}/${end}`;
   };

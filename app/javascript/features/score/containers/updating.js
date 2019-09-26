@@ -7,14 +7,14 @@ import Updating from 'features/score/components/updating';
 const POLL_INTERVAL = 3000;
 
 const stores = {
-  scoresStore: 'scoresStore',
+  scoresStore: 'scoresStore'
 };
 
 @withRouter
 @injectStores(stores)
 @observer
 class UpdatingContainer extends Component {
-  componentDidMount () {
+  componentDidMount() {
     this._fetchStatus();
   }
 
@@ -23,15 +23,13 @@ class UpdatingContainer extends Component {
     const score = scoresStore.currentScore;
 
     if (score.isUpdating) {
-      setTimeout(() => (
-        score.load().then(this._fetchStatus)
-      ), POLL_INTERVAL);
+      setTimeout(() => score.load().then(this._fetchStatus), POLL_INTERVAL);
     } else {
       history.push(`/scores/${scoresStore.currentScoreId}/dashboard`);
     }
   };
 
-  render () {
+  render() {
     return <Updating />;
   }
 }

@@ -13,21 +13,24 @@ export default () => {
   const [$scores, setScores] = React.useState(window.Score.scores);
   const [$loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
-    const doFetch = async () => {
-      const [data, err] = await to(
-        get(`app/products/${currentProductStore.id}/scores?scope=${$scope}`)
-      );
+  React.useEffect(
+    () => {
+      const doFetch = async () => {
+        const [data, err] = await to(
+          get(`app/products/${currentProductStore.id}/scores?scope=${$scope}`)
+        );
 
-      if (err) {
-      }
+        if (err) {
+        }
 
-      setScores(() => data);
-      setLoading(() => false);
-    };
+        setScores(() => data);
+        setLoading(() => false);
+      };
 
-    doFetch();
-  }, [$scope]);
+      doFetch();
+    },
+    [$scope]
+  );
 
   React.useEffect(() => {
     track('Scores list viewed');

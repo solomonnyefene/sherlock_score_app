@@ -16,11 +16,11 @@ const GlobalFilterListHeader = ({ children, editable }) => {
 };
 
 GlobalFilterListHeader.propTypes = {
-  editable: PropTypes.bool,
+  editable: PropTypes.bool
 };
 
 GlobalFilterListHeader.defaultProps = {
-  editable: false,
+  editable: false
 };
 
 export default GlobalFilterListHeader;

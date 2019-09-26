@@ -1,20 +1,20 @@
 import _ from 'underscore';
 
-function makeConstructor (constructor) {
-  return function () {
+function makeConstructor(constructor) {
+  return function() {
     if (constructor) {
       constructor.apply(this, arguments);
     }
   };
 }
 
-export const copyPrototype = function (from) {
-  function Constructor () {}
+export const copyPrototype = function(from) {
+  function Constructor() {}
   Constructor.prototype = from.prototype;
   return new Constructor();
-}
+};
 
-export const createClass = function (proto, classMethods, _super) {
+export const createClass = function(proto, classMethods, _super) {
   proto = proto || {};
 
   var constructor, klass;
@@ -36,14 +36,14 @@ export const createClass = function (proto, classMethods, _super) {
   klass.prototype.constructor = klass;
 
   if (_super && _super._classMethods) {
-    _.each(_super._classMethods, function (methodName) {
+    _.each(_super._classMethods, function(methodName) {
       klass[methodName] = _super[methodName];
     });
   }
 
   if (classMethods) {
     klass._classMethods = (_super && _super._classMethods) || [];
-    _.each(classMethods, function (method, name) {
+    _.each(classMethods, function(method, name) {
       klass[name] = method;
       klass._classMethods.push(name);
     });
@@ -52,8 +52,8 @@ export const createClass = function (proto, classMethods, _super) {
   }
 
   return klass;
-}
+};
 
-export const extend = function (proto, classMethods) {
+export const extend = function(proto, classMethods) {
   return createClass(proto, classMethods, this);
 };

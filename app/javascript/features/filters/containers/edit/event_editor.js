@@ -1,13 +1,13 @@
-import React, { Component, } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop, curry, } from 'lodash';
+import { noop, curry } from 'lodash';
 import EventEditor from 'features/filters/components/edit/event_editor';
 import { NUMERIC_MODES, FREQUENCIES } from 'features/filters/constants/index';
 
 const stores = {
-  eventsStore: 'eventsStore',
+  eventsStore: 'eventsStore'
 };
 
 @injectStores(stores)
@@ -15,12 +15,10 @@ const stores = {
 class EventEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
-    eventsStore: MobxTypes.observableObject.isRequired,
+    eventsStore: MobxTypes.observableObject.isRequired
   };
 
-  static defaultProps = {
-
-  };
+  static defaultProps = {};
 
   _handleUpdate = (key, { value }) => {
     const { filter } = this.props;
@@ -36,11 +34,12 @@ class EventEditorContainer extends Component {
     filter.update({ frequencyValue: bounded });
   };
 
-  render () {
+  render() {
     const { filter, eventsStore } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
     const events = eventsStore.events.alphabetize.map(event => ({
-      value: event.name, label: event.name,
+      value: event.name,
+      label: event.name
     }));
 
     return (

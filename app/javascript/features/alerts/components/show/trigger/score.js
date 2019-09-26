@@ -1,25 +1,25 @@
-import React from "react";
-import Select from "react-select";
-import isNil from "lodash/isNil";
-import Segment from "features/segments/stores/models/segment";
-import isNumber from 'lodash/isNumber'
-import isEmpty from 'lodash/isEmpty'
+import React from 'react';
+import Select from 'react-select';
+import isNil from 'lodash/isNil';
+import Segment from 'features/segments/stores/models/segment';
+import isNumber from 'lodash/isNumber';
+import isEmpty from 'lodash/isEmpty';
 import {
   Section,
   SectionTitle,
   SectionContent
-} from "features/alerts/components/show/step";
-import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
-import { SCOPES, LIST_TYPES } from "features/filters/constants";
-import styles from "./score.module.scss";
-import ConditionActivate from "features/activation/components/index";
+} from 'features/alerts/components/show/step';
+import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import { SCOPES, LIST_TYPES } from 'features/filters/constants';
+import styles from './score.module.scss';
+import ConditionActivate from 'features/activation/components/index';
 import isValid from 'lib/is_valid';
-import { COMPARE_TO_OPTIONS } from "features/filters/components/edit/trend_editor";
-import Input from 'components/input'
-import { faTimes } from 'start_up/FontAwesome'
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { COMPARE_TO_OPTIONS } from 'features/filters/components/edit/trend_editor';
+import Input from 'components/input';
+import { faTimes } from 'start_up/FontAwesome';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-export const mapToRequest = (trigger) => {
+export const mapToRequest = trigger => {
   const scope = trigger.score.scope.value;
   const score = trigger.score[scope];
 
@@ -28,24 +28,24 @@ export const mapToRequest = (trigger) => {
       type: 'score_trend',
       negate: false,
       comparison_mode: 'greater_than_or_equal_to',
-      compare_to: score.compare.value,
+      compare_to: score.compare.value
     },
     decrease: {
       type: 'score_trend',
       negate: true,
       comparison_mode: 'greater_than_or_equal_to',
-      compare_to: score.compare.value,
+      compare_to: score.compare.value
     },
     rise: {
       type: 'score',
       negate: false,
-      comparison_mode: 'greater_than',
+      comparison_mode: 'greater_than'
     },
     drop: {
       type: 'score',
       negate: false,
-      comparison_mode: 'less_than',
-    },
+      comparison_mode: 'less_than'
+    }
   };
 
   const triggerObj = {
@@ -53,29 +53,34 @@ export const mapToRequest = (trigger) => {
     score_filter: {
       ...filters[score.type.value],
       comparison_string: score.amount,
-      score_id: trigger.scoreProfile.value,
+      score_id: trigger.scoreProfile.value
     },
-    custom_filter: (!score.operands || !score.operands.length) ? null : {
-      type: score.filterType.value,
-      operands: score.operands,
-    },
+    custom_filter:
+      !score.operands || !score.operands.length
+        ? null
+        : {
+            type: score.filterType.value,
+            operands: score.operands
+          }
   };
 
   const scoreSchemaValidate = [
     {
       key: 'scope',
-      message: 'Please select a scope type',
+      message: 'Please select a scope type'
     },
     {
       key: 'score_filter',
       message: 'Please input amount comparison',
-      validate: (filter = {}) => isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
+      validate: (filter = {}) =>
+        isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for custom alert',
-      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
-    },
+      validate: (filter = { operands: [] }) =>
+        filter !== null && !filter.operands.length
+    }
   ];
 
   return isValid(scoreSchemaValidate, triggerObj);
@@ -91,7 +96,7 @@ const createSegment = (operands, scope, type) => {
   const segment = {
     scope,
     name: '',
-    filter_definition: { type, operands },
+    filter_definition: { type, operands }
   };
 
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
@@ -103,7 +108,7 @@ const Score = ({ stepData }) => {
   const scoreTypeObj = scoreObj.type;
   const filterTypeObj = scoreObj.filterType;
   const compareToObj = scoreObj.compare;
-  
+
   const scope = scopeObj.value;
   const scoreType = scoreTypeObj.value;
   const filterType = filterTypeObj.value;
@@ -123,15 +128,15 @@ const Score = ({ stepData }) => {
         ...stepData.value.score,
         [scope]: {
           ...stepData.value.score[scope],
-          operands: operands ? null : [],
-        },
-      },
+          operands: operands ? null : []
+        }
+      }
     });
   };
 
   const scopeOptions = SCOPES.map(scopeName => ({
     value: scopeName,
-    label: scopeName === 'group' ? 'account' : scopeName,
+    label: scopeName === 'group' ? 'account' : scopeName
   }));
 
   const setScope = newScope => {
@@ -140,7 +145,7 @@ const Score = ({ stepData }) => {
       key: 'score',
       score: {
         ...stepData.value.score,
-        scope: newScope,
+        scope: newScope
       }
     });
   };
@@ -148,17 +153,20 @@ const Score = ({ stepData }) => {
   const scoreTypeOptions = [
     {
       value: 'increase',
-      label: 'increases by',
-    }, {
-      value: 'decrease',
-      label: 'decreases by',
-    }, {
-      value: 'rise',
-      label: 'rises above',
-    }, {
-      value: 'drop',
-      label: 'drops below',
+      label: 'increases by'
     },
+    {
+      value: 'decrease',
+      label: 'decreases by'
+    },
+    {
+      value: 'rise',
+      label: 'rises above'
+    },
+    {
+      value: 'drop',
+      label: 'drops below'
+    }
   ];
 
   const setScoreType = newType => {
@@ -169,17 +177,17 @@ const Score = ({ stepData }) => {
         ...stepData.value.score,
         [scope]: {
           ...stepData.value.score[scope],
-          type: newType,
-        },
-      },
+          type: newType
+        }
+      }
     });
   };
 
   const filterTypeOptions = LIST_TYPES.map(type => ({
     ...type,
-    value: type.key,
+    value: type.key
   }));
-  
+
   const setFilterType = newType => {
     stepData.setValue({
       ...stepData.value,
@@ -188,9 +196,9 @@ const Score = ({ stepData }) => {
         ...stepData.value.score,
         [scope]: {
           ...stepData.value.score[scope],
-          filterType: newType,
-        },
-      },
+          filterType: newType
+        }
+      }
     });
   };
 
@@ -204,9 +212,9 @@ const Score = ({ stepData }) => {
         ...stepData.value.score,
         [scope]: {
           ...stepData.value.score[scope],
-          operands: newOperands,
-        },
-      },
+          operands: newOperands
+        }
+      }
     });
   };
 
@@ -218,9 +226,9 @@ const Score = ({ stepData }) => {
         ...stepData.value.score,
         [scope]: {
           ...stepData.value.score[scope],
-          compare: newCompare,
-        },
-      },
+          compare: newCompare
+        }
+      }
     });
   };
 
@@ -234,11 +242,11 @@ const Score = ({ stepData }) => {
         ...stepData.value.score,
         [scope]: {
           ...stepData.value.score[scope],
-          amount: parseInt(value),
-        },
-      },
+          amount: parseInt(value)
+        }
+      }
     });
-  }
+  };
 
   const isTrend = scoreType === 'increase' || scoreType === 'decrease';
 
@@ -263,14 +271,14 @@ const Score = ({ stepData }) => {
             placeholder={null}
             className={styles.selectScoreType}
           />
-          { isTrend && <span> at least</span> }
+          {isTrend && <span> at least</span>}
           <Input
             className={styles.inputNumber}
             type="number"
             onChange={setAmount}
             value={scoreObj.amount.toString()}
           />
-          { isTrend && (
+          {isTrend && (
             <Select
               options={COMPARE_TO_OPTIONS}
               value={compareToObj}
@@ -279,20 +287,20 @@ const Score = ({ stepData }) => {
               className={styles.selectScoreCompare}
             />
           )}
-          { !isTrend && <span> points</span> }
+          {!isTrend && <span> points</span>}
         </div>
-        { !segment && (
+        {!segment && (
           <div>
-            <a className={styles.link} onClick={toggleFilter}>+ add filter</a>
+            <a className={styles.link} onClick={toggleFilter}>
+              + add filter
+            </a>
           </div>
         )}
-        { segment && (
+        {segment && (
           <div className={styles.filterBox}>
             <div className={styles.close}>
               <a onClick={toggleFilter}>
-                <FontAwesomeIcon
-                  icon={faTimes}
-                />
+                <FontAwesomeIcon icon={faTimes} />
               </a>
             </div>
             <div className={styles.line}>

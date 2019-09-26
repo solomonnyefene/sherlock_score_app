@@ -1,6 +1,14 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Line } from 'recharts';
+import {
+  ResponsiveContainer,
+  LineChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Line
+} from 'recharts';
 import { sortBy } from 'underscore';
 import { round } from 'util/format';
 import Select from 'components/km_select';
@@ -32,23 +40,17 @@ const XAxisTick = ({ x, y, stroke, payload }) => {
       </text>
     </g>
   );
-}
+};
 
 const YAxisTick = ({ x, y, stroke, payload }) => {
   return (
     <g transform={`translate(${x},${y})`}>
-      <text
-        className={lineStyles.label}
-        x={0}
-        y={0}
-        dy={4}
-        textAnchor="middle"
-      >
+      <text className={lineStyles.label} x={0} y={0} dy={4} textAnchor="middle">
         {payload.value}
       </text>
     </g>
   );
-}
+};
 
 class CountsOverTime extends Component {
   state = {
@@ -61,18 +63,20 @@ class CountsOverTime extends Component {
     lastExport: PropTypes.string.isRequired
   };
 
-  _onChange ({ key }) {
+  _onChange({ key }) {
     this.setState({ selectedDataset: key });
   }
 
-  render () {
+  render() {
     const { lastExport } = this.props;
     const { selectedDataset } = this.state;
     const dataset = this.props[selectedDataset];
     const sortedData = sortBy(dataset, ({ weeks_ago }) => -weeks_ago);
     const chartData = sortedData.map(({ count, weeks_ago }) => ({
       [DATA_X]: round(count),
-      [DATA_Y]: moment(lastExport).subtract(weeks_ago, 'week').format(DATE_FORMAT)
+      [DATA_Y]: moment(lastExport)
+        .subtract(weeks_ago, 'week')
+        .format(DATE_FORMAT)
     }));
 
     return (

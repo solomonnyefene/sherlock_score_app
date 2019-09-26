@@ -4,9 +4,10 @@ import PersistedModel from 'lib/stores/persisted_model';
 class Product extends PersistedModel {
   constructor(props) {
     super(props);
-  };
+  }
 
-  @action set (body) {
+  @action
+  set(body) {
     set(this, body);
   }
 }

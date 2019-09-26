@@ -14,20 +14,25 @@ import { track } from 'util/track';
 import { round } from 'util/format';
 import {
   userAdoptionsPath,
-  userFrequenciesPath,
+  userFrequenciesPath
 } from 'features/users/routes/helpers';
 import ScoresStore from 'features/score/stores/stores';
 
 const LOOKBACK_OPTIONS = [
-  { name: "Today", ago: "today", short: "today", key: 0 },
-  { name: "Yesterday", ago: "yesterday", short: "yesterday", key: 1 },
-  { name: "Last 7 days", ago: "7 days ago", short: "7-days", key: 7 },
-  { name: "Last 30 days", ago: "30 days ago", short: "30-days", key: 30 },
-  { name: "Last 60 days", ago: "60 days ago", short: "60-days", key: 60 },
-  { name: "Last 90 days", ago: "90 days ago", short: "90-days", key: 90 },
+  { name: 'Today', ago: 'today', short: 'today', key: 0 },
+  { name: 'Yesterday', ago: 'yesterday', short: 'yesterday', key: 1 },
+  { name: 'Last 7 days', ago: '7 days ago', short: '7-days', key: 7 },
+  { name: 'Last 30 days', ago: '30 days ago', short: '30-days', key: 30 },
+  { name: 'Last 60 days', ago: '60 days ago', short: '60-days', key: 60 },
+  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 }
 ];
 
-export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime = [] }) => {
+export default ({
+  id,
+  currentAdoption = {},
+  currentFrequency = {},
+  scoreOverTime = []
+}) => {
   const firstUpdate = useRef(true);
 
   const [lookback, setLookback] = useState(30);
@@ -39,56 +44,61 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
 
   const [request, setRequest] = useState({
     url: null,
-    callback: null,
+    callback: null
   });
 
-  useEffect(() => {
-    const { url, callback } = request;
+  useEffect(
+    () => {
+      const { url, callback } = request;
 
-    const call = async () => {
-      const response = await requestHelper.get(url);
-      callback(response);
-    };
+      const call = async () => {
+        const response = await requestHelper.get(url);
+        callback(response);
+      };
 
-    if (url) {
-      call();
-    }
-  }, [request]);
+      if (url) {
+        call();
+      }
+    },
+    [request]
+  );
 
-  useEffect(() => {
-    if (firstUpdate.current) {
-      firstUpdate.current = false;
-      return;
-    }
+  useEffect(
+    () => {
+      if (firstUpdate.current) {
+        firstUpdate.current = false;
+        return;
+      }
 
-    const call = async (url, callback) => {
-      const response = await requestHelper.get(url);
-      callback(response);
-    };
+      const call = async (url, callback) => {
+        const response = await requestHelper.get(url);
+        callback(response);
+      };
 
-    const adoptionsUrl = `${userAdoptionsPath(id)}?lookback=${lookback}`;
-    const frequenciesUrl =  `${userFrequenciesPath(id)}?lookback=${lookback}`;
+      const adoptionsUrl = `${userAdoptionsPath(id)}?lookback=${lookback}`;
+      const frequenciesUrl = `${userFrequenciesPath(id)}?lookback=${lookback}`;
 
-    call(adoptionsUrl, ({ over_time }) => {
-      setAdoptionRate(over_time);
-      setAdoptionRateFetched(true);
-    });
+      call(adoptionsUrl, ({ over_time }) => {
+        setAdoptionRate(over_time);
+        setAdoptionRateFetched(true);
+      });
 
-    call(frequenciesUrl, ({ over_time }) => {
-      setFrequency(over_time);
-      setFrequencyFetched(true);
-    });
-  }, [lookback]);
+      call(frequenciesUrl, ({ over_time }) => {
+        setFrequency(over_time);
+        setFrequencyFetched(true);
+      });
+    },
+    [lookback]
+  );
 
   const buildGraph = ({ title, data, dataKey, domain }) => {
-    const mapData = data => (
+    const mapData = data =>
       map(data, item => ({
         ...item,
         date: moment()
           .subtract(item.days_ago, 'days')
-          .format('ll'),
-      }))
-    );
+          .format('ll')
+      }));
 
     const mappedData = mapData(data);
 
@@ -122,14 +132,14 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
   };
 
   const getMetrics = () => {
-    const {
-      currentScore: storeScore,
-    } = ScoresStore;
+    const { currentScore: storeScore } = ScoresStore;
 
     const lastScore = minBy(scoreOverTime, 'days_ago');
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
-    const scoreLookbackName = find(LOOKBACK_OPTIONS, { key: storeScore.lookback }).name;
+    const scoreLookbackName = find(LOOKBACK_OPTIONS, {
+      key: storeScore.lookback
+    }).name;
 
     const currentScore = lastScore ? lastScore.score : 0;
     const currentAdoptionRate = currentAdoption.rate || 0;
@@ -142,9 +152,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
     const frequencyTitle = (
       <Fragment>
         <span>{currentFrequencyCount}</span>
-        <span style={{ fontSize: '24px' }}>
-          {` / ${storeScore.lookback}`}
-        </span>
+        <span style={{ fontSize: '24px' }}>{` / ${storeScore.lookback}`}</span>
       </Fragment>
     );
 
@@ -165,7 +173,7 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
             scoreOverTime={scoreOverTime}
             onChangeLookback={setLookback}
           />
-        ),
+        )
       },
       {
         key: 'adoption',
@@ -183,16 +191,17 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
               callback: ({ over_time }) => {
                 setAdoptionRate(over_time);
                 setAdoptionRateFetched(true);
-              },
+              }
             });
-          } 
+          }
         },
-        render: () => buildGraph({
-          data: adoptionRate,
-          dataKey: 'adoption_rate',
-          title: 'Adoption Rate',
-          domain: [0, 100],
-        }),
+        render: () =>
+          buildGraph({
+            data: adoptionRate,
+            dataKey: 'adoption_rate',
+            title: 'Adoption Rate',
+            domain: [0, 100]
+          })
       },
       {
         key: 'frequency',
@@ -210,17 +219,18 @@ export default ({ id, currentAdoption = {}, currentFrequency = {}, scoreOverTime
               callback: ({ over_time }) => {
                 setFrequency(over_time);
                 setFrequencyFetched(true);
-              },
+              }
             });
-          } 
+          }
         },
-        render: () => buildGraph({
-          data: frequency,
-          dataKey: 'days_active',
-          title: 'Frequency',
-          domain: [0, storeScore.lookback],
-        }),
-      },
+        render: () =>
+          buildGraph({
+            data: frequency,
+            dataKey: 'days_active',
+            title: 'Frequency',
+            domain: [0, storeScore.lookback]
+          })
+      }
     ];
   };
 

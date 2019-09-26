@@ -1,14 +1,18 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { IconText } from 'components/new_table/cells';
-import { Step, StepFlowSwitch, StepFlow } from 'features/alerts/components/show/step';
+import {
+  Step,
+  StepFlowSwitch,
+  StepFlow
+} from 'features/alerts/components/show/step';
 import styles from './index.module.scss';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {
     const newStepData = {
       ...stepData.value,
-      key: newFlow,
+      key: newFlow
     };
 
     stepData.setValue(newStepData);
@@ -16,30 +20,31 @@ export default ({ stepData, stepProgress, isEdit }) => {
   };
 
   const label = {
-    realtime: "Real-time",
-    daily: "Frequency",
-  }
-  
+    realtime: 'Real-time',
+    daily: 'Frequency'
+  };
+
   const icon = {
-    realtime: <FontAwesomeIcon
-      style={{ color: styles.realtimeColor }}
-      icon="bolt"
-    />,
+    realtime: (
+      <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
+    ),
 
-    daily: <FontAwesomeIcon
-      style={{ color: styles.dailyColor }}
-      icon="calendar-alt"
-    />
+    daily: (
+      <FontAwesomeIcon
+        style={{ color: styles.dailyColor }}
+        icon="calendar-alt"
+      />
+    )
+  };
 
-  }
-
-  const preview = <div>
-    <IconText
-      text={label[stepData.value.key]}
-      icon={icon[stepData.value.key]}
-    />
-  </div>
-
+  const preview = (
+    <div>
+      <IconText
+        text={label[stepData.value.key]}
+        icon={icon[stepData.value.key]}
+      />
+    </div>
+  );
 
   return (
     <Step

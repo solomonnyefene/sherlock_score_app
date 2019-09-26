@@ -12,17 +12,13 @@ const SideBarItem = ({ checked, name }) => (
         <FontAwesomeIcon icon="check" />
       </div>
     </div>
-    <div className={styles.title}>
-      {name}
-    </div>
+    <div className={styles.title}>{name}</div>
   </div>
 );
 
 export default class Sidebar extends React.Component {
   render() {
-    const {
-      showHelp,
-    } = this.props;
+    const { showHelp } = this.props;
 
     return (
       <Fragment>
@@ -46,4 +42,3 @@ export default class Sidebar extends React.Component {
     );
   }
 }
-  

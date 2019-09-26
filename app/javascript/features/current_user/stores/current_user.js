@@ -1,10 +1,10 @@
-import { observable, action, } from 'mobx';
+import { observable, action } from 'mobx';
 
 import api from 'api';
-import { currentProductStore, } from 'features/stores';
+import { currentProductStore } from 'features/stores';
 
 const ENDPOINTS = {
-  load: 'users/current',
+  load: 'users/current'
 };
 
 /**
@@ -18,18 +18,22 @@ class UserStore {
   role = '';
   accountId = '';
 
-  @observable authorizations;
-  @observable paywalled;
+  @observable
+  authorizations;
+  @observable
+  paywalled;
 
-  @observable syncing = false;
-  @observable error = '';
+  @observable
+  syncing = false;
+  @observable
+  error = '';
 
-  initialize({ onAuthFailure, onPaywalled, }) {
+  initialize({ onAuthFailure, onPaywalled }) {
     if (this.isInitialized) {
       return;
     }
 
-    this.load().catch((error) => {
+    this.load().catch(error => {
       if (error.message === 'paywalled') {
         onPaywalled();
       } else {
@@ -47,12 +51,11 @@ class UserStore {
   @action
   load() {
     this.syncing = true;
-    return api.get(ENDPOINTS.load)
-      .then(this.userSuccess, this.userError);
+    return api.get(ENDPOINTS.load).then(this.userSuccess, this.userError);
   }
 
   @action
-  userSuccess = (data) => {
+  userSuccess = data => {
     api.defaults.headers.common['X-User-Email'] = data.email;
     api.defaults.headers.common['X-User-Token'] = data.authentication_token;
 
@@ -75,7 +78,7 @@ class UserStore {
   };
 
   @action
-  userError = (error) => {
+  userError = error => {
     this.error = String(error);
     this.syncing = false;
 
@@ -83,5 +86,5 @@ class UserStore {
   };
 }
 
-export { UserStore, };
+export { UserStore };
 export default new UserStore();

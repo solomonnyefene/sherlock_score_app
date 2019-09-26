@@ -1,6 +1,6 @@
 import { action, computed } from 'mobx';
 import { orderBy } from 'lodash';
-import { Collection, } from 'lib/stores';
+import { Collection } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
 class Alerts extends Collection {
@@ -9,7 +9,7 @@ class Alerts extends Collection {
       load: `/app/products/${currentProductStore.id}/alerts`
     };
 
-    super(Object.assign(config, { endpoints, }));
+    super(Object.assign(config, { endpoints }));
   }
 
   @action.bound

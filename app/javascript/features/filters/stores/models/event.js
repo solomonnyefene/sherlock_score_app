@@ -1,23 +1,31 @@
 import { observable, computed, action, set } from 'mobx';
-import { find, omitBy, isNil, isString, isInteger, isBoolean, } from 'lodash';
+import { find, omitBy, isNil, isString, isInteger, isBoolean } from 'lodash';
 import Property from './property';
 import Period from 'features/date_picker/stores/models/period';
 import { FREQUENCIES, DEFAULT_DATE_RANGE } from '../../constants';
 import eventsStore from 'features/events/stores/events';
 
 class Event extends Property {
-  @observable event;
-  @observable frequencyOccurrence = 'at_least';
-  @observable frequencyValue = 1;
-  @observable withProperty = false;
-  @observable firstEver = false;
-  @observable dateRange = new Period(null, DEFAULT_DATE_RANGE);
+  @observable
+  event;
+  @observable
+  frequencyOccurrence = 'at_least';
+  @observable
+  frequencyValue = 1;
+  @observable
+  withProperty = false;
+  @observable
+  firstEver = false;
+  @observable
+  dateRange = new Period(null, DEFAULT_DATE_RANGE);
 
-  @computed get requiresDateRange () {
+  @computed
+  get requiresDateRange() {
     return true;
   }
 
-  @computed get isValid() {
+  @computed
+  get isValid() {
     return (
       this.hasValidEvent &&
       this.hasValidNegate &&
@@ -30,34 +38,41 @@ class Event extends Property {
     );
   }
 
-  @computed get hasValidEvent() {
+  @computed
+  get hasValidEvent() {
     return isString(this.event) && !!eventsStore.events.findByName(this.event);
   }
 
-  @computed get hasValidFrequencyOccurrence() {
-    return !!find(FREQUENCIES, { value: this.frequencyOccurrence, });
+  @computed
+  get hasValidFrequencyOccurrence() {
+    return !!find(FREQUENCIES, { value: this.frequencyOccurrence });
   }
 
-  @computed get hasValidFrequencyValue() {
+  @computed
+  get hasValidFrequencyValue() {
     return (
       this.frequencyOccurrence === 'first_ever' ||
       (isInteger(this.frequencyValue) && this.frequencyValue > 0)
     );
   }
 
-  @computed get hasValidWithProperty() {
+  @computed
+  get hasValidWithProperty() {
     return isBoolean(this.withProperty);
   }
 
-  @computed get hasValidFirstEver() {
+  @computed
+  get hasValidFirstEver() {
     return isBoolean(this.firstEver);
   }
 
-  @computed get hasValidDateRange() {
+  @computed
+  get hasValidDateRange() {
     return this.dateRange.isValid;
   }
 
-  @computed get errorMessages() {
+  @computed
+  get errorMessages() {
     let errors = [];
 
     if (!this.hasValidFrequencyValue) {
@@ -75,7 +90,8 @@ class Event extends Property {
     return errors;
   }
 
-  @computed get toObject() {
+  @computed
+  get toObject() {
     const propertyJS = super.getObject();
     const eventJS = {
       negate: Boolean(this.negate),
@@ -83,21 +99,22 @@ class Event extends Property {
       frequency_occurrence: this.frequencyOccurrence,
       first_ever: this.firstEver,
       with_property: this.withProperty,
-      date_range: this.dateRange.toObject,
+      date_range: this.dateRange.toObject
     };
 
     if (!this.firstEver) {
       eventJS.frequency_value = this.frequencyValue;
     }
 
-    const js = this.withProperty ? { ...eventJS, ...propertyJS, } : eventJS;
+    const js = this.withProperty ? { ...eventJS, ...propertyJS } : eventJS;
 
     return omitBy(js, isNil);
   }
 
-  @action update = (attributes) => {
+  @action
+  update = attributes => {
     const updatedAttributes = attributes;
-    const { dateRange, } = updatedAttributes || {};
+    const { dateRange } = updatedAttributes || {};
 
     if (dateRange) {
       const js = dateRange instanceof Period ? dateRange.toObject : dateRange;

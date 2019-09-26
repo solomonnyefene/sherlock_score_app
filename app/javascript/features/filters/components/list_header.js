@@ -16,11 +16,11 @@ const ListHeader = ({ children, editable }) => {
 };
 
 ListHeader.propTypes = {
-  editable: PropTypes.bool,
+  editable: PropTypes.bool
 };
 
 ListHeader.defaultProps = {
-  editable: false,
+  editable: false
 };
 
 export default ListHeader;

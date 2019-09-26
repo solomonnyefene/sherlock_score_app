@@ -5,7 +5,7 @@ import MaterialIcon from 'material-icons-react';
 
 import styles from './pagination.module.scss';
 
-const preventDefault = function (event) {
+const preventDefault = function(event) {
   event.preventDefault();
 };
 
@@ -15,15 +15,16 @@ class Pagination extends Component {
     showPageNumsMiddleDiff: 2
   };
 
-  _onPageChange (pageNumber) {
+  _onPageChange(pageNumber) {
     this.props.onPageChange(pageNumber);
   }
 
-  _renderPrevious () {
+  _renderPrevious() {
     let prevHandler,
-        className = 'buttongroup--button small pagination--item pagination--direction',
-        currentPage = this.props.currentPage,
-        isFirst = currentPage === 1;
+      className =
+        'buttongroup--button small pagination--item pagination--direction',
+      currentPage = this.props.currentPage,
+      isFirst = currentPage === 1;
 
     // Disable previous page handler if on first page
     if (isFirst) {
@@ -38,29 +39,33 @@ class Pagination extends Component {
     });
 
     return (
-      <li key='prev' className={previousClasses}>
-        <a role='button' href='javascript://' tabIndex='0'
-          className='pagination--link'
+      <li key="prev" className={previousClasses}>
+        <a
+          role="button"
+          href="javascript://"
+          tabIndex="0"
+          className="pagination--link"
           onClick={prevHandler}
           aria-disabled={isFirst}
-          aria-label='Previous'>
+          aria-label="Previous"
+        >
           <MaterialIcon icon="keyboard_arrow_left" size={18} />
         </a>
       </li>
     );
   }
 
-  _renderPageNumbers () {
+  _renderPageNumbers() {
     let isCurrent,
-        pageNumberHandler,
-        showPageFirstNum,
-        showPageLastNum,
-        className,
-        showPageNumsValue = this.props.showPageNumsValue,
-        showPageNumsMiddleDiff = this.props.showPageNumsMiddleDiff,
-        totalPages = this.props.totalPages,
-        currentPage = this.props.currentPage,
-        pageNumberElements = [];
+      pageNumberHandler,
+      showPageFirstNum,
+      showPageLastNum,
+      className,
+      showPageNumsValue = this.props.showPageNumsValue,
+      showPageNumsMiddleDiff = this.props.showPageNumsMiddleDiff,
+      totalPages = this.props.totalPages,
+      currentPage = this.props.currentPage,
+      pageNumberElements = [];
 
     if (totalPages === 0) {
       return null;
@@ -68,15 +73,22 @@ class Pagination extends Component {
 
     // Set the values for first and last page numbers to show
     showPageFirstNum = Math.max(currentPage - showPageNumsMiddleDiff, 1);
-    showPageLastNum = Math.min(showPageFirstNum + (showPageNumsValue - 1), totalPages);
+    showPageLastNum = Math.min(
+      showPageFirstNum + (showPageNumsValue - 1),
+      totalPages
+    );
 
     // Set showPagesNumFirst to handle end set of page numbers i.e. show 2-6 if totalPages is 6
     if (totalPages > showPageNumsValue && showPageLastNum === totalPages) {
-      showPageFirstNum = (showPageLastNum - showPageNumsValue) + 1;
+      showPageFirstNum = showPageLastNum - showPageNumsValue + 1;
     }
 
     // Iterate through series of numbers to show in order to render page number elements
-    for (var pageIndex = showPageFirstNum; pageIndex <= showPageLastNum; pageIndex++) {
+    for (
+      var pageIndex = showPageFirstNum;
+      pageIndex <= showPageLastNum;
+      pageIndex++
+    ) {
       isCurrent = currentPage === pageIndex;
       className = 'buttongroup--button small pagination--item';
 
@@ -94,11 +106,13 @@ class Pagination extends Component {
 
       pageNumberElements.push(
         <li key={pageIndex} className={numberClasses}>
-          <a role='button'
-             href='javascript://'
-             className='pagination--link'
-             onClick={pageNumberHandler}
-             tabIndex='0'>
+          <a
+            role="button"
+            href="javascript://"
+            className="pagination--link"
+            onClick={pageNumberHandler}
+            tabIndex="0"
+          >
             <span>{pageIndex}</span>
           </a>
         </li>
@@ -107,12 +121,13 @@ class Pagination extends Component {
     return pageNumberElements;
   }
 
-  _renderNext () {
+  _renderNext() {
     let nextHandler,
-        className = 'buttongroup--button small pagination--item pagination--direction',
-        currentPage = this.props.currentPage,
-        totalPages = this.props.totalPages,
-        isLast = totalPages ? currentPage === totalPages : true;
+      className =
+        'buttongroup--button small pagination--item pagination--direction',
+      currentPage = this.props.currentPage,
+      totalPages = this.props.totalPages,
+      isLast = totalPages ? currentPage === totalPages : true;
 
     // Disable next page handler if on last page
     if (isLast) {
@@ -125,19 +140,23 @@ class Pagination extends Component {
     const nextClasses = classNames(styles.pageNumber, styles.last);
 
     return (
-      <li key='next' className={nextClasses}>
-        <a role='button' href='javascript://' tabIndex='0'
-          className='pagination--link'
+      <li key="next" className={nextClasses}>
+        <a
+          role="button"
+          href="javascript://"
+          tabIndex="0"
+          className="pagination--link"
           onClick={nextHandler}
           aria-disabled={isLast}
-          aria-label='Next'>
+          aria-label="Next"
+        >
           <MaterialIcon icon="keyboard_arrow_right" size={18} />
         </a>
       </li>
     );
   }
 
-  render () {
+  render() {
     const { totalPages } = this.props;
 
     if (totalPages <= 1) {
@@ -145,7 +164,7 @@ class Pagination extends Component {
     }
 
     return (
-      <ul className={styles.pagination} aria-label='Pagination'>
+      <ul className={styles.pagination} aria-label="Pagination">
         {this._renderPrevious()}
         {this._renderPageNumbers()}
         {this._renderNext()}

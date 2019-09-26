@@ -1,6 +1,6 @@
-import { slackChannelsPath } from "features/alerts/routes/helpers";
-import useFetch, { method } from "util/hooks/use_fetch";
-import { noop } from "lodash/noop";
+import { slackChannelsPath } from 'features/alerts/routes/helpers';
+import useFetch, { method } from 'util/hooks/use_fetch';
+import { noop } from 'lodash/noop';
 
 const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
@@ -31,7 +31,7 @@ const slack = (stepData, stepProgress) => {
   const setSlackChannel = newSlackChannel => {
     const newStepProgress = {
       ...stepData.value,
-      key: "slack",
+      key: 'slack',
       slackChannel: newSlackChannel,
       connectionAuthorizationId: response.connection_authorization_id
     };

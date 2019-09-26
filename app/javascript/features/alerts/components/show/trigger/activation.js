@@ -1,28 +1,28 @@
-import React, { Fragment } from "react";
+import React, { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import Select from "react-select";
+import Select from 'react-select';
 import safeGet from 'lodash/get';
-import isNil from "lodash/isNil";
-import Segment from "features/segments/stores/models/segment";
+import isNil from 'lodash/isNil';
+import Segment from 'features/segments/stores/models/segment';
 import {
   Section,
   SectionTitle,
   SectionContent
-} from "features/alerts/components/show/step";
-import { DEFAULT_SEGMENT } from "features/segments/constants/defaults";
-import { SCOPES, LIST_TYPES } from "features/filters/constants";
-import styles from "./activation.module.scss";
-import ConditionActivate from "features/activation/components/index";
-import isValid from "lib/is_valid";
-import Input from "components/input";
-import { faTimes } from "start_up/FontAwesome";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+} from 'features/alerts/components/show/step';
+import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import { SCOPES, LIST_TYPES } from 'features/filters/constants';
+import styles from './activation.module.scss';
+import ConditionActivate from 'features/activation/components/index';
+import isValid from 'lib/is_valid';
+import Input from 'components/input';
+import { faTimes } from 'start_up/FontAwesome';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   getActivationsByScoreId,
   activationsCreate
-} from "features/alerts/routes/helpers";
-import { get } from "util/request_helpers";
-import to from "util/to";
+} from 'features/alerts/routes/helpers';
+import { get } from 'util/request_helpers';
+import to from 'util/to';
 import { isNumber } from 'lodash';
 
 export const mapToRequest = trigger => {
@@ -30,34 +30,39 @@ export const mapToRequest = trigger => {
   const activation = trigger.activation_rate[scope];
 
   const triggerObj = {
-    scope: scope === "user" ? "user" : "account",
+    scope: scope === 'user' ? 'user' : 'account',
     activation_id: activation.id,
     activation_filter: {
       comparison_string: activation.amount,
-      type: "activation_rate",
-      comparison_mode: "greater_than_or_equal_to"
+      type: 'activation_rate',
+      comparison_mode: 'greater_than_or_equal_to'
     },
-    custom_filter: (!activation.operands || !activation.operands.length) ? null : {
-      type: activation.filterType.value,
-      operands: activation.operands,
-    },
+    custom_filter:
+      !activation.operands || !activation.operands.length
+        ? null
+        : {
+            type: activation.filterType.value,
+            operands: activation.operands
+          }
   };
 
   const customSchemaValidate = [
     {
       key: 'activation_id',
-      message: 'Please create a activation',
+      message: 'Please create a activation'
     },
     {
       key: 'activation_filter',
       message: 'Please input amount comparison',
-      validate: (filter = {}) => isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
+      validate: (filter = {}) =>
+        isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for filter alert',
-      validate: (filter = { operands: []}) => filter !== null && !filter.operands.length,
-    },
+      validate: (filter = { operands: [] }) =>
+        filter !== null && !filter.operands.length
+    }
   ];
 
   return isValid(customSchemaValidate, triggerObj);
@@ -72,7 +77,7 @@ export const isDone = trigger => {
 const createSegment = (operands, scope, type) => {
   const segment = {
     scope,
-    name: "",
+    name: '',
     filter_definition: { type, operands }
   };
 
@@ -100,7 +105,7 @@ const Activation = ({ stepData, completeStep }) => {
       _activation => _activation.scope === scopeObj.label
     );
 
-    const id = (activation || {}).id || "toCreate";
+    const id = (activation || {}).id || 'toCreate';
 
     if (id === activationObj.id) {
       return;
@@ -145,7 +150,7 @@ const Activation = ({ stepData, completeStep }) => {
   const toggleFilter = () => {
     stepData.setValue({
       ...stepData.value,
-      key: "activation_rate",
+      key: 'activation_rate',
       activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
@@ -158,13 +163,13 @@ const Activation = ({ stepData, completeStep }) => {
 
   const scopeOptions = SCOPES.map(scopeName => ({
     value: scopeName,
-    label: scopeName === "group" ? "account" : scopeName
+    label: scopeName === 'group' ? 'account' : scopeName
   }));
 
   const setScope = newScope => {
     stepData.setValue({
       ...stepData.value,
-      key: "activation_rate",
+      key: 'activation_rate',
       activation_rate: {
         ...stepData.value.activation_rate,
         scope: newScope
@@ -182,7 +187,7 @@ const Activation = ({ stepData, completeStep }) => {
   const setFilterType = newType => {
     stepData.setValue({
       ...stepData.value,
-      key: "activation_rate",
+      key: 'activation_rate',
       activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
@@ -198,7 +203,7 @@ const Activation = ({ stepData, completeStep }) => {
 
     stepData.setValue({
       ...stepData.value,
-      key: "activation_rate",
+      key: 'activation_rate',
       activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
@@ -214,7 +219,7 @@ const Activation = ({ stepData, completeStep }) => {
 
     stepData.setValue({
       ...stepData.value,
-      key: "activation_rate",
+      key: 'activation_rate',
       activation_rate: {
         ...stepData.value.activation_rate,
         [scope]: {
@@ -232,17 +237,19 @@ const Activation = ({ stepData, completeStep }) => {
 
     return (
       <div>
-        <Link to={{
-          pathname: activationsCreate(score_id),
-          state: { openActivationTab: scope },
-        }}>
+        <Link
+          to={{
+            pathname: activationsCreate(score_id),
+            state: { openActivationTab: scope }
+          }}
+        >
           Activation is required, please create here
         </Link>
       </div>
     );
-  }
+  };
 
-  const createActivation = activationObj.id === "toCreate";
+  const createActivation = activationObj.id === 'toCreate';
 
   return (
     <Section>
@@ -279,33 +286,34 @@ const Activation = ({ stepData, completeStep }) => {
           )}
         </div>
         {createActivation && <RedirectToCreateActivations />}
-        {segment && !createActivation && (
-          <div className={styles.filterBox}>
-            <div className={styles.close}>
-              <a onClick={toggleFilter}>
-                <FontAwesomeIcon icon={faTimes} />
-              </a>
-            </div>
-            <div className={styles.line}>
-              <span>If the {scope} matches </span>
-              <Select
-                options={filterTypeOptions}
-                value={filterTypeObj}
-                onChange={setFilterType}
-                placeholder={null}
-                className={styles.selectScoreCondition}
+        {segment &&
+          !createActivation && (
+            <div className={styles.filterBox}>
+              <div className={styles.close}>
+                <a onClick={toggleFilter}>
+                  <FontAwesomeIcon icon={faTimes} />
+                </a>
+              </div>
+              <div className={styles.line}>
+                <span>If the {scope} matches </span>
+                <Select
+                  options={filterTypeOptions}
+                  value={filterTypeObj}
+                  onChange={setFilterType}
+                  placeholder={null}
+                  className={styles.selectScoreCondition}
+                />
+                <span> conditions</span>
+              </div>
+              <ConditionActivate
+                scope={scope}
+                segment={segment}
+                onUpdate={onUpdateFilter}
+                lite
+                noEvents
               />
-              <span> conditions</span>
             </div>
-            <ConditionActivate
-              scope={scope}
-              segment={segment}
-              onUpdate={onUpdateFilter}
-              lite
-              noEvents
-            />
-          </div>
-        )}
+          )}
       </SectionContent>
     </Section>
   );

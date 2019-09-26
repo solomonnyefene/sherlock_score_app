@@ -17,7 +17,7 @@ const ACCOUNT_DISPLAY_NAME_MAPPING = 'account_display_name_mapping';
 const SUCCESS_EVENT = 'Account traits configured';
 
 const stores = {
-  traitsStore: 'traitsStore',
+  traitsStore: 'traitsStore'
 };
 
 @injectStores(stores)
@@ -26,31 +26,33 @@ class AccountSettings extends Component {
   static propTypes = {
     traitsStore: MobxTypes.observableObject.isRequired,
     product: PropTypes.object.isRequired,
-    onSave: PropTypes.func,
+    onSave: PropTypes.func
   };
 
   static defaultProps = {
-    onSave: noop,
+    onSave: noop
   };
 
-  constructor (props) {
+  constructor(props) {
     super(props);
 
     this.state = {
       [ACCOUNT_ID_MAPPING]: props.product.get(ACCOUNT_ID_MAPPING),
-      [ACCOUNT_DISPLAY_NAME_MAPPING]: props.product.get(ACCOUNT_DISPLAY_NAME_MAPPING),
+      [ACCOUNT_DISPLAY_NAME_MAPPING]: props.product.get(
+        ACCOUNT_DISPLAY_NAME_MAPPING
+      )
     };
   }
 
-  componentWillMount () {
-    const { traitsStore, } = this.props;
+  componentWillMount() {
+    const { traitsStore } = this.props;
 
     if (!traitsStore.traits.length) {
       traitsStore.traits.loadTraits();
     }
   }
 
-  _getAccountIdOption () {
+  _getAccountIdOption() {
     const { traitsStore, product } = this.props;
     const customMapping = product.get(ACCOUNT_ID_MAPPING);
     const options = this._getIdTraitOptions();
@@ -58,7 +60,7 @@ class AccountSettings extends Component {
     return options.find(option => option.value === customMapping);
   }
 
-  _getAccountDisplayNameOption () {
+  _getAccountDisplayNameOption() {
     const { traitsStore, product } = this.props;
     const options = this._getDisplayTraitOptions();
     const customMapping = product.get(ACCOUNT_DISPLAY_NAME_MAPPING);
@@ -77,31 +79,31 @@ class AccountSettings extends Component {
     }
   }
 
-  _getIdTraitOptions () {
+  _getIdTraitOptions() {
     const { traitsStore } = this.props;
     const traits = traitsStore.traits.user;
 
     return traits.map(trait => ({ label: trait.name, value: trait.name }));
   }
 
-  _getDisplayTraitOptions () {
+  _getDisplayTraitOptions() {
     const { traitsStore } = this.props;
-    const traits = this._usingGroupTraits() ?
-      traitsStore.traits.group :
-      traitsStore.traits.user;
+    const traits = this._usingGroupTraits()
+      ? traitsStore.traits.group
+      : traitsStore.traits.user;
 
     return traits.map(trait => ({ label: trait.name, value: trait.name }));
   }
 
   // TODO: Push this logic into the product model when we have one
   // Would prefer to not add to the existing backbone model
-  _usingGroupTraits () {
+  _usingGroupTraits() {
     const { product } = this.props;
 
     return product.get(ACCOUNT_ID_MAPPING) === 'group id';
   }
 
-  _isValid () {
+  _isValid() {
     const { product } = this.props;
     const idMappingOption = this._getAccountIdOption();
     const nameMappingOption = this._getAccountDisplayNameOption();
@@ -115,7 +117,7 @@ class AccountSettings extends Component {
     product.set(ACCOUNT_ID_MAPPING, value);
 
     this.setState({
-      [ACCOUNT_ID_MAPPING]: value,
+      [ACCOUNT_ID_MAPPING]: value
     });
   };
 
@@ -125,7 +127,7 @@ class AccountSettings extends Component {
     product.set(ACCOUNT_DISPLAY_NAME_MAPPING, value);
 
     this.setState({
-      [ACCOUNT_DISPLAY_NAME_MAPPING]: value,
+      [ACCOUNT_DISPLAY_NAME_MAPPING]: value
     });
   };
 
@@ -135,10 +137,13 @@ class AccountSettings extends Component {
     if (this._isValid()) {
       const idMapping = this._getAccountIdOption();
       const nameMapping = this._getAccountDisplayNameOption();
-      const params = omitBy({
-        account_id_mapping: get(idMapping, 'value'),
-        account_display_name_mapping: get(nameMapping, 'value'),
-      }, isNil);
+      const params = omitBy(
+        {
+          account_id_mapping: get(idMapping, 'value'),
+          account_display_name_mapping: get(nameMapping, 'value')
+        },
+        isNil
+      );
 
       put(`/products/${product.id}`, params, response => {
         if (status && status !== 200) {
@@ -151,12 +156,18 @@ class AccountSettings extends Component {
   };
 
   _handleSaveFailure = ({ messages = [] }) => {
-    this._notice.show(`
+    this._notice.show(
+      `
       There was an error saving your account mapping: ${messages.join(', ')}
-    `, 'error');
+    `,
+      'error'
+    );
   };
 
-  _handleSaveSuccess = ({ account_id_mapping, account_display_name_mapping }) => {
+  _handleSaveSuccess = ({
+    account_id_mapping,
+    account_display_name_mapping
+  }) => {
     const { product, onSave } = this.props;
 
     product.set(ACCOUNT_ID_MAPPING, account_id_mapping);
@@ -165,7 +176,7 @@ class AccountSettings extends Component {
     onSave();
   };
 
-  _loading () {
+  _loading() {
     return (
       <div className={styles.loading}>
         <Loading />
@@ -173,16 +184,16 @@ class AccountSettings extends Component {
     );
   }
 
-  render () {
-    const { traitsStore, } = this.props;
+  render() {
+    const { traitsStore } = this.props;
 
     if (traitsStore.syncing) {
-      return this._loading()
+      return this._loading();
     }
 
     return (
       <Header>
-        <Notice ref={notice => this._notice = notice} />
+        <Notice ref={notice => (this._notice = notice)} />
         <Mapping
           accountId={this._getAccountIdOption()}
           accountDisplayName={this._getAccountDisplayNameOption()}

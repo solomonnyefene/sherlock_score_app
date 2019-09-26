@@ -5,11 +5,7 @@ import _ from 'underscore';
 
 import styles from './new_button.module.scss';
 
-const SIZES = [
-  'small',
-  'medium',
-  'large'
-];
+const SIZES = ['small', 'medium', 'large'];
 
 const THEMES = [
   'primary',
@@ -59,10 +55,17 @@ class NewButton extends Component {
     tooltip: PropTypes.string
   };
 
-  render () {
+  render() {
     const {
-      size='medium', theme='primary', selected=false, fullWidth=false, href,
-      tooltip, className, children, ...passedProps
+      size = 'medium',
+      theme = 'primary',
+      selected = false,
+      fullWidth = false,
+      href,
+      tooltip,
+      className,
+      children,
+      ...passedProps
     } = this.props;
     const TagName = href ? 'a' : 'button';
     const tooltipAttribute = 'data-title';
@@ -83,6 +86,6 @@ class NewButton extends Component {
 
     return <TagName {...other}>{children}</TagName>;
   }
-};
+}
 
 export default NewButton;

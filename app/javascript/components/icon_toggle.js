@@ -12,7 +12,7 @@ export default ({ icons, active, onClick }) => (
         onClick={() => onClick(index)}
         className={classnames({
           [styles.icon]: true,
-          [styles.active]: index === active,
+          [styles.active]: index === active
         })}
       >
         <FontAwesomeIcon icon={icon.icon} />

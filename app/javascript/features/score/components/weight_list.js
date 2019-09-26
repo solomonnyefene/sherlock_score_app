@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import classnames from 'classnames';
 
 import EmptyState from 'components/empty_state';
@@ -10,22 +10,19 @@ import WeightItem from 'features/score/components/weight_item';
 import styles from './weight_list.module.scss';
 
 const EMPTY_HEADLINE = 'Which are the important events in your product?';
-const EMPTY_DESCRIPTION = 'Don\'t worry about getting it perfect - you can change it later';
+const EMPTY_DESCRIPTION =
+  "Don't worry about getting it perfect - you can change it later";
 
 @observer
 class WeightList extends Component {
   static propTypes = {
     score: MobxTypes.observableObject.isRequired,
     eventWeights: PropTypes.array.isRequired,
-    onChange: PropTypes.func.isRequired,
+    onChange: PropTypes.func.isRequired
   };
 
-  render () {
-    const {
-      score,
-      onChange,
-      eventWeights,
-    } = this.props;
+  render() {
+    const { score, onChange, eventWeights } = this.props;
 
     const columnContainer = classnames(styles.container, styles.column);
 
@@ -50,7 +47,7 @@ class WeightList extends Component {
           />
         </div>
         <ul className={styles.list}>
-          {eventWeights.map(pair =>
+          {eventWeights.map(pair => (
             <li key={pair.eventId} className={styles.item}>
               <WeightItem
                 eventId={pair.eventId}
@@ -59,7 +56,7 @@ class WeightList extends Component {
                 onChange={onChange}
               />
             </li>
-          )}
+          ))}
         </ul>
       </div>
     );

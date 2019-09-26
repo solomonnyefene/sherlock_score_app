@@ -15,13 +15,12 @@ const path = ({ scoresStore }) => {
   return `/app/scores/${scoreId}/users-segments`;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  prevProps.currentScore.id !== props.currentScore.id
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id;
 
 const stores = {
   segmentsStore: 'segmentsStore',
-  activationsStore: 'activationsStore',
+  activationsStore: 'activationsStore'
 };
 
 @withRouter
@@ -30,13 +29,16 @@ const stores = {
 @observer
 class Users extends React.Component {
   state = {
-    loading: false,
+    loading: false
   };
-  
-  constructor (props) {
+
+  constructor(props) {
     super(props);
 
-    if(!this.props.location.search || !QueryString.parse(this.props.location.search).segment) {
+    if (
+      !this.props.location.search ||
+      !QueryString.parse(this.props.location.search).segment
+    ) {
       this.props.history.push({
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
         search: `?segment=active`
@@ -44,23 +46,23 @@ class Users extends React.Component {
     }
   }
 
-  componentDidMount () {
+  componentDidMount() {
     analytics.track('User overview viewed');
     this.props.activationsStore.activations.loadActivations();
-  };
+  }
 
-  get selectedSegmentId () {
+  get selectedSegmentId() {
     if (!this.props.location.search) {
       return -1;
     }
-    
+
     const query = QueryString.parse(this.props.location.search);
-    
+
     if (!query || !query.segment) {
       return -1;
     }
-    
-    switch(query.segment) {
+
+    switch (query.segment) {
       case 'all':
         return null;
       case 'active':
@@ -77,13 +79,14 @@ class Users extends React.Component {
 
     this.setState({
       showFilters: false,
-      showCreateSegment: false,
+      showCreateSegment: false
     });
 
     let parsedId = id;
-    switch(id) {
+    switch (id) {
       case null:
-        parsedId = 'all'; break;
+        parsedId = 'all';
+        break;
       case -1:
         parsedId = 'active';
     }
@@ -112,9 +115,7 @@ class Users extends React.Component {
   onClickActivationSettings = () => {
     const {
       history,
-      scoresStore: {
-        currentScoreId,
-      },
+      scoresStore: { currentScoreId }
     } = this.props;
 
     history.push(`/scores/${currentScoreId}/users/activation`);
@@ -123,9 +124,7 @@ class Users extends React.Component {
   onEditClick = () => {
     const {
       history,
-      scoresStore: {
-        currentScoreId,
-      },
+      scoresStore: { currentScoreId }
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
@@ -138,13 +137,13 @@ class Users extends React.Component {
   reloadData = () => {
     this.setState({ loading: true });
 
-     return this.props.reload()
-      .then(() => this.setState({ loading: false }));
+    return this.props.reload().then(() => this.setState({ loading: false }));
   };
 
   render() {
     const { loading } = this.state;
-    const { total_users, total_active_users, segments } = this.props.lookup || {};
+    const { total_users, total_active_users, segments } =
+      this.props.lookup || {};
     const { by } = QueryString.parse(this.props.location.search);
 
     const {
@@ -152,10 +151,8 @@ class Users extends React.Component {
       activationsStore,
       scoresStore: {
         currentScoreId,
-        currentScore: {
-          name,
-        },
-      },
+        currentScore: { name }
+      }
     } = this.props;
 
     const hasActivation = Boolean(

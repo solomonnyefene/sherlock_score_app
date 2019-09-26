@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import classNames from 'classnames';
 import Table from 'components/table/simple';
 import styles from './top_accounts.module.scss';
-import { round } from 'util/format'
+import { round } from 'util/format';
 
 const COLUMNS = [
   {
@@ -27,14 +27,26 @@ class TopUsers extends Component {
     topUsers: PropTypes.array.isRequired
   };
 
-  render () {
+  render() {
     const { topUsers } = this.props;
-    const data = topUsers.map(({ id, tracking_id, display_name_with_group, email, count, score, ...score_change }) => [
-      { id, tracking_id, email, display_name_with_group },
-      count,
-      round(score * 100, 1),
-      { ...score_change, score }
-    ]).slice(0, 20);
+    const data = topUsers
+      .map(
+        ({
+          id,
+          tracking_id,
+          display_name_with_group,
+          email,
+          count,
+          score,
+          ...score_change
+        }) => [
+          { id, tracking_id, email, display_name_with_group },
+          count,
+          round(score * 100, 1),
+          { ...score_change, score }
+        ]
+      )
+      .slice(0, 20);
 
     return (
       <div className={classNames(styles.topUsers, styles.cell)}>

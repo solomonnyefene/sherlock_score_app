@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { observer, } from 'mobx-react';
+import { observer } from 'mobx-react';
 
 import styles from 'features/humanize/components/humanize.module.scss';
 
@@ -12,20 +12,18 @@ const HumanizeGroupTraitOperand = ({ trait, negate, children }) => {
     <span className={styles.summary}>
       <span className={styles.type}>Account Trait</span>
       {negate ? NOT : DID}
-      <span className={styles.value}>{trait}</span>
-      {' '}
-      {children}
+      <span className={styles.value}>{trait}</span> {children}
     </span>
   );
 };
 
 HumanizeGroupTraitOperand.propTypes = {
   trait: PropTypes.string.isRequired,
-  negate: PropTypes.bool,
+  negate: PropTypes.bool
 };
 
 HumanizeGroupTraitOperand.defaultProps = {
-  negate: false,
+  negate: false
 };
 
 export default observer(HumanizeGroupTraitOperand);

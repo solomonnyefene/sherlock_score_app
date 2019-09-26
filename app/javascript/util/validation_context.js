@@ -9,24 +9,24 @@ import { createClass } from 'util/classify';
 // direct relationship with the fields that the errors are being added to. It
 // only serves as the source of the error events that are triggered.
 const ValidationContext = createClass({
-  constructor (model) {
+  constructor(model) {
     this._model = model;
     this._errors = [];
   },
 
-  addError (field, message) {
+  addError(field, message) {
     this._errors.push({
       field: field,
       message: message
     });
   },
 
-  execute () {
+  execute() {
     var errors = {};
 
     this._model.trigger('errors:reset');
 
-    _.each(this._errors, function (error) {
+    _.each(this._errors, function(error) {
       if (!errors[error.field]) {
         errors[error.field] = [];
       }
@@ -34,18 +34,22 @@ const ValidationContext = createClass({
       errors[error.field].push(error.message);
     });
 
-    _.each(errors, function (messages, field) {
-      this._model.trigger('errors:' + field, messages);
-    }, this);
+    _.each(
+      errors,
+      function(messages, field) {
+        this._model.trigger('errors:' + field, messages);
+      },
+      this
+    );
 
     return errors;
   },
 
-  isValid () {
+  isValid() {
     return !this.hasErrors();
   },
 
-  hasErrors () {
+  hasErrors() {
     return this._errors.length > 0;
   }
 });

@@ -7,8 +7,8 @@ import Select from 'react-select';
 import styles from 'features/filters/components/edit/trait_editor.module.scss';
 
 const AMBITS = [
-  { label: 'Active users', value: 'active', },
-  { label: 'Total users', value: 'total', },
+  { label: 'Active users', value: 'active' },
+  { label: 'Total users', value: 'total' }
 ];
 
 const CountEditor = ({ ambit, onChangeAmbit, children }) => {
@@ -26,11 +26,11 @@ const CountEditor = ({ ambit, onChangeAmbit, children }) => {
 
 CountEditor.propTypes = {
   ambit: PropTypes.string.isRequired,
-  onChangeAmbit: PropTypes.func,
+  onChangeAmbit: PropTypes.func
 };
 
 CountEditor.defaultProps = {
-  onChangeAmbit: noop,
+  onChangeAmbit: noop
 };
 
 export default observer(CountEditor);

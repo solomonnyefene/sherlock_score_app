@@ -1,6 +1,6 @@
 import { action, computed } from 'mobx';
 import { orderBy } from 'lodash';
-import { Collection, } from 'lib/stores';
+import { Collection } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
 class Events extends Collection {
@@ -9,7 +9,7 @@ class Events extends Collection {
       load: `/app/products/${currentProductStore.id}/events`
     };
 
-    super(Object.assign(config, { endpoints, }));
+    super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
@@ -17,20 +17,20 @@ class Events extends Collection {
     return this.load();
   }
 
-  findByName (name) {
+  findByName(name) {
     return this.items.find(event => event.name === name);
   }
 
-  getEvent (id) {
+  getEvent(id) {
     return this.get(id);
   }
 
-  getUnweighted (weighted) {
+  getUnweighted(weighted) {
     return this.items.filter(event => !weighted.includes(event));
   }
 
   @computed
-  get alphabetize () {
+  get alphabetize() {
     return orderBy(this.items, event => event.name.toLowerCase(), 'asc');
   }
 }

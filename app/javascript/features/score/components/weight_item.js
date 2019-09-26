@@ -6,18 +6,15 @@ import { titleize } from 'util/format';
 const MIN_WEIGHT = 0;
 const MAX_WEIGHT = 10;
 const SLIDER_STEP = 1;
-const TRACK_LABELS = [
-  'Slightly important',
-  'Very important'
-];
+const TRACK_LABELS = ['Slightly important', 'Very important'];
 
 class WeightItem extends Component {
   static propTypes = {
     eventId: PropTypes.string.isRequired,
     eventName: PropTypes.string.isRequired,
     weight: PropTypes.number.isRequired,
-    onChange: PropTypes.func.isRequired,
-  }
+    onChange: PropTypes.func.isRequired
+  };
 
   _handleChange = weight => {
     const { eventId, eventName, onChange } = this.props;
@@ -25,7 +22,7 @@ class WeightItem extends Component {
     onChange({ eventId, eventName, weight });
   };
 
-  render () {
+  render() {
     const { eventId, eventName, weight, onChange } = this.props;
 
     return (

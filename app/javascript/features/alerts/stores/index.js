@@ -1,5 +1,3 @@
 import { alertsStore } from './alerts';
 
-export {
-  alertsStore,
-};
+export { alertsStore };

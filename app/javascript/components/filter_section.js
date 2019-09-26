@@ -13,7 +13,11 @@ class FilterSection extends React.Component {
 
   render() {
     const {
-      sectionTitle, filterOptions, selectedFilter, onClick, onAdd
+      sectionTitle,
+      filterOptions,
+      selectedFilter,
+      onClick,
+      onAdd
     } = this.props;
     const { expanded } = this.state;
 
@@ -53,30 +57,25 @@ class FilterSection extends React.Component {
             {sectionTitle}
           </div>
           {onAdd && (
-            <div
-              className={styles.addButton}
-              onClick={() => onAdd()}
-            >
+            <div className={styles.addButton} onClick={() => onAdd()}>
               <MaterialIcon icon="add_circle_outline" size={22} />
             </div>
           )}
         </div>
-        {expanded && (
-          <div className={styles.filtersContainer}>
-          {filters}
-          </div>
-        )}
+        {expanded && <div className={styles.filtersContainer}>{filters}</div>}
       </div>
     );
   }
 }
 
 FilterSection.propTypes = {
-  filterOptions: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.number.isRequired,
-    name: PropTypes.string.isRequired,
-    count: PropTypes.number.isRequired,
-  })),
+  filterOptions: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.number.isRequired,
+      name: PropTypes.string.isRequired,
+      count: PropTypes.number.isRequired
+    })
+  ),
   sectionTitle: PropTypes.string.isRequired,
   selectedFilter: PropTypes.number,
   onClick: PropTypes.func,

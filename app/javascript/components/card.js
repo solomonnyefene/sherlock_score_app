@@ -4,7 +4,5 @@ import classNames from 'classnames';
 import styles from './card.module.scss';
 
 export default ({ className, children }) => (
-  <div className={classNames(styles.card, className)}>
-    {children}
-  </div>
+  <div className={classNames(styles.card, className)}>{children}</div>
 );

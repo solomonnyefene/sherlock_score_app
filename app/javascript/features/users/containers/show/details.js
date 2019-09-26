@@ -1,6 +1,6 @@
 import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import find from 'lodash/find';
 
 import styles from './details.module.scss';
@@ -24,10 +24,9 @@ const path = ({ id, scoresStore }) => {
   return `/app/scores/${scoreId}/users/${id}`;
 };
 
-const shouldUpdate = (prevProps, props) => (
-  (prevProps.currentScore.id !== props.currentScore.id)
-  || (prevProps.id !== props.id)
-);
+const shouldUpdate = (prevProps, props) =>
+  prevProps.currentScore.id !== props.currentScore.id ||
+  prevProps.id !== props.id;
 
 @lookup({ path, shouldUpdate })
 @observer
@@ -45,52 +44,43 @@ export default class UserDetails extends Component {
     lookback: 7
   };
 
-  componentDidMount () {
-   track('Person detail page viewed');
+  componentDidMount() {
+    track('Person detail page viewed');
   }
 
   onLookbackChange = ({ key }) => {
-    this.setState({ lookback: key })
+    this.setState({ lookback: key });
   };
 
   onEditClick = () => {
     const {
       history,
-      scoresStore: {
-        currentScoreId,
-      },
+      scoresStore: { currentScoreId }
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
   getHeaderActions = () => {
-    const {
-      product,
-    } = this.props;
+    const { product } = this.props;
 
     return [
       <GlobalSearch key="user-global-search" product={product} />,
-      (
-        <Button
-          varienty="outline"
-          key="user-edit-score"
-          onClick={this.onEditClick}
-          className={styles.configureProfile}
-        >
-          Configure profile
-        </Button>
-      ),
+      <Button
+        varienty="outline"
+        key="user-edit-score"
+        onClick={this.onEditClick}
+        className={styles.configureProfile}
+      >
+        Configure profile
+      </Button>
     ];
   };
 
-  render () {
+  render() {
     const { id, scoresStore } = this.props;
     const {
-      currentScore: {
-        lookback,
-        name: scoreName,
-      },
+      currentScore: { lookback, name: scoreName }
     } = scoresStore;
 
     const {
@@ -111,19 +101,15 @@ export default class UserDetails extends Component {
       activation_steps = [],
       frequency,
       adoption,
-      connected_urls,
+      connected_urls
     } = this.props.lookup;
 
     if (status && status === 404) {
-      return `Could not find user with ID ${id}`
+      return `Could not find user with ID ${id}`;
     }
 
     const nameTrait = find(traits, { name: 'name' }) || {};
-    const mailLink = (
-      <a href={`mailto:${email}`}>
-        { email }
-      </a>
-    );
+    const mailLink = <a href={`mailto:${email}`}>{email}</a>;
 
     const scoreId = this.props.scoresStore.currentScoreId;
     const scoreOverTime = excluded ? [] : score_over_time;
@@ -182,7 +168,7 @@ export default class UserDetails extends Component {
             </Card>
             <Card className={styles.tableCard}>
               <ActivityTable
-                id={id} 
+                id={id}
                 scope="users"
                 entityName={nameTrait.value || email || tracking_id}
               />

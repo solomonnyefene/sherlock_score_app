@@ -6,18 +6,18 @@ import { eventPath } from 'features/segments/routes/helpers';
 
 class Event extends Component {
   static defaultProps = {
-    onClick: () => {},
+    onClick: () => {}
   };
 
-  render () {
+  render() {
     const { value, onClick } = this.props;
     const { id, name } = value;
 
     return (
-      <Link to={eventPath({id})} onClick={onClick}>
+      <Link to={eventPath({ id })} onClick={onClick}>
         {titleize(name)}
       </Link>
-    )
+    );
   }
 }
 

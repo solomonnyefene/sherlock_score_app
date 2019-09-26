@@ -1,10 +1,10 @@
 const success = notification => res => {
-  notification.success("Saved");
+  notification.success('Saved');
   return res;
 };
 
 const error = notification => err => {
-  notification.error(err.message || "Error unknown, please try again!");
+  notification.error(err.message || 'Error unknown, please try again!');
   return err;
 };
 

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes, } from 'mobx-react';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import Loading from 'components/loading';
 import Edit from 'features/score/containers/edit';
 import EmptyState from 'components/empty_state';
@@ -20,37 +20,33 @@ class NewScore extends Component {
     hasEvents: PropTypes.bool,
     error: PropTypes.string,
     product: PropTypes.object.isRequired,
-    id: PropTypes.number,
+    id: PropTypes.number
   };
 
   static defaultPropTypes = {
     loading: false,
     hasEvents: false,
-    error: '',
+    error: ''
   };
 
-  render () {
+  render() {
     const { error, loading, hasEvents, id, product } = this.props;
 
     if (error) {
-      return (
-        <EmptyState
-          headline={APP_ERROR}
-          description={error}
-        />
-      );
+      return <EmptyState headline={APP_ERROR} description={error} />;
     }
 
     if (loading) {
-      return <div className={style.loadingContainer}><Loading /></div>;
+      return (
+        <div className={style.loadingContainer}>
+          <Loading />
+        </div>
+      );
     }
 
     if (!hasEvents) {
       return (
-        <EmptyState
-          headline={EMPTY_HEADLINE}
-          description={EMPTY_DESCRIPTION}
-        />
+        <EmptyState headline={EMPTY_HEADLINE} description={EMPTY_DESCRIPTION} />
       );
     }
 
@@ -59,10 +55,7 @@ class NewScore extends Component {
     }
 
     return (
-      <EmptyState
-        headline={APP_ERROR}
-        description={APP_ERROR_DESCRIPTION}
-      />
+      <EmptyState headline={APP_ERROR} description={APP_ERROR_DESCRIPTION} />
     );
   }
 }

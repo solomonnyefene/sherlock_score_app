@@ -2,11 +2,11 @@ import _ from 'underscore';
 import Backbone from 'backbone';
 
 var BaseCollection = Backbone.Collection.extend({
-  initialize: function () {
+  initialize: function() {
     this._loadingDeferred = null;
   },
 
-  load: function (options) {
+  load: function(options) {
     if (!this._loadingDeferred) {
       this._loadingDeferred = this.fetch({
         reset: true,
@@ -17,7 +17,7 @@ var BaseCollection = Backbone.Collection.extend({
     return this._loadingDeferred;
   },
 
-  parse: function (resp) {
+  parse: function(resp) {
     if (resp.pagination) {
       this.pagination = resp.pagination;
     }
@@ -27,7 +27,7 @@ var BaseCollection = Backbone.Collection.extend({
     }
 
     if (this.product) {
-      resp.map(model => model.product = this.product);
+      resp.map(model => (model.product = this.product));
     }
 
     return resp;
