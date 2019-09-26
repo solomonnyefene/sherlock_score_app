@@ -86,8 +86,8 @@ module App
             active_users: true,
             blacklisted: true,
             first_seen: true,
-            incomplete_steps: true,
-            last_active_user_name: true,
+            incomplete_steps: Gatekeeper.enabled?(:stories),
+            last_active_user_name: Gatekeeper.enabled?(:stories),
             last_seen: true,
             name: true,
             overall_scored_events: true,
@@ -95,8 +95,8 @@ module App
             recently_scored_events: true,
             scoring_profile_events: true,
             segments: true,
-            top_events_90_days: true,
-            top_events_all_time: true
+            top_events_90_days: Gatekeeper.enabled?(:stories),
+            top_events_all_time: Gatekeeper.enabled?(:stories)
           }
         ).first&.symbolize_keys
 

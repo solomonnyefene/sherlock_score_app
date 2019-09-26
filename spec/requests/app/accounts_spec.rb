@@ -69,6 +69,7 @@ RSpec.describe 'app/accounts' do
 
     describe 'when signed in' do
       before do
+        allow(Gatekeeper).to receive(:enabled?).with(:stories).and_return(true)
         sign_in(user)
         get url
       end
