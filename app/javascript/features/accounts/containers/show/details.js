@@ -104,6 +104,8 @@ export default class AccountDetails extends Component {
         total_active_people_count,
         total_people_count,
         last_active_user_name,
+        top_events_90_days,
+        top_events_all_time,
         traits
       },
       scoresStore: {
@@ -191,6 +193,8 @@ export default class AccountDetails extends Component {
                   incompleteSteps={incomplete_steps}
                   engagementPeriod={lookback}
                   lastActiveUser={last_active_user_name}
+                  topEvents90Days={top_events_90_days}
+                  topEventsAllTime={top_events_all_time}
                   user={user}
                 />
               )}
