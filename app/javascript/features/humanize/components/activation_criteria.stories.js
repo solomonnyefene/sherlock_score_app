@@ -1,38 +1,32 @@
 import Component from './activation_criteria';
 import React from 'react';
-import { number, select } from '@storybook/addon-knobs';
+import { number, select, text } from '@storybook/addon-knobs';
+import { FREQUENCIES } from '../../filters/constants/frequencies';
 
-const label = 'Criteria';
-const options = {
-  ['Invited teammate']: 'invited teammate',
-  ['Connected data']: 'connected data',
-  ['Saved score']: 'saved score',
-  ['Viewed account details']: 'viewed account details'
-};
-const defaultValue = 'invited teammate';
-
-export const ActivationCriteriaHumanize = () => {
+export const HumanizeActivationCriteria = () => {
+  const criteria = text('Event name', 'invited teammate');
   const frequencyValue = number('Frequency Value', 1);
-  const criteria = select(label, options, defaultValue);
+  const occurrences = FREQUENCIES.map(frequency => frequency.value);
+  const frequencyOccurrence = select('Frequency Occurrence', occurrences, 'more_than');
 
-  const mockData = {
+  const filter = {
     criteria,
-    frequencyOccurrence: 'more_than',
+    frequencyOccurrence,
     frequencyValue,
     period: {
-      isEver: true,
       definition: {
         unit: '',
         units: '',
         label: 'ever',
         suffix: ''
-      }
+      },
+      isEver: true
     }
   };
 
-  return <Component value={mockData} />;
+  return <Component value={filter} />;
 };
 
 export default {
-  title: 'System|Molecules|ActivationCriteriaHumanize'
+  title: 'System|Molecules|HumanizeActivationCriteria'
 };
