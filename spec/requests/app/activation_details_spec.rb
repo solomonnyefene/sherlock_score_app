@@ -36,33 +36,97 @@ RSpec.describe 'activation details' do
       end
       let(:profile) { fixtures.profile(score.id) }
 
-      before do
-        sign_in(user)
-        get url
+      before { sign_in(user) }
+
+      describe 'by default' do
+        before { get url }
+
+        it 'returns a 200' do
+          expect(response.status).to eq 200
+        end
+
+        it 'returns a count of matching accounts' do
+          expect(json[:total]).to eq 1
+        end
+
+        it 'returns the average activation rate' do
+          expect(json[:average_activation_rate]).to eq '1.0'
+        end
+
+        it 'returns the results as an array' do
+          expect(json[:results]).to match(kind_of(Array))
+        end
+
+        describe '->results' do
+          subject { json[:results].first }
+
+          it { should include(activation_rate: '1.0') }
+          it { should include(name: 'Test') }
+          it { should include(score: 1.0) }
+        end
       end
 
-      it 'returns a 200' do
-        expect(response.status).to eq 200
-      end
+      describe 'with 2 steps and 3 accounts' do
+        let!(:activation) do
+          create(:activation, score: score, scope: :account, steps: steps)
+        end
+        let!(:another_user) do
+          fixtures
+            .user('2')
+            .group(another_group)
+            .profiles(profile)
+            .events_all_time('visited site' => 1, signed_up: 1)
+        end
+        let(:another_group) do
+          fixtures
+            .group('another')
+            .traits(name: 'Another')
+            .calculations(score.id, score: 0.5)
+        end
+        let!(:inactive_user) do
+          fixtures
+            .user('3')
+            .group(inactive_group)
+            .profiles(profile)
+        end
+        let(:inactive_group) do
+          fixtures
+            .group('inactive')
+            .traits(name: 'Inactive')
+            .calculations(score.id, score: 0)
+        end
+        let(:steps) do
+          [
+            {
+              type: 'event',
+              event: 'visited site'
+            },
+            {
+              type: 'event',
+              event: 'signed_up'
+            }
+          ]
+        end
 
-      it 'returns a count of matching accounts' do
-        expect(json[:total]).to eq 1
-      end
+        before { get url }
 
-      it 'returns the average activation rate' do
-        expect(json[:average_activation_rate]).to eq '1.0'
-      end
+        it 'counts all accounts' do
+          expect(json[:total]).to eq 3
+        end
 
-      it 'returns the results as an array' do
-        expect(json[:results]).to match(kind_of(Array))
-      end
+        it 'returns the correct average activation' do
+          expect(json[:average_activation_rate]).to eq '0.5'
+        end
 
-      describe '->results' do
-        subject { json[:results].first }
+        it 'returns the distribution stats' do
+          expect(json[:distribution].length).to eq 3
+        end
 
-        it { should include(activation_rate: '1.0') }
-        it { should include(name: 'Test') }
-        it { should include(score: 1.0) }
+        describe '->distribution' do
+          subject { json[:distribution] }
+
+          it { should eq({ '0.0': 1, '0.5': 1, '1.0': 1 }) }
+        end
       end
     end
   end
