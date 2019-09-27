@@ -217,7 +217,7 @@ const inactiveText = ({
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
         'The good news is that there still might be time to get them on the right track.',
         <TopEvents activity={activity} events={topEvents90Days} />,
-        `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
+        <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
@@ -225,7 +225,7 @@ const inactiveText = ({
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
         'The good news is that there still might be time to get them on the right track.',
         <TopEvents activity={activity} events={topEvents90Days} />,
-        `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
+        <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       dormant: [
@@ -241,7 +241,7 @@ const inactiveText = ({
         `The bad news is that ${accountName} has not been active since ${lastSeen}. `,
         'The good news is that this is less than a month of inactivity - not a complete disaster.',
         <TopEvents activity={activity} events={topEvents90Days} />,
-        `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
+        <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
@@ -255,8 +255,7 @@ const inactiveText = ({
         `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
         'Surely a resurrection is in order.',
         <TopEvents activity={activity} events={topEventsAllTime} />,
-        `The last user to be active was ${lastActiveUser} on ${lastSeen}. `,
-        `${lastActiveUser ? `The last user to be active was ${lastActiveUser} on ${lastSeen}. ` : ''}`,
+        <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
       ]
     }
@@ -314,6 +313,11 @@ const TopEvents = ({ activity, events = [] }) => {
       {"."}
     </Body>
   );
+};
+
+const LastActiveUser = ({ user, lastSeen }) => {
+  if (!user || !lastSeen) return ''
+  return `The last user to be active was ${user} on ${lastSeen}. `
 };
 
 const Steps = ({ steps }) => (
