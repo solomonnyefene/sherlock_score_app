@@ -14,7 +14,7 @@ export const StoriesAccountSummary = () => {
     .subtract(number('First Seen (months ago)', 3), 'months')
     .valueOf();
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
-  const engagementPeriod = number('Engagement Period', 7);
+  const scoreLookback = number('Engagement Period', 7);
   const lastActiveUser = text('Last Active User', 'Larry Page');
   const topEvents = array('Top Events', ['connected to segment', 'segment saved']);
   return (
@@ -24,7 +24,7 @@ export const StoriesAccountSummary = () => {
       firstSeen,
       lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
       incompleteSteps,
-      engagementPeriod,
+      scoreLookback,
       lastActiveUser,
       topEvents90Days: topEvents,
       topEventsAllTime: topEvents

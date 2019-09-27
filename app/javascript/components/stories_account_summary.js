@@ -10,16 +10,16 @@ import Subheading from 'components/subheading';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// accountName      - A String for the account name.
-// activationRate   - A Float for the percentage of complete activation steps
-//                    for a user, eg. 0.5.
-// firstSeen        - An Integer of the createdAt timestamp for a user in
-//                    microseconds.
-// lastSeen         - A String of the date user last seen the app, with
-//                    format YYYY-MM-DD.
-// incompleteSteps  - An Array of Strings representing the incomplete steps
-//                    for the account activation.
-// engagementPeriod - An Integer of the score lookback (7, 30 or 60).
+// accountName     - A String for the account name.
+// activationRate  - A Float for the percentage of complete activation steps
+//                   for a user, eg. 0.5.
+// firstSeen       - An Integer of the createdAt timestamp for a user in
+//                   microseconds.
+// lastSeen        - A String of the date user last seen the app, with
+//                   format YYYY-MM-DD.
+// incompleteSteps - An Array of Strings representing the incomplete steps
+//                   for the account activation.
+// scoreLookback   - An Integer of the score lookback (7, 30 or 60).
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
@@ -28,7 +28,7 @@ export const StoriesAccountSummary = ({
   firstSeen,
   lastSeen,
   incompleteSteps,
-  engagementPeriod,
+  scoreLookback,
   lastActiveUser,
   topEvents90Days,
   topEventsAllTime
@@ -36,7 +36,7 @@ export const StoriesAccountSummary = ({
   const [expanded, setExpanded] = useState(false);
   const tenure = tenureState(firstSeen);
   const activation = activationState(activationRate);
-  const inactive = inactiveState({ lastSeen, engagementPeriod });
+  const inactive = inactiveState({ lastSeen, scoreLookback });
   return (
     <StoryContainer>
       <>
@@ -184,15 +184,15 @@ const tenureText = state => {
 // Private: Convert a String of last seen date into an Integer of
 //          number of days an account is inactive
 //
-// lastSeen         - A String of the date user last seen the app, with
-//                    format YYYY-MM-DD.
-// engagementPeriod - An Integer of the score lookback (7, 30 or 60).
+// lastSeen      - A String of the date user last seen the app, with
+//                 format YYYY-MM-DD.
+// scoreLookback - An Integer of the score lookback (7, 30 or 60).
 //
 // Return Integer
-const inactiveState = ({ lastSeen, engagementPeriod }) => {
+const inactiveState = ({ lastSeen, scoreLookback }) => {
   const lastActive = moment(lastSeen, 'YYYY-MM-DD');
   const daysDiff = moment().diff(lastActive, 'days');
-  return daysDiff > engagementPeriod ? daysDiff : 0;
+  return daysDiff > scoreLookback ? daysDiff : 0;
 };
 
 const inactiveText = ({ tenure, ...props }) => {
