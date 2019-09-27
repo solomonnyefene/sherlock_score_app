@@ -1724,18 +1724,18 @@
   resolved "https://registry.yarnpkg.com/@sindresorhus/is/-/is-0.7.0.tgz#9a06f4f137ee84d7df0460c1fdb1135ffa6c50fd"
   integrity sha512-ONhaKPIufzzrlNbqtWFFd+jlnemX6lJAgq9ZeiZtS7I1PIf/la7CW4m83rTXRnVnsMbW2k56pGYu7AUFJD9Pow==
 
-"@storybook/addon-a11y@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addon-a11y/-/addon-a11y-5.2.0-beta.19.tgz#43156cfcbd6b6288fd1066d5106a8a3878fbba46"
-  integrity sha512-ZAvzvW31RE5MjVgyCU6Rwp6jBrzZPY9xodfiOFlzXJl7eo1/J+I5shd63UcvJ7wJW3hRqyMZ37lFwm7SW5p5jg==
+"@storybook/addon-a11y@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addon-a11y/-/addon-a11y-5.2.1.tgz#4ab013ea7910189cdbfc2dbfecdd6c2dab5f04d8"
+  integrity sha512-DrS+FR8efOKVYjN1wtm0b1M9+FrPQeBAMSsStiQvgzJ67ixg56wjGd4Euen9xbIWfbKK5cs3HVnj22iwuePBow==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/api" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/components" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
-    axe-core "^3.2.2"
+    "@storybook/addons" "5.2.1"
+    "@storybook/api" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/components" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/theming" "5.2.1"
+    axe-core "^3.3.2"
     common-tags "^1.8.0"
     core-js "^3.0.1"
     global "^4.3.2"
@@ -1747,17 +1747,17 @@
     redux "^4.0.1"
     util-deprecate "^1.0.2"
 
-"@storybook/addon-actions@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addon-actions/-/addon-actions-5.2.0-beta.19.tgz#4239a99ccb00047e432b409bcb71825456d56214"
-  integrity sha512-7zMcDQlYINaX5FCMm8/C1+8uoH2PyaiqS/+NEyp1sCf0kPWEbLkJeZR91/dbOWSUORCgS81cX3FA1vrboPzc6A==
+"@storybook/addon-actions@5.2.1", "@storybook/addon-actions@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addon-actions/-/addon-actions-5.2.1.tgz#2096e7f938b289be48af6f0adfd620997e7a420c"
+  integrity sha512-tu4LGeRGAq+sLlsRPE1PzGyYU9JyM3HMLXnOCh5dvRSS8wnoDw1zQ55LPOXH6aoJGdsrvktiw+uTVf4OyN7ryg==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/api" "5.2.0-beta.19"
-    "@storybook/client-api" "5.2.0-beta.19"
-    "@storybook/components" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/api" "5.2.1"
+    "@storybook/client-api" "5.2.1"
+    "@storybook/components" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/theming" "5.2.1"
     core-js "^3.0.1"
     fast-deep-equal "^2.0.1"
     global "^4.3.2"
@@ -1767,15 +1767,15 @@
     react-inspector "^3.0.2"
     uuid "^3.3.2"
 
-"@storybook/addon-info@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addon-info/-/addon-info-5.2.0-beta.19.tgz#37afa4f4f9133b3668e5aebfbbad2945a7a293da"
-  integrity sha512-WescTA0mMegpJrlk5BA2sXeSJ+DveOkd+rAFk075nZ3DcfwnL9HZZXhT/z05dOIGnQNtyANITTLfhOlUMvd6tA==
+"@storybook/addon-info@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addon-info/-/addon-info-5.2.1.tgz#d3534ae6cb6ef2d0036522d5eb01aedf68751d40"
+  integrity sha512-/BLUXZT5UCayKaeglRZvkMiRzDrypUoWvDzYFDSBgYXfa9b2LJFYVEcwc6cC8Xtl5F225qXBPNnSNRnz7hDAeg==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/components" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/components" "5.2.1"
+    "@storybook/theming" "5.2.1"
     core-js "^3.0.1"
     global "^4.3.2"
     jsx-to-string "^1.4.0"
@@ -1789,17 +1789,17 @@
     react-lifecycles-compat "^3.0.4"
     util-deprecate "^1.0.2"
 
-"@storybook/addon-knobs@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addon-knobs/-/addon-knobs-5.2.0-beta.19.tgz#3fc864e4771e50f02a34b23a5101d33487f4309b"
-  integrity sha512-mYEvc1lh6/rsS3JYKbFBJ5UT27FX1NuF5VQJxeqvVO4N6RZUrTSzS8JP2s26qaeBQvN1WCqu+4luvo74wKxb6A==
+"@storybook/addon-knobs@5.2.1", "@storybook/addon-knobs@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addon-knobs/-/addon-knobs-5.2.1.tgz#6bc2f7e254ccce09d6f5136e9cce63cd808c9853"
+  integrity sha512-JCSqrGYyVVBNkudhvla7qc9m0/Mn1UMaMzIxH5kewEE1KWZcCkdXD5hDASN39pkn3mX1yyqveP8jiyIL9vVBLg==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/api" "5.2.0-beta.19"
-    "@storybook/client-api" "5.2.0-beta.19"
-    "@storybook/components" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/api" "5.2.1"
+    "@storybook/client-api" "5.2.1"
+    "@storybook/components" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/theming" "5.2.1"
     copy-to-clipboard "^3.0.8"
     core-js "^3.0.1"
     escape-html "^1.0.3"
@@ -1812,59 +1812,60 @@
     react-lifecycles-compat "^3.0.4"
     react-select "^3.0.0"
 
-"@storybook/addon-links@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addon-links/-/addon-links-5.2.0-beta.19.tgz#f71b1066eb9e13fe06425fbe9bccf15aff0a36d1"
-  integrity sha512-c+e6W8rXYYnsAVP5PmN2HmKbY3YwsQDCrEATAm4MI2aPUcuMS8BGvFBzGxT0eOCuxk2OHKClwcSAlDhyJLif6g==
+"@storybook/addon-links@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addon-links/-/addon-links-5.2.1.tgz#ec1fc92ed4d840ba758f40167c752f48562a906f"
+  integrity sha512-N5f+lzai+ctHfzHoYWECYsg3lKGJuqhkVctro46fHSW7s/GB8+l78nDcV7hDjNEXDES8QN5C1fPYihatdgpSJA==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/router" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/router" "5.2.1"
     common-tags "^1.8.0"
     core-js "^3.0.1"
     global "^4.3.2"
     prop-types "^15.7.2"
     qs "^6.6.0"
 
-"@storybook/addon-viewport@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addon-viewport/-/addon-viewport-5.2.0-beta.19.tgz#8e0579a25a302ed111b2951ed8dbe1ccd44fc8fa"
-  integrity sha512-dGNbg3Dpkj2f7OY8r5T0F8BMZXyFufqzreoG9NqZwkAYPig0bfgeu246psYe6xp1EkFFLSahe0B7JiZFw+Qtvg==
+"@storybook/addon-viewport@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addon-viewport/-/addon-viewport-5.2.1.tgz#3cc8ec9f2ee1dd0a474cb8dd47ecee8428defe77"
+  integrity sha512-RZU+l99X5SfvBfYbqAbgGgL95g19/dddPwlijLOqFcUlf+tk7WD08PRbizWlnRFZ15J0ytVgf256XSQoQ1oMCQ==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/api" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/components" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/api" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/components" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/theming" "5.2.1"
     core-js "^3.0.1"
     global "^4.3.2"
     memoizerific "^1.11.3"
     prop-types "^15.7.2"
     util-deprecate "^1.0.2"
 
-"@storybook/addons@5.2.0-beta.19", "@storybook/addons@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/addons/-/addons-5.2.0-beta.19.tgz#9cd80ca4cf0d14fd972c3ce225aa6d6a953feb69"
-  integrity sha512-6TiAs1tRM+TK+xAESyvaTpiQ6L8QnwhxeOGd9d2gEjW6HnDY3TaDx+TRAP52rHSbIpKzAAhV6/QmGHCmmP2F1A==
+"@storybook/addons@5.2.1", "@storybook/addons@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/addons/-/addons-5.2.1.tgz#6e52aa1fa2737e170fb675eb1fcceebd0a915a0b"
+  integrity sha512-kdx97tTKsMf/lBlT40uLYsHMF1J71mn2j41RNaCXmWw/PrKCDmiNfinemN2wtbwRSvGqb3q/BAqjKLvUtWynGg==
   dependencies:
-    "@storybook/api" "5.2.0-beta.19"
-    "@storybook/channels" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
+    "@storybook/api" "5.2.1"
+    "@storybook/channels" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/core-events" "5.2.1"
     core-js "^3.0.1"
     global "^4.3.2"
     util-deprecate "^1.0.2"
 
-"@storybook/api@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/api/-/api-5.2.0-beta.19.tgz#50a80dfd6515ab1445e68943807a48ed6246adc1"
-  integrity sha512-tTv4PNGDGR5Uzm9vWGdZXralBq7+ebA2zIPJkli/7x9+O7/BnY8vD0pUwGdhe7kfWRVgxVJaeB4iz2SGONCzpg==
+"@storybook/api@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/api/-/api-5.2.1.tgz#b9cd6639019e044a8ade6fb358cade79c0e3b5d3"
+  integrity sha512-EXN6sqkGHRuNq0W6BZXOlxe2I2dmN0yUdQLiUOpzH2I3mXnVHpad/0v76dRc9fZbC4LaYUSxR8lBTr0rqIb4mA==
   dependencies:
-    "@storybook/channels" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/router" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/channels" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/router" "5.2.1"
+    "@storybook/theming" "5.2.1"
     core-js "^3.0.1"
     fast-deep-equal "^2.0.1"
     global "^4.3.2"
@@ -1878,35 +1879,35 @@
     telejson "^2.2.2"
     util-deprecate "^1.0.2"
 
-"@storybook/channel-postmessage@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/channel-postmessage/-/channel-postmessage-5.2.0-beta.19.tgz#081658fa40b39de111df6aa0b50076dab9de141f"
-  integrity sha512-fj/mGNZsY289j4H95r7xFm8R2PIPbIMozQo9aotopyXXL7yXk6DFkWZNgf6HK9KG/kfJCB1dkknCDe2uIjqNDw==
+"@storybook/channel-postmessage@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/channel-postmessage/-/channel-postmessage-5.2.1.tgz#85541f926d61eedbe2a687bb394d37fc06252751"
+  integrity sha512-gmnn9qU1iLCpfF6bZuEM3QQOZsAviWeIpiezjrd/qkxatgr3qtbXd4EoZpcVuQw314etarWtNxVpcX6PXcASjQ==
   dependencies:
-    "@storybook/channels" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
+    "@storybook/channels" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
     core-js "^3.0.1"
     global "^4.3.2"
     telejson "^2.2.2"
 
-"@storybook/channels@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/channels/-/channels-5.2.0-beta.19.tgz#0f30f3fb2b5e52644a76c0300203d0d8776fbbc6"
-  integrity sha512-rBBNSBp2ouIUOqT/U+fmxAPQPutV9VmqRhfOjF7G01nkdRhALUhxkOp7sOhNyDoKk16ggVuujDzIq0ipNbyfLg==
+"@storybook/channels@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/channels/-/channels-5.2.1.tgz#e5e35f6d9fb1b1fba4f18b171f31d5f6540f3bef"
+  integrity sha512-AsF/Hwx91SDOgiOGOBSWS8EJAgqVm939n2nkfdLSJQQmX5EdPRAc3EIE3f13tyQub2yNx0OR4UzQDWgjwfVsEQ==
   dependencies:
     core-js "^3.0.1"
 
-"@storybook/client-api@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/client-api/-/client-api-5.2.0-beta.19.tgz#7b5e6cbc1d9728792f44fb19204d09c01152f643"
-  integrity sha512-IT0IXDcKDgQrImojcqQ2IK+teoBLI5socQz9V0smLVIrhfO1DMBUNccyAd2Wn3ID13XPonXPgdXEQb14f0NOGw==
+"@storybook/client-api@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/client-api/-/client-api-5.2.1.tgz#bdd335187279a4ab45e20d6d5e9131e5f7098acf"
+  integrity sha512-VxexqxrbORCGqwx2j0/91Eu1A/vq+rSVIesWwzIowmoLfBwRwDdskO20Yn9U7iMSpux4RvHGF6y1Q1ZtnXm9aA==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/channel-postmessage" "5.2.0-beta.19"
-    "@storybook/channels" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/router" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/channel-postmessage" "5.2.1"
+    "@storybook/channels" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/router" "5.2.1"
     common-tags "^1.8.0"
     core-js "^3.0.1"
     eventemitter3 "^4.0.0"
@@ -1917,20 +1918,20 @@
     qs "^6.6.0"
     util-deprecate "^1.0.2"
 
-"@storybook/client-logger@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/client-logger/-/client-logger-5.2.0-beta.19.tgz#463c5fe17c2844f2759b332d8d81c8dd708ac20c"
-  integrity sha512-kUZSu1HawRaVk7sZBqtfpkHr7X2KnP43oH5viVvGDTQ9sX8EXlx96rJHuJUq9NRdMkF4MHRa05nvePE53HbydA==
+"@storybook/client-logger@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/client-logger/-/client-logger-5.2.1.tgz#5c1f122b65386f04a6ad648808dfa89f2d852d7a"
+  integrity sha512-wzxSE9t3DaLCdd/gnGFnjevmYRZ92F3TEwhUP/QDXM9cZkNsRKHkjE61qjiO5aQPaZQG6Ea9ayWEQEMgZXDucg==
   dependencies:
     core-js "^3.0.1"
 
-"@storybook/components@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/components/-/components-5.2.0-beta.19.tgz#4752c8b553a63040c8d6ca7c0df9252dac106f55"
-  integrity sha512-lIPWkLPYkPe7gRC8dHQjGN5HRy0TtX5WrcwTxG1j2bl8sRcO7EbeXfJIX4RypQSqwOz4z2JmvneHI9/ZaeEVJg==
+"@storybook/components@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/components/-/components-5.2.1.tgz#a4519c5d435c2c25c481e2b64a768e1e568a223f"
+  integrity sha512-cik5J/mTm1b1TOI17qM+2Mikk3rjb3SbBD4WlNz3Zvn+Hw0ukgbx6kQwVBgujhMlDtsHreidyEgIg4TM13S0Tg==
   dependencies:
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/theming" "5.2.1"
     "@types/react-syntax-highlighter" "10.1.0"
     core-js "^3.0.1"
     global "^4.3.2"
@@ -1948,32 +1949,32 @@
     react-textarea-autosize "^7.1.0"
     simplebar-react "^1.0.0-alpha.6"
 
-"@storybook/core-events@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/core-events/-/core-events-5.2.0-beta.19.tgz#388eb2e9a67ecba71ea1ecdac7479f9cba2093a3"
-  integrity sha512-d9WogHU49H3GtGZCmyQcWQm5f8WBrsvqoDaQtDGFoIbWYK4JdikkynWnch3VdN6p14F3Pn5xqQIfJHBm3OEvwQ==
+"@storybook/core-events@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/core-events/-/core-events-5.2.1.tgz#bc28d704938d26dd544d0362d38ef08e8cfed916"
+  integrity sha512-AIYV/I+baQ0KxvEM7QAKqUedLn2os0XU9HTdtfZJTC3U9wjmR2ah2ScD6T0n7PBz3MderkvZG6dNjs9h8gRquQ==
   dependencies:
     core-js "^3.0.1"
 
-"@storybook/core@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/core/-/core-5.2.0-beta.19.tgz#14e8a0ead4e95f7c4aed4f702799c5d2f8af0958"
-  integrity sha512-Pma00vpK9eOdbRAUBbNZCd4FXLeJr5J/7hjl2h0rIJGItFlF4DmzNzGW9vzdbxgVY//AAxVT3BLe6VwN13SN0w==
+"@storybook/core@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/core/-/core-5.2.1.tgz#3aa17c6fa9b02704723501d32884453869e3c06c"
+  integrity sha512-mGGvN3GWeLxZ9lYZ4IuD1IoJD+cn6XXm2Arzw+k6KEtJJDFrC5SjESTDGLVFienX5s2tgH4FjYb9Ps9sKfhHlg==
   dependencies:
     "@babel/plugin-proposal-class-properties" "^7.3.3"
     "@babel/plugin-proposal-object-rest-spread" "^7.3.2"
     "@babel/plugin-syntax-dynamic-import" "^7.2.0"
     "@babel/plugin-transform-react-constant-elements" "^7.2.0"
     "@babel/preset-env" "^7.4.5"
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/channel-postmessage" "5.2.0-beta.19"
-    "@storybook/client-api" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/node-logger" "5.2.0-beta.19"
-    "@storybook/router" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
-    "@storybook/ui" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/channel-postmessage" "5.2.1"
+    "@storybook/client-api" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/node-logger" "5.2.1"
+    "@storybook/router" "5.2.1"
+    "@storybook/theming" "5.2.1"
+    "@storybook/ui" "5.2.1"
     airbnb-js-shims "^1 || ^2"
     ansi-to-html "^0.6.11"
     autoprefixer "^9.4.9"
@@ -2022,16 +2023,17 @@
     shelljs "^0.8.3"
     style-loader "^0.23.1"
     terser-webpack-plugin "^1.2.4"
+    unfetch "^4.1.0"
     url-loader "^2.0.1"
     util-deprecate "^1.0.2"
     webpack "^4.33.0"
     webpack-dev-middleware "^3.7.0"
     webpack-hot-middleware "^2.25.0"
 
-"@storybook/node-logger@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/node-logger/-/node-logger-5.2.0-beta.19.tgz#0c211b04680da109a60f74ef5654a8cdb19be2f1"
-  integrity sha512-WTJZcQhnYXL6+8XLeM02vMYLn3wqSIToUeu4hkjfiW6VPKmcdj4lezg8nQs5EFS6jO61BV3d7fRU2wCz0WgW3Q==
+"@storybook/node-logger@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/node-logger/-/node-logger-5.2.1.tgz#00d8c0dc9dfd482e7d1d244a59c46726c6b761d9"
+  integrity sha512-rz+snXZyKwTegKEf15w4uaFWIKpgaWzTw+Ar8mxa+mX7C2DP65TOc+JGYZ7lsXdred+0WP0DhnmhGu2cX8z3lA==
   dependencies:
     chalk "^2.4.2"
     core-js "^3.0.1"
@@ -2039,17 +2041,17 @@
     pretty-hrtime "^1.0.3"
     regenerator-runtime "^0.12.1"
 
-"@storybook/react@^5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/react/-/react-5.2.0-beta.19.tgz#4c9691f18c3d859eb11658ff463f1139d8fd29f0"
-  integrity sha512-7Cx6YupU52qOcksvyJnNmLcdi1a43dp2waROWfGy2O9aqOxOiSQIlIAtGVhko2uWORtWLDfmePhcRCSoakxqtw==
+"@storybook/react@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/react/-/react-5.2.1.tgz#860970fa8f0d49967862b496af4ef3712f0b96dd"
+  integrity sha512-brUG8iK2+1Fk5VFZWpAoSokCx21MaPX1zSAVA+Z/Ia0I0sFfurhpQgAGlVePTy9r7dtEEEdniZVtJOH/tHqk4Q==
   dependencies:
     "@babel/plugin-transform-react-constant-elements" "^7.2.0"
     "@babel/preset-flow" "^7.0.0"
     "@babel/preset-react" "^7.0.0"
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/core" "5.2.0-beta.19"
-    "@storybook/node-logger" "5.2.0-beta.19"
+    "@storybook/addons" "5.2.1"
+    "@storybook/core" "5.2.1"
+    "@storybook/node-logger" "5.2.1"
     "@svgr/webpack" "^4.0.3"
     babel-plugin-add-react-displayname "^0.0.5"
     babel-plugin-named-asset-import "^0.3.1"
@@ -2066,15 +2068,16 @@
     semver "^6.0.0"
     webpack "^4.33.0"
 
-"@storybook/router@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/router/-/router-5.2.0-beta.19.tgz#66a0421f82e743ab2f05ca44a7d60745ee651b2e"
-  integrity sha512-SvKfA1fj76qSlsYP+oBaZ/gRLowsUn1ihGnaafSXpYnpUtq45O84tjA5DyVx19ox2jrsB/x4CL2KnqWovglFmg==
+"@storybook/router@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/router/-/router-5.2.1.tgz#9c49df79343d3be10c7f984858fb5c9ae3eb7491"
+  integrity sha512-Mlk275cyPoKtnP4DwQ5D8gTfnaRPL6kDZOSn0wbTMa6pQOfYKgJsa7tjzeAtZuZ/j8hKI4gAfT/auMgH6g+94A==
   dependencies:
     "@reach/router" "^1.2.1"
     "@types/reach__router" "^1.2.3"
     core-js "^3.0.1"
     global "^4.3.2"
+    lodash "^4.17.11"
     memoizerific "^1.11.3"
     qs "^6.6.0"
 
@@ -2089,14 +2092,14 @@
     shelljs "^0.8.1"
     yargs "^11.0.0"
 
-"@storybook/theming@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/theming/-/theming-5.2.0-beta.19.tgz#18807e3ffc8a298b62b55290d0a1fdb99194850a"
-  integrity sha512-W8fxxNMIzHuWd95k47c2C4Vun1sPFhl1R3IvuJPzCxl3UUgQCNFQFgKDmbiMYOCZKJfPUFno3KR358sVjgnxAA==
+"@storybook/theming@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/theming/-/theming-5.2.1.tgz#913e383632e4702035a107c2cc5e5cb27231b389"
+  integrity sha512-lbAfcyI7Tx8swduIPmlu/jdWzqTBN/v82IEQbZbPR4LS5OHRPmhXPNgFGrcH4kFAiD0GoezSsdum1x0ZZpsQUQ==
   dependencies:
     "@emotion/core" "^10.0.14"
     "@emotion/styled" "^10.0.14"
-    "@storybook/client-logger" "5.2.0-beta.19"
+    "@storybook/client-logger" "5.2.1"
     common-tags "^1.8.0"
     core-js "^3.0.1"
     deep-object-diff "^1.1.0"
@@ -2107,19 +2110,21 @@
     prop-types "^15.7.2"
     resolve-from "^5.0.0"
 
-"@storybook/ui@5.2.0-beta.19":
-  version "5.2.0-beta.19"
-  resolved "https://registry.yarnpkg.com/@storybook/ui/-/ui-5.2.0-beta.19.tgz#baafc7637b2f4090ca0c7adcd5e20297c871e120"
-  integrity sha512-6cktJnRlL5BANkc4AZRWbIuGPN1xXOqX6AiJQTDo/4ND3kbgXz4UNVL+gQafDQaUy2hVQrmm0Yk9SY0R4+HqUw==
+"@storybook/ui@5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@storybook/ui/-/ui-5.2.1.tgz#ceba1657a232efd10f839027f8ae274e370c89f6"
+  integrity sha512-h6Yf1ro/nZcz4nQAU+eSVPxVmpqv7uT7RMb3Vz+VLTY59IEA/sWcoIgA4MIxwf14nVcWOqSmVBJzNKWwc+NGJw==
   dependencies:
-    "@storybook/addons" "5.2.0-beta.19"
-    "@storybook/api" "5.2.0-beta.19"
-    "@storybook/channels" "5.2.0-beta.19"
-    "@storybook/client-logger" "5.2.0-beta.19"
-    "@storybook/components" "5.2.0-beta.19"
-    "@storybook/core-events" "5.2.0-beta.19"
-    "@storybook/router" "5.2.0-beta.19"
-    "@storybook/theming" "5.2.0-beta.19"
+    "@storybook/addon-actions" "5.2.1"
+    "@storybook/addon-knobs" "5.2.1"
+    "@storybook/addons" "5.2.1"
+    "@storybook/api" "5.2.1"
+    "@storybook/channels" "5.2.1"
+    "@storybook/client-logger" "5.2.1"
+    "@storybook/components" "5.2.1"
+    "@storybook/core-events" "5.2.1"
+    "@storybook/router" "5.2.1"
+    "@storybook/theming" "5.2.1"
     copy-to-clipboard "^3.0.8"
     core-js "^3.0.1"
     core-js-pure "^3.0.1"
@@ -2135,7 +2140,7 @@
     qs "^6.6.0"
     react "^16.8.3"
     react-dom "^16.8.3"
-    react-draggable "^3.1.1"
+    react-draggable "^3.3.2"
     react-helmet-async "^1.0.2"
     react-hotkeys "2.0.0-pre4"
     react-sizeme "^2.6.7"
@@ -2963,10 +2968,10 @@ aws4@^1.8.0:
   resolved "https://registry.yarnpkg.com/aws4/-/aws4-1.8.0.tgz#f0e003d9ca9e7f59c7a508945d7b2ef9a04a542f"
   integrity sha512-ReZxvNHIOv88FlT7rxcXIIC0fPt4KZqZbOlivyWtXLt8ESx84zd3kMC6iK5jVeS2qt+g7ftS7ye4fi06X5rtRQ==
 
-axe-core@^3.2.2:
-  version "3.3.1"
-  resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-3.3.1.tgz#3d1fa78cca8ead1b78c350581501e4e37b97b826"
-  integrity sha512-gw1T0JptHPF4AdLLqE8yQq3Z7YvsYkpFmFWd84r6hnq/QoKRr8icYHFumhE7wYl5TVIHgVlchMyJsAYh0CfwCQ==
+axe-core@^3.3.2:
+  version "3.3.2"
+  resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-3.3.2.tgz#7baf3c55a5cf1621534a2c38735f5a1bf2f7e1a8"
+  integrity sha512-lRdxsRt7yNhqpcXQk1ao1BL73OZDzmFCWOG0mC4tGR/r14ohH2payjHwCMQjHGbBKm924eDlmG7utAGHiX/A6g==
 
 axios@^0.18.1:
   version "0.18.1"
@@ -10922,10 +10927,10 @@ react-dom@^16.8.0, react-dom@^16.8.3:
     prop-types "^15.6.2"
     scheduler "^0.13.6"
 
-react-draggable@^3.1.1:
-  version "3.3.0"
-  resolved "https://registry.yarnpkg.com/react-draggable/-/react-draggable-3.3.0.tgz#2ed7ea3f92e7d742d747f9e6324860606cd4d997"
-  integrity sha512-U7/jD0tAW4T0S7DCPK0kkKLyL0z61sC/eqU+NUfDjnq+JtBKaYKDHpsK2wazctiA4alEzCXUnzkREoxppOySVw==
+react-draggable@^3.3.2:
+  version "3.3.2"
+  resolved "https://registry.yarnpkg.com/react-draggable/-/react-draggable-3.3.2.tgz#966ef1d90f2387af3c2d8bd3516f601ea42ca359"
+  integrity sha512-oaz8a6enjbPtx5qb0oDWxtDNuybOylvto1QLydsXgKmwT7e3GXC2eMVDwEMIUYJIFqVG72XpOv673UuuAq6LhA==
   dependencies:
     classnames "^2.2.5"
     prop-types "^15.6.0"
@@ -13268,6 +13273,11 @@ unescape@^1.0.1:
   integrity sha512-O0+af1Gs50lyH1nUu3ZyYS1cRh01Q/kUKatTOkSs7jukXE6/NebucDVxyiDsA9AQ4JC1V1jUH9EO8JX2nMDgGQ==
   dependencies:
     extend-shallow "^2.0.1"
+
+unfetch@^4.1.0:
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/unfetch/-/unfetch-4.1.0.tgz#6ec2dd0de887e58a4dee83a050ded80ffc4137db"
+  integrity sha512-crP/n3eAPUJxZXM9T80/yv0YhkTEx2K1D3h7D1AJM6fzsWZrxdyRuLN0JH/dkZh1LNH8LxCnBzoPFCPbb2iGpg==
 
 unherit@^1.0.4:
   version "1.1.2"
