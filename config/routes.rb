@@ -84,6 +84,7 @@ Rails.application.routes.draw do
         resource :frequencies, only: :show
       end
 
+      resource :activation_detail, only: :show
       resource :adoptions, only: :show
       resource :segmentation, only: :show
 

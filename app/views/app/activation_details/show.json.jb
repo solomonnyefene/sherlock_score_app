@@ -1,0 +1,3 @@
+{
+  account_count: @details&.count
+}
