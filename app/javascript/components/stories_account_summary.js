@@ -209,9 +209,9 @@ const inactiveText = ({
   topEvents90Days,
   topEventsAllTime
 }) => {
-  const simplifiedTenure = tenure === 'new' || tenure === 'young' ? 'newOrYoung' : tenure;
+  const simplifiedTenure = tenure === 'mature' ? tenure : 'default';
   return {
-    newOrYoung: {
+    default: {
       inactive: [
         `Not a good start for ${accountName}. `,
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
