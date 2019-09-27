@@ -103,7 +103,7 @@ const StoryList = props => (
 const TenureAndActivation = ({
   activationRate,
   firstSeen,
-  incompleteSteps
+  incompleteSteps = []
 }) => {
   const activation = activationState(activationRate);
   const tenure = tenureState(firstSeen);
