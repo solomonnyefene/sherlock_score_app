@@ -138,8 +138,8 @@ const Inactive = props => {
 };
 
 const TenureAndActivation = ({
-  activationRate,
-  firstSeen,
+  tenure,
+  activation,
   incompleteSteps = []
 }) => {
   const text = [];
