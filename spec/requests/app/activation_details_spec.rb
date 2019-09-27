@@ -20,13 +20,20 @@ RSpec.describe 'activation details' do
     end
 
     describe 'when authenticated' do
+      let!(:activation) { create(:activation, score: score, scope: :account) }
       let!(:tracked_user) do
         fixtures
           .user('1')
           .group(group)
           .profiles(profile)
+          .events_all_time('visited site' => 1)
       end
-      let(:group) { fixtures.group('test') }
+      let(:group) do
+        fixtures
+          .group('test')
+          .traits(name: 'Test')
+          .calculations(score.id, score: 1)
+      end
       let(:profile) { fixtures.profile(score.id) }
 
       before do
@@ -39,7 +46,23 @@ RSpec.describe 'activation details' do
       end
 
       it 'returns a count of matching accounts' do
-        expect(json[:account_count]).to eq 1
+        expect(json[:total]).to eq 1
+      end
+
+      it 'returns the average activation rate' do
+        expect(json[:average_activation_rate]).to eq '1.0'
+      end
+
+      it 'returns the results as an array' do
+        expect(json[:results]).to match(kind_of(Array))
+      end
+
+      describe '->results' do
+        subject { json[:results].first }
+
+        it { should include(activation_rate: '1.0') }
+        it { should include(name: 'Test') }
+        it { should include(score: 1.0) }
       end
     end
   end

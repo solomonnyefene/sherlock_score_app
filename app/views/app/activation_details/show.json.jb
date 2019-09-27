@@ -1,3 +1,5 @@
 {
-  account_count: @details&.count
+  average_activation_rate: @summary['avg_activation_rate'],
+  results: @list,
+  total: @summary['total_groups']
 }

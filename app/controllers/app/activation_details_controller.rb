@@ -4,9 +4,24 @@ module App
 
     def show
       score.product.query do |query|
-        @details = query.groups(
+        @summary = query.group_summary(
           profile_id: score.id,
-          profile_only: true
+          profile_only: true,
+          include: {
+            avg_activation_rate: true,
+            total_groups: true
+          }
+        ).first
+
+        @list = query.groups(
+          profile_id: score.id,
+          profile_only: true,
+          include: {
+            activation_rate: true,
+            id: true,
+            name: true,
+            score: true
+          }
         ).all
       end
     end
