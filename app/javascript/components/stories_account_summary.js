@@ -148,7 +148,7 @@ const TenureAndActivation = ({
   return (
     <StoryItem>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
-      {incompleteSteps.length > 0 && (
+      {incompleteSteps && incompleteSteps.length > 0 && (
         <IncompleteSteps
           activation={activation}
           incompleteSteps={incompleteSteps}
