@@ -30,8 +30,8 @@
       default: segment.default,
     }
   end,
-  top_events_90_days: @account[:top_events_90_days],
-  top_events_all_time: @account[:top_events_all_time],
+  top_events_90_days: @account[:top_events_90_days]&.split(','),
+  top_events_all_time: @account[:top_events_all_time]&.split(','),
   total_active_people_count: @account[:active_users].to_i,
   total_people_count: @account[:profile_users].to_i,
   traits: @traits

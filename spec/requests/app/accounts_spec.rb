@@ -131,13 +131,13 @@ RSpec.describe 'app/accounts' do
       describe '->top_events_90_days' do
         subject { json[:top_events_90_days] }
 
-        it { should eq 'visited site' }
+        it { should eq ['visited site'] }
       end
 
       describe '->top_events_all_time' do
         subject { json[:top_events_all_time] }
 
-        it { should eq 'visited site' }
+        it { should eq ['visited site'] }
       end
     end
   end
