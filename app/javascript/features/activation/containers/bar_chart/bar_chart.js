@@ -16,7 +16,7 @@ const barColors = [
   '#14CC84'
 ];
 
-const BarChart = ({ criteria }) => {
+const BarChart = ({ criteria, containerStyle }) => {
   const findBiggerValue = data =>
     data.reduce(
       (max, item) => (item.value > max ? item.value : max),
@@ -41,7 +41,7 @@ const BarChart = ({ criteria }) => {
   };
 
   return (
-    <Container>
+    <Container style={containerStyle}>
       {criteria.map(({ percentage, value, id }, index) => (
         <ChartBar
           style={{ marginRight: index === criteria.length - 1 ? '0' : '10px' }}
@@ -60,7 +60,6 @@ const Container = props => (
   <div
     css={{
       display: 'flex',
-      height: '100%',
       justifyContent: 'space-between',
       alignItems: 'flex-end'
     }}

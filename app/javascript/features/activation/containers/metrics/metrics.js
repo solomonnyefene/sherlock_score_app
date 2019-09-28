@@ -3,26 +3,42 @@ import React from 'react';
 import BarChart from 'features/activation/containers/bar_chart/bar_chart';
 import InfoHeader from 'features/activation/components/details/info_header';
 
-const Metrics = ({ data }) => {
+const Metrics = ({ data, style }) => {
   const { totalAccounts, averageActivation, barData } = data;
   return (
-    <div>
+    <Container style={style}>
       <InfoContainer>
         <InfoHeader label="Accounts" info={totalAccounts} />
         <InfoHeader label="Average Activation" info={averageActivation} />
       </InfoContainer>
-      <Title>Activation distribution</Title>
       <BarContainer>
-        <BarChart criteria={barData} />
+        <Title>Activation distribution</Title>
+        <BarChart containerStyle={{ height: '350px' }} criteria={barData} />
       </BarContainer>
-    </div>
+    </Container>
   );
 };
+
+const Container = props => (
+  <div
+    css={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      backgroundColor: '#ffffff',
+      borderStyle: 'solid',
+      borderWidth: '2px',
+      borderColor: '#dddddd'
+    }}
+    {...props}
+  />
+);
 
 const InfoContainer = props => (
   <section
     css={{
       display: 'flex',
+      width: '100%',
       justifyContent: 'flex-start'
     }}
     {...props}
@@ -32,7 +48,8 @@ const InfoContainer = props => (
 const BarContainer = props => (
   <section
     css={{
-      height: '600px'
+      width: '90%',
+      margin: '2em 0'
     }}
     {...props}
   />
@@ -42,7 +59,7 @@ const Title = props => (
   <h4
     css={{
       fontFamily: "'Proxima Nova', 'Lato', sans-serif",
-      margin: '3em 0 0 0'
+      marginBottom: '1em'
     }}
     {...props}
   />
