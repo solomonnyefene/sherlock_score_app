@@ -39,8 +39,9 @@ const Container = props => (
   <div
     css={{
       display: 'flex',
-      justifyContent: 'space-around',
+      padding: '2em 5%',
       alignItems: 'flex-start',
+      justifyContent: 'space-between',
       backgroundColor: '#ffffff',
       borderStyle: 'solid',
       borderWidth: '2px',
