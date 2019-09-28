@@ -13,7 +13,8 @@ import Button from 'components/button_with_icon';
 import PageTitle from 'components/page_title';
 import Filter from '../breakdown/breakdown_filters';
 import GroupButton from 'components/group_button';
-import Metrics from '../metrics/metrics'
+import Metrics from '../metrics/metrics';
+import Spreadsheet from '../spreadsheet/spreadsheet';
 import styles from './activation_details.module.scss';
 
 // @TODO: Remove Mock Data
@@ -27,6 +28,79 @@ const metricsMockData = {
     { id: 4, percentage: 60, value: 83 },
     { id: 5, percentage: 80, value: 66 },
     { id: 5, percentage: 100, value: 20 }
+  ]
+};
+
+const spreadSheetMockData = {
+  criteriaData: [
+    { id: 1, percentage: 0 },
+    { id: 2, percentage: 20 },
+    { id: 3, percentage: 40 },
+    { id: 4, percentage: 60 },
+    { id: 5, percentage: 80 },
+    { id: 6, percentage: 100 }
+  ],
+  criteriaList: [
+    {
+      percentage: '25%',
+      info: {
+        type: 'activation_criteria',
+        filter: {
+          criteria: 'invited teammate',
+          frequencyOccurrence: 'more_than',
+          frequencyValue: 1,
+          period: {
+            isEver: true,
+            definition: {
+              unit: '',
+              units: '',
+              label: 'ever',
+              suffix: ''
+            }
+          }
+        }
+      }
+    },
+    {
+      percentage: '55%',
+      info: {
+        type: 'activation_criteria',
+        filter: {
+          criteria: 'connected data',
+          frequencyOccurrence: 'at_least',
+          frequencyValue: 1,
+          period: {
+            isEver: true,
+            definition: {
+              unit: '',
+              units: '',
+              label: 'ever',
+              suffix: ''
+            }
+          }
+        }
+      }
+    },
+    {
+      percentage: '50%',
+      info: {
+        type: 'activation_criteria',
+        filter: {
+          criteria: 'saved score',
+          frequencyOccurrence: 'more_than',
+          frequencyValue: 2,
+          period: {
+            isEver: true,
+            definition: {
+              unit: '',
+              units: '',
+              label: 'ever',
+              suffix: ''
+            }
+          }
+        }
+      }
+    }
   ]
 };
 
@@ -154,6 +228,7 @@ class ActivationDetails extends React.Component {
           {this.renderHeader()}
           <Filter />
           <Metrics style={{ marginTop: '1em' }} data={metricsMockData} />
+          <Spreadsheet data={spreadSheetMockData} />
         </div>
       </div>
     );
