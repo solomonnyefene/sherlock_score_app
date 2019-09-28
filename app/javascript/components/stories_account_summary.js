@@ -1,8 +1,8 @@
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
 import React, { useState } from 'react';
-import moment from 'moment';
 import Subheading from 'components/subheading';
+import moment from 'moment';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -26,10 +26,10 @@ export const StoriesAccountSummary = ({
   accountName,
   activationRate,
   firstSeen,
-  lastSeen,
   incompleteSteps,
-  scoreLookback,
   lastActiveUser,
+  lastSeen,
+  scoreLookback,
   topEvents90Days,
   topEventsAllTime
 }) => {
@@ -55,26 +55,24 @@ export const StoriesAccountSummary = ({
         {expanded && (
           <Container>
             <StoryList>
-              {activity === 'active'
-                ? (
-                  <TenureAndActivation
-                    tenure={tenure}
-                    activation={activation}
-                    incompleteSteps={incompleteSteps}
-                  />
-                ) : (
-                  <Inactive
-                    accountName={accountName}
-                    tenure={tenure}
-                    activity={activity}
-                    inactiveFor={inactiveFor}
-                    lastSeen={lastSeen}
-                    lastActiveUser={lastActiveUser}
-                    topEvents90Days={topEvents90Days}
-                    topEventsAllTime={topEventsAllTime}
-                  />
-                )
-              }
+              {activity === 'active' ? (
+                <TenureAndActivation
+                  activation={activation}
+                  incompleteSteps={incompleteSteps}
+                  tenure={tenure}
+                />
+              ) : (
+                <Inactive
+                  accountName={accountName}
+                  activity={activity}
+                  inactiveFor={inactiveFor}
+                  lastActiveUser={lastActiveUser}
+                  lastSeen={lastSeen}
+                  tenure={tenure}
+                  topEvents90Days={topEvents90Days}
+                  topEventsAllTime={topEventsAllTime}
+                />
+              )}
             </StoryList>
           </Container>
         )}
@@ -132,29 +130,30 @@ const Inactive = props => {
   const text = inactiveText(props);
   return (
     <StoryItem>
-      <Subheading>{text}</Subheading>
+      <Subheading>
+        Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
+        {props.accountName}.
+      </Subheading>
+      <Body>{text}</Body>
     </StoryItem>
   );
 };
 
-const TenureAndActivation = ({
-  tenure,
-  activation,
-  incompleteSteps = []
-}) => {
+const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   const text = [];
   text.push(tenureText(tenure));
   text.push(activationText({ activation, tenure }));
   return (
     <StoryItem>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
-      {incompleteSteps && incompleteSteps.length > 0 && (
-        <IncompleteSteps
-          activation={activation}
-          incompleteSteps={incompleteSteps}
-          tenure={tenure}
-        />
-      )}
+      {incompleteSteps &&
+        incompleteSteps.length > 0 && (
+          <IncompleteSteps
+            activation={activation}
+            incompleteSteps={incompleteSteps}
+            tenure={tenure}
+          />
+        )}
     </StoryItem>
   );
 };
@@ -193,11 +192,11 @@ const tenureText = state => {
 const activityState = ({ lastSeen, scoreLookback }) => {
   const lastActive = moment(lastSeen, 'YYYY-MM-DD');
   const daysDiff = moment().diff(lastActive, 'days');
-  if (daysDiff < scoreLookback) return ['active', null]
-  if (daysDiff < (scoreLookback + 30)) return ['inactive', daysDiff]
-  if (daysDiff < (scoreLookback + 60)) return ['stagnant', daysDiff]
-  return ['dormant', daysDiff]
-}
+  if (daysDiff < scoreLookback) return ['active', null];
+  if (daysDiff < scoreLookback + 30) return ['inactive', daysDiff];
+  if (daysDiff < scoreLookback + 60) return ['stagnant', daysDiff];
+  return ['dormant', daysDiff];
+};
 
 const inactiveText = ({
   accountName,
@@ -213,26 +212,27 @@ const inactiveText = ({
   return {
     default: {
       inactive: [
-        `Not a good start for ${accountName}. `,
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
-        'The good news is that there still might be time to get them on the right track.',
+        'The good news is that there still might be time to get them on the right track. ',
         <TopEvents activity={activity} events={topEvents90Days} />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
-        `Not a good start for ${accountName}. `,
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
-        'The good news is that there still might be time to get them on the right track.',
+        'The good news is that there still might be time to get them on the right track. ',
         <TopEvents activity={activity} events={topEvents90Days} />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       dormant: [
-        `Not looking good for ${accountName}. `,
         `They have not been active for ${inactiveFor} days. `,
         'At this stage in their maturity, this is a grave sign. ',
-        `${lastActiveUser ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}. `: ''}`,
+        `${
+          lastActiveUser
+            ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}. `
+            : ''
+        }`,
         'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
       ]
     },
@@ -249,11 +249,11 @@ const inactiveText = ({
         'You should be hearing the sirens calling in the distance. ',
         'If you would like to save this account, you should probably reach out to ',
         `${lastActiveUser} who was the last one active (on ${lastSeen}). `,
-        'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       dormant: [
         `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
-        'Surely a resurrection is in order.',
+        'Surely a resurrection is in order. ',
         <TopEvents activity={activity} events={topEventsAllTime} />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
@@ -310,14 +310,14 @@ const TopEvents = ({ activity, events = [] }) => {
     <Body>
       {text}
       <Steps steps={events} />
-      {"."}
+      {'.'}
     </Body>
   );
 };
 
 const LastActiveUser = ({ user, lastSeen }) => {
-  if (!user || !lastSeen) return ''
-  return `The last user to be active was ${user} on ${lastSeen}. `
+  if (!user || !lastSeen) return '';
+  return `The last user to be active was ${user} on ${lastSeen}. `;
 };
 
 const Steps = ({ steps }) => (
@@ -394,8 +394,7 @@ const stepsText = ({ activation, tenure }) => {
   }[tenure][activation];
 };
 
-const eventsText = ({ activity }) =>  (
+const eventsText = ({ activity }) =>
   activity === 'dormant'
     ? 'When this account was active, these were their favorite features: '
-    : 'When they were active, their favorite events were: '
-)
+    : 'When they were active, their favorite events were: ';
