@@ -19,17 +19,17 @@ const PageHeader = props => {
       to: `/scores/${scoreId}/users`
     },
     {
-      label: 'Activation',
-      to: `/scores/${scoreId}/activation`
-    },
-    {
       label: 'Accounts',
       to: `/scores/${scoreId}/accounts`
     },
     {
       label: 'Events',
       to: `/scores/${scoreId}/events`
-    }
+    },
+    {
+      label: 'Activation',
+      to: `/scores/${scoreId}/activation`
+    },
   ];
 
   const containerClasses = classnames(styles.container, className, {
