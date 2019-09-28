@@ -304,7 +304,7 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
 };
 
 const TopEvents = ({ activity, events = [] }) => {
-  if (!events.length) return '';
+  if (!events || !events.length) return '';
   const text = eventsText({ activity });
   return (
     <Body>
