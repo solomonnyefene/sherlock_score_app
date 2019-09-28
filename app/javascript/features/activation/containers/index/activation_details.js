@@ -149,6 +149,10 @@ class ActivationDetails extends React.Component {
     }
   }
 
+  registerResetFn = fn => {
+    this.resetPagination = fn;
+  };
+
   getHeaderActions = () => {
     const { product } = this.props;
 
@@ -165,6 +169,27 @@ class ActivationDetails extends React.Component {
       </>
     );
   };
+
+  get selectedSegmentId() {
+    if (!this.props.location.search) {
+      return -1;
+    }
+
+    const query = QueryString.parse(this.props.location.search);
+
+    if (!query || !query.segment) {
+      return -1;
+    }
+
+    switch (query.segment) {
+      case 'all':
+        return null;
+      case 'active':
+        return -1;
+    }
+
+    return parseInt(query.segment);
+  }
 
   renderHeader = () => {
     const { scope } = this.state;
@@ -197,6 +222,8 @@ class ActivationDetails extends React.Component {
   render() {
     const {
       product,
+      lookup: { segments } = {},
+      location: { search },
       scoresStore: {
         currentScoreId,
         currentScore: { name }
@@ -228,7 +255,12 @@ class ActivationDetails extends React.Component {
           {this.renderHeader()}
           <Filter />
           <Metrics style={{ marginTop: '1em' }} data={metricsMockData} />
-          <Spreadsheet data={spreadSheetMockData} />
+          <Spreadsheet
+            data={spreadSheetMockData}
+            search={search}
+            registerResetFn={this.registerResetFn}
+            selectedSegment={this.selectedSegmentId}
+          />
         </div>
       </div>
     );

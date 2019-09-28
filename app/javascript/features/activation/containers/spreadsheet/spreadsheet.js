@@ -1,19 +1,34 @@
 import React from 'react';
+import QueryString from 'query-string';
 
 import CriteriaSelector from 'features/activation/components/details/criteria_selector';
 import CriteriaList from 'features/activation/components/breakdown/criteria_list';
+import ActivationTable from 'features/activation/containers/activation_table/activation_table';
 
-const Spreadsheet = ({ data: { criteriaData, criteriaList }, style }) => {
+const Spreadsheet = ({
+  data: { criteriaData, criteriaList },
+  selectedSegment,
+  registerResetFn,
+  search,
+  style
+}) => {
   const handleCriteriaSelection = criteria => {
     // @TODO: Implement handleCriteriaSelection
     console.log('Clicked criteria!', criteria);
   };
+
+  const { by } = QueryString.parse(search);
 
   return (
     <Container style={style}>
       <CriteriaSelector
         criteria={criteriaData}
         onClickCriteria={handleCriteriaSelection}
+      />
+      <ActivationTable
+        by={by}
+        registerResetPaginationFn={registerResetFn}
+        segment={selectedSegment}
       />
       <CriteriaList data={criteriaList} />
     </Container>
@@ -24,9 +39,8 @@ const Container = props => (
   <div
     css={{
       display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      padding: '0 10%',
+      justifyContent: 'space-around',
+      alignItems: 'flex-start',
       backgroundColor: '#ffffff',
       borderStyle: 'solid',
       borderWidth: '2px',
