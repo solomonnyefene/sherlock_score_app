@@ -19,6 +19,7 @@ const Header = props => (
       borderBottomWidth: '2px',
       borderBottomColor: '#dddddd',
       borderBottomStyle: 'solid',
+      marginBottom: '1em',
       padding: '1.5em 0'
     }}
     {...props}

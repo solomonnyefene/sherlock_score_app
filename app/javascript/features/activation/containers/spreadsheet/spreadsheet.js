@@ -21,10 +21,12 @@ const Spreadsheet = ({
 
   return (
     <Container style={style}>
-      <CriteriaSelector
-        criteria={criteriaData}
-        onClickCriteria={handleCriteriaSelection}
-      />
+      <section style={{ width: '15%' }}>
+        <CriteriaSelector
+          criteria={criteriaData}
+          onClickCriteria={handleCriteriaSelection}
+        />
+      </section>
       <ActivationTable
         by={by}
         registerResetPaginationFn={registerResetFn}
@@ -39,7 +41,7 @@ const Container = props => (
   <div
     css={{
       display: 'flex',
-      padding: '2em 5%',
+      padding: '2em 2.5%',
       alignItems: 'flex-start',
       justifyContent: 'space-between',
       backgroundColor: '#ffffff',

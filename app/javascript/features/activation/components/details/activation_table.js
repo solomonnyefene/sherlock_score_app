@@ -40,7 +40,7 @@ const ActivationTable = props => {
         id: 'name',
         name: 'Company',
         type: 'company',
-        width: 280,
+        width: 380,
         show: true,
         group: 'sherlock',
         accessor: row => row.name,
