@@ -16,6 +16,8 @@ import GroupButton from 'components/group_button';
 import Metrics from '../metrics/metrics';
 import Spreadsheet from '../spreadsheet/spreadsheet';
 import styles from './activation_details.module.scss';
+import { withGatekeeper } from 'components/with_gatekeeper';
+import { UserContext } from '../../../../index';
 
 // @TODO: Remove Mock Data
 const metricsMockData = {
@@ -26,7 +28,7 @@ const metricsMockData = {
     { id: 2, percentage: 25, value: 90 },
     { id: 3, percentage: 50, value: 90 },
     { id: 4, percentage: 75, value: 45 },
-    { id: 5, percentage: 100, value: 20 },
+    { id: 5, percentage: 100, value: 20 }
   ]
 };
 
@@ -243,7 +245,7 @@ class ActivationDetails extends React.Component {
 
     const displaySettings = showSettings || needsMapping;
 
-    return (
+    const PageContent = () => (
       <div>
         <ActivationHeading
           currentScoreId={currentScoreId}
@@ -262,6 +264,18 @@ class ActivationDetails extends React.Component {
           />
         </div>
       </div>
+    );
+
+    const Content = ({ user: { id }, ...rest }) =>
+      withGatekeeper(PageContent, {
+        actorId: `User:${id}`,
+        featureName: 'activationDetails'
+      })(rest);
+
+    return (
+      <UserContext.Consumer>
+        {user => <Content user={user} />}
+      </UserContext.Consumer>
     );
   }
 }
