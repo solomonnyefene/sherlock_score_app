@@ -14,12 +14,12 @@ const ActivationTable = props => {
     accounts,
     isLoading,
     total,
+    accountPercentage,
     perPage,
     currentPage,
     totalPages,
     customTraits,
     onChangeColumnSelection,
-    exportTable,
     handleSort,
     handleOffset
   } = props;
@@ -80,6 +80,10 @@ const ActivationTable = props => {
 
   return (
     <div>
+      <Header>
+        <Bold>{total} accounts</Bold> | <Bold>{accountPercentage}%</Bold> of
+        accounts
+      </Header>
       <Table
         columns={columns}
         data={accounts}
@@ -93,7 +97,6 @@ const ActivationTable = props => {
             desc: true
           }
         ]}
-        title={`${numeric(total)} total accounts`}
         fixedColumn={false}
         manual
         page={currentPage}
@@ -103,25 +106,51 @@ const ActivationTable = props => {
         onPageChange={onPageChange}
         onChangeColumnSelection={onChangeColumnSelection}
         columnSelectionHeader="Account traits"
-        exportTable={exportTable}
         cleanHeader
       />
     </div>
   );
 };
 
+const Header = props => (
+  <h4
+    css={{
+      fontSize: '0.9em',
+      fontFamily: "'Proxima Nova', 'Lato', sans-serif",
+      fontWeight: 'normal',
+      borderBottom: '2px',
+      borderBottomWidth: '2px',
+      borderBottomColor: '#dddddd',
+      borderBottomStyle: 'solid',
+      marginBottom: '1em',
+      padding: '1.5em 0'
+    }}
+    {...props}
+  />
+);
+
+const Bold = props => (
+  <bold
+    css={{
+      fontSize: '1.5em',
+      fontWeight: 'bold'
+    }}
+    {...props}
+  />
+);
+
 ActivationTable.propTypes = {
   accounts: PropTypes.array,
   lookback: PropTypes.number,
   total: PropTypes.number,
+  accountPercentage: PropTypes.number,
   perPage: PropTypes.number,
   currentPage: PropTypes.number,
   isLoading: PropTypes.bool,
   handleSort: PropTypes.func,
   handleOffset: PropTypes.func,
   customTraits: PropTypes.array,
-  onChangeColumnSelection: PropTypes.func,
-  exportTable: PropTypes.func
+  onChangeColumnSelection: PropTypes.func
 };
 
 ActivationTable.defaultProps = {

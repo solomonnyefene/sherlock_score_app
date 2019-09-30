@@ -28,6 +28,8 @@ const Spreadsheet = ({
         />
       </section>
       <ActivationTable
+        // @TODO: Implement percentage
+        accountPercentage={40}
         by={by}
         registerResetPaginationFn={registerResetFn}
         segment={selectedSegment}

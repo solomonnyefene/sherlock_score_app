@@ -25,4 +25,5 @@ const Header = props => (
     {...props}
   />
 );
+
 export default CriteriaList;

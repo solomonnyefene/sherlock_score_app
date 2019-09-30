@@ -3,9 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
-import isNil from 'lodash/isNil';
 import filter from 'lodash/filter';
-import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
 
 import { date } from 'util/format';
@@ -17,11 +15,7 @@ import ActivationTable from 'features/activation/components/details/activation_t
 const defaultColumns = [
   'name',
   'score',
-  'score_change',
   'activation_rate',
-  'active_users',
-  'total_users',
-  'active_user_percentage'
 ];
 
 const path = ({
@@ -186,27 +180,12 @@ class ActivationTableContainer extends React.Component {
     this.props.reload();
   };
 
-  exportTable = (columns, currentOnly) => {
-    const { scoresStore, segment, account } = this.props;
-
-    track('Data export - account', {
-      'Export type': currentOnly ? 'Selected traits' : 'All traits'
-    });
-
-    window.location.href = path({
-      scoresStore,
-      segment,
-      account,
-      columns: columns.map(col => col.id),
-      format: 'csv'
-    });
-  };
-
   render() {
     const {
       lookup,
       offset,
       handleSort,
+      accountPercentage,
       handleOffset,
       scoresStore: {
         currentScore: { lookback }
@@ -235,6 +214,7 @@ class ActivationTableContainer extends React.Component {
     return (
       <ActivationTable
         accounts={data}
+        accountPercentage={accountPercentage}
         lookback={lookback}
         isLoading={!lookup}
         total={total}
@@ -245,7 +225,6 @@ class ActivationTableContainer extends React.Component {
         handleOffset={handleOffset}
         customTraits={this.getCustomTraits()}
         onChangeColumnSelection={this.onChangeColumnSelection}
-        exportTable={this.exportTable}
       />
     );
   }
