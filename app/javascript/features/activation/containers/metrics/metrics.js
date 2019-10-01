@@ -3,13 +3,18 @@ import React from 'react';
 import BarChart from 'features/activation/containers/bar_chart/bar_chart';
 import InfoHeader from 'features/activation/components/details/info_header';
 
+const borderless = {
+  borderTopWidth: 0,
+  borderLeftWidth: 0,
+}
+
 const Metrics = ({ data, style }) => {
   const { totalAccounts, averageActivation, barData } = data;
   return (
     <Container style={style}>
       <InfoContainer>
-        <InfoHeader label="Accounts" info={totalAccounts} />
-        <InfoHeader label="Average Activation" info={averageActivation} />
+        <InfoHeader style={borderless} label="Accounts" info={totalAccounts} />
+        <InfoHeader style={borderless} label="Average Activation" info={averageActivation} />
       </InfoContainer>
       <BarContainer>
         <Title>Activation distribution</Title>

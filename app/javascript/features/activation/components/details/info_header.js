@@ -1,8 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const InfoHeader = ({ label, info }) => (
-  <Container>
+const InfoHeader = ({ label, info, ...rest }) => (
+  <Container {...rest}>
     <Label>{label}</Label>
     <Info>{info}</Info>
   </Container>
