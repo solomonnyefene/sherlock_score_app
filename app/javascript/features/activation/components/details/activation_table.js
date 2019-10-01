@@ -4,7 +4,7 @@ import { observer } from 'mobx-react';
 import { noop } from 'lodash';
 
 import Table from 'components/new_table';
-import { round, numeric } from 'util/format';
+import { round } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './activation_table.module.scss';
 import { Company, Donut } from 'components/new_table/cells';
@@ -116,7 +116,6 @@ const Header = props => (
   <h4
     css={{
       fontSize: '0.9em',
-      fontFamily: "'Proxima Nova', 'Lato', sans-serif",
       fontWeight: 'normal',
       borderBottom: '2px',
       borderBottomWidth: '2px',

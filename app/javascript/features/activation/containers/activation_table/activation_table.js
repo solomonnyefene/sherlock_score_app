@@ -156,30 +156,6 @@ class ActivationTableContainer extends React.Component {
     });
   };
 
-  saveColumns = cols => {
-    const columns = map(
-      filter(cols, col => {
-        return col.show;
-      }),
-      col => col.id
-    );
-
-    localStorage.setItem('account_traits', JSON.stringify(columns));
-  };
-
-  onChangeColumnSelection = (cols, selectedCol) => {
-    const columns = filter(cols, col => {
-      return col.show && startsWith(col.id, 'group_trait_');
-    });
-
-    if (!selectedCol.show) {
-      track('Column selected - account');
-    }
-
-    this.saveColumns(cols);
-    this.props.reload();
-  };
-
   render() {
     const {
       lookup,
@@ -224,7 +200,6 @@ class ActivationTableContainer extends React.Component {
         handleSort={handleSort}
         handleOffset={handleOffset}
         customTraits={this.getCustomTraits()}
-        onChangeColumnSelection={this.onChangeColumnSelection}
       />
     );
   }

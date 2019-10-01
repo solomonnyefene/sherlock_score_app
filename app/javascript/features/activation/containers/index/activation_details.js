@@ -109,7 +109,7 @@ const GROUP = 'group';
 const USERS = 'users';
 
 const path = ({ scoresStore: { currentScoreId } }) =>
-  `/app/scores/${currentScoreId}/accounts-segments`;
+  `/app/scores/${currentScoreId}/activation_detail`;
 
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id;
