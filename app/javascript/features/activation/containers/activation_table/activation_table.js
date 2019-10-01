@@ -7,7 +7,6 @@ import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
 
 import { date } from 'util/format';
-import { track } from 'util/track';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import ActivationTable from 'features/activation/components/details/activation_table';
@@ -24,11 +23,10 @@ const path = ({
   by = 'score',
   limit,
   offset,
-  segment,
   columns,
   format
 }) => {
-  let url = `/app/scores/${scoresStore.currentScoreId}/accounts`;
+  let url = `/app/scores/${scoresStore.currentScoreId}/activation_detail`;
   url += format ? `.${format}` : '';
 
   columns =
@@ -40,9 +38,6 @@ const path = ({
   }
 
   const query = [];
-  if (segment) {
-    query.push(`segment=${segment}`);
-  }
   if (order) {
     query.push(`order=${order}`);
   }
@@ -78,7 +73,7 @@ const shouldUpdate = (prevProps, props) =>
 const defaults = () => ({
   order: 'DESC',
   by: 'score',
-  limit: 50,
+  limit: 20,
   offset: 0
 });
 
@@ -177,12 +172,11 @@ class ActivationTableContainer extends React.Component {
     let currentPage = 1;
     let total = 0;
     let totalPages = 1;
-    let perPage = 50;
+    let perPage = 20;
 
     if (lookup) {
       data = lookup.results;
       total = lookup.total;
-      perPage = lookup.limit;
       currentPage = Math.floor(offset / perPage) + 1;
       totalPages = Math.ceil(total / perPage);
     }

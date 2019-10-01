@@ -38,7 +38,7 @@ const BarChart = ({ criteria, containerStyle }) => {
     const biggerBarHeight = findBiggerValue(data);
 
     const percentage = getPercentage(selectedBar, biggerBarHeight)
-    const percentageValue = percentage + 10 <= 100 ? percentage + 10 : percentage
+    const percentageValue = percentage + 20 <= 100 ? percentage + 20 : percentage
     
     return percentageValue;
   };

@@ -72,7 +72,7 @@ const CriteriaSelector = ({ criteria, onClickCriteria }) => {
             }}
           />
           <span className={styles['criteria-name']}>
-            {percentage}% activation
+            {percentage} activation
           </span>
         </section>
       ))}

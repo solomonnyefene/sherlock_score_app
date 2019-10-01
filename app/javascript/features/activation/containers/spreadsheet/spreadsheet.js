@@ -8,7 +8,6 @@ import ActivationTable from 'features/activation/containers/activation_table/act
 
 const Spreadsheet = ({
   data: { criteriaData, criteriaList },
-  selectedSegment,
   registerResetFn,
   search,
   style
@@ -33,7 +32,6 @@ const Spreadsheet = ({
         accountPercentage={40}
         by={by}
         registerResetPaginationFn={registerResetFn}
-        segment={selectedSegment}
       />
       <section style={{ width: '25%' }}>
         <CriteriaList data={criteriaList} />

@@ -18,29 +18,11 @@ import Spreadsheet from '../spreadsheet/spreadsheet';
 import styles from './activation_details.module.scss';
 import { withGatekeeper } from 'components/with_gatekeeper';
 import { UserContext } from '../../../../index';
+import { percentage } from 'util/format';
 
 // @TODO: Remove Mock Data
-const metricsMockData = {
-  totalAccounts: 387,
-  averageActivation: '35.3%',
-  barData: [
-    { id: 1, percentage: 0, value: 175 },
-    { id: 2, percentage: 25, value: 90 },
-    { id: 3, percentage: 50, value: 90 },
-    { id: 4, percentage: 75, value: 45 },
-    { id: 5, percentage: 100, value: 20 }
-  ]
-};
-
-const spreadSheetMockData = {
-  criteriaData: [
-    { id: 1, percentage: 0 },
-    { id: 2, percentage: 20 },
-    { id: 3, percentage: 40 },
-    { id: 4, percentage: 60 },
-    { id: 5, percentage: 80 },
-    { id: 6, percentage: 100 }
-  ],
+const spreadsheetInitialData = {
+  criteriaData: [{ id: 0, percentage: 0 }],
   criteriaList: [
     {
       percentage: '25%',
@@ -105,6 +87,12 @@ const spreadSheetMockData = {
   ]
 };
 
+const initialMetricsData = {
+  totalAccounts: null,
+  averageActivation: null,
+  barData: []
+};
+
 const GROUP = 'group';
 const USERS = 'users';
 
@@ -144,7 +132,7 @@ class ActivationDetails extends React.Component {
       !QueryString.parse(this.props.location.search).segment
     ) {
       this.props.history.push({
-        pathname: `/scores/${this.props.scoresStore.currentScoreId}/activation`,
+        pathname: `/scores/${this.props.scoresStore.currentScoreId}/activation_detail`,
         search: `?segment=active`
       });
     }
@@ -170,27 +158,6 @@ class ActivationDetails extends React.Component {
       </>
     );
   };
-
-  get selectedSegmentId() {
-    if (!this.props.location.search) {
-      return -1;
-    }
-
-    const query = QueryString.parse(this.props.location.search);
-
-    if (!query || !query.segment) {
-      return -1;
-    }
-
-    switch (query.segment) {
-      case 'all':
-        return null;
-      case 'active':
-        return -1;
-    }
-
-    return parseInt(query.segment);
-  }
 
   renderHeader = () => {
     const { scope } = this.state;
@@ -223,7 +190,7 @@ class ActivationDetails extends React.Component {
   render() {
     const {
       product,
-      lookup: { segments } = {},
+      lookup,
       location: { search },
       scoresStore: {
         currentScoreId,
@@ -237,7 +204,46 @@ class ActivationDetails extends React.Component {
       this.getHeaderActions()
     );
 
-    const { menuOpen, showSettings } = this.state;
+    const handleMetricsData = () => {
+      if (lookup) {
+        const { total, distribution, average_activation_rate } = lookup;
+
+        const metricsData = {
+          totalAccounts: total,
+          averageActivation: percentage(Number(average_activation_rate)),
+          barData: Object.keys(distribution).map((item, index) => ({
+            id: index,
+            percentage: percentage(Number(item)),
+            value: distribution[item]
+          }))
+        };
+
+        return metricsData;
+      }
+
+      return initialMetricsData;
+    };
+
+    const handleSpreadsheetData = () => {
+      if (lookup) {
+        const { distribution } = lookup;
+
+        const spreadsheetData = {
+          criteriaData: Object.keys(distribution).map((item, index) => ({
+            id: index + 1,
+            percentage: percentage(Number(item))
+          })),
+          // @TODO: Remove mockData
+          criteriaList: spreadsheetInitialData.criteriaList
+        };
+
+        return spreadsheetData;
+      }
+
+      return spreadsheetInitialData;
+    };
+
+    const { showSettings } = this.state;
 
     const needsMapping =
       !product.get('account_id_mapping') ||
@@ -255,12 +261,11 @@ class ActivationDetails extends React.Component {
         <div className={styles.container}>
           {this.renderHeader()}
           <Filter />
-          <Metrics style={{ marginTop: '1em' }} data={metricsMockData} />
+          <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} />
           <Spreadsheet
-            data={spreadSheetMockData}
+            data={handleSpreadsheetData()}
             search={search}
             registerResetFn={this.registerResetFn}
-            selectedSegment={this.selectedSegmentId}
           />
         </div>
       </div>

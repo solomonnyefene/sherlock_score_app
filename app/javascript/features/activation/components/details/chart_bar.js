@@ -8,7 +8,7 @@ const ChartBar = ({ height, color, percentage, accountValue, style }) => (
     </Text>
     <Bar color={color} />
     <Text>
-      <b>{percentage}% activation</b>
+      <b>{percentage} activation</b>
     </Text>
   </Container>
 );
@@ -31,7 +31,7 @@ const Text = props => (
   <span
     css={{
       fontFamily: '"Proxima Nova", "Lato", sans-serif',
-      fontSize: '14px',
+      fontSize: '12px',
       fontWeight: '300'
     }}
     {...props}
