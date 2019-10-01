@@ -94,6 +94,7 @@ export default class AccountDetails extends Component {
         first_seen,
         frequency,
         incomplete_steps = [],
+        last_active_user_name,
         last_seen,
         name,
         overall_scored_events,
@@ -101,11 +102,10 @@ export default class AccountDetails extends Component {
         score_over_time,
         scoring_profile_events,
         segments,
-        total_active_people_count,
-        total_people_count,
-        last_active_user_name,
         top_events_90_days,
         top_events_all_time,
+        total_active_people_count,
+        total_people_count,
         traits
       },
       scoresStore: {
