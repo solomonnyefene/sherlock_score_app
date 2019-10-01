@@ -2,5 +2,5 @@
   average_activation_rate: @summary['avg_activation_rate'],
   distribution: @distribution,
   results: @list,
-  total: @summary['total_groups']
+  total: @summary["total_#{scope.pluralize}"]
 }

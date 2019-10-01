@@ -4,28 +4,17 @@ module App
 
     def show
       score.product.query do |query|
-        @summary = query.group_summary(
-          common_attributes.merge(
-            include: {
-              avg_activation_rate: true,
-              total_groups: true
-            }
-          )
-        ).first
+        @summary = query.send("#{scope}_summary".to_sym, common_attributes).first
 
-        @distribution = query.group_summary(
-          common_attributes.merge(
-            group_by: :activation_rate,
-            include: {
-              avg_activation_rate: true,
-              total_groups: true
-            }
-          )
+        @distribution = query.send(
+          "#{scope}_summary".to_sym,
+          common_attributes.merge(group_by: :activation_rate)
         ).each_with_object({}) do |activation_group, memo|
-          memo[activation_group['avg_activation_rate']] = activation_group['total_groups']
+          memo[activation_group['avg_activation_rate']] = activation_group["total_#{scope.pluralize}"]
         end
 
-        @list = query.groups(
+        @list = query.send(
+          scope.pluralize.to_sym,
           common_attributes.merge(
             desc: (params[:order] || 'DESC').casecmp('desc').zero?,
             limit: params[:limit] || 50,
@@ -48,9 +37,22 @@ module App
 
     def common_attributes
       {
+        include: {
+          avg_activation_rate: true,
+          "total_#{scope.pluralize}".to_sym => true
+        },
         profile_id: score.id,
         profile_only: true
       }
     end
+
+    def group_scope?
+      scope == :group
+    end
+
+    def scope
+      params[:scope]&.to_sym == :user ? 'user' : 'group'
+    end
+    helper_method :scope
   end
 end

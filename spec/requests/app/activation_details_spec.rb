@@ -21,12 +21,15 @@ RSpec.describe 'activation details' do
 
     describe 'when authenticated' do
       let!(:activation) { create(:activation, score: score, scope: :account) }
+      let!(:user_activation) { create(:activation, score: score, scope: :user) }
       let!(:tracked_user) do
         fixtures
           .user('1')
           .group(group)
           .profiles(profile)
           .events_all_time('visited site' => 1)
+          .traits(name: 'User')
+          .calculations(score.id, score: 1)
       end
       let(:group) do
         fixtures
@@ -34,7 +37,7 @@ RSpec.describe 'activation details' do
           .traits(name: 'Test')
           .calculations(score.id, score: 1)
       end
-      let(:profile) { fixtures.profile(score.id) }
+      let(:profile) { fixtures.profile(score.id).weights('visited site' => 1) }
 
       before { sign_in(user) }
 
@@ -141,6 +144,54 @@ RSpec.describe 'activation details' do
 
         it 'returns paginated results' do
           expect(json[:results].size).to eq 2
+        end
+      end
+
+      describe 'with the user scope' do
+        before { get url, params: { scope: 'user' } }
+
+        it 'returns a list of users' do
+          expect(json[:results])
+            .to eq [{
+              activation_rate: "1.0",
+              id: tracked_user.id,
+              name: 'User',
+              score: 1.0
+            }]
+        end
+
+        it 'counts all users' do
+          expect(json[:total]).to eq 1
+        end
+
+        it 'returns the correct average activation' do
+          expect(json[:average_activation_rate]).to eq '1.0'
+        end
+
+        it 'returns the distribution stats' do
+          expect(json[:distribution].length).to eq 1
+        end
+      end
+
+      describe 'with 3 users and the user scope' do
+        let!(:another_user) do
+          fixtures
+            .user('2')
+            .profiles(profile)
+            .events_all_time('visited site' => 1, signed_up: 1)
+        end
+        let!(:inactive_user) do
+          fixtures
+            .user('3')
+            .profiles(profile)
+        end
+
+        before { get url, params: { scope: 'user' } }
+
+        describe '->distribution' do
+          subject { json[:distribution] }
+
+          it { should eq({ '0.0': 1, '1.0': 2 }) }
         end
       end
     end
