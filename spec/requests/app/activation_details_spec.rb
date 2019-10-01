@@ -128,6 +128,21 @@ RSpec.describe 'activation details' do
           it { should eq({ '0.0': 1, '0.5': 1, '1.0': 1 }) }
         end
       end
+
+      describe 'with pagination' do
+        before do
+          3.times do |index|
+            group = fixtures.group("group-#{index}")
+            fixtures.user(index).group(group).profiles(profile).events_all_time(signed_up: 1)
+          end
+        end
+
+        before { get url, params: { limit: 2 } }
+
+        it 'returns paginated results' do
+          expect(json[:results].size).to eq 2
+        end
+      end
     end
   end
 end
