@@ -52,7 +52,7 @@ RSpec.describe 'app/accounts' do
 
   describe 'GET /app/scores/:score_id/accounts/:id' do
     let!(:profile) do
-      fixtures.profile(score.id).weights(visited_site: 1)
+      fixtures.profile(score.id).weights("visited site" => 1)
     end
     let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
     let!(:tracked_user) do

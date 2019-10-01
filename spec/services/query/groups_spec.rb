@@ -2421,7 +2421,20 @@ RSpec.describe Query::Groups do
       }
     end
     let(:product) { create(:product) }
-    let(:profile) { fixtures.profile(score.id) }
+    let(:profile) do
+      fixtures
+        .profile(score.id)
+        .weights(
+          created: 1,
+          deleted: 1,
+          edited: 1,
+          invited: 1,
+          old_event: 100,
+          page_view: 1,
+          signed_up: 10
+        )
+    end
+
     let(:score) { create :score, product: product }
     let!(:user) do
       fixtures
@@ -2472,7 +2485,19 @@ RSpec.describe Query::Groups do
       }
     end
     let(:product) { create(:product) }
-    let(:profile) { fixtures.profile(score.id) }
+    let(:profile) do
+      fixtures
+        .profile(score.id)
+        .weights(
+          created: 1,
+          deleted: 1,
+          edited: 1,
+          invited: 1,
+          old_event: 100,
+          page_view: 1,
+          signed_up: 10
+        )
+    end
     let(:score) { create :score, product: product }
     let!(:user) do
       fixtures

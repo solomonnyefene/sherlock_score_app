@@ -703,6 +703,7 @@ module Query
     end
 
     def top_events_90_days
+      @args << @options[:profile_id]
       %|
         (
           SELECT GROUP_CONCAT(name)
@@ -712,7 +713,9 @@ module Query
               INNER JOIN profile_users USING (user_id)
               INNER JOIN user_groups USING (user_id)
               INNER JOIN events ON event_id = events.id
+              INNER JOIN event_weights USING (event_id)
             WHERE days_since_epoch >= #{today - 90}
+              AND event_weights.profile_id = ?
             GROUP BY name
             ORDER BY count DESC, name ASC
             LIMIT 5
@@ -722,15 +725,19 @@ module Query
     end
 
     def top_events_all_time
+      @args << @options[:profile_id]
       %|
         (
           SELECT GROUP_CONCAT(name)
           FROM (
-            SELECT name, count
+            SELECT name, SUM(count) count
             FROM user_event_counts_all_time
               INNER JOIN profile_users USING (user_id)
               INNER JOIN user_groups USING (user_id)
               INNER JOIN events ON event_id = events.id
+              INNER JOIN event_weights USING (event_id)
+            WHERE event_weights.profile_id = ?
+            GROUP BY name
             ORDER BY count DESC, name ASC
             LIMIT 5
           ) grouped_names
