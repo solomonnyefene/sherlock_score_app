@@ -674,8 +674,6 @@ module Query
           SELECT user_id, group_id
           FROM user_groups
             LEFT JOIN user_calculations USING (user_id)
-          ORDER BY last_seen DESC
-          LIMIT 1
         ) last_active_user ON last_active_user.group_id = groups.id
       |
     end
@@ -683,7 +681,7 @@ module Query
     def last_active_user_name
       %|
         (
-          SELECT name
+          SELECT IFNULL(name, email)
           FROM #{user_sql}
           WHERE user.id = last_active_user.user_id
         ) last_active_user_name
@@ -694,6 +692,7 @@ module Query
       query = Users.new(
         include: {
           id: true,
+          email: true,
           name: true
         },
         profile_id: @options[:profile_id],
