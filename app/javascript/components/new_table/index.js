@@ -22,13 +22,15 @@ export default class Table extends React.Component {
     selectColumns: PropTypes.bool,
     sortable: PropTypes.bool,
     total: PropTypes.number,
-    cleanHeader: PropTypes.bool
+    cleanHeader: PropTypes.bool,
+    borderless: PropTypes.bool
   };
 
   static defaultProps = {
     onChangeColumnSelection: noop,
     sortable: true,
-    cleanHeader: false
+    cleanHeader: false,
+    borderless: false
   };
 
   state = {
@@ -171,7 +173,8 @@ export default class Table extends React.Component {
       noDataText,
       exportTable,
       title,
-      cleanHeader
+      cleanHeader,
+      borderless
     } = this.props;
 
     const empty = !loading && !data.length;
@@ -193,17 +196,16 @@ export default class Table extends React.Component {
                   Export
                 </button>
               )}
-              {exportTable &&
-                this.state.exportMenu && (
-                  <div className={styles.exportMenu}>
-                    <div onClick={() => this.exportTable(true)}>
-                      Export currently displayed custom traits
-                    </div>
-                    <div onClick={() => this.exportTable(false)}>
-                      Export all custom traits
-                    </div>
+              {exportTable && this.state.exportMenu && (
+                <div className={styles.exportMenu}>
+                  <div onClick={() => this.exportTable(true)}>
+                    Export currently displayed custom traits
                   </div>
-                )}
+                  <div onClick={() => this.exportTable(false)}>
+                    Export all custom traits
+                  </div>
+                </div>
+              )}
             </div>
           )}
           {header && header()}
@@ -216,12 +218,16 @@ export default class Table extends React.Component {
           loadingText={<span className="fa fa-circle-notch fa-spin" />}
           noDataText="No results found."
           getProps={() => ({ className: styles.wrapper })}
-          getTableProps={() => ({ className: styles.table })}
+          getTableProps={() => ({
+            className: classNames(styles.table, {
+              [styles.tableBorderless]: borderless
+            })
+          })}
           getTheadProps={() => ({ className: styles.thead })}
           getTheadTrProps={() => ({
             className: classNames({
               [styles.theadTr]: !cleanHeader,
-              [styles.theadTrClean]: cleanHeader
+              [styles.theadTrClean]: cleanHeader,
             })
           })}
           getTheadThProps={(state, rowInfo, column) => {

@@ -21,6 +21,10 @@ $cellVerticalPadding: 5px;
   overflow: auto;
 }
 
+.tableBorderless {
+  border: 0;
+}
+
 .thead {
   display: flex;
   flex: 1 0 auto;
@@ -41,7 +45,7 @@ $cellVerticalPadding: 5px;
   display: inline-flex;
   flex: 1 0 auto;
   text-align: left;
-  border-top: 1px solid $borderColor;
+  border-top: 0;
   background: transparent;
 }
 

@@ -154,7 +154,7 @@ class ActivationTableContainer extends React.Component {
         }
       };
     });
-  };
+};
 
   render() {
     const {

@@ -40,7 +40,7 @@ const ActivationTable = props => {
         id: 'name',
         name: 'Company',
         type: 'company',
-        width: 380,
+        width: 280,
         show: true,
         group: 'sherlock',
         accessor: row => row.name,
@@ -51,7 +51,7 @@ const ActivationTable = props => {
         name: 'Score',
         type: 'donut',
         centered: true,
-        width: 130,
+        width: 120,
         show: true,
         group: 'sherlock',
         accessor: row => row.score,
@@ -61,7 +61,7 @@ const ActivationTable = props => {
         id: 'activation_rate',
         name: 'Activation',
         type: 'percent',
-        width: 150,
+        width: 120,
         show: !cols || cols.indexOf('activation_rate') !== -1,
         group: 'sherlock',
         accessor: row => row.activation_rate,
@@ -107,6 +107,7 @@ const ActivationTable = props => {
         onChangeColumnSelection={onChangeColumnSelection}
         columnSelectionHeader="Account traits"
         cleanHeader
+        borderless
       />
     </div>
   );

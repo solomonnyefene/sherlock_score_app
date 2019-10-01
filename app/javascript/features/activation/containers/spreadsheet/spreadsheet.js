@@ -1,5 +1,6 @@
 import React from 'react';
 import QueryString from 'query-string';
+import { css } from '@emotion/core';
 
 import CriteriaSelector from 'features/activation/components/details/criteria_selector';
 import CriteriaList from 'features/activation/components/breakdown/criteria_list';
@@ -34,7 +35,9 @@ const Spreadsheet = ({
         registerResetPaginationFn={registerResetFn}
         segment={selectedSegment}
       />
-      <CriteriaList data={criteriaList} />
+      <section style={{ width: '25%' }}>
+        <CriteriaList data={criteriaList} />
+      </section>
     </Container>
   );
 };
@@ -45,7 +48,7 @@ const Container = props => (
       display: 'flex',
       padding: '2em 2.5%',
       alignItems: 'flex-start',
-      justifyContent: 'space-between',
+      justifyContent: 'space-around',
       backgroundColor: '#ffffff',
       borderStyle: 'solid',
       borderWidth: '2px',
