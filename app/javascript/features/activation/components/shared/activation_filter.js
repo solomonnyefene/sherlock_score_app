@@ -22,7 +22,7 @@ const ActivationFilter = ({ key, title }) => {
   };
 
   return (
-    <div key={key} className={styles.container}>
+    <div className={styles.container}>
       <div className={styles.activationItem}>
         <div className={styles.displayFlex}>
           <div
