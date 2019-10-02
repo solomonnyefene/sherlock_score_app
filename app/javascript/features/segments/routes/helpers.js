@@ -5,7 +5,7 @@ export const segmentsPath = ({ scope, segmentId }) =>
 export const segmentPath = ({ id }) =>
   `/scores/${scoresStore.currentScoreId}/segments/${id}`;
 export const eventPath = ({ id }) =>
-  `/scores/${scoresStore.currentScoreId}/activity/${id}`;
+  `/scores/${scoresStore.currentScoreId}/events/${id}`;
 export const usersSegmentPath = () =>
   `/scores/${scoresStore.currentScoreId}/users`;
 export const accountsSegmentPath = () =>

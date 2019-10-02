@@ -56,7 +56,7 @@ const shouldUpdate = (prevProps, props) =>
 @withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
-export default class ActivityIndexContainer extends React.Component {
+export default class EventsIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
     scope: GROUP,
@@ -64,17 +64,17 @@ export default class ActivityIndexContainer extends React.Component {
   };
 
   componentDidMount() {
-    track('Activity tab viewed');
+    track('Events tab viewed');
   }
 
   getHeaderActions = () => {
     const { product } = this.props;
 
     return [
-      <GlobalSearch key="activity-global-search" product={product} />,
+      <GlobalSearch key="events-global-search" product={product} />,
       <Button
         varienty="outline"
-        key="activity-edit-score"
+        key="events-edit-score"
         onClick={this.handleEditClick}
         className={styles.configureProfile}
       >
@@ -102,7 +102,7 @@ export default class ActivityIndexContainer extends React.Component {
       scoresStore: { currentScoreId }
     } = this.props;
 
-    return history.push(`/scores/${currentScoreId}/activity/${id}`);
+    return history.push(`/scores/${currentScoreId}/events/${id}`);
   };
 
   handleChangeLookback = ({ key }) => {
@@ -270,7 +270,7 @@ export default class ActivityIndexContainer extends React.Component {
 
     return (
       <div className={styles.header}>
-        <div className={styles.left}>Activity</div>
+        <div className={styles.left}>Events</div>
         <div className={styles.right}>
           <div>
             <GroupButton

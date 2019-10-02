@@ -113,7 +113,7 @@ export default class ActivityTable extends React.Component {
         render: ({ row: { id, name, _original } }) => (
           <Link
             value={name}
-            to={`/scores/${this.props.scoreId}/activity/${id || _original.id}`}
+            to={`/scores/${this.props.scoreId}/events/${id || _original.id}`}
           >
             {titleize(name)}
           </Link>
