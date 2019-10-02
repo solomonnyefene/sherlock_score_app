@@ -129,9 +129,9 @@ RSpec.describe FilterTree::LastActiveFilter do
 
           context 'when the users did events in the past 90 days' do
             before do
-              user1.events_by_day(visited_site: -1).calculations_over_time(profile, { days_ago: -1, score: 0.5 })
+              user1.events_by_day(visited_site: -1).calculations(profile, score: 0.5, last_seen: -1)
               user2.events_by_day(signed_up: 0)
-              user3.events_by_day(ran_report: 0).calculations_over_time(profile, { days_ago: 0, score: 0.0 })
+              user3.events_by_day(ran_report: 0).calculations(profile, score: 0.0, last_seen: 0)
             end
 
             context 'when the users are part of the profile' do
@@ -173,7 +173,7 @@ RSpec.describe FilterTree::LastActiveFilter do
                   before { fixtures.event('visited site') }
                   before { create(:score, id: profile.id, lookback: lookback) }
 
-                  before { user2.events_by_day(ran_report: -7).calculations_over_time(profile, { days_ago: -7, score: 0.2 }) }
+                  before { user2.events_by_day(ran_report: -7).calculations(profile, score: 0.2, last_seen: -7) }
 
                   context 'when the lookback is one day' do
                     let(:lookback) { 1 }
@@ -234,24 +234,16 @@ RSpec.describe FilterTree::LastActiveFilter do
             context 'when the users did events in the past 90 days' do
               before do
                 # group1:
-                user1
-                  .events_by_day(visited_site: -1)
-                  .calculations_over_time(profile, { days_ago: -1, score: 0.25 })
-                user2
-                  .events_by_day(ran_report: 0)
-                  .calculations_over_time(profile, { days_ago: 0, score: 0.0 })
-                group1.calculations_over_time(profile, { days_ago: 0, score: 0.5 })
+                user1.events_by_day(visited_site: -1).calculations(profile, score: 0.25, last_seen: -1)
+                user2.events_by_day(ran_report: 0).calculations(profile, score: 0.0, last_seen: 0)
+                group1.calculations(profile, last_seen: 0)
 
                 # group2:
-                user3
-                  .events_by_day(ran_report: -1)
-                  .calculations_over_time(profile, { days_ago: -1, score: 0.5 })
-                group2.calculations_over_time(profile, { days_ago: -1, score: 0.5 })
+                user3.events_by_day(ran_report: -1).calculations(profile, score: 0.5, last_seen: -1)
+                group2.calculations(profile, last_seen: -1)
 
                 # group3:
-                user4
-                  .events_by_day(signed_up: 0)
-                  .calculations(profile, score: 0.0, last_seen: nil)
+                user4.events_by_day(signed_up: 0).calculations(profile, score: 0.0, last_seen: nil)
 
                 # group4 has no users
               end

@@ -534,12 +534,7 @@ RSpec.describe Query::Users do
         end
 
         context 'when the user did an event yesterday' do
-          before do
-            user
-              .events_by_day(page_view: -1)
-              .profiles(profile)
-              .calculations_over_time(profile, { days_ago: -1, score: 0.5 })
-          end
+          before { user.events_by_day(page_view: -1).profiles(profile).calculations(profile, score: 0.5, last_seen: -1) }
 
           it "yesterday's date" do
             expect(subject).to eq((Time.now.utc - 1.day).to_date)
@@ -1647,8 +1642,7 @@ RSpec.describe Query::Users do
                   score: 0.125,
                   score_yesterday: 0.25,
                   score_last_period: 0.125,
-                  score_change: -0.125)
-                .calculations_over_time(profile, { days_ago: -3, score: 0.125})
+                  score_change: -0.125,)
 
               user2
                 .traits(email: 'bar@acme.com', name: 'Bar')
@@ -1660,7 +1654,6 @@ RSpec.describe Query::Users do
                   score_yesterday: 0.375,
                   score_last_period: 0,
                   score_change: 0.125)
-                .calculations_over_time(profile, { days_ago: -1, score: 0.5})
 
               fixtures.profile(profile).weights(page_view: 10)
             end

@@ -265,11 +265,10 @@ module Query
       end
 
       if include?(:last_seen)
-        @args << @options[:profile_id]
         select << %(
           DATE(
             CONVERT_TZ(
-              FROM_UNIXTIME((#{last_seen_sql}) * 86400),
+              FROM_UNIXTIME(group_calculations.last_seen * 86400),
               @@global.time_zone,
               '+00:00'
             )
@@ -278,8 +277,7 @@ module Query
       end
 
       if include?(:last_seen_days_ago)
-        @args << @options[:profile_id]
-        select << "(#{today} - (#{last_seen_sql})) AS last_seen_days_ago"
+        select << "(#{today} - group_calculations.last_seen) AS last_seen_days_ago"
       end
 
       select << 'group_segments.segments' if include?(:segments)
@@ -745,14 +743,6 @@ module Query
           ) grouped_names
         ) top_events_all_time
       |
-    end
-
-    def last_seen_sql
-      %[SELECT MAX(days_since_epoch)
-        FROM group_calculations_over_time
-        WHERE profile_id = ?
-          AND group_id = groups.id
-      ]
     end
   end
 end
