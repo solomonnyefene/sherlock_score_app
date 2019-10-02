@@ -78,7 +78,7 @@ export default class ActivityTableContainer extends React.Component {
         name: 'Times',
         width: 120,
         render: ({ value }) => (
-          <NumberCell value={value ? numeric(round(value, 1))  : null} />
+          <NumberCell value={value ? numeric(round(value, 1)) : null} />
         ),
         accessor: row => row.total_events
       },
