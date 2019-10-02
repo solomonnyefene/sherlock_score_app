@@ -1477,25 +1477,21 @@ RSpec.describe Query::Groups do
       context 'when the group does not exist' do
         let(:group) { double(:group, id: 1) }
 
-        it 'is nil' do
-          expect(subject).to be_nil
-        end
+        it { should eq nil }
       end
 
       context 'when the group exists' do
         let!(:group) { fixtures.group('acme') }
 
-        context 'when the group was not seen recently' do
-          it 'is nil' do
-            expect(subject).to be_nil
-          end
-        end
+        it { should be_nil }
 
         context 'when the group was seen recently' do
-          before { group.calculations(profile, last_seen: -3) }
+          before do
+            group.calculations_over_time(profile, { days_ago: -3, score: 0.5 })
+          end
 
           it 'is the time the group was last active' do
-            expect(subject).to eq Time.now.utc.to_date - 3.days
+            should eq 3.days.ago.to_date
           end
         end
       end

@@ -248,10 +248,11 @@ module Query
       select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
 
       if include?(:last_seen)
+        @args << @options[:profile_id]
         select << %(
           DATE(
             CONVERT_TZ(
-              FROM_UNIXTIME(user_calculations.last_seen * 86400),
+              FROM_UNIXTIME((#{last_seen_sql}) * 86400),
               @@global.time_zone,
               '+00:00'
             )
@@ -260,7 +261,8 @@ module Query
       end
 
       if include?(:last_seen_days_ago)
-        select << "(#{today} - user_calculations.last_seen) AS last_seen_days_ago"
+        @args << @options[:profile_id]
+        select << "(#{today} - (#{last_seen_sql})) AS last_seen_days_ago"
       end
 
       select << 'name_trait.value AS name' if include?(:name)
@@ -710,6 +712,14 @@ module Query
         FROM profile_users
         GROUP BY user_id
       ) profiles ON users.id = profiles.user_id]
+    end
+
+    def last_seen_sql
+      %[SELECT MAX(days_since_epoch)
+        FROM user_calculations_over_time
+        WHERE profile_id = ?
+          AND user_id = users.id
+      ]
     end
   end
 end
