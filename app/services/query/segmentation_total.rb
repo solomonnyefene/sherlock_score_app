@@ -34,7 +34,11 @@ module Query
     end
 
     def select
-      ["COUNT(DISTINCT trait_values.value)"]
+      if @options[:active]
+        ["COUNT(DISTINCT (CASE WHEN (calculations.score > 0 || calculations.last_seen = #{today}) THEN trait_values.value END))"]
+      else
+        ["COUNT(DISTINCT trait_values.value)"]
+      end
     end
 
     def from
