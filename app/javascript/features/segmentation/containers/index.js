@@ -34,7 +34,8 @@ const Segmentation = ({ scope, segmentId }) => {
       trait: trait && trait.value,
       scope,
       active,
-      segment: segmentId
+      segment: segmentId,
+      limit: 9,
     }),
     condition: () => trait
   });

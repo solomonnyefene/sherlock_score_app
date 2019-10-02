@@ -18,6 +18,9 @@ module Query
 
         # Filter by segment
         segment_id: nil,
+
+        # Top n results
+        limit: 9,
       }
     end
 
@@ -98,7 +101,7 @@ module Query
     end
 
     def limit
-      5
+      @options[:limit]
     end
 
     def union
@@ -114,7 +117,7 @@ module Query
           WHERE #{where.join(' AND ')}
           GROUP BY #{group.join(', ')}
           ORDER BY #{order.join(', ')}
-          LIMIT 5, 18446744073709551615
+          LIMIT #{limit}, 18446744073709551615
         ) as rest
       ]]
     end

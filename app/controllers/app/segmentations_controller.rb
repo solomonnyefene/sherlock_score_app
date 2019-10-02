@@ -16,6 +16,7 @@ module App
           active: (params[:active] == 'true' || params[:segment_id] == '-1'),
           profile_id: @score.id,
           segment_id: segment,
+          limit: params[:limit],
         }
         @values = query.segmentation(**segmentation_params).all.map do |curr_segment|
           curr_segment["others"] = curr_segment["others"] == 1
