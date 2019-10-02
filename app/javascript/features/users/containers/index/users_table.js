@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
+import union from 'lodash/union';
 import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
 
@@ -13,13 +14,17 @@ import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
 import { Normal } from 'components/new_table/cells';
 
-const defaultColumns = [
+const primaryColumns = [
   'display_name',
+  'display_name_with_group',
   'score',
   'score_change',
+]
+
+const defaultColumns = [
   'activation_rate',
   'first_seen',
-  'last_seen'
+  'last_seen',
 ];
 
 const path = ({
@@ -38,10 +43,15 @@ const path = ({
   url += account ? `accounts/${account}/users` : 'users';
   url += format ? `.${format}` : '';
 
-  columns =
-    columns ||
-    JSON.parse(localStorage.getItem('user_traits')) ||
-    defaultColumns;
+  columns = union(
+    (
+      columns ||  
+      JSON.parse(localStorage.getItem('user_traits')) ||
+      defaultColumns
+    ),
+    primaryColumns,
+  );
+
   if (columns.indexOf(by) === -1) {
     by = 'score';
   }
