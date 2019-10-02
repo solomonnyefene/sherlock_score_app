@@ -65,7 +65,7 @@ export default class ActiveUsers extends React.Component {
         previous: data.active_accounts_previous,
         graph,
         dataKey: 'Active accounts',
-        formatter: value => Math.round(value)
+        formatter: value => Math.round(value).toLocaleString('en')
       }
     ];
 
