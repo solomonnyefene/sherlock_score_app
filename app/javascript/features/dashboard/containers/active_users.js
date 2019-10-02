@@ -52,7 +52,7 @@ export default class ActiveUsers extends React.Component {
         previous: data.active_users_previous,
         graph,
         dataKey: 'Active users',
-        formatter: value => Math.round(value)
+        formatter: value => Math.round(value).toLocaleString('en')
       },
       {
         title: `${HUMANIZE_TITLE[lookback]} active accounts`,

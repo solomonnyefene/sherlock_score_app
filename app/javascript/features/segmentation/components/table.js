@@ -32,7 +32,7 @@ export default ({ scope, data, active }) => {
       name: `${active ? 'Active' : 'Total'} ${
         scope === 'user' ? 'users' : 'accounts'
       }`,
-      render: ({ value }) => `${value} (${percentage(value / total)})`,
+      render: ({ value }) => `${value.toLocaleString('en')} (${percentage(value / total)})`,
       accessor: row => row.occurrence
     }
   ];
