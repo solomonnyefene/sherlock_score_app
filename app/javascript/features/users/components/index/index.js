@@ -235,7 +235,6 @@ class Index extends React.Component {
 
     const {
       by,
-      loading,
       scoreId,
       segments,
       selectedSegmentId,
@@ -243,7 +242,7 @@ class Index extends React.Component {
       totalCount
     } = this.props;
 
-    if (loading) {
+    if (!totalActiveCount || !totalCount) {
       return (
         <div className={styles.loadingContainer}>
           <Loading />

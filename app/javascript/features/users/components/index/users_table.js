@@ -4,8 +4,6 @@ import { observer } from 'mobx-react';
 
 import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure, percentage } from 'util/format';
-import LoadingTable from 'components/loading/table';
-import styles from './users_table.module.scss';
 import {
   Identity,
   Donut,
@@ -189,42 +187,40 @@ class UsersTable extends React.Component {
       title
     } = this.props;
 
-    if (isLoading) {
-      return <LoadingTable rows={users.length} columns={5} styles={styles} />;
-    }
-
     const columns = [...this.getColumns(), ...customTraits];
 
     return (
-      <div>
-        <Table
-          selectColumns
-          columns={columns}
-          data={users}
-          sortable
-          onSortedChange={this.handleSort}
-          initialSortBy="score"
-          initialSortDirection="DESC"
-          defaultSorted={[
-            {
-              id: 'display_name',
-              desc: true
-            }
-          ]}
-          title={title || `${numeric(total)} total users`}
-          fixedColumn
-          manual
-          page={currentPage}
-          pages={totalPages}
-          pageSize={Math.min(perPage, total)}
-          total={total}
-          onPageChange={this.onPageChange}
-          onChangeColumnSelection={onChangeColumnSelection}
-          columnSelectionHeader="User traits"
-          selectColumns={!lite}
-          exportTable={lite ? null : exportTable}
-        />
-      </div>
+      !isLoading && (
+        <div>
+          <Table
+            selectColumns
+            columns={columns}
+            data={users}
+            sortable
+            onSortedChange={this.handleSort}
+            initialSortBy="score"
+            initialSortDirection="DESC"
+            defaultSorted={[
+              {
+                id: 'display_name',
+                desc: true
+              }
+            ]}
+            title={title || `${numeric(total)} total users`}
+            fixedColumn
+            manual
+            page={currentPage}
+            pages={totalPages}
+            pageSize={Math.min(perPage, total)}
+            total={total}
+            onPageChange={this.onPageChange}
+            onChangeColumnSelection={onChangeColumnSelection}
+            columnSelectionHeader="User traits"
+            selectColumns={!lite}
+            exportTable={lite ? null : exportTable}
+          />
+        </div>
+      )
     );
   }
 }

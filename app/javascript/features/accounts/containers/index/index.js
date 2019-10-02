@@ -308,15 +308,23 @@ class Accounts extends React.Component {
     const { loading, menuOpen, showCreateSegment, showFilters } = this.state;
 
     const {
-      lookup: { segments, total_groups, total_active_groups } = {},
+      lookup,
       location: { search },
       product,
       scoresStore: { currentScoreId }
     } = this.props;
 
-    if (loading) {
+    if (loading || !lookup) {
       return (
-        <div css={{ padding: 20 }}>
+        <div
+          css={{
+            display: 'flex',
+            flex: 1,
+            paddingTop: '50px',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
           <Loading />
         </div>
       );
@@ -368,9 +376,9 @@ class Accounts extends React.Component {
               <ActivityTable
                 scope="group"
                 segmentId={this.selectedSegmentId}
-                segments={segments}
-                totalActiveCount={total_active_groups}
-                totalCount={total_groups}
+                segments={lookup.segments}
+                totalActiveCount={lookup.total_active_groups}
+                totalCount={lookup.total_groups}
               />
             </TabbedView.View>
             <TabbedView.View tab="segmentation" label="Segmentation">
@@ -381,6 +389,7 @@ class Accounts extends React.Component {
                 scope="group"
                 scoreId={currentScoreId}
                 segmentId={this.selectedSegmentId}
+                setLoading={loading => this.setState({ loading })}
               />
             </TabbedView.View>
           </TabbedView>

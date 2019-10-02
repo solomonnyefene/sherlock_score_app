@@ -204,44 +204,40 @@ class AccountsTable extends React.Component {
       exportTable
     } = this.props;
 
-    if (isLoading) {
-      return (
-        <LoadingTable rows={accounts.length} columns={5} styles={styles} />
-      );
-    }
-
     const columns = [...this.getColumns(), ...customTraits];
 
     return (
-      <div>
-        <Table
-          selectColumns
-          columns={columns}
-          data={accounts}
-          sortable
-          onSortedChange={this.handleSort}
-          initialSortBy="score"
-          initialSortDirection="DESC"
-          defaultSorted={[
-            {
-              id: 'name',
-              desc: true
-            }
-          ]}
-          title={`${numeric(total)} total accounts`}
-          fixedColumn
-          manual
-          page={currentPage}
-          pages={totalPages}
-          pageSize={Math.min(perPage, total)}
-          total={total}
-          onPageChange={this.onPageChange}
-          onChangeColumnSelection={onChangeColumnSelection}
-          columnSelectionHeader="Account traits"
-          selectColumns={true}
-          exportTable={exportTable}
-        />
-      </div>
+      !isLoading && (
+        <div>
+          <Table
+            selectColumns
+            columns={columns}
+            data={accounts}
+            sortable
+            onSortedChange={this.handleSort}
+            initialSortBy="score"
+            initialSortDirection="DESC"
+            defaultSorted={[
+              {
+                id: 'name',
+                desc: true
+              }
+            ]}
+            title={`${numeric(total)} total accounts`}
+            fixedColumn
+            manual
+            page={currentPage}
+            pages={totalPages}
+            pageSize={Math.min(perPage, total)}
+            total={total}
+            onPageChange={this.onPageChange}
+            onChangeColumnSelection={onChangeColumnSelection}
+            columnSelectionHeader="Account traits"
+            selectColumns={true}
+            exportTable={exportTable}
+          />
+        </div>
+      )
     );
   }
 }
