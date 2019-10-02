@@ -68,7 +68,7 @@ class KpiModalContainer extends React.Component {
 
     const description = (
       <div className={styles.link}>
-        <Link to={`/scores/${currentScore.id}/activity/${id}`}>
+        <Link to={`/scores/${currentScore.id}/events/${id}`}>
           View event page
         </Link>
       </div>

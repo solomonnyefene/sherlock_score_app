@@ -67,7 +67,7 @@ export default class ActivityTableContainer extends React.Component {
         render: ({ row: { id, name, _original } }) => (
           <ExpandableLink
             text={name}
-            linkTo={`/scores/${scoreId}/activity/${id || _original.id}`}
+            linkTo={`/scores/${scoreId}/events/${id || _original.id}`}
             onExpandClick={() => this.openExpandModal(id || _original.id)}
           />
         ),

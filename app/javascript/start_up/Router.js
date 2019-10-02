@@ -6,7 +6,7 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import AccountDetails from 'features/accounts/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
 import Activation from 'features/activation/containers/index';
-import Activity from 'features/activity/containers/index';
+import Events from 'features/activity/containers/index';
 import ActivityDetails from 'features/activity/containers/show/index';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
@@ -120,12 +120,12 @@ class Router extends Component {
         />
         <Route
           exact
-          path="/scores/:id/activity"
-          render={() => <Activity product={product} />}
+          path="/scores/:id/events"
+          render={() => <Events product={product} />}
         />
         <Route
           exact
-          path="/scores/:scoreId/activity/:id"
+          path="/scores/:scoreId/events/:id"
           render={props => (
             <ActivityDetails
               id={props.match.params.id}
