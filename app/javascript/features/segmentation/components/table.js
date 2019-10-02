@@ -42,7 +42,7 @@ export default ({ scope, data, active }) => {
       data={data.filter(row => row.occurrence)}
       columns={columns}
       showPagination={false}
-      pageSize={6}
+      pageSize={10}
     />
   );
 };
