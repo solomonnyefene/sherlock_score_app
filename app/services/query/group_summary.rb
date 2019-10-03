@@ -121,6 +121,8 @@ module Query
         respect_group_blacklist: @options[:respect_group_blacklist],
         respect_user_blacklist: @options[:respect_user_blacklist],
         segment_id: @options[:segment_id],
+        semijoin: @options[:semijoin],
+        semijoin_args: @options[:semijoin_args],
         timezone: @options[:timezone],
         include: {
           activation_rate: include?(:avg_activation_rate),

@@ -35,6 +35,10 @@ module App
 
     attr_accessor :score
 
+    def show_params
+      params.permit(filter: {})
+    end
+
     def common_attributes
       {
         include: {
@@ -42,12 +46,24 @@ module App
           "total_#{scope.pluralize}".to_sym => true
         },
         profile_id: score.id,
-        profile_only: true
+        profile_only: true,
+        semijoin: filter&.sql,
+        semijoin_args: filter&.args
       }
     end
 
+    def filter
+      return nil unless show_params[:filter]
+      @filter ||= FilterTree::Filter.from_type(
+        profile_id: score.id,
+        timezone: score.product.timezone,
+        scope: group_scope? ? 'account' : 'user',
+        **show_params[:filter].to_h.deep_symbolize_keys
+      )
+    end
+
     def group_scope?
-      scope == :group
+      scope == 'group'
     end
 
     def scope
