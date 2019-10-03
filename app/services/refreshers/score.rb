@@ -61,21 +61,25 @@ module Refreshers
         INSERT INTO #{scope}_calculations (
           profile_id,
           #{scope}_id,
-          last_seen,
           raw_score,
           score,
           score_yesterday,
           score_last_period,
-          score_change
+          score_change,
+          last_seen
         )
         SELECT
           ?,
-          calculations.*,
-          score - score_last_period AS score_change
+          IFNULL(calculations.#{scope}_id, activity.#{scope}_id) #{scope}_id,
+          calculations.raw_score,
+          calculations.score,
+          calculations.score_yesterday,
+          calculations.score_last_period,
+          score - score_last_period AS score_change,
+          last_seen
         FROM (
           SELECT
             #{scope}_id,
-            MAX(days_since_epoch) last_seen,
             SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) AS raw_score,
             1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score,
             1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
@@ -90,8 +94,21 @@ module Refreshers
             AND #{scope}_id IS NOT NULL
           GROUP BY 1
         ) calculations
+        RIGHT JOIN (
+          SELECT
+            #{scope}_id,
+            MAX(days_since_epoch) last_seen
+          FROM user_event_counts_by_day
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN event_weights USING (event_id, profile_id)
+            LEFT JOIN user_groups USING (user_id)
+          WHERE
+            profile_id = ?
+            AND #{scope}_id IS NOT NULL
+          GROUP BY 1
+        ) activity USING (#{scope}_id)
       ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
-        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id)
+        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id)
     end
 
     def calculate_scores_over_time
@@ -145,7 +162,7 @@ module Refreshers
       lookback_start = today - lookback
 
       sx = Array.new(lookback) { |i| lookback_start + i }.sum
-      sxx = Array.new(lookback) { |i| (lookback_start + i) ** 2 }.sum
+      sxx = Array.new(lookback) { |i| (lookback_start + i)**2 }.sum
 
       @connection.query(%(
         INSERT INTO #{scope}_calculations (

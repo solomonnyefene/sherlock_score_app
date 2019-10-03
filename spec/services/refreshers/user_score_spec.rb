@@ -467,5 +467,37 @@ RSpec.describe Refreshers::UserScore do
         expect(subject[:score_trend_intercept_30d].ceil).to eq(-370)
       end
     end
+
+    describe '->last_seen' do
+      subject do
+        fixtures.select(:user_calculations, :last_seen).first[:last_seen]
+      end
+
+      describe 'with the most recent event today' do
+        let!(:user) do
+          fixtures
+            .user('1')
+            .events_by_day(visited_site: [0])
+            .profiles(score.id)
+        end
+
+        before { refresher.refresh }
+
+        it { should eq today }
+      end
+
+      describe 'with the most recent event outside the lookback window' do
+        let!(:user) do
+          fixtures
+            .user('1')
+            .events_by_day(visited_site: [-((lookback * 2) + 1)])
+            .profiles(score.id)
+        end
+
+        before { refresher.refresh }
+
+        it { should eq(((lookback * 2) + 1).days.ago.to_i / 86_400) }
+      end
+    end
   end
 end
