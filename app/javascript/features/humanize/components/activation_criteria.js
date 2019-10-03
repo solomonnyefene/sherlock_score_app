@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { find } from 'lodash';
 
-import Humanize from '../containers/humanize';
 import { FREQUENCIES } from 'features/filters/constants/index';
 import { pluralize } from 'util/format';
 
@@ -17,18 +16,19 @@ import { pluralize } from 'util/format';
 //                                use when calculating the frequency.
 //
 // Return React.Node
+
 const HumanizeAccountCriteriaOperand = ({
-  value: { criteria, frequencyOccurrence, frequencyValue, period }
+  value: { event, frequency_occurrence, frequency_value, date_range },
 }) => {
-  const frequency = find(FREQUENCIES, { value: frequencyOccurrence }).label;
+  const frequency = find(FREQUENCIES, { value: frequency_occurrence });
 
   return (
     <Summary>
-      Account has done <Value>{criteria}</Value> {frequency}{' '}
+      Account has done <Value>{event}</Value> {frequency && frequency.label}{' '}
       <Value>
-        {frequencyValue} {pluralize(frequencyValue, 'time')}
+        {frequency_value} {pluralize(frequency_value, 'time')}
       </Value>{' '}
-      <Humanize type='period' value={period} scope='user' />
+      {date_range && date_range.preset}
     </Summary>
   );
 };

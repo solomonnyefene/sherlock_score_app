@@ -93,8 +93,8 @@ const initialMetricsData = {
   barData: []
 };
 
-const GROUP = 'group';
-const USERS = 'users';
+const ACCOUNT = 'account';
+const USERS = 'user';
 
 const path = ({ scoresStore: { currentScoreId } }) =>
   `/app/scores/${currentScoreId}/activation_detail`;
@@ -120,22 +120,12 @@ class ActivationDetails extends React.Component {
 
     this.state = {
       loading: false,
-      scope: GROUP,
+      scope: ACCOUNT,
       menuOpen: true,
       showCreateSegment: false,
       showFilters: false,
       showSettings
     };
-
-    if (
-      !this.props.location.search ||
-      !QueryString.parse(this.props.location.search).segment
-    ) {
-      this.props.history.push({
-        pathname: `/scores/${this.props.scoresStore.currentScoreId}/activation_detail`,
-        search: `?segment=active`
-      });
-    }
   }
 
   registerResetFn = fn => {
@@ -173,7 +163,7 @@ class ActivationDetails extends React.Component {
               buttons={[
                 {
                   title: 'Account',
-                  value: GROUP
+                  value: ACCOUNT
                 },
                 {
                   title: 'Users',
@@ -197,6 +187,8 @@ class ActivationDetails extends React.Component {
         currentScore: { name }
       }
     } = this.props;
+
+    const { scope } = this.state;
 
     const headerActions = displaySettings ? (
       <CloseButton onClick={this.closeSettings} />
@@ -260,7 +252,7 @@ class ActivationDetails extends React.Component {
         />
         <div className={styles.container}>
           {this.renderHeader()}
-          <Filter />
+          <Filter scope={scope} score={currentScoreId} />
           <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} />
           <Spreadsheet
             data={handleSpreadsheetData()}

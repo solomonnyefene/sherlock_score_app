@@ -5,41 +5,12 @@ import BasicFilter from 'features/activation/components/breakdown/basic_filters'
 import Footer from 'features/activation/components/breakdown/filter_footer';
 import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-// @TODO remove mock data
-const mockData = [
-  {
-    criteria: 'invited teammate',
-    frequencyOccurrence: 'more_than',
-    frequencyValue: 1,
-    period: {
-      isEver: true,
-      definition: {
-        unit: '',
-        units: '',
-        label: 'ever',
-        suffix: ''
-      }
-    }
-  },
-  {
-    criteria: 'invited teammate',
-    frequencyOccurrence: 'more_than',
-    frequencyValue: 1,
-    period: {
-      isEver: true,
-      definition: {
-        unit: '',
-        units: '',
-        label: 'ever',
-        suffix: ''
-      }
-    }
-  }
-];
+const Filter = ({ scope, score }) => {
+  const content = [
+    <BasicFilter />,
+    <CriteriaFilter scope={scope} score={score} />
+  ];
 
-const content = [<BasicFilter />, <CriteriaFilter criteria={mockData} />];
-
-const Filter = () => {
   return (
     <Collapse title="Filters">
       <Container>
