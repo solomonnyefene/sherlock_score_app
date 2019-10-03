@@ -58,7 +58,8 @@ const Header = props => (
 );
 
 CriteriaFilter.propTypes = {
-  criteria: PropTypes.arrayOf(PropTypes.object).isRequired
+  score: PropTypes.number.isRequired,
+  scope: PropTypes.string.isRequired,
 };
 
 export default injectStores(stores)(CriteriaFilter);
