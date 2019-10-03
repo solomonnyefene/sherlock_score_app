@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe 'activation details' do
+  let!(:event) { fixtures.event('visited site', 1) }
   let!(:score) do
     create(:score, product: product)
   end
@@ -192,6 +193,49 @@ RSpec.describe 'activation details' do
           subject { json[:distribution] }
 
           it { should eq({ '0.0': 1, '1.0': 2 }) }
+        end
+      end
+
+      describe 'with a filter' do
+        let(:another_group) do
+          fixtures
+            .group('another')
+            .traits(name: 'Another')
+            .calculations(score.id, score: 0.5)
+        end
+        let!(:another_user) do
+          fixtures
+            .user('2')
+            .profiles(profile)
+            .group(another_group)
+            .events_all_time(signed_up: 1)
+        end
+        let(:filter) do
+          {
+            type: 'and',
+            operands: [
+              {
+                type: 'event',
+                event: 1
+              }
+            ]
+          }
+        end
+
+        before { get url, params: { filter: filter } }
+
+        it 'filters the user count' do
+          expect(json[:total]).to eq 1
+        end
+
+        it 'filters the list' do
+          expect(json[:results])
+            .to eq [{
+              activation_rate: "1.0",
+              id: group.id,
+              name: 'Test',
+              score: 1.0
+            }]
         end
       end
     end
