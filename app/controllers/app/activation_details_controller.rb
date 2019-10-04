@@ -28,6 +28,7 @@ module App
             }
           )
         ).all
+        @list = filter_by_facets(show_params[:facets], @list)
       end
     end
 
@@ -36,7 +37,10 @@ module App
     attr_accessor :score
 
     def show_params
-      params.permit(filter: {})
+      params.permit(
+        facets: { activation_rate: [] },
+        filter: {}
+      )
     end
 
     def common_attributes
@@ -60,6 +64,14 @@ module App
         scope: group_scope? ? 'account' : 'user',
         **show_params[:filter].to_h.deep_symbolize_keys
       )
+    end
+
+    def filter_by_facets(facets, list)
+      return list unless facets&.key?(:activation_rate)
+      rates = facets[:activation_rate].map(&:to_f)
+      list.group_by { |result| result['activation_rate'] }.flat_map do |rate, results|
+        results if rates.include?(rate)
+      end.compact
     end
 
     def group_scope?

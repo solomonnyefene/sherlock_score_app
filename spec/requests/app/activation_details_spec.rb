@@ -90,6 +90,7 @@ RSpec.describe 'activation details' do
         let!(:inactive_user) do
           fixtures
             .user('3')
+            .traits(name: 'Inactive User')
             .group(inactive_group)
             .profiles(profile)
         end
@@ -112,24 +113,78 @@ RSpec.describe 'activation details' do
           ]
         end
 
-        before { get url }
+        describe 'by default' do
+          before { get url }
 
-        it 'counts all accounts' do
-          expect(json[:total]).to eq 3
+          it 'counts all accounts' do
+            expect(json[:total]).to eq 3
+          end
+
+          it 'returns the correct average activation' do
+            expect(json[:average_activation_rate]).to eq '0.5'
+          end
+
+          it 'returns the distribution stats' do
+            expect(json[:distribution].length).to eq 3
+          end
+
+          describe '->distribution' do
+            subject { json[:distribution] }
+
+            it { should eq({ '0.0': 1, '0.5': 1, '1.0': 1 }) }
+          end
         end
 
-        it 'returns the correct average activation' do
-          expect(json[:average_activation_rate]).to eq '0.5'
+        describe 'with an activation_rate facet' do
+          before { get url, params: { facets: { activation_rate: [0.0] } } }
+
+          it 'returns a list of matching groups' do
+            expect(json[:results])
+              .to eq [{
+                activation_rate: "0.0",
+                id: inactive_group.id,
+                name: 'Inactive',
+                score: 0.0
+              }]
+          end
         end
 
-        it 'returns the distribution stats' do
-          expect(json[:distribution].length).to eq 3
+        describe 'with multiple activation rates' do
+          before { get url, params: { facets: { activation_rate: [0.0, 0.5] } } }
+
+          it 'returns a list of matching groups' do
+            expect(json[:results])
+              .to eq [
+                {
+                  activation_rate: "0.5",
+                  id: group.id,
+                  name: 'Test',
+                  score: 1.0
+                },
+                {
+                  activation_rate: "0.0",
+                  id: inactive_group.id,
+                  name: 'Inactive',
+                  score: 0.0
+                }
+              ]
+          end
         end
 
-        describe '->distribution' do
-          subject { json[:distribution] }
+        describe 'with a user scope and an activation_rate facet' do
+          before do
+            get url, params: { facets: { activation_rate: [0.0] }, scope: 'user' }
+          end
 
-          it { should eq({ '0.0': 1, '0.5': 1, '1.0': 1 }) }
+          it 'returns a list of matching users' do
+            expect(json[:results])
+              .to eq [{
+                activation_rate: "0.0",
+                id: inactive_user.id,
+                name: 'Inactive User',
+                score: nil
+              }]
+          end
         end
       end
 
