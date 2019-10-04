@@ -4,7 +4,7 @@ export const activityPath = () =>
   `/scores/${scoresStore.currentScoreId}/events/`;
 
 export const activityDetailPath = ({ id, lookback }) =>
-  `/app${activityPath()}${id}?lookback=${lookback}`;
+  `/app/scores/${scoresStore.currentScoreId}/activity/${id}?lookback=${lookback}`;
 
 export const eventNamesPath = () =>
   `/app/scores/${scoresStore.currentScoreId}/event_names`;
@@ -12,4 +12,4 @@ export const eventNamesPath = () =>
 export const adoptionPath = ({ lookback, id }) =>
   `/app/scores/${
     scoresStore.currentScoreId
-  }/events/${id}/adoption?lookback=${lookback}`;
+  }/activity/${id}/adoption?lookback=${lookback}`;
