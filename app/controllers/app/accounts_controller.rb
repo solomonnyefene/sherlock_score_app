@@ -86,8 +86,8 @@ module App
             active_users: true,
             blacklisted: true,
             first_seen: true,
-            incomplete_steps: Gatekeeper.enabled?(:stories),
-            last_active_user_name: Gatekeeper.enabled?(:stories),
+            incomplete_steps: stories_enabled?,
+            last_active_user_name: stories_enabled?,
             last_seen: true,
             name: true,
             overall_scored_events: true,
@@ -95,8 +95,8 @@ module App
             recently_scored_events: true,
             scoring_profile_events: true,
             segments: true,
-            top_events_90_days: Gatekeeper.enabled?(:stories),
-            top_events_all_time: Gatekeeper.enabled?(:stories)
+            top_events_90_days: stories_enabled?,
+            top_events_all_time: stories_enabled?
           }
         ).first&.symbolize_keys
 
@@ -223,14 +223,18 @@ module App
 
     private
 
+    def lookback
+      params[:lookback]&.to_i || 30
+    end
+    helper_method :lookback
+
     def map_active_groups_segment
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
       @active_groups = params[:segment] === '-1'
     end
 
-    def lookback
-      params[:lookback]&.to_i || 30
+    def stories_enabled?
+      Gatekeeper.enabled?(:stories, current_user)
     end
-    helper_method :lookback
   end
 end
