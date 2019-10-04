@@ -191,6 +191,7 @@ export default class AccountDetails extends Component {
                   firstSeen={first_seen}
                   lastSeen={last_seen}
                   incompleteSteps={incomplete_steps}
+                  score={scoreOverTime && scoreOverTime[0].score}
                   scoreLookback={lookback}
                   lastActiveUser={last_active_user_name}
                   topEvents90Days={top_events_90_days}

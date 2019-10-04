@@ -3,6 +3,8 @@ import Button from 'components/button_with_icon';
 import React, { useState } from 'react';
 import Subheading from 'components/subheading';
 import moment from 'moment';
+import { AccountEngagementStory } from './account_engagement_story';
+import { StoryItem } from './story_item';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -29,6 +31,7 @@ export const StoriesAccountSummary = ({
   incompleteSteps,
   lastActiveUser,
   lastSeen,
+  score,
   scoreLookback,
   topEvents90Days,
   topEventsAllTime
@@ -56,11 +59,14 @@ export const StoriesAccountSummary = ({
           <Container>
             <StoryList>
               {activity === 'active' ? (
-                <TenureAndActivation
-                  activation={activation}
-                  incompleteSteps={incompleteSteps}
-                  tenure={tenure}
-                />
+                <>
+                  <TenureAndActivation
+                    activation={activation}
+                    incompleteSteps={incompleteSteps}
+                    tenure={tenure}
+                  />
+                  <AccountEngagementStory tenure={tenure} score={score} />
+                </>
               ) : (
                 <Inactive
                   accountName={accountName}
@@ -119,8 +125,6 @@ const StoryHeading = ({ children }) => (
     </Body>
   </div>
 );
-
-const StoryItem = props => <li {...props} />;
 
 const StoryList = props => (
   <ul css={{ listStyleType: 'disc', margin: '2rem' }} {...props} />

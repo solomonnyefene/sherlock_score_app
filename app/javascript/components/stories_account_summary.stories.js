@@ -14,18 +14,20 @@ export const StoriesAccountSummary = () => {
     .subtract(number('First Seen (months ago)', 3), 'months')
     .valueOf();
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
-  const scoreLookback = number('Engagement Period', 7);
   const lastActiveUser = text('Last Active User', 'Larry Page');
+  const score = number('Engagement Score', 50);
+  const scoreLookback = number('Engagement Period', 7);
   const topEvents = array('Top Events', ['connected to segment', 'segment saved']);
   return (
     <Component {...{
       accountName,
       activationRate,
       firstSeen,
-      lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
       incompleteSteps,
-      scoreLookback,
       lastActiveUser,
+      lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
+      score,
+      scoreLookback,
       topEvents90Days: topEvents,
       topEventsAllTime: topEvents
     }} />
