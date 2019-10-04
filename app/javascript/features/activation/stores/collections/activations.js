@@ -24,6 +24,22 @@ class Activations extends Collection {
     account: null
   };
 
+  @observable
+  detailsFilter = {
+    filter: 0,
+    type: 'and',
+    operands: []
+  };
+
+  @action
+  setDetailsFilter = filters => {
+    this.detailsFilter = {
+      ...this.detailsFilter,
+      operands: filters,
+      filter: this.detailsFilter.filter + 1
+    };
+  };
+
   scopeOperands = scope => {
     return this.operands[scope];
   };

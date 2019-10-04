@@ -1,13 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { toJS } from 'mobx';
 
 import Collapse from 'components/collapse/collapse';
 import BasicFilter from 'features/activation/components/breakdown/basic_filters';
 import Footer from 'features/activation/components/breakdown/filter_footer';
 import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-const Filter = ({ scope, score }) => {
+const Filter = ({ scope, score, onClickApply }) => {
+  const [filter, setFilter] = useState([]);
+
+  const onUpdateFilter = values => {
+    setFilter(values)
+  };
+
   const content = [
-    <BasicFilter />,
+    <BasicFilter onUpdate={onUpdateFilter} />,
     <CriteriaFilter scope={scope} score={score} />
   ];
 
@@ -23,7 +30,7 @@ const Filter = ({ scope, score }) => {
       <Footer
         onClickClear={() => console.log('Clear')}
         onClickCancel={() => console.log('Cancel')}
-        onClickApply={() => console.log('Apply')}
+        onClickApply={() => onClickApply(filter)}
       />
     </Collapse>
   );

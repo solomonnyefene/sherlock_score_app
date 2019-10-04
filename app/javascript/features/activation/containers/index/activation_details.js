@@ -19,7 +19,8 @@ import styles from './activation_details.module.scss';
 import { withGatekeeper } from 'components/with_gatekeeper';
 import { UserContext } from '../../../../index';
 import { percentage } from 'util/format';
-
+import { stringify } from 'query-string';
+import { toJS } from 'mobx';
 // @TODO: Remove Mock Data
 const spreadsheetInitialData = {
   criteriaData: [{ id: 0, percentage: 0 }],
@@ -96,11 +97,33 @@ const initialMetricsData = {
 const ACCOUNT = 'account';
 const USERS = 'user';
 
-const path = ({ scoresStore: { currentScoreId } }) =>
-  `/app/scores/${currentScoreId}/activation_detail`;
+const path = ({
+  scoresStore: { currentScoreId },
+  activationsStore: {
+    activations: { detailsFilter }
+  }
+}) => {
+  console.log('path!', toJS(detailsFilter));
+  return `/app/scores/${currentScoreId}/activation_detail?${(stringify(
+    toJS(detailsFilter)
+  ),
+  { arrayFormat: 'bracket' })}`;
+};
 
-const shouldUpdate = (prevProps, props) =>
-  prevProps.currentScore.id !== props.currentScore.id;
+const shouldUpdate = (prevProps, props) => {
+  console.log(
+    'should',
+    prevProps.activationsStore.activations.detailsFilter.filter,
+    props.activationsStore.activations.detailsFilter.filter
+  );
+  return (
+    prevProps.currentScore.id !== props.currentScore.id ||
+    prevProps.activationsStore.activations.detailsFilter.filter !==
+      props.activationsStore.activations.detailsFilter.filter
+  );
+};
+// prevProps.currentScore.id !== props.currentScore.id ||
+// JSON.stringify(prevProps.detailsFilter) !== JSON.stringify(props.detailsFilter);
 
 const stores = {
   activationsStore: 'activationsStore',
@@ -177,6 +200,10 @@ class ActivationDetails extends React.Component {
     );
   };
 
+  onClickApply = filters => {
+    this.props.activationsStore.activations.setDetailsFilter(filters);
+  };
+
   render() {
     const {
       product,
@@ -189,6 +216,8 @@ class ActivationDetails extends React.Component {
     } = this.props;
 
     const { scope } = this.state;
+
+    console.log(toJS(this.props.activationsStore.activations.detailsFilter));
 
     const headerActions = displaySettings ? (
       <CloseButton onClick={this.closeSettings} />
@@ -252,7 +281,11 @@ class ActivationDetails extends React.Component {
         />
         <div className={styles.container}>
           {this.renderHeader()}
-          <Filter scope={scope} score={currentScoreId} />
+          <Filter
+            scope={scope}
+            score={currentScoreId}
+            onClickApply={this.onClickApply}
+          />
           <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} />
           <Spreadsheet
             data={handleSpreadsheetData()}
