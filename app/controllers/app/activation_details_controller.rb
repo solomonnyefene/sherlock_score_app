@@ -22,6 +22,7 @@ module App
             order_by: params[:by] || 'score',
             include: {
               activation_rate: true,
+              activation_steps: true,
               id: true,
               name: true,
               score: true
@@ -39,7 +40,8 @@ module App
     def show_params
       params.permit(
         facets: { activation_rate: [] },
-        filter: {}
+        filter: {},
+        steps: { exclude: [], include: [] }
       )
     end
 
@@ -52,7 +54,9 @@ module App
         profile_id: score.id,
         profile_only: true,
         semijoin: filter&.sql,
-        semijoin_args: filter&.args
+        semijoin_args: filter&.args,
+        steps_exclude: show_params[:steps].try(:[], :exclude),
+        steps_include: show_params[:steps].try(:[], :include)
       }
     end
 

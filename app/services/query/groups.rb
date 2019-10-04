@@ -502,7 +502,7 @@ module Query
         joins << "LEFT JOIN (#{blacklisted_groups}) blacklisted_groups ON blacklisted_groups.group_id = groups.id"
       end
 
-      if include?(:activation_steps, :activation_rate, :incomplete_steps) && activation
+      if include?(:activation_steps, :activation_rate, :incomplete_steps, :steps_exclude, :steps_include) && activation
         activation.step_filters.each_with_index do |filter_tree, i|
           @args.concat(filter_tree.args)
           joins << %(
@@ -566,6 +566,8 @@ module Query
       where << 'event_count.count > 0' if @options[:event_id]
 
       where << 'score_change != 0' if @options[:score_changed]
+      where << where_steps_include if @options[:steps_include]
+      where << where_steps_exclude if @options[:steps_exclude]
 
       where
     end
@@ -743,6 +745,18 @@ module Query
           ) grouped_names
         ) top_events_all_time
       |
+    end
+
+    def where_steps_include
+      @options[:steps_include].map do |step_index|
+        "activation_step_#{step_index}.group_id IS NOT NULL"
+      end
+    end
+
+    def where_steps_exclude
+      @options[:steps_exclude].map do |step_index|
+        "activation_step_#{step_index}.group_id IS NULL"
+      end
     end
   end
 end

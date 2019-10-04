@@ -142,6 +142,8 @@ RSpec.describe 'activation details' do
             expect(json[:results])
               .to eq [{
                 activation_rate: "0.0",
+                activation_step_0: 0,
+                activation_step_1: 0,
                 id: inactive_group.id,
                 name: 'Inactive',
                 score: 0.0
@@ -157,12 +159,16 @@ RSpec.describe 'activation details' do
               .to eq [
                 {
                   activation_rate: "0.5",
+                  activation_step_0: 1,
+                  activation_step_1: 0,
                   id: group.id,
                   name: 'Test',
                   score: 1.0
                 },
                 {
                   activation_rate: "0.0",
+                  activation_step_0: 0,
+                  activation_step_1: 0,
                   id: inactive_group.id,
                   name: 'Inactive',
                   score: 0.0
@@ -180,10 +186,87 @@ RSpec.describe 'activation details' do
             expect(json[:results])
               .to eq [{
                 activation_rate: "0.0",
+                activation_step_0: 0,
                 id: inactive_user.id,
                 name: 'Inactive User',
                 score: nil
               }]
+          end
+        end
+
+        describe 'when including a step' do
+          before { get url, params: { steps: { include: [0] } } }
+
+          it 'returns a list of matching groups' do
+            expect(json[:results])
+              .to eq [
+                {
+                  activation_rate: "0.5",
+                  activation_step_0: 1,
+                  activation_step_1: 0,
+                  id: group.id,
+                  name: 'Test',
+                  score: 1.0
+                },
+                {
+                  activation_rate: "1.0",
+                  activation_step_0: 1,
+                  activation_step_1: 1,
+                  id: another_group.id,
+                  name: 'Another',
+                  score: 0.5
+                }
+              ]
+          end
+
+          it 'returns the filtered count' do
+            expect(json[:total]).to eq 2
+          end
+
+          it 'returns the filtered distribution' do
+            expect(json[:distribution]).to eq({ '0.5': 1, '1.0': 1 })
+          end
+        end
+
+        describe 'when excluding a step' do
+          before { get url, params: { steps: { exclude: [0] } } }
+
+          it 'returns a list of matching groups' do
+            expect(json[:results])
+              .to eq [
+                {
+                  activation_rate: "0.0",
+                  activation_step_0: 0,
+                  activation_step_1: 0,
+                  id: inactive_group.id,
+                  name: 'Inactive',
+                  score: 0.0
+                }
+              ]
+          end
+
+          it 'returns the filtered count' do
+            expect(json[:total]).to eq 1
+          end
+
+          it 'returns the filtered distribution' do
+            expect(json[:distribution]).to eq({ '0.0': 1 })
+          end
+        end
+
+        describe 'with conflicting step filters' do
+          before { get url, params: { steps: { exclude: [0], include: [1] } } }
+
+          it 'returns an empty list' do
+            expect(json[:results]).to be_empty
+          end
+
+          it 'returns the filtered count' do
+            expect(json[:total]).to eq 0
+          end
+
+          it 'returns the filtered distribution' do
+            expect(json[:distribution]).to be_empty
           end
         end
       end
@@ -210,6 +293,7 @@ RSpec.describe 'activation details' do
           expect(json[:results])
             .to eq [{
               activation_rate: "1.0",
+              activation_step_0: 1,
               id: tracked_user.id,
               name: 'User',
               score: 1.0
@@ -287,6 +371,7 @@ RSpec.describe 'activation details' do
           expect(json[:results])
             .to eq [{
               activation_rate: "1.0",
+              activation_step_0: 1,
               id: group.id,
               name: 'Test',
               score: 1.0
@@ -334,6 +419,7 @@ RSpec.describe 'activation details' do
           expect(json[:results])
             .to eq [{
               activation_rate: "1.0",
+              activation_step_0: 1,
               id: tracked_user.id,
               name: 'User',
               score: 1.0

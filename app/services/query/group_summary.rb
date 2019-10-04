@@ -123,6 +123,8 @@ module Query
         segment_id: @options[:segment_id],
         semijoin: @options[:semijoin],
         semijoin_args: @options[:semijoin_args],
+        steps_exclude: @options[:steps_exclude],
+        steps_include: @options[:steps_include],
         timezone: @options[:timezone],
         include: {
           activation_rate: include?(:avg_activation_rate),

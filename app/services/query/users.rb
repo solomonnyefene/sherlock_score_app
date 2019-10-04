@@ -186,7 +186,7 @@ module Query
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
-      if include?(:activation_steps, :activation_rate)
+      if include?(:activation_steps, :activation_rate, :steps_exclude, :steps_include)
         raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
@@ -532,7 +532,7 @@ module Query
         )
       end
 
-      if include?(:activation_steps, :activation_rate) && activation
+      if include?(:activation_steps, :activation_rate, :steps_exclude, :steps_include) && activation
         activation.step_filters.each_with_index do |filter_tree, i|
           @args.concat(filter_tree.args)
           joins << %(
@@ -604,6 +604,8 @@ module Query
       end
 
       where << 'score_change != 0' if @options[:score_changed]
+      where << where_steps_include if @options[:steps_include]
+      where << where_steps_exclude if @options[:steps_exclude]
 
       where
     end
@@ -710,6 +712,18 @@ module Query
         FROM profile_users
         GROUP BY user_id
       ) profiles ON users.id = profiles.user_id]
+    end
+
+    def where_steps_include
+      @options[:steps_include].map do |step_index|
+        "activation_step_#{step_index}.user_id IS NOT NULL"
+      end
+    end
+
+    def where_steps_exclude
+      @options[:steps_exclude].map do |step_index|
+        "activation_step_#{step_index}.user_id IS NULL"
+      end
     end
   end
 end

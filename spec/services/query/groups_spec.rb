@@ -2536,4 +2536,71 @@ RSpec.describe Query::Groups do
       it { should eq nil }
     end
   end
+
+  describe 'filtering on steps' do
+    let!(:activation) { create(:activation, score: score, scope: 'account', steps: steps) }
+    let!(:group1) { fixtures.group('acme', 1).users(user1) }
+    let!(:group2) { fixtures.group('xyz', 2).users(user2) }
+    let!(:group3) { fixtures.group('abc', 3) }
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:user1) { fixtures.user('123').events_all_time(visited_site: 1) }
+    let!(:user2) { fixtures.user('456').events_all_time(visited_site: 1, ran_report: 1) }
+    let!(:user3) { fixtures.user('789') }
+    let(:product) { create(:product) }
+    let(:steps) do
+      [
+        {type: 'event', event: 'visited_site'},
+        {type: 'event', event: 'ran_report'}
+      ]
+    end
+    let(:steps_exclude) { nil }
+    let(:steps_include) { nil }
+
+    subject do
+      factory.groups(
+        profile_id: profile.id,
+        activation_factory: ActivationFactory.new(product),
+        steps_exclude: steps_exclude,
+        steps_include: steps_include,
+        include: {
+          id: true,
+          activation_rate: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    describe 'when including a step' do
+      let(:steps_include) { [0] }
+
+      it 'filters by that step' do
+        should eq [
+          { activation_rate: 0.5, id: group1.id },
+          { activation_rate: 1.0, id: group2.id }
+        ]
+      end
+    end
+
+    describe 'when including multiple steps' do
+      let(:steps_include) { [0, 1] }
+
+      it { should eq [{ activation_rate: 1.0, id: group2.id }] }
+    end
+
+    describe 'when excluding a step' do
+      let(:steps_exclude) { [1] }
+
+      it 'filters by that step' do
+        should eq [
+          { activation_rate: 0.5, id: group1.id },
+          { activation_rate: 0.0, id: group3.id }
+        ]
+      end
+    end
+
+    describe 'when excluding multiple steps' do
+      let(:steps_exclude) { [0, 1] }
+
+      it { should eq [{ activation_rate: 0.0, id: group3.id }] }
+    end
+  end
 end
