@@ -14,7 +14,7 @@ export const AccountEngagementStory = ({ score, tenure }) => {
   const engagement = scoreState(score);
   return (
     <StoryItem>
-      <Body>This is {introChoices[tenure][engagement]}</Body>
+      <Body>This is {introText({ engagement, tenure })}</Body>
     </StoryItem>
   );
 };
@@ -24,6 +24,11 @@ const scoreState = score => {
   if (score < 76) return 'medium';
   return 'high';
 };
+
+const introText = ({ engagement, tenure }) => {
+  if (!tenure) return inactiveIntro[engagement];
+  return introChoices[tenure][engagement];
+}
 
 const introChoices = {
   new: {
@@ -43,4 +48,10 @@ const introChoices = {
     high:
       'one of your most engaged, mature accounts - the true backbone of a SaaS business!'
   }
+};
+
+const inactiveIntro = {
+  low: 'one of your least engaged accounts. We are somewhat concerned with their engagement level.',
+  medium: 'a stable account.',
+  high: 'clearly one of your most engaged accounts.'
 };
