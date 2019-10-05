@@ -5,17 +5,14 @@ import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
 import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
+import queryString from 'query-string';
 
 import { date } from 'util/format';
 import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import ActivationTable from 'features/activation/components/details/activation_table';
 
-const defaultColumns = [
-  'name',
-  'score',
-  'activation_rate',
-];
+const defaultColumns = ['name', 'score', 'activation_rate'];
 
 const path = ({
   scoresStore,
@@ -24,6 +21,7 @@ const path = ({
   limit,
   offset,
   columns,
+  facets,
   format
 }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/activation_detail`;
@@ -50,6 +48,15 @@ const path = ({
   if (offset) {
     query.push(`offset=${offset}`);
   }
+  if (facets.length > 0) {
+    const _facets = {
+      activation_rate: facets
+    };
+
+    query.push(
+      `facets=${queryString.stringify(_facets)}`
+    );
+  }
 
   columns.forEach(column => {
     if (startsWith(column, 'group_trait_')) {
@@ -68,7 +75,8 @@ const path = ({
 
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
-  prevProps.segment !== props.segment;
+  prevProps.segment !== props.segment ||
+  prevProps.facets.length !== props.facets.length;
 
 const defaults = () => ({
   order: 'DESC',
@@ -149,7 +157,7 @@ class ActivationTableContainer extends React.Component {
         }
       };
     });
-};
+  };
 
   render() {
     const {

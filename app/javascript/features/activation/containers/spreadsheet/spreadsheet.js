@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import QueryString from 'query-string';
 import { css } from '@emotion/core';
 
@@ -10,25 +10,22 @@ const Spreadsheet = ({
   data: { criteriaData, criteriaList },
   registerResetFn,
   search,
-  style
+  style,
 }) => {
-  const handleCriteriaSelection = criteria => {
-    // @TODO: Implement handleCriteriaSelection
-    console.log('Clicked criteria!', criteria);
-  };
-
+  const [facets, setFacets] = useState([])
   const { by } = QueryString.parse(search);
-
+  
   return (
     <Container style={style}>
       <section style={{ width: '15%' }}>
         <CriteriaSelector
           criteria={criteriaData}
-          onClickCriteria={handleCriteriaSelection}
+          onClickCriteria={setFacets}
         />
       </section>
       <ActivationTable
         // @TODO: Implement percentage
+        facets={facets}
         accountPercentage={40}
         by={by}
         registerResetPaginationFn={registerResetFn}
