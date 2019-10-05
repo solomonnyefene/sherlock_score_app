@@ -93,7 +93,9 @@ module App
             overall_scored_events: true,
             profile_users: true,
             recently_scored_events: true,
+            score_trend_slope_30d: true,
             scoring_profile_events: true,
+            score_trend_slope_7d: true,
             segments: true,
             top_events_90_days: stories_enabled?,
             top_events_all_time: stories_enabled?

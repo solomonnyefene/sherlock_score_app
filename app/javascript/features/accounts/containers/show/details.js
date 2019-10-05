@@ -100,6 +100,8 @@ export default class AccountDetails extends Component {
         overall_scored_events,
         recently_scored_events,
         score_over_time,
+        score_trend_slope_30d,
+        score_trend_slope_7d,
         scoring_profile_events,
         segments,
         top_events_90_days,
@@ -192,6 +194,8 @@ export default class AccountDetails extends Component {
                   lastSeen={last_seen}
                   incompleteSteps={incomplete_steps}
                   score={scoreOverTime && scoreOverTime[0].score}
+                  scoreTrendSlope30d={score_trend_slope_30d}
+                  scoreTrendSlope7d={score_trend_slope_7d}
                   scoreLookback={lookback}
                   lastActiveUser={last_active_user_name}
                   topEvents90Days={top_events_90_days}

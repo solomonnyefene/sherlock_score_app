@@ -17,20 +17,29 @@ export const StoriesAccountSummary = () => {
   const lastActiveUser = text('Last Active User', 'Larry Page');
   const score = number('Engagement Score', 50);
   const scoreLookback = number('Engagement Period', 7);
-  const topEvents = array('Top Events', ['connected to segment', 'segment saved']);
+  const scoreTrendSlope30d = number('30-day score trend', 0.2);
+  const scoreTrendSlope7d = number('7-day score trend', 0.2);
+  const topEvents = array('Top Events', [
+    'connected to segment',
+    'segment saved'
+  ]);
   return (
-    <Component {...{
-      accountName,
-      activationRate,
-      firstSeen,
-      incompleteSteps,
-      lastActiveUser,
-      lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
-      score,
-      scoreLookback,
-      topEvents90Days: topEvents,
-      topEventsAllTime: topEvents
-    }} />
+    <Component
+      {...{
+        accountName,
+        activationRate,
+        firstSeen,
+        incompleteSteps,
+        lastActiveUser,
+        lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
+        score,
+        scoreLookback,
+        scoreTrendSlope30d,
+        scoreTrendSlope7d,
+        topEvents90Days: topEvents,
+        topEventsAllTime: topEvents
+      }}
+    />
   );
 };
 

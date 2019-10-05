@@ -12,16 +12,21 @@ import { StoryItem } from './story_item';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// accountName     - A String for the account name.
-// activationRate  - A Float for the percentage of complete activation steps
-//                   for a user, eg. 0.5.
-// firstSeen       - An Integer of the createdAt timestamp for a user in
-//                   microseconds.
-// lastSeen        - A String of the date user last seen the app, with
-//                   format YYYY-MM-DD.
-// incompleteSteps - An Array of Strings representing the incomplete steps
-//                   for the account activation.
-// scoreLookback   - An Integer of the score lookback (7, 30 or 60).
+// accountName        - A String for the account name.
+// activationRate     - A Float for the percentage of complete activation steps
+//                      for a user, eg. 0.5.
+// firstSeen          - An Integer of the createdAt timestamp for a user in
+//                      microseconds.
+// lastSeen           - A String of the date user last seen the app, with
+//                      format YYYY-MM-DD.
+// incompleteSteps    - An Array of Strings representing the incomplete steps
+//                      for the account activation.
+// score              - An Integer of the most recent engagement score.
+// scoreLookback      - An Integer of the score lookback (7, 30 or 60).
+// scoreTrendSlope30d - An Integer representing the trend of the score over the
+//                          last 30 days.
+// scoreTrendSlope7d  - An Integer representing the trend of the score over the
+//                      last 7 days.
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
@@ -33,6 +38,8 @@ export const StoriesAccountSummary = ({
   lastSeen,
   score,
   scoreLookback,
+  scoreTrendSlope30d,
+  scoreTrendSlope7d,
   topEvents90Days,
   topEventsAllTime
 }) => {
@@ -65,7 +72,14 @@ export const StoriesAccountSummary = ({
                     incompleteSteps={incompleteSteps}
                     tenure={tenure}
                   />
-                  <AccountEngagementStory tenure={tenure} score={score} />
+                  <AccountEngagementStory
+                    {...{
+                      score,
+                      scoreTrendSlope30d,
+                      scoreTrendSlope7d,
+                      tenure
+                    }}
+                  />
                 </>
               ) : (
                 <Inactive
