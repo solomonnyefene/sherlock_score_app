@@ -15,8 +15,12 @@ const stores = {
   activationsStore: 'activationsStore'
 };
 
-const CriteriaFilter = ({ activationsStore, score, scope }) => {
+const CriteriaFilter = ({ activationsStore, score, scope, onChangeCriteria }) => {
   const [data, setData] = useState([]);
+  const [criterias, setCriterias] = useState({
+    include: [],
+    exclude: []
+  });
 
   useEffect(() => {
     loadActivations();
@@ -31,6 +35,43 @@ const CriteriaFilter = ({ activationsStore, score, scope }) => {
     });
   };
 
+  const handleCriteria = (newCriteria) => {
+    setCriterias(newCriteria)
+    onChangeCriteria(newCriteria)
+  }
+
+  const handleOnClick = (selected, value) => {
+    const newCriterias = criterias;
+
+    if (selected === 'check') {
+      if (criterias.exclude.includes(value)) {
+        newCriterias.exclude = criterias.exclude.filter(
+          item => JSON.stringify(item) !== JSON.stringify(value)
+        );
+      }
+      newCriterias.include = [...criterias.include, value];
+      return handleCriteria(newCriterias);
+    }
+
+    if (selected === 'incomplete') {
+      if (criterias.include.includes(value)) {
+        newCriterias.include = criterias.include.filter(
+          item => JSON.stringify(item) !== JSON.stringify(value)
+        );
+      }
+      newCriterias.exclude = [...criterias.exclude, value];
+      return handleCriteria(newCriterias);
+    }
+
+    newCriterias.exclude = criterias.exclude.filter(
+      item => JSON.stringify(item) !== JSON.stringify(value)
+    );
+    newCriterias.include = criterias.include.filter(
+      item => JSON.stringify(item) !== JSON.stringify(value)
+    );
+    handleCriteria(newCriterias);
+  };
+
   return (
     <div>
       <Subheading>Activation criteria</Subheading>
@@ -41,7 +82,11 @@ const CriteriaFilter = ({ activationsStore, score, scope }) => {
       </Header>
       <section>
         {data.map((item, index) => (
-          <ActivationFilter key={index} title={<Humanize value={item} />} />
+          <ActivationFilter
+            key={index}
+            title={<Humanize value={item} />}
+            onClick={selected => handleOnClick(selected, item)}
+          />
         ))}
       </section>
     </div>
@@ -59,7 +104,7 @@ const Header = props => (
 
 CriteriaFilter.propTypes = {
   score: PropTypes.number.isRequired,
-  scope: PropTypes.string.isRequired,
+  scope: PropTypes.string.isRequired
 };
 
 export default injectStores(stores)(CriteriaFilter);

@@ -8,14 +8,19 @@ import CriteriaFilter from 'features/activation/components/details/criteria_filt
 
 const Filter = ({ scope, score, onClickApply }) => {
   const [filter, setFilter] = useState([]);
+  const [steps, setSteps] = useState({});
 
   const onUpdateFilter = values => {
     setFilter(values)
   };
 
+  const handleCriteriaChange = _steps =>  {
+    setSteps(_steps)
+  }
+
   const content = [
     <BasicFilter onUpdate={onUpdateFilter} />,
-    <CriteriaFilter scope={scope} score={score} />
+    <CriteriaFilter scope={scope} score={score} onChangeCriteria={handleCriteriaChange} />
   ];
 
   return (

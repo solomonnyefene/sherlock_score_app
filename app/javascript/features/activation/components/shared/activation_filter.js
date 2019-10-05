@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './activation_filter.module.scss';
 import xIcon from '../../../../../assets/images/x.svg';
 
-const ActivationFilter = ({ key, title }) => {
+const ActivationFilter =  ({ title, onClick }) => {
   const [selected, setSelected] = useState(null);
 
   const checkClasses = cx(styles.check, {
@@ -18,7 +18,9 @@ const ActivationFilter = ({ key, title }) => {
   });
 
   const handleClick = (clicked) => {
-    setSelected(clicked === selected ? null : clicked)
+    const isSelected = clicked === selected ? null : clicked
+    setSelected(isSelected)
+    onClick(isSelected)
   };
 
   return (
