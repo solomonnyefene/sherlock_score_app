@@ -6,7 +6,6 @@ import { injectStores } from 'lib/stores';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 
-import lookup from 'decorators/simple_lookup';
 import PageHeader from 'components/page_header';
 import GlobalSearch from 'features/global_search/containers/index';
 import Button from 'components/button_with_icon';
@@ -30,9 +29,9 @@ const spreadsheetInitialData = {
       info: {
         type: 'activation_criteria',
         filter: {
-          criteria: 'invited teammate',
-          frequencyOccurrence: 'more_than',
-          frequencyValue: 1,
+          event: 'invited teammate',
+          frequency_occurrence: 'more_than',
+          frequency_value: 1,
           period: {
             isEver: true,
             definition: {
@@ -50,9 +49,9 @@ const spreadsheetInitialData = {
       info: {
         type: 'activation_criteria',
         filter: {
-          criteria: 'connected data',
-          frequencyOccurrence: 'at_least',
-          frequencyValue: 1,
+          event: 'connected data',
+          frequency_occurrence: 'at_least',
+          frequency_value: 1,
           period: {
             isEver: true,
             definition: {
@@ -70,9 +69,9 @@ const spreadsheetInitialData = {
       info: {
         type: 'activation_criteria',
         filter: {
-          criteria: 'saved score',
-          frequencyOccurrence: 'more_than',
-          frequencyValue: 2,
+          event: 'saved score',
+          frequency_occurrence: 'more_than',
+          frequency_value: 2,
           period: {
             isEver: true,
             definition: {
@@ -97,34 +96,6 @@ const initialMetricsData = {
 const ACCOUNT = 'account';
 const USERS = 'user';
 
-const path = ({
-  scoresStore: { currentScoreId },
-  activationsStore: {
-    activations: { detailsFilter }
-  }
-}) => {
-  console.log('path!', toJS(detailsFilter));
-  return `/app/scores/${currentScoreId}/activation_detail?${(stringify(
-    toJS(detailsFilter)
-  ),
-  { arrayFormat: 'bracket' })}`;
-};
-
-const shouldUpdate = (prevProps, props) => {
-  console.log(
-    'should',
-    prevProps.activationsStore.activations.detailsFilter.filter,
-    props.activationsStore.activations.detailsFilter.filter
-  );
-  return (
-    prevProps.currentScore.id !== props.currentScore.id ||
-    prevProps.activationsStore.activations.detailsFilter.filter !==
-      props.activationsStore.activations.detailsFilter.filter
-  );
-};
-// prevProps.currentScore.id !== props.currentScore.id ||
-// JSON.stringify(prevProps.detailsFilter) !== JSON.stringify(props.detailsFilter);
-
 const stores = {
   activationsStore: 'activationsStore',
   scoresStore: 'scoresStore',
@@ -133,7 +104,6 @@ const stores = {
 
 @withRouter
 @injectStores(stores)
-@lookup({ path, shouldUpdate })
 @observer
 class ActivationDetails extends React.Component {
   constructor(props) {
@@ -147,12 +117,37 @@ class ActivationDetails extends React.Component {
       menuOpen: true,
       showCreateSegment: false,
       showFilters: false,
-      showSettings
+      showSettings,
+      detailsData: null
     };
   }
 
+  componentDidMount() {
+    this.fetchData();
+  }
+
+  fetchData = async () => {
+    const {
+      scoresStore: { currentScoreId }
+    } = this.props;
+
+    this.setState({ loading: true });
+
+    const response = await fetch(
+      `/app/scores/${currentScoreId}/activation_detail`
+    );
+    const data = await response.json();
+    this.setState({ detailsData: data });
+    this.setState({ loading: false });
+  };
+
   registerResetFn = fn => {
     this.resetPagination = fn;
+  };
+
+
+  onClickApply = filters => {
+    this.props.activationsStore.activations.setDetailsFilter(filters);
   };
 
   getHeaderActions = () => {
@@ -200,14 +195,9 @@ class ActivationDetails extends React.Component {
     );
   };
 
-  onClickApply = filters => {
-    this.props.activationsStore.activations.setDetailsFilter(filters);
-  };
-
   render() {
     const {
       product,
-      lookup,
       location: { search },
       scoresStore: {
         currentScoreId,
@@ -226,8 +216,10 @@ class ActivationDetails extends React.Component {
     );
 
     const handleMetricsData = () => {
-      if (lookup) {
-        const { total, distribution, average_activation_rate } = lookup;
+      const { detailsData } = this.state;
+
+      if (detailsData) {
+        const { total, distribution, average_activation_rate } = detailsData;
 
         const metricsData = {
           totalAccounts: total,
@@ -246,13 +238,16 @@ class ActivationDetails extends React.Component {
     };
 
     const handleSpreadsheetData = () => {
-      if (lookup) {
-        const { distribution } = lookup;
+      const { detailsData } = this.state;
+
+      if (detailsData) {
+        const { distribution } = detailsData;
 
         const spreadsheetData = {
           criteriaData: Object.keys(distribution).map((item, index) => ({
             id: index + 1,
-            percentage: percentage(Number(item))
+            percentage: percentage(Number(item)),
+            value: Number(item)
           })),
           // @TODO: Remove mockData
           criteriaList: spreadsheetInitialData.criteriaList
