@@ -1,15 +1,48 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { toJS } from 'mobx';
 
 import BarCard from 'components/bar_card/components/card';
+import { injectStores } from 'lib/stores';
 
-const CriteriaList = ({ data }) => (
-  <div>
-    <Header>Activation criteria breakdown</Header>
-    {data.map(item => (
-      <BarCard style={{ marginBottom: '1em' }} data={item} />
-    ))}
-  </div>
-);
+const stores = {
+  activationsStore: 'activationsStore'
+};
+
+const CriteriaList = ({ activationsStore, scope, score }) => {
+  const [data, setData] = useState([]);
+
+  useEffect(() => {
+    loadActivations();
+  }, [score, scope]);
+
+  const loadActivations = () => {
+    activationsStore.activations.loadActivations(score.id).then(response => {
+      const { steps } = response.find(item => item.scope === scope);
+      const mappedSteps = toJS(steps)
+        .filter(item => item.type === 'event')
+        .map(item => ({
+          percentage: '40%',
+          info: {
+            type: 'activation_criteria',
+            filter: item
+          }
+        }));
+
+      setData(mappedSteps);
+    });
+  };
+
+  console.log('data, ', data);
+  return (
+    <div>
+      <Header>Activation criteria breakdown</Header>
+      {data &&
+        data.map(item => (
+          <BarCard style={{ marginBottom: '1em' }} data={item} scope={scope} />
+        ))}
+    </div>
+  );
+};
 
 const Header = props => (
   <h4
@@ -26,4 +59,4 @@ const Header = props => (
   />
 );
 
-export default CriteriaList;
+export default injectStores(stores)(CriteriaList);
