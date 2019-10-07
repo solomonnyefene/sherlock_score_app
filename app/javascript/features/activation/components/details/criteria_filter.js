@@ -95,7 +95,7 @@ const CriteriaFilter = ({
         {data.map((item, index) => (
           <ActivationFilter
             key={index}
-            title={<Humanize value={item} />}
+            title={<Humanize value={item} scope={scope} />}
             onClick={selected => handleOnClick(selected, item.position)}
             isSelected={checkSelected(index)}
           />
