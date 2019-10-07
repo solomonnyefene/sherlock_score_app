@@ -1,7 +1,10 @@
 import { action, observable } from 'mobx';
+import extend from 'lodash/extend';
 
 import { Collection } from 'lib/stores';
 import { activationsPath } from 'features/activation/routes/helpers';
+import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import Segment from 'features/segments/stores/models/segment';
 
 class Activations extends Collection {
   constructor(config = {}) {
@@ -20,6 +23,8 @@ class Activations extends Collection {
       exclude: []
     }
   };
+
+  detailsFilterSegment = new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
 
   @action.bound
   loadActivations(scoreId) {
@@ -43,6 +48,10 @@ class Activations extends Collection {
   setDetailsFilter = filters => {
     this.detailsFilter = filters;
   };
+
+  setDetailsFilterSegment = segment => {
+    this.detailsFilterSegment = segment;
+  }
 
   @action
   resetDetailsFilter = () => {

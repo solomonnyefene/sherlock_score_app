@@ -152,8 +152,11 @@ class ActivationDetails extends React.Component {
     this.resetPagination = fn;
   };
 
-  onClickApply = filters => {
-    this.props.activationsStore.activations.setDetailsFilter(filters)
+  onClickApply = (filters, segment) => {
+    const { setDetailsFilter, setDetailsFilterSegment} = this.props.activationsStore.activations
+
+    setDetailsFilter(filters)
+    setDetailsFilterSegment(segment)
     this.fetchData(filters);
   };
 
@@ -216,7 +219,7 @@ class ActivationDetails extends React.Component {
         currentScore: { name }
       },
       activationsStore: {
-        activations: { detailsFilter }
+        activations: { detailsFilter, detailsFilterSegment }
       }
     } = this.props;
 
@@ -291,6 +294,7 @@ class ActivationDetails extends React.Component {
           {this.renderHeader()}
           <Filter
             data={detailsFilter}
+            segment={detailsFilterSegment}
             scope={scope}
             score={currentScoreId}
             onClickApply={this.onClickApply}

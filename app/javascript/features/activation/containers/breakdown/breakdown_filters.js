@@ -9,20 +9,23 @@ import BasicFilter from 'features/activation/components/breakdown/basic_filters'
 import Footer from 'features/activation/components/breakdown/filter_footer';
 import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-const Filter = ({ data, scope, score, onClickApply, onClickClear }) => {
+const Filter = ({ data, segment, scope, score, onClickApply, onClickClear }) => {
   const [collapseOpened, setCollapseOpened] = useState(false);
   const [filter, setFilter] = useState([]);
   const [steps, setSteps] = useState({
     include: [],
     exclude: []
   });
-  const [segment, setSegment] = useState(
+  const [filterSegment, setFilterSegment] = useState(
     new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
   );
 
   useEffect(() => {
     const _steps = toJS(data.steps);
+    const _segment = segment;
+
     setSteps(_steps);
+    setFilterSegment(segment)
   }, [data]);
 
   const onUpdateFilter = (_filter, _segment) => {
@@ -40,11 +43,11 @@ const Filter = ({ data, scope, score, onClickApply, onClickClear }) => {
       steps
     };
 
-    onClickApply(filters);
+    onClickApply(filters, filterSegment);
   };
 
   const content = [
-    <BasicFilter onUpdate={onUpdateFilter} segment={segment} />,
+    <BasicFilter onUpdate={onUpdateFilter} segment={filterSegment} />,
     <CriteriaFilter
       scope={scope}
       score={score}
