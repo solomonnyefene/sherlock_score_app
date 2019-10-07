@@ -5,7 +5,6 @@ import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
 import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
-import queryString from 'query-string';
 import qs from 'qs';
 
 import { date } from 'util/format';

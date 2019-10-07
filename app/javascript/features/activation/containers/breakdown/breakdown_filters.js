@@ -25,7 +25,7 @@ const Filter = ({ data, segment, scope, score, onClickApply, onClickClear }) => 
     const _segment = segment;
 
     setSteps(_steps);
-    setFilterSegment(segment)
+    setFilterSegment(_segment)
   }, [data]);
 
   const onUpdateFilter = (_filter, _segment) => {

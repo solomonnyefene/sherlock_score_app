@@ -17,73 +17,9 @@ import styles from './activation_details.module.scss';
 import { withGatekeeper } from 'components/with_gatekeeper';
 import { UserContext } from '../../../../index';
 import { percentage } from 'util/format';
-import { stringify } from 'query-string';
-import { toJS } from 'mobx';
-// @TODO: Remove Mock Data
+
 const spreadsheetInitialData = {
-  criteriaData: [{ id: 0, percentage: 0 }],
-  criteriaList: [
-    {
-      percentage: '25%',
-      info: {
-        type: 'activation_criteria',
-        filter: {
-          event: 'invited teammate',
-          frequency_occurrence: 'more_than',
-          frequency_value: 1,
-          period: {
-            isEver: true,
-            definition: {
-              unit: '',
-              units: '',
-              label: 'ever',
-              suffix: ''
-            }
-          }
-        }
-      }
-    },
-    {
-      percentage: '55%',
-      info: {
-        type: 'activation_criteria',
-        filter: {
-          event: 'connected data',
-          frequency_occurrence: 'at_least',
-          frequency_value: 1,
-          period: {
-            isEver: true,
-            definition: {
-              unit: '',
-              units: '',
-              label: 'ever',
-              suffix: ''
-            }
-          }
-        }
-      }
-    },
-    {
-      percentage: '50%',
-      info: {
-        type: 'activation_criteria',
-        filter: {
-          event: 'saved score',
-          frequency_occurrence: 'more_than',
-          frequency_value: 2,
-          period: {
-            isEver: true,
-            definition: {
-              unit: '',
-              units: '',
-              label: 'ever',
-              suffix: ''
-            }
-          }
-        }
-      }
-    }
-  ]
+  criteriaData: [{ id: 0, percentage: 0 }]
 };
 
 const initialMetricsData = {
@@ -126,16 +62,17 @@ class ActivationDetails extends React.Component {
   }
 
   fetchData = async filter => {
+    const { scope } = this.state;
     const {
       scoresStore: { currentScoreId }
     } = this.props;
 
     this.setState({ loading: true });
 
-    let URL = `/app/scores/${currentScoreId}/activation_detail`;
+    let URL = `/app/scores/${currentScoreId}/activation_detail?scope=${scope}`;
 
     if (filter) {
-      URL = `${URL}?${qs.stringify(filter, {
+      URL = `${URL}&${qs.stringify(filter, {
         encode: false,
         arrayFormat: 'brackets'
       })}`;
@@ -152,17 +89,34 @@ class ActivationDetails extends React.Component {
     this.resetPagination = fn;
   };
 
-  onClickApply = (filters, segment) => {
-    const { setDetailsFilter, setDetailsFilterSegment} = this.props.activationsStore.activations
+  handleScopeChange = async scope => {
+    await this.setState({ scope });
+    this.fetchData();
+  };
 
-    setDetailsFilter(filters)
-    setDetailsFilterSegment(segment)
+  onClickApply = (filters, segment) => {
+    const {
+      setDetailsFilter,
+      setDetailsFilterSegment
+    } = this.props.activationsStore.activations;
+
+    setDetailsFilter(filters);
+    setDetailsFilterSegment(segment);
     this.fetchData(filters);
   };
 
   onClickClear = () => {
-    this.props.activationsStore.activations.resetDetailsFilter()
-    this.fetchData()
+    this.props.activationsStore.activations.resetDetailsFilter();
+    this.fetchData();
+  };
+
+  handleEditClick = () => {
+    const {
+      history,
+      scoresStore: { currentScoreId }
+    } = this.props;
+
+    return history.push(`/scores/${currentScoreId}/edit`);
   };
 
   getHeaderActions = () => {
@@ -191,7 +145,7 @@ class ActivationDetails extends React.Component {
         <div className={styles.right}>
           <div>
             <GroupButton
-              onClick={scope => this.setState({ scope })}
+              onClick={this.handleScopeChange}
               value={scope}
               buttons={[
                 {
@@ -264,9 +218,7 @@ class ActivationDetails extends React.Component {
             id: index + 1,
             percentage: percentage(Number(item)),
             value: Number(item)
-          })),
-          // @TODO: Remove mockData
-          criteriaList: spreadsheetInitialData.criteriaList
+          }))
         };
 
         return spreadsheetData;
@@ -305,6 +257,8 @@ class ActivationDetails extends React.Component {
             data={handleSpreadsheetData()}
             search={search}
             registerResetFn={this.registerResetFn}
+            scope={scope}
+            score={currentScoreId}
           />
         </div>
       </div>

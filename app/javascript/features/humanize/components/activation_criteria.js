@@ -19,12 +19,14 @@ import { pluralize } from 'util/format';
 
 const HumanizeAccountCriteriaOperand = ({
   value: { event, frequency_occurrence, frequency_value, date_range },
+  scope
 }) => {
   const frequency = find(FREQUENCIES, { value: frequency_occurrence });
+  const userType = scope === 'account' ? 'Account' : 'User';
 
   return (
     <Summary>
-      Account has done <Value>{event}</Value> {frequency && frequency.label}{' '}
+      {userType} has done <Value>{event}</Value> {frequency && frequency.label}{' '}
       <Value>
         {frequency_value} {pluralize(frequency_value, 'time')}
       </Value>{' '}

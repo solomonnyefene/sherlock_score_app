@@ -7,10 +7,12 @@ import CriteriaList from 'features/activation/components/breakdown/criteria_list
 import ActivationTable from 'features/activation/containers/activation_table/activation_table';
 
 const Spreadsheet = ({
-  data: { criteriaData, criteriaList },
+  data: { criteriaData },
   registerResetFn,
   search,
   style,
+  scope,
+  score,
 }) => {
   const [facets, setFacets] = useState([])
   const { by } = QueryString.parse(search);
@@ -31,7 +33,7 @@ const Spreadsheet = ({
         registerResetPaginationFn={registerResetFn}
       />
       <section style={{ width: '25%' }}>
-        <CriteriaList data={criteriaList} />
+        <CriteriaList scope={scope} score={score} />
       </section>
     </Container>
   );
