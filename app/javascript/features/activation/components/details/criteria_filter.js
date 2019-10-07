@@ -15,7 +15,12 @@ const stores = {
   activationsStore: 'activationsStore'
 };
 
-const CriteriaFilter = ({ activationsStore, score, scope, onChangeCriteria }) => {
+const CriteriaFilter = ({
+  activationsStore,
+  score,
+  scope,
+  onChangeCriteria
+}) => {
   const [data, setData] = useState([]);
   const [criterias, setCriterias] = useState({
     include: [],
@@ -29,25 +34,28 @@ const CriteriaFilter = ({ activationsStore, score, scope, onChangeCriteria }) =>
   const loadActivations = () => {
     activationsStore.activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
-
       const filteredSteps = toJS(steps).filter(item => item.type === 'event');
-      setData(filteredSteps);
+      const mappedSteps = filteredSteps.map((item, index) => ({
+        ...item,
+        position: index
+      }));
+
+      setData(mappedSteps);
     });
   };
 
-  const handleCriteria = (newCriteria) => {
-    setCriterias(newCriteria)
-    onChangeCriteria(newCriteria)
-  }
+  const handleCriteria = newCriteria => {
+    console.log(newCriteria)
+    setCriterias(newCriteria);
+    onChangeCriteria(newCriteria);
+  };
 
   const handleOnClick = (selected, value) => {
     const newCriterias = criterias;
 
     if (selected === 'check') {
       if (criterias.exclude.includes(value)) {
-        newCriterias.exclude = criterias.exclude.filter(
-          item => JSON.stringify(item) !== JSON.stringify(value)
-        );
+        newCriterias.exclude = criterias.exclude.filter(item => item !== value);
       }
       newCriterias.include = [...criterias.include, value];
       return handleCriteria(newCriterias);
@@ -55,20 +63,14 @@ const CriteriaFilter = ({ activationsStore, score, scope, onChangeCriteria }) =>
 
     if (selected === 'incomplete') {
       if (criterias.include.includes(value)) {
-        newCriterias.include = criterias.include.filter(
-          item => JSON.stringify(item) !== JSON.stringify(value)
-        );
+        newCriterias.include = criterias.include.filter(item => item !== value);
       }
       newCriterias.exclude = [...criterias.exclude, value];
       return handleCriteria(newCriterias);
     }
 
-    newCriterias.exclude = criterias.exclude.filter(
-      item => JSON.stringify(item) !== JSON.stringify(value)
-    );
-    newCriterias.include = criterias.include.filter(
-      item => JSON.stringify(item) !== JSON.stringify(value)
-    );
+    newCriterias.exclude = criterias.exclude.filter(item => item !== value);
+    newCriterias.include = criterias.include.filter(item => item !== value);
     handleCriteria(newCriterias);
   };
 
@@ -85,7 +87,7 @@ const CriteriaFilter = ({ activationsStore, score, scope, onChangeCriteria }) =>
           <ActivationFilter
             key={index}
             title={<Humanize value={item} />}
-            onClick={selected => handleOnClick(selected, item)}
+            onClick={selected => handleOnClick(selected, item.position)}
           />
         ))}
       </section>
