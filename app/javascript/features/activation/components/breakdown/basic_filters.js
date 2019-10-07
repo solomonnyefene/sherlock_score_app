@@ -13,7 +13,7 @@ const BasicFilter = ({ segment, onUpdate, scope}) => {
   const handleUpdate = () => {
     const filter = {
       type: toJS(segment.filter.type),
-      operands: toJS(segment.filter.operands)
+      operands: segment.filter.toObject.operands
     }
 
     onUpdate(filter, segment)

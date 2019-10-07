@@ -34,9 +34,9 @@ const Filter = ({ data, scope, score, onClickApply, onClickClear }) => {
     setSteps(_steps);
   };
 
-  const handleOnClickApply = () => {
+  const handleOnClickApply = () => {    
     const filters = {
-      filter: {},
+      filter,
       steps
     };
 
