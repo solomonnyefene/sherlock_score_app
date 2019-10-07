@@ -1,30 +1,64 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { toJS } from 'mobx';
+import extend from 'lodash/extend';
 
+import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import Segment from 'features/segments/stores/models/segment';
 import Collapse from 'components/collapse/collapse';
 import BasicFilter from 'features/activation/components/breakdown/basic_filters';
 import Footer from 'features/activation/components/breakdown/filter_footer';
 import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-const Filter = ({ scope, score, onClickApply }) => {
+const Filter = ({ data, scope, score, onClickApply, onClickClear }) => {
+  const [collapseOpened, setCollapseOpened] = useState(false);
   const [filter, setFilter] = useState([]);
-  const [steps, setSteps] = useState({});
+  const [steps, setSteps] = useState({
+    include: [],
+    exclude: []
+  });
+  const [segment, setSegment] = useState(
+    new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
+  );
 
-  const onUpdateFilter = values => {
-    setFilter(values)
+  useEffect(() => {
+    const _steps = toJS(data.steps);
+    setSteps(_steps);
+  }, [data]);
+
+  const onUpdateFilter = (_filter, _segment) => {
+    setFilter(_filter);
+    setSegment(_segment);
   };
 
-  const handleCriteriaChange = _steps =>  {
-    setSteps(_steps)
-  }
+  const handleCriteriaChange = _steps => {
+    setSteps(_steps);
+  };
+
+  const handleOnClickApply = () => {
+    const filters = {
+      filter: {},
+      steps
+    };
+
+    onClickApply(filters);
+  };
 
   const content = [
-    <BasicFilter onUpdate={onUpdateFilter} />,
-    <CriteriaFilter scope={scope} score={score} onChangeCriteria={handleCriteriaChange} />
+    <BasicFilter onUpdate={onUpdateFilter} segment={segment} />,
+    <CriteriaFilter
+      scope={scope}
+      score={score}
+      onChangeCriteria={handleCriteriaChange}
+      steps={steps}
+    />
   ];
 
   return (
-    <Collapse title="Filters">
+    <Collapse
+      opened={collapseOpened}
+      onClickOpen={() => setCollapseOpened(!collapseOpened)}
+      title="Filters"
+    >
       <Container>
         {content.map((item, key) => (
           <ItemContainer last={key === content.length - 1}>
@@ -33,9 +67,9 @@ const Filter = ({ scope, score, onClickApply }) => {
         ))}
       </Container>
       <Footer
-        onClickClear={() => console.log('Clear')}
-        onClickCancel={() => console.log('Cancel')}
-        onClickApply={() => onClickApply(filter)}
+        onClickClear={onClickClear}
+        onClickCancel={() => setCollapseOpened(false)}
+        onClickApply={handleOnClickApply}
       />
     </Collapse>
   );

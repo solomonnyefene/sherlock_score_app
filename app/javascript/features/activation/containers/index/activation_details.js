@@ -1,10 +1,9 @@
 import React from 'react';
-import QueryString from 'query-string';
-import find from 'lodash/find';
 import get from 'lodash/get';
 import { injectStores } from 'lib/stores';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
+import qs from 'qs';
 
 import PageHeader from 'components/page_header';
 import GlobalSearch from 'features/global_search/containers/index';
@@ -126,16 +125,24 @@ class ActivationDetails extends React.Component {
     this.fetchData();
   }
 
-  fetchData = async () => {
+  fetchData = async filter => {
     const {
       scoresStore: { currentScoreId }
     } = this.props;
 
     this.setState({ loading: true });
 
-    const response = await fetch(
-      `/app/scores/${currentScoreId}/activation_detail`
-    );
+    let URL = `/app/scores/${currentScoreId}/activation_detail`;
+
+    if (filter) {
+      URL = `${URL}?${qs.stringify(filter, {
+        encode: false,
+        arrayFormat: 'brackets'
+      })}`;
+    }
+
+    const response = await fetch(URL);
+
     const data = await response.json();
     this.setState({ detailsData: data });
     this.setState({ loading: false });
@@ -145,9 +152,14 @@ class ActivationDetails extends React.Component {
     this.resetPagination = fn;
   };
 
-
   onClickApply = filters => {
-    this.props.activationsStore.activations.setDetailsFilter(filters);
+    this.props.activationsStore.activations.setDetailsFilter(filters)
+    this.fetchData(filters);
+  };
+
+  onClickClear = () => {
+    this.props.activationsStore.activations.resetDetailsFilter()
+    this.fetchData()
   };
 
   getHeaderActions = () => {
@@ -202,12 +214,13 @@ class ActivationDetails extends React.Component {
       scoresStore: {
         currentScoreId,
         currentScore: { name }
+      },
+      activationsStore: {
+        activations: { detailsFilter }
       }
     } = this.props;
 
     const { scope } = this.state;
-
-    console.log(toJS(this.props.activationsStore.activations.detailsFilter));
 
     const headerActions = displaySettings ? (
       <CloseButton onClick={this.closeSettings} />
@@ -277,9 +290,11 @@ class ActivationDetails extends React.Component {
         <div className={styles.container}>
           {this.renderHeader()}
           <Filter
+            data={detailsFilter}
             scope={scope}
             score={currentScoreId}
             onClickApply={this.onClickApply}
+            onClickClear={this.onClickClear}
           />
           <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} />
           <Spreadsheet

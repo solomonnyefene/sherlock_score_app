@@ -13,6 +13,14 @@ class Activations extends Collection {
     super(Object.assign(config, { endpoints }));
   }
 
+  initialDetailsFilter = {
+    filter: {},
+    steps: {
+      include: [],
+      exclude: []
+    }
+  };
+
   @action.bound
   loadActivations(scoreId) {
     return this.load({ scoreId });
@@ -25,23 +33,20 @@ class Activations extends Collection {
   };
 
   @observable
-  detailsFilter = {
-    filter: 0,
-    type: 'and',
-    operands: []
+  detailsFilter = this.initialDetailsFilter;
+
+  scopeOperands = scope => {
+    return this.operands[scope];
   };
 
   @action
   setDetailsFilter = filters => {
-    this.detailsFilter = {
-      ...this.detailsFilter,
-      operands: filters,
-      filter: this.detailsFilter.filter + 1
-    };
+    this.detailsFilter = filters;
   };
 
-  scopeOperands = scope => {
-    return this.operands[scope];
+  @action
+  resetDetailsFilter = () => {
+    this.detailsFilter = this.initialDetailsFilter;
   };
 
   @action

@@ -5,21 +5,18 @@ import { toJS } from 'mobx';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 import Segment from 'features/segments/stores/models/segment';
+import { observer } from 'mobx-react';
 
 const ACTIVATION_STEPS_LIMIT = 8;
 
-const BasicFilter = ({ onUpdate }) => {
-  const [segment, setSegment] = useState(
-    new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
-  );
+const BasicFilter = ({ segment, onUpdate, scope}) => {
+  const handleUpdate = () => {
+    const filter = {
+      type: toJS(segment.filter.type),
+      operands: toJS(segment.filter.operands)
+    }
 
-  const handleUpdate = value => {
-    const filterValues = [...segment.filterValues, value]
-    const newSegment = segment
-    newSegment.filterValues = filterValues
-    
-    setSegment(newSegment)
-    onUpdate(filterValues)
+    onUpdate(filter, segment)
   };
 
   return (
@@ -27,11 +24,11 @@ const BasicFilter = ({ onUpdate }) => {
       <h4>Basic filters</h4>
       <ExpressionTree
         editable
-        scope="user"
+        scope={scope}
         operandsLimit={ACTIVATION_STEPS_LIMIT}
         expressionTree={segment.filter}
         options={{
-          scope: 'user',
+          scope,
           allowDelete: true,
           operandSteps: false
         }}
@@ -41,4 +38,4 @@ const BasicFilter = ({ onUpdate }) => {
   );
 };
 
-export default BasicFilter;
+export default observer(BasicFilter);

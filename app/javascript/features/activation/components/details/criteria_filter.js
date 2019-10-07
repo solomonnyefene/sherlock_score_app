@@ -19,13 +19,11 @@ const CriteriaFilter = ({
   activationsStore,
   score,
   scope,
+  steps,
   onChangeCriteria
 }) => {
   const [data, setData] = useState([]);
-  const [criterias, setCriterias] = useState({
-    include: [],
-    exclude: []
-  });
+  const [criterias, setCriterias] = useState(steps);
 
   useEffect(() => {
     loadActivations();
@@ -45,7 +43,6 @@ const CriteriaFilter = ({
   };
 
   const handleCriteria = newCriteria => {
-    console.log(newCriteria)
     setCriterias(newCriteria);
     onChangeCriteria(newCriteria);
   };
@@ -74,6 +71,18 @@ const CriteriaFilter = ({
     handleCriteria(newCriterias);
   };
 
+  const checkSelected = (index) => {
+    if (criterias.include.includes(index)) {
+      return 'check'
+    }
+
+    if (criterias.exclude.includes(index)) {
+      return 'incomplete'
+    }
+
+    return null
+  }
+
   return (
     <div>
       <Subheading>Activation criteria</Subheading>
@@ -88,6 +97,7 @@ const CriteriaFilter = ({
             key={index}
             title={<Humanize value={item} />}
             onClick={selected => handleOnClick(selected, item.position)}
+            isSelected={checkSelected(index)}
           />
         ))}
       </section>

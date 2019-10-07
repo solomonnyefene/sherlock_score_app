@@ -6,6 +6,7 @@ import map from 'lodash/map';
 import filter from 'lodash/filter';
 import startsWith from 'lodash/startsWith';
 import queryString from 'query-string';
+import qs from 'qs';
 
 import { date } from 'util/format';
 import { injectStores } from 'lib/stores';
@@ -50,11 +51,11 @@ const path = ({
   }
   if (facets.length > 0) {
     const _facets = {
-      activation_rate: facets
+      facets: { activation_rate: facets }
     };
 
     query.push(
-      `facets=${queryString.stringify(_facets)}`
+      `${qs.stringify(_facets, { encode: false, arrayFormat: 'brackets' })}`
     );
   }
 

@@ -6,40 +6,34 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import styles from './collapse.module.scss';
 
-const Collapse = props => {
-  const { title, icon, children } = props;
-  const [opened, setOpened] = useState(false);
-
-  return (
-    <div className={styles.container}>
-      <section
-        className={classNames(styles.header, {
-          [styles['header-opened']]: opened
-        })}
-      >
+const Collapse = ({ opened, onClickOpen, title, icon, children }) => (
+  <div className={styles.container}>
+    <section
+      className={classNames(styles.header, {
+        [styles['header-opened']]: opened
+      })}
+    >
+      <span className={styles.title} onClick={onClickOpen}>
         <span
-          className={styles.title}
-          onClick={() => setOpened(state => !state)}
+          className={classNames(
+            { [styles['icon-clicked']]: opened },
+            { [styles.icon]: !opened }
+          )}
         >
-          <span
-            className={classNames(
-              { [styles['icon-clicked']]: opened },
-              { [styles.icon]: !opened }
-            )}
-          >
-            {icon}
-          </span>
-          <h4>{title}</h4>
+          {icon}
         </span>
-      </section>
-      {opened && children}
-    </div>
-  );
-};
+        <h4>{title}</h4>
+      </span>
+    </section>
+    {opened && children}
+  </div>
+);
 
 Collapse.propTypes = {
   title: PropTypes.string.isRequired,
   children: PropTypes.node.isRequired,
+  opened: PropTypes.bool.isRequired,
+  onClickOpen: PropTypes.func.isRequired,
   icon: PropTypes.node
 };
 
