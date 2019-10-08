@@ -1,5 +1,6 @@
 import React from 'react';
 import Body from './body';
+import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 
 // Public: Outputs the engagement story for an account in natural language.
@@ -9,6 +10,10 @@ import { StoryItem } from './story_item';
 //
 // activeUserChange   - An Integer of the change in active user count since the
 //                      last period.
+// activeUsersList    - An Array of strings containing the names of last active
+//                      users.
+// inactiveUsersList  - An Array of strings containing the names of new inactive
+//                      users.
 // score              - A Float of the current engagement score, eg. 0.5.
 // scoreTrendSlope30d - A Float representing the trend of the score over the
 //                      last 30 days.
@@ -20,6 +25,8 @@ import { StoryItem } from './story_item';
 // Returns <React.Node>
 export const AccountEngagementStory = ({
   activeUserChange,
+  activeUsersList,
+  inactiveUsersList,
   score,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
@@ -29,6 +36,7 @@ export const AccountEngagementStory = ({
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
   const trend = trendState(scoreTrend);
   const trendChange = `${Math.round(scoreTrend * 100)}%`;
+  const userTrend = userTrendState(activeUserChange);
   return (
     <StoryItem>
       <Body>This is {introText({ engagement, tenure })}</Body>
@@ -42,6 +50,13 @@ export const AccountEngagementStory = ({
               activeUserChange,
               trendChange
             })}
+      </Body>
+      <Body>
+        {userTrendText[trend][userTrend]({
+          activeUserChange,
+          activeUsersList,
+          inactiveUsersList
+        })}
       </Body>
       <Body>
         {tenure
@@ -186,6 +201,39 @@ const noTenureTrendText = {
     increasing: ({ trendChange }) => `The good news is that their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
     stable: () => 'Its engagement has remained stable over the last 30-days.'
   }
+};
+
+const userTrendState = activeUserChange => {
+  return activeUserChange > 0 ? 'growing' : 'shrinking';
+}
+
+const userTrendText = {
+  decreasing: {
+    shrinking: ({ activeUserChange, inactiveUsersList }) => ([
+      `${Math.abs(activeUserChange)} users became inactive recently. They are `,
+      <Steps steps={inactiveUsersList} />,
+      '.'
+    ])
+  },
+  increasing: {
+    growing: ({ activeUserChange, activeUsersList }) => ([
+      `${activeUserChange} users became active recently - `,
+      <Steps steps={activeUsersList} />,
+      '.'
+    ])
+  },
+  stable:{
+    growing: ({ activeUsersList }) => ([
+      `It has added more active users recently. They are `,
+      <Steps steps={activeUsersList} />,
+      '.'
+    ]),
+    shrinking: ({ activeUserChange, inactiveUsersList }) => ([
+      `However it has ${Math.abs(activeUserChange)} fewer active users from last period - `,
+      <Steps steps={inactiveUsersList} />,
+      ` ${inactiveUsersList.length > 1 ? 'were' : 'was'} not active recently.`
+    ])
+  },
 };
 
 const summaryText = {
