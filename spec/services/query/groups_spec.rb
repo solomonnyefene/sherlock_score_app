@@ -2603,4 +2603,40 @@ RSpec.describe Query::Groups do
       it { should eq [{ activation_rate: 0.0, id: group3.id }] }
     end
   end
+
+  describe 'with 2 active users' do
+    let(:group) { fixtures.group('acme') }
+    let(:score) { create(:score, product: product) }
+    let!(:user1) do
+      fixtures
+        .user('123')
+        .calculations(profile, score: 0.2)
+        .calculations(another_profile, score: 1)
+        .group(group)
+        .profiles(profile, another_profile)
+    end
+    let!(:user2) do
+      fixtures
+        .user('456')
+        .calculations(profile, score: 1)
+        .group(group)
+        .profiles(profile)
+        .traits(name: 'Engaged User')
+    end
+    let(:product) { create(:product) }
+    let(:profile) { fixtures.profile(score.id) }
+    let(:another_profile) { fixtures.profile('another') }
+
+    subject do
+      factory.groups(
+        profile_id: profile.id,
+        include: {
+          id: true,
+          most_engaged_user_name: true
+        }
+      ).map(&:symbolize_keys).first[:most_engaged_user_name]
+    end
+
+    it { should eq 'Engaged User' }
+  end
 end

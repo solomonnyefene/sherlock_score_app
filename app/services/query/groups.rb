@@ -370,6 +370,7 @@ module Query
       select << last_active_user_name if include?(:last_active_user_name)
       select << top_events_90_days if include?(:top_events_90_days)
       select << top_events_all_time if include?(:top_events_all_time)
+      select << most_engaged_user_name if include?(:most_engaged_user_name)
 
       select
     end
@@ -529,6 +530,7 @@ module Query
 
       joins << profile_list_join if include?(:profile_list)
       joins << last_active_user_name_join if include?(:last_active_user_name)
+      joins << most_engaged_user_name_join if include?(:most_engaged_user_name)
 
       joins
     end
@@ -685,7 +687,7 @@ module Query
     def last_active_user_name_join
       %|
         LEFT JOIN (
-          SELECT user_id, group_id
+          SELECT user_id, group_id, score
           FROM user_groups
             LEFT JOIN user_calculations USING (user_id)
         ) last_active_user ON last_active_user.group_id = groups.id
@@ -777,6 +779,31 @@ module Query
 
     def completed_steps
       "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
+    end
+
+    def most_engaged_user_name
+      %|
+        (
+          SELECT IFNULL(name, email)
+          FROM #{user_sql}
+          WHERE user.id = most_engaged_user_id
+        ) most_engaged_user_name
+      |
+    end
+
+    def most_engaged_user_name_join
+      @args << @options[:profile_id]
+      %|
+        LEFT JOIN (
+          SELECT user_id AS most_engaged_user_id, profile_id, group_id, MAX(score) max_score
+          FROM user_calculations
+            INNER JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+          GROUP BY user_id, profile_id, group_id
+          ORDER BY max_score DESC
+          LIMIT 1
+        ) most_engaged ON most_engaged.group_id = groups.id
+      |
     end
   end
 end
