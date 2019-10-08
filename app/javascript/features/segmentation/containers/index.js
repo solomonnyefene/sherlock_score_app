@@ -27,6 +27,7 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const [trait, setTrait] = useState(null);
   const [active, setActive] = useState(true);
+  const [view, setView] = useState(null);
 
   const [response = { values: [] }, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
@@ -101,10 +102,23 @@ const Segmentation = ({ scope, segmentId }) => {
           </header>
           <main className={styles.mainData}>
             <div className={styles.graph}>
-              <Graph data={data} />
+              <Graph data={data} onSelectView={setView} />
             </div>
             <div className={styles.table}>
-              <Table scope={scope} data={data} active={active} />
+              {(view && view.value) ? (
+                <div>
+                  <div className={styles.viewHeader}>
+                    <span
+                      style={{ background: view.fill }}
+                      className={styles.badge}
+                    />
+                    <span className={styles.viewName}>{view.value}</span>
+                  </div>
+                  <Table scope={scope} data={data} active={active} />
+                </div>
+              ) : (
+                <Table scope={scope} data={data} active={active} />
+              )}
             </div>
           </main>
         </section>
