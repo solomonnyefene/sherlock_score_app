@@ -252,7 +252,7 @@ class ActivationDetails extends React.Component {
             onClickApply={this.onClickApply}
             onClickClear={this.onClickClear}
           />
-          <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} />
+          <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} scope={scope} />
           <Spreadsheet
             data={handleSpreadsheetData()}
             search={search}

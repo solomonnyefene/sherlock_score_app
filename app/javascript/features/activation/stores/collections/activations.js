@@ -14,7 +14,7 @@ class Activations extends Collection {
     };
 
     super(Object.assign(config, { endpoints }));
-  }
+  } 
 
   initialDetailsFilter = {
     filter: {},

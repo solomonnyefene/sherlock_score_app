@@ -23,12 +23,13 @@ const Spreadsheet = ({
         <CriteriaSelector
           criteria={criteriaData}
           onClickCriteria={setFacets}
+          scope={scope}
         />
       </section>
       <ActivationTable
         // @TODO: Implement percentage
+        scope={scope}
         facets={facets}
-        accountPercentage={40}
         by={by}
         registerResetPaginationFn={registerResetFn}
       />

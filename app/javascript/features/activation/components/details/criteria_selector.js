@@ -17,9 +17,11 @@ const circleColors = [
   '#14CC84'
 ];
 
-const CriteriaSelector = ({ criteria, onClickCriteria }) => {
+const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
   const [selected, setSelected] = useState([]);
 
+  const label = scope === 'account' ? 'Accounts' : 'Users';
+  
   const handleCircleColor = (length, index) => {
     if (length - 1 === index) {
       return circleColors[9];
@@ -54,7 +56,7 @@ const CriteriaSelector = ({ criteria, onClickCriteria }) => {
         })}
         onClick={() => handleSelect(null)}
       >
-        <span className={styles['criteria-name']}>All accounts</span>
+        <span className={styles['criteria-name']}>All {label}</span>
       </section>
       {criteria.map(({ id, percentage, value }, index) => (
         <section

@@ -22,7 +22,8 @@ const path = ({
   offset,
   columns,
   facets,
-  format
+  format,
+  scope
 }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/activation_detail`;
   url += format ? `.${format}` : '';
@@ -47,6 +48,9 @@ const path = ({
   }
   if (offset) {
     query.push(`offset=${offset}`);
+  }
+  if (scope) {
+    query.push(`scope=${scope}`);
   }
   if (facets.length > 0) {
     const _facets = {
@@ -164,12 +168,12 @@ class ActivationTableContainer extends React.Component {
       lookup,
       offset,
       handleSort,
-      accountPercentage,
       handleOffset,
       scoresStore: {
         currentScore: { lookback }
       },
-      traitsStore
+      traitsStore,
+      scope
     } = this.props;
 
     if (traitsStore.traits.syncing) {
@@ -192,7 +196,8 @@ class ActivationTableContainer extends React.Component {
     return (
       <ActivationTable
         accounts={data}
-        accountPercentage={accountPercentage}
+        scope={scope}
+        accountPercentage={"40"}
         lookback={lookback}
         isLoading={!lookup}
         total={total}

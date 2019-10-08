@@ -9,19 +9,24 @@ const ChartBar = ({
   percentage,
   accountValue,
   total,
+  scope,
   style
-}) => (
-  <Container height={height} style={style}>
-    <Text>
-      {accountValue} account
-      {accountValue !== 1 && 's'} ({calculatePercentage(accountValue, total)})
-    </Text>
-    <Bar color={color} />
-    <Text>
-      <b>{percentage} activation</b>
-    </Text>
-  </Container>
-);
+}) => {
+  const label = scope === 'account' ? 'Account' : 'User';
+
+  return (
+    <Container height={height} style={style}>
+      <Text>
+        {accountValue} {label}
+        {accountValue !== 1 && 's'} ({calculatePercentage(accountValue, total)})
+      </Text>
+      <Bar color={color} />
+      <Text>
+        <b>{percentage} activation</b>
+      </Text>
+    </Container>
+  );
+};
 
 const Container = ({ height, ...props }) => (
   <div

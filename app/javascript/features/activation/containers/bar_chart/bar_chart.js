@@ -42,7 +42,7 @@ const handleBarHeight = (data, index) => {
   return percentageValue;
 };
 
-const BarChart = ({ criteria, total, containerStyle }) => (
+const BarChart = ({ criteria, total, scope, containerStyle }) => (
   <Container style={containerStyle}>
     {criteria.map(({ percentage, value, id }, index) => (
       <ChartBar
@@ -53,6 +53,7 @@ const BarChart = ({ criteria, total, containerStyle }) => (
         accountValue={value}
         height={handleBarHeight(criteria, index)}
         total={total}
+        scope={scope}
       />
     ))}
   </Container>
