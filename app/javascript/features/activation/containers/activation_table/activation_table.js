@@ -188,7 +188,7 @@ class ActivationTableContainer extends React.Component {
 
     if (lookup) {
       data = lookup.results;
-      total = lookup.total;
+      total = lookup.filtered_total;
       currentPage = Math.floor(offset / perPage) + 1;
       totalPages = Math.ceil(total / perPage);
     }
