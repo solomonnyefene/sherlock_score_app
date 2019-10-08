@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Subheading from 'components/subheading';
 import moment from 'moment';
 import { AccountEngagementStory } from './account_engagement_story';
+import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 
 // Public: The account summary displays an overview of the latest metrics
@@ -340,42 +341,6 @@ const TopEvents = ({ activity, events = [] }) => {
 const LastActiveUser = ({ user, lastSeen }) => {
   if (!user || !lastSeen) return '';
   return `The last user to be active was ${user} on ${lastSeen}. `;
-};
-
-const Steps = ({ steps }) => (
-  <>
-    {listWithCommas(
-      steps.map(text => (
-        <span css={{ textDecoration: 'underline' }}>{text}</span>
-      ))
-    )}
-  </>
-);
-
-const listWithCommas = steps => {
-  switch (steps.length) {
-    case 1:
-      return steps[0];
-    case 2:
-      return (
-        <>
-          {steps[0]}
-          {' and '}
-          {steps[1]}
-        </>
-      );
-    default:
-      return [
-        ...steps.slice(0, -1).map(step => (
-          <>
-            {step}
-            {', '}
-          </>
-        )),
-        ' and ',
-        steps.slice(-1)
-      ];
-  }
 };
 
 const stepsText = ({ activation, tenure }) => {
