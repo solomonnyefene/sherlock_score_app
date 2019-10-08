@@ -26,13 +26,28 @@ export const AccountEngagementStory = ({
   tenure
 }) => {
   const engagement = scoreState(score);
-  const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d
+  const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
   const trend = trendState(scoreTrend);
   const trendChange = `${Math.round(scoreTrend * 100)}%`;
   return (
     <StoryItem>
       <Body>This is {introText({ engagement, tenure })}</Body>
-      <Body>{trendText[tenure][engagement][trend]({ activeUserChange, trendChange })}</Body>
+      <Body>
+        {tenure
+          ? trendText[tenure][engagement][trend]({
+              activeUserChange,
+              trendChange
+            })
+          : noTenureTrendText[engagement][trend]({
+              activeUserChange,
+              trendChange
+            })}
+      </Body>
+      <Body>
+        {tenure
+          ? summaryText[tenure][engagement][trend]
+          : noTenureSummaryText[engagement][trend]}
+      </Body>
     </StoryItem>
   );
 };
@@ -107,36 +122,176 @@ const trendText = {
   },
   young: {
     low: {
-      decreasing: ({ trendChange }) => `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${trendChange} over the past 30-days.`,
-      increasing: ({ trendChange }) => `However, this account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready to become one of your stronger accounts.`,
+      decreasing: ({ trendChange }) =>
+        `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${trendChange} over the past 30-days.`,
+      increasing: ({ trendChange }) =>
+        `However, this account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready to become one of your stronger accounts.`,
       stable: () => 'Its engagement has remained stable over the last month.'
     },
     medium: {
-      decreasing: ({ trendChange }) => `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
-      increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account may indeed be ready to become one of your stars.`,
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account may indeed be ready to become one of your stars.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     },
     high: {
-      decreasing: ({ trendChange }) => `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is something to keep an eye on.`,
-      increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star.`,
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is something to keep an eye on.`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     }
   },
   mature: {
     low: {
-      decreasing: ({ trendChange }) => `At the same time, their engagement seems to be heading in the wrong direction. in fact, its engagement has dropped ${trendChange} over the past 30-days.`,
-      increasing: ({ trendChange }) => `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
-      stable: ({ activeUserChange }) => `While their engagement has remained relatively stable, it has ${activeUserChange} fewer active users since the last period.`
+      decreasing: ({ trendChange }) =>
+        `At the same time, their engagement seems to be heading in the wrong direction. In fact, its engagement has dropped ${trendChange} over the past 30-days.`,
+      increasing: ({ trendChange }) =>
+        `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
+      stable: ({ activeUserChange }) =>
+        `While their engagement has remained relatively stable, it has ${activeUserChange} fewer active users since the last period.`
     },
     medium: {
-      decreasing: ({ trendChange }) => `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
-      increasing: ({ trendChange }) => `Their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
+      increasing: ({ trendChange }) =>
+        `Their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     },
     high: {
-      decreasing: ({ trendChange }) => `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on.`,
-      increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business.`,
-      stable: () => 'Their engagement has remained stable over the last 30-days.'
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on.`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business.`,
+      stable: () =>
+        'Their engagement has remained stable over the last 30-days.'
     }
+  }
+};
+
+const noTenureTrendText = {
+  high: {
+    decreasing: ({ trendChange }) => `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on.`,
+    increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business.`,
+    stable: () => 'Their engagement has remained stable over the last 30-days.'
+  },
+  low: {
+    decreasing: ({ trendChange }) => `At the same time, their engagement seems to be heading in the wrong direction. In fact, its engagement has dropped ${trendChange} over the past 30-days.`,
+    increasing: ({ trendChange }) => `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
+    stable: () => ''
+  },
+  medium: {
+    decreasing: ({ trendChange }) => `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
+    increasing: ({ trendChange }) => `The good news is that their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
+    stable: () => 'Its engagement has remained stable over the last 30-days.'
+  }
+};
+
+const summaryText = {
+  new: {
+    high: {
+      decreasing:
+        "Even with a drop in engagement, this account remains as one of your most engaged new accounts. Keep an eye on them to ensure that this recent drop doesn't become epidemic.",
+      increasing:
+        'Overall, we are supremely impressed with this account and optimistic that it will become one of your future stars. Stay close to the top users (namely {name of most engaged users}) for the next couple of months to ensure strong adoption and a solid bedrock of engagement!',
+      stable:
+        'Overall, this is one of your strongest new accounts. They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely {name of most engaged user}) to secure their bright future.'
+    },
+    low: {
+      decreasing:
+        'You may want to check-in with {user with highest engagement on the account} - the most engaged user on this account. It seems as though this account has run off the tracks a bit. {user with highest engagement score} may be the key to putting them back on the right path.',
+      increasing:
+        'There is still hope with this account, but you have work to do to ensure a good foundation. We recommend connecting with {name of most engaged user} - the most engaged user on this account. This is a good place to start.',
+      stable:
+        "This account is not very engaged, but holding steady. If you'd like to encourage growth there, {name of most engaged user} is probably the best place to start. Otherwise, it might be advisable to direct your attention elsewhere."
+    },
+    medium: {
+      decreasing:
+        'You may want to check in with {user with highest engagement on the account} and see if this recent drop in engagement was a one-time issue or if there are larger, fundamental problems. We would hate to see them lose interest in your product so early on in their lifecycle. Remind them why they fell in love with you in the first place!',
+      increasing:
+        'While this account is not one of your highest flyers, you should be encouraged by its recent growth. It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.'
+    },
+    stable:
+      'Keep in touch with this account. With a little push, it can easily become one of your stars.'
+  },
+  young: {
+    high: {
+      decreasing:
+        'Even with a drop in engagement, this account remains as one of your most engaged, young accounts. Keep a close eye on them though to ensure that this recent drop does not become epidemic.',
+      increasing:
+        'Overall, we are happy to see an account with such high engagement and potential for expansion at this stage. You may want to connect with {name of most engaged user} and look for opportunities for additional use cases and growth opportunities.',
+      stable:
+        'Overall, this is one of your strongest new accounts. They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely {name of most engaged user}) to secure their bright future.'
+    },
+    low: {
+      decreasing:
+        'You may want to check in with {user with highest engagement on the account} and see if this drop in engagement was a one-time issue or if there are larger, fundamental problems. We would hate to see them lose interest in your product so early on in their lifecycle.',
+      increasing:
+        'There is still hope with this account, but you have some work to do. As with anything in life, a solid foundation with your product is essential for future prosperity. We recommend connecting with {name of most engaged user} - the most engaged user on this account. This is a good place to start.',
+      stable:
+        'While this account is less engaged, it does remain stable. No major action is needed here, but if you want to try to increase their engagement, you might want to start with {name of most engaged user}.'
+    },
+    medium: {
+      decreasing:
+        'You may want to check in with {user with highest engagement on the account} and see if this was a one-time issue or if there are larger, fundamental problems. Even with a drop in engagement, this account remains stable. Stay in touch and be sure they remain loyal.',
+      increasing:
+        'While this account is not one of your highest flyers, you should be encouraged by its recent growth. It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.',
+      stable:
+        'This account is stable. No specific action is required. Your attention is better directed elsewhere.'
+    }
+  },
+  mature: {
+    high: {
+      decreasing:
+        'Even with a drop in engagement, this account remains as one of your most engaged, so treat them as such. Stay in touch and be sure this drop does not become epidemic!',
+      increasing:
+        'Overall, we are supremely impressed with this account and you would do well to pay attention to how and why they use your product so that you can create more accounts in this mold!',
+      stable:
+        "Overall, this is one of your strongest accounts. Help them find even more use cases and don't forget - they may teach you more than you can teach them. Learn from them - this is truely the only way you can make more accounts just like them!"
+    },
+    low: {
+      decreasing:
+        'Most certainly a cause for concern - and a true test of your optimism. But it is no time to throw in the towel! We challenge you to turn this account around - starting with {name of most engaged user} - its most engaged user.',
+      increasing:
+        'This is a story of hope. All is certainly not lost. With their recent engagement, they are showing a penchant for growth. We recommend connecting with {name of most engaged user} - the most engaged user on this account. This is a good place to start.',
+      stable:
+        'This account is showing low engagement, but is relatively stable. There is no immediate action needed here. Your time is likely better spent elsewhere.'
+    },
+    medium: {
+      decreasing:
+        'You may want to check in with {user with highest engagement on the account} and see if this drop was a one-time issue or if there are larger, fundamental problems with the account. We would hate to see their engagement drop any further.',
+      increasing:
+        'While this account is not one of your highest flyers, it is still a solid account and showing a penchant to become more than that. Keep in touch with this account and see if there is an opportuinity to make them one of your stars. There is much about which to be encouraged.',
+      stable:
+        'For the most part, this account is holding tight. No specific action is required. Your time and attention is better diverted elsewhere.'
+    }
+  }
+};
+
+const noTenureSummaryText = {
+  high: {
+    decreasing:
+      'Even with a drop in engagement, this account remains as one of your most engaged, so treat them as such. Stay in touch to ensure they remain loyal.',
+    increasing:
+      'Overall, we are supremely impressed with this account. You would do well to pay attention to how and why they use your product so that you can create more accounts in this mold!',
+    stable:
+      "Overall, this is one of your strongest accounts. Help them find even more use cases and don't forget - they may teach you more than you can teach them. Learn from them - this is truely the only way you can make more accounts just like them!"
+  },
+  low: {
+    decreasing:
+      "You may want to check-in with {user with highest engagement on the account} - the most engaged user on this account. This is a good place to start in order to get this account back in line and growing. You have some work ahead of you, but don't dispair. A turn around is possible!",
+    increasing:
+      'All is not lost here. There is still hope. We recommend connecting with {name of most engaged user} - the most engaged user on this account to help take advantage of this recent growth and move this account to another level.',
+    stable:
+      'Generally we are concerned with this account. Try to connect with {name of most engaged user} - the most engaged user on the account - and see if there is a way to put them on a path to growth.'
+  },
+  medium: {
+    decreasing:
+      'You may want to check in with {user with highest engagement on the account} and see if this drop was a one-time issue or if there are larger, fundamental problems with the account.',
+    increasing:
+      'While this account is not one of your highest flyers, you should be encouraged by its recent growth. It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.',
+    stable:
+      'For the most part, this account is holding tight. No specific action is required. Your time and attention is better served elsewhere.'
   }
 };
