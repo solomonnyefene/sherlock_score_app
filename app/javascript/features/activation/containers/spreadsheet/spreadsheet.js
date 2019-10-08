@@ -27,7 +27,6 @@ const Spreadsheet = ({
         />
       </section>
       <ActivationTable
-        // @TODO: Implement percentage
         scope={scope}
         facets={facets}
         by={by}

@@ -100,11 +100,11 @@ const ActivationTable = props => {
         data={accounts}
         sortable
         onSortedChange={onHandleSort}
-        initialSortBy="score"
+        initialSortBy="activation_rate"
         initialSortDirection="DESC"
         defaultSorted={[
           {
-            id: 'name',
+            id: 'activation_rate',
             desc: true
           }
         ]}

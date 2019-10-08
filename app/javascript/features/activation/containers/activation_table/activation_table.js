@@ -17,7 +17,7 @@ const defaultColumns = ['name', 'score', 'activation_rate'];
 const path = ({
   scoresStore,
   order,
-  by = 'score',
+  by = 'activation_rate',
   limit,
   offset,
   columns,
