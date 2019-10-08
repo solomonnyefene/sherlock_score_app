@@ -1,7 +1,9 @@
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { find } from 'lodash';
 
+import { ALL_COMPARISON_MODES } from 'features/filters/constants';
+import HumanizeComparisonMode from 'features/humanize/components/comparison_mode';
 import { FREQUENCIES } from 'features/filters/constants/index';
 import { pluralize } from 'util/format';
 
@@ -17,7 +19,7 @@ import { pluralize } from 'util/format';
 //
 // Return React.Node
 
-const HumanizeAccountCriteriaOperand = ({
+const HumanizeEvent = ({
   value: { event, frequency_occurrence, frequency_value, date_range },
   scope
 }) => {
@@ -35,7 +37,85 @@ const HumanizeAccountCriteriaOperand = ({
   );
 };
 
-const Summary = props => <span css={{ color: '#4d556a' }} {...props} />;
+const HumanizeTrait = ({ value, scope }) => {
+  const userType = scope === 'user' ? 'User ' : 'Account';
+
+  const DID = 'has trait ';
+  const NOT = 'does not have trait ';
+
+  return (
+    <Summary>
+      {userType} {value.negate ? NOT : DID}
+      <Value>{value.property} </Value>
+      <HumanizeComparisonMode
+        comparisonMode={value.comparison_mode}
+        comparisonModes={ALL_COMPARISON_MODES}
+        comparisonString={`${value.comparison_string}`}
+        comparisonRangeMin={value.comparison_range_min}
+        comparisonRangeMax={value.comparison_range_max}
+      />
+    </Summary>
+  );
+};
+
+const HumanizeSignedUpAt = ({ value, scope }) => {
+  const userType = scope === 'user' ? 'User ' : 'Account';
+
+  return (
+    <Summary>
+      {userType} has {value.date_range && value.date_range.preset}{' '}
+      <Value>signed up</Value>
+    </Summary>
+  );
+};
+
+const HumanizeLastActive = ({ scope, value }) => {
+  const userType = scope === 'user' ? 'User ' : 'Account';
+
+  return (
+    <Summary>
+      {userType} {value.date_range && value.date_range.preset}{' '}
+      <Value>last active</Value>
+    </Summary>
+  );
+};
+
+const HumanizeCount = ({ value, scope }) => {
+  const userType = scope === 'user' ? 'User ' : 'Account';
+
+  return (
+    <Summary>
+      {userType} has
+      <Value> {value.ambit} </Value>
+      users{' '}
+      <HumanizeComparisonMode
+        comparisonMode={value.comparison_mode}
+        comparisonModes={ALL_COMPARISON_MODES}
+        comparisonString={`${value.comparison_string}`}
+        comparisonRangeMin={value.comparison_range_min}
+        comparisonRangeMax={value.comparison_range_max}
+      />
+    </Summary>
+  );
+};
+
+const TYPE_MAP = {
+  event: HumanizeEvent,
+  property: HumanizeTrait,
+  signed_up_at: HumanizeSignedUpAt,
+  last_active: HumanizeLastActive,
+  count: HumanizeCount
+};
+
+const HumanizeAccountCriteriaOperand = ({ value, scope }) => {
+  const Humanizer = TYPE_MAP[value.type];
+
+  return <Humanizer value={value} scope={scope} />;
+};
+
+const Summary = props => (
+  <span css={{ color: '#4d556a', width: '70%' }} {...props} />
+);
 const Value = props => <strong {...props} />;
 
 HumanizeAccountCriteriaOperand.propTypes = {

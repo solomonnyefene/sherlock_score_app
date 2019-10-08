@@ -19,7 +19,6 @@ const CriteriaList = ({ activationsStore, scope, score }) => {
     activationsStore.activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
       const mappedSteps = toJS(steps)
-        .filter(item => item.type === 'event')
         .map(item => ({
           percentage: '40%',
           info: {

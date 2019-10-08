@@ -32,8 +32,7 @@ const CriteriaFilter = ({
   const loadActivations = () => {
     activationsStore.activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
-      const filteredSteps = toJS(steps).filter(item => item.type === 'event');
-      const mappedSteps = filteredSteps.map((item, index) => ({
+      const mappedSteps = steps.map((item, index) => ({
         ...item,
         position: index
       }));
