@@ -75,7 +75,7 @@ const ActivationTable = props => {
 
   const columns = [...getColumns(), ...customTraits];
 
-  const label = scope === 'account' ? 'Accounts' : 'Users';
+  const label = scope === 'account' ? 'account' : 'user';
 
   if (isLoading) {
     return (
@@ -89,9 +89,11 @@ const ActivationTable = props => {
     <div>
       <Header>
         <Bold>
-          {total} {label}
-        </Bold>{' '}
-        | <Bold>{accountPercentage}%</Bold> of {label.toLowerCase()}
+          {total} {`${label}${total > 1 ? 's' : ''}`}
+        </Bold>
+        &nbsp;&nbsp;
+        <Bar> | </Bar>&nbsp;&nbsp;<Bold>{accountPercentage}%</Bold>
+        &nbsp;&nbsp;of {label}s
       </Header>
       <Table
         columns={columns}
@@ -147,6 +149,8 @@ const Bold = props => (
     {...props}
   />
 );
+
+const Bar = props => <span css={{ fontSize: '1.5em' }} {...props} />;
 
 ActivationTable.propTypes = {
   accounts: PropTypes.array,

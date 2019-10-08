@@ -11,14 +11,14 @@ const borderless = {
 const Metrics = ({ data, scope, style }) => {
   const { totalAccounts, averageActivation, barData } = data;
 
-  const label = scope === 'account' ? 'Accounts' : 'Users';
+  const label = scope === 'account' ? 'Account' : 'User';
   return (
     <Container style={style}>
       <InfoContainer>
-        <InfoHeader style={borderless} label={label} info={totalAccounts} />
+        <InfoHeader style={borderless} label={`${label}s`} info={totalAccounts} />
         <InfoHeader
           style={borderless}
-          label="Average Activation"
+          label={`Average ${label.toLowerCase()} activation`}
           info={averageActivation}
         />
       </InfoContainer>

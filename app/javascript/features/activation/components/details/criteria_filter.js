@@ -86,7 +86,7 @@ const CriteriaFilter = ({
     <div>
       <Subheading>Activation criteria</Subheading>
       <Header>
-        <ListHeader>
+        <ListHeader scope={scope}>
           <MatchSelect />
         </ListHeader>
       </Header>

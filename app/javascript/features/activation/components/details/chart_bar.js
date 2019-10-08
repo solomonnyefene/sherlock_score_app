@@ -12,7 +12,7 @@ const ChartBar = ({
   scope,
   style
 }) => {
-  const label = scope === 'account' ? 'Account' : 'User';
+  const label = scope === 'account' ? 'account' : 'user';
 
   return (
     <Container height={height} style={style}>

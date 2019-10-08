@@ -20,7 +20,7 @@ const circleColors = [
 const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
   const [selected, setSelected] = useState([]);
 
-  const label = scope === 'account' ? 'Accounts' : 'Users';
+  const label = scope === 'account' ? 'accounts' : 'users';
   
   const handleCircleColor = (length, index) => {
     if (length - 1 === index) {

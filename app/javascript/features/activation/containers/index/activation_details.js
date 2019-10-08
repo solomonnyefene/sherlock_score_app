@@ -1,7 +1,7 @@
 import React from 'react';
 import get from 'lodash/get';
 import { injectStores } from 'lib/stores';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { observer } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import qs from 'qs';
 
@@ -13,9 +13,8 @@ import Filter from '../breakdown/breakdown_filters';
 import GroupButton from 'components/group_button';
 import Metrics from '../metrics/metrics';
 import Spreadsheet from '../spreadsheet/spreadsheet';
-import styles from './activation_details.module.scss';
-import { UserContext } from '../../../../index';
 import { percentage } from 'util/format';
+import styles from './activation_details.module.scss';
 
 const spreadsheetInitialData = {
   criteriaData: [{ id: 0, percentage: 0 }]
@@ -140,15 +139,13 @@ class ActivationDetails extends React.Component {
 
     return (
       <div className={styles.header}>
-        <div className={styles.left}>Activation Details</div>
-        <div className={styles.right}>
           <div>
             <GroupButton
               onClick={this.handleScopeChange}
               value={scope}
               buttons={[
                 {
-                  title: 'Account',
+                  title: 'Accounts',
                   value: ACCOUNT
                 },
                 {
@@ -157,7 +154,6 @@ class ActivationDetails extends React.Component {
                 }
               ]}
             />
-          </div>
         </div>
       </div>
     );
