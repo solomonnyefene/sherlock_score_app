@@ -2,5 +2,6 @@
   average_activation_rate: @summary['avg_activation_rate'],
   distribution: @distribution,
   results: @list,
-  total: @summary["total_#{scope.pluralize}"]
+  total: @summary["total_#{scope.pluralize}"],
+  filtered_total: @filtered_summary["total_#{scope.pluralize}"]
 }
