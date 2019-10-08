@@ -7,10 +7,10 @@ import { StoryItem } from './story_item';
 //         The engagement stories are aimed at identifying trends in the
 //         data and suggesting next steps for the customer to take.
 //
-// score              - An Integer of the current engagement score.
-// scoreTrendSlope30d - An Integer representing the trend of the score over the
+// score              - A Float of the current engagement score, eg. 0.5.
+// scoreTrendSlope30d - A Float representing the trend of the score over the
 //                      last 30 days.
-// scoreTrendSlope7d  - An Integer representing the trend of the score over the
+// scoreTrendSlope7d  - A Float representing the trend of the score over the
 //                      last 30 days.
 // tenure             - A String of the tenure state for the account. Will be
 //                      one of 'new', 'young', or 'mature'.
@@ -35,8 +35,8 @@ export const AccountEngagementStory = ({
 };
 
 const scoreState = score => {
-  if (score < 26) return 'low';
-  if (score < 76) return 'medium';
+  if (score < 0.26) return 'low';
+  if (score < 0.76) return 'medium';
   return 'high';
 };
 

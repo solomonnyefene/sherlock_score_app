@@ -21,11 +21,11 @@ import { StoryItem } from './story_item';
 //                      format YYYY-MM-DD.
 // incompleteSteps    - An Array of Strings representing the incomplete steps
 //                      for the account activation.
-// score              - An Integer of the most recent engagement score.
+// score              - A Float of the most recent engagement score, eg. 0.5.
 // scoreLookback      - An Integer of the score lookback (7, 30 or 60).
-// scoreTrendSlope30d - An Integer representing the trend of the score over the
-//                          last 30 days.
-// scoreTrendSlope7d  - An Integer representing the trend of the score over the
+// scoreTrendSlope30d - A Float representing the trend of the score over the
+//                      last 30 days.
+// scoreTrendSlope7d  - A Float representing the trend of the score over the
 //                      last 7 days.
 //
 // Returns <React.Node>
