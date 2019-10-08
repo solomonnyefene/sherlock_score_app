@@ -78,7 +78,11 @@ const ActivationTable = props => {
   const label = scope === 'account' ? 'Accounts' : 'Users';
 
   if (isLoading) {
-    return <LoadingTable rows={accounts.length} columns={5} styles={styles} />;
+    return (
+      <div style={{ width: '553px' }}>
+        <LoadingTable rows={accounts.length} columns={5} styles={styles} />
+      </div>
+    );
   }
 
   return (
