@@ -118,6 +118,9 @@ module Query
         # Factory for activations
         activation_factory: nil,
 
+        # Array of valid completed activation steps to filter users [0, 1, 2...]
+        activation_filter: nil,
+
         score_changed: false,
 
         # Fields to include in the output
@@ -129,6 +132,9 @@ module Query
 
           # A ratio indicating how many activation steps the user has completed [0.0, 1.0]
           activation_rate: false,
+
+          # The amount of activation steps the user has completed
+          activation_total: false,
 
           active: false,
           adoption_rate_overall: false,
@@ -186,7 +192,7 @@ module Query
         raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
       end
 
-      if include?(:activation_steps, :activation_rate, :steps_exclude, :steps_include)
+      if requires_activation
         raise 'an activation factory is required' unless @options[:activation_factory]
       end
 
@@ -335,10 +341,12 @@ module Query
         select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
       end
 
+      if include?(:activation_total)
+        select << "#{completed_steps} AS activation_total"
+      end
+
       if include?(:activation_rate)
         select << if activation
-                    completed_steps = activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
-
                     "ROUND((#{completed_steps}) / #{activation_steps.length}, 2) AS activation_rate"
                   else
                     "0.0 AS activation_rate"
@@ -532,7 +540,7 @@ module Query
         )
       end
 
-      if include?(:activation_steps, :activation_rate, :steps_exclude, :steps_include) && activation
+      if requires_activation && activation
         activation.step_filters.each_with_index do |filter_tree, i|
           @args.concat(filter_tree.args)
           joins << %(
@@ -606,6 +614,10 @@ module Query
       where << 'score_change != 0' if @options[:score_changed]
       where << where_steps_include if @options[:steps_include]
       where << where_steps_exclude if @options[:steps_exclude]
+
+      if @options[:activation_filter]
+        where << "#{completed_steps} IN (#{@options[:activation_filter].join(',')})"
+      end
 
       where
     end
@@ -724,6 +736,14 @@ module Query
       @options[:steps_exclude].map do |step_index|
         "activation_step_#{step_index}.user_id IS NULL"
       end
+    end
+
+    def requires_activation
+      include?(:activation_steps, :activation_rate, :activation_total, :steps_exclude, :steps_include) || options?(:activation_filter)
+    end
+
+    def completed_steps
+      "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
     end
   end
 end

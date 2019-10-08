@@ -37,6 +37,9 @@ module Query
         # Factory for activations
         activation_factory: nil,
 
+        # Array of valid completed activation steps to filter users [0, 1, 2...]
+        activation_filter: nil,
+
         # Fields to include in the output
         include: {
           total_users: true,
@@ -112,6 +115,7 @@ module Query
     def from
       user_query = Users.new(
         activation_factory: @options[:activation_factory],
+        activation_filter: @options[:activation_filter],
         active: @options[:active],
         adoption_lookback: @options[:adoption_lookback],
         group_id: @options[:group_id],
