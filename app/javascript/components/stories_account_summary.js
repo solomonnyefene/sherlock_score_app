@@ -15,6 +15,8 @@ import { StoryItem } from './story_item';
 // accountName        - A String for the account name.
 // activationRate     - A Float for the percentage of complete activation steps
 //                      for a user, eg. 0.5.
+// activeUserChange   - An Integer of the change in active user count since the
+//                      last period.
 // firstSeen          - An Integer of the createdAt timestamp for a user in
 //                      microseconds.
 // lastSeen           - A String of the date user last seen the app, with
@@ -32,6 +34,7 @@ import { StoryItem } from './story_item';
 export const StoriesAccountSummary = ({
   accountName,
   activationRate,
+  activeUserChange,
   firstSeen,
   incompleteSteps,
   lastActiveUser,
@@ -74,6 +77,7 @@ export const StoriesAccountSummary = ({
                   />
                   <AccountEngagementStory
                     {...{
+                      activeUserChange,
                       score,
                       scoreTrendSlope30d,
                       scoreTrendSlope7d,

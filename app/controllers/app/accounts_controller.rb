@@ -84,6 +84,7 @@ module App
             activation_rate: true,
             activation_steps: true,
             active_users: true,
+            active_users_last_period: true,
             blacklisted: true,
             first_seen: true,
             incomplete_steps: stories_enabled?,

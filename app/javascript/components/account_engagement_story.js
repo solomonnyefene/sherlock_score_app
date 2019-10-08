@@ -7,6 +7,8 @@ import { StoryItem } from './story_item';
 //         The engagement stories are aimed at identifying trends in the
 //         data and suggesting next steps for the customer to take.
 //
+// activeUserChange   - An Integer of the change in active user count since the
+//                      last period.
 // score              - A Float of the current engagement score, eg. 0.5.
 // scoreTrendSlope30d - A Float representing the trend of the score over the
 //                      last 30 days.
@@ -17,6 +19,7 @@ import { StoryItem } from './story_item';
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({
+  activeUserChange,
   score,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
@@ -25,11 +28,11 @@ export const AccountEngagementStory = ({
   const engagement = scoreState(score);
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d
   const trend = trendState(scoreTrend);
-  const change = `${Math.round(scoreTrend * 100)}%`;
+  const trendChange = `${Math.round(scoreTrend * 100)}%`;
   return (
     <StoryItem>
       <Body>This is {introText({ engagement, tenure })}</Body>
-      <Body>{trendText[tenure][engagement][trend](change)}</Body>
+      <Body>{trendText[tenure][engagement][trend]({ activeUserChange, trendChange })}</Body>
     </StoryItem>
   );
 };
@@ -81,58 +84,58 @@ const trendState = value => {
 const trendText = {
   new: {
     low: {
-      decreasing: change =>
-        `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${change} over the past 7-days.`,
-      increasing: change =>
-        `Over the past 7-days, this account's engagement has grown ${change}. This growth is significant and indicates that this account might be ready become one of your stronger accounts.`,
+      decreasing: ({ trendChange }) =>
+        `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${trendChange} over the past 7-days.`,
+      increasing: ({ trendChange }) =>
+        `Over the past 7-days, this account's engagement has grown ${trendChange}. This growth is significant and indicates that this account might be ready become one of your stronger accounts.`,
       stable: () => 'Its engagement has remained stable over the last period.'
     },
     medium: {
-      decreasing: change =>
-        `However this account's engagement has dropped ${change} over the past 7-days - which is cause for some concern.`,
-      increasing: change =>
-        `Over the past 7-days, this account's engagement has grown ${change}. This growth is significant and indicates that this account might be ready to become one of your stars.`,
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 7-days - which is cause for some concern.`,
+      increasing: ({ trendChange }) =>
+        `Over the past 7-days, this account's engagement has grown ${trendChange}. This growth is significant and indicates that this account might be ready to become one of your stars.`,
       stable: () => 'Its engagement has remained stable over the last 7-days.'
     },
     high: {
-      decreasing: change =>
-        `While this account remains one of your most engaged, its overall engagement has dropped ${change} since the last period. This is something to keep an eye on.`,
-      increasing: change =>
-        `This account's engagement has grown ${change} over the last period. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star.`,
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} since the last period. This is something to keep an eye on.`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the last period. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star.`,
       stable: () => 'Its engagement has remained stable over the last period.'
     }
   },
   young: {
     low: {
-      decreasing: change => `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${change} over the past 30-days.`,
-      increasing: change => `However, this account's engagement has grown ${change} over the past month. This growth is significant and indicates that this account might be ready to become one of your stronger accounts.`,
+      decreasing: ({ trendChange }) => `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${trendChange} over the past 30-days.`,
+      increasing: ({ trendChange }) => `However, this account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready to become one of your stronger accounts.`,
       stable: () => 'Its engagement has remained stable over the last month.'
     },
     medium: {
-      decreasing: change => `However this account's engagement has dropped ${change} over the past 30-days - which is cause for some concern.`,
-      increasing: change => `This account's engagement has grown ${change} over the past month. This growth is significant and indicates that this account may indeed be ready to become one of your stars.`,
+      decreasing: ({ trendChange }) => `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
+      increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account may indeed be ready to become one of your stars.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     },
     high: {
-      decreasing: change => `While this account remains one of your most engaged, its overall engagement has dropped ${change} over the past 30-days. This is something to keep an eye on.`,
-      increasing: change => `This account's engagement has grown ${change} over the past 30 days. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star.`,
+      decreasing: ({ trendChange }) => `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is something to keep an eye on.`,
+      increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     }
   },
   mature: {
     low: {
-      decreasing: change => `At the same time, their engagement seems to be heading in the wrong direction. in fact, its engagement has dropped ${change} over the past 30-days.`,
-      increasing: change => `With that said, their engagement has grown ${change} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
-      stable: () => 'While their engagement has remained relatively stable, it has {active users now - active users 30-days ago} fewer active users since last month.'
+      decreasing: ({ trendChange }) => `At the same time, their engagement seems to be heading in the wrong direction. in fact, its engagement has dropped ${trendChange} over the past 30-days.`,
+      increasing: ({ trendChange }) => `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
+      stable: ({ activeUserChange }) => `While their engagement has remained relatively stable, it has ${activeUserChange} fewer active users since the last period.`
     },
     medium: {
-      decreasing: change => `However this account's engagement has dropped ${change} over the past 30-days - which is cause for some concern.`,
-      increasing: change => `Their engagement has grown ${change} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
+      decreasing: ({ trendChange }) => `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
+      increasing: ({ trendChange }) => `Their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     },
     high: {
-      decreasing: change => `While this account remains one of your most engaged, its overall engagement has dropped ${change} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on.`,
-      increasing: change => `This account's engagement has grown ${change} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business.`,
+      decreasing: ({ trendChange }) => `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on.`,
+      increasing: ({ trendChange }) => `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business.`,
       stable: () => 'Their engagement has remained stable over the last 30-days.'
     }
   }

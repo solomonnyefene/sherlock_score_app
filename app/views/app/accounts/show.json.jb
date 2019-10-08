@@ -1,6 +1,8 @@
 {
   activation_rate: @account[:activation_rate].to_f,
   activation_steps: @activation_steps,
+  active_users: @account[:active_users],
+  active_users_last_period: @account[:active_users_last_period],
   adoption: {
     changed: @adoption_changed,
     lookback: lookback,

@@ -6,6 +6,7 @@ import { array, number, text, date } from '@storybook/addon-knobs';
 export const StoriesAccountSummary = () => {
   const accountName = text('Account Name', 'Google Inc');
   const activationRate = number('Activation Rate', 0.5);
+  const activeUserChange = number('Active User Change', 10);
   const incompleteSteps = array('Incomplete Steps', [
     'connected to segment',
     'segment saved'
@@ -28,6 +29,7 @@ export const StoriesAccountSummary = () => {
       {...{
         accountName,
         activationRate,
+        activeUserChange,
         firstSeen,
         incompleteSteps,
         lastActiveUser,

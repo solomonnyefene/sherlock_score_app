@@ -89,6 +89,8 @@ export default class AccountDetails extends Component {
       lookup: {
         activation_rate = 0,
         activation_steps = [],
+        active_users = 0,
+        active_users_last_period = 0,
         adoption,
         excluded,
         first_seen,
@@ -190,6 +192,7 @@ export default class AccountDetails extends Component {
                 <StoriesSummary
                   accountName={nameLabel}
                   activationRate={activation_rate}
+                  activeUserChange={active_users_last_period - active_users}
                   firstSeen={first_seen}
                   lastSeen={last_seen}
                   incompleteSteps={incomplete_steps}
