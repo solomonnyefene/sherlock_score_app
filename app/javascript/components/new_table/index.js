@@ -227,7 +227,7 @@ export default class Table extends React.Component {
           getTheadTrProps={() => ({
             className: classNames({
               [styles.theadTr]: !cleanHeader,
-              [styles.theadTrClean]: cleanHeader,
+              [styles.theadTrClean]: cleanHeader
             })
           })}
           getTheadThProps={(state, rowInfo, column) => {
