@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { css } from '@emotion/core';
 import { toJS } from 'mobx';
 import extend from 'lodash/extend';
 
@@ -110,14 +111,20 @@ const Filter = ({
 
 const ItemContainer = ({ last, children, ...props }) => (
   <section
-    css={{
-      width: '50%',
-      padding: '25px',
-      borderRight: '2px',
-      borderRightWidth: last ? '0px' : '2px',
-      borderRightColor: '#dddddd',
-      borderRightStyle: 'solid'
-    }}
+    css={css`
+      width: 50%;
+      padding: 25px;
+      border-right: '2px';
+      border-right-width: ${last ? '0' : '2'}px;
+      border-right-color: #dddddd;
+      border-right-style: solid;
+
+      .list_header-module__container___3ob8F {
+        .css-1m5wzp6-className {
+          text-transform: uppercase;
+        }
+      }
+    `}
     {...props}
   >
     {children}
