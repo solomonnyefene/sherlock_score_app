@@ -10,6 +10,10 @@ import { StoryItem } from './story_item';
 //
 // activeUserChange   - An Integer of the change in active user count since the
 //                      last period.
+// activeUsersList    - An Array of strings containing the names of last active
+//                      users.
+// inactiveUsersList  - An Array of strings containing the names of new inactive
+//                      users.
 // score              - A Float of the current engagement score, eg. 0.5.
 // scoreTrendSlope30d - A Float representing the trend of the score over the
 //                      last 30 days.
