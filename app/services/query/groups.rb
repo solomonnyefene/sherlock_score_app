@@ -65,6 +65,9 @@ module Query
         # Factory for activations
         activation_factory: nil,
 
+        # Array of valid completed activation steps to filter groups [0, 1, 2...]
+        activation_filter: nil,
+
         # Only include active groups (with at least one active user)
         active: false,
 
@@ -574,6 +577,10 @@ module Query
       where << where_steps_include if @options[:steps_include]
       where << where_steps_exclude if @options[:steps_exclude]
 
+      if @options[:activation_filter]
+        where << "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')}) IN (#{@options[:activation_filter].join(',')})"
+      end
+
       where
     end
 
@@ -765,7 +772,7 @@ module Query
     end
 
     def requires_activation
-      include?(:activation_steps, :activation_rate, :activation_total, :incomplete_steps, :steps_exclude, :steps_include)
+      include?(:activation_steps, :activation_rate, :activation_total, :incomplete_steps, :steps_exclude, :steps_include) || options?(:activation_filter)
     end
 
     def completed_steps
