@@ -118,6 +118,9 @@ module Query
         # Factory for activations
         activation_factory: nil,
 
+        # Array of valid completed activation steps to filter users [0, 1, 2...]
+        activation_filter: nil,
+
         score_changed: false,
 
         # Fields to include in the output
@@ -612,6 +615,10 @@ module Query
       where << where_steps_include if @options[:steps_include]
       where << where_steps_exclude if @options[:steps_exclude]
 
+      if @options[:activation_filter]
+        where << "#{completed_steps} IN (#{@options[:activation_filter].join(',')})"
+      end
+
       where
     end
 
@@ -732,7 +739,7 @@ module Query
     end
 
     def requires_activation
-      include?(:activation_steps, :activation_rate, :activation_total, :steps_exclude, :steps_include)
+      include?(:activation_steps, :activation_rate, :activation_total, :steps_exclude, :steps_include) || options?(:activation_filter)
     end
 
     def completed_steps
