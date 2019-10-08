@@ -31,7 +31,6 @@ const CriteriaList = ({ activationsStore, scope, score }) => {
     });
   };
 
-  console.log('data, ', data);
   return (
     <div>
       <Header>Activation criteria breakdown</Header>

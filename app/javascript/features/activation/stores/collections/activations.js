@@ -14,7 +14,7 @@ class Activations extends Collection {
     };
 
     super(Object.assign(config, { endpoints }));
-  } 
+  }
 
   initialDetailsFilter = {
     filter: {},
@@ -24,7 +24,14 @@ class Activations extends Collection {
     }
   };
 
-  detailsFilterSegment = new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
+  @observable
+  detailsFilterSegment = new Segment(
+    null,
+    extend({ filterValues: [] }, DEFAULT_SEGMENT)
+  );
+
+  @observable
+  count = 0;
 
   @action.bound
   loadActivations(scoreId) {
@@ -49,13 +56,20 @@ class Activations extends Collection {
     this.detailsFilter = filters;
   };
 
+  @action
   setDetailsFilterSegment = segment => {
     this.detailsFilterSegment = segment;
-  }
+  };
+
+  @action
+  setCount = count => {
+    this.count = count;
+  };
 
   @action
   resetDetailsFilter = () => {
     this.detailsFilter = this.initialDetailsFilter;
+    this.count = 0;
   };
 
   @action

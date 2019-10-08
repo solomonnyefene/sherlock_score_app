@@ -9,7 +9,15 @@ import BasicFilter from 'features/activation/components/breakdown/basic_filters'
 import Footer from 'features/activation/components/breakdown/filter_footer';
 import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-const Filter = ({ data, segment, scope, score, onClickApply, onClickClear }) => {
+const Filter = ({
+  data,
+  segment,
+  count,
+  scope,
+  score,
+  onClickApply,
+  onClickClear
+}) => {
   const [collapseOpened, setCollapseOpened] = useState(false);
   const [filter, setFilter] = useState([]);
   const [steps, setSteps] = useState({
@@ -19,31 +27,46 @@ const Filter = ({ data, segment, scope, score, onClickApply, onClickClear }) => 
   const [filterSegment, setFilterSegment] = useState(
     new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
   );
+  const [filterCount, setFilterCount] = useState(count);
 
   useEffect(() => {
     const _steps = toJS(data.steps);
     const _segment = segment;
 
     setSteps(_steps);
-    setFilterSegment(_segment)
+    setFilterSegment(_segment);
   }, [data]);
 
   const onUpdateFilter = (_filter, _segment) => {
+    const newFilterCount =
+      _filter.operands.length + steps.include.length + steps.exclude.length;
+
+    setFilterCount(newFilterCount);
     setFilter(_filter);
-    setSegment(_segment);
+    setFilterSegment(_segment);
   };
 
   const handleCriteriaChange = _steps => {
+    const newFilterCount = filter.operands
+      ? filter.operands.length
+      : 0 + _steps.include.length + _steps.exclude.length;
+
+    setFilterCount(newFilterCount);
     setSteps(_steps);
   };
 
-  const handleOnClickApply = () => {    
+  const handleOnClickApply = () => {
     const filters = {
       filter,
       steps
     };
 
-    onClickApply(filters, filterSegment);
+    onClickApply(filters, filterSegment, filterCount);
+  };
+
+  const handleClickClear = () => {
+    setFilterCount(0);
+    onClickClear();
   };
 
   const content = [
@@ -56,11 +79,18 @@ const Filter = ({ data, segment, scope, score, onClickApply, onClickClear }) => 
     />
   ];
 
+  const FilterTitle = () => (
+    <>
+      <Title>Filters</Title>
+      <Counter>{filterCount}</Counter>
+    </>
+  );
+
   return (
     <Collapse
       opened={collapseOpened}
       onClickOpen={() => setCollapseOpened(!collapseOpened)}
-      title="Filters"
+      title={<FilterTitle />}
     >
       <Container>
         {content.map((item, key) => (
@@ -70,7 +100,7 @@ const Filter = ({ data, segment, scope, score, onClickApply, onClickClear }) => 
         ))}
       </Container>
       <Footer
-        onClickClear={onClickClear}
+        onClickClear={handleClickClear}
         onClickCancel={() => setCollapseOpened(false)}
         onClickApply={handleOnClickApply}
       />
@@ -96,4 +126,28 @@ const ItemContainer = ({ last, children, ...props }) => (
 
 const Container = props => <div css={{ display: 'flex' }} {...props} />;
 
+const Title = props => (
+  <h4
+    css={{
+      fontSize: '1.2em',
+      color: 'black',
+      margin: '0 0 0 1em'
+    }}
+    {...props}
+  />
+);
+
+const Counter = props => (
+  <span
+    css={{
+      fontSize: '1em',
+      color: 'white',
+      backgroundColor: '#3D3D3D',
+      padding: '5px 10px',
+      borderRadius: '25%',
+      marginLeft: '15px'
+    }}
+    {...props}
+  />
+);
 export default Filter;

@@ -22,7 +22,7 @@ const Collapse = ({ opened, onClickOpen, title, icon, children }) => (
         >
           {icon}
         </span>
-        <h4>{title}</h4>
+        {title}
       </span>
     </section>
     {opened && children}

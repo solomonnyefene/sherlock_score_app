@@ -92,14 +92,16 @@ class ActivationDetails extends React.Component {
     this.fetchData();
   };
 
-  onClickApply = (filters, segment) => {
+  onClickApply = (filters, segment, count) => {
     const {
       setDetailsFilter,
-      setDetailsFilterSegment
+      setDetailsFilterSegment,
+      setCount
     } = this.props.activationsStore.activations;
 
     setDetailsFilter(filters);
     setDetailsFilterSegment(segment);
+    setCount(count);
     this.fetchData(filters);
   };
 
@@ -139,21 +141,21 @@ class ActivationDetails extends React.Component {
 
     return (
       <div className={styles.header}>
-          <div>
-            <GroupButton
-              onClick={this.handleScopeChange}
-              value={scope}
-              buttons={[
-                {
-                  title: 'Accounts',
-                  value: ACCOUNT
-                },
-                {
-                  title: 'Users',
-                  value: USERS
-                }
-              ]}
-            />
+        <div>
+          <GroupButton
+            onClick={this.handleScopeChange}
+            value={scope}
+            buttons={[
+              {
+                title: 'Accounts',
+                value: ACCOUNT
+              },
+              {
+                title: 'Users',
+                value: USERS
+              }
+            ]}
+          />
         </div>
       </div>
     );
@@ -168,7 +170,7 @@ class ActivationDetails extends React.Component {
         currentScore: { name }
       },
       activationsStore: {
-        activations: { detailsFilter, detailsFilterSegment }
+        activations: { detailsFilter, detailsFilterSegment, count }
       }
     } = this.props;
 
@@ -242,12 +244,17 @@ class ActivationDetails extends React.Component {
           <Filter
             data={detailsFilter}
             segment={detailsFilterSegment}
+            count={count}
             scope={scope}
             score={currentScoreId}
             onClickApply={this.onClickApply}
             onClickClear={this.onClickClear}
           />
-          <Metrics style={{ marginTop: '1em' }} data={handleMetricsData()} scope={scope} />
+          <Metrics
+            style={{ marginTop: '1em' }}
+            data={handleMetricsData()}
+            scope={scope}
+          />
           <Spreadsheet
             data={handleSpreadsheetData()}
             search={search}
