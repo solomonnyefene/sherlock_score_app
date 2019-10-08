@@ -16,52 +16,47 @@ const barColors = [
   '#14CC84'
 ];
 
-const BarChart = ({ criteria, total, containerStyle }) => {
-  const findBiggerValue = data =>
-    data.reduce(
-      (max, item) => (item.value > max ? item.value : max),
-      data[0].value
-    );
+const getPercentage = (value, total) => (value * 100) / total;
 
-  const getPercentage = (value, total) => (value * 100) / total;
+const handleBarColor = (length, index) => {
+  if (length - 1 === index) {
+    return barColors[9];
+  }
 
-  const handleBarColor = (length, index) => {
-    if (length - 1 === index) {
-      return barColors[9];
-    }
-
-    return barColors[index];
-  };
-
-  const handleBarHeight = (data, index) => {
-    const selectedBar = data[index].value;
-    const biggerBarHeight = findBiggerValue(data);
-
-    const percentage = getPercentage(selectedBar, biggerBarHeight);
-    const percentageValue =
-      percentage + 20 <= 100 ? percentage + 20 : percentage;
-
-    return percentageValue;
-  };
-
-  console.log(criteria, 'bar');
-
-  return (
-    <Container style={containerStyle}>
-      {criteria.map(({ percentage, value, id }, index) => (
-        <ChartBar
-          style={{ marginRight: index === criteria.length - 1 ? '0' : '10px' }}
-          key={id}
-          color={handleBarColor(criteria.length, index)}
-          percentage={percentage}
-          accountValue={value}
-          height={handleBarHeight(criteria, index)}
-          total={total}
-        />
-      ))}
-    </Container>
-  );
+  return barColors[index];
 };
+
+const findBiggerValue = data =>
+  data.reduce(
+    (max, item) => (item.value > max ? item.value : max),
+    data[0].value
+  );
+
+const handleBarHeight = (data, index) => {
+  const selectedBar = data[index].value;
+  const biggerBarHeight = findBiggerValue(data);
+
+  const percentage = getPercentage(selectedBar, biggerBarHeight);
+  const percentageValue = percentage + 20 <= 100 ? percentage + 20 : percentage;
+
+  return percentageValue;
+};
+
+const BarChart = ({ criteria, total, containerStyle }) => (
+  <Container style={containerStyle}>
+    {criteria.map(({ percentage, value, id }, index) => (
+      <ChartBar
+        style={{ marginRight: index === criteria.length - 1 ? '0' : '10px' }}
+        key={id}
+        color={handleBarColor(criteria.length, index)}
+        percentage={percentage}
+        accountValue={value}
+        height={handleBarHeight(criteria, index)}
+        total={total}
+      />
+    ))}
+  </Container>
+);
 
 const Container = props => (
   <div
