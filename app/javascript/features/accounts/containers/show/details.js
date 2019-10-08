@@ -196,7 +196,7 @@ export default class AccountDetails extends Component {
                   firstSeen={first_seen}
                   lastSeen={last_seen}
                   incompleteSteps={incomplete_steps}
-                  score={scoreOverTime && scoreOverTime[0].score}
+                  score={scoreOverTime && scoreOverTime[0] && scoreOverTime[0].score}
                   scoreTrendSlope30d={score_trend_slope_30d}
                   scoreTrendSlope7d={score_trend_slope_7d}
                   scoreLookback={lookback}
