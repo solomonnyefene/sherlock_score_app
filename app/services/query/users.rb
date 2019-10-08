@@ -614,10 +614,7 @@ module Query
       where << 'score_change != 0' if @options[:score_changed]
       where << where_steps_include if @options[:steps_include]
       where << where_steps_exclude if @options[:steps_exclude]
-
-      if @options[:activation_filter]
-        where << "#{completed_steps} IN (#{@options[:activation_filter].join(',')})"
-      end
+      where << activation_filter if @options[:activation_filter]
 
       where
     end
@@ -739,11 +736,21 @@ module Query
     end
 
     def requires_activation
-      include?(:activation_steps, :activation_rate, :activation_total, :steps_exclude, :steps_include) || options?(:activation_filter)
+      include?(
+        :activation_rate,
+        :activation_steps,
+        :activation_total,
+        :steps_exclude,
+        :steps_include
+      ) || options?(:activation_filter)
     end
 
     def completed_steps
       "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
+    end
+
+    def activation_filter
+      "#{completed_steps} IN (#{@options[:activation_filter].join(',')})"
     end
   end
 end

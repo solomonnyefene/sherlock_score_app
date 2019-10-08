@@ -136,7 +136,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'with an activation_rate facet' do
-          before { get url, params: { facets: { activation_rate: [0.0] } } }
+          before { get url, params: { facets: { activation_rate: [0] } } }
 
           it 'returns a list of matching groups' do
             expect(json[:results])
@@ -152,7 +152,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'with multiple activation rates' do
-          before { get url, params: { facets: { activation_rate: [0.0, 0.5] } } }
+          before { get url, params: { facets: { activation_rate: [0, 1] } } }
 
           it 'returns a list of matching groups' do
             expect(json[:results])
@@ -179,7 +179,7 @@ RSpec.describe 'activation details' do
 
         describe 'with a user scope and an activation_rate facet' do
           before do
-            get url, params: { facets: { activation_rate: [0.0] }, scope: 'user' }
+            get url, params: { facets: { activation_rate: [0] }, scope: 'user' }
           end
 
           it 'returns a list of matching users' do

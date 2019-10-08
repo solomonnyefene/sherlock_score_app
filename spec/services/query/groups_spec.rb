@@ -2602,6 +2602,36 @@ RSpec.describe Query::Groups do
 
       it { should eq [{ activation_rate: 0.0, id: group3.id }] }
     end
+
+    describe 'filtering by activation_rate' do
+      let(:activation_filter) { [1] }
+
+      subject do
+        factory.groups(
+          activation_factory: ActivationFactory.new(product),
+          activation_filter: activation_filter,
+          order_by: :activation_rate,
+          profile_id: profile.id,
+          include: {
+            id: true,
+            activation_rate: true
+          }
+        ).map(&:symbolize_keys)
+      end
+
+      it { should eq [{ activation_rate: 0.5, id: group1.id }] }
+
+      describe 'with multiple activation_rates' do
+        let(:activation_filter) { [0, 1] }
+
+        it do
+          should eq [
+            { activation_rate: 0.5, id: group1.id },
+            { activation_rate: 0.0, id: group3.id }
+          ]
+        end
+      end
+    end
   end
 
   describe 'with 2 active users' do
