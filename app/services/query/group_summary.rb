@@ -35,6 +35,9 @@ module Query
         # Factory for activations
         activation_factory: nil,
 
+        # Array of valid completed activation steps to filter groups [0, 1, 2...]
+        activation_filter: nil,
+
         # Fields to include in the output
         include: {
           total_groups: true,
@@ -110,6 +113,7 @@ module Query
     def from
       group_query = Groups.new(
         activation_factory: @options[:activation_factory],
+        activation_filter: @options[:activation_filter],
         active: @options[:active],
         adoption_lookback: @options[:adoption_lookback],
         group_id: @options[:group_id],
