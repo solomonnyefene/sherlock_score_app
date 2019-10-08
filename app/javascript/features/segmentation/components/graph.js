@@ -6,16 +6,19 @@ import filter from 'lodash/filter';
 export const colors = filter(styles, (hex, name) => name.startsWith('graph'));
 export const colorOthers = styles.others;
 
-export default ({ data }) => {
-  const [cell, setCell] = useState(null)
+export default ({ data, onSelectView }) => {
+  const [cell, setCell] = useState(null);
 
   const getFillOpacity = value => {
-    return cell && cell !== value ? 0.4 : 1
-  }
+    return cell && cell !== value ? 0.4 : 1;
+  };
 
   const setSelectedCell = value => {
-    setCell(value === cell ? null : value)
-  }
+    const newCell = value === cell ? null : value;
+
+    setCell(newCell);
+    onSelectView(newCell);
+  };
 
   return (
     <div>
