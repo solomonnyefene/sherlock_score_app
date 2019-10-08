@@ -7,14 +7,14 @@ export const colors = filter(styles, (hex, name) => name.startsWith('graph'));
 export const colorOthers = styles.others;
 
 export default ({ data }) => {
-  const [selectedCell, selectCell] = useState(null)
+  const [cell, setCell] = useState(null)
 
   const getFillOpacity = value => {
-    return selectedCell && selectedCell !== value ? 0.4 : 1
+    return cell && cell !== value ? 0.4 : 1
   }
 
   const setSelectedCell = value => {
-    selectCell(value === selectedCell ? null : value)
+    setCell(value === cell ? null : value)
   }
 
   return (
