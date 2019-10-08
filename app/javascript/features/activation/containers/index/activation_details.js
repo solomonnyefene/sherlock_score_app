@@ -14,7 +14,6 @@ import GroupButton from 'components/group_button';
 import Metrics from '../metrics/metrics';
 import Spreadsheet from '../spreadsheet/spreadsheet';
 import styles from './activation_details.module.scss';
-import { withGatekeeper } from 'components/with_gatekeeper';
 import { UserContext } from '../../../../index';
 import { percentage } from 'util/format';
 
@@ -235,7 +234,7 @@ class ActivationDetails extends React.Component {
 
     const displaySettings = showSettings || needsMapping;
 
-    const PageContent = () => (
+    return (
       <div>
         <ActivationHeading
           currentScoreId={currentScoreId}
@@ -262,18 +261,6 @@ class ActivationDetails extends React.Component {
           />
         </div>
       </div>
-    );
-
-    const Content = ({ user: { id }, ...rest }) =>
-      withGatekeeper(PageContent, {
-        actorId: `User:${id}`,
-        featureName: 'activationDetails'
-      })(rest);
-
-    return (
-      <UserContext.Consumer>
-        {user => <Content user={user} />}
-      </UserContext.Consumer>
     );
   }
 }
