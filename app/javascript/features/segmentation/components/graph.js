@@ -10,7 +10,6 @@ export default ({ data }) => {
   const [selectedCell, selectCell] = useState(null)
 
   const getFillOpacity = value => {
-    console.log('AAA', value, selectedCell, selectedCell && selectedCell !== name)
     return selectedCell && selectedCell !== value ? 0.4 : 1
   }
 
