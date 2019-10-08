@@ -183,21 +183,25 @@ class ActivationTableContainer extends React.Component {
     let data = [];
     let currentPage = 1;
     let total = 0;
+    let filteredTotal = 0;
     let totalPages = 1;
     let perPage = 20;
 
     if (lookup) {
       data = lookup.results;
-      total = lookup.filtered_total;
+      total = lookup.total;
+      filteredTotal = lookup.filtered_total
       currentPage = Math.floor(offset / perPage) + 1;
       totalPages = Math.ceil(total / perPage);
     }
 
+    const accountPercentage = ((filteredTotal * 100) / total).toFixed(1)
+    
     return (
       <ActivationTable
         accounts={data}
         scope={scope}
-        accountPercentage={"40"}
+        accountPercentage={accountPercentage}
         lookback={lookback}
         isLoading={!lookup}
         total={total}
