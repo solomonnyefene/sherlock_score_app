@@ -35,7 +35,7 @@ const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
       onClickCriteria([]);
       return setSelected([]);
     }
-    
+
     if (selected.includes(value)) {
       const newSelected = selected.filter(item => item !== value);
       onClickCriteria(newSelected);
@@ -61,10 +61,10 @@ const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
       {criteria.map(({ id, percentage, value }, index) => (
         <section
           className={classNames({
-            [styles.criteria]: !selected.includes(value),
-            [styles['criteria-selected']]: selected.includes(value)
+            [styles.criteria]: !selected.includes(index),
+            [styles['criteria-selected']]: selected.includes(index)
           })}
-          onClick={() => handleSelect(value)}
+          onClick={() => handleSelect(index)}
           key={id}
         >
           <span
