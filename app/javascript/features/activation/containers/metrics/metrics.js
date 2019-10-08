@@ -18,7 +18,7 @@ const Metrics = ({ data, style }) => {
       </InfoContainer>
       <BarContainer>
         <Title>Activation distribution</Title>
-        <BarChart containerStyle={{ height: '350px' }} criteria={barData} />
+        <BarChart containerStyle={{ height: '350px' }} criteria={barData} total={totalAccounts} />
       </BarContainer>
     </Container>
   );

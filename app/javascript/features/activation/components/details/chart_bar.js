@@ -1,10 +1,20 @@
 import React from 'react';
 
-const ChartBar = ({ height, color, percentage, accountValue, style }) => (
+const calculatePercentage = (partialValue, totalValue) =>
+  `${((100 * partialValue) / totalValue).toFixed(1)}%`;
+
+const ChartBar = ({
+  height,
+  color,
+  percentage,
+  accountValue,
+  total,
+  style
+}) => (
   <Container height={height} style={style}>
     <Text>
       {accountValue} account
-      {accountValue !== 1 && 's'}
+      {accountValue !== 1 && 's'} ({calculatePercentage(accountValue, total)})
     </Text>
     <Bar color={color} />
     <Text>
@@ -32,7 +42,8 @@ const Text = props => (
     css={{
       fontFamily: '"Proxima Nova", "Lato", sans-serif',
       fontSize: '12px',
-      fontWeight: '300'
+      fontWeight: '300',
+      textAlign: 'center'
     }}
     {...props}
   />

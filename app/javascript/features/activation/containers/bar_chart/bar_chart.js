@@ -16,7 +16,7 @@ const barColors = [
   '#14CC84'
 ];
 
-const BarChart = ({ criteria, containerStyle }) => {
+const BarChart = ({ criteria, total, containerStyle }) => {
   const findBiggerValue = data =>
     data.reduce(
       (max, item) => (item.value > max ? item.value : max),
@@ -37,11 +37,14 @@ const BarChart = ({ criteria, containerStyle }) => {
     const selectedBar = data[index].value;
     const biggerBarHeight = findBiggerValue(data);
 
-    const percentage = getPercentage(selectedBar, biggerBarHeight)
-    const percentageValue = percentage + 20 <= 100 ? percentage + 20 : percentage
-    
+    const percentage = getPercentage(selectedBar, biggerBarHeight);
+    const percentageValue =
+      percentage + 20 <= 100 ? percentage + 20 : percentage;
+
     return percentageValue;
   };
+
+  console.log(criteria, 'bar');
 
   return (
     <Container style={containerStyle}>
@@ -53,6 +56,7 @@ const BarChart = ({ criteria, containerStyle }) => {
           percentage={percentage}
           accountValue={value}
           height={handleBarHeight(criteria, index)}
+          total={total}
         />
       ))}
     </Container>
