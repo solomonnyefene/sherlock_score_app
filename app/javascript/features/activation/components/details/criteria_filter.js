@@ -7,9 +7,7 @@ import { toJS } from 'mobx';
 import { injectStores } from 'lib/stores';
 import Subheading from 'components/subheading';
 import Humanize from 'features/humanize/components/activation_criteria';
-import ListHeader from 'features/activation/components/shared/list_header';
 import ActivationFilter from 'features/activation/components/shared/activation_filter';
-import MatchSelect from 'features/activation/components/details/match_select';
 
 const stores = {
   activationsStore: 'activationsStore'
@@ -70,27 +68,22 @@ const CriteriaFilter = ({
     handleCriteria(newCriterias);
   };
 
-  const checkSelected = (index) => {
+  const checkSelected = index => {
     if (criterias.include.includes(index)) {
-      return 'check'
+      return 'check';
     }
 
     if (criterias.exclude.includes(index)) {
-      return 'incomplete'
+      return 'incomplete';
     }
 
-    return null
-  }
+    return null;
+  };
 
   return (
     <div>
       <Subheading>Activation criteria</Subheading>
-      <Header>
-        <ListHeader scope={scope}>
-          <MatchSelect />
-        </ListHeader>
-      </Header>
-      <section>
+      <Body>
         {data.map((item, index) => (
           <ActivationFilter
             key={index}
@@ -99,12 +92,12 @@ const CriteriaFilter = ({
             isSelected={checkSelected(index)}
           />
         ))}
-      </section>
+      </Body>
     </div>
   );
 };
 
-const Header = props => (
+const Body = props => (
   <section
     css={{
       margin: '20px 0'
