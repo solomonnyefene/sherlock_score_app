@@ -74,7 +74,8 @@ class ActivationDetails extends React.Component {
         steps: filter.steps
       };
 
-      if (filter.operands && filter.operands.length) {
+      const operands = filter.filter && filter.filter.operands;
+      if (operands && operands.length) {
         reqFilter.filter = filter.filter;
       }
 
