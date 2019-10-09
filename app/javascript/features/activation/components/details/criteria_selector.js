@@ -34,7 +34,7 @@ const CriteriaSelector = ({
 
     return circleColors[index];
   };
-  console.log(steps + 1, steps)
+
   const percentToStepCount = Array(steps + 1)
     .fill()
     .reduce((dict, _, index) => ({
