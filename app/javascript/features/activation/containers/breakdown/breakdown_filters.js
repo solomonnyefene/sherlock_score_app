@@ -71,7 +71,7 @@ const Filter = ({
   };
 
   const content = [
-    <BasicFilter onUpdate={onUpdateFilter} segment={filterSegment} />,
+    <BasicFilter onUpdate={onUpdateFilter} segment={filterSegment} scope={scope} />,
     <CriteriaFilter
       scope={scope}
       score={score}
