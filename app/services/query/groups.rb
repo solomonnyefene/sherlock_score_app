@@ -217,6 +217,10 @@ module Query
       if include?(:frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
       end
+
+      if include?(:most_engaged_user_name, :last_active_user_name) && !options?(:group_id)
+        raise 'a group ID is required'
+      end
     end
 
     def select
@@ -685,23 +689,22 @@ module Query
     end
 
     def last_active_user_name_join
-      %|
-        LEFT JOIN (
-          SELECT user_id, group_id, score
-          FROM user_groups
-            LEFT JOIN user_calculations USING (user_id)
-        ) last_active_user ON last_active_user.group_id = groups.id
-      |
+      user_join = user_sql
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      %|LEFT JOIN #{user_join} active_user ON active_user.id = (
+          SELECT user_id
+          FROM user_calculations
+            INNER JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+          AND group_id = ?
+          ORDER BY last_seen DESC
+          LIMIT 1
+        )|
     end
 
     def last_active_user_name
-      %|
-        (
-          SELECT IFNULL(name, email)
-          FROM #{user_sql}
-          WHERE user.id = last_active_user.user_id
-        ) last_active_user_name
-      |
+      "IF(active_user.name IS NULL OR active_user.name = '', active_user.email, active_user.name) last_active_user_name"
     end
 
     def user_sql
@@ -711,11 +714,10 @@ module Query
           email: true,
           name: true
         },
-        profile_id: @options[:profile_id],
-        user_name_trait: :name
+        profile_id: @options[:profile_id]
       )
       @args.concat(query.args)
-      "(#{query.sql}) user"
+      "(#{query.sql})"
     end
 
     def top_events_90_days
@@ -774,7 +776,14 @@ module Query
     end
 
     def requires_activation
-      include?(:activation_steps, :activation_rate, :activation_total, :incomplete_steps, :steps_exclude, :steps_include) || options?(:activation_filter)
+      include?(
+        :activation_rate,
+        :activation_steps,
+        :activation_total,
+        :incomplete_steps,
+        :steps_exclude,
+        :steps_include
+      ) || options?(:activation_filter)
     end
 
     def completed_steps
@@ -782,26 +791,21 @@ module Query
     end
 
     def most_engaged_user_name
-      %|
-        (
-          SELECT GROUP_CONCAT(IFNULL(name, email))
-          FROM #{user_sql}
-          WHERE user.id IN (most_engaged_user_ids)
-        ) most_engaged_user_name
-      |
+      "IF(engaged_user.name IS NULL OR engaged_user.name = '', engaged_user.email, engaged_user.name) most_engaged_user_name"
     end
 
     def most_engaged_user_name_join
+      user_join = user_sql
       @args << @options[:profile_id]
-      %|
-        LEFT JOIN (
-          SELECT GROUP_CONCAT(user_id ORDER BY score DESC) AS most_engaged_user_ids, group_id
+      @args << @options[:group_id]
+      %|LEFT JOIN #{user_join} engaged_user ON engaged_user.id = (
+          SELECT user_id
           FROM user_calculations
             INNER JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-          GROUP BY group_id
-        ) most_engaged ON most_engaged.group_id = groups.id
-      |
+          WHERE profile_id = ? AND group_id = ?
+          ORDER BY score DESC
+          LIMIT 1
+      )|
     end
   end
 end

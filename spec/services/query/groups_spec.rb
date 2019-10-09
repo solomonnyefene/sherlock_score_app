@@ -2374,10 +2374,11 @@ RSpec.describe Query::Groups do
     end
   end
 
-  describe 'last_active_user_name' do
+  describe '->last_active_user_name' do
     let(:group) { fixtures.group('acme') }
     let(:params) do
       {
+        group_id: group.id,
         profile_id: score.id,
         include: {
           last_active_user_name: true
@@ -2644,6 +2645,7 @@ RSpec.describe Query::Groups do
         .calculations(another_profile, score: 1)
         .group(group)
         .profiles(profile, another_profile)
+        .traits(email: 'another@example.com')
     end
     let!(:user2) do
       fixtures
@@ -2659,6 +2661,7 @@ RSpec.describe Query::Groups do
 
     subject do
       factory.groups(
+        group_id: group.id,
         profile_id: profile.id,
         include: {
           id: true,
