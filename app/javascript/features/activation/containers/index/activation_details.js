@@ -141,21 +141,24 @@ class ActivationDetails extends React.Component {
 
     return (
       <div className={styles.header}>
-        <div>
-          <GroupButton
-            onClick={this.handleScopeChange}
-            value={scope}
-            buttons={[
-              {
-                title: 'Accounts',
-                value: ACCOUNT
-              },
-              {
-                title: 'Users',
-                value: USERS
-              }
-            ]}
-          />
+        <div className={styles.left}>Activation details</div>
+        <div className={styles.right}>
+          <div>
+            <GroupButton
+              onClick={this.handleScopeChange}
+              value={scope}
+              buttons={[
+                {
+                  title: 'Accounts',
+                  value: ACCOUNT
+                },
+                {
+                  title: 'Users',
+                  value: USERS
+                }
+              ]}
+            />
+          </div>
         </div>
       </div>
     );
