@@ -69,8 +69,16 @@ class ActivationDetails extends React.Component {
 
     let URL = `/app/scores/${currentScoreId}/activation_detail?scope=${scope}`;
 
-    if (filter && filter.operands.length) {
-      URL = `${URL}&${qs.stringify(filter, {
+    if (filter) {
+      const reqFilter = {
+        steps: filter.steps
+      };
+
+      if (filter.operands && filter.operands.length) {
+        reqFilter.filter = filter.filter;
+      }
+
+      URL = `${URL}&${qs.stringify(reqFilter, {
         encode: false,
         arrayFormat: 'brackets'
       })}`;
