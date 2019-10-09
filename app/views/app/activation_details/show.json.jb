@@ -3,5 +3,6 @@
   distribution: @distribution,
   results: @list,
   total: @summary["total_#{scope.pluralize}"],
-  filtered_total: @filtered_summary["total_#{scope.pluralize}"]
+  filtered_total: @filtered_summary["total_#{scope.pluralize}"],
+  activation_steps: @summary['activation_steps']
 }

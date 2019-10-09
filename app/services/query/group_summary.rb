@@ -54,7 +54,8 @@ module Query
           avg_active_users_percentage_yesterday: true,
           avg_active_users_percentage_last_period: true,
           avg_overall_adoption_rate: true,
-          avg_adoption_rate: true
+          avg_adoption_rate: true,
+          activation_steps: false
         }
       }
     end
@@ -101,6 +102,10 @@ module Query
               scoring_profile_events
           , 0.0) AS avg_adoption_rate
         )
+      end
+
+      if include?(:activation_steps)
+        select << "#{activation_steps.length} AS activation_steps"
       end
 
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
@@ -152,6 +157,16 @@ module Query
 
       @args.concat(group_query.args)
       "(#{group_query.sql}) group_list"
+    end
+
+    def activation
+      @activation ||= @options[:activation_factory].group_activation(@options[:profile_id])
+    end
+
+    def activation_steps
+      return [] unless activation
+  
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
   end
 end

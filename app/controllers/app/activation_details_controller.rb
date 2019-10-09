@@ -62,7 +62,8 @@ module App
       {
         include: {
           avg_activation_rate: true,
-          "total_#{scope.pluralize}".to_sym => true
+          "total_#{scope.pluralize}".to_sym => true,
+          activation_steps: true
         },
         profile_id: score.id,
         profile_only: true,

@@ -52,6 +52,7 @@ module Query
           avg_score_yesterday: false,
           avg_score_last_period: false,
           avg_unique_events: false,
+          activation_steps: false,
           first_seen: false,
           last_seen: false,
           avg_overall_adoption_rate: false,
@@ -105,6 +106,10 @@ module Query
         )
       end
 
+      if include?(:activation_steps)
+        select << "#{activation_steps.length} AS activation_steps"
+      end
+
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
 
       select << avg(:frequency_raw, as: :frequency) if include?(:frequency)
@@ -155,6 +160,16 @@ module Query
 
       @args.concat(user_query.args)
       "(#{user_query.sql}) user_list"
+    end
+
+    def activation
+      @activation ||= @options[:activation_factory].group_activation(@options[:profile_id])
+    end
+
+    def activation_steps
+      return [] unless activation
+  
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
   end
 end
