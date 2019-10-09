@@ -205,35 +205,39 @@ const noTenureTrendText = {
 
 const userTrendState = activeUserChange => {
   return activeUserChange > 0 ? 'growing' : 'shrinking';
-}
+};
 
 const userTrendText = {
   decreasing: {
-    shrinking: ({ activeUserChange, inactiveUsersList }) => ([
+    growing: () => '',
+    shrinking: ({ activeUserChange, inactiveUsersList }) => [
       `${Math.abs(activeUserChange)} users became inactive recently. They are `,
       <Steps steps={inactiveUsersList} />,
       '.'
-    ])
+    ]
   },
   increasing: {
-    growing: ({ activeUserChange, activeUsersList }) => ([
+    growing: ({ activeUserChange, activeUsersList }) => [
       `${activeUserChange} users became active recently - `,
       <Steps steps={activeUsersList} />,
       '.'
-    ])
+    ],
+    shrinking: () => ''
   },
-  stable:{
-    growing: ({ activeUsersList }) => ([
+  stable: {
+    growing: ({ activeUsersList }) => [
       `It has added more active users recently. They are `,
       <Steps steps={activeUsersList} />,
       '.'
-    ]),
-    shrinking: ({ activeUserChange, inactiveUsersList }) => ([
-      `However it has ${Math.abs(activeUserChange)} fewer active users from last period - `,
+    ],
+    shrinking: ({ activeUserChange, inactiveUsersList }) => [
+      `However it has ${Math.abs(
+        activeUserChange
+      )} fewer active users from last period - `,
       <Steps steps={inactiveUsersList} />,
       ` ${inactiveUsersList.length > 1 ? 'were' : 'was'} not active recently.`
-    ])
-  },
+    ]
+  }
 };
 
 const summaryText = {
