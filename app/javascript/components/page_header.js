@@ -23,12 +23,12 @@ const PageHeader = props => {
       to: `/scores/${scoreId}/accounts`
     },
     {
-      label: 'Events',
-      to: `/scores/${scoreId}/events`
-    },
-    {
       label: 'Activation',
       to: `/scores/${scoreId}/activation`
+    },
+    {
+      label: 'Events',
+      to: `/scores/${scoreId}/events`
     },
   ];
 
