@@ -204,7 +204,7 @@ class ActivationTableContainer extends React.Component {
         accountPercentage={accountPercentage}
         lookback={lookback}
         isLoading={!lookup}
-        total={total}
+        total={filteredTotal}
         currentPage={currentPage}
         totalPages={totalPages}
         perPage={perPage}
