@@ -784,9 +784,9 @@ module Query
     def most_engaged_user_name
       %|
         (
-          SELECT IFNULL(name, email)
+          SELECT GROUP_CONCAT(IFNULL(name, email))
           FROM #{user_sql}
-          WHERE user.id = most_engaged_user_id
+          WHERE user.id IN (most_engaged_user_ids)
         ) most_engaged_user_name
       |
     end
@@ -795,13 +795,11 @@ module Query
       @args << @options[:profile_id]
       %|
         LEFT JOIN (
-          SELECT user_id AS most_engaged_user_id, profile_id, group_id, MAX(score) max_score
+          SELECT GROUP_CONCAT(user_id ORDER BY score DESC) AS most_engaged_user_ids, group_id
           FROM user_calculations
             INNER JOIN user_groups USING (user_id)
           WHERE profile_id = ?
-          GROUP BY user_id, profile_id, group_id
-          ORDER BY max_score DESC
-          LIMIT 1
+          GROUP BY group_id
         ) most_engaged ON most_engaged.group_id = groups.id
       |
     end
