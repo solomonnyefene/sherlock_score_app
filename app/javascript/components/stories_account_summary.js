@@ -13,23 +13,24 @@ import { StoryItem } from './story_item';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// accountName        - A String for the account name.
-// activationRate     - A Float for the percentage of complete activation steps
-//                      for a user, eg. 0.5.
-// activeUserChange   - An Integer of the change in active user count since the
-//                      last period.
-// firstSeen          - An Integer of the createdAt timestamp for a user in
-//                      microseconds.
-// lastSeen           - A String of the date user last seen the app, with
-//                      format YYYY-MM-DD.
-// incompleteSteps    - An Array of Strings representing the incomplete steps
-//                      for the account activation.
-// score              - A Float of the most recent engagement score, eg. 0.5.
-// scoreLookback      - An Integer of the score lookback (7, 30 or 60).
-// scoreTrendSlope30d - A Float representing the trend of the score over the
-//                      last 30 days.
-// scoreTrendSlope7d  - A Float representing the trend of the score over the
-//                      last 7 days.
+// accountName         - A String for the account name.
+// activationRate      - A Float for the percentage of complete activation steps
+//                       for a user, eg. 0.5.
+// activeUserChange    - An Integer of the change in active user count since the
+//                       last period.
+// firstSeen           - An Integer of the createdAt timestamp for a user in
+//                       microseconds.
+// incompleteSteps     - An Array of Strings representing the incomplete steps
+//                       for the account activation.
+// lastSeen            - A String of the date user last seen the app, with
+//                       format YYYY-MM-DD.
+// mostEngagedUserName - A String for the name of the most engaged user.
+// score               - A Float of the most recent engagement score, eg. 0.5.
+// scoreLookback       - An Integer of the score lookback (7, 30 or 60).
+// scoreTrendSlope30d  - A Float representing the trend of the score over the
+//                       last 30 days.
+// scoreTrendSlope7d   - A Float representing the trend of the score over the
+//                       last 7 days.
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
@@ -40,6 +41,7 @@ export const StoriesAccountSummary = ({
   incompleteSteps,
   lastActiveUser,
   lastSeen,
+  mostEngagedUserName,
   score,
   scoreLookback,
   scoreTrendSlope30d,
@@ -79,6 +81,7 @@ export const StoriesAccountSummary = ({
                   <AccountEngagementStory
                     {...{
                       activeUserChange,
+                      mostEngagedUserName,
                       score,
                       scoreTrendSlope30d,
                       scoreTrendSlope7d,

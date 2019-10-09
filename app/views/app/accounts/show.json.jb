@@ -20,6 +20,7 @@
   incomplete_steps: @account[:incomplete_steps]&.split(','),
   last_active_user_name: @account[:last_active_user_name],
   last_seen: @account[:last_seen],
+  most_engaged_user_name: @account[:most_engaged_user_name].split(',').first,
   name: @account[:name],
   overall_scored_events: @account[:overall_scored_events].to_i,
   recently_scored_events: @account[:recently_scored_events].to_i,

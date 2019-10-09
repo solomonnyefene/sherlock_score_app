@@ -58,12 +58,12 @@ RSpec.describe 'app/accounts' do
     let!(:tracked_user) do
       fixtures
         .user('1')
-        .traits(email: 'user1@example.com', name: 'Last User')
+        .calculations(profile, last_seen: -1, score: 1)
+        .events_all_time("visited site" => 1)
+        .events_by_day("visited site" => [0])
         .group(group)
         .profiles(score.id)
-        .events_by_day("visited site" => [0])
-        .events_all_time("visited site" => 1)
-        .calculations(profile, last_seen: -1)
+        .traits(email: 'user1@example.com', name: 'Last User')
     end
     let(:url) { "/app/scores/#{score.id}/accounts/#{group.id}" }
 
@@ -139,6 +139,12 @@ RSpec.describe 'app/accounts' do
 
         it { should eq ['visited site'] }
       end
+
+      describe '->most_engaged_user_name' do
+        subject { json[:most_engaged_user_name] }
+
+        it { should eq 'Last User' }
+      end
     end
   end
 
@@ -152,13 +158,18 @@ RSpec.describe 'app/accounts' do
         .traits(name: 'Acme')
         .calculations(profile.id, { score: 0.5, score_change: 0.25 })
     end
-    let(:tracked_user) { fixtures.user('1').traits(email: 'user1@example.com').group(group) }
+    let!(:tracked_user) do
+      fixtures
+        .user('1')
+        .events_by_day("visited site" => [0])
+        .group(group)
+        .profiles(profile)
+        .traits(email: 'user1@example.com')
+    end
     let(:url) { "/app/scores/#{score.id}/accounts" }
 
     describe 'when signed in' do
       before do
-        tracked_user.profiles(score.id)
-        tracked_user.events_by_day("visited site" => [0])
         sign_in(user)
         get url
       end

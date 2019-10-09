@@ -1,5 +1,5 @@
 import React from 'react';
-import { number, select, array } from '@storybook/addon-knobs';
+import { array, number, select, text } from '@storybook/addon-knobs';
 import { AccountEngagementStory as Component } from './account_engagement_story';
 
 export const AccountEngagementStory = () => (
@@ -7,6 +7,7 @@ export const AccountEngagementStory = () => (
     activeUserChange={number('Active User Change', 20)}
     activeUsersList={array('Active Users List', ['Larry Page', 'Sergey Brin'])}
     inactiveUsersList={array('Inactive Users List', ['Mark Zuckerberg', 'Andrew McCollum'])}
+    mostEngagedUserName={text('Most Engaged User', 'Derek Skaletsky')}
     score={number('Engagement Score', 0.5)}
     scoreTrendSlope30d={number('30 day trend', 0.2)}
     scoreTrendSlope7d={number('7 day trend', 0.5)}

@@ -90,6 +90,7 @@ module App
             incomplete_steps: stories_enabled?,
             last_active_user_name: stories_enabled?,
             last_seen: true,
+            most_engaged_user_name: true,
             name: true,
             overall_scored_events: true,
             profile_users: true,

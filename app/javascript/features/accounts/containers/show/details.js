@@ -98,6 +98,7 @@ export default class AccountDetails extends Component {
         incomplete_steps = [],
         last_active_user_name,
         last_seen,
+        most_engaged_user_name,
         name,
         overall_scored_events,
         recently_scored_events,
@@ -195,6 +196,7 @@ export default class AccountDetails extends Component {
                   activeUserChange={active_users_last_period - active_users}
                   firstSeen={first_seen}
                   lastSeen={last_seen}
+                  mostEngagedUserName={most_engaged_user_name}
                   incompleteSteps={incomplete_steps}
                   score={scoreOverTime && scoreOverTime[0] && scoreOverTime[0].score}
                   scoreTrendSlope30d={score_trend_slope_30d}

@@ -16,6 +16,7 @@ export const StoriesAccountSummary = () => {
     .valueOf();
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
   const lastActiveUser = text('Last Active User', 'Larry Page');
+  const mostEngagedUserName = text('Most Engaged User', 'Derek Skaletsky');
   const score = number('Engagement Score', 0.5);
   const scoreLookback = number('Engagement Period', 7);
   const scoreTrendSlope30d = number('30-day score trend', 0.2);
@@ -34,6 +35,7 @@ export const StoriesAccountSummary = () => {
         incompleteSteps,
         lastActiveUser,
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
+        mostEngagedUserName,
         score,
         scoreLookback,
         scoreTrendSlope30d,
