@@ -243,6 +243,9 @@ class ActivationDetails extends React.Component {
 
     const displaySettings = showSettings || needsMapping;
 
+    const steps =
+      this.state.detailsData && this.state.detailsData.activation_steps;
+
     return (
       <div>
         <ActivationHeading
@@ -272,6 +275,7 @@ class ActivationDetails extends React.Component {
             registerResetFn={this.registerResetFn}
             scope={scope}
             score={currentScoreId}
+            steps={steps || 0}
           />
         </div>
       </div>

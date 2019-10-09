@@ -13,6 +13,7 @@ const Spreadsheet = ({
   style,
   scope,
   score,
+  steps,
 }) => {
   const [facets, setFacets] = useState([])
   const { by } = QueryString.parse(search);
@@ -24,6 +25,7 @@ const Spreadsheet = ({
           criteria={criteriaData}
           onClickCriteria={setFacets}
           scope={scope}
+          steps={steps}
         />
       </section>
       <ActivationTable

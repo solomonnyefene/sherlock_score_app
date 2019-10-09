@@ -17,7 +17,12 @@ const circleColors = [
   '#14CC84'
 ];
 
-const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
+const CriteriaSelector = ({
+  criteria,
+  scope,
+  onClickCriteria,
+  steps
+}) => {
   const [selected, setSelected] = useState([]);
 
   const label = scope === 'account' ? 'accounts' : 'users';
@@ -29,6 +34,13 @@ const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
 
     return circleColors[index];
   };
+  console.log(steps + 1, steps)
+  const percentToStepCount = Array(steps + 1)
+    .fill()
+    .reduce((dict, _, index) => ({
+      ...dict,
+      [index ? Math.round(100 / steps * index) / 100 : 0]: index,
+    }), {})
 
   const handleSelect = async value => {
     if (value === null) {
@@ -61,10 +73,12 @@ const CriteriaSelector = ({ criteria, scope, onClickCriteria }) => {
       {criteria.map(({ id, percentage, value }, index) => (
         <section
           className={classNames({
-            [styles.criteria]: !selected.includes(index),
-            [styles['criteria-selected']]: selected.includes(index)
+            [styles.criteria]: !selected.includes(percentToStepCount[value]),
+            [styles['criteria-selected']]: selected.includes(
+              percentToStepCount[value]
+            )
           })}
-          onClick={() => handleSelect(index)}
+          onClick={() => handleSelect(percentToStepCount[value])}
           key={id}
         >
           <span
