@@ -84,23 +84,15 @@ module App
             activation_rate: true,
             activation_steps: true,
             active_users: true,
-            active_users_last_period: true,
             blacklisted: true,
             first_seen: true,
-            incomplete_steps: stories_enabled?,
-            last_active_user_name: stories_enabled?,
             last_seen: true,
-            most_engaged_user_name: true,
             name: true,
             overall_scored_events: true,
             profile_users: true,
             recently_scored_events: true,
-            score_trend_slope_30d: true,
             scoring_profile_events: true,
-            score_trend_slope_7d: true,
-            segments: true,
-            top_events_90_days: stories_enabled?,
-            top_events_all_time: stories_enabled?
+            segments: true
           }
         ).first&.symbolize_keys
 
@@ -235,10 +227,6 @@ module App
     def map_active_groups_segment
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
       @active_groups = params[:segment] === '-1'
-    end
-
-    def stories_enabled?
-      Gatekeeper.enabled?(:stories, current_user)
     end
   end
 end
