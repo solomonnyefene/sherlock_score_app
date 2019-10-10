@@ -51,15 +51,25 @@ class ActivationDetails extends React.Component {
       showCreateSegment: false,
       showFilters: false,
       showSettings,
-      detailsData: null
+      detailsData: null,
+      selectedSegment: null
     };
   }
 
   componentDidMount() {
-    this.fetchData();
+    const { scope } = this.state;
+    const {
+      detailsFilter,
+      initialDetailsFilterSegment
+    } = this.props.activationsStore.activations;
+
+    this.setState({ selectedSegment: initialDetailsFilterSegment }, () =>
+      this.fetchData(detailsFilter[scope])
+    );
   }
 
   fetchData = async filter => {
+    const { detailsFilterSegment } = this.props.activationsStore.activations;
     const { scope } = this.state;
     const {
       scoresStore: { currentScoreId }
@@ -88,8 +98,11 @@ class ActivationDetails extends React.Component {
     const response = await fetch(URL);
 
     const data = await response.json();
-    this.setState({ detailsData: data });
-    this.setState({ loading: false });
+    await this.setState({
+      detailsData: data,
+      loading: false,
+      selectedSegment: detailsFilterSegment[scope]
+    });
   };
 
   registerResetFn = fn => {
@@ -97,8 +110,20 @@ class ActivationDetails extends React.Component {
   };
 
   handleScopeChange = async scope => {
-    await this.setState({ scope });
-    this.fetchData();
+    const {
+      detailsFilter,
+      initialDetailsFilterSegment,
+      resetDetailsSegment,
+    } = this.props.activationsStore.activations;
+
+    resetDetailsSegment(scope)
+    this.setState(
+      {
+        scope,
+        selectedSegment: initialDetailsFilterSegment
+      },
+      () => this.fetchData(detailsFilter[scope])
+    );
   };
 
   onClickApply = (filters, segment, count) => {
@@ -108,9 +133,11 @@ class ActivationDetails extends React.Component {
       setCount
     } = this.props.activationsStore.activations;
 
-    setDetailsFilter(filters);
-    setDetailsFilterSegment(segment);
-    setCount(count);
+    const { scope } = this.state;
+
+    setDetailsFilter(filters, scope);
+    setDetailsFilterSegment(segment, scope);
+    setCount(count, scope);
     this.fetchData(filters);
   };
 
@@ -182,11 +209,13 @@ class ActivationDetails extends React.Component {
         currentScore: { name }
       },
       activationsStore: {
-        activations: { detailsFilter, detailsFilterSegment, count }
+        activations: { detailsFilter, count }
       }
     } = this.props;
 
-    const { scope } = this.state;
+    const { scope, selectedSegment } = this.state;
+
+    console.log('selectedSegment', selectedSegment);
 
     const headerActions = displaySettings ? (
       <CloseButton onClick={this.closeSettings} />
@@ -257,9 +286,9 @@ class ActivationDetails extends React.Component {
         <div className={styles.container}>
           {this.renderHeader()}
           <Filter
-            data={detailsFilter}
-            segment={detailsFilterSegment}
-            count={count}
+            data={detailsFilter[scope]}
+            segment={selectedSegment}
+            count={count[scope]}
             scope={scope}
             score={currentScoreId}
             onClickApply={this.onClickApply}

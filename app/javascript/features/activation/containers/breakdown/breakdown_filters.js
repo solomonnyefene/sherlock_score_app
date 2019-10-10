@@ -10,7 +10,7 @@ import BasicFilter from 'features/activation/components/breakdown/basic_filters'
 import Footer from 'features/activation/components/breakdown/filter_footer';
 import CriteriaFilter from 'features/activation/components/details/criteria_filter';
 
-const Filter = ({
+const Filter =  ({
   data,
   segment,
   count,
@@ -30,14 +30,14 @@ const Filter = ({
   });
   const [filterSegment, setFilterSegment] = useState(segment);
   const [filterCount, setFilterCount] = useState(count);
-
-  useEffect(() => {
+  
+  useEffect(() => { 
     const _steps = toJS(data.steps);
-    const _segment = segment;
 
     setSteps(_steps);
-    setFilterSegment(_segment);
-  }, [data]);
+    setFilterSegment(segment);
+    setFilterCount(count)
+  }, [data, scope, segment]);
 
   const onUpdateFilter = (_filter, _segment) => {
     const newFilterCount =

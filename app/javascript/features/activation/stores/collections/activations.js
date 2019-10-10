@@ -24,19 +24,22 @@ class Activations extends Collection {
     }
   };
 
-  @observable
-  detailsFilterSegment = new Segment(
+  initialDetailsFilterSegment = new Segment(
     null,
     extend({ filterValues: [] }, DEFAULT_SEGMENT)
   );
 
-  @observable
-  count = 0;
+  detailsFilterSegment = {
+    user: this.initialDetailsFilterSegment,
+    account: this.initialDetailsFilterSegment
+  };
 
-  @action.bound
-  loadActivations(scoreId) {
-    return this.load({ scoreId });
-  }
+  count = {
+    user: 0,
+    account: 0
+  };
+
+  detailsFilter = { user: this.initialDetailsFilter, account: this.initialDetailsFilter };
 
   @observable
   operands = {
@@ -44,37 +47,48 @@ class Activations extends Collection {
     account: null
   };
 
-  @observable
-  detailsFilter = this.initialDetailsFilter;
+  @action.bound
+  loadActivations(scoreId) {
+    return this.load({ scoreId });
+  }
 
   scopeOperands = scope => {
     return this.operands[scope];
   };
 
   @action
-  setDetailsFilter = filters => {
-    this.detailsFilter = filters;
+  setDetailsFilter = (filters, scope) => {
+    this.detailsFilter[scope] = filters;
   };
 
   @action
-  setDetailsFilterSegment = segment => {
-    this.detailsFilterSegment = segment;
+  setDetailsFilterSegment = (segment, scope) => {
+    this.detailsFilterSegment[scope] = segment;
+    console.log('segment', scope, this.detailsFilterSegment)
   };
 
   @action
-  setCount = count => {
-    this.count = count;
+  setCount = (count, scope) => {
+    this.count[scope] = count;
   };
 
   @action
-  resetDetailsFilter = () => {
-    this.detailsFilter = this.initialDetailsFilter;
-    this.detailsFilterSegment = new Segment(
+  resetDetailsFilter = scope => {
+    this.detailsFilter[scope] = this.initialDetailsFilter ;
+    this.detailsFilterSegment[scope] = new Segment(
       null,
       extend({ filterValues: [] }, DEFAULT_SEGMENT)
     );
-    this.count = 0;
+    this.count[scope] = 0;
   };
+
+  @action
+  resetDetailsSegment = scope => {
+    this.detailsFilterSegment[scope] = new Segment(
+      null,
+      extend({ filterValues: [] }, DEFAULT_SEGMENT)
+    );
+  }
 
   @action
   clearOperands = () => {
