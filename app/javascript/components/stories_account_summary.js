@@ -232,6 +232,7 @@ const activityState = ({ lastSeen, scoreLookback }) => {
   if (daysDiff < scoreLookback) return ['active', null];
   if (daysDiff < scoreLookback + 30) return ['inactive', daysDiff];
   if (daysDiff < scoreLookback + 60) return ['stagnant', daysDiff];
+  if (daysDiff < scoreLookback + 90) return ['drifting', daysDiff];
   return ['dormant', daysDiff];
 };
 
@@ -262,7 +263,7 @@ const inactiveText = ({
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
-      dormant: [
+      drifting: [
         `They have not been active for ${inactiveFor} days. `,
         'At this stage in their maturity, this is a grave sign. ',
         `${
@@ -271,6 +272,13 @@ const inactiveText = ({
             : ''
         }`,
         'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
+      ],
+      dormant: [
+        'Unfortunately, we do not have good news to share for this account.',
+        `None of the good people from ${accountName} have been active for more than 90 days.`,
+        'Quite the ghost town, if we are being honest.',
+        <Body>If this account is still paying for your service, it might be best to steer clear. We feel confident in saying that this account qualifies, quite definitively, for "don't poke the bear" status.</Body>,
+        <Body>If, however, they have stopped paying or have never paid, then maybe they would appreciate someone checking in to see if they have solved the pain for which they came to you in the first place. Their re-engagement is not very likely, but certainly stranger things have happened in this world...</Body>
       ]
     },
     mature: {
@@ -288,12 +296,19 @@ const inactiveText = ({
         `${lastActiveUser} who was the last one active (on ${lastSeen}). `,
         "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
-      dormant: [
+      drifting: [
         `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
         'Surely a resurrection is in order. ',
         <TopEvents activity={activity} events={topEventsAllTime} />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
+      ],
+      dormant: [
+        'Unfortunately, we do not have good news to share for this account.',
+        `None of the good people from ${accountName} have been active for more than 90 days.`,
+        'Quite the ghost town, if we are being honest.',
+        <Body>If this account is still paying for your service, it might be best to steer clear. We feel confident in saying that this account qualifies, quite definitively, for "don't poke the bear" status.</Body>,
+        <Body>If, however, they have stopped paying or have never paid, then maybe they would appreciate someone checking in to see if they have solved the pain for which they came to you in the first place. Their re-engagement is not very likely, but certainly stranger things have happened in this world...</Body>
       ]
     }
   }[simplifiedTenure][activity];
