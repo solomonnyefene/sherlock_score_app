@@ -5,12 +5,15 @@ module App
     def show
       score.product.query do |query|
         @account = query.groups(
+          adoption_lookback: score.lookback,
           group_id: params[:id],
           profile_id: score.id,
           include: {
             activation_rate: true,
             active_users: true,
             active_users_last_period: true,
+            adoption_rate_overall: true,
+            adoption_rate_recent: true,
             first_seen: true,
             incomplete_steps: true,
             last_active_user_name: true,

@@ -12,6 +12,10 @@ import { StoryItem } from './story_item';
 //                       last period.
 // activeUsersList     - An Array of strings containing the names of last active
 //                       users.
+// adoptionRateAllTime - A Float for the adoption rate of scored events since we
+//                       started tracking this account.
+// adoptionRateRecent  - A Float for the adoption rate of scored events for the
+//                       scoring period.
 // inactiveUsersList   - An Array of strings containing the names of new inactive
 //                       users.
 // mostEngagedUserName - A String for the name of the most engaged user.
@@ -27,6 +31,8 @@ import { StoryItem } from './story_item';
 export const AccountEngagementStory = ({
   activeUserChange = 0,
   activeUsersList = [],
+  adoptionRateAllTime,
+  adoptionRateRecent,
   inactiveUsersList = [],
   mostEngagedUserName,
   score,

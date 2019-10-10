@@ -36,6 +36,8 @@ RSpec.describe 'app/account_stories' do
 
         it { should include :activation_rate }
         it { should include :active_user_change }
+        it { should include :adoption_rate_all_time }
+        it { should include :adoption_rate_recent }
         it { should include :first_seen }
         it { should include :incomplete_steps }
         it { should include :last_active_user_name }

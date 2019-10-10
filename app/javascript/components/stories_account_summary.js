@@ -21,6 +21,10 @@ import { withGatekeeper } from 'components/with_gatekeeper';
 //                       for a user, eg. 0.5.
 // activeUserChange    - An Integer of the change in active user count since the
 //                       last period.
+// adoptionRateAllTime - A Float for the adoption rate of scored events since we
+//                       started tracking this account.
+// adoptionRateRecent  - A Float for the adoption rate of scored events for the
+//                       scoring period.
 // firstSeen           - An Integer of the createdAt timestamp for a user in
 //                       microseconds.
 // incompleteSteps     - An Array of Strings representing the incomplete steps
@@ -40,6 +44,8 @@ export const StoriesAccountSummary = ({
   accountName,
   activationRate,
   activeUserChange,
+  adoptionRateAllTime,
+  adoptionRateRecent,
   firstSeen,
   incompleteSteps,
   lastActiveUser,
@@ -84,6 +90,8 @@ export const StoriesAccountSummary = ({
                   <AccountEngagementStory
                     {...{
                       activeUserChange,
+                      adoptionRateAllTime,
+                      adoptionRateRecent,
                       mostEngagedUserName,
                       score,
                       scoreTrendSlope30d,
@@ -426,6 +434,8 @@ const Component = ({ accountId, scoreId }) => {
             accountName: data.name,
             activationRate: data.activation_rate,
             activeUserChange: data.active_user_change,
+            adoptionRateAllTime: data.adoption_rate_all_time,
+            adoptionRateRecent: data.adoption_rate_recent,
             firstSeen: data.first_seen,
             incompleteSteps: data.incomplete_steps,
             lastActiveUser: data.last_active_user_name,
