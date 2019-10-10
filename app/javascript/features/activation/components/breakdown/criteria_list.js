@@ -18,14 +18,13 @@ const CriteriaList = ({ activationsStore, scope, score }) => {
   const loadActivations = () => {
     activationsStore.activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
-      const mappedSteps = toJS(steps)
-        .map(item => ({
-          percentage: '40%',
-          info: {
-            type: 'activation_criteria',
-            filter: item
-          }
-        }));
+      const mappedSteps = toJS(steps).map(item => ({
+        percentage: '40%',
+        info: {
+          type: 'activation_criteria',
+          filter: item
+        }
+      }));
 
       setData(mappedSteps);
     });
@@ -35,8 +34,13 @@ const CriteriaList = ({ activationsStore, scope, score }) => {
     <div>
       <Header>Activation criteria breakdown</Header>
       {data &&
-        data.map(item => (
-          <BarCard style={{ marginBottom: '1em' }} data={item} scope={scope} />
+        data.map((item, index) => (
+          <BarCard
+            key={`barcard-${index}`}
+            style={{ marginBottom: '1em' }}
+            data={item}
+            scope={scope}
+          />
         ))}
     </div>
   );

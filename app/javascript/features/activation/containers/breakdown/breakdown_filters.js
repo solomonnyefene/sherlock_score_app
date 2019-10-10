@@ -116,7 +116,10 @@ const Filter = ({
     >
       <Container>
         {content.map((item, key) => (
-          <ItemContainer last={key === content.length - 1}>
+          <ItemContainer
+            key={`filter-${key}`}
+            last={key === content.length - 1}
+          >
             {item}
           </ItemContainer>
         ))}

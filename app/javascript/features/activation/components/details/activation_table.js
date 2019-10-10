@@ -156,7 +156,7 @@ ActivationTable.propTypes = {
   accounts: PropTypes.array,
   lookback: PropTypes.number,
   total: PropTypes.number,
-  accountPercentage: PropTypes.number,
+  accountPercentage: PropTypes.string,
   perPage: PropTypes.number,
   currentPage: PropTypes.number,
   isLoading: PropTypes.bool,

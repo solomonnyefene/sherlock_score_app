@@ -30,7 +30,7 @@ const Collapse = ({ opened, onClickOpen, title, icon, children }) => (
 );
 
 Collapse.propTypes = {
-  title: PropTypes.string.isRequired,
+  title: PropTypes.node.isRequired,
   children: PropTypes.node.isRequired,
   opened: PropTypes.bool.isRequired,
   onClickOpen: PropTypes.func.isRequired,
