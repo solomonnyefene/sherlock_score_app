@@ -7,6 +7,7 @@
   last_seen: @account[:last_seen],
   most_engaged_user_name: @account[:most_engaged_user_name],
   name: @account[:name],
+  score: @account[:score],
   score_trend_slope_30d: @account[:score_trend_slope_30d],
   score_trend_slope_7d: @account[:score_trend_slope_7d],
   top_events_90_days: @account[:top_events_90_days]&.split(','),

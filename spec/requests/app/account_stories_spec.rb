@@ -42,6 +42,7 @@ RSpec.describe 'app/account_stories' do
         it { should include :last_seen }
         it { should include :most_engaged_user_name }
         it { should include :name }
+        it { should include :score }
         it { should include :score_trend_slope_30d }
         it { should include :score_trend_slope_7d }
         it { should include :top_events_90_days }

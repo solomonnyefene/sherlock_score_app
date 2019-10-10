@@ -17,6 +17,7 @@ module App
             last_seen: true,
             most_engaged_user_name: true,
             name: true,
+            score: true,
             score_trend_slope_30d: true,
             score_trend_slope_7d: true,
             top_events_90_days: true,

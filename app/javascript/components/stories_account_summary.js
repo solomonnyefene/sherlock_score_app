@@ -431,6 +431,7 @@ const Component = ({ accountId, scoreId }) => {
             lastActiveUser: data.last_active_user_name,
             lastSeen: data.last_seen,
             mostEngagedUserName: data.most_engaged_user_name,
+            score: data.score,
             scoreTrendSlope30d: data.score_trend_slope_30d,
             scoreTrendSlope7d: data.score_trend_slope_7d,
             topEvents90Days: data.top_events_90_days,
