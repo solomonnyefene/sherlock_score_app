@@ -55,6 +55,7 @@ module Query
           avg_active_users_percentage_last_period: true,
           avg_overall_adoption_rate: true,
           avg_adoption_rate: true,
+          avg_activation_steps: false,
           activation_steps: false
         }
       }
@@ -108,6 +109,10 @@ module Query
         select << "#{activation_steps.length} AS activation_steps"
       end
 
+      if include?(:avg_activation_steps)
+        select.concat(activation_steps.each_with_index.map { |step, i| "ROUND(avg(activation_step_#{i}), 2) AS avg_activation_step_#{i}" })
+      end
+
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
 
       select << avg('frequency_raw', as: 'frequency') if include?(:frequency)
@@ -137,6 +142,7 @@ module Query
         timezone: @options[:timezone],
         include: {
           activation_rate: include?(:avg_activation_rate),
+          activation_steps: include?(:avg_activation_steps),
           active: include?(:active_groups),
           active_user_percentage: include?(:avg_active_users_percentage),
           active_user_percentage_last_period: include?(:avg_active_users_percentage_last_period),

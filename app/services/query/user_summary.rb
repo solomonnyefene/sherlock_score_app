@@ -58,6 +58,7 @@ module Query
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
           avg_activation_rate: false,
+          avg_activation_steps: false,
           frequency: false
         }
       }
@@ -110,6 +111,10 @@ module Query
         select << "#{activation_steps.length} AS activation_steps"
       end
 
+      if include?(:avg_activation_steps)
+        select.concat(activation_steps.each_with_index.map { |step, i| "ROUND(avg(activation_step_#{i}), 2) AS avg_activation_step_#{i}" })
+      end
+
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
 
       select << avg(:frequency_raw, as: :frequency) if include?(:frequency)
@@ -140,6 +145,7 @@ module Query
         user_name_trait: @options[:user_name_trait],
         include: {
           activation_rate: include?(:avg_activation_rate),
+          activation_steps: include?(:avg_activation_steps),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           first_seen: include?(:first_seen),
           frequency_raw: include?(:frequency),

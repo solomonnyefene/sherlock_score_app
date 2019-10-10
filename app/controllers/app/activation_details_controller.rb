@@ -18,6 +18,10 @@ module App
                               @summary
                             end
 
+        @breakdown = @filtered_summary.keys.each_with_object({}) do |key, memo|
+          memo[key] = @filtered_summary[key].to_f if key.starts_with?('avg_activation_step_')
+        end
+
         @distribution = query.send(
           "#{scope}_summary".to_sym,
           common_attributes.merge(group_by: :activation_rate)
@@ -63,7 +67,8 @@ module App
         include: {
           avg_activation_rate: true,
           "total_#{scope.pluralize}".to_sym => true,
-          activation_steps: true
+          activation_steps: true,
+          avg_activation_steps: true
         },
         profile_id: score.id,
         profile_only: true,
