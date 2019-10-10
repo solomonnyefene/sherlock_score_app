@@ -7,7 +7,7 @@ import { observer } from 'mobx-react';
 
 const ACTIVATION_STEPS_LIMIT = 8;
 
-const BasicFilter = ({ segment, onUpdate, scope }) => {
+const BasicFilter = ({ segment, onUpdate, scope }) => {  
   const handleUpdate = () => {
     const filter = {
       type: toJS(segment.filter.type),

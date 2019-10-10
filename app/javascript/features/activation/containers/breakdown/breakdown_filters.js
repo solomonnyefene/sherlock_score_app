@@ -28,9 +28,7 @@ const Filter = ({
     include: [],
     exclude: []
   });
-  const [filterSegment, setFilterSegment] = useState(
-    new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
-  );
+  const [filterSegment, setFilterSegment] = useState(segment);
   const [filterCount, setFilterCount] = useState(count);
 
   useEffect(() => {

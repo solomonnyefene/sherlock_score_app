@@ -69,6 +69,10 @@ class Activations extends Collection {
   @action
   resetDetailsFilter = () => {
     this.detailsFilter = this.initialDetailsFilter;
+    this.detailsFilterSegment = new Segment(
+      null,
+      extend({ filterValues: [] }, DEFAULT_SEGMENT)
+    );
     this.count = 0;
   };
 
