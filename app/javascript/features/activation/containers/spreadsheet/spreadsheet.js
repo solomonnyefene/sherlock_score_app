@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import QueryString from 'query-string';
 import { css } from '@emotion/core';
 
@@ -7,17 +7,17 @@ import CriteriaList from 'features/activation/components/breakdown/criteria_list
 import ActivationTable from 'features/activation/containers/activation_table/activation_table';
 
 const Spreadsheet = ({
-  data: { criteriaData },
+  data: { criteriaData, breakdown },
   registerResetFn,
   search,
   style,
   scope,
   score,
-  steps,
+  steps
 }) => {
-  const [facets, setFacets] = useState([])
+  const [facets, setFacets] = useState([]);
   const { by } = QueryString.parse(search);
-  
+
   return (
     <Container style={style}>
       <section style={{ width: '15%' }}>
@@ -35,7 +35,7 @@ const Spreadsheet = ({
         registerResetPaginationFn={registerResetFn}
       />
       <section style={{ width: '25%' }}>
-        <CriteriaList scope={scope} score={score} />
+        <CriteriaList scope={scope} score={score} breakdown={breakdown} />
       </section>
     </Container>
   );

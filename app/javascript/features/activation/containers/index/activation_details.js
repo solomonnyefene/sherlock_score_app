@@ -249,14 +249,16 @@ class ActivationDetails extends React.Component {
       const { detailsData } = this.state;
 
       if (detailsData) {
-        const { distribution } = detailsData;
+        const { distribution, activation_steps_breakdown } = detailsData;
 
         const spreadsheetData = {
           criteriaData: Object.keys(distribution).map((item, index) => ({
             id: index + 1,
             percentage: percentage(Number(item)),
             value: Number(item)
-          }))
+          })),
+
+          breakdown: activation_steps_breakdown
         };
 
         return spreadsheetData;

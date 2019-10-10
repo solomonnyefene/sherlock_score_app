@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { toJS } from 'mobx';
 
+import { percentage } from 'util/format';
 import BarCard from 'components/bar_card/components/card';
 import { injectStores } from 'lib/stores';
 
@@ -8,18 +9,20 @@ const stores = {
   activationsStore: 'activationsStore'
 };
 
-const CriteriaList = ({ activationsStore, scope, score }) => {
+const CriteriaList = ({ activationsStore, scope, score, breakdown }) => {
   const [data, setData] = useState([]);
 
   useEffect(() => {
     loadActivations();
-  }, [score, scope]);
+  }, [score, scope, breakdown]);
 
   const loadActivations = () => {
     activationsStore.activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
-      const mappedSteps = toJS(steps).map(item => ({
-        percentage: '40%',
+      const mappedSteps = toJS(steps).map((item, index) => ({
+        percentage: breakdown
+          ? percentage(breakdown[`avg_activation_step_${index}`])
+          : '-',
         info: {
           type: 'activation_criteria',
           filter: item
