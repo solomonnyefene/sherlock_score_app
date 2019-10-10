@@ -30,5 +30,6 @@ module App
     private
 
     attr_reader :score
+    helper_method :score
   end
 end

@@ -5,6 +5,7 @@
   incomplete_steps: @account[:incomplete_steps]&.split(','),
   last_active_user_name: @account[:last_active_user_name],
   last_seen: @account[:last_seen],
+  lookback: score.lookback,
   most_engaged_user_name: @account[:most_engaged_user_name],
   name: @account[:name],
   score: @account[:score],

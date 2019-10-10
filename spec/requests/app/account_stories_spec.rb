@@ -40,6 +40,7 @@ RSpec.describe 'app/account_stories' do
         it { should include :incomplete_steps }
         it { should include :last_active_user_name }
         it { should include :last_seen }
+        it { should include :lookback }
         it { should include :most_engaged_user_name }
         it { should include :name }
         it { should include :score }
