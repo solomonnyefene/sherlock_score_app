@@ -34,6 +34,7 @@ import { StoryItem } from './story_item';
 //                       last 30 days.
 // tenure              - A String of the tenure state for the account. Will be
 //                       one of 'new', 'young', 'mature' or 'undefined'.
+// eventsNotTriggered  - An Array of strings containing events not triggered.
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({

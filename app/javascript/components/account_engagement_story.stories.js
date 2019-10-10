@@ -12,7 +12,7 @@ export const AccountEngagementStory = () => (
     scoreLookback={number('Engagement Period', 7)}
     scoreTrendSlope30d={number('30 day trend', 0.2)}
     scoreTrendSlope7d={number('7 day trend', 0.5)}
-    tenure={select('Tenure State', [null, 'new', 'young', 'mature'], 'young')}
+    tenure={select('Tenure State', ['new', 'young', 'mature', 'undefined'], 'young')}
     adoptionRateRecent={number('Adoption Rate - Recent', 0.2)}
     adoptionRateAllTime={number('Adoption Rate - All time', 0.2)}
     eventsNotTriggered={array('Events not triggered', ['connected to segment', 'segment saved'])}
