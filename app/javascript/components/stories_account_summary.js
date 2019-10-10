@@ -1,11 +1,14 @@
+import API from '../api';
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Subheading from 'components/subheading';
 import moment from 'moment';
 import { AccountEngagementStory } from './account_engagement_story';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
+import { UserContext } from '../index';
+import { withGatekeeper } from 'components/with_gatekeeper';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -388,3 +391,56 @@ const eventsText = ({ activity }) =>
   activity === 'dormant'
     ? 'When this account was active, these were their favorite features: '
     : 'When they were active, their favorite events were: ';
+
+// Public: A wrapper to handle fetching the data that the StoriesAccountSummary
+//         relies on.
+//
+// accountId - An Integer of the account ID.
+// scoreId   - An Integer of the score ID.
+//
+// Return <React.Node>
+const Component = ({ accountId, scoreId }) => {
+  const StoriesSummary = ({ user: { id }, ...rest }) =>
+    withGatekeeper(StoriesAccountSummary, {
+      actorId: `User:${id}`,
+      featureName: 'stories'
+    })(rest);
+
+  const [data, setData] = useState({});
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (loaded) return
+    API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
+      response => {
+        setData(response)
+        setLoaded(true)
+      }
+    );
+  });
+  if (!loaded) return null;
+  return (
+    <UserContext.Consumer>
+      {user => (
+        <StoriesSummary
+          {...{
+            accountName: data.name,
+            activationRate: data.activation_rate,
+            activeUserChange: data.active_user_change,
+            firstSeen: data.first_seen,
+            incompleteSteps: data.incomplete_steps,
+            lastActiveUser: data.last_active_user_name,
+            lastSeen: data.last_seen,
+            mostEngagedUserName: data.most_engaged_user_name,
+            scoreTrendSlope30d: data.score_trend_slope_30d,
+            scoreTrendSlope7d: data.score_trend_slope_7d,
+            topEvents90Days: data.top_events_90_days,
+            topEventsAllTime: data.top_events_all_time,
+            user
+          }}
+        />
+      )}
+    </UserContext.Consumer>
+  );
+};
+
+export default Component;

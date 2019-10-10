@@ -2,7 +2,6 @@
   activation_rate: @account[:activation_rate].to_f,
   activation_steps: @activation_steps,
   active_users: @account[:active_users],
-  active_users_last_period: @account[:active_users_last_period],
   adoption: {
     changed: @adoption_changed,
     lookback: lookback,
@@ -17,16 +16,11 @@
     lookback: lookback,
     previous: @frequency_change["previous_days_active"]
   },
-  incomplete_steps: @account[:incomplete_steps]&.split(','),
-  last_active_user_name: @account[:last_active_user_name],
   last_seen: @account[:last_seen],
-  most_engaged_user_name: @account[:most_engaged_user_name].split(',').first,
   name: @account[:name],
   overall_scored_events: @account[:overall_scored_events].to_i,
   recently_scored_events: @account[:recently_scored_events].to_i,
   score_over_time: @score_over_time,
-  score_trend_slope_30d: @account[:score_trend_slope_30d],
-  score_trend_slope_7d: @account[:score_trend_slope_7d],
   scoring_profile_events: @account[:scoring_profile_events].to_i,
   segments: @segments.map do |segment|
     {
@@ -35,8 +29,6 @@
       default: segment.default,
     }
   end,
-  top_events_90_days: @account[:top_events_90_days]&.split(','),
-  top_events_all_time: @account[:top_events_all_time]&.split(','),
   total_active_people_count: @account[:active_users].to_i,
   total_people_count: @account[:profile_users].to_i,
   traits: @traits

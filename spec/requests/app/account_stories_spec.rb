@@ -1,0 +1,76 @@
+require 'rails_helper'
+
+RSpec.describe 'app/account_stories' do
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:product) { user.products.first }
+  let!(:score) do
+    create(:score, product: product)
+  end
+  let(:user) { create(:user, :registered) }
+
+  describe 'GET /app/scores/:score_id/account_stories/:id' do
+    let!(:profile) do
+      fixtures.profile(score.id).weights("visited site" => 1)
+    end
+    let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
+    let!(:tracked_user) do
+      fixtures
+        .user('1')
+        .calculations(profile, last_seen: -1, score: 1)
+        .events_all_time("visited site" => 1)
+        .events_by_day("visited site" => [0])
+        .group(group)
+        .profiles(score.id)
+        .traits(email: 'user1@example.com', name: 'Last User')
+    end
+    let(:url) { "/app/scores/#{score.id}/account_stories/#{group.id}" }
+
+    describe 'when signed in' do
+      before do
+        sign_in(user)
+        get url
+      end
+
+      describe 'the response keys' do
+        subject { json.keys }
+
+        it { should include :activation_rate }
+        it { should include :active_user_change }
+        it { should include :first_seen }
+        it { should include :incomplete_steps }
+        it { should include :last_active_user_name }
+        it { should include :last_seen }
+        it { should include :most_engaged_user_name }
+        it { should include :name }
+        it { should include :score_trend_slope_30d }
+        it { should include :score_trend_slope_7d }
+        it { should include :top_events_90_days }
+        it { should include :top_events_all_time }
+      end
+
+      describe '->last_active_user_name' do
+        subject { json[:last_active_user_name] }
+
+        it { should eq 'Last User' }
+      end
+
+      describe '->top_events_90_days' do
+        subject { json[:top_events_90_days] }
+
+        it { should eq ['visited site'] }
+      end
+
+      describe '->top_events_all_time' do
+        subject { json[:top_events_all_time] }
+
+        it { should eq ['visited site'] }
+      end
+
+      describe '->most_engaged_user_name' do
+        subject { json[:most_engaged_user_name] }
+
+        it { should eq 'Last User' }
+      end
+    end
+  end
+end

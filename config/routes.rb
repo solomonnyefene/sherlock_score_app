@@ -99,6 +99,7 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :account_stories, only: :show
       resources :events, only: :index
       resources :event_names, only: :index
       resources :breakdowns, only: :index

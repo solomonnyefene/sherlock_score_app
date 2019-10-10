@@ -121,30 +121,6 @@ RSpec.describe 'app/accounts' do
           expect(subject).to include(a_hash_including(name: 'frequency', value: 1))
         end
       end
-
-      describe '->last_active_user_name' do
-        subject { json[:last_active_user_name] }
-
-        it { should eq 'Last User' }
-      end
-
-      describe '->top_events_90_days' do
-        subject { json[:top_events_90_days] }
-
-        it { should eq ['visited site'] }
-      end
-
-      describe '->top_events_all_time' do
-        subject { json[:top_events_all_time] }
-
-        it { should eq ['visited site'] }
-      end
-
-      describe '->most_engaged_user_name' do
-        subject { json[:most_engaged_user_name] }
-
-        it { should eq 'Last User' }
-      end
     end
   end
 

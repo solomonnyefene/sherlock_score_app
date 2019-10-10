@@ -20,9 +20,7 @@ import Traits from './traits';
 import UsersTable from 'features/users/containers/index/users_table';
 import lookup from 'decorators/simple_lookup';
 import styles from './details.module.scss';
-import { StoriesAccountSummary } from 'components/stories_account_summary';
-import { withGatekeeper } from 'components/with_gatekeeper';
-import { UserContext } from '../../../../index';
+import StoriesAccountSummary from 'components/stories_account_summary';
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -89,26 +87,17 @@ export default class AccountDetails extends Component {
       lookup: {
         activation_rate = 0,
         activation_steps = [],
-        active_users = 0,
-        active_users_last_period = 0,
         adoption,
         excluded,
         first_seen,
         frequency,
-        incomplete_steps = [],
-        last_active_user_name,
         last_seen,
-        most_engaged_user_name,
         name,
         overall_scored_events,
         recently_scored_events,
         score_over_time,
-        score_trend_slope_30d,
-        score_trend_slope_7d,
         scoring_profile_events,
         segments,
-        top_events_90_days,
-        top_events_all_time,
         total_active_people_count,
         total_people_count,
         traits
@@ -127,12 +116,6 @@ export default class AccountDetails extends Component {
     if (name) {
       email = `@${name.toLowerCase().replace(/ /g, '')}.com`;
     }
-
-    const StoriesSummary = ({ user: { id }, ...rest }) =>
-      withGatekeeper(StoriesAccountSummary, {
-        actorId: `User:${id}`,
-        featureName: 'stories'
-      })(rest);
 
     return (
       <>
@@ -188,27 +171,7 @@ export default class AccountDetails extends Component {
               minWidth: 0
             }}
           >
-            <UserContext.Consumer>
-              {user => (
-                <StoriesSummary
-                  accountName={nameLabel}
-                  activationRate={activation_rate}
-                  activeUserChange={active_users_last_period - active_users}
-                  firstSeen={first_seen}
-                  lastSeen={last_seen}
-                  mostEngagedUserName={most_engaged_user_name}
-                  incompleteSteps={incomplete_steps}
-                  score={scoreOverTime && scoreOverTime[0] && scoreOverTime[0].score}
-                  scoreTrendSlope30d={score_trend_slope_30d}
-                  scoreTrendSlope7d={score_trend_slope_7d}
-                  scoreLookback={lookback}
-                  lastActiveUser={last_active_user_name}
-                  topEvents90Days={top_events_90_days}
-                  topEventsAllTime={top_events_all_time}
-                  user={user}
-                />
-              )}
-            </UserContext.Consumer>
+            <StoriesAccountSummary accountId={id} scoreId={scoreId} />
             <Card
               css={{
                 boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',

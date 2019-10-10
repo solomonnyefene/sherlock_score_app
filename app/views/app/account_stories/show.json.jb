@@ -1,0 +1,14 @@
+{
+  activation_rate: @account[:activation_rate].to_f,
+  active_user_change: (@account[:active_users_last_period] - @account[:active_users]),
+  first_seen: @account[:first_seen],
+  incomplete_steps: @account[:incomplete_steps]&.split(','),
+  last_active_user_name: @account[:last_active_user_name],
+  last_seen: @account[:last_seen],
+  most_engaged_user_name: @account[:most_engaged_user_name]&.split(',')&.first,
+  name: @account[:name],
+  score_trend_slope_30d: @account[:score_trend_slope_30d],
+  score_trend_slope_7d: @account[:score_trend_slope_7d],
+  top_events_90_days: @account[:top_events_90_days]&.split(','),
+  top_events_all_time: @account[:top_events_all_time]&.split(',')
+}

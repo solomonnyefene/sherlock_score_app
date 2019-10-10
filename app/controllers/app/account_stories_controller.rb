@@ -1,0 +1,33 @@
+module App
+  class AccountStoriesController < KmAuthenticatedController
+    load_and_authorize_resource :score, parent: true
+
+    def show
+      score.product.query do |query|
+        @account = query.groups(
+          group_id: params[:id],
+          profile_id: score.id,
+          include: {
+            activation_rate: true,
+            active_users: true,
+            active_users_last_period: true,
+            first_seen: true,
+            incomplete_steps: true,
+            last_active_user_name: true,
+            last_seen: true,
+            most_engaged_user_name: true,
+            name: true,
+            score_trend_slope_30d: true,
+            score_trend_slope_7d: true,
+            top_events_90_days: true,
+            top_events_all_time: true
+          }
+        ).first&.symbolize_keys
+      end
+    end
+
+    private
+
+    attr_reader :score
+  end
+end
