@@ -1,11 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import extend from 'lodash/extend';
+import React from 'react';
 import { toJS } from 'mobx';
 
 import Subheading from 'components/subheading';
-import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import ExpressionTree from 'features/filters/containers/expression_tree';
-import Segment from 'features/segments/stores/models/segment';
 import { observer } from 'mobx-react';
 
 const ACTIVATION_STEPS_LIMIT = 8;

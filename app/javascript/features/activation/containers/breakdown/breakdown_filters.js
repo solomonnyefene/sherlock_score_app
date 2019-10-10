@@ -20,7 +20,10 @@ const Filter = ({
   onClickClear
 }) => {
   const [collapseOpened, setCollapseOpened] = useState(false);
-  const [filter, setFilter] = useState([]);
+  const [filter, setFilter] = useState({
+    operands: [],
+    type: ''
+  });
   const [steps, setSteps] = useState({
     include: [],
     exclude: []
@@ -48,9 +51,8 @@ const Filter = ({
   };
 
   const handleCriteriaChange = _steps => {
-    const newFilterCount = filter.operands
-      ? filter.operands.length
-      : 0 + _steps.include.length + _steps.exclude.length;
+    const newFilterCount =
+      filter.operands.length + _steps.include.length + _steps.exclude.length;
 
     setFilterCount(newFilterCount);
     setSteps(_steps);
