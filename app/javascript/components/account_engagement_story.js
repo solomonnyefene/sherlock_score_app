@@ -48,8 +48,6 @@ export const AccountEngagementStory = ({
   scoreTrendSlope30d,
   scoreTrendSlope7d,
   tenure,
-  adoptionRateAllTime,
-  adoptionRateRecent,
   eventsNotTriggered
 }) => {
   const engagement = scoreState(score);
