@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import isNil from 'lodash/isNil';
-import find from 'lodash/find';
-import { toJS } from 'mobx';
 
 import { injectStores } from 'lib/stores';
 import Subheading from 'components/subheading';
@@ -22,6 +19,10 @@ const CriteriaFilter = ({
 }) => {
   const [data, setData] = useState([]);
   const [criterias, setCriterias] = useState(steps);
+
+  useEffect(() => {
+    setCriterias(steps);
+    }, [steps]);
 
   useEffect(() => {
     loadActivations();

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -8,6 +8,10 @@ import xIcon from '../../../../../assets/images/x.svg';
 
 const ActivationFilter =  ({ title, onClick, isSelected }) => {
   const [selected, setSelected] = useState(isSelected);
+
+  useEffect(() => {
+    setSelected(isSelected)
+  }, [isSelected])
 
   const checkClasses = cx(styles.check, {
     [styles.completed]: selected === 'check',

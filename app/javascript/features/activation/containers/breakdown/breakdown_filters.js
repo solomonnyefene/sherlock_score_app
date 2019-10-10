@@ -67,8 +67,23 @@ const Filter = ({
     onClickApply(filters, filterSegment, filterCount);
   };
 
-  const handleClickClear = () => {
+  const resetState = () => {
     setFilterCount(0);
+    setFilter({
+      operands: [],
+      type: ''
+    });
+    setFilterSegment(
+      new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
+    );
+    setSteps({
+      include: [],
+      exclude: []
+    });
+  };
+
+  const handleClickClear = () => {
+    resetState();
     onClickClear();
   };
 
