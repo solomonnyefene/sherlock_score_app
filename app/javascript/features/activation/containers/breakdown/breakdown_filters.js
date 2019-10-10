@@ -125,6 +125,7 @@ const Filter = ({
         onClickClear={handleClickClear}
         onClickCancel={() => setCollapseOpened(false)}
         onClickApply={handleOnClickApply}
+        hasFilter={filterCount > 0}
       />
     </Collapse>
   );
