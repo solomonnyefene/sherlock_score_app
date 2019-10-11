@@ -84,7 +84,7 @@ const shouldUpdate = (prevProps, props) =>
 
 const defaults = () => ({
   order: 'DESC',
-  by: 'score',
+  by: 'activation_rate',
   limit: 20,
   offset: 0
 });
