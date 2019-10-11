@@ -2266,4 +2266,39 @@ RSpec.describe Query::Users do
       end
     end
   end
+
+  describe '#newly_active' do
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:user1) do
+      fixtures
+        .user('123', 1)
+        .profiles(profile)
+        .calculations(profile, score: 1)
+    end
+    let!(:user2) do
+      fixtures
+        .user('456', 2)
+        .profiles(profile)
+        .calculations(profile, score: 1, score_last_period: 0)
+    end
+    let!(:user3) do
+      fixtures
+        .user('789')
+        .profiles(profile)
+        .calculations(profile, score_last_period: 1)
+    end
+    let(:product) { create(:product) }
+
+    subject do
+      factory.users(
+        newly_active: true,
+        profile_id: profile.id,
+        include: {
+          id: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    it { should eq [{ id: user1.id }, { id: user2.id }] }
+  end
 end
