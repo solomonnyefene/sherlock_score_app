@@ -2,6 +2,8 @@ import React from 'react';
 
 const listWithCommas = steps => {
   switch (steps.length) {
+    case 0:
+      return null;
     case 1:
       return steps[0];
     case 2:
