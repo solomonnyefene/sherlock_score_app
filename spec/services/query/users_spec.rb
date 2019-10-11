@@ -2301,4 +2301,39 @@ RSpec.describe Query::Users do
 
     it { should eq [{ id: user1.id }, { id: user2.id }] }
   end
+
+  describe '#newly_inactive' do
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:user1) do
+      fixtures
+        .user('123', 1)
+        .profiles(profile)
+        .calculations(profile, score: 1)
+    end
+    let!(:user2) do
+      fixtures
+        .user('456', 2)
+        .profiles(profile)
+        .calculations(profile, score: 0, score_last_period: 1)
+    end
+    let!(:user3) do
+      fixtures
+        .user('789', 3)
+        .profiles(profile)
+        .calculations(profile, score_last_period: 1)
+    end
+    let(:product) { create(:product) }
+
+    subject do
+      factory.users(
+        newly_inactive: true,
+        profile_id: profile.id,
+        include: {
+          id: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    it { should eq [{ id: user2.id }, { id: user3.id }] }
+  end
 end

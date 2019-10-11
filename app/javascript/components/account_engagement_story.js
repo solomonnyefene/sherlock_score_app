@@ -18,11 +18,14 @@ import { StoryItem } from './story_item';
 //                       started tracking this account.
 // adoptionRateRecent  - A Float for the adoption rate of scored events for the
 //                       scoring period.
-// inactiveUsersList   - An Array of strings containing the names of new inactive
+// newlyInactiveUsers   - An Array of strings containing the names of new inactive
 //                       users.
 // mostEngagedUserName - A String for the name of the most engaged user.
 // newlyActiveUsers    - An Array of Strings containing the names/emails of the
 //                       users who were newly active in the current scoring
+//                       period.
+// newlyInactiveUsers  - An Array of Strings containing the names/emails of the
+//                       users who were newly inactive in the current scoring
 //                       period.
 // score               - A Float of the current engagement score, eg. 0.5.
 // scoreTrendSlope30d  - A Float representing the trend of the score over the
@@ -37,9 +40,9 @@ export const AccountEngagementStory = ({
   activeUserChange = 0,
   adoptionRateAllTime,
   adoptionRateRecent,
-  inactiveUsersList = [],
   mostEngagedUserName,
   newlyActiveUsers = [],
+  newlyInactiveUsers = [],
   score,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
@@ -62,7 +65,7 @@ export const AccountEngagementStory = ({
       <Body>
         {userTrendText[trend][userTrend]({
           activeUserChange,
-          inactiveUsersList,
+          newlyInactiveUsers,
           newlyActiveUsers
         })}
       </Body>
@@ -224,9 +227,9 @@ const userTrendState = activeUserChange => {
 const userTrendText = {
   decreasing: {
     growing: () => '',
-    shrinking: ({ activeUserChange, inactiveUsersList }) => [
+    shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
       `${activeUserChange} users became inactive recently. They are `,
-      <Steps steps={inactiveUsersList} />,
+      <Steps steps={newlyInactiveUsers} />,
       '.'
     ]
   },
@@ -244,10 +247,10 @@ const userTrendText = {
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
-    shrinking: ({ activeUserChange, inactiveUsersList }) => [
+    shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
       `However it has ${activeUserChange} fewer active users from last period - `,
-      <Steps steps={inactiveUsersList} />,
-      ` ${inactiveUsersList.length > 1 ? 'were' : 'was'} not active recently.`
+      <Steps steps={newlyInactiveUsers} />,
+      ` ${newlyInactiveUsers.length > 1 ? 'were' : 'was'} not active recently.`
     ]
   }
 };

@@ -374,6 +374,7 @@ module Query
       select << top_events_all_time if include?(:top_events_all_time)
       select << most_engaged_user_name if include?(:most_engaged_user_name)
       select << newly_active_user_list if include?(:newly_active_user_list)
+      select << newly_inactive_user_list if include?(:newly_inactive_user_list)
 
       select
     end
@@ -535,6 +536,7 @@ module Query
       joins << last_active_user_name_join if include?(:last_active_user_name)
       joins << most_engaged_user_name_join if include?(:most_engaged_user_name)
       joins << newly_active_user_list_join if include?(:newly_active_user_list)
+      joins << newly_inactive_user_list_join if include?(:newly_inactive_user_list)
 
       joins
     end
@@ -626,6 +628,30 @@ module Query
           FROM (#{users.sql}) u
           GROUP BY group_id
         ) newly_active_users_by_group ON newly_active_users_by_group.group_id = groups.id]
+    end
+
+    def newly_inactive_user_list
+      'newly_inactive_user_list'
+    end
+
+    def newly_inactive_user_list_join
+      users = Users.new(
+        newly_inactive: true,
+        profile_id: @options[:profile_id],
+        timezone: @options[:timezone],
+        include: {
+          group_id: true,
+          email: true,
+          name: true
+        }
+      )
+
+      @args.concat(users.args)
+      %[LEFT JOIN (
+          SELECT GROUP_CONCAT(IF(name IS NULL OR name = '', email, name)) newly_inactive_user_list, group_id
+          FROM (#{users.sql}) u
+          GROUP BY group_id
+        ) newly_inactive_users_by_group ON newly_inactive_users_by_group.group_id = groups.id]
     end
 
     def single_group?
@@ -813,7 +839,8 @@ module Query
     def requires_group_id?
       include?(:last_active_user_name,
                :most_engaged_user_name,
-               :newly_active_user_list) && !options?(:group_id)
+               :newly_active_user_list,
+               :newly_inactive_user_list) && !options?(:group_id)
     end
 
     def completed_steps

@@ -184,7 +184,7 @@ module Query
     def check
       super
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :newly_active, :segment_id, :profile_only)
+      if requires_profile_id?
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -218,7 +218,9 @@ module Query
         raise 'a lookback is required' unless @options[:lookback]
       end
 
-      raise 'can only use one of: active, newly_active' if options?(:active) && options?(:newly_active)
+      if options?(:active) && options?(:newly_active, :newly_inactive)
+        raise 'can only use one of: active, newly_active, newly_inactive'
+      end
     end
 
     def select
@@ -397,7 +399,7 @@ module Query
         )
       end
 
-      joins << newly_active_join if options?(:newly_active)
+      joins << newly_active_join if options?(:newly_active, :newly_inactive)
 
       if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
@@ -620,6 +622,7 @@ module Query
       where << where_steps_exclude if @options[:steps_exclude]
       where << activation_filter if @options[:activation_filter]
       where << newly_active if options?(:newly_active)
+      where << newly_inactive if options?(:newly_inactive)
 
       where
     end
@@ -685,6 +688,16 @@ module Query
           ON user_calculations.user_id = users.id
          AND user_calculations.profile_id = ?
       )
+    end
+
+    # Private: Define a filter for a user who was active during the current
+    #          scoring period and was inactive during the previous one.
+    #
+    # Returns String of SQL
+    def newly_inactive
+      %[(IF(user_calculations.score IS NULL, TRUE, user_calculations.score = 0)
+          && IF(user_calculations.score_last_period IS NULL, FALSE, user_calculations.score_last_period > 0)
+        )]
     end
 
     def display_name
@@ -767,6 +780,15 @@ module Query
         :steps_exclude,
         :steps_include
       ) || options?(:activation_filter)
+    end
+
+    def requires_profile_id?
+      include?(*FIELDS_THAT_NEED_PROFILE) ||
+        options?(:active,
+                 :newly_active,
+                 :newly_inactive,
+                 :profile_only,
+                 :segment_id)
     end
 
     def completed_steps
