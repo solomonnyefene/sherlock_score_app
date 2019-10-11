@@ -30,6 +30,9 @@ class HomeController < KmAuthenticatedController
         .slice('id', 'name', 'config', 'filter', 'status', 'status_changed_at', 'lookback')
         .merge(default: score.default_for?(current_user))
     end
+    @features = Gatekeeper.features.each_with_object({}) do |feature, memo|
+      memo[feature] = Gatekeeper.enabled?(feature, current_user)
+    end
   end
 
   private

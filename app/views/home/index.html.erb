@@ -39,7 +39,8 @@
     user_role: "<%= current_user.role %>",
     created_at: "<%= current_user.created_at %>",
     account_id: "<%= @account.id %>",
-    subscription_status: "<%= @subscription&.status %>"
+    subscription_status: "<%= @subscription&.status %>",
+    features: <%= raw @features.to_json %>
   };
   window.Score.scores = <%= raw @scores.to_json %>
   window.Score.stripeApiKey = "<%= ENV['STRIPE_PUBLISHABLE_API_KEY'] %>";
