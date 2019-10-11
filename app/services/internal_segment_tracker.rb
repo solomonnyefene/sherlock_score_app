@@ -2,7 +2,7 @@
 # linked to our own internal key
 module InternalSegmentTracker
   API_URL = 'https://api.segment.io'.freeze
-  API_KEY = ENV['SEGMENT_WRITE_KEY'].freeze
+  API_KEY = ENV['SEGMENT_WRITE_KEY']
 
   CONNECTED_TO_SEGMENT_EVENT = 'Connected to Segment'.freeze
   RECEIVED_DATA_EVENT = 'Received Data'.freeze
@@ -27,11 +27,11 @@ module InternalSegmentTracker
   end
 
   def self.ran_slack_command(user_ids)
-    batch(track_event_requests(RECEIVED_DATA_EVENT, user_ids))
+    batch(track_event_requests(RAN_SLACK_COMMAND_EVENT, user_ids))
   end
 
   def self.group_call(user_id, group_id, traits)
-    request(:post, 'v1/group',  group_requests(group_id, traits, user_id))
+    request(:post, 'v1/group', group_requests(group_id, traits, user_id))
   end
 
   private
