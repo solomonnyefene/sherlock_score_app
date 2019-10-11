@@ -41,12 +41,24 @@ module Alerts
           sleep 3
           retries += 1
         end
+        track
 
         # TODO: avoid sending more than N messages at a time.. send a sentinel message on the Nth and break?
       end
 
       # return the # of messages that were delivered
       messages.length
+    end
+
+    private
+
+    attr_accessor :alert
+
+    def track
+      InternalSegmentTracker.track_event_requests(
+        'Alert Triggered - Slack',
+        alert.product&.account&.users&.pluck('email').to_a
+      )
     end
   end
 end
