@@ -9,7 +9,11 @@ import { StoryItem } from './story_item';
 //         data and suggesting next steps for the customer to take.
 //
 // activeUserChange    - An Integer of the change in active user count since the
-//                       last period.
+//                       last period. The value is the result of the equation
+//                       `active_users_last_period - active_users_current_period`.
+//                       This means that a positive number is a decrease in
+//                       active users and a negative number represents a growth
+//                       in active users.
 // adoptionRateAllTime - A Float for the adoption rate of scored events since we
 //                       started tracking this account.
 // adoptionRateRecent  - A Float for the adoption rate of scored events for the
@@ -214,21 +218,21 @@ const trendText = {
 };
 
 const userTrendState = activeUserChange => {
-  return activeUserChange > 0 ? 'growing' : 'shrinking';
+  return activeUserChange < 0 ? 'growing' : 'shrinking';
 };
 
 const userTrendText = {
   decreasing: {
     growing: () => '',
     shrinking: ({ activeUserChange, inactiveUsersList }) => [
-      `${Math.abs(activeUserChange)} users became inactive recently. They are `,
+      `${activeUserChange} users became inactive recently. They are `,
       <Steps steps={inactiveUsersList} />,
       '.'
     ]
   },
   increasing: {
     growing: ({ activeUserChange, newlyActiveUsers }) => [
-      `${activeUserChange} users became active recently - `,
+      `${Math.abs(activeUserChange)} users became active recently - `,
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
@@ -241,9 +245,7 @@ const userTrendText = {
       '.'
     ],
     shrinking: ({ activeUserChange, inactiveUsersList }) => [
-      `However it has ${Math.abs(
-        activeUserChange
-      )} fewer active users from last period - `,
+      `However it has ${activeUserChange} fewer active users from last period - `,
       <Steps steps={inactiveUsersList} />,
       ` ${inactiveUsersList.length > 1 ? 'were' : 'was'} not active recently.`
     ]
