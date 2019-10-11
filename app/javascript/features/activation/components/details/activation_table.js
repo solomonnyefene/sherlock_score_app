@@ -48,17 +48,6 @@ const ActivationTable = props => {
         render: ({ row }) => <Company value={row._original} />
       },
       {
-        id: 'score',
-        name: 'Score',
-        type: 'donut',
-        centered: true,
-        width: 120,
-        show: true,
-        group: 'sherlock',
-        accessor: row => row.score,
-        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
-      },
-      {
         id: 'activation_rate',
         name: 'Activation',
         type: 'percent',
@@ -69,6 +58,17 @@ const ActivationTable = props => {
         render: ({ row }) => (
           <span>{round((row.activation_rate || 0) * 100, 1)}%</span>
         )
+      },
+      {
+        id: 'score',
+        name: 'Score',
+        type: 'donut',
+        centered: true,
+        width: 120,
+        show: true,
+        group: 'sherlock',
+        accessor: row => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
       }
     ];
   };
