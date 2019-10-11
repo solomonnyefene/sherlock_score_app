@@ -49,7 +49,7 @@ export const AccountEngagementStory = ({
   scoreTrendSlope30d,
   scoreTrendSlope7d,
   tenure,
-  eventsNotTriggered
+  eventsNotTriggered = []
 }) => {
   const engagement = scoreState(score);
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
