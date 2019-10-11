@@ -207,6 +207,7 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
 //
 // Return String
 const tenureState = firstSeen => {
+  if (!firstSeen) return 'undefined';
   const createdAt = moment(new Date(firstSeen));
   const monthsDiff = moment().diff(createdAt, 'months');
   if (monthsDiff <= 3) return 'new';
