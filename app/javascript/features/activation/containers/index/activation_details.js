@@ -52,7 +52,10 @@ class ActivationDetails extends React.Component {
       showFilters: false,
       showSettings,
       detailsData: null,
-      selectedSegment: null
+      selectedSegment: null,
+      offset: 0,
+      facets: null,
+      sort: null
     };
   }
 
@@ -70,14 +73,14 @@ class ActivationDetails extends React.Component {
 
   fetchData = async filter => {
     const { detailsFilterSegment } = this.props.activationsStore.activations;
-    const { scope } = this.state;
+    const { scope, offset, sort, facets } = this.state;
     const {
       scoresStore: { currentScoreId }
     } = this.props;
 
     this.setState({ loading: true });
 
-    let URL = `/app/scores/${currentScoreId}/activation_detail?scope=${scope}`;
+    let URL = `/app/scores/${currentScoreId}/activation_detail?scope=${scope}&limit=20&offset=${offset}`;
 
     if (filter) {
       const reqFilter = {
@@ -90,6 +93,23 @@ class ActivationDetails extends React.Component {
       }
 
       URL = `${URL}&${qs.stringify(reqFilter, {
+        encode: false,
+        arrayFormat: 'brackets'
+      })}`;
+    }
+
+    if (sort) {
+      const { by, order } = sort;
+
+      URL = `${URL}&by=${by}&order=${order}`;
+    }
+
+    if (facets) {
+      const _facets = {
+        facets: { activation_rate: facets }
+      };
+
+      URL = `${URL}&${qs.stringify(_facets, {
         encode: false,
         arrayFormat: 'brackets'
       })}`;
@@ -113,10 +133,10 @@ class ActivationDetails extends React.Component {
     const {
       detailsFilter,
       initialDetailsFilterSegment,
-      resetDetailsSegment,
+      resetDetailsSegment
     } = this.props.activationsStore.activations;
 
-    resetDetailsSegment(scope)
+    resetDetailsSegment(scope);
     this.setState(
       {
         scope,
@@ -153,6 +173,24 @@ class ActivationDetails extends React.Component {
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
+  };
+
+  handleSpreadsheetChange = facets => {
+    const { scope } = this.state;
+    const { detailsFilter } = this.props.activationsStore.activations;
+
+    this.setState({ facets }, () => this.fetchData(detailsFilter[scope]));
+  };
+
+  handleSort = sort => {
+    const { scope } = this.state;
+    const { detailsFilter } = this.props.activationsStore.activations;
+
+    this.setState({ sort }, () => this.fetchData(detailsFilter[scope]));
+  };
+
+  handleOffset = offset => {
+    this.setState({ offset }, () => this.fetchData());
   };
 
   getHeaderActions = () => {
@@ -213,9 +251,7 @@ class ActivationDetails extends React.Component {
       }
     } = this.props;
 
-    const { scope, selectedSegment } = this.state;
-
-    console.log('selectedSegment', selectedSegment);
+    const { scope, selectedSegment, offset } = this.state;
 
     const headerActions = displaySettings ? (
       <CloseButton onClick={this.closeSettings} />
@@ -249,7 +285,13 @@ class ActivationDetails extends React.Component {
       const { detailsData } = this.state;
 
       if (detailsData) {
-        const { distribution, activation_steps_breakdown } = detailsData;
+        const {
+          distribution,
+          activation_steps_breakdown,
+          results,
+          total,
+          filtered_total
+        } = detailsData;
 
         const spreadsheetData = {
           criteriaData: Object.keys(distribution).map((item, index) => ({
@@ -257,8 +299,12 @@ class ActivationDetails extends React.Component {
             percentage: percentage(Number(item)),
             value: Number(item)
           })),
-
-          breakdown: activation_steps_breakdown
+          breakdown: activation_steps_breakdown,
+          tableData: {
+            results,
+            total,
+            filtered_total
+          }
         };
 
         return spreadsheetData;
@@ -308,6 +354,10 @@ class ActivationDetails extends React.Component {
             scope={scope}
             score={currentScoreId}
             steps={steps || 0}
+            onChangeSpreadsheet={this.handleSpreadsheetChange}
+            handleSort={this.handleSort}
+            handleOffset={this.handleOffset}
+            offset={offset}
           />
         </div>
       </div>

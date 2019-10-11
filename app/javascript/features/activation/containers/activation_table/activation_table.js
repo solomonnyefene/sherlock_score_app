@@ -9,85 +9,64 @@ import qs from 'qs';
 
 import { date } from 'util/format';
 import { injectStores } from 'lib/stores';
-import lookup from 'decorators/simple_lookup_with_pagination';
 import ActivationTable from 'features/activation/components/details/activation_table';
 
-const defaultColumns = ['name', 'score', 'activation_rate'];
+// const defaultColumns = ['name', 'score', 'activation_rate'];
 
-const path = ({
-  scoresStore,
-  order,
-  by = 'activation_rate',
-  limit,
-  offset,
-  columns,
-  facets,
-  format,
-  scope
-}) => {
-  let url = `/app/scores/${scoresStore.currentScoreId}/activation_detail`;
-  url += format ? `.${format}` : '';
+  // columns =
+  //   columns ||
+  //   JSON.parse(localStorage.getItem('account_traits')) ||
+  //   defaultColumns;
+  // if (columns.indexOf(by) === -1) {
+  //   by = 'score';
+  // }
 
-  columns =
-    columns ||
-    JSON.parse(localStorage.getItem('account_traits')) ||
-    defaultColumns;
-  if (columns.indexOf(by) === -1) {
-    by = 'score';
-  }
+//   const query = [];
+//   if (order) {
+//     query.push(`order=${order}`);
+//   }
+//   if (by) {
+//     query.push(`by=${by}`);
+//   }
+//   if (limit) {
+//     query.push(`limit=${limit}`);
+//   }
+//   if (offset) {
+//     query.push(`offset=${offset}`);
+//   }
+//   if (scope) {
+//     query.push(`scope=${scope}`);
+//   }
+//   if (facets.length > 0) {
+//     const _facets = {
+//       facets: { activation_rate: facets }
+//     };
 
-  const query = [];
-  if (order) {
-    query.push(`order=${order}`);
-  }
-  if (by) {
-    query.push(`by=${by}`);
-  }
-  if (limit) {
-    query.push(`limit=${limit}`);
-  }
-  if (offset) {
-    query.push(`offset=${offset}`);
-  }
-  if (scope) {
-    query.push(`scope=${scope}`);
-  }
-  if (facets.length > 0) {
-    const _facets = {
-      facets: { activation_rate: facets }
-    };
+//     query.push(
+//       `${qs.stringify(_facets, { encode: false, arrayFormat: 'brackets' })}`
+//     );
+//   }
 
-    query.push(
-      `${qs.stringify(_facets, { encode: false, arrayFormat: 'brackets' })}`
-    );
-  }
+//   columns.forEach(column => {
+//     if (startsWith(column, 'group_trait_')) {
+//       query.push(`traits[]=${column.split('group_trait_')[1]}`);
+//     } else {
+//       query.push(`column[]=${column}`);
+//     }
+//   });
 
-  columns.forEach(column => {
-    if (startsWith(column, 'group_trait_')) {
-      query.push(`traits[]=${column.split('group_trait_')[1]}`);
-    } else {
-      query.push(`column[]=${column}`);
-    }
-  });
+//   if (query.length) {
+//     url += `?${query.join('&')}`;
+//   }
 
-  if (query.length) {
-    url += `?${query.join('&')}`;
-  }
-
-  return url;
-};
-
-const shouldUpdate = (prevProps, props) =>
-  prevProps.currentScore.id !== props.currentScore.id ||
-  prevProps.segment !== props.segment ||
-  prevProps.facets.length !== props.facets.length;
-
-const defaults = () => ({
-  order: 'DESC',
-  by: 'activation_rate',
-  limit: 20,
-  offset: 0
-});
+//   return url;
+// };
+// const defaults = () => ({
+//   order: 'DESC',
+//   by: 'activation_rate',
+//   limit: 20,
+//   offset: 0
+// });
 
 const stores = {
   traitsStore: 'traitsStore',
@@ -96,12 +75,10 @@ const stores = {
 
 @withRouter
 @injectStores(stores)
-@lookup({ path, shouldUpdate, defaults })
 @observer
 class ActivationTableContainer extends React.Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired,
-    lookup: PropTypes.object,
     history: PropTypes.object.isRequired,
     limit: PropTypes.number,
     offset: PropTypes.number,
@@ -165,7 +142,6 @@ class ActivationTableContainer extends React.Component {
 
   render() {
     const {
-      lookup,
       offset,
       handleSort,
       handleOffset,
@@ -173,7 +149,8 @@ class ActivationTableContainer extends React.Component {
         currentScore: { lookback }
       },
       traitsStore,
-      scope
+      scope,
+      tableData
     } = this.props;
 
     if (traitsStore.traits.syncing) {
@@ -187,23 +164,23 @@ class ActivationTableContainer extends React.Component {
     let totalPages = 1;
     let perPage = 20;
 
-    if (lookup) {
-      data = lookup.results;
-      total = lookup.total;
-      filteredTotal = lookup.filtered_total
+    if (tableData) {
+      data = tableData.results;
+      total = tableData.total;
+      filteredTotal = tableData.filtered_total;
       currentPage = Math.floor(offset / perPage) + 1;
       totalPages = Math.ceil(total / perPage);
     }
 
-    const accountPercentage = ((filteredTotal * 100) / total).toFixed(1)
-    
+    const accountPercentage = ((filteredTotal * 100) / total).toFixed(1);
+
     return (
       <ActivationTable
         accounts={data}
         scope={scope}
         accountPercentage={accountPercentage}
         lookback={lookback}
-        isLoading={!lookup}
+        isLoading={!tableData}
         total={filteredTotal}
         currentPage={currentPage}
         totalPages={totalPages}

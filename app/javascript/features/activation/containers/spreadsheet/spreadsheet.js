@@ -7,32 +7,45 @@ import CriteriaList from 'features/activation/components/breakdown/criteria_list
 import ActivationTable from 'features/activation/containers/activation_table/activation_table';
 
 const Spreadsheet = ({
-  data: { criteriaData, breakdown },
+  data: { criteriaData, breakdown, tableData  },
   registerResetFn,
   search,
   style,
   scope,
   score,
-  steps
+  steps,
+  offset,
+  onChangeSpreadsheet,
+  handleSort,
+  handleOffset
 }) => {
   const [facets, setFacets] = useState([]);
   const { by } = QueryString.parse(search);
+
+  const handleFilter = (_facets) => {
+    setFacets(_facets)
+    onChangeSpreadsheet(_facets)
+  }
 
   return (
     <Container style={style}>
       <section style={{ width: '15%' }}>
         <CriteriaSelector
           criteria={criteriaData}
-          onClickCriteria={setFacets}
+          onClickCriteria={handleFilter}
           scope={scope}
           steps={steps}
         />
       </section>
       <ActivationTable
+        tableData={tableData}
         scope={scope}
         facets={facets}
         by={by}
         registerResetPaginationFn={registerResetFn}
+        handleSort={handleSort}
+        handleOffset={handleOffset}
+        offset={offset}
       />
       <section style={{ width: '25%' }}>
         <CriteriaList scope={scope} score={score} breakdown={breakdown} />
