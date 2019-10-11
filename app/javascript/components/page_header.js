@@ -1,14 +1,32 @@
-import React from 'react';
 import PropTypes from 'prop-types';
+import React from 'react';
 import classnames from 'classnames';
-import { NavLink } from 'react-router-dom';
 import isNumber from 'lodash/isNumber';
+import { NavLink } from 'react-router-dom';
 
 import styles from './page_header.module.scss';
+import { UserContext } from '../index';
 
-const PageHeader = props => {
-  const { box, title, actions, className, scoreId, showNavigation } = props;
+const PageHeaderWithUser = props => (
+  <UserContext.Consumer>
+    {user => (
+      <PageHeader
+        hasActivationDetails={user.features.activation_details}
+        {...{ ...props }}
+      />
+    )}
+  </UserContext.Consumer>
+);
 
+const PageHeader = ({
+  box,
+  hasActivationDetails = false,
+  title,
+  actions,
+  className,
+  scoreId,
+  showNavigation
+}) => {
   const links = [
     {
       label: 'Dashboard',
@@ -21,16 +39,18 @@ const PageHeader = props => {
     {
       label: 'Accounts',
       to: `/scores/${scoreId}/accounts`
-    },
-    {
+    }
+  ];
+  if (hasActivationDetails) {
+    links.push({
       label: 'Activation',
       to: `/scores/${scoreId}/activation`
-    },
-    {
-      label: 'Events',
-      to: `/scores/${scoreId}/events`
-    },
-  ];
+    });
+  }
+  links.push({
+    label: 'Events',
+    to: `/scores/${scoreId}/events`
+  });
 
   const containerClasses = classnames(styles.container, className, {
     [styles.box]: box
@@ -87,4 +107,4 @@ PageHeader.defaultProps = {
   showNavigation: false
 };
 
-export default PageHeader;
+export default PageHeaderWithUser;
