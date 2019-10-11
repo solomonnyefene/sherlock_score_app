@@ -34,6 +34,7 @@ import { StoryItem } from './story_item';
 //                       last 30 days.
 // tenure              - A String of the tenure state for the account. Will be
 //                       one of 'new', 'young', 'mature' or 'undefined'.
+// eventsNotTriggered  - An Array of strings containing events not triggered.
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({
@@ -44,9 +45,11 @@ export const AccountEngagementStory = ({
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   score,
+  scoreLookback,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
-  tenure
+  tenure,
+  eventsNotTriggered = []
 }) => {
   const engagement = scoreState(score);
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
@@ -69,6 +72,16 @@ export const AccountEngagementStory = ({
           newlyActiveUsers
         })}
       </Body>
+      {trend === 'stable' && (
+        <Body>
+          {adoptionRateText({
+            scoreLookback,
+            adoptionRateRecent,
+            adoptionRateAllTime,
+            eventsNotTriggered
+          })}
+        </Body>
+      )}
       <Body>
         {tenure
           ? summaryText[tenure][engagement][trend]({ mostEngagedUserName })
@@ -254,6 +267,19 @@ const userTrendText = {
     ]
   }
 };
+
+const adoptionRateText = ({
+  scoreLookback,
+  adoptionRateRecent,
+  adoptionRateAllTime,
+  eventsNotTriggered
+}) => [
+  `The account's all-time adoption rate is ${adoptionRateAllTime}`,
+  ` and ${adoptionRateRecent} over the last ${scoreLookback} days`,
+  (eventsNotTriggered && eventsNotTriggered.length) ? '. No one on the account has done the following events: ' : '',
+  <Steps steps={eventsNotTriggered} />,
+  '.'
+];
 
 const summaryText = {
   new: {

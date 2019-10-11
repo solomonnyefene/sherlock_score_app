@@ -102,6 +102,7 @@ export const StoriesAccountSummary = ({
                       newlyActiveUsers,
                       newlyInactiveUsers,
                       score,
+                      scoreLookback,
                       scoreTrendSlope30d,
                       scoreTrendSlope7d,
                       tenure
