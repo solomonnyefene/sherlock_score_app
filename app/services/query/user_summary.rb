@@ -52,11 +52,13 @@ module Query
           avg_score_yesterday: false,
           avg_score_last_period: false,
           avg_unique_events: false,
+          activation_steps: false,
           first_seen: false,
           last_seen: false,
           avg_overall_adoption_rate: false,
           avg_adoption_rate: false,
           avg_activation_rate: false,
+          avg_activation_steps: false,
           frequency: false
         }
       }
@@ -105,6 +107,14 @@ module Query
         )
       end
 
+      if include?(:activation_steps)
+        select << "#{activation_steps.length} AS activation_steps"
+      end
+
+      if include?(:avg_activation_steps)
+        select.concat(activation_steps.each_with_index.map { |step, i| "ROUND(avg(activation_step_#{i}), 2) AS avg_activation_step_#{i}" })
+      end
+
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
 
       select << avg(:frequency_raw, as: :frequency) if include?(:frequency)
@@ -135,6 +145,7 @@ module Query
         user_name_trait: @options[:user_name_trait],
         include: {
           activation_rate: include?(:avg_activation_rate),
+          activation_steps: include?(:avg_activation_steps),
           active: include?(:active_users, :avg_unique_events, :avg_adoption_rate, :avg_overall_adoption_rate),
           first_seen: include?(:first_seen),
           frequency_raw: include?(:frequency),
@@ -155,6 +166,16 @@ module Query
 
       @args.concat(user_query.args)
       "(#{user_query.sql}) user_list"
+    end
+
+    def activation
+      @activation ||= @options[:activation_factory].group_activation(@options[:profile_id])
+    end
+
+    def activation_steps
+      return [] unless activation
+  
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
   end
 end

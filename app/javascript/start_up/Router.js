@@ -8,6 +8,7 @@ import Accounts from 'features/accounts/containers/index';
 import Activation from 'features/activation/containers/index';
 import Events from 'features/activity/containers/index';
 import ActivityDetails from 'features/activity/containers/show/index';
+import ActivationDetails from 'features/activation/containers/index/activation_details.js';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
 import Score from 'features/score/containers/index';
@@ -148,6 +149,11 @@ class Router extends Component {
           exact
           path="/scores/:id/destinations/:provider"
           render={props => <ConfigureDestination {...props} {...routeProps} />}
+        />
+        <Route
+          exact
+          path="/scores/:id/activation"
+          render={props => <ActivationDetails {...props} {...routeProps} />}
         />
         <Route exact path="/alerts" render={() => <Alerts {...routeProps} />} />
         <Route

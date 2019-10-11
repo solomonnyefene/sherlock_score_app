@@ -1,10 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const ListHeader = ({ children }) => {
+const ListHeader = ({ scope, children }) => {
+  const label = scope === 'account' ? 'accounts' : 'users';
+
   return (
     <Container>
-      <span>Only show accounts who match</span>
+      <span>Only show {label} who match</span>
       <Select>{children}</Select>
       <span> of the following.</span>
     </Container>

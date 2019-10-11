@@ -17,9 +17,16 @@ const circleColors = [
   '#14CC84'
 ];
 
-const CriteriaSelector = ({ criteria, onClickCriteria }) => {
-  const [selected, setSelected] = useState([0]);
+const CriteriaSelector = ({
+  criteria,
+  scope,
+  onClickCriteria,
+  steps
+}) => {
+  const [selected, setSelected] = useState([]);
 
+  const label = scope === 'account' ? 'accounts' : 'users';
+  
   const handleCircleColor = (length, index) => {
     if (length - 1 === index) {
       return circleColors[9];
@@ -28,19 +35,26 @@ const CriteriaSelector = ({ criteria, onClickCriteria }) => {
     return circleColors[index];
   };
 
-  const handleSelect = async id => {
-    if (selected.includes(id)) {
-      const newSelected = selected.filter(item => item !== id);
+  const percentToStepCount = Array(steps + 1)
+    .fill()
+    .reduce((dict, _, index) => ({
+      ...dict,
+      [index ? Math.round(100 / steps * index) / 100 : 0]: index,
+    }), {})
+
+  const handleSelect = async value => {
+    if (value === null) {
+      onClickCriteria([]);
+      return setSelected([]);
+    }
+
+    if (selected.includes(value)) {
+      const newSelected = selected.filter(item => item !== value);
       onClickCriteria(newSelected);
       return setSelected(newSelected);
     }
 
-    if (selected.includes(0)) {
-      onClickCriteria([id]);
-      return setSelected([id]);
-    }
-
-    const newSelected = [...selected, id];
+    const newSelected = [...selected, value];
     setSelected(newSelected);
     onClickCriteria(newSelected);
   };
@@ -49,20 +63,22 @@ const CriteriaSelector = ({ criteria, onClickCriteria }) => {
     <div>
       <section
         className={classNames({
-          [styles.criteria]: !selected.includes(0),
-          [styles['criteria-selected']]: selected.includes(0)
+          [styles.criteria]: selected.length > 0,
+          [styles['criteria-selected']]: selected.length === 0
         })}
-        onClick={() => setSelected([0])}
+        onClick={() => handleSelect(null)}
       >
-        <span className={styles['criteria-name']}>All accounts</span>
+        <span className={styles['criteria-name']}>All {label}</span>
       </section>
-      {criteria.map(({ id, percentage }, index) => (
+      {criteria.map(({ id, percentage, value }, index) => (
         <section
           className={classNames({
-            [styles.criteria]: !selected.includes(id),
-            [styles['criteria-selected']]: selected.includes(id)
+            [styles.criteria]: !selected.includes(percentToStepCount[value]),
+            [styles['criteria-selected']]: selected.includes(
+              percentToStepCount[value]
+            )
           })}
-          onClick={() => handleSelect(id)}
+          onClick={() => handleSelect(percentToStepCount[value])}
           key={id}
         >
           <span
@@ -72,7 +88,7 @@ const CriteriaSelector = ({ criteria, onClickCriteria }) => {
             }}
           />
           <span className={styles['criteria-name']}>
-            {percentage}% activation
+            {percentage} activation
           </span>
         </section>
       ))}

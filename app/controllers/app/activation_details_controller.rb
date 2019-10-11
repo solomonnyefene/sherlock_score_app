@@ -6,6 +6,22 @@ module App
       score.product.query do |query|
         @summary = query.send("#{scope}_summary".to_sym, common_attributes).first
 
+        activation_rate_filter = show_params[:facets].try(:[], :activation_rate)
+        @filtered_summary = if activation_rate_filter.present?
+                              query.send(
+                                "#{scope}_summary".to_sym,
+                                common_attributes.merge(
+                                  activation_filter: activation_rate_filter
+                                )
+                              ).first
+                            else 
+                              @summary
+                            end
+
+        @breakdown = @filtered_summary.keys.each_with_object({}) do |key, memo|
+          memo[key] = @filtered_summary[key].to_f if key.starts_with?('avg_activation_step_')
+        end
+
         @distribution = query.send(
           "#{scope}_summary".to_sym,
           common_attributes.merge(group_by: :activation_rate)
@@ -21,9 +37,11 @@ module App
             limit: params[:limit] || 50,
             offset: params[:offset] || 0,
             order_by: params[:by] || 'score',
+            activation_filter: activation_rate_filter,
             include: {
               activation_rate: true,
               activation_steps: true,
+              activation_total: activation_rate_filter.present?,
               id: true,
               name: true,
               score: true
@@ -55,7 +73,9 @@ module App
       {
         include: {
           avg_activation_rate: true,
-          "total_#{scope.pluralize}".to_sym => true
+          "total_#{scope.pluralize}".to_sym => true,
+          activation_steps: true,
+          avg_activation_steps: true
         },
         profile_id: score.id,
         profile_only: true,

@@ -1,8 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const InfoHeader = ({ label, info }) => (
-  <Container>
+const InfoHeader = ({ label, info, ...rest }) => (
+  <Container {...rest}>
     <Label>{label}</Label>
     <Info>{info}</Info>
   </Container>
@@ -10,7 +10,7 @@ const InfoHeader = ({ label, info }) => (
 
 InfoHeader.propTypes = {
   label: PropTypes.string.isRequired,
-  info: PropTypes.string.isRequired
+  info: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired
 };
 
 const Container = props => (

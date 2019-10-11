@@ -1,31 +1,41 @@
 import React from 'react';
-import extend from 'lodash/extend';
+import { toJS } from 'mobx';
 
-import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import Subheading from 'components/subheading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
-import Segment from 'features/segments/stores/models/segment';
+import { observer } from 'mobx-react';
 
 const ACTIVATION_STEPS_LIMIT = 8;
 
-const BasicFilter = () => {
-  const segment = new Segment(null, extend({}, DEFAULT_SEGMENT));
+const BasicFilter = ({ segment, onUpdate, scope }) => {  
+  const handleUpdate = () => {
+    const filter = {
+      type: toJS(segment.filter.type),
+      operands: segment.filter.toObject.operands
+    };
+
+    onUpdate(filter, segment);
+  };
+
+  const _scope = scope === 'account' ? 'group' : 'user';
 
   return (
     <>
-      <h4>Basic filters</h4>
+      <Subheading>Basic filters</Subheading>
       <ExpressionTree
         editable
-        scope="user"
+        scope={_scope}
         operandsLimit={ACTIVATION_STEPS_LIMIT}
         expressionTree={segment.filter}
         options={{
-          scope: 'user',
+          _scope,
           allowDelete: true,
           operandSteps: false
         }}
+        onUpdate={handleUpdate}
       />
     </>
   );
 };
 
-export default BasicFilter;
+export default observer(BasicFilter);
