@@ -275,8 +275,8 @@ const adoptionRateText = ({
   eventsNotTriggered
 }) => [
   `The account's all-time adoption rate is ${adoptionRateAllTime}`,
-  ` and ${adoptionRateRecent} over the last ${scoreLookback} days.`,
-  ' No one on the account has done the following events: ',
+  ` and ${adoptionRateRecent} over the last ${scoreLookback} days`,
+  (eventsNotTriggered && eventsNotTriggered.length) ? '. No one on the account has done the following events: ' : '',
   <Steps steps={eventsNotTriggered} />,
   '.'
 ];
