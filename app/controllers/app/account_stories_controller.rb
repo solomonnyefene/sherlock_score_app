@@ -20,6 +20,7 @@ module App
             last_seen: true,
             most_engaged_user_name: true,
             name: true,
+            newly_active_user_list: true,
             score: true,
             score_trend_slope_30d: true,
             score_trend_slope_7d: true,

@@ -10,8 +10,6 @@ import { StoryItem } from './story_item';
 //
 // activeUserChange    - An Integer of the change in active user count since the
 //                       last period.
-// activeUsersList     - An Array of strings containing the names of last active
-//                       users.
 // adoptionRateAllTime - A Float for the adoption rate of scored events since we
 //                       started tracking this account.
 // adoptionRateRecent  - A Float for the adoption rate of scored events for the
@@ -19,6 +17,9 @@ import { StoryItem } from './story_item';
 // inactiveUsersList   - An Array of strings containing the names of new inactive
 //                       users.
 // mostEngagedUserName - A String for the name of the most engaged user.
+// newlyActiveUsers    - An Array of Strings containing the names/emails of the
+//                       users who were newly active in the current scoring
+//                       period.
 // score               - A Float of the current engagement score, eg. 0.5.
 // scoreTrendSlope30d  - A Float representing the trend of the score over the
 //                       last 30 days.
@@ -30,11 +31,11 @@ import { StoryItem } from './story_item';
 // Returns <React.Node>
 export const AccountEngagementStory = ({
   activeUserChange = 0,
-  activeUsersList = [],
   adoptionRateAllTime,
   adoptionRateRecent,
   inactiveUsersList = [],
   mostEngagedUserName,
+  newlyActiveUsers = [],
   score,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
@@ -62,8 +63,8 @@ export const AccountEngagementStory = ({
       <Body>
         {userTrendText[trend][userTrend]({
           activeUserChange,
-          activeUsersList,
-          inactiveUsersList
+          inactiveUsersList,
+          newlyActiveUsers
         })}
       </Body>
       <Body>
@@ -231,17 +232,17 @@ const userTrendText = {
     ]
   },
   increasing: {
-    growing: ({ activeUserChange, activeUsersList }) => [
+    growing: ({ activeUserChange, newlyActiveUsers }) => [
       `${activeUserChange} users became active recently - `,
-      <Steps steps={activeUsersList} />,
+      <Steps steps={newlyActiveUsers} />,
       '.'
     ],
     shrinking: () => ''
   },
   stable: {
-    growing: ({ activeUsersList }) => [
+    growing: ({ newlyActiveUsers }) => [
       `It has added more active users recently. They are `,
-      <Steps steps={activeUsersList} />,
+      <Steps steps={newlyActiveUsers} />,
       '.'
     ],
     shrinking: ({ activeUserChange, inactiveUsersList }) => [

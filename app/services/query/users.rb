@@ -184,7 +184,7 @@ module Query
     def check
       super
 
-      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :segment_id, :profile_only)
+      if include?(*FIELDS_THAT_NEED_PROFILE) || options?(:active, :newly_active, :segment_id, :profile_only)
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
@@ -217,6 +217,8 @@ module Query
       if include?(:frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
       end
+
+      raise 'can only use one of: active, newly_active' if options?(:active) && options?(:newly_active)
     end
 
     def select
@@ -386,7 +388,7 @@ module Query
         )
       end
 
-      if @options[:active] || include?(*FIELDS_THAT_NEED_CALCULATIONS)
+      if options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS)
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -394,6 +396,8 @@ module Query
            AND user_calculations.profile_id = ?
         )
       end
+
+      joins << newly_active_join if options?(:newly_active)
 
       if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
@@ -615,6 +619,7 @@ module Query
       where << where_steps_include if @options[:steps_include]
       where << where_steps_exclude if @options[:steps_exclude]
       where << activation_filter if @options[:activation_filter]
+      where << newly_active if options?(:newly_active)
 
       where
     end
@@ -661,6 +666,25 @@ module Query
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
       "IFNULL(user_calculations.score > 0, FALSE) || user_calculations.last_seen = #{today}"
+    end
+
+    # Private: Define a filter for a user who was active during the current
+    #          scoring period and was inactive during the previous one.
+    #
+    # Returns String of SQL
+    def newly_active
+      %[(IF(user_calculations.score IS NULL, FALSE, user_calculations.score > 0)
+          && IF(user_calculations.score_last_period IS NULL, TRUE, user_calculations.score_last_period = 0)
+        )]
+    end
+
+    def newly_active_join
+      @args << @options[:profile_id]
+      %(
+        INNER JOIN user_calculations
+          ON user_calculations.user_id = users.id
+         AND user_calculations.profile_id = ?
+      )
     end
 
     def display_name

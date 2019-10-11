@@ -32,6 +32,8 @@ import { withGatekeeper } from 'components/with_gatekeeper';
 // lastSeen            - A String of the date user last seen the app, with
 //                       format YYYY-MM-DD.
 // mostEngagedUserName - A String for the name of the most engaged user.
+// newlyActiveUsers    - An Array of Strings for the names/emails of users who
+//                       were newly active in the current scoring period.
 // score               - A Float of the most recent engagement score, eg. 0.5.
 // scoreLookback       - An Integer of the score lookback (7, 30 or 60).
 // scoreTrendSlope30d  - A Float representing the trend of the score over the
@@ -51,6 +53,7 @@ export const StoriesAccountSummary = ({
   lastActiveUser,
   lastSeen,
   mostEngagedUserName,
+  newlyActiveUsers,
   score,
   scoreLookback,
   scoreTrendSlope30d,
@@ -93,6 +96,7 @@ export const StoriesAccountSummary = ({
                       adoptionRateAllTime,
                       adoptionRateRecent,
                       mostEngagedUserName,
+                      newlyActiveUsers,
                       score,
                       scoreTrendSlope30d,
                       scoreTrendSlope7d,
@@ -456,6 +460,7 @@ const Component = ({ accountId, scoreId }) => {
             lastActiveUser: data.last_active_user_name,
             lastSeen: data.last_seen,
             mostEngagedUserName: data.most_engaged_user_name,
+            newlyActiveUsers: data.newly_active_user_list,
             score: data.score,
             scoreLookback: data.lookback,
             scoreTrendSlope30d: data.score_trend_slope_30d,

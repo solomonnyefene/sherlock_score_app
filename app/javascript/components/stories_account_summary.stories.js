@@ -17,6 +17,10 @@ export const StoriesAccountSummary = () => {
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
   const lastActiveUser = text('Last Active User', 'Larry Page');
   const mostEngagedUserName = text('Most Engaged User', 'Derek Skaletsky');
+  const newlyActiveUsers = array('Newly Active Users', [
+    'Derek',
+    'felix@sherlockscore.com'
+  ]);
   const score = number('Engagement Score', 0.5);
   const scoreLookback = number('Engagement Period', 7);
   const scoreTrendSlope30d = number('30-day score trend', 0.2);
@@ -36,6 +40,7 @@ export const StoriesAccountSummary = () => {
         lastActiveUser,
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
         mostEngagedUserName,
+        newlyActiveUsers,
         score,
         scoreLookback,
         scoreTrendSlope30d,

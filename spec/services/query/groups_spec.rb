@@ -2640,7 +2640,7 @@ RSpec.describe Query::Groups do
     let(:score) { create(:score, product: product) }
     let!(:user1) do
       fixtures
-        .user('123')
+        .user('123', 3)
         .calculations(profile, score: 0.2)
         .calculations(another_profile, score: 1)
         .group(group)
@@ -2649,27 +2649,50 @@ RSpec.describe Query::Groups do
     end
     let!(:user2) do
       fixtures
-        .user('456')
+        .user('456', 2)
         .calculations(profile, score: 1)
         .group(group)
         .profiles(profile)
         .traits(name: 'Engaged User')
     end
+    let!(:inactive_user) do
+      fixtures
+        .user('inactive', 1)
+        .group(group)
+        .profiles(profile)
+        .traits(name: 'Inactive')
+    end
     let(:product) { create(:product) }
     let(:profile) { fixtures.profile(score.id) }
     let(:another_profile) { fixtures.profile('another') }
 
-    subject do
-      factory.groups(
-        group_id: group.id,
-        profile_id: profile.id,
-        include: {
-          id: true,
-          most_engaged_user_name: true
-        }
-      ).map(&:symbolize_keys).first[:most_engaged_user_name]
+    describe 'most_engaged_user_name' do
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            id: true,
+            most_engaged_user_name: true
+          }
+        ).map(&:symbolize_keys).first[:most_engaged_user_name]
+      end
+
+      it { should eq 'Engaged User' }
     end
 
-    it { should eq 'Engaged User' }
+    describe 'newly_active_user_list' do
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            newly_active_user_list: true
+          }
+        ).map(&:symbolize_keys).first[:newly_active_user_list]
+      end
+
+      it { should eq 'another@example.com,Engaged User' }
+    end
   end
 end
