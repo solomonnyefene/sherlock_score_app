@@ -419,6 +419,7 @@ RSpec.describe Query::UserSummary do
       end
     end
   end
+
   describe 'include -> frequency' do
     describe 'when a single user has a single tracked event' do
       let!(:user) do
