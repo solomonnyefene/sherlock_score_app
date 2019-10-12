@@ -55,9 +55,8 @@ module Alerts
     attr_accessor :alert
 
     def track
-      InternalSegmentTracker.track_event_requests(
-        'Alert Triggered - Slack',
-        alert.product&.account&.users&.pluck('email').to_a
+      InternalSegmentTracker.alert_triggered(
+        user_ids: alert.product&.account&.users&.pluck('email').to_a
       )
     end
   end
