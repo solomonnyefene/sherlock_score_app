@@ -111,12 +111,8 @@ module Query
         select << "#{activation_steps.length} AS activation_steps"
       end
 
-      if include?(:avg_activation_steps)
-        select.concat(activation_steps.each_with_index.map { |step, i| "ROUND(avg(activation_step_#{i}), 2) AS avg_activation_step_#{i}" })
-      end
-
+      select.concat(average_activation_steps) if include?(:avg_activation_steps)
       select << avg('activation_rate', as: 'avg_activation_rate') if include?(:avg_activation_rate)
-
       select << avg(:frequency_raw, as: :frequency) if include?(:frequency)
 
       select
@@ -168,14 +164,31 @@ module Query
       "(#{user_query.sql}) user_list"
     end
 
+    private
+
     def activation
-      @activation ||= @options[:activation_factory].group_activation(@options[:profile_id])
+      @activation ||= @options[:activation_factory].user_activation(@options[:profile_id])
     end
 
     def activation_steps
       return [] unless activation
-  
+
       Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
+    end
+
+    # Private: Provides the SQL for the avg_activation_steps field.
+    #
+    #          This creates a column for each step in the associated
+    #          activation factory with a Float representing the percentage of
+    #          users who have completed the step.
+    #
+    # Returns String
+    def average_activation_steps
+      activation_steps
+        .each_with_index
+        .map do |_step, i|
+          "ROUND(avg(activation_step_#{i}), 2) AS avg_activation_step_#{i}"
+        end
     end
   end
 end

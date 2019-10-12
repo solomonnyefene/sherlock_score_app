@@ -14,7 +14,7 @@ module App
                                   activation_filter: activation_rate_filter
                                 )
                               ).first
-                            else 
+                            else
                               @summary
                             end
 
@@ -37,7 +37,6 @@ module App
             limit: params[:limit] || 50,
             offset: params[:offset] || 0,
             order_by: params[:by] || 'score',
-            activation_filter: activation_rate_filter,
             include: {
               activation_rate: true,
               activation_steps: true,
@@ -72,9 +71,9 @@ module App
     def common_attributes
       {
         include: {
-          avg_activation_rate: true,
           "total_#{scope.pluralize}".to_sym => true,
           activation_steps: true,
+          avg_activation_rate: true,
           avg_activation_steps: true
         },
         profile_id: score.id,

@@ -476,4 +476,51 @@ RSpec.describe Query::UserSummary do
       it { should eq 2 }
     end
   end
+
+  describe 'include -> avg_activation_steps' do
+    describe 'with 2 users and some completed activation steps' do
+      let!(:activation) do
+        create(:activation, score: score, scope: :user, steps: steps)
+      end
+      let!(:another_user) do
+        fixtures
+          .user('2')
+          .profiles(profile)
+          .events_all_time('visited site' => 1)
+      end
+      let!(:inactive_user) do
+        fixtures
+          .user('3')
+          .traits(name: 'Inactive User')
+          .profiles(profile)
+      end
+      let!(:score) { create :score }
+      let(:params) do
+        {
+          activation_factory: ActivationFactory.new(score.product),
+          profile_id: profile.id,
+          include: {
+            avg_activation_steps: true
+          }
+        }
+      end
+      let(:profile) { fixtures.profile(score.id) }
+      let(:steps) do
+        [
+          {
+            type: 'event',
+            event: 'visited site'
+          },
+          {
+            type: 'event',
+            event: 'signed_up'
+          }
+        ]
+      end
+
+      subject { factory.user_summary(params).all }
+
+      it { should eq [{ "avg_activation_step_0" => 0.5, "avg_activation_step_1" => 0.0 }] }
+    end
+  end
 end

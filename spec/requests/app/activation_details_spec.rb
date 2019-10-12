@@ -144,6 +144,7 @@ RSpec.describe 'activation details' do
                 activation_rate: "0.0",
                 activation_step_0: 0,
                 activation_step_1: 0,
+                activation_total: 0,
                 id: inactive_group.id,
                 name: 'Inactive',
                 score: 0.0
@@ -161,6 +162,7 @@ RSpec.describe 'activation details' do
                   activation_rate: "0.5",
                   activation_step_0: 1,
                   activation_step_1: 0,
+                  activation_total: 1,
                   id: group.id,
                   name: 'Test',
                   score: 1.0
@@ -169,6 +171,7 @@ RSpec.describe 'activation details' do
                   activation_rate: "0.0",
                   activation_step_0: 0,
                   activation_step_1: 0,
+                  activation_total: 0,
                   id: inactive_group.id,
                   name: 'Inactive',
                   score: 0.0
@@ -187,6 +190,7 @@ RSpec.describe 'activation details' do
               .to eq [{
                 activation_rate: "0.0",
                 activation_step_0: 0,
+                activation_total: 0,
                 id: inactive_user.id,
                 name: 'Inactive User',
                 score: nil
