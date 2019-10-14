@@ -1,4 +1,4 @@
-class RefreshAllConnectionsWorker
+class RefreshPacketConnectionsWorker
   include Sidekiq::Worker
 
   def perform
