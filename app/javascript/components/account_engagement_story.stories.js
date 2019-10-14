@@ -8,6 +8,8 @@ export const AccountEngagementStory = () => (
     activeUsersList={array('Active Users List', ['Larry Page', 'Sergey Brin'])}
     inactiveUsersList={array('Inactive Users List', ['Mark Zuckerberg', 'Andrew McCollum'])}
     mostEngagedUserName={text('Most Engaged User', 'Derek Skaletsky')}
+    newlyEngagedUsers={array('Newly Engaged Users', ['André La Rocca', 'Henrique Sá'])}
+    newlyDisengagedUsers={array('NewlyDisengagedUsers', ['Mark Zuckerberg', 'Andrew McCollum'])}
     score={number('Engagement Score', 0.5)}
     scoreLookback={number('Engagement Period', 7)}
     scoreTrendSlope30d={number('30 day trend', 0.2)}
