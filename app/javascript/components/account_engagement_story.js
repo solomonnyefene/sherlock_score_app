@@ -301,7 +301,6 @@ const userEngagementText = ({
   newlyEngagedUsers,
   newlyDisengagedUsers
 }) => {
-  const isIncreasing = trend === 'increasing'
   const engagedUsers = {
     decreasing: newlyDisengagedUsers,
     increasing: newlyEngagedUsers,
@@ -312,7 +311,7 @@ const userEngagementText = ({
     <Steps steps={engagedUsers} />,
     engagedUsers.length > 1 ? ' has ' : ' have ',
     'become much',
-    isIncreasing ? ' more ' : ' less ',
+    trend === 'increasing' ? ' more ' : ' less ',
     'engaged recently.'
   ];
 };
