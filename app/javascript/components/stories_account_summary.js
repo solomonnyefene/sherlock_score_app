@@ -1,3 +1,5 @@
+import { css } from '@emotion/core'
+
 import API from '../api';
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
@@ -9,6 +11,8 @@ import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { UserContext } from '../index';
 import { withGatekeeper } from 'components/with_gatekeeper';
+
+import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -77,20 +81,31 @@ export const StoriesAccountSummary = ({
   return (
     <StoryContainer>
       <>
-        <Container>
-          <StoryHeading>Account Story</StoryHeading>
-          <Body css={{ flexGrow: 1 }}>
-            {!expanded &&
-              'Get insights and actionable tips on improving this account.'}
-          </Body>
+        <Header>
+          <span style={{ display: 'flex', alignItems: 'center' }}>
+            <Image src={sherlockIcon} />
+            <HeaderContent>
+              <Title>
+                Welcome, my friend. I've prepared some insights on this account
+                for you.
+              </Title>
+              <Text>
+                This is one of your newer accounts, and it's an interesting
+                story.
+              </Text>
+            </HeaderContent>
+          </span>
           <Button
+            varienty="primary"
+            key="edit-score-save"
             onClick={() => setExpanded(!expanded)}
-            icon="expand-alt"
-            varienty="outline"
-          />
-        </Container>
+            css={{ backgroundColor: '#FFC600' }}
+          >
+            {expanded ? 'Hide story' : 'View story'}
+          </Button>
+        </Header>
         {expanded && (
-          <Container>
+          <ListContainer>
             <StoryList>
               {activity === 'active' ? (
                 <>
@@ -130,32 +145,106 @@ export const StoriesAccountSummary = ({
                 />
               )}
             </StoryList>
-          </Container>
+          </ListContainer>
         )}
       </>
     </StoryContainer>
   );
 };
 
-const Container = props => (
+const Header = props => (
   <div
     css={{
+      display: 'flex',
       alignItems: 'center',
-      display: 'flex'
+      justifyContent: 'space-between',
+      width: '90%',
+      margin: '1rem 0'
     }}
     {...props}
   />
 );
 
+const HeaderContent = props => (
+  <div
+    css={{
+      display: 'flex',
+      height: '100%',
+      flexDirection: 'column',
+      justifyContent: 'space-between'
+    }}
+    {...props}
+  />
+);
+
+const Title = props => (
+  <h4 css={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '0.5em' }} {...props} />
+);
+
+const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
+
 const StoryContainer = props => (
   <div
     css={{
-      backgroundColor: '#e7f2fe',
+      backgroundColor: 'white',
       display: 'flex',
       flexDirection: 'column',
+      alignItems: 'center',
       marginBottom: '2rem',
-      padding: '1rem'
+      boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
+      border: '1px solid #dddddd',
+      borderRadius: '3px'
     }}
+    {...props}
+  />
+);
+
+const Image = props => (
+  <img
+    css={{
+      height: '50px',
+      marginRight: '1rem'
+    }}
+    {...props}
+  />
+);
+
+const ListContainer = props => (
+  <div
+    css={css`
+      align-items: center;
+      display: flex;
+      background-color: #e7f2fe;
+      width: 100%;
+      border-top: 1px solid #dddddd;
+      position: relative;
+
+      :before {
+        content: "";
+        width: 0px;
+        height: 0px;
+        position: absolute;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid #dddddd;
+        left: 6.5%;
+        top: -20px;
+      }
+      
+      :after {
+        content: "";
+        width: 0px;
+        height: 0px;
+        position: absolute;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid #e7f2fe;
+        left: 6.5%;
+        top: -19px;
+      }
+    `}
     {...props}
   />
 );
@@ -200,14 +289,13 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   return (
     <StoryItem>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
-      {incompleteSteps &&
-        incompleteSteps.length > 0 && (
-          <IncompleteSteps
-            activation={activation}
-            incompleteSteps={incompleteSteps}
-            tenure={tenure}
-          />
-        )}
+      {incompleteSteps && incompleteSteps.length > 0 && (
+        <IncompleteSteps
+          activation={activation}
+          incompleteSteps={incompleteSteps}
+          tenure={tenure}
+        />
+      )}
     </StoryItem>
   );
 };
