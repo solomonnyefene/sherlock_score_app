@@ -302,7 +302,11 @@ const userEngagementText = ({
   newlyDisengagedUsers
 }) => {
   const isIncreasing = trend === 'increasing'
-  const engagedUsers = isIncreasing ? newlyEngagedUsers : newlyDisengagedUsers;
+  const engagedUsers = {
+    decreasing: newlyDisengagedUsers,
+    increasing: newlyEngagedUsers,
+    stable: []
+  }[trend]
   if (!engagedUsers || !engagedUsers.length) return null;
   return [
     <Steps steps={engagedUsers} />,
