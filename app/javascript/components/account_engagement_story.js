@@ -8,33 +8,38 @@ import { StoryItem } from './story_item';
 //         The engagement stories are aimed at identifying trends in the
 //         data and suggesting next steps for the customer to take.
 //
-// activeUserChange    - An Integer of the change in active user count since the
-//                       last period. The value is the result of the equation
-//                       `active_users_last_period - active_users_current_period`.
-//                       This means that a positive number is a decrease in
-//                       active users and a negative number represents a growth
-//                       in active users.
-// adoptionRateAllTime - A Float for the adoption rate of scored events since we
-//                       started tracking this account.
-// adoptionRateRecent  - A Float for the adoption rate of scored events for the
-//                       scoring period.
-// newlyInactiveUsers   - An Array of strings containing the names of new inactive
-//                       users.
-// mostEngagedUserName - A String for the name of the most engaged user.
-// newlyActiveUsers    - An Array of Strings containing the names/emails of the
-//                       users who were newly active in the current scoring
-//                       period.
-// newlyInactiveUsers  - An Array of Strings containing the names/emails of the
-//                       users who were newly inactive in the current scoring
-//                       period.
-// score               - A Float of the current engagement score, eg. 0.5.
-// scoreTrendSlope30d  - A Float representing the trend of the score over the
-//                       last 30 days.
-// scoreTrendSlope7d   - A Float representing the trend of the score over the
-//                       last 30 days.
-// tenure              - A String of the tenure state for the account. Will be
-//                       one of 'new', 'young', 'mature' or 'undefined'.
-// eventsNotTriggered  - An Array of strings containing events not triggered.
+// activeUserChange     - An Integer of the change in active user count since the
+//                        last period. The value is the result of the equation
+//                        `active_users_last_period - active_users_current_period`.
+//                        This means that a positive number is a decrease in
+//                        active users and a negative number represents a growth
+//                        in active users.
+// adoptionRateAllTime  - A Float for the adoption rate of scored events since we
+//                        started tracking this account.
+// adoptionRateRecent   - A Float for the adoption rate of scored events for the
+//                        scoring period.
+// mostEngagedUserName  - A String for the name of the most engaged user.
+// newlyEngagedUsers    - An Array of Strings containing the names/emails of the
+//                        users who were newly engaged in the current scoring
+//                        period.
+// newlyDisengagedUsers - An Array of Strings containing the names/emails of the
+//                        users who were newly disengaged in the current scoring
+//                        period.
+// newlyActiveUsers     - An Array of Strings containing the names/emails of the
+//                        users who were newly active in the current scoring
+//                        period.
+// newlyInactiveUsers   - An Array of Strings containing the names/emails of the
+//                        users who were newly inactive in the current scoring
+//                        period.
+// score                - A Float of the current engagement score, eg. 0.5.
+// scoreLookback        - An Integer of the score lookback (7, 30 or 60).
+// scoreTrendSlope30d   - A Float representing the trend of the score over the
+//                        last 30 days.
+// scoreTrendSlope7d    - A Float representing the trend of the score over the
+//                        last 30 days.
+// tenure               - A String of the tenure state for the account. Will be
+//                        one of 'new', 'young', 'mature' or 'undefined'.
+// eventsNotTriggered   - An Array of strings containing events not triggered.
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({
@@ -42,6 +47,8 @@ export const AccountEngagementStory = ({
   adoptionRateAllTime,
   adoptionRateRecent,
   mostEngagedUserName,
+  newlyEngagedUsers = [],
+  newlyDisengagedUsers = [],
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   score,
@@ -72,16 +79,24 @@ export const AccountEngagementStory = ({
           newlyActiveUsers
         })}
       </Body>
-      {trend === 'stable' && (
-        <Body>
-          {adoptionRateText({
-            scoreLookback,
-            adoptionRateRecent,
-            adoptionRateAllTime,
-            eventsNotTriggered
-          })}
-        </Body>
-      )}
+      <Body>
+        {trend === 'stable'
+          ? (
+            adoptionRateText({
+              scoreLookback,
+              adoptionRateRecent,
+              adoptionRateAllTime,
+              eventsNotTriggered
+            })
+          ) : (
+            userEngagementText({
+              trend,
+              newlyEngagedUsers,
+              newlyDisengagedUsers
+            })
+          )
+        }
+      </Body>
       <Body>
         {tenure
           ? summaryText[tenure][engagement][trend]({ mostEngagedUserName })
@@ -280,6 +295,23 @@ const adoptionRateText = ({
   <Steps steps={eventsNotTriggered} />,
   '.'
 ];
+
+const userEngagementText = ({
+  trend,
+  newlyEngagedUsers,
+  newlyDisengagedUsers
+}) => {
+  const isIncreasing = trend === 'increasing'
+  const engagedUsers = isIncreasing ? newlyEngagedUsers : newlyDisengagedUsers;
+  if (!engagedUsers || !engagedUsers.length) return null;
+  return [
+    <Steps steps={engagedUsers} />,
+    engagedUsers.length > 1 ? ' has ' : ' have ',
+    'become much',
+    isIncreasing ? ' more ' : ' less ',
+    'engaged recently.'
+  ];
+};
 
 const summaryText = {
   new: {
