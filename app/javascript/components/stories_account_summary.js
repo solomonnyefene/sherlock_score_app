@@ -1,4 +1,4 @@
-import { css } from '@emotion/core'
+import { css } from '@emotion/core';
 
 import API from '../api';
 import Body from 'components/body';
@@ -105,52 +105,67 @@ export const StoriesAccountSummary = ({
           </Button>
         </Header>
         {expanded && (
-          <ListContainer>
-            <StoryList>
-              {activity === 'active' ? (
-                <>
-                  <TenureAndActivation
-                    activation={activation}
-                    incompleteSteps={incompleteSteps}
+          <>
+            <ListContainer>
+              <StoryList>
+                {activity === 'active' ? (
+                  <>
+                    <TenureAndActivation
+                      activation={activation}
+                      incompleteSteps={incompleteSteps}
+                      tenure={tenure}
+                    />
+                    <AccountEngagementStory
+                      {...{
+                        activeUserChange,
+                        adoptionRateAllTime,
+                        adoptionRateRecent,
+                        mostEngagedUserName,
+                        newlyActiveUsers,
+                        newlyInactiveUsers,
+                        score,
+                        scoreLookback,
+                        scoreTrendSlope30d,
+                        scoreTrendSlope7d,
+                        tenure
+                      }}
+                    />
+                  </>
+                ) : (
+                  <Inactive
+                    accountName={accountName}
+                    activity={activity}
+                    inactiveFor={inactiveFor}
+                    lastActiveUser={lastActiveUser}
+                    lastSeen={lastSeen}
                     tenure={tenure}
+                    topEvents90Days={topEvents90Days}
+                    topEventsAllTime={topEventsAllTime}
                   />
-                  <AccountEngagementStory
-                    {...{
-                      activeUserChange,
-                      adoptionRateAllTime,
-                      adoptionRateRecent,
-                      mostEngagedUserName,
-                      newlyActiveUsers,
-                      newlyInactiveUsers,
-                      recentlyDisengagedUsers,
-                      recentlyEngagedUsers,
-                      score,
-                      scoreLookback,
-                      scoreTrendSlope30d,
-                      scoreTrendSlope7d,
-                      tenure
-                    }}
-                  />
-                </>
-              ) : (
-                <Inactive
-                  accountName={accountName}
-                  activity={activity}
-                  inactiveFor={inactiveFor}
-                  lastActiveUser={lastActiveUser}
-                  lastSeen={lastSeen}
-                  tenure={tenure}
-                  topEvents90Days={topEvents90Days}
-                  topEventsAllTime={topEventsAllTime}
-                />
-              )}
-            </StoryList>
-          </ListContainer>
+                )}
+              </StoryList>
+            </ListContainer>
+            <Footer onClick={() => setExpanded(false)}>Hide story</Footer>
+          </>
         )}
       </>
     </StoryContainer>
   );
 };
+
+const Footer = props => (
+  <div
+    css={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '1em 0',
+      fontSize: '14px',
+      cursor: 'pointer'
+    }}
+    {...props}
+  />
+);
 
 const Header = props => (
   <div
@@ -178,7 +193,10 @@ const HeaderContent = props => (
 );
 
 const Title = props => (
-  <h4 css={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '0.5em' }} {...props} />
+  <h4
+    css={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '0.5em' }}
+    {...props}
+  />
 );
 
 const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
@@ -212,15 +230,17 @@ const Image = props => (
 const ListContainer = props => (
   <div
     css={css`
-      align-items: center;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       background-color: #e7f2fe;
       width: 100%;
       border-top: 1px solid #dddddd;
+      border-bottom: 1px solid #dddddd;
       position: relative;
 
       :before {
-        content: "";
+        content: '';
         width: 0px;
         height: 0px;
         position: absolute;
@@ -231,9 +251,9 @@ const ListContainer = props => (
         left: 6.5%;
         top: -20px;
       }
-      
+
       :after {
-        content: "";
+        content: '';
         width: 0px;
         height: 0px;
         position: absolute;
@@ -249,24 +269,16 @@ const ListContainer = props => (
   />
 );
 
-const StoryHeading = ({ children }) => (
-  <div
-    css={{
-      backgroundColor: '#fad948',
-      borderRadius: 13,
-      justifyContent: 'center',
-      marginRight: 20,
-      padding: '5px 10px'
-    }}
-  >
-    <Body css={{ textTransform: 'uppercase' }} strong>
-      {children}
-    </Body>
-  </div>
-);
-
 const StoryList = props => (
-  <ul css={{ listStyleType: 'disc', margin: '2rem' }} {...props} />
+  <ul
+    css={{
+      width: '85%',
+      position: 'relative',
+      listStyleType: 'none',
+      margin: '2rem'
+    }}
+    {...props}
+  />
 );
 
 const Inactive = props => {
@@ -287,7 +299,7 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   text.push(tenureText(tenure));
   text.push(activationText({ activation, tenure }));
   return (
-    <StoryItem>
+    <StoryItem icon="🚀">
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
       {incompleteSteps && incompleteSteps.length > 0 && (
         <IncompleteSteps
@@ -478,7 +490,21 @@ const activationText = ({ activation, tenure }) => {
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   const steps = <Steps steps={incompleteSteps} />;
   const text = stepsText({ activation, tenure })(steps);
-  return <Body>{text}</Body>;
+
+  return (
+    text && (
+      <ul
+        css={{
+          listStyleType: 'disc',
+          margin: '1rem 0'
+        }}
+      >
+        {text[0]}
+        <li css={{ margin: '0.5rem 2rem' }}>{text[1]}</li>
+        {text[2]}
+      </ul>
+    )
+  );
 };
 
 const TopEvents = ({ activity, events = [] }) => {
@@ -505,32 +531,30 @@ const stepsText = ({ activation, tenure }) => {
   return {
     new: {
       few: steps => [
-        'They need to complete these actions to become fully Activated: ',
+        'They need to complete these actions to become fully Activated:',
         steps,
-        '. Work with them to get these items done.'
+        'Work with them to get these items done.'
       ],
-      minority: steps => ['Work with them to complete ', steps, '.'],
+      minority: steps => ['Work with them to complete ', steps],
       majority: steps => [
-        'Work with them to complete their final steps ',
-        steps,
-        '.'
+        'Work with them to complete their final steps:',
+        steps
       ]
     },
     young: {
       few: steps => [
-        'They need to complete these steps to become fully Activated: ',
+        'They need to complete these steps to become fully Activated:',
         steps,
-        '. This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
+        'This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
       ],
       minority: steps => [
-        'To get them to a good place (and set your mind at ease), work with them to complete: ',
-        steps,
-        '.'
+        'To get them to a good place (and set your mind at ease), work with them to complete:',
+        steps
       ],
       majority: steps => [
-        'Work with them to complete their final steps: ',
+        'Work with them to complete their final steps:',
         steps,
-        '. There is a bright light at the end of this tunnel.'
+        'There is a bright light at the end of this tunnel.'
       ]
     }
   }[tenure][activation];

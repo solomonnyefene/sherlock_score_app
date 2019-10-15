@@ -1,5 +1,7 @@
 import React from 'react';
+
 import Body from './body';
+import Subheading from './subheading';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 
@@ -64,8 +66,8 @@ export const AccountEngagementStory = ({
   const trendChange = `${Math.round(scoreTrend * 100)}%`;
   const userTrend = userTrendState(activeUserChange);
   return (
-    <StoryItem>
-      <Body>This is {introText({ engagement, tenure })}</Body>
+    <StoryItem icon="🔥">
+      <Subheading>This is {introText({ engagement, tenure })}</Subheading>
       <Body>
         {trendText[tenure][engagement][trend]({
           activeUserChange,
@@ -94,9 +96,22 @@ export const AccountEngagementStory = ({
             })}
       </Body>
       <Body>
-        {tenure
-          ? summaryText[tenure][engagement][trend]({ mostEngagedUserName })
-          : noTenureSummaryText[engagement][trend]({ mostEngagedUserName })}
+        {tenure ? (
+          <>
+            <StoryItem icon="💪">
+              <Subheading>
+                {
+                  summaryText[tenure][engagement][trend]({
+                    mostEngagedUserName
+                  })[0]
+                }
+              </Subheading>
+            </StoryItem>
+            {summaryText[tenure][engagement][trend]({ mostEngagedUserName })[1]}
+          </>
+        ) : (
+          noTenureSummaryText[engagement][trend]({ mostEngagedUserName })
+        )}
       </Body>
     </StoryItem>
   );
@@ -316,80 +331,133 @@ const userEngagementText = ({
 const summaryText = {
   new: {
     high: {
-      decreasing: () =>
-        "Even with a drop in engagement, this account remains as one of your most engaged new accounts. Keep an eye on them to ensure that this recent drop doesn't become epidemic.",
-      increasing: ({ mostEngagedUserName }) =>
-        `Overall, we are supremely impressed with this account and optimistic that it will become one of your future stars. Stay close to the top users (namely ${mostEngagedUserName}) for the next couple of months to ensure strong adoption and a solid bedrock of engagement!`,
-      stable: ({ mostEngagedUserName }) =>
-        `Overall, this is one of your strongest new accounts. They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely ${mostEngagedUserName}) to secure their bright future.`
+      decreasing: () => [
+        'Even with a drop in engagement, this account remains as one of your most engaged new accounts.',
+        "Keep an eye on them to ensure that this recent drop doesn't become epidemic."
+      ],
+      increasing: ({ mostEngagedUserName }) => [
+        'Overall, we are supremely impressed with this account and optimistic that it will become one of your future stars.',
+        `Stay close to the top users (namely ${mostEngagedUserName}) for the next couple of months to ensure strong adoption and a solid bedrock of engagement!`
+      ],
+      stable: ({ mostEngagedUserName }) => [
+        'Overall, this is one of your strongest new accounts.',
+        `They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely ${mostEngagedUserName}) to secure their bright future.`
+      ]
     },
     low: {
-      decreasing: ({ mostEngagedUserName }) =>
-        `You may want to check-in with ${mostEngagedUserName} - the most engaged user on this account. It seems as though this account has run off the tracks a bit. ${mostEngagedUserName} may be the key to putting them back on the right path.`,
-      increasing: ({ mostEngagedUserName }) =>
-        `There is still hope with this account, but you have work to do to ensure a good foundation. We recommend connecting with ${mostEngagedUserName} - the most engaged user on this account. This is a good place to start.`,
-      stable: ({ mostEngagedUserName }) =>
-        `This account is not very engaged, but holding steady. If you'd like to encourage growth there, ${mostEngagedUserName} is probably the best place to start. Otherwise, it might be advisable to direct your attention elsewhere.`
+      decreasing: ({ mostEngagedUserName }) => [
+        `You may want to check-in with ${mostEngagedUserName} - the most engaged user on this account.`,
+        `It seems as though this account has run off the tracks a bit. ${mostEngagedUserName} may be the key to putting them back on the right path.`
+      ],
+      increasing: ({ mostEngagedUserName }) => [
+        'There is still hope with this account, but you have work to do to ensure a good foundation.',
+        `We recommend connecting with ${mostEngagedUserName} - the most engaged user on this account. This is a good place to start.`
+      ],
+      stable: ({ mostEngagedUserName }) => [
+        'This account is not very engaged, but holding steady.',
+        `If you'd like to encourage growth there, ${mostEngagedUserName} is probably the best place to start. Otherwise, it might be advisable to direct your attention elsewhere.`
+      ]
     },
     medium: {
-      decreasing: ({ mostEngagedUserName }) =>
-        `You may want to check in with ${mostEngagedUserName} and see if this recent drop in engagement was a one-time issue or if there are larger, fundamental problems. We would hate to see them lose interest in your product so early on in their lifecycle. Remind them why they fell in love with you in the first place!`,
-      increasing: () =>
-        'While this account is not one of your highest flyers, you should be encouraged by its recent growth. It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.',
-      stable: () =>
-        'Keep in touch with this account. With a little push, it can easily become one of your stars.'
+      decreasing: ({ mostEngagedUserName }) => [
+        `You may want to check in with ${mostEngagedUserName} and see if this recent drop in engagement was a one-time issue or if there are larger, fundamental problems.`,
+        'We would hate to see them lose interest in your product so early on in their lifecycle. Remind them why they fell in love with you in the first place!'
+      ],
+      increasing: () => [
+        'While this account is not one of your highest flyers, you should be encouraged by its recent growth.',
+        'It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.'
+      ],
+      stable: () => [
+        'Keep in touch with this account.',
+        'With a little push, it can easily become one of your stars.'
+      ]
     }
   },
   young: {
     high: {
-      decreasing: () =>
-        'Even with a drop in engagement, this account remains as one of your most engaged, young accounts. Keep a close eye on them though to ensure that this recent drop does not become epidemic.',
-      increasing: ({ mostEngagedUserName }) =>
-        `Overall, we are happy to see an account with such high engagement and potential for expansion at this stage. You may want to connect with ${mostEngagedUserName} and look for opportunities for additional use cases and growth opportunities.`,
-      stable: ({ mostEngagedUserName }) =>
-        `Overall, this is one of your strongest new accounts. They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely ${mostEngagedUserName}) to secure their bright future.`
+      decreasing: () => [
+        'Even with a drop in engagement, this account remains as one of your most engaged, young accounts.',
+        'Keep a close eye on them though to ensure that this recent drop does not become epidemic.'
+      ],
+      increasing: ({ mostEngagedUserName }) => [
+        'Overall, we are happy to see an account with such high engagement and potential for expansion at this stage.',
+        `You may want to connect with ${mostEngagedUserName} and look for opportunities for additional use cases and growth opportunities.`
+      ],
+      stable: ({ mostEngagedUserName }) => [
+        'Overall, this is one of your strongest new accounts.',
+        `They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely ${mostEngagedUserName}) to secure their bright future.`
+      ]
     },
     low: {
-      decreasing: ({ mostEngagedUserName }) =>
-        `You may want to check in with ${mostEngagedUserName} and see if this drop in engagement was a one-time issue or if there are larger, fundamental problems. We would hate to see them lose interest in your product so early on in their lifecycle.`,
-      increasing: ({ mostEngagedUserName }) =>
-        `There is still hope with this account, but you have some work to do. As with anything in life, a solid foundation with your product is essential for future prosperity. We recommend connecting with ${mostEngagedUserName} - the most engaged user on this account. This is a good place to start.`,
-      stable: ({ mostEngagedUserName }) =>
-        `While this account is less engaged, it does remain stable. No major action is needed here, but if you want to try to increase their engagement, you might want to start with ${mostEngagedUserName}.`
+      decreasing: ({ mostEngagedUserName }) => [
+        `You may want to check in with ${mostEngagedUserName} and see if this drop in engagement was a one-time issue or if there are larger, fundamental problems.`,
+        'We would hate to see them lose interest in your product so early on in their lifecycle.'
+      ],
+      increasing: ({ mostEngagedUserName }) => [
+        'There is still hope with this account, but you have some work to do.',
+        `As with anything in life, a solid foundation with your product is essential for future prosperity. We recommend connecting with ${mostEngagedUserName} - the most engaged user on this account. This is a good place to start.`
+      ],
+      stable: ({ mostEngagedUserName }) => [
+        'While this account is less engaged, it does remain stable.',
+        `No major action is needed here, but if you want to try to increase their engagement, you might want to start with ${mostEngagedUserName}.`
+      ]
     },
     medium: {
-      decreasing: ({ mostEngagedUserName }) =>
-        `You may want to check in with ${mostEngagedUserName} and see if this was a one-time issue or if there are larger, fundamental problems. Even with a drop in engagement, this account remains stable. Stay in touch and be sure they remain loyal.`,
-      increasing: () =>
-        'While this account is not one of your highest flyers, you should be encouraged by its recent growth. It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.',
-      stable: () =>
-        'This account is stable. No specific action is required. Your attention is better directed elsewhere.'
+      decreasing: ({ mostEngagedUserName }) => [
+        `You may want to check in with ${mostEngagedUserName} and see if this was a one-time issue or if there are larger, fundamental problems.`,
+        'Even with a drop in engagement, this account remains stable. Stay in touch and be sure they remain loyal.'
+      ],
+      increasing: () => [
+        'While this account is not one of your highest flyers, you should be encouraged by its recent growth.',
+        'It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.'
+      ],
+      stable: () => [
+        'This account is stable.',
+        'No specific action is required. Your attention is better directed elsewhere.'
+      ]
     }
   },
   mature: {
     high: {
-      decreasing: () =>
-        'Even with a drop in engagement, this account remains as one of your most engaged, so treat them as such. Stay in touch and be sure this drop does not become epidemic!',
-      increasing: () =>
-        'Overall, we are supremely impressed with this account and you would do well to pay attention to how and why they use your product so that you can create more accounts in this mold!',
-      stable: () =>
-        "Overall, this is one of your strongest accounts. Help them find even more use cases and don't forget - they may teach you more than you can teach them. Learn from them - this is truely the only way you can make more accounts just like them!"
+      decreasing: () => [
+        'Even with a drop in engagement, this account remains as one of your most engaged, so treat them as such.',
+        'Stay in touch and be sure this drop does not become epidemic!'
+      ],
+      increasing: () => [
+        'Overall, we are supremely impressed with this account and you would do well to pay attention to how and why they use your product so that you can create more accounts in this mold!'
+      ],
+      stable: () => [
+        'Overall, this is one of your strongest accounts.',
+        "Help them find even more use cases and don't forget - they may teach you more than you can teach them. Learn from them - this is truely the only way you can make more accounts just like them!"
+      ]
     },
     low: {
-      decreasing: ({ mostEngagedUserName }) =>
-        `Most certainly a cause for concern - and a true test of your optimism. But it is no time to throw in the towel! We challenge you to turn this account around - starting with ${mostEngagedUserName} - its most engaged user.`,
-      increasing: ({ mostEngagedUserName }) =>
-        `This is a story of hope. All is certainly not lost. With their recent engagement, they are showing a penchant for growth. We recommend connecting with ${mostEngagedUserName} - the most engaged user on this account. This is a good place to start.`,
-      stable: () =>
-        'This account is showing low engagement, but is relatively stable. There is no immediate action needed here. Your time is likely better spent elsewhere.'
+      decreasing: ({ mostEngagedUserName }) => [
+        'Most certainly a cause for concern - and a true test of your optimism.',
+        `But it is no time to throw in the towel! We challenge you to turn this account around - starting with ${mostEngagedUserName} - its most engaged user.`
+      ],
+      increasing: ({ mostEngagedUserName }) => [
+        'This is a story of hope. All is certainly not lost.',
+        `With their recent engagement, they are showing a penchant for growth. We recommend connecting with ${mostEngagedUserName} - the most engaged user on this account. This is a good place to start.`
+      ],
+      stable: () => [
+        'This account is showing low engagement, but is relatively stable.',
+        'There is no immediate action needed here. Your time is likely better spent elsewhere.'
+      ]
     },
     medium: {
-      decreasing: ({ mostEngagedUserName }) =>
-        `You may want to check in with ${mostEngagedUserName} and see if this drop was a one-time issue or if there are larger, fundamental problems with the account. We would hate to see their engagement drop any further.`,
-      increasing: () =>
-        'While this account is not one of your highest flyers, it is still a solid account and showing a penchant to become more than that. Keep in touch with this account and see if there is an opportuinity to make them one of your stars. There is much about which to be encouraged.',
-      stable: () =>
-        'For the most part, this account is holding tight. No specific action is required. Your time and attention is better diverted elsewhere.'
+      decreasing: ({ mostEngagedUserName }) => [
+        `You may want to check in with ${mostEngagedUserName} and see if this drop was a one-time issue or if there are larger, fundamental problems with the account.`,
+        'We would hate to see their engagement drop any further.'
+      ],
+      increasing: () => [
+        'While this account is not one of your highest flyers, it is still a solid account and showing a penchant to become more than that.',
+        'Keep in touch with this account and see if there is an opportuinity to make them one of your stars. There is much about which to be encouraged.'
+      ],
+      stable: () => [
+        'For the most part, this account is holding tight.',
+        'No specific action is required. Your time and attention is better diverted elsewhere.'
+      ]
     }
   }
 };
