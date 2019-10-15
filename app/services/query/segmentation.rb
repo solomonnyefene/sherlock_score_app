@@ -40,6 +40,7 @@ module Query
       select = []
 
       select << "trait_values.value AS value"
+      select << "trait_values.id AS id"
       select << occurrence_select
       select << "false AS others"
 
@@ -93,7 +94,7 @@ module Query
     end
 
     def group
-      ["trait_values.value"]
+      ["trait_values.id, trait_values.value"]
     end
 
     def order
@@ -108,6 +109,7 @@ module Query
       [%[
         SELECT
           'All others' AS value,
+          0 AS id,
           CAST(IFNULL(SUM(rest.occurrence), 0) AS UNSIGNED) AS occurrence,
           true AS others
         FROM (
