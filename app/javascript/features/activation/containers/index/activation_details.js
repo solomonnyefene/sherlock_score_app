@@ -15,6 +15,7 @@ import Metrics from '../metrics/metrics';
 import Spreadsheet from '../spreadsheet/spreadsheet';
 import { percentage } from 'util/format';
 import styles from './activation_details.module.scss';
+import Subheading from 'components/subheading';
 
 const spreadsheetInitialData = {
   criteriaData: [{ id: 0, percentage: 0 }]
@@ -214,26 +215,21 @@ class ActivationDetails extends React.Component {
     const { scope } = this.state;
 
     return (
-      <div className={styles.header}>
-        <div className={styles.left}>Activation details</div>
-        <div className={styles.right}>
-          <div>
-            <GroupButton
-              onClick={this.handleScopeChange}
-              value={scope}
-              buttons={[
-                {
-                  title: 'Accounts',
-                  value: ACCOUNT
-                },
-                {
-                  title: 'Users',
-                  value: USERS
-                }
-              ]}
-            />
-          </div>
-        </div>
+      <div css={{
+        alignItems: 'center',
+        display: 'flex',
+        justifyContent: 'space-between',
+        marginBottom: 30
+      }}>
+        <Subheading>Activation details</Subheading>
+        <GroupButton
+          onClick={this.handleScopeChange}
+          value={scope}
+          buttons={[
+            { title: 'Accounts', value: ACCOUNT },
+            { title: 'Users', value: USERS }
+          ]}
+        />
       </div>
     );
   };
