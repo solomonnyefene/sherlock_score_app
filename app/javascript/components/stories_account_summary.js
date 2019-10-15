@@ -272,7 +272,7 @@ const ListContainer = props => (
 const StoryList = props => (
   <ul
     css={{
-      width: '85%',
+      width: '80%',
       position: 'relative',
       listStyleType: 'none',
       margin: '2rem'

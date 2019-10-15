@@ -7,7 +7,7 @@ const StyledListItem = styled.li`
   :before {
     content: "${props => props.icon}";
     position: absolute;
-    left: -1.5em;
+    left: -2em;
     display: block;
     float: left;
   }
