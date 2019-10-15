@@ -81,21 +81,17 @@ export const AccountEngagementStory = ({
       </Body>
       <Body>
         {trend === 'stable'
-          ? (
-            adoptionRateText({
+          ? adoptionRateText({
               scoreLookback,
               adoptionRateRecent,
               adoptionRateAllTime,
               eventsNotTriggered
             })
-          ) : (
-            userEngagementText({
+          : userEngagementText({
               trend,
               newlyEngagedUsers,
               newlyDisengagedUsers
-            })
-          )
-        }
+            })}
       </Body>
       <Body>
         {tenure
@@ -291,7 +287,9 @@ const adoptionRateText = ({
 }) => [
   `The account's all-time adoption rate is ${adoptionRateAllTime}`,
   ` and ${adoptionRateRecent} over the last ${scoreLookback} days`,
-  (eventsNotTriggered && eventsNotTriggered.length) ? '. No one on the account has done the following events: ' : '',
+  eventsNotTriggered && eventsNotTriggered.length
+    ? '. No one on the account has done the following events: '
+    : '',
   <Steps steps={eventsNotTriggered} />,
   '.'
 ];
@@ -305,7 +303,7 @@ const userEngagementText = ({
     decreasing: newlyDisengagedUsers,
     increasing: newlyEngagedUsers,
     stable: []
-  }[trend]
+  }[trend];
   if (!engagedUsers || !engagedUsers.length) return null;
   return [
     <Steps steps={engagedUsers} />,

@@ -3,9 +3,7 @@ import { array } from '@storybook/addon-knobs';
 import { Steps as Component } from './stories_steps';
 
 export const Steps = () => (
-  <Component
-    steps={array('Steps', ['step 1', 'step 2', 'step 3'])}
-  />
+  <Component steps={array('Steps', ['step 1', 'step 2', 'step 3'])} />
 );
 
 export default {

@@ -196,16 +196,17 @@ export default class Table extends React.Component {
                   Export
                 </button>
               )}
-              {exportTable && this.state.exportMenu && (
-                <div className={styles.exportMenu}>
-                  <div onClick={() => this.exportTable(true)}>
-                    Export currently displayed custom traits
+              {exportTable &&
+                this.state.exportMenu && (
+                  <div className={styles.exportMenu}>
+                    <div onClick={() => this.exportTable(true)}>
+                      Export currently displayed custom traits
+                    </div>
+                    <div onClick={() => this.exportTable(false)}>
+                      Export all custom traits
+                    </div>
                   </div>
-                  <div onClick={() => this.exportTable(false)}>
-                    Export all custom traits
-                  </div>
-                </div>
-              )}
+                )}
             </div>
           )}
           {header && header()}
