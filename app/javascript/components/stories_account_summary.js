@@ -1,20 +1,19 @@
-import { css } from '@emotion/core';
+
+import React, { useEffect, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import API from '../api';
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
-import React, { useEffect, useState } from 'react';
 import Subheading from 'components/subheading';
 import moment from 'moment';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
+import { css } from './styling';
 import { AccountEngagementStory } from './account_engagement_story';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { UserContext } from '../index';
 import { withGatekeeper } from 'components/with_gatekeeper';
 import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
-
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -206,10 +205,7 @@ const HeaderContent = props => (
 );
 
 const Title = props => (
-  <h4
-    css={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '0.5em' }}
-    {...props}
-  />
+  <h4 css={{ fontSize: '14px', marginBottom: '0.5em' }} {...props} />
 );
 
 const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
@@ -504,7 +500,6 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   const steps = <Steps steps={incompleteSteps} />;
   const text = stepsText({ activation, tenure })(steps);
 
-  console.log(incompleteSteps);
   return (
     text && (
       <ul
