@@ -54,22 +54,13 @@ export default class AccountDetails extends Component {
 
   setLookback = lookback => this.setState({ lookback });
 
-  onEditClick = () => {
-    const {
-      history,
-      scoresStore: { currentScoreId }
-    } = this.props;
-
-    return history.push(`/scores/${currentScoreId}/edit`);
-  };
-
   getHeaderActions = () => {
     const { product } = this.props;
 
     return (
       <>
         <GlobalSearch product={product} />
-        <ConfigureProfileButton onClick={this.onEditClick} />
+        <ConfigureProfileButton />
       </>
     );
   };

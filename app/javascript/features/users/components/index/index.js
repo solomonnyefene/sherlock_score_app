@@ -110,11 +110,11 @@ class Index extends React.Component {
   };
 
   getHeaderActions = () => {
-    const { product, onEditClick } = this.props;
+    const { product } = this.props;
 
     return [
       <GlobalSearch key="users-global-search" product={product} />,
-      <ConfigureProfileButton onClick={onEditClick} />
+      <ConfigureProfileButton />
     ];
   };
 

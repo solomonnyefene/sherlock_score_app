@@ -2,7 +2,6 @@ import React from 'react';
 import get from 'lodash/get';
 import { injectStores } from 'lib/stores';
 import { observer } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
 import qs from 'qs';
 
 import PageHeader from 'components/page_header';
@@ -37,7 +36,6 @@ const stores = {
   segmentsStore: 'segmentsStore'
 };
 
-@withRouter
 @injectStores(stores)
 @observer
 class ActivationDetails extends React.Component {
@@ -168,15 +166,6 @@ class ActivationDetails extends React.Component {
     this.fetchData();
   };
 
-  handleEditClick = () => {
-    const {
-      history,
-      scoresStore: { currentScoreId }
-    } = this.props;
-
-    return history.push(`/scores/${currentScoreId}/edit`);
-  };
-
   handleSpreadsheetChange = facets => {
     const { scope } = this.state;
     const { detailsFilter } = this.props.activationsStore.activations;
@@ -201,7 +190,7 @@ class ActivationDetails extends React.Component {
     return (
       <>
         <GlobalSearch product={product} />
-        <ConfigureProfileButton onClick={this.handleEditClick} />
+        <ConfigureProfileButton />
       </>
     );
   };

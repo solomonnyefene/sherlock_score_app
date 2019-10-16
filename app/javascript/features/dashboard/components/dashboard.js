@@ -32,14 +32,8 @@ class Dashboard extends Component {
 
     return [
       <GlobalSearch key="dashboard-global-search" product={product} />,
-      <ConfigureProfileButton onClick={this.handleEditClick} />
+      <ConfigureProfileButton />
     ];
-  };
-
-  handleEditClick = () => {
-    const { scoreId, history } = this.props;
-
-    return history.push(`/scores/${scoreId}/edit`);
   };
 
   render() {

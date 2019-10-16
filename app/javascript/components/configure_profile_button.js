@@ -1,5 +1,7 @@
 import Button from 'components/button_with_icon';
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { inject } from 'mobx-react';
 
 // Public: A component that provides a button to navigate to the
 //         configure profile view.
@@ -9,15 +11,19 @@ import React from 'react';
 //         for a description of the props it accepts.
 //
 // Returns <React.Node />
-export const ConfigureProfileButton = props => (
-  <Button
-    css={{
-      color: '#4d556a',
-      minHeight: 'initial'
-    }}
-    varienty="outline"
-    {...props}
-  >
-    Configure profile
-  </Button>
+const Component = ({ scoresStore: { currentScoreId }, ...props }) => (
+  <Link to={`/scores/${currentScoreId}/edit`}>
+    <Button
+      css={{
+        color: '#4d556a',
+        minHeight: 'initial'
+      }}
+      varienty="outline"
+      {...props}
+    >
+      Configure profile
+    </Button>
+  </Link>
 );
+
+export const ConfigureProfileButton = inject(['scoresStore'])(Component);

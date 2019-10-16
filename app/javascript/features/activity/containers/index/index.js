@@ -72,21 +72,12 @@ export default class EventsIndexContainer extends React.Component {
 
     return [
       <GlobalSearch key="events-global-search" product={product} />,
-      <ConfigureProfileButton onClick={this.handleEditClick} />
+      <ConfigureProfileButton />
     ];
   };
 
   getLookbackText = lookback => {
     return find(LOOKBACK_OPTIONS, { key: lookback }).name;
-  };
-
-  handleEditClick = () => {
-    const {
-      history,
-      scoresStore: { currentScoreId }
-    } = this.props;
-
-    return history.push(`/scores/${currentScoreId}/edit`);
   };
 
   handleGraphBarClick = ({ id }) => {

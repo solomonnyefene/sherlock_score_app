@@ -52,21 +52,12 @@ export default class UserDetails extends Component {
     this.setState({ lookback: key });
   };
 
-  onEditClick = () => {
-    const {
-      history,
-      scoresStore: { currentScoreId }
-    } = this.props;
-
-    return history.push(`/scores/${currentScoreId}/edit`);
-  };
-
   getHeaderActions = () => {
     const { product } = this.props;
 
     return [
       <GlobalSearch key="user-global-search" product={product} />,
-      <ConfigureProfileButton onClick={this.onEditClick} />
+      <ConfigureProfileButton />
     ];
   };
 
