@@ -33,10 +33,10 @@ module App
           scope.pluralize.to_sym,
           common_attributes.merge(
             activation_filter: activation_rate_filter,
-            desc: (params[:order] || 'DESC').casecmp('desc').zero?,
-            limit: params[:limit] || 50,
-            offset: params[:offset] || 0,
-            order_by: params[:by] || 'score',
+            desc: (show_params[:order] || 'DESC').casecmp('desc').zero?,
+            limit: show_params[:limit] || 50,
+            offset: show_params[:offset] || 0,
+            order_by: show_params[:by] || 'score',
             include: {
               activation_rate: true,
               activation_steps: true,
@@ -62,6 +62,7 @@ module App
 
     def show_params
       params.permit(
+        :by, :limit, :offset, :scope,
         facets: { activation_rate: [] },
         filter: {},
         steps: { exclude: [], include: [] }

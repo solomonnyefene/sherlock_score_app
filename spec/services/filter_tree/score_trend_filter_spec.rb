@@ -7,20 +7,6 @@ RSpec.describe FilterTree::ScoreTrendFilter do
     it_behaves_like :filters
 
     describe 'validations' do
-      context 'when negate is not a boolean' do
-        subject { described_class.new(negate: 'wutang') }
-
-        it 'is invalid' do
-          expect(subject.valid?).to eq false
-        end
-
-        it 'includes a descriptive error message' do
-          subject.valid?
-
-          expect(subject.errors.full_messages).to include 'Negate must be a Boolean'
-        end
-      end
-
       context 'when compare_to is absent' do
         subject do
           described_class.new(

@@ -38,7 +38,6 @@ module FilterTree
       in: SCOPES,
       message: "must be one of #{SCOPES.map(&:inspect).join(', ')}"
     }
-    validates :negate, inclusion: { in: [true, false], message: 'must be a Boolean' }
     validates :type, inclusion: {
       in: FILTER_TYPES,
       message: "must be one of #{FILTER_TYPES.map(&:inspect).join(', ')}"
@@ -51,7 +50,7 @@ module FilterTree
       @profile_id = attrs[:profileId]
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
-      @negate = attrs[:negate] || false
+      @negate = ActiveModel::Type::Boolean.new.cast(attrs[:negate]) || false
 
       @sql = nil
       @args = nil

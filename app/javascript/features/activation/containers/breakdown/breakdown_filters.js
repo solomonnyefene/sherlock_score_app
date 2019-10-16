@@ -30,8 +30,8 @@ const Filter =  ({
   });
   const [filterSegment, setFilterSegment] = useState(segment);
   const [filterCount, setFilterCount] = useState(count);
-  
-  useEffect(() => { 
+
+  useEffect(() => {
     const _steps = toJS(data.steps);
 
     setSteps(_steps);
@@ -86,11 +86,11 @@ const Filter =  ({
   };
 
   const content = [
-    // <BasicFilter
-    //   onUpdate={onUpdateFilter}
-    //   segment={filterSegment}
-    //   scope={scope}
-    // />,
+    <BasicFilter
+      onUpdate={onUpdateFilter}
+      segment={filterSegment}
+      scope={scope}
+    />,
     <CriteriaFilter
       scope={scope}
       score={score}

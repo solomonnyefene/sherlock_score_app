@@ -273,6 +273,47 @@ RSpec.describe 'activation details' do
             expect(json[:distribution]).to be_empty
           end
         end
+
+        describe 'with a filter' do
+          let(:filter) do
+            {
+              type: 'and',
+              operands: [
+                {
+                  date_range: {
+                    preset: 'ever',
+                    type: 'preset'
+                  },
+                  event: 'signed_up',
+                  first_event: false,
+                  frequency_occurrence: 'at_least',
+                  frequency_value: '1',
+                  negate: false,
+                  type: 'event',
+                  with_property: false
+                }
+              ]
+            }
+          end
+
+          before { get url, params: { filter: filter } }
+
+          it 'filters the count' do
+            expect(json[:total]).to eq 1
+          end
+
+          it 'filters the list' do
+            expect(json[:results])
+              .to eq [{
+                activation_rate: '1.0',
+                activation_step_0: 1,
+                activation_step_1: 1,
+                id: another_group.id,
+                name: 'Another',
+                score: 0.5
+              }]
+          end
+        end
       end
 
       describe 'with pagination' do
@@ -367,7 +408,7 @@ RSpec.describe 'activation details' do
 
         before { get url, params: { filter: filter } }
 
-        it 'filters the user count' do
+        it 'filters the count' do
           expect(json[:total]).to eq 1
         end
 
