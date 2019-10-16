@@ -500,7 +500,9 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
         }}
       >
         {text[0]}
-        <li css={{ margin: '0.5rem 2rem' }}>{text[1]}</li>
+        <li css={{ margin: '0.5rem 2rem', span: { textDecoration: 'none' } }}>
+          {text[1]}
+        </li>
         {text[2]}
       </ul>
     )
