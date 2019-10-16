@@ -65,6 +65,7 @@ export const AccountEngagementStory = ({
   const trend = trendState(scoreTrend);
   const trendChange = `${Math.round(scoreTrend * 100)}%`;
   const userTrend = userTrendState(activeUserChange);
+  
   return (
     <StoryItem icon="🔥">
       <Subheading>This is {introText({ engagement, tenure })}</Subheading>
@@ -287,8 +288,10 @@ const userTrendText = {
     ],
     shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
       `However it has ${activeUserChange} fewer active users from last period - `,
-      <Steps steps={newlyInactiveUsers} />,
-      ` ${newlyInactiveUsers.length > 1 ? 'were' : 'was'} not active recently.`
+      <Steps steps={newlyInactiveUsers || []} />,
+      ` ${
+        newlyInactiveUsers && newlyInactiveUsers.length > 1 ? 'were' : 'was'
+      } not active recently.`
     ]
   }
 };

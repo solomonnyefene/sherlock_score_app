@@ -6,13 +6,15 @@ import Button from 'components/button_with_icon';
 import React, { useEffect, useState } from 'react';
 import Subheading from 'components/subheading';
 import moment from 'moment';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import { AccountEngagementStory } from './account_engagement_story';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { UserContext } from '../index';
 import { withGatekeeper } from 'components/with_gatekeeper';
-
 import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
+
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -98,11 +100,16 @@ export const StoriesAccountSummary = ({
           <Button
             varienty="primary"
             key="edit-score-save"
+            icon="expand-alt"
+            text={expanded ? 'Hide story' : 'View story'}
             onClick={() => setExpanded(!expanded)}
-            css={{ backgroundColor: '#FFC600' }}
-          >
-            {expanded ? 'Hide story' : 'View story'}
-          </Button>
+            css={{
+              backgroundColor: '#FFC600',
+              flexDirection: 'row-reverse',
+              span: { marginRight: '1rem' },
+              svg: { marginRight: '0 !important;' }
+            }}
+          />
         </Header>
         {expanded && (
           <>
@@ -145,7 +152,13 @@ export const StoriesAccountSummary = ({
                 )}
               </StoryList>
             </ListContainer>
-            <Footer onClick={() => setExpanded(false)}>Hide story</Footer>
+            <Footer onClick={() => setExpanded(false)}>
+              Hide story{' '}
+              <FontAwesomeIcon
+                icon="compress-alt"
+                css={{ height: '14px', marginLeft: '0.5em' }}
+              />
+            </Footer>
           </>
         )}
       </>
@@ -491,6 +504,7 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   const steps = <Steps steps={incompleteSteps} />;
   const text = stepsText({ activation, tenure })(steps);
 
+  console.log(incompleteSteps);
   return (
     text && (
       <ul
@@ -593,6 +607,7 @@ const Component = ({ accountId, scoreId }) => {
     );
   });
   if (!loaded) return null;
+
   return (
     <UserContext.Consumer>
       {user => (
