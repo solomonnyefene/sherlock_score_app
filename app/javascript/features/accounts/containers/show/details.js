@@ -6,7 +6,6 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Activation from 'features/activation/containers/details/index';
 import ActivityTable from 'features/users/containers/show/activity_table';
-import Button from 'components/button_with_icon';
 import Card from 'components/card';
 import DetailAvatarBox from 'components/detail_avatar_box';
 import GlobalSearch from 'features/global_search/containers/index';
@@ -19,8 +18,8 @@ import TabbedView from 'components/tabbed_view';
 import Traits from './traits';
 import UsersTable from 'features/users/containers/index/users_table';
 import lookup from 'decorators/simple_lookup';
-import styles from './details.module.scss';
 import StoriesAccountSummary from 'components/stories_account_summary';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -70,13 +69,7 @@ export default class AccountDetails extends Component {
     return (
       <>
         <GlobalSearch product={product} />
-        <Button
-          className={styles.configureProfile}
-          onClick={this.onEditClick}
-          varienty="outline"
-        >
-          Configure profile
-        </Button>
+        <ConfigureProfileButton onClick={this.onEditClick} />
       </>
     );
   };

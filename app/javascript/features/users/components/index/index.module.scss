@@ -113,7 +113,7 @@
 .container {
   width: 100%;
   display: inline-block;
-  
+
   .left {
     width: 25vw;
     position: relative;
@@ -136,7 +136,7 @@
     position: relative;
     z-index: 10;
   }
-  
+
   .closedRight {
     transition: none;
     transition: width 100ms linear;
@@ -153,9 +153,4 @@
     margin: 0 auto;
     display: block;
   }
-}
-
-.configureProfile {
-  min-height: initial;
-  color: $darkTextColor;
 }

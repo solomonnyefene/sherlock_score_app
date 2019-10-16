@@ -1,5 +1,3 @@
-@import '../../../../lib/ui_common/score_theme.module.scss';
-
 .metricCardsContainer{
   display: flex;
   flex-direction: row;
@@ -34,9 +32,4 @@
     position: relative;
     width: 100%;
   }
-}
-
-.configureProfile {
-  min-height: initial;
-  color: $darkTextColor;
 }

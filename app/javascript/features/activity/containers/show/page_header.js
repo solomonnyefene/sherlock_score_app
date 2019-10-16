@@ -1,29 +1,23 @@
-import React from 'react';
-import scoresStore from 'features/score/stores/stores';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import { withRouter } from 'react-router-dom';
 import GlobalSearch from 'features/global_search/containers/index';
-import Button from 'components/button_with_icon';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import React from 'react';
 import compose from 'lib/compose';
-import styles from './index.module.scss';
+import scoresStore from 'features/score/stores/stores';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
+import { withRouter } from 'react-router-dom';
 
 export default compose(withRouter)(({ product, history }) => {
   const {
-    currentScoreId,
-    currentScore: { name }
+    currentScore: { name },
+    currentScoreId
   } = scoresStore;
 
   const actions = [
     <GlobalSearch key="activity-global-search" product={product} />,
-    <Button
-      varienty="outline"
-      key="activity-edit-score"
+    <ConfigureProfileButton
       onClick={() => history.push(`/scores/${currentScoreId}/edit`)}
-      className={styles.configureProfile}
-    >
-      Configure profile
-    </Button>
+    />
   ];
 
   return (

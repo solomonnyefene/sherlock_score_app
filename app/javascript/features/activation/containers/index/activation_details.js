@@ -16,6 +16,7 @@ import Spreadsheet from '../spreadsheet/spreadsheet';
 import { percentage } from 'util/format';
 import styles from './activation_details.module.scss';
 import Subheading from 'components/subheading';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const spreadsheetInitialData = {
   criteriaData: [{ id: 0, percentage: 0 }]
@@ -200,13 +201,7 @@ class ActivationDetails extends React.Component {
     return (
       <>
         <GlobalSearch product={product} />
-        <Button
-          className={styles.configureProfile}
-          onClick={this.handleEditClick}
-          varienty="outline"
-        >
-          Configure profile
-        </Button>
+        <ConfigureProfileButton onClick={this.handleEditClick} />
       </>
     );
   };

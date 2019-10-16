@@ -29,6 +29,7 @@ import ToggleMenu from 'components/toggle_menu';
 import lookup from 'decorators/simple_lookup';
 import styles from './index.module.scss';
 import { BreakdownTable } from 'features/breakdown_table';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { track } from 'util/track';
 
 const path = ({ scoresStore: { currentScoreId } }) =>
@@ -234,13 +235,7 @@ class Accounts extends React.Component {
     return (
       <>
         <GlobalSearch product={product} />
-        <Button
-          className={styles.configureProfile}
-          onClick={this.handleEditClick}
-          varienty="outline"
-        >
-          Configure profile
-        </Button>
+        <ConfigureProfileButton onClick={this.handleEditClick} />
       </>
     );
   };

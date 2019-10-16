@@ -15,11 +15,10 @@ import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Banner from 'components/banner';
-import Button from 'components/button_with_icon';
 import { score } from 'util/format';
-
 import styles from 'features/dashboard/components/dashboard.module.scss';
 import theme from 'lib/ui_common/score_theme.module.scss';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 @withRouter
 @observer
@@ -33,14 +32,7 @@ class Dashboard extends Component {
 
     return [
       <GlobalSearch key="dashboard-global-search" product={product} />,
-      <Button
-        varienty="outline"
-        key="dashboard-edit-score"
-        onClick={this.handleEditClick}
-        className={styles.configureProfile}
-      >
-        Configure profile
-      </Button>
+      <ConfigureProfileButton onClick={this.handleEditClick} />
     ];
   };
 

@@ -7,7 +7,6 @@ import styles from './details.module.scss';
 import Card from 'components/card';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
-import Button from 'components/button_with_icon';
 import GlobalSearch from 'features/global_search/containers/index';
 import Traits from './traits';
 import Metrics from './metrics';
@@ -16,6 +15,7 @@ import Segments from 'components/segments';
 import DetailAvatarBox from 'components/detail_avatar_box';
 import Activation from 'features/activation/containers/details/index';
 import lookup from 'decorators/simple_lookup';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { track } from 'util/track';
 
 const path = ({ id, scoresStore }) => {
@@ -66,14 +66,7 @@ export default class UserDetails extends Component {
 
     return [
       <GlobalSearch key="user-global-search" product={product} />,
-      <Button
-        varienty="outline"
-        key="user-edit-score"
-        onClick={this.onEditClick}
-        className={styles.configureProfile}
-      >
-        Configure profile
-      </Button>
+      <ConfigureProfileButton onClick={this.onEditClick} />
     ];
   };
 

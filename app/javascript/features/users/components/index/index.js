@@ -18,11 +18,11 @@ import Segmentation from 'features/segmentation/containers';
 import NewContainer from 'features/segments/containers/new/new';
 import Edit from 'features/segments/containers/edit/edit';
 import GlobalSearch from 'features/global_search/containers/index';
-import Button from 'components/button_with_icon';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import ToggleMenu from 'components/toggle_menu';
 import { BreakdownTable } from 'features/breakdown_table';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { track } from 'util/track';
 
 import styles from './index.module.scss';
@@ -114,14 +114,7 @@ class Index extends React.Component {
 
     return [
       <GlobalSearch key="users-global-search" product={product} />,
-      <Button
-        varienty="outline"
-        key="users-edit-score"
-        onClick={onEditClick}
-        className={styles.configureProfile}
-      >
-        Configure profile
-      </Button>
+      <ConfigureProfileButton onClick={onEditClick} />
     ];
   };
 

@@ -8,7 +8,6 @@ import orderBy from 'lodash/orderBy';
 import GlobalSearch from 'features/global_search/containers/index';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
-import Button from 'components/button_with_icon';
 import GroupButton from 'components/group_button';
 import Select from 'components/select';
 import TooltipButton from 'components/core/tooltip_button';
@@ -19,6 +18,7 @@ import styles from './index.module.scss';
 import lookup from 'decorators/simple_lookup';
 import { track } from 'util/track';
 import { round, percentage } from 'util/format';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
@@ -72,14 +72,7 @@ export default class EventsIndexContainer extends React.Component {
 
     return [
       <GlobalSearch key="events-global-search" product={product} />,
-      <Button
-        varienty="outline"
-        key="events-edit-score"
-        onClick={this.handleEditClick}
-        className={styles.configureProfile}
-      >
-        Configure profile
-      </Button>
+      <ConfigureProfileButton onClick={this.handleEditClick} />
     ];
   };
 
