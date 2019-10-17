@@ -98,48 +98,6 @@ class ActivationTableContainer extends React.Component {
     this.props.traitsStore.traits.loadTraits();
   }
 
-  getCustomTraits = () => {
-    const {
-      traitsStore: {
-        traits: { items }
-      }
-    } = this.props;
-
-    const traits = filter(items, trait => {
-      const { name, scope } = trait;
-
-      return (
-        scope === 'group' &&
-        name !== 'group id' &&
-        name !== 'tracking id' &&
-        !startsWith(name, 'sherlock_')
-      );
-    });
-
-    const shownCols = JSON.parse(localStorage.getItem('account_traits'));
-
-    return map(traits, trait => {
-      const { id, name } = trait;
-
-      const row_id = `group_trait_${id}`;
-      const width = name.length > 10 ? 180 : 130;
-
-      return {
-        width,
-        id: row_id,
-        name: name,
-        type: 'normal',
-        show: shownCols && shownCols.indexOf(row_id) !== -1,
-        group: 'custom',
-        accessor: row => row[row_id],
-        render: ({ row }) => {
-          const data = row[row_id];
-          return name === 'created_at' ? date(data, 'L') : data;
-        }
-      };
-    });
-  };
-
   render() {
     const {
       offset,
@@ -187,7 +145,6 @@ class ActivationTableContainer extends React.Component {
         perPage={perPage}
         handleSort={handleSort}
         handleOffset={handleOffset}
-        customTraits={this.getCustomTraits()}
       />
     );
   }
