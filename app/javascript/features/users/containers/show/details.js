@@ -1,4 +1,4 @@
-import React, { Fragment, Component } from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import find from 'lodash/find';
@@ -64,28 +64,29 @@ export default class UserDetails extends Component {
   render() {
     const { id, scoresStore } = this.props;
     const {
+      currentScoreId: scoreId,
       currentScore: { lookback, name: scoreName }
     } = scoresStore;
 
     const {
-      email,
-      tracking_id,
-      segments,
-      traits,
-      first_seen,
-      last_seen,
       account,
-      score_over_time,
-      excluded,
-      status,
-      scoring_profile_events,
-      overall_scored_events,
-      recently_scored_events,
       activation_rate = 0,
       activation_steps = [],
-      frequency,
       adoption,
-      connected_urls
+      connected_urls,
+      email,
+      excluded,
+      first_seen,
+      frequency,
+      last_seen,
+      overall_scored_events,
+      recently_scored_events,
+      score_over_time,
+      scoring_profile_events,
+      segments,
+      status,
+      tracking_id,
+      traits
     } = this.props.lookup;
 
     if (status && status === 404) {
@@ -95,16 +96,14 @@ export default class UserDetails extends Component {
     const nameTrait = find(traits, { name: 'name' }) || {};
     const mailLink = <a href={`mailto:${email}`}>{email}</a>;
 
-    const scoreId = this.props.scoresStore.currentScoreId;
     const scoreOverTime = excluded ? [] : score_over_time;
 
     return (
-      <Fragment>
+      <>
         <PageHeader
-          box
-          showNavigation
-          scoreId={scoreId}
           actions={this.getHeaderActions()}
+          scoreId={scoreId}
+          showNavigation
           title={<PageTitle value={`${scoreName} profile`} />}
         />
         <div className={styles.wrapper}>
@@ -159,7 +158,7 @@ export default class UserDetails extends Component {
             </Card>
           </div>
         </div>
-      </Fragment>
+      </>
     );
   }
 }

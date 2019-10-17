@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import React, { Fragment, Component } from 'react';
+import React, { Component } from 'react';
 import isUndefined from 'lodash/isUndefined';
 import { css } from 'components/styling';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
@@ -25,7 +25,7 @@ const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
 
   return `/app/scores/${scoreId}/accounts/${id}`;
-};
+}
 
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
@@ -105,7 +105,6 @@ export default class AccountDetails extends Component {
       <>
         <PageHeader
           actions={this.getHeaderActions()}
-          box
           scoreId={scoreId}
           showNavigation
           title={<PageTitle value={`${scoreName} profile`} />}

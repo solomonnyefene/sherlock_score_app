@@ -496,7 +496,6 @@ const SegmentResults = ({
 const AccountsHeading = ({ currentScoreId, headerActions, name }) => (
   <PageHeader
     actions={headerActions}
-    box
     scoreId={currentScoreId}
     showNavigation
     title={<PageTitle value={`${name} profile`} />}

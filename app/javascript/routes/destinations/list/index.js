@@ -63,7 +63,7 @@ class Destinations extends React.Component {
 
     return (
       <div>
-        <PageHeader box title={<PageTitle value="Connections" />} />
+        <PageHeader title={<PageTitle value="Connections" />} />
         {error && (
           <Notification.Failure
             className={styles.error}

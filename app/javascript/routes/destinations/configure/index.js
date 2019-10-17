@@ -191,7 +191,7 @@ export default class ConfigureDestination extends Component {
 
     return (
       <>
-        <PageHeader box title={title} />
+        <PageHeader title={title} />
         {showSuccess && (
           <Notification.Success
             className={styles.success}

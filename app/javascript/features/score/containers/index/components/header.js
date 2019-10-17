@@ -1,20 +1,12 @@
-import React, { memo } from 'react';
+import Button from 'components/button_with_icon';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import React from 'react';
+import { track } from 'util/track';
 import { withRouter } from 'react-router-dom';
 
-import { track } from 'util/track';
-import compose from 'lib/compose';
-
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import Button from 'components/button_with_icon';
-
-export default compose(
-  withRouter,
-  memo
-)(({ history }) => (
+export default withRouter(({ history }) => (
   <PageHeader
-    box
-    title={<PageTitle value="Score Profiles" />}
     actions={[
       <Button
         varienty="primary"
@@ -27,5 +19,6 @@ export default compose(
         + New Score Profile
       </Button>
     ]}
+    title={<PageTitle value="Score Profiles" />}
   />
 ));

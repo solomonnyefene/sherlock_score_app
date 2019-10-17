@@ -19,13 +19,12 @@ const PageHeaderWithUser = props => (
 );
 
 const PageHeader = ({
-  box,
-  hasActivationDetails = false,
-  title,
   actions,
   className,
+  hasActivationDetails = false,
   scoreId,
-  showNavigation
+  showNavigation,
+  title
 }) => {
   const links = [
     {
@@ -52,9 +51,7 @@ const PageHeader = ({
     to: `/scores/${scoreId}/events`
   });
 
-  const containerClasses = classnames(styles.container, className, {
-    [styles.box]: box
-  });
+  const containerClasses = classnames(styles.container, className);
 
   return (
     <div className={containerClasses}>

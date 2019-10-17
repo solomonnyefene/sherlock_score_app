@@ -18,11 +18,10 @@ const Component = ({ product }) => {
 
   return (
     <PageHeader
-      box
-      showNavigation
-      scoreId={currentScoreId}
-      title={<PageTitle value={`${name} profile`} />}
       actions={actions}
+      scoreId={currentScoreId}
+      showNavigation
+      title={<PageTitle value={`${name} profile`} />}
     />
   );
 };

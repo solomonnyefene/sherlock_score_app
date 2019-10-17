@@ -1,21 +1,21 @@
 import React from 'react';
 import get from 'lodash/get';
+import qs from 'qs';
 import { injectStores } from 'lib/stores';
 import { observer } from 'mobx-react';
-import qs from 'qs';
 
-import PageHeader from 'components/page_header';
-import GlobalSearch from 'features/global_search/containers/index';
 import Button from 'components/button_with_icon';
-import PageTitle from 'components/page_title';
 import Filter from '../breakdown/breakdown_filters';
+import GlobalSearch from 'features/global_search/containers/index';
 import GroupButton from 'components/group_button';
 import Metrics from '../metrics/metrics';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
 import Spreadsheet from '../spreadsheet/spreadsheet';
-import { percentage } from 'util/format';
-import styles from './activation_details.module.scss';
 import Subheading from 'components/subheading';
+import styles from './activation_details.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
+import { percentage } from 'util/format';
 
 const spreadsheetInitialData = {
   criteriaData: [{ id: 0, percentage: 0 }]
@@ -199,12 +199,14 @@ class ActivationDetails extends React.Component {
     const { scope } = this.state;
 
     return (
-      <div css={{
-        alignItems: 'center',
-        display: 'flex',
-        justifyContent: 'space-between',
-        marginBottom: 30
-      }}>
+      <div
+        css={{
+          alignItems: 'center',
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginBottom: 30
+        }}
+      >
         <Subheading>Activation details</Subheading>
         <GroupButton
           onClick={this.handleScopeChange}
@@ -266,28 +268,26 @@ class ActivationDetails extends React.Component {
 
       if (detailsData) {
         const {
+          activation_steps_breakdown: breakdown,
           distribution,
-          activation_steps_breakdown,
+          filtered_total,
           results,
-          total,
-          filtered_total
+          total
         } = detailsData;
 
-        const spreadsheetData = {
+        return {
+          breakdown,
           criteriaData: Object.keys(distribution).map((item, index) => ({
             id: index + 1,
             percentage: percentage(Number(item)),
             value: Number(item)
           })),
-          breakdown: activation_steps_breakdown,
           tableData: {
+            filtered_total,
             results,
-            total,
-            filtered_total
+            total
           }
         };
-
-        return spreadsheetData;
       }
 
       return spreadsheetInitialData;
@@ -306,54 +306,45 @@ class ActivationDetails extends React.Component {
 
     return (
       <div>
-        <ActivationHeading
-          currentScoreId={currentScoreId}
-          headerActions={headerActions}
-          name={name}
+        <PageHeader
+          actions={headerActions}
+          scoreId={currentScoreId}
+          showNavigation
+          title={<PageTitle value={`${name} profile`} />}
         />
         <div className={styles.container}>
           {this.renderHeader()}
           <Filter
-            data={detailsFilter[scope]}
-            segment={selectedSegment}
             count={count[scope]}
-            scope={scope}
-            score={currentScoreId}
+            data={detailsFilter[scope]}
             onClickApply={this.onClickApply}
             onClickClear={this.onClickClear}
+            scope={scope}
+            score={currentScoreId}
+            segment={selectedSegment}
           />
           <Metrics
-            style={{ marginTop: '1em' }}
             data={handleMetricsData()}
             scope={scope}
+            style={{ marginTop: '1rem' }}
           />
           <Spreadsheet
             data={handleSpreadsheetData()}
-            search={search}
+            handleOffset={this.handleOffset}
+            handleSort={this.handleSort}
+            offset={offset}
+            onChangeSpreadsheet={this.handleSpreadsheetChange}
             registerResetFn={this.registerResetFn}
             scope={scope}
             score={currentScoreId}
+            search={search}
             steps={steps || 0}
-            onChangeSpreadsheet={this.handleSpreadsheetChange}
-            handleSort={this.handleSort}
-            handleOffset={this.handleOffset}
-            offset={offset}
           />
         </div>
       </div>
     );
   }
 }
-
-const ActivationHeading = ({ currentScoreId, headerActions, name }) => (
-  <PageHeader
-    actions={headerActions}
-    box
-    scoreId={currentScoreId}
-    showNavigation
-    title={<PageTitle value={`${name} profile`} />}
-  />
-);
 
 const CloseButton = ({ onClick }) => (
   <div css={{ marginRight: 28 }}>

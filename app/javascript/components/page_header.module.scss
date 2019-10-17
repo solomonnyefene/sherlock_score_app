@@ -1,14 +1,11 @@
 @import '../lib/ui_common/score_theme.module.scss';
 
 .container {
-  width: 100%;
-  padding: 0 30px;
+  background-color: $white;
+  box-shadow: 0 4px 3px -3px $lightTextColor;
   box-sizing: border-box;
-
-  &.box {
-    background-color: $white;
-    box-shadow: 0 4px 3px -3px $lightTextColor;
-  }
+  padding: 0 30px;
+  width: 100%;
 }
 
 .title {

@@ -1,30 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import compose from 'lib/compose';
-import { withRouter } from 'react-router-dom';
 import useFetch from 'util/hooks/use_fetch';
+import { withRouter } from 'react-router-dom';
+import GraphAdoptionRate from 'components/kpi';
+import GraphBar from './graph_bar';
+import GroupButton from 'components/group_button';
+import PageHeader from './page_header';
+import Select from 'components/core/select';
+import Selector from 'components/select';
+import Stats from '../../components/show/stats';
+import TableScoped from '../../components/show/table_scoped';
+import Tooltip from 'features/activity/components/show/tooltip';
+import capitalize from 'lodash/capitalize';
+import first from 'lodash/first';
+import last from 'lodash/last';
+import moment from 'moment';
+import scoresStore from 'features/score/stores/stores';
+import styles from './index.module.scss';
 import {
   activityDetailPath,
   adoptionPath,
   eventNamesPath
 } from 'features/activity/routes/helpers';
-import PageHeader from './page_header';
-import styles from './index.module.scss';
-import first from 'lodash/first';
-import last from 'lodash/last';
-import capitalize from 'lodash/capitalize';
-import Selector from 'components/select';
-import GroupButton from 'components/group_button';
-import Select from 'components/core/select';
-import scoresStore from 'features/score/stores/stores';
-import GraphAdoptionRate from 'components/kpi';
-import Tooltip from 'features/activity/components/show/tooltip';
-import Stats from '../../components/show/stats';
-import GraphBar from './graph_bar';
-import TableScoped from '../../components/show/table_scoped';
 import { Identity, Company, Donut } from 'components/new_table/cells';
 import { round, percentage, numeric } from 'util/format';
 import { track } from 'util/track';
-import moment from 'moment';
+
 moment.locale();
 
 const LOOKBACK_OPTIONS = [
@@ -319,7 +320,6 @@ export default compose(withRouter)(props => {
   };
 
   const chartData = adoptionRateOverTime[scope];
-  const scopeLabel = scope === GROUP ? 'accounts' : 'users';
   const current = last(chartData);
   const previous = first(chartData);
   const metric = current ? percentage(current.adoptionRate) : '';
@@ -332,59 +332,53 @@ export default compose(withRouter)(props => {
 
   const Body = () => (
     <div className={styles.body}>
-      <div>
-        <GraphAdoptionRate
-          modal
-          color="#053692"
-          kpis={[
-            {
-              current: current && current.adoptionRate,
-              dataKey: 'adoptionRate',
-              deltaLabel: lookback.key === -1 ? '90 days ago' : lookback.ago,
-              description,
-              formatter: val => percentage(val),
-              graph: hideOverTime ? null : adoptionRateOverTime[scope],
-              icon: 'equals',
-              loading: isLoading,
-              metric,
-              previous: isLoading ? null : previous && previous.adoptionRate,
-              range: [0, 1],
-              ticks: [0, 0.25, 0.5, 0.75, 1],
-              title: `${scope === GROUP ? 'Account' : 'User'} adoption rate`,
-              tooltip: Tooltip,
-              xAxisDataKey: 'daysAgo',
-              xAxisFormatter: payload => payload.value
-            }
-          ]}
+      <GraphAdoptionRate
+        activeKpi={0}
+        color="#053692"
+        dataKeyXAxis="daysAgo"
+        kpis={[
+          {
+            current: current && current.adoptionRate,
+            dataKey: 'adoptionRate',
+            deltaLabel: lookback.key === -1 ? '90 days ago' : lookback.ago,
+            description,
+            formatter: val => percentage(val),
+            graph: hideOverTime ? null : adoptionRateOverTime[scope],
+            icon: 'equals',
+            loading: isLoading,
+            metric,
+            previous: isLoading ? null : previous && previous.adoptionRate,
+            range: [0, 1],
+            ticks: [0, 0.25, 0.5, 0.75, 1],
+            title: `${scope === GROUP ? 'Account' : 'User'} adoption rate`,
+            tooltip: Tooltip,
+            xAxisDataKey: 'daysAgo',
+            xAxisFormatter: payload => payload.value
+          }
+        ]}
+        lookback={lookback}
+        modal
+      />
+      <Stats scope={scope} lookup={details[scope]} />
+      {!hideOverTime && details[scope] ? (
+        <GraphOverTime
+          eventsOverTime={details[scope].eventsOverTime}
           lookback={lookback}
-          dataKeyXAxis="daysAgo"
-          activeKpi={0}
+          scopeOverTime={details[scope].overTime}
+          scope={scope}
         />
-      </div>
-      <div>
-        <Stats scope={scope} lookup={details[scope]} />
-      </div>
-      <div>
-        {!hideOverTime && details[scope] ? (
-          <GraphOverTime
-            eventsOverTime={details[scope].eventsOverTime}
-            lookback={lookback}
-            scopeOverTime={details[scope].overTime}
-            scope={scope}
-          />
-        ) : null}
-      </div>
+      ) : null}
       {details[scope] && <TopScoped />}
     </div>
   );
 
   return (
-    <div>
+    <>
       <PageHeader product={product} />
       <div className={styles.container}>
         <Header />
         <Body />
       </div>
-    </div>
+    </>
   );
 });

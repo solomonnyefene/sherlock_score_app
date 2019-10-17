@@ -1,16 +1,16 @@
-import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
-import { observer } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
+import React from 'react';
 import map from 'lodash/map';
 import noop from 'lodash/noop';
+import { observer } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
-import styles from './index.module.scss';
-import Card from 'components/card';
-import Button from 'components/button_with_icon';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
 import AlertsTable from 'features/alerts/containers/index/alerts_table';
+import Button from 'components/button_with_icon';
+import Card from 'components/card';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import styles from './index.module.scss';
 import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 import { track } from 'util/track';
 
@@ -80,11 +80,10 @@ class Index extends React.Component {
     const { alerts, loading, toggleLive, deleteAlert } = this.props;
 
     return (
-      <Fragment>
+      <>
         <PageHeader
-          box
-          title={<PageTitle value="Alerts" />}
           actions={[this.renderNewButton()]}
+          title={<PageTitle value="Alerts" />}
         />
         <div className={styles.container}>
           <Card className={styles.tableCard}>
@@ -110,7 +109,7 @@ class Index extends React.Component {
             )}
           </Card>
         </div>
-      </Fragment>
+      </>
     );
   }
 }

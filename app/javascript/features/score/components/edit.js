@@ -1,19 +1,18 @@
-import React, { Fragment, Component } from 'react';
 import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
-import Tabs from 'components/tabs';
-import Notice from 'components/core/notice';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import Button from 'components/button_with_icon';
-import UserActivation from 'features/activation/containers/index/user_activation';
 import AccountActivation from 'features/activation/containers/index/account_activation';
+import Button from 'components/button_with_icon';
+import Dialog from 'components/dialog';
 import EventsAndWeights from 'features/score/components/events_and_weights';
 import GlobalFilter from 'features/score/containers/global_filter';
 import Loading from 'components/loading';
-import Dialog from 'components/dialog';
-
+import Notice from 'components/core/notice';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import Tabs from 'components/tabs';
+import UserActivation from 'features/activation/containers/index/user_activation';
 import style from './edit.module.scss';
 
 const CONFIRMATION_MESSAGE =
@@ -156,9 +155,8 @@ class Edit extends Component {
 
     return (
       <PageHeader
-        box
-        className={style.pageHeader}
         actions={this.getHeaderActions()}
+        className={style.pageHeader}
         title={
           <PageTitle
             editable
@@ -228,7 +226,7 @@ class Edit extends Component {
     }
 
     return (
-      <Fragment>
+      <>
         {this.renderHeader()}
         <div className={style.container}>
           {error && <Notice type="error" message={error} />}
@@ -241,7 +239,7 @@ class Edit extends Component {
           onConfirm={() => this.handleDelete()}
           onClose={() => this.setState({ openDeleteConfirmation: false })}
         />
-      </Fragment>
+      </>
     );
   }
 }

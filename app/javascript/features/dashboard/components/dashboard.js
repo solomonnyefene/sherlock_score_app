@@ -5,20 +5,20 @@ import moment from 'moment';
 import { withRouter } from 'react-router-dom';
 
 import ActiveUsers from 'features/dashboard/containers/active_users';
-import Score from 'features/dashboard/containers/score';
-import TopUsers from 'features/dashboard/containers/top_users';
-import TopAccounts from 'features/dashboard/containers/top_accounts';
-import RedHotUsers from 'features/dashboard/containers/red_hot_users';
-import RedHotAccounts from 'features/dashboard/containers/red_hot_accounts';
+import Banner from 'components/banner';
 import ConfigureAccounts from 'features/dashboard/containers/configure_accounts';
 import GlobalSearch from 'features/global_search/containers/index';
-import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
-import Banner from 'components/banner';
-import { score } from 'util/format';
+import PageTitle from 'components/page_title';
+import RedHotAccounts from 'features/dashboard/containers/red_hot_accounts';
+import RedHotUsers from 'features/dashboard/containers/red_hot_users';
+import Score from 'features/dashboard/containers/score';
+import TopAccounts from 'features/dashboard/containers/top_accounts';
+import TopUsers from 'features/dashboard/containers/top_users';
 import styles from 'features/dashboard/components/dashboard.module.scss';
 import theme from 'lib/ui_common/score_theme.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
+import { score } from 'util/format';
 
 @withRouter
 @observer
@@ -57,13 +57,12 @@ class Dashboard extends Component {
     const integratedConnections = Boolean(data && data.integrated_connections);
 
     return (
-      <div>
+      <>
         <PageHeader
-          box
-          showNavigation
-          scoreId={scoreId}
-          title={<PageTitle value={`${name} profile`} />}
           actions={this.getHeaderActions()}
+          scoreId={scoreId}
+          showNavigation
+          title={<PageTitle value={`${name} profile`} />}
         />
         <div className={styles.container}>
           <h4 className={styles.kpiTitle}>Main KPIs</h4>
@@ -103,7 +102,7 @@ class Dashboard extends Component {
             />
           )}
         </div>
-      </div>
+      </>
     );
   }
 }

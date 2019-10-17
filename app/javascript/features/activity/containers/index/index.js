@@ -1,24 +1,24 @@
 import React from 'react';
+import find from 'lodash/find';
+import map from 'lodash/map';
+import orderBy from 'lodash/orderBy';
 import { injectStores } from 'lib/stores';
 import { withRouter } from 'react-router-dom';
-import map from 'lodash/map';
-import find from 'lodash/find';
-import orderBy from 'lodash/orderBy';
 
 import GlobalSearch from 'features/global_search/containers/index';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import GroupButton from 'components/group_button';
-import Select from 'components/select';
-import TooltipButton from 'components/core/tooltip_button';
-import TabbedMetric from 'components/tabbed_metric';
-import Index from 'features/activity/components/index/index';
 import GraphBar from 'features/activity/components/index/events_graph_bar';
-import styles from './index.module.scss';
+import GroupButton from 'components/group_button';
+import Index from 'features/activity/components/index/index';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import Select from 'components/select';
+import TabbedMetric from 'components/tabbed_metric';
+import TooltipButton from 'components/core/tooltip_button';
 import lookup from 'decorators/simple_lookup';
-import { track } from 'util/track';
-import { round, percentage } from 'util/format';
+import styles from './index.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
+import { round, percentage } from 'util/format';
+import { track } from 'util/track';
 
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
@@ -292,11 +292,10 @@ export default class EventsIndexContainer extends React.Component {
     return (
       <div>
         <PageHeader
-          box
-          showNavigation
-          scoreId={currentScoreId}
-          title={<PageTitle value={`${name} profile`} />}
           actions={this.getHeaderActions()}
+          scoreId={currentScoreId}
+          showNavigation
+          title={<PageTitle value={`${name} profile`} />}
         />
         <div className={styles.container}>
           {this.renderHeader()}

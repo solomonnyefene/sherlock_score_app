@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import find from 'lodash/find';
 import isFunction from 'lodash/isFunction';
@@ -248,7 +248,7 @@ class Index extends React.Component {
     if (showCreateSegment) return this.renderCreateSegment();
 
     return (
-      <React.Fragment>
+      <>
         <ToggleMenu
           toggleMenu={this.toggleMenu}
           menuOpen={this.state.menuOpen}
@@ -284,7 +284,7 @@ class Index extends React.Component {
             </TabbedView.View>
           </TabbedView>
         </Card>
-      </React.Fragment>
+      </>
     );
   }
 
@@ -300,10 +300,9 @@ class Index extends React.Component {
     } = this.props;
 
     return (
-      <Fragment>
+      <>
         <PageHeader
           actions={this.getHeaderActions()}
-          box
           scoreId={scoreId}
           showNavigation
           title={<PageTitle value={`${scoreName} profile`} />}
@@ -331,7 +330,7 @@ class Index extends React.Component {
             {this.renderContent()}
           </div>
         </div>
-      </Fragment>
+      </>
     );
   }
 }

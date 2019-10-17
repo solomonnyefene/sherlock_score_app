@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import { useBoolean, useInput } from 'react-hanger';
 import map from 'lodash/map';
 import isNil from 'lodash/isNil';
@@ -310,8 +310,14 @@ const Details = ({
   };
 
   return (
-    <Fragment>
+    <>
       <PageHeader
+        actions={[
+          <ReturnButton key="return-button" />,
+          !isNewAlert && <MoreActionsButton key="more-actions-button" />,
+          !isNewAlert && !isEdit && <LiveButton key="live-button" />,
+          <SaveButton key="save-button" />
+        ]}
         title={
           <PageTitle
             placeholder="Name your alert"
@@ -320,12 +326,6 @@ const Details = ({
             {...alertTitle.bind}
           />
         }
-        actions={[
-          <ReturnButton key="return-button" />,
-          !isNewAlert && <MoreActionsButton key="more-actions-button" />,
-          !isNewAlert && !isEdit && <LiveButton key="live-button" />,
-          <SaveButton key="save-button" />
-        ]}
       />
       <div className={styles.container}>
         <div className={styles.sidebar}>
@@ -359,7 +359,7 @@ const Details = ({
           />
         </div>
       </div>
-    </Fragment>
+    </>
   );
 };
 
