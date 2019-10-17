@@ -22,6 +22,15 @@ module InternalSegmentTracker
     batch(track_event_requests(CONNECTED_TO_SEGMENT_EVENT, user_ids))
   end
 
+  def self.group_requests(group_id, traits, user_id = nil)
+    {
+      groupId: group_id.to_s,
+      traits: traits,
+      type: 'group',
+      userId: user_id
+    }.compact
+  end
+
   def self.received_data(user_ids)
     batch(track_event_requests(RECEIVED_DATA_EVENT, user_ids))
   end
@@ -44,16 +53,6 @@ module InternalSegmentTracker
     request(:post, 'v1/batch', batch: requests)
   end
   private_class_method :batch
-
-  def self.group_requests(group_id, traits, user_id = nil)
-    {
-      type: 'group',
-      userId: user_id,
-      groupId: group_id.to_s,
-      traits: traits
-    }.compact
-  end
-  private_class_method :group_requests
 
   def self.track_event_requests(event, user_ids)
     user_ids.map do |user_id|
