@@ -2377,4 +2377,46 @@ RSpec.describe Query::Users do
       ]
     end
   end
+
+  describe '#recently_disengaged' do
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:user1) do
+      fixtures
+        .user('123', 1)
+        .profiles(profile)
+        .calculations(profile, score_trend_slope_7d: -0.1)
+    end
+    let!(:user2) do
+      fixtures
+        .user('456', 2)
+        .profiles(profile)
+        .calculations(profile, score_trend_slope_7d: -1)
+    end
+    let!(:user3) do
+      fixtures
+        .user('789', 3)
+        .profiles(profile)
+    end
+    let(:product) { create(:product) }
+
+    subject do
+      factory.users(
+        desc: false,
+        order_by: :score_trend_slope_7d,
+        profile_id: profile.id,
+        recently_disengaged: true,
+        include: {
+          id: true,
+          score_trend_slope_7d: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    it do
+      should eq [
+        { id: user2.id, score_trend_slope_7d: -1.0 },
+        { id: user1.id, score_trend_slope_7d: -0.10000000149011612 }
+      ]
+    end
+  end
 end

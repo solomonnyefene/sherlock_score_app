@@ -376,6 +376,7 @@ module Query
       select << newly_active_user_list if include?(:newly_active_user_list)
       select << newly_inactive_user_list if include?(:newly_inactive_user_list)
       select << recently_engaged_user_list if include?(:recently_engaged_user_list)
+      select << recently_disengaged_user_list if include?(:recently_disengaged_user_list)
 
       select
     end
@@ -539,6 +540,7 @@ module Query
       joins << newly_active_user_list_join if include?(:newly_active_user_list)
       joins << newly_inactive_user_list_join if include?(:newly_inactive_user_list)
       joins << recently_engaged_user_list_join if include?(:recently_engaged_user_list)
+      joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
 
       joins
     end
@@ -632,6 +634,33 @@ module Query
           FROM (#{users.sql}) u
           GROUP BY group_id
         ) recently_engaged_users_by_group ON recently_engaged_users_by_group.group_id = groups.id]
+    end
+
+    def recently_disengaged_user_list
+      'recently_disengaged_user_list'
+    end
+
+    def recently_disengaged_user_list_join
+      users = Users.new(
+        limit: 3,
+        desc: false,
+        order_by: :score_trend_slope_7d,
+        profile_id: @options[:profile_id],
+        recently_disengaged: true,
+        timezone: @options[:timezone],
+        include: {
+          email: true,
+          group_id: true,
+          name: true
+        }
+      )
+
+      @args.concat(users.args)
+      %[LEFT JOIN (
+          SELECT GROUP_CONCAT(IF(name IS NULL OR name = '', email, name)) recently_disengaged_user_list, group_id
+          FROM (#{users.sql}) u
+          GROUP BY group_id
+        ) recently_disengaged_users_by_group ON recently_disengaged_users_by_group.group_id = groups.id]
     end
 
     def newly_active_user_list

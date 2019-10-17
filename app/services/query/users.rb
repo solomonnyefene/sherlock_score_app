@@ -624,6 +624,7 @@ module Query
       where << newly_active if options?(:newly_active)
       where << newly_inactive if options?(:newly_inactive)
       where << recently_engaged if options?(:recently_engaged)
+      where << recently_disengaged if options?(:recently_disengaged)
 
       where
     end
@@ -685,6 +686,7 @@ module Query
     def requires_user_calculations?
       options?(:newly_active,
                :newly_inactive,
+               :recently_disengaged,
                :recently_engaged)
     end
 
@@ -718,6 +720,19 @@ module Query
         user_calculations.score_trend_slope_7d IS NULL,
         FALSE,
         user_calculations.score_trend_slope_7d > 0))]
+    end
+
+    # Private: Define a filter for recently disengaged users.
+    #
+    #          A user is recently disengaged if their 7 day score is trending
+    #          negatively.
+    #
+    # Returns String
+    def recently_disengaged
+      %[(IF(
+        user_calculations.score_trend_slope_7d IS NULL,
+        FALSE,
+        user_calculations.score_trend_slope_7d < 0))]
     end
 
     def display_name

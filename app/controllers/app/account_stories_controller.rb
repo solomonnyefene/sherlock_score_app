@@ -22,6 +22,7 @@ module App
             name: true,
             newly_active_user_list: true,
             newly_inactive_user_list: true,
+            recently_disengaged_user_list: true,
             recently_engaged_user_list: true,
             score: true,
             score_trend_slope_30d: true,

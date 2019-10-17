@@ -2658,7 +2658,7 @@ RSpec.describe Query::Groups do
     let!(:inactive_user) do
       fixtures
         .user('inactive', 1)
-        .calculations(profile, score_last_period: 1)
+        .calculations(profile, score_last_period: 1, score_trend_slope_7d: -1)
         .group(group)
         .profiles(profile)
         .traits(name: 'Inactive')
@@ -2722,6 +2722,20 @@ RSpec.describe Query::Groups do
       end
 
       it { should eq 'Engaged User,another@example.com' }
+    end
+
+    describe 'recently_disengaged_user_list' do
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            recently_disengaged_user_list: true
+          }
+        ).map(&:symbolize_keys).first[:recently_disengaged_user_list]
+      end
+
+      it { should eq 'Inactive' }
     end
   end
 end

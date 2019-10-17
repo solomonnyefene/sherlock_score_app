@@ -12,6 +12,7 @@
   name: @account[:name],
   newly_active_user_list: @account[:newly_active_user_list]&.split(','),
   newly_inactive_user_list: @account[:newly_inactive_user_list]&.split(','),
+  recently_disengaged_user_list: @account[:recently_disengaged_user_list]&.split(','),
   recently_engaged_user_list: @account[:recently_engaged_user_list]&.split(','),
   score: @account[:score],
   score_trend_slope_30d: @account[:score_trend_slope_30d],

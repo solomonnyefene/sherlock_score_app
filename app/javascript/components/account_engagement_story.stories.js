@@ -11,7 +11,7 @@ export const AccountEngagementStory = () => (
       'Andrew McCollum'
     ])}
     mostEngagedUserName={text('Most Engaged User', 'Derek Skaletsky')}
-    newlyDisengagedUsers={array('NewlyDisengagedUsers', [
+    recentlyDisengagedUsers={array('Recently Disengaged Users', [
       'Mark Zuckerberg',
       'Andrew McCollum'
     ])}
