@@ -884,5 +884,9 @@ module Query
     def activation_filter
       "#{completed_steps} IN (#{@options[:activation_filter].join(',')})"
     end
+
+    def filter_by_segmentation?
+      @options[:segmentation_trait_id] || @options[:segmentation_trait_value_id]
+    end
   end
 end
