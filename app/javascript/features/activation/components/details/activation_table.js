@@ -73,8 +73,6 @@ const ActivationTable = props => {
     ];
   };
 
-  const columns = [...getColumns(), ...customTraits];
-
   const label = scope === 'account' ? 'account' : 'user';
 
   if (isLoading) {
@@ -96,7 +94,7 @@ const ActivationTable = props => {
         &nbsp;&nbsp;of {label}s
       </Header>
       <Table
-        columns={columns}
+        columns={getColumns()}
         data={accounts}
         sortable
         onSortedChange={onHandleSort}
