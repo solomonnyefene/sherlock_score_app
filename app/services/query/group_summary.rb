@@ -38,6 +38,11 @@ module Query
         # Only include groups that are part of this segment
         segment_id: nil,
 
+        # Segmentation breakdown
+        segmentation_trait_id: nil,
+        segmentation_trait_value_id: nil,
+        segmentation_limit: 9,
+
         include: {
           activation_steps: false,
           active_groups: true,
@@ -84,6 +89,9 @@ module Query
         steps_exclude: @options[:steps_exclude],
         steps_include: @options[:steps_include],
         timezone: @options[:timezone],
+        segmentation_trait_id: @options[:segmentation_trait_id],
+        segmentation_trait_value_id: @options[:segmentation_trait_value_id],
+        segmentation_limit: @options[:segmentation_limit],
         include: {
           activation_rate: include?(:avg_activation_rate),
           activation_steps: include?(:avg_activation_steps),
