@@ -1,20 +1,20 @@
 import React, { useState, useEffect } from 'react';
+import { inject } from 'mobx-react';
 import { toJS } from 'mobx';
 
-import { percentage } from 'util/format';
 import BarCard from 'components/bar_card/components/card';
-import { injectStores } from 'lib/stores';
+import Subheading from 'components/subheading';
+import { percentage } from 'util/format';
 
-const stores = {
-  activationsStore: 'activationsStore'
-};
-
-const CriteriaList = ({ activationsStore, scope, score, breakdown }) => {
+const CriteriaList = ({ activationsStore, breakdown, scope, score }) => {
   const [data, setData] = useState([]);
 
-  useEffect(() => {
-    loadActivations();
-  }, [score, scope, breakdown]);
+  useEffect(
+    () => {
+      loadActivations();
+    },
+    [score, scope, breakdown]
+  );
 
   const loadActivations = () => {
     activationsStore.activations.loadActivations(score.id).then(response => {
@@ -24,8 +24,8 @@ const CriteriaList = ({ activationsStore, scope, score, breakdown }) => {
           ? percentage(breakdown[`avg_activation_step_${index}`])
           : '-',
         info: {
-          type: 'activation_criteria',
-          filter: item
+          filter: item,
+          type: 'activation_criteria'
         }
       }));
 
@@ -34,34 +34,32 @@ const CriteriaList = ({ activationsStore, scope, score, breakdown }) => {
   };
 
   return (
-    <div>
+    <>
       <Header>Activation criteria breakdown</Header>
       {data &&
         data.map((item, index) => (
           <BarCard
-            key={`barcard-${index}`}
-            style={{ marginBottom: '1em' }}
             data={item}
+            key={`barcard-${index}`}
             scope={scope}
+            style={{ marginBottom: '1rem' }}
           />
         ))}
-    </div>
+    </>
   );
 };
 
 const Header = props => (
-  <h4
+  <Subheading
     css={{
-      fontFamily: "'Proxima Nova', 'Lato', sans-serif",
-      borderBottom: '2px',
-      borderBottomWidth: '2px',
-      borderBottomColor: '#dddddd',
+      borderBottomColor: '#ddd',
       borderBottomStyle: 'solid',
-      marginBottom: '1em',
-      padding: '1.5em 0'
+      borderBottomWidth: 2,
+      marginBottom: '1rem',
+      padding: '1.1rem 0'
     }}
     {...props}
   />
 );
 
-export default injectStores(stores)(CriteriaList);
+export default inject(['activationsStore'])(CriteriaList);
