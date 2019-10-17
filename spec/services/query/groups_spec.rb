@@ -2641,7 +2641,7 @@ RSpec.describe Query::Groups do
     let!(:user1) do
       fixtures
         .user('123', 3)
-        .calculations(profile, score: 0.2)
+        .calculations(profile, score: 0.2, score_trend_slope_7d: 0.4)
         .calculations(another_profile, score: 1)
         .group(group)
         .profiles(profile, another_profile)
@@ -2650,7 +2650,7 @@ RSpec.describe Query::Groups do
     let!(:user2) do
       fixtures
         .user('456', 2)
-        .calculations(profile, score: 1)
+        .calculations(profile, score: 1, score_trend_slope_7d: 0.3)
         .group(group)
         .profiles(profile)
         .traits(name: 'Engaged User')
@@ -2708,6 +2708,20 @@ RSpec.describe Query::Groups do
       end
 
       it { should eq 'Inactive' }
+    end
+
+    describe 'recently_engaged_user_list' do
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            recently_engaged_user_list: true
+          }
+        ).map(&:symbolize_keys).first[:recently_engaged_user_list]
+      end
+
+      it { should eq 'Engaged User,another@example.com' }
     end
   end
 end

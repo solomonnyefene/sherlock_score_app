@@ -16,32 +16,34 @@ import { withGatekeeper } from 'components/with_gatekeeper';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// accountName         - A String for the account name.
-// activationRate      - A Float for the percentage of complete activation steps
-//                       for a user, eg. 0.5.
-// activeUserChange    - An Integer of the change in active user count since the
-//                       last period.
-// adoptionRateAllTime - A Float for the adoption rate of scored events since we
-//                       started tracking this account.
-// adoptionRateRecent  - A Float for the adoption rate of scored events for the
-//                       scoring period.
-// firstSeen           - An Integer of the createdAt timestamp for a user in
-//                       microseconds.
-// incompleteSteps     - An Array of Strings representing the incomplete steps
-//                       for the account activation.
-// lastSeen            - A String of the date user last seen the app, with
-//                       format YYYY-MM-DD.
-// mostEngagedUserName - A String for the name of the most engaged user.
-// newlyActiveUsers    - An Array of Strings for the names/emails of users who
-//                       were newly active in the current scoring period.
-// newlyInactiveUsers  - An Array of Strings for the names/emails of users who
-//                       were newly inactive in the current scoring period.
-// score               - A Float of the most recent engagement score, eg. 0.5.
-// scoreLookback       - An Integer of the score lookback (7, 30 or 60).
-// scoreTrendSlope30d  - A Float representing the trend of the score over the
-//                       last 30 days.
-// scoreTrendSlope7d   - A Float representing the trend of the score over the
-//                       last 7 days.
+// accountName          - A String for the account name.
+// activationRate       - A Float for the percentage of complete activation steps
+//                        for a user, eg. 0.5.
+// activeUserChange     - An Integer of the change in active user count since the
+//                        last period.
+// adoptionRateAllTime  - A Float for the adoption rate of scored events since we
+//                        started tracking this account.
+// adoptionRateRecent   - A Float for the adoption rate of scored events for the
+//                        scoring period.
+// firstSeen            - An Integer of the createdAt timestamp for a user in
+//                        microseconds.
+// incompleteSteps      - An Array of Strings representing the incomplete steps
+//                        for the account activation.
+// lastSeen             - A String of the date user last seen the app, with
+//                        format YYYY-MM-DD.
+// mostEngagedUserName  - A String for the name of the most engaged user.
+// newlyActiveUsers     - An Array of Strings for the names/emails of users who
+//                        were newly active in the current scoring period.
+// newlyInactiveUsers   - An Array of Strings for the names/emails of users who
+//                        were newly inactive in the current scoring period.
+// recentlyEngagedUsers - An Array of Strings for the names/emails of users
+//                        who were recently engaged in the last 7 days.
+// score                - A Float of the most recent engagement score, eg. 0.5.
+// scoreLookback        - An Integer of the score lookback (7, 30 or 60).
+// scoreTrendSlope30d   - A Float representing the trend of the score over the
+//                        last 30 days.
+// scoreTrendSlope7d    - A Float representing the trend of the score over the
+//                        last 7 days.
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
@@ -57,6 +59,7 @@ export const StoriesAccountSummary = ({
   mostEngagedUserName,
   newlyActiveUsers,
   newlyInactiveUsers,
+  recentlyEngagedUsers,
   score,
   scoreLookback,
   scoreTrendSlope30d,
@@ -101,6 +104,7 @@ export const StoriesAccountSummary = ({
                       mostEngagedUserName,
                       newlyActiveUsers,
                       newlyInactiveUsers,
+                      recentlyEngagedUsers,
                       score,
                       scoreLookback,
                       scoreTrendSlope30d,
@@ -488,6 +492,7 @@ const Component = ({ accountId, scoreId }) => {
             mostEngagedUserName: data.most_engaged_user_name,
             newlyActiveUsers: data.newly_active_user_list,
             newlyInactiveUsers: data.newly_inactive_user_list,
+            recentlyEngagedUsers: data.recently_engaged_user_list,
             score: data.score,
             scoreLookback: data.lookback,
             scoreTrendSlope30d: data.score_trend_slope_30d,

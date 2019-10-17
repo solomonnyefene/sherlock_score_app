@@ -390,7 +390,7 @@ module Query
         )
       end
 
-      if options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS)
+      if !requires_user_calculations? && (options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS))
         @args << @options[:profile_id]
         joins << %(
           LEFT JOIN user_calculations
@@ -399,7 +399,7 @@ module Query
         )
       end
 
-      joins << newly_active_join if options?(:newly_active, :newly_inactive)
+      joins << user_calculations_join if requires_user_calculations?
 
       if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
@@ -623,6 +623,7 @@ module Query
       where << activation_filter if @options[:activation_filter]
       where << newly_active if options?(:newly_active)
       where << newly_inactive if options?(:newly_inactive)
+      where << recently_engaged if options?(:recently_engaged)
 
       where
     end
@@ -681,7 +682,13 @@ module Query
         )]
     end
 
-    def newly_active_join
+    def requires_user_calculations?
+      options?(:newly_active,
+               :newly_inactive,
+               :recently_engaged)
+    end
+
+    def user_calculations_join
       @args << @options[:profile_id]
       %(
         INNER JOIN user_calculations
@@ -698,6 +705,19 @@ module Query
       %[(IF(user_calculations.score IS NULL, TRUE, user_calculations.score = 0)
           && IF(user_calculations.score_last_period IS NULL, FALSE, user_calculations.score_last_period > 0)
         )]
+    end
+
+    # Private: Define a filter for recently engaged users.
+    #
+    #          A user is recently engaged if their 7 day score is trending
+    #          positively.
+    #
+    # Returns String
+    def recently_engaged
+      %[(IF(
+        user_calculations.score_trend_slope_7d IS NULL,
+        FALSE,
+        user_calculations.score_trend_slope_7d > 0))]
     end
 
     def display_name
@@ -788,6 +808,7 @@ module Query
                  :newly_active,
                  :newly_inactive,
                  :profile_only,
+                 :recently_engaged,
                  :segment_id)
     end
 

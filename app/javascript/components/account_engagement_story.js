@@ -19,9 +19,6 @@ import { StoryItem } from './story_item';
 // adoptionRateRecent   - A Float for the adoption rate of scored events for the
 //                        scoring period.
 // mostEngagedUserName  - A String for the name of the most engaged user.
-// newlyEngagedUsers    - An Array of Strings containing the names/emails of the
-//                        users who were newly engaged in the current scoring
-//                        period.
 // newlyDisengagedUsers - An Array of Strings containing the names/emails of the
 //                        users who were newly disengaged in the current scoring
 //                        period.
@@ -31,6 +28,8 @@ import { StoryItem } from './story_item';
 // newlyInactiveUsers   - An Array of Strings containing the names/emails of the
 //                        users who were newly inactive in the current scoring
 //                        period.
+// recentlyEngagedUsers - An Array of Strings containing the names/emails of the
+//                        users who were recentlt engaged in the last 7 days.
 // score                - A Float of the current engagement score, eg. 0.5.
 // scoreLookback        - An Integer of the score lookback (7, 30 or 60).
 // scoreTrendSlope30d   - A Float representing the trend of the score over the
@@ -47,10 +46,10 @@ export const AccountEngagementStory = ({
   adoptionRateAllTime,
   adoptionRateRecent,
   mostEngagedUserName,
-  newlyEngagedUsers = [],
   newlyDisengagedUsers = [],
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
+  recentlyEngagedUsers = [],
   score,
   scoreLookback,
   scoreTrendSlope30d,
@@ -82,15 +81,15 @@ export const AccountEngagementStory = ({
       <Body>
         {trend === 'stable'
           ? adoptionRateText({
-              scoreLookback,
-              adoptionRateRecent,
               adoptionRateAllTime,
-              eventsNotTriggered
+              adoptionRateRecent,
+              eventsNotTriggered,
+              scoreLookback
             })
           : userEngagementText({
-              trend,
-              newlyEngagedUsers,
-              newlyDisengagedUsers
+              newlyDisengagedUsers,
+              recentlyEngagedUsers,
+              trend
             })}
       </Body>
       <Body>
@@ -244,9 +243,8 @@ const trendText = {
   }
 };
 
-const userTrendState = activeUserChange => {
-  return activeUserChange < 0 ? 'growing' : 'shrinking';
-};
+const userTrendState = activeUserChange =>
+  activeUserChange < 0 ? 'growing' : 'shrinking';
 
 const userTrendText = {
   decreasing: {
@@ -280,10 +278,10 @@ const userTrendText = {
 };
 
 const adoptionRateText = ({
-  scoreLookback,
-  adoptionRateRecent,
   adoptionRateAllTime,
-  eventsNotTriggered
+  adoptionRateRecent,
+  eventsNotTriggered,
+  scoreLookback
 }) => [
   `The account's all-time adoption rate is ${adoptionRateAllTime}`,
   ` and ${adoptionRateRecent} over the last ${scoreLookback} days`,
@@ -295,19 +293,19 @@ const adoptionRateText = ({
 ];
 
 const userEngagementText = ({
-  trend,
-  newlyEngagedUsers,
-  newlyDisengagedUsers
+  newlyDisengagedUsers,
+  recentlyEngagedUsers,
+  trend
 }) => {
-  const engagedUsers = {
+  const users = {
     decreasing: newlyDisengagedUsers,
-    increasing: newlyEngagedUsers,
+    increasing: recentlyEngagedUsers,
     stable: []
   }[trend];
-  if (!engagedUsers || !engagedUsers.length) return null;
+  if (!users || !users.length) return null;
   return [
-    <Steps steps={engagedUsers} />,
-    engagedUsers.length > 1 ? ' has ' : ' have ',
+    <Steps steps={users} />,
+    users.length > 1 ? ' has ' : ' have ',
     'become much',
     trend === 'increasing' ? ' more ' : ' less ',
     'engaged recently.'
