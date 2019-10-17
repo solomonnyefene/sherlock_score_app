@@ -1,14 +1,19 @@
+
+import React, { useEffect, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import API from '../api';
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
-import React, { useEffect, useState } from 'react';
 import Subheading from 'components/subheading';
 import moment from 'moment';
+import { css } from './styling';
 import { AccountEngagementStory } from './account_engagement_story';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { UserContext } from '../index';
 import { withGatekeeper } from 'components/with_gatekeeper';
+import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -77,107 +82,212 @@ export const StoriesAccountSummary = ({
   return (
     <StoryContainer>
       <>
-        <Container>
-          <StoryHeading>Account Story</StoryHeading>
-          <Body css={{ flexGrow: 1 }}>
-            {!expanded &&
-              'Get insights and actionable tips on improving this account.'}
-          </Body>
+        <Header>
+          <span style={{ display: 'flex', alignItems: 'center' }}>
+            <Image src={sherlockIcon} />
+            <HeaderContent>
+              <Title>
+                Welcome, my friend. I've prepared some insights on this account
+                for you.
+              </Title>
+              <Text>
+                This is one of your newer accounts, and it's an interesting
+                story.
+              </Text>
+            </HeaderContent>
+          </span>
           <Button
-            onClick={() => setExpanded(!expanded)}
+            varienty="primary"
+            key="edit-score-save"
             icon="expand-alt"
-            varienty="outline"
+            text={expanded ? 'Hide story' : 'View story'}
+            onClick={() => setExpanded(!expanded)}
+            css={{
+              backgroundColor: '#FFC600',
+              flexDirection: 'row-reverse',
+              span: { marginRight: '1rem' },
+              svg: { marginRight: '0 !important;' }
+            }}
           />
-        </Container>
+        </Header>
         {expanded && (
-          <Container>
-            <StoryList>
-              {activity === 'active' ? (
-                <>
-                  <TenureAndActivation
-                    activation={activation}
-                    incompleteSteps={incompleteSteps}
+          <>
+            <ListContainer>
+              <StoryList>
+                {activity === 'active' ? (
+                  <>
+                    <TenureAndActivation
+                      activation={activation}
+                      incompleteSteps={incompleteSteps}
+                      tenure={tenure}
+                    />
+                    <AccountEngagementStory
+                      {...{
+                        activeUserChange,
+                        adoptionRateAllTime,
+                        adoptionRateRecent,
+                        mostEngagedUserName,
+                        newlyActiveUsers,
+                        newlyInactiveUsers,
+                        score,
+                        scoreLookback,
+                        scoreTrendSlope30d,
+                        scoreTrendSlope7d,
+                        tenure
+                      }}
+                    />
+                  </>
+                ) : (
+                  <Inactive
+                    accountName={accountName}
+                    activity={activity}
+                    inactiveFor={inactiveFor}
+                    lastActiveUser={lastActiveUser}
+                    lastSeen={lastSeen}
                     tenure={tenure}
+                    topEvents90Days={topEvents90Days}
+                    topEventsAllTime={topEventsAllTime}
                   />
-                  <AccountEngagementStory
-                    {...{
-                      activeUserChange,
-                      adoptionRateAllTime,
-                      adoptionRateRecent,
-                      mostEngagedUserName,
-                      newlyActiveUsers,
-                      newlyInactiveUsers,
-                      recentlyDisengagedUsers,
-                      recentlyEngagedUsers,
-                      score,
-                      scoreLookback,
-                      scoreTrendSlope30d,
-                      scoreTrendSlope7d,
-                      tenure
-                    }}
-                  />
-                </>
-              ) : (
-                <Inactive
-                  accountName={accountName}
-                  activity={activity}
-                  inactiveFor={inactiveFor}
-                  lastActiveUser={lastActiveUser}
-                  lastSeen={lastSeen}
-                  tenure={tenure}
-                  topEvents90Days={topEvents90Days}
-                  topEventsAllTime={topEventsAllTime}
-                />
-              )}
-            </StoryList>
-          </Container>
+                )}
+              </StoryList>
+            </ListContainer>
+            <Footer onClick={() => setExpanded(false)}>
+              Hide story{' '}
+              <FontAwesomeIcon
+                icon="compress-alt"
+                css={{ height: '14px', marginLeft: '0.5em' }}
+              />
+            </Footer>
+          </>
         )}
       </>
     </StoryContainer>
   );
 };
 
-const Container = props => (
+const Footer = props => (
   <div
     css={{
+      display: 'flex',
       alignItems: 'center',
-      display: 'flex'
+      justifyContent: 'center',
+      padding: '1em 0',
+      fontSize: '14px',
+      cursor: 'pointer'
     }}
     {...props}
   />
 );
+
+const Header = props => (
+  <div
+    css={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      width: '90%',
+      margin: '1rem 0'
+    }}
+    {...props}
+  />
+);
+
+const HeaderContent = props => (
+  <div
+    css={{
+      display: 'flex',
+      height: '100%',
+      flexDirection: 'column',
+      justifyContent: 'space-between'
+    }}
+    {...props}
+  />
+);
+
+const Title = props => (
+  <h4 css={{ fontSize: '14px', marginBottom: '0.5em' }} {...props} />
+);
+
+const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
 
 const StoryContainer = props => (
   <div
     css={{
-      backgroundColor: '#e7f2fe',
+      backgroundColor: 'white',
       display: 'flex',
       flexDirection: 'column',
+      alignItems: 'center',
       marginBottom: '2rem',
-      padding: '1rem'
+      boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
+      border: '1px solid #dddddd',
+      borderRadius: '3px'
     }}
     {...props}
   />
 );
 
-const StoryHeading = ({ children }) => (
-  <div
+const Image = props => (
+  <img
     css={{
-      backgroundColor: '#fad948',
-      borderRadius: 13,
-      justifyContent: 'center',
-      marginRight: 20,
-      padding: '5px 10px'
+      height: '50px',
+      marginRight: '1rem'
     }}
-  >
-    <Body css={{ textTransform: 'uppercase' }} strong>
-      {children}
-    </Body>
-  </div>
+    {...props}
+  />
+);
+
+const ListContainer = props => (
+  <div
+    css={css`
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: #e7f2fe;
+      width: 100%;
+      border-top: 1px solid #dddddd;
+      border-bottom: 1px solid #dddddd;
+      position: relative;
+
+      :before {
+        content: '';
+        width: 0px;
+        height: 0px;
+        position: absolute;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid #dddddd;
+        left: 6.5%;
+        top: -20px;
+      }
+
+      :after {
+        content: '';
+        width: 0px;
+        height: 0px;
+        position: absolute;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid #e7f2fe;
+        left: 6.5%;
+        top: -19px;
+      }
+    `}
+    {...props}
+  />
 );
 
 const StoryList = props => (
-  <ul css={{ listStyleType: 'disc', margin: '2rem' }} {...props} />
+  <ul
+    css={{
+      width: '80%',
+      position: 'relative',
+      listStyleType: 'none',
+      margin: '2rem'
+    }}
+    {...props}
+  />
 );
 
 const Inactive = props => {
@@ -198,16 +308,15 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   text.push(tenureText(tenure));
   text.push(activationText({ activation, tenure }));
   return (
-    <StoryItem>
+    <StoryItem icon="🚀">
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
-      {incompleteSteps &&
-        incompleteSteps.length > 0 && (
-          <IncompleteSteps
-            activation={activation}
-            incompleteSteps={incompleteSteps}
-            tenure={tenure}
-          />
-        )}
+      {incompleteSteps && incompleteSteps.length > 0 && (
+        <IncompleteSteps
+          activation={activation}
+          incompleteSteps={incompleteSteps}
+          tenure={tenure}
+        />
+      )}
     </StoryItem>
   );
 };
@@ -390,7 +499,23 @@ const activationText = ({ activation, tenure }) => {
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   const steps = <Steps steps={incompleteSteps} />;
   const text = stepsText({ activation, tenure })(steps);
-  return <Body>{text}</Body>;
+
+  return (
+    text && (
+      <ul
+        css={{
+          listStyleType: 'disc',
+          margin: '1rem 0'
+        }}
+      >
+        {text[0]}
+        <li css={{ margin: '0.5rem 2rem', span: { textDecoration: 'none' } }}>
+          {text[1]}
+        </li>
+        {text[2]}
+      </ul>
+    )
+  );
 };
 
 const TopEvents = ({ activity, events = [] }) => {
@@ -417,32 +542,30 @@ const stepsText = ({ activation, tenure }) => {
   return {
     new: {
       few: steps => [
-        'They need to complete these actions to become fully Activated: ',
+        'They need to complete these actions to become fully Activated:',
         steps,
-        '. Work with them to get these items done.'
+        'Work with them to get these items done.'
       ],
-      minority: steps => ['Work with them to complete ', steps, '.'],
+      minority: steps => ['Work with them to complete ', steps],
       majority: steps => [
-        'Work with them to complete their final steps ',
-        steps,
-        '.'
+        'Work with them to complete their final steps:',
+        steps
       ]
     },
     young: {
       few: steps => [
-        'They need to complete these steps to become fully Activated: ',
+        'They need to complete these steps to become fully Activated:',
         steps,
-        '. This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
+        'This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
       ],
       minority: steps => [
-        'To get them to a good place (and set your mind at ease), work with them to complete: ',
-        steps,
-        '.'
+        'To get them to a good place (and set your mind at ease), work with them to complete:',
+        steps
       ],
       majority: steps => [
-        'Work with them to complete their final steps: ',
+        'Work with them to complete their final steps:',
         steps,
-        '. There is a bright light at the end of this tunnel.'
+        'There is a bright light at the end of this tunnel.'
       ]
     }
   }[tenure][activation];
@@ -479,6 +602,7 @@ const Component = ({ accountId, scoreId }) => {
     );
   });
   if (!loaded) return null;
+
   return (
     <UserContext.Consumer>
       {user => (
