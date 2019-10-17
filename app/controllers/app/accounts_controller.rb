@@ -52,7 +52,7 @@ module App
               segment_id: @segment_id,
               segmentation_trait_id: params[:segmentation_trait_id],
               segmentation_trait_value_id: params[:segmentation_trait_value_id],
-              segmentation_limit: params[:segmentation_limit],    
+              segmentation_limit: params[:segmentation_limit],
               include: {
                 total_groups: true
               }
