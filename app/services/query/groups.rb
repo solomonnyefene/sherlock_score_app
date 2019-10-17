@@ -127,6 +127,11 @@ module Query
         # FIXME: accept a filter instance, rather than raw subquery
         semijoin: nil, semijoin_args: nil,
 
+        # Segmentation breakdown
+        segmentation_trait_id: nil,
+        segmentation_trait_value_id: nil,
+        segmentation_limit: 9,
+
         # Fields to include in the output
         include: {
           # A boolean column for each activation step (e.g.
@@ -219,6 +224,10 @@ module Query
       end
 
       raise 'a group ID is required' if requires_group_id?
+
+      if filter_by_segmentation?
+        raise 'trait and trait value ids required' unless @options[:segmentation_trait_id] && @options[:segmentation_trait_value_id]
+      end
     end
 
     def select
@@ -593,6 +602,47 @@ module Query
         where << "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')}) IN (#{@options[:activation_filter].join(',')})"
       end
 
+      if filter_by_segmentation?
+        if @options[:segmentation_trait_value_id] == "0"
+          @args << @options[:segmentation_trait_id]
+          @args << @options[:segmentation_trait_id]
+          @args << @options[:segmentation_limit]
+
+          where << %[
+            groups.id IN (
+              SELECT group_id
+              FROM group_trait_values
+              WHERE trait_id = ? AND last_value_id NOT IN (
+                SELECT top_groups.trait_value_id
+                FROM (
+                  SELECT
+                    CAST(IFNULL(count(trait_values.value), 0) AS UNSIGNED) AS occurrence,
+                    trait_values.id AS trait_value_id
+                  FROM group_traits
+                  INNER JOIN group_trait_values ON group_trait_values.trait_id = group_traits.id
+                  INNER JOIN trait_values ON trait_values.id = last_value_id
+                  WHERE group_traits.id = ? AND value IS NOT NULL AND value != ""
+                  GROUP BY trait_values.id, trait_values.value
+                  ORDER BY occurrence DESC LIMIT ?
+                ) AS top_groups
+              )
+            )
+          ]
+        else
+          @args << @options[:segmentation_trait_value_id]
+          @args << @options[:segmentation_trait_id]
+
+          where << %[
+            groups.id IN (
+              SELECT group_trait_values.group_id
+              FROM group_traits
+              INNER JOIN group_trait_values ON group_trait_values.last_value_id = ?
+              WHERE group_traits.id = ?
+            )
+          ]
+        end
+      end
+
       where
     end
 
@@ -920,6 +970,10 @@ module Query
           ORDER BY score DESC
           LIMIT 1
       )|
+    end
+
+    def filter_by_segmentation?
+      @options[:segmentation_trait_id] || @options[:segmentation_trait_value_id]
     end
   end
 end

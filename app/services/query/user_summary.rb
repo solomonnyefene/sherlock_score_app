@@ -40,6 +40,11 @@ module Query
         # Array of valid completed activation steps to filter users [0, 1, 2...]
         activation_filter: nil,
 
+        # Segmentation breakdown
+        segmentation_trait_id: nil,
+        segmentation_trait_value_id: nil,
+        segmentation_limit: 9,
+
         # Fields to include in the output
         include: {
           total_users: true,
@@ -139,6 +144,9 @@ module Query
         steps_include: @options[:steps_include],
         timezone: @options[:timezone],
         user_name_trait: @options[:user_name_trait],
+        segmentation_trait_id: @options[:segmentation_trait_id],
+        segmentation_trait_value_id: @options[:segmentation_trait_value_id],
+        segmentation_limit: @options[:segmentation_limit],
         include: {
           activation_rate: include?(:avg_activation_rate),
           activation_steps: include?(:avg_activation_steps),

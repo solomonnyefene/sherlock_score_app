@@ -123,6 +123,11 @@ module Query
 
         score_changed: false,
 
+        # Segmentation breakdown
+        segmentation_trait_id: nil,
+        segmentation_trait_value_id: nil,
+        segmentation_limit: 9,
+
         # Fields to include in the output
         include: {
           # A boolean column for each activation step
@@ -220,6 +225,10 @@ module Query
 
       if options?(:active) && options?(:newly_active, :newly_inactive)
         raise 'can only use one of: active, newly_active, newly_inactive'
+      end
+
+      if filter_by_segmentation?
+        raise 'trait and trait value ids required' unless @options[:segmentation_trait_id] && @options[:segmentation_trait_value_id]
       end
     end
 
@@ -626,6 +635,47 @@ module Query
       where << recently_engaged if options?(:recently_engaged)
       where << recently_disengaged if options?(:recently_disengaged)
 
+      if filter_by_segmentation?
+        if @options[:segmentation_trait_value_id] == "0"
+          @args << @options[:segmentation_trait_id]
+          @args << @options[:segmentation_trait_id]
+          @args << @options[:segmentation_limit]
+
+          where << %[
+            users.id IN (
+              SELECT user_id
+              FROM user_trait_values
+              WHERE trait_id = ? AND last_value_id NOT IN (
+                SELECT top_users.trait_value_id
+                FROM (
+                  SELECT
+                    CAST(IFNULL(count(trait_values.value), 0) AS UNSIGNED) AS occurrence,
+                    trait_values.id AS trait_value_id
+                  FROM user_traits
+                  INNER JOIN user_trait_values ON user_trait_values.trait_id = user_traits.id
+                  INNER JOIN trait_values ON trait_values.id = last_value_id
+                  WHERE user_traits.id = ? AND value IS NOT NULL AND value != ""
+                  GROUP BY trait_values.id, trait_values.value
+                  ORDER BY occurrence DESC LIMIT ?
+                ) AS top_users
+              )
+            )
+          ]
+        else
+          @args << @options[:segmentation_trait_value_id]
+          @args << @options[:segmentation_trait_id]
+
+          where << %[
+            users.id IN (
+              SELECT user_trait_values.user_id
+              FROM user_traits
+              INNER JOIN user_trait_values ON user_trait_values.last_value_id = ?
+              WHERE user_traits.id = ?
+            )
+          ]
+        end
+      end
+
       where
     end
 
@@ -833,6 +883,10 @@ module Query
 
     def activation_filter
       "#{completed_steps} IN (#{@options[:activation_filter].join(',')})"
+    end
+
+    def filter_by_segmentation?
+      @options[:segmentation_trait_id] || @options[:segmentation_trait_value_id]
     end
   end
 end

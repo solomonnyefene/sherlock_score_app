@@ -35,6 +35,9 @@ module App
           include: account_columns,
           lookback: @score.lookback,
           traits: params[:traits],
+          segmentation_trait_id: params[:segmentation_trait_id],
+          segmentation_trait_value_id: params[:segmentation_trait_value_id],
+          segmentation_limit: params[:segmentation_limit],
           **sort_params
         )
 
@@ -47,6 +50,9 @@ module App
               profile_id: @score.id,
               profile_only: true,
               segment_id: @segment_id,
+              segmentation_trait_id: params[:segmentation_trait_id],
+              segmentation_trait_value_id: params[:segmentation_trait_value_id],
+              segmentation_limit: params[:segmentation_limit],
               include: {
                 total_groups: true
               }
