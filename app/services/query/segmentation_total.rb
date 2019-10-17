@@ -27,10 +27,7 @@ module Query
       raise 'missing scope' unless scope
       raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
       raise 'missing trait id' unless @options[:trait_id]
-
-      if @options[:segment_id] || @options[:active]
-        raise 'missing score id' unless @options[:profile_id]
-      end
+      raise 'missing score id' unless @options[:profile_id]
     end
 
     def select
@@ -48,7 +45,23 @@ module Query
     def joins
       joins = []
 
-      joins << "INNER JOIN #{scope}_trait_values ON #{scope}_trait_values.trait_id = #{from}.id"
+      blacklist = scope == :user ? blacklisted_users : blacklisted_groups
+
+      profile_users = 'SELECT user_id FROM profile_users WHERE profile_id = ?'
+      profile_query_by_scope = {
+        group: "SELECT group_id FROM user_groups WHERE user_id IN (#{profile_users})",
+        user: profile_users
+      }
+
+      @args << @options[:profile_id]
+      joins << %[
+        INNER JOIN #{scope}_trait_values
+        ON
+          #{scope}_trait_values.trait_id = #{from}.id AND
+          #{scope}_trait_values.#{scope}_id NOT IN (#{blacklist}) AND
+          #{scope}_trait_values.#{scope}_id IN (#{profile_query_by_scope[scope]})
+      ]
+
       joins << "INNER JOIN trait_values ON trait_values.id = last_value_id"
 
       if @options[:active]
