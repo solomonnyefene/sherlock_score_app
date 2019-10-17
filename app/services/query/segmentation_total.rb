@@ -28,7 +28,6 @@ module Query
       raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
       raise 'missing trait id' unless @options[:trait_id]
       raise 'missing score id' unless @options[:profile_id]
-
     end
 
     def select
