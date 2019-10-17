@@ -2343,7 +2343,7 @@ RSpec.describe Query::Users do
       fixtures
         .user('123', 1)
         .profiles(profile)
-        .calculations(profile, score_trend_slope_7d: 0.1)
+        .calculations(profile, score_trend_slope_7d: 0.3)
     end
     let!(:user2) do
       fixtures
@@ -2373,7 +2373,7 @@ RSpec.describe Query::Users do
     it do
       should eq [
         { id: user2.id, score_trend_slope_7d: 1.0 },
-        { id: user1.id, score_trend_slope_7d: 0.10000000149011612 }
+        { id: user1.id, score_trend_slope_7d: 0.30000001192092896 }
       ]
     end
   end
@@ -2384,7 +2384,7 @@ RSpec.describe Query::Users do
       fixtures
         .user('123', 1)
         .profiles(profile)
-        .calculations(profile, score_trend_slope_7d: -0.1)
+        .calculations(profile, score_trend_slope_7d: -0.29)
     end
     let!(:user2) do
       fixtures
@@ -2415,7 +2415,7 @@ RSpec.describe Query::Users do
     it do
       should eq [
         { id: user2.id, score_trend_slope_7d: -1.0 },
-        { id: user1.id, score_trend_slope_7d: -0.10000000149011612 }
+        { id: user1.id, score_trend_slope_7d: -0.28999999165534973 }
       ]
     end
   end

@@ -762,27 +762,27 @@ module Query
     # Private: Define a filter for recently engaged users.
     #
     #          A user is recently engaged if their 7 day score is trending
-    #          positively.
+    #          positively over 0.29.
     #
     # Returns String
     def recently_engaged
       %[(IF(
         user_calculations.score_trend_slope_7d IS NULL,
         FALSE,
-        user_calculations.score_trend_slope_7d > 0))]
+        user_calculations.score_trend_slope_7d > 0.29))]
     end
 
     # Private: Define a filter for recently disengaged users.
     #
     #          A user is recently disengaged if their 7 day score is trending
-    #          negatively.
+    #          negatively 0.29 or less.
     #
     # Returns String
     def recently_disengaged
       %[(IF(
         user_calculations.score_trend_slope_7d IS NULL,
         FALSE,
-        user_calculations.score_trend_slope_7d < 0))]
+        user_calculations.score_trend_slope_7d < 0.29))]
     end
 
     def display_name
