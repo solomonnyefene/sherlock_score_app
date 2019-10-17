@@ -57,7 +57,7 @@ module App
         current_user.create_default_score(score_id: @score.id)
       end
 
-      if @score.update_attributes(update_params)
+      if @score.update(update_params)
         RefreshWorker.perform_async(@score.id)
       else
         render_error status: 400, messages: @score.errors.full_messages

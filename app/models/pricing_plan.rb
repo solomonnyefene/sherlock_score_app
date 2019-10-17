@@ -18,7 +18,7 @@ class PricingPlan < ApplicationRecord
             },
             presence: true
 
-  validates :stripe_plan_id, presence: true, uniqueness: true
+  validates :stripe_plan_id, presence: true, uniqueness: { case_sensitive: true }
 
   scope :annual, -> { where(interval: 'year').includes(plan: :plan_limits) }
   scope :monthly, -> { where(interval: 'month').includes(plan: :plan_limits) }

@@ -6,5 +6,5 @@ class Plan < ApplicationRecord
   has_many :pricing_plans, dependent: :destroy
   has_many :plan_limits, dependent: :destroy
 
-  validates :name, presence: true, uniqueness: true
+  validates :name, presence: true, uniqueness: { case_sensitive: true }
 end
