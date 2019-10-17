@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -293,7 +292,7 @@ const StoryList = props => (
 const Inactive = props => {
   const text = inactiveText(props);
   return (
-    <StoryItem>
+    <StoryItem icon={inactiveIcon(props)}>
       <Subheading>
         Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
         {props.accountName}.
@@ -308,7 +307,7 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   text.push(tenureText(tenure));
   text.push(activationText({ activation, tenure }));
   return (
-    <StoryItem icon="🚀">
+    <StoryItem icon={activationIcon(activation)}>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
       {incompleteSteps && incompleteSteps.length > 0 && (
         <IncompleteSteps
@@ -461,6 +460,25 @@ const inactiveText = ({
   }[simplifiedTenure][activity];
 };
 
+const inactiveIcon = ({ tenure, activity }) => {
+  const simplifiedTenure = tenure === 'mature' ? tenure : 'default';
+
+  return {
+    default: {
+      inactive: '🚨',
+      stagnant: '🚨',
+      drifting: '🧟‍♂',
+      dormant: '☠️'
+    },
+    mature: {
+      inactive: '🤒',
+      stagnant: '🚨',
+      drifting: '🧟‍♂',
+      dormant: '☠️'
+    }
+  }[simplifiedTenure][activity];
+};
+
 // Private: Convert the activation rate into a String representing
 //          the current state.
 //
@@ -494,6 +512,15 @@ const activationText = ({ activation, tenure }) => {
       complete: 'they are fully Activated'
     }
   }[tenure][activation];
+};
+
+const activationIcon = activation => {
+  return {
+    few: '😴',
+    minority: '🛠',
+    majority: '🚀',
+    complete: '🎉'
+  }[activation];
 };
 
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {

@@ -67,7 +67,7 @@ export const AccountEngagementStory = ({
   const userTrend = userTrendState(activeUserChange);
 
   return (
-    <StoryItem icon="🔥">
+    <StoryItem icon={introIcon({ engagement, tenure })}>
       <Subheading>This is {introText({ engagement, tenure })}</Subheading>
       <Body>
         {trendText[tenure][engagement][trend]({
@@ -98,7 +98,7 @@ export const AccountEngagementStory = ({
       </Body>
       <Body>
         <>
-          <StoryItem icon="💪">
+          <StoryItem icon={summaryIcon[tenure][engagement][trend]}>
             <Subheading>
               {
                 summaryText[tenure][engagement][trend]({
@@ -123,6 +123,35 @@ const scoreState = score => {
 const introText = ({ engagement, tenure }) => {
   if (!tenure) return inactiveIntro[engagement];
   return introChoices[tenure][engagement];
+};
+
+const introIcon = ({ engagement, tenure }) => {
+  if (!tenure) return inactiveIcon[engagement];
+  return introIconChoices[tenure][engagement];
+};
+
+const introIconChoices = {
+  new: {
+    low: '🚨',
+    medium: '💪',
+    high: '🔥'
+  },
+  young: {
+    low: '🚨',
+    medium: '💪',
+    high: '🔥'
+  },
+  mature: {
+    low: '🚨',
+    medium: '💪',
+    high: '🔥'
+  }
+};
+
+const inactiveIcon = {
+  low: '🚨',
+  medium: '💪',
+  high: '🔥'
 };
 
 const introChoices = {
@@ -325,6 +354,60 @@ const userEngagementText = ({
     trend === 'increasing' ? ' more ' : ' less ',
     'engaged recently.'
   ];
+};
+
+const summaryIcon = {
+  new: {
+    high: {
+      decreasing: '🔥',
+      increasing: '🔥',
+      stable: '🔥'
+    },
+    low: {
+      decreasing: '🚨',
+      increasing: '📈',
+      stable: '😐'
+    },
+    medium: {
+      decreasing: '📞',
+      increasing: '👍',
+      stable: '👍'
+    }
+  },
+  young: {
+    high: {
+      decreasing: '🔥',
+      increasing: '🔥',
+      stable: '🔥'
+    },
+    low: {
+      decreasing: '🚨',
+      increasing: '📈',
+      stable: '😐'
+    },
+    medium: {
+      decreasing: '📞',
+      increasing: '👍',
+      stable: '👍'
+    }
+  },
+  mature: {
+    high: {
+      decreasing: '🔥',
+      increasing: '🔥',
+      stable: '🔥'
+    },
+    low: {
+      decreasing: '🚨',
+      increasing: '📈',
+      stable: '😐'
+    },
+    medium: {
+      decreasing: '📞',
+      increasing: '👍',
+      stable: '👍'
+    }
+  }
 };
 
 const summaryText = {
