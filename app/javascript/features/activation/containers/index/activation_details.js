@@ -1,8 +1,8 @@
 import React from 'react';
 import get from 'lodash/get';
-import qs from 'qs';
 import { injectStores } from 'lib/stores';
 import { observer } from 'mobx-react';
+import API from '../../../../api';
 
 import Button from 'components/button_with_icon';
 import Filter from '../breakdown/breakdown_filters';
@@ -80,8 +80,13 @@ class ActivationDetails extends React.Component {
 
     this.setState({ loading: true });
 
-    let URL = `/app/scores/${currentScoreId}/activation_detail?scope=${scope}&limit=20&offset=${offset}`;
+    const url = `/app/scores/${currentScoreId}/activation_detail`;
 
+    let body = {
+      limit: 20,
+      offset,
+      scope
+    };
     if (filter) {
       const reqFilter = {
         steps: filter.steps
@@ -92,32 +97,32 @@ class ActivationDetails extends React.Component {
         reqFilter.filter = filter.filter;
       }
 
-      URL = `${URL}&${qs.stringify(reqFilter, {
-        encode: false,
-        arrayFormat: 'brackets'
-      })}`;
+      body = {
+        ...body,
+        ...reqFilter
+      };
     }
 
     if (sort) {
       const { by, order } = sort;
 
-      URL = `${URL}&by=${by}&order=${order}`;
+      body = {
+        ...body,
+        ...sort
+      };
     }
 
     if (facets) {
-      const _facets = {
-        facets: { activation_rate: facets }
-      };
+      const _facets = { activation_rate: facets };
 
-      URL = `${URL}&${qs.stringify(_facets, {
-        encode: false,
-        arrayFormat: 'brackets'
-      })}`;
+      body = {
+        ...body,
+        facets: _facets
+      };
     }
 
-    const response = await fetch(URL);
+    const data = await API.post(url, body);
 
-    const data = await response.json();
     await this.setState({
       detailsData: data,
       loading: false,

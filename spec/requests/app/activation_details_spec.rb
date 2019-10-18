@@ -9,11 +9,11 @@ RSpec.describe 'activation details' do
   let(:product) { user.products.first }
   let(:user) { create(:user, :registered) }
 
-  describe 'GET /app/scores/:score_id/activation_detail' do
+  describe 'POST /app/scores/:score_id/activation_detail' do
     let(:url) { "/app/scores/#{score.id}/activation_detail" }
 
     describe 'when not authenticated' do
-      before { get url }
+      before { post url }
 
       subject { response.status }
 
@@ -43,7 +43,7 @@ RSpec.describe 'activation details' do
       before { sign_in(user) }
 
       describe 'by default' do
-        before { get url }
+        before { post url }
 
         it 'returns a 200' do
           expect(response.status).to eq 200
@@ -114,7 +114,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'by default' do
-          before { get url }
+          before { post url }
 
           it 'counts all accounts' do
             expect(json[:total]).to eq 3
@@ -136,7 +136,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'with an activation_rate facet' do
-          before { get url, params: { facets: { activation_rate: [0] } } }
+          before { post url, params: { facets: { activation_rate: [0] } } }
 
           it 'returns a list of matching groups' do
             expect(json[:results])
@@ -153,7 +153,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'with multiple activation rates' do
-          before { get url, params: { facets: { activation_rate: [0, 1] } } }
+          before { post url, params: { facets: { activation_rate: [0, 1] } } }
 
           it 'returns a list of matching groups' do
             expect(json[:results])
@@ -182,7 +182,7 @@ RSpec.describe 'activation details' do
 
         describe 'with a user scope and an activation_rate facet' do
           before do
-            get url, params: { facets: { activation_rate: [0] }, scope: 'user' }
+            post url, params: { facets: { activation_rate: [0] }, scope: 'user' }
           end
 
           it 'returns a list of matching users' do
@@ -199,7 +199,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'when including a step' do
-          before { get url, params: { steps: { include: [0] } } }
+          before { post url, params: { steps: { include: [0] } } }
 
           it 'returns a list of matching groups' do
             expect(json[:results])
@@ -233,7 +233,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'when excluding a step' do
-          before { get url, params: { steps: { exclude: [0] } } }
+          before { post url, params: { steps: { exclude: [0] } } }
 
           it 'returns a list of matching groups' do
             expect(json[:results])
@@ -259,7 +259,7 @@ RSpec.describe 'activation details' do
         end
 
         describe 'with conflicting step filters' do
-          before { get url, params: { steps: { exclude: [0], include: [1] } } }
+          before { post url, params: { steps: { exclude: [0], include: [1] } } }
 
           it 'returns an empty list' do
             expect(json[:results]).to be_empty
@@ -296,7 +296,7 @@ RSpec.describe 'activation details' do
             }
           end
 
-          before { get url, params: { filter: filter } }
+          before { post url, params: { filter: filter } }
 
           it 'filters the count' do
             expect(json[:total]).to eq 1
@@ -324,7 +324,7 @@ RSpec.describe 'activation details' do
           end
         end
 
-        before { get url, params: { limit: 2 } }
+        before { post url, params: { limit: 2 } }
 
         it 'returns paginated results' do
           expect(json[:results].size).to eq 2
@@ -332,7 +332,7 @@ RSpec.describe 'activation details' do
       end
 
       describe 'with the user scope' do
-        before { get url, params: { scope: 'user' } }
+        before { post url, params: { scope: 'user' } }
 
         it 'returns a list of users' do
           expect(json[:results])
@@ -371,7 +371,7 @@ RSpec.describe 'activation details' do
             .profiles(profile)
         end
 
-        before { get url, params: { scope: 'user' } }
+        before { post url, params: { scope: 'user' } }
 
         describe '->distribution' do
           subject { json[:distribution] }
@@ -406,7 +406,7 @@ RSpec.describe 'activation details' do
           }
         end
 
-        before { get url, params: { filter: filter } }
+        before { post url, params: { filter: filter } }
 
         it 'filters the count' do
           expect(json[:total]).to eq 1
@@ -454,7 +454,7 @@ RSpec.describe 'activation details' do
           }
         end
 
-        before { get url, params: { filter: filter, scope: 'user' } }
+        before { post url, params: { filter: filter, scope: 'user' } }
 
         it 'filters the user count' do
           expect(json[:total]).to eq 1

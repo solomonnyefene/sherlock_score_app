@@ -2,7 +2,7 @@ module App
   class ActivationDetailsController < KmAuthenticatedController
     load_and_authorize_resource :score, parent: true
 
-    def show
+    def create
       score.product.query do |query|
         @summary = query.send("#{scope}_summary".to_sym, common_attributes).first
 
@@ -62,7 +62,7 @@ module App
 
     def show_params
       params.permit(
-        :by, :limit, :offset, :scope,
+        :by, :limit, :offset, :order, :scope,
         facets: { activation_rate: [] },
         filter: {},
         steps: { exclude: [], include: [] }
@@ -101,7 +101,7 @@ module App
     end
 
     def scope
-      params[:scope]&.to_sym == :user ? 'user' : 'group'
+      show_params[:scope]&.to_sym == :user ? 'user' : 'group'
     end
     helper_method :scope
   end

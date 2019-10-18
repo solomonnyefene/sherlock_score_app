@@ -595,8 +595,8 @@ module Query
       where << 'event_count.count > 0' if @options[:event_id]
 
       where << 'score_change != 0' if @options[:score_changed]
-      where << where_steps_include if @options[:steps_include]
-      where << where_steps_exclude if @options[:steps_exclude]
+      where << where_steps_include if @options[:steps_include]&.any?
+      where << where_steps_exclude if @options[:steps_exclude]&.any?
 
       if @options[:activation_filter]
         where << "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')}) IN (#{@options[:activation_filter].join(',')})"
