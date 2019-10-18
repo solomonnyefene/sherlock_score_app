@@ -30,7 +30,6 @@
     "@babel/preset-react": "^7.0.0",
     "@emotion/babel-preset-css-prop": "^10.0.17",
     "@emotion/core": "^10.0.20",
-    "@emotion/styled": "^10.0.17",
     "@fortawesome/fontawesome-pro": "^5.11.2",
     "@fortawesome/fontawesome-svg-core": "^1.2.25",
     "@fortawesome/free-brands-svg-icons": "^5.11.2",

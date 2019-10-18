@@ -1,14 +1,15 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import { css } from './styling';
 
-export const StoryItem = props => <StyledListItem {...props} />;
-
-const StyledListItem = styled.li`
-  :before {
-    content: "${props => props.icon}";
-    position: absolute;
-    left: -2em;
-    display: block;
-    float: left;
-  }
-`;
+export const StoryItem = ({ icon, ...props }) => (
+  <li
+    css={css`
+        :before {
+          content: "${icon}";
+          left: -2em;
+          position: absolute;
+        }
+      `}
+    {...props}
+  />
+);
