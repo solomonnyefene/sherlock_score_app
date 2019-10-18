@@ -99,13 +99,13 @@ export const AccountEngagementStory = ({
       )}
       {trend !== 'stable' && (
         <>
-          <Body>
-            {userEngagementText({
+          <UserEngagementText
+            {...{
               newlyDisengagedUsers,
               newlyEngagedUsers,
               trend
-            })}
-          </Body>
+            }}
+          />
           <UserEngagementFeaturesText
             {...{
               disengagedUserFeatures,
@@ -333,24 +333,25 @@ const adoptionRateText = ({
   '.'
 ];
 
-const userEngagementText = ({
+const UserEngagementText = ({
   recentlyDisengagedUsers,
   recentlyEngagedUsers,
   trend
 }) => {
+  if (trend === 'stable') return null;
   const users = {
     decreasing: recentlyDisengagedUsers,
-    increasing: recentlyEngagedUsers,
-    stable: []
+    increasing: recentlyEngagedUsers
   }[trend];
-  if (!users || !users.length) return null;
-  return [
-    <Steps steps={users} />,
-    users.length > 1 ? ' has ' : ' have ',
-    'become much',
-    trend === 'increasing' ? ' more ' : ' less ',
-    'engaged recently.'
-  ];
+  return (
+    <Body>
+      <Steps steps={users} />
+      {users.length > 1 ? ' has ' : ' have '}
+      become much
+      {trend === 'increasing' ? ' more ' : ' less '}
+      engaged recently.
+    </Body>
+  );
 };
 
 const UserEngagementFeaturesText = ({
@@ -362,7 +363,7 @@ const UserEngagementFeaturesText = ({
   if (trend === 'stable') return null;
   const features = {
     decreasing: disengagedUserFeatures,
-    increasing: engagedUserFeatures,
+    increasing: engagedUserFeatures
   }[trend];
   return {
     decreasing: (
