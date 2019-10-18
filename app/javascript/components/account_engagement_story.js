@@ -65,9 +65,8 @@ export const AccountEngagementStory = ({
   const trend = trendState(scoreTrend);
   const trendChange = `${Math.round(scoreTrend * 100)}%`;
   const userTrend = userTrendState(activeUserChange);
-
   return (
-    <StoryItem icon={introIcon({ engagement, tenure })}>
+    <StoryItem icon={introIcon[engagement]}>
       <Subheading>This is {introText({ engagement, tenure })}</Subheading>
       <Body>
         {trendText[tenure][engagement][trend]({
@@ -125,30 +124,7 @@ const introText = ({ engagement, tenure }) => {
   return introChoices[tenure][engagement];
 };
 
-const introIcon = ({ engagement, tenure }) => {
-  if (!tenure) return inactiveIcon[engagement];
-  return introIconChoices[tenure][engagement];
-};
-
-const introIconChoices = {
-  new: {
-    low: '🚨',
-    medium: '💪',
-    high: '🔥'
-  },
-  young: {
-    low: '🚨',
-    medium: '💪',
-    high: '🔥'
-  },
-  mature: {
-    low: '🚨',
-    medium: '💪',
-    high: '🔥'
-  }
-};
-
-const inactiveIcon = {
+const introIcon = {
   low: '🚨',
   medium: '💪',
   high: '🔥'
