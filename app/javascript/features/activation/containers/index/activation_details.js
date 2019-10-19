@@ -16,6 +16,7 @@ import Subheading from 'components/subheading';
 import styles from './activation_details.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { percentage } from 'util/format';
+import { track } from 'util/track';
 
 const spreadsheetInitialData = {
   criteriaData: [{ id: 0, percentage: 0 }]
@@ -69,6 +70,7 @@ class ActivationDetails extends React.Component {
     this.setState({ selectedSegment: initialDetailsFilterSegment }, () =>
       this.fetchData(detailsFilter[scope])
     );
+    track('Activation details tab viewed');
   }
 
   fetchData = async filter => {
