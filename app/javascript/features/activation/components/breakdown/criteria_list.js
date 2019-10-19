@@ -42,7 +42,6 @@ const CriteriaList = ({ activationsStore, breakdown, scope, score }) => {
             data={item}
             key={`barcard-${index}`}
             scope={scope}
-            style={{ marginBottom: '1rem' }}
           />
         ))}
     </>
