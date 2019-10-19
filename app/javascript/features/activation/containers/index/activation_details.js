@@ -312,7 +312,7 @@ class ActivationDetails extends React.Component {
       this.state.detailsData && this.state.detailsData.activation_steps;
 
     return (
-      <div>
+      <>
         <PageHeader
           actions={headerActions}
           scoreId={currentScoreId}
@@ -348,7 +348,7 @@ class ActivationDetails extends React.Component {
             steps={steps || 0}
           />
         </div>
-      </div>
+      </>
     );
   }
 }
