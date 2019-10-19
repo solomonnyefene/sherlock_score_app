@@ -18,7 +18,6 @@ import { pluralize } from 'util/format';
 //                                use when calculating the frequency.
 //
 // Return React.Node
-
 const HumanizeEvent = ({
   value: { event, frequency_occurrence, frequency_value, date_range },
   scope

@@ -26,7 +26,7 @@ const CriteriaSelector = ({
   const [selected, setSelected] = useState([]);
 
   const label = scope === 'account' ? 'accounts' : 'users';
-  
+
   const handleCircleColor = (length, index) => {
     if (length - 1 === index) {
       return circleColors[9];

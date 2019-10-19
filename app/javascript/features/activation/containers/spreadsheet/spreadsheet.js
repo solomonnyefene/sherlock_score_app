@@ -1,35 +1,33 @@
 import React, { useState } from 'react';
 import QueryString from 'query-string';
-import { css } from '@emotion/core';
 
-import CriteriaSelector from 'features/activation/components/details/criteria_selector';
-import CriteriaList from 'features/activation/components/breakdown/criteria_list';
 import ActivationTable from 'features/activation/containers/activation_table/activation_table';
+import CriteriaList from 'features/activation/components/breakdown/criteria_list';
+import CriteriaSelector from 'features/activation/components/details/criteria_selector';
 
 const Spreadsheet = ({
-  data: { criteriaData, breakdown, tableData  },
-  registerResetFn,
-  search,
-  style,
-  scope,
-  score,
-  steps,
+  data: { breakdown, criteriaData, tableData },
+  handleOffset,
+  handleSort,
   offset,
   onChangeSpreadsheet,
-  handleSort,
-  handleOffset
+  registerResetFn,
+  scope,
+  score,
+  search,
+  steps
 }) => {
   const [facets, setFacets] = useState([]);
   const { by } = QueryString.parse(search);
 
-  const handleFilter = (_facets) => {
-    setFacets(_facets)
-    onChangeSpreadsheet(_facets)
-  }
+  const handleFilter = _facets => {
+    setFacets(_facets);
+    onChangeSpreadsheet(_facets);
+  };
 
   return (
-    <Container style={style}>
-      <section style={{ width: '15%' }}>
+    <Container>
+      <section css={{ flexBasis: '15%' }}>
         <CriteriaSelector
           criteria={criteriaData}
           onClickCriteria={handleFilter}
@@ -38,16 +36,16 @@ const Spreadsheet = ({
         />
       </section>
       <ActivationTable
-        tableData={tableData}
-        scope={scope}
-        facets={facets}
         by={by}
-        registerResetPaginationFn={registerResetFn}
-        handleSort={handleSort}
+        facets={facets}
         handleOffset={handleOffset}
+        handleSort={handleSort}
         offset={offset}
+        registerResetPaginationFn={registerResetFn}
+        scope={scope}
+        tableData={tableData}
       />
-      <section style={{ width: '25%' }}>
+      <section css={{ flexBasis: '25%' }}>
         <CriteriaList scope={scope} score={score} breakdown={breakdown} />
       </section>
     </Container>
@@ -57,15 +55,15 @@ const Spreadsheet = ({
 const Container = props => (
   <div
     css={{
-      display: 'flex',
-      padding: '2em 2.5%',
       alignItems: 'flex-start',
-      justifyContent: 'space-around',
-      backgroundColor: '#ffffff',
+      backgroundColor: '#fff',
+      borderColor: '#ddd',
       borderStyle: 'solid',
-      borderWidth: '2px',
-      borderTopWidth: '0px',
-      borderColor: '#dddddd'
+      borderWidth: 2,
+      borderTopWidth: 0,
+      display: 'flex',
+      justifyContent: 'space-around',
+      padding: '2rem'
     }}
     {...props}
   />
