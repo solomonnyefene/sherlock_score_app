@@ -7,13 +7,17 @@ export const StoriesAccountSummary = () => {
   const accountName = text('Account Name', 'Google Inc');
   const activationRate = number('Activation Rate', 0.5);
   const activeUserChange = number('Active User Change', 10);
-  const incompleteSteps = array('Incomplete Steps', [
+  const eventsNotTriggered = array('Events Not Triggered', [
     'connected to segment',
     'segment saved'
   ]);
   const firstSeen = moment()
     .subtract(number('First Seen (months ago)', 3), 'months')
     .valueOf();
+  const incompleteSteps = array('Incomplete Steps', [
+    'connected to segment',
+    'segment saved'
+  ]);
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
   const lastActiveUser = text('Last Active User', 'Larry Page');
   const mostEngagedUserName = text('Most Engaged User', 'Derek Skaletsky');
@@ -39,6 +43,7 @@ export const StoriesAccountSummary = () => {
         accountName,
         activationRate,
         activeUserChange,
+        eventsNotTriggered,
         firstSeen,
         incompleteSteps,
         lastActiveUser,

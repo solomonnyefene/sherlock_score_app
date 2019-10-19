@@ -10,7 +10,7 @@ RSpec.describe 'app/account_stories' do
 
   describe 'GET /app/scores/:score_id/account_stories/:id' do
     let!(:profile) do
-      fixtures.profile(score.id).weights("visited site" => 1)
+      fixtures.profile(score.id).weights("visited site" => 1, page_view: 1)
     end
     let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
     let!(:tracked_user) do
@@ -78,6 +78,12 @@ RSpec.describe 'app/account_stories' do
         subject { json[:most_engaged_user_name] }
 
         it { should eq 'Last User' }
+      end
+
+      describe '->events_not_triggered' do
+        subject { json[:events_not_triggered] }
+
+        it { should eq ['page_view'] }
       end
     end
   end

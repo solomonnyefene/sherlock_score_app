@@ -663,14 +663,14 @@ module Query
     private
 
     def events_not_triggered
-      'GROUP_CONCAT(events_not_triggered.name ORDER BY name) events_not_triggered'
+      'events_not_triggered'
     end
 
     def events_not_triggered_join
       @args << @options[:profile_id]
       @args << @options[:adoption_lookback]
       %[LEFT JOIN (
-        SELECT group_id, name
+        SELECT group_id, GROUP_CONCAT(DISTINCT name ORDER BY name) events_not_triggered
         FROM event_weights
           LEFT JOIN profile_users USING (profile_id)
           LEFT JOIN user_groups USING (user_id)
@@ -678,7 +678,7 @@ module Query
           LEFT JOIN user_event_counts_by_day USING (event_id)
         WHERE profile_id = ?
           AND (days_since_epoch IS NULL OR days_since_epoch < #{today} - ?)
-        GROUP BY group_id, name
+        GROUP BY group_id
       ) events_not_triggered ON events_not_triggered.group_id = groups.id]
     end
 

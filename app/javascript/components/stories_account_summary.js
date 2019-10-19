@@ -29,6 +29,9 @@ import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
 //                           started tracking this account.
 // adoptionRateRecent      - A Float for the adoption rate of scored events for the
 //                           scoring period.
+// eventsNotTriggered      - An Array of Strings representing scored events that
+//                           weren't triggered by an user in this account during
+//                           the current scoring period.
 // firstSeen               - An Integer of the createdAt timestamp for a user in
 //                           microseconds.
 // incompleteSteps         - An Array of Strings representing the incomplete steps
@@ -58,6 +61,7 @@ export const StoriesAccountSummary = ({
   activeUserChange,
   adoptionRateAllTime,
   adoptionRateRecent,
+  eventsNotTriggered,
   firstSeen,
   incompleteSteps,
   lastActiveUser,
@@ -125,6 +129,7 @@ export const StoriesAccountSummary = ({
                         activeUserChange,
                         adoptionRateAllTime,
                         adoptionRateRecent,
+                        eventsNotTriggered,
                         mostEngagedUserName,
                         newlyActiveUsers,
                         newlyInactiveUsers,
@@ -640,6 +645,7 @@ const Component = ({ accountId, scoreId }) => {
             activeUserChange: data.active_user_change,
             adoptionRateAllTime: data.adoption_rate_all_time,
             adoptionRateRecent: data.adoption_rate_recent,
+            eventsNotTriggered: data.events_not_triggered,
             firstSeen: data.first_seen,
             incompleteSteps: data.incomplete_steps,
             lastActiveUser: data.last_active_user_name,

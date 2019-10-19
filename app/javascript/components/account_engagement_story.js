@@ -25,6 +25,9 @@ import { StoryItem } from './story_item';
 //                           disengaged users stopped using.
 // engagedUserFeatures     - An Array of Strings containing the features engaged
 //                           users used the most.
+// eventsNotTriggered      - An Array of strings representing the events not
+//                           triggered by any user in an account during the
+//                           current scoring period.
 // mostEngagedUserName     - A String for the name of the most engaged user.
 // newlyActiveUsers        - An Array of Strings containing the names/emails of
 //                           the users who were newly active in the current
@@ -45,7 +48,6 @@ import { StoryItem } from './story_item';
 //                           the last 30 days.
 // tenure                  - A String of the tenure state for the account. Will
 //                           be one of 'new', 'young', 'mature' or 'undefined'.
-// eventsNotTriggered      - An Array of strings containing events not triggered.
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({

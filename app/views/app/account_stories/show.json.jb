@@ -3,6 +3,7 @@
   active_user_change: (@account[:active_users_last_period] - @account[:active_users]),
   adoption_rate_all_time: @account[:adoption_rate_overall],
   adoption_rate_recent: @account[:adoption_rate_recent],
+  events_not_triggered: @account[:events_not_triggered]&.split(','),
   first_seen: @account[:first_seen],
   incomplete_steps: @account[:incomplete_steps]&.split(','),
   last_active_user_name: @account[:last_active_user_name],
