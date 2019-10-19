@@ -2737,5 +2737,39 @@ RSpec.describe Query::Groups do
 
       it { should eq 'Inactive' }
     end
+
+    describe 'events_not_triggered' do
+      let!(:weights) do
+        profile.weights(
+          page_view: 1,
+          signed_up: 10
+        )
+      end
+
+      subject do
+        factory.groups(
+          adoption_lookback: 7,
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            events_not_triggered: true
+          }
+        ).map(&:symbolize_keys).first[:events_not_triggered]
+      end
+
+      it { should eq 'page_view,signed_up' }
+
+      describe 'when an event was triggered in the score period' do
+        let!(:user2) do
+          fixtures
+            .user('456', 2)
+            .events_by_day(page_view: [0])
+            .group(group)
+            .profiles(profile)
+        end
+
+        it { should eq 'signed_up' }
+      end
+    end
   end
 end

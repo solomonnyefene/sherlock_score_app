@@ -386,6 +386,7 @@ module Query
       select << newly_inactive_user_list if include?(:newly_inactive_user_list)
       select << recently_engaged_user_list if include?(:recently_engaged_user_list)
       select << recently_disengaged_user_list if include?(:recently_disengaged_user_list)
+      select << events_not_triggered if include?(:events_not_triggered)
 
       select
     end
@@ -550,6 +551,7 @@ module Query
       joins << newly_inactive_user_list_join if include?(:newly_inactive_user_list)
       joins << recently_engaged_user_list_join if include?(:recently_engaged_user_list)
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
+      joins << events_not_triggered_join if include?(:events_not_triggered)
 
       joins
     end
@@ -659,6 +661,26 @@ module Query
     end
 
     private
+
+    def events_not_triggered
+      'GROUP_CONCAT(events_not_triggered.name ORDER BY name) events_not_triggered'
+    end
+
+    def events_not_triggered_join
+      @args << @options[:profile_id]
+      @args << @options[:adoption_lookback]
+      %[LEFT JOIN (
+        SELECT group_id, name
+        FROM event_weights
+          LEFT JOIN profile_users USING (profile_id)
+          LEFT JOIN user_groups USING (user_id)
+          LEFT JOIN events ON events.id = event_id
+          LEFT JOIN user_event_counts_by_day USING (event_id)
+        WHERE profile_id = ?
+          AND (days_since_epoch IS NULL OR days_since_epoch < #{today} - ?)
+        GROUP BY group_id, name
+      ) events_not_triggered ON events_not_triggered.group_id = groups.id]
+    end
 
     def recently_engaged_user_list
       'recently_engaged_user_list'
