@@ -51,7 +51,7 @@ module Query
     def joins
       joins = []
 
-      blacklist = scope == :user ? blacklisted_users : blacklisted_groups
+      blacklist = scope == :user ? "#{blacklisted_users} UNION ALL #{blacklisted_group_users}" : blacklisted_groups
 
       profile_users = 'SELECT user_id FROM profile_users WHERE profile_id = ?'
       profile_query_by_scope = {
