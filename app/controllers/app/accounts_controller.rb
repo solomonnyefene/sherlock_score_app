@@ -232,7 +232,7 @@ module App
 
     def map_active_groups_segment
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
-      @active_groups = params[:segment] === '-1'
+      @active_groups = params[:segment] === '-1' || params[:active] === 'true'
     end
   end
 end

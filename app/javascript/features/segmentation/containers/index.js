@@ -10,6 +10,7 @@ import traitsStore from 'features/traits/stores/traits';
 import GroupButton from 'components/group_button';
 import Graph from 'features/segmentation/components/graph';
 import Table from 'features/segmentation/components/table';
+import ViewTable from 'features/segmentation/containers/view_table';
 import styles from './index.module.scss';
 
 const GROUP = 'group';
@@ -27,6 +28,7 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const [trait, setTrait] = useState(null);
   const [active, setActive] = useState(true);
+  const [view, setView] = useState(null);
 
   const [response = { values: [] }, isLoading, isError, doUpdate] = useFetch({
     method: method.GET,
@@ -41,6 +43,7 @@ const Segmentation = ({ scope, segmentId }) => {
   });
 
   useEffect(doUpdate, [trait, active, segmentId]);
+  useEffect(() => setView(null), [trait, active, segmentId]);
 
   const data = response.values || [];
 
@@ -48,9 +51,26 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const changeTrait = newTrait => {
     track(`Segment segmented - ${displayScope}`);
-
     setTrait(newTrait);
   };
+
+  const onSetView = newView => {
+    setView(view && view.id === newView.id ? null : newView);
+  }
+
+  const headerContent = () => {
+    return (view && view.value) ? (
+      <>
+        <span
+          style={{ background: view.fill }}
+          className={styles.badge}
+        />
+        <span className={styles.viewName}>{view.value}</span>
+      </>
+    ) : (
+      <span className={styles.viewName}>{`${trait.label} values`}</span>
+    );
+  }
 
   return (
     <div>
@@ -101,10 +121,34 @@ const Segmentation = ({ scope, segmentId }) => {
           </header>
           <main className={styles.mainData}>
             <div className={styles.graph}>
-              <Graph data={data} />
+              <Graph
+                data={data}
+                view={view}
+                onSelectView={onSetView}
+              />
             </div>
             <div className={styles.table}>
-              <Table scope={scope} data={data} active={active} />
+              <div className={styles.viewHeader}>
+                {headerContent()}
+              </div>
+              {(view && view.value) ? (
+                <div>
+                  <ViewTable
+                    scope={scope}
+                    active={active}
+                    segmentId={segmentId}
+                    segmentationTraitId={trait && trait.value}
+                    segmentationTraitValueId={view && view.id}
+                  />
+                </div>
+              ) : (
+                <Table
+                  scope={scope}
+                  data={data}
+                  active={active}
+                  onSelectTrait={setView}
+                />
+              )}
             </div>
           </main>
         </section>

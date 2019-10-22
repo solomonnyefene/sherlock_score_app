@@ -623,9 +623,9 @@ module Query
                     CAST(IFNULL(count(trait_values.value), 0) AS UNSIGNED) AS occurrence,
                     trait_values.id AS trait_value_id
                   FROM group_traits
-                  INNER JOIN group_trait_values ON group_trait_values.trait_id = group_traits.id
+                  INNER JOIN group_trait_values ON group_trait_values.trait_id = group_traits.id AND group_trait_values.trait_id = ?
                   INNER JOIN trait_values ON trait_values.id = last_value_id
-                  WHERE group_traits.id = ? AND value IS NOT NULL AND value != ""
+                  WHERE value IS NOT NULL AND value != ""
                   GROUP BY trait_values.id, trait_values.value
                   ORDER BY occurrence DESC LIMIT ?
                 ) AS top_groups
@@ -640,8 +640,7 @@ module Query
             groups.id IN (
               SELECT group_trait_values.group_id
               FROM group_traits
-              INNER JOIN group_trait_values ON group_trait_values.last_value_id = ?
-              WHERE group_traits.id = ?
+              INNER JOIN group_trait_values ON group_trait_values.last_value_id = ? AND group_trait_values.trait_id = ?
             )
           ]
         end

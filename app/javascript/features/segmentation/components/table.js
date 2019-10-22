@@ -4,7 +4,7 @@ import { colors, colorOthers } from 'features/segmentation/components/graph';
 import { percentage } from 'util/format';
 import styles from './table.module.scss';
 
-export default ({ scope, data, active }) => {
+export default ({ scope, data, active, onSelectTrait }) => {
   const total = data.reduce(
     (acc, currentValue) => (acc += currentValue.occurrence),
     0
@@ -15,7 +15,7 @@ export default ({ scope, data, active }) => {
       id: 'value',
       name: 'Value',
       render: ({ value, index, row: { _original } }) => (
-        <div>
+        <div onClick={() => onSelectTrait(_original)}>
           <span
             style={{
               background: `${_original.others ? colorOthers : colors[index]}`
