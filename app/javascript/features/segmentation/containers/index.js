@@ -43,6 +43,7 @@ const Segmentation = ({ scope, segmentId }) => {
   });
 
   useEffect(doUpdate, [trait, active, segmentId]);
+  useEffect(() => setView(null), [trait, active]);
 
   const data = response.values || [];
 
@@ -50,8 +51,6 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const changeTrait = newTrait => {
     track(`Segment segmented - ${displayScope}`);
-
-    setView(null);
     setTrait(newTrait);
   };
 
@@ -118,8 +117,10 @@ const Segmentation = ({ scope, segmentId }) => {
                   </div>
                   <ViewTable
                     scope={scope}
-                    segmentation_trait_id={trait && trait.value}
-                    segmentation_trait_value_id={view && view.id}
+                    active={active}
+                    segmentId={segmentId}
+                    segmentationTraitId={trait && trait.value}
+                    segmentationTraitValueId={view && view.id}
                   />
                 </div>
               ) : (
