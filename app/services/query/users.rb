@@ -513,9 +513,9 @@ module Query
                     CAST(IFNULL(count(trait_values.value), 0) AS UNSIGNED) AS occurrence,
                     trait_values.id AS trait_value_id
                   FROM user_traits
-                  INNER JOIN user_trait_values ON user_trait_values.trait_id = user_traits.id
+                  INNER JOIN user_trait_values ON user_trait_values.trait_id = user_traits.id AND user_trait_values.trait_id = ?
                   INNER JOIN trait_values ON trait_values.id = last_value_id
-                  WHERE user_traits.id = ? AND value IS NOT NULL AND value != ""
+                  WHERE value IS NOT NULL AND value != ""
                   GROUP BY trait_values.id, trait_values.value
                   ORDER BY occurrence DESC LIMIT ?
                 ) AS top_users
@@ -530,8 +530,7 @@ module Query
             users.id IN (
               SELECT user_trait_values.user_id
               FROM user_traits
-              INNER JOIN user_trait_values ON user_trait_values.last_value_id = ?
-              WHERE user_traits.id = ?
+              INNER JOIN user_trait_values ON user_trait_values.last_value_id = ? AND user_trait_values.trait_id = ?
             )
           ]
         end
