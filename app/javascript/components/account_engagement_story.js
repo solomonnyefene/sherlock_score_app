@@ -23,8 +23,6 @@ import { StoryItem } from './story_item';
 //                           the scoring period.
 // disengagedUserFeatures  - An Array of Strings containing the features recently
 //                           disengaged users stopped using.
-// engagedUserFeatures     - An Array of Strings containing the features engaged
-//                           users used the most.
 // eventsNotTriggered      - An Array of strings representing the events not
 //                           triggered by any user in an account during the
 //                           current scoring period.
@@ -37,6 +35,8 @@ import { StoryItem } from './story_item';
 //                           scoring period.
 // recentlyDisengagedUsers - An Array of Strings containing the names/emails of
 //                           the users who were disengaged in the last 7 days.
+// recentlyEngagedEvents   - An Array of Strings for the most used events by the
+//                           recently engaged users.
 // recentlyEngagedUsers    - An Array of Strings containing the names/emails of
 //                           the users who were recentlt engaged in the last 7
 //                           days.
@@ -55,13 +55,13 @@ export const AccountEngagementStory = ({
   adoptionRateAllTime,
   adoptionRateRecent,
   disengagedUserFeatures = [],
-  engagedUserFeatures = [],
   eventsNotTriggered = [],
   mostEngagedUserName,
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   recentlyDisengagedUsers = [],
   recentlyEngagedUsers = [],
+  recentlyEngagedEvents = [],
   score,
   scoreLookback,
   scoreTrendSlope30d,
@@ -111,7 +111,7 @@ export const AccountEngagementStory = ({
           <UserEngagementFeaturesText
             {...{
               disengagedUserFeatures,
-              engagedUserFeatures,
+              recentlyEngagedEvents,
               eventsNotTriggered,
               trend
             }}
@@ -358,14 +358,14 @@ const UserEngagementText = ({
 
 const UserEngagementFeaturesText = ({
   disengagedUserFeatures,
-  engagedUserFeatures,
+  recentlyEngagedEvents,
   eventsNotTriggered,
   trend
 }) => {
   if (trend === 'stable') return null;
   const features = {
     decreasing: disengagedUserFeatures,
-    increasing: engagedUserFeatures
+    increasing: recentlyEngagedEvents
   }[trend];
   return {
     decreasing: (

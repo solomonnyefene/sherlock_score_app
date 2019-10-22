@@ -25,6 +25,10 @@ export const StoriesAccountSummary = () => {
     'Derek',
     'felix@sherlockscore.com'
   ]);
+  const recentlyEngagedEvents = array('Recently Engaged Events', [
+    'pageview',
+    'login'
+  ]);
   const recentlyEngagedUsers = array('Recently Engaged Users', [
     'André La Rocca',
     'Henrique Sá'
@@ -50,6 +54,7 @@ export const StoriesAccountSummary = () => {
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
         mostEngagedUserName,
         newlyActiveUsers,
+        recentlyEngagedEvents,
         recentlyEngagedUsers,
         score,
         scoreLookback,

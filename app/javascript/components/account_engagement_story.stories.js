@@ -23,6 +23,10 @@ export const AccountEngagementStory = () => (
       'Mark Zuckerberg',
       'Andrew McCollum'
     ])}
+    recentlyEngagedEvents={array('Recently Engaged Events', [
+      'pageview',
+      'login'
+    ])}
     recentlyEngagedUsers={array('Newly Engaged Users', [
       'André La Rocca',
       'Henrique Sá'

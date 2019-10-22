@@ -25,6 +25,7 @@ module App
             newly_inactive_user_list: true,
             recently_disengaged_user_list: true,
             recently_engaged_user_list: true,
+            recently_engaged_events: true,
             score: true,
             score_trend_slope_30d: true,
             score_trend_slope_7d: true,

@@ -49,6 +49,7 @@ RSpec.describe 'app/account_stories' do
         it { should include :newly_inactive_user_list }
         it { should include :recently_disengaged_user_list }
         it { should include :recently_engaged_user_list }
+        it { should include :recently_engaged_events }
         it { should include :score }
         it { should include :score_trend_slope_30d }
         it { should include :score_trend_slope_7d }
@@ -84,6 +85,12 @@ RSpec.describe 'app/account_stories' do
         subject { json[:events_not_triggered] }
 
         it { should eq ['page_view'] }
+      end
+
+      describe '->recently_engaged_events' do
+        subject { json[:recently_engaged_events] }
+
+        it { should eq ['visited site'] }
       end
     end
   end

@@ -47,6 +47,8 @@ import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
 //                           who were recently disengaged in the last 7 days.
 // recentlyEngagedUsers    - An Array of Strings for the names/emails of users
 //                           who were recently engaged in the last 7 days.
+// recentlyEngagedEvents   - An Array of Strings for the events taken by the
+//                           recently engaged users.
 // score                   - A Float of the most recent engagement score, eg. 0.5.
 // scoreLookback           - An Integer of the score lookback (7, 30 or 60).
 // scoreTrendSlope30d      - A Float representing the trend of the score over the
@@ -71,6 +73,7 @@ export const StoriesAccountSummary = ({
   newlyInactiveUsers,
   recentlyDisengagedUsers,
   recentlyEngagedUsers,
+  recentlyEngagedEvents,
   score,
   scoreLookback,
   scoreTrendSlope30d,
@@ -133,6 +136,7 @@ export const StoriesAccountSummary = ({
                         mostEngagedUserName,
                         newlyActiveUsers,
                         newlyInactiveUsers,
+                        recentlyEngagedEvents,
                         score,
                         scoreLookback,
                         scoreTrendSlope30d,
@@ -668,6 +672,7 @@ const StoriesSummary = ({
         newlyInactiveUsers: data.newly_inactive_user_list,
         recentlyDisengagedUsers: data.recently_disengaged_user_list,
         recentlyEngagedUsers: data.recently_engaged_user_list,
+        recentlyEngagedEvents: data.recently_engaged_events,
         score: data.score,
         scoreLookback: data.lookback,
         scoreTrendSlope30d: data.score_trend_slope_30d,
