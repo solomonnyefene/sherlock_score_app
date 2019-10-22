@@ -43,7 +43,7 @@ const Segmentation = ({ scope, segmentId }) => {
   });
 
   useEffect(doUpdate, [trait, active, segmentId]);
-  useEffect(() => setView(null), [trait, active]);
+  useEffect(() => setView(null), [trait, active, segmentId]);
 
   const data = response.values || [];
 
@@ -53,6 +53,10 @@ const Segmentation = ({ scope, segmentId }) => {
     track(`Segment segmented - ${displayScope}`);
     setTrait(newTrait);
   };
+
+  const onSetView = newView => {
+    setView(view && view.id === newView.id ? null : newView);
+  }
 
   const headerContent = () => {
     return (view && view.value) ? (
@@ -117,7 +121,11 @@ const Segmentation = ({ scope, segmentId }) => {
           </header>
           <main className={styles.mainData}>
             <div className={styles.graph}>
-              <Graph data={data} onSelectView={setView} />
+              <Graph
+                data={data}
+                view={view}
+                onSelectView={onSetView}
+              />
             </div>
             <div className={styles.table}>
               <div className={styles.viewHeader}>
@@ -134,7 +142,12 @@ const Segmentation = ({ scope, segmentId }) => {
                   />
                 </div>
               ) : (
-                <Table scope={scope} data={data} active={active} />
+                <Table
+                  scope={scope}
+                  data={data}
+                  active={active}
+                  onSelectTrait={setView}
+                />
               )}
             </div>
           </main>
