@@ -13,3 +13,13 @@ export const segmentationPath = ({ scope, trait, active, segment, limit }) => {
 
   return `${base}${qs.stringify(query)}`;
 };
+
+export const viewPath = ({ scope, segmentation_trait_id, segmentation_trait_value_id }) => {
+  const base = `/app/scores/${scoresStore.currentScoreId}/${scope}s?`;
+  const query = {
+    segmentation_trait_id,
+    segmentation_trait_value_id,
+  };
+
+  return `${base}${qs.stringify(query)}`;
+};
