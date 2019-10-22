@@ -2771,5 +2771,35 @@ RSpec.describe Query::Groups do
         it { should eq 'signed_up' }
       end
     end
+
+    describe 'recently_engaged_events' do
+      let!(:user1) do
+        fixtures
+          .user('123', 3)
+          .calculations(profile, score: 0.2, score_trend_slope_7d: 0.4)
+          .events_by_day(page_view: [0])
+          .group(group)
+          .profiles(profile)
+      end
+
+      let!(:weights) do
+        profile.weights(
+          page_view: 1,
+          signed_up: 10
+        )
+      end
+
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            recently_engaged_events: true
+          }
+        ).map(&:symbolize_keys).first[:recently_engaged_events]
+      end
+
+      it { should eq 'page_view' }
+    end
   end
 end

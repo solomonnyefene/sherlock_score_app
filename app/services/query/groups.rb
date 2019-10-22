@@ -387,6 +387,7 @@ module Query
       select << recently_engaged_user_list if include?(:recently_engaged_user_list)
       select << recently_disengaged_user_list if include?(:recently_disengaged_user_list)
       select << events_not_triggered if include?(:events_not_triggered)
+      select << recently_engaged_events if include?(:recently_engaged_events)
 
       select
     end
@@ -552,6 +553,7 @@ module Query
       joins << recently_engaged_user_list_join if include?(:recently_engaged_user_list)
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
       joins << events_not_triggered_join if include?(:events_not_triggered)
+      joins << recently_engaged_events_join if include?(:recently_engaged_events)
 
       joins
     end
@@ -992,6 +994,40 @@ module Query
           ORDER BY score DESC
           LIMIT 1
       )|
+    end
+
+    def recently_engaged_events
+      'recently_engaged_events'
+    end
+
+    def recently_engaged_events_join
+      recently_engaged_user_ids = %[
+        SELECT user_id
+        FROM user_calculations
+          INNER JOIN user_groups USING (user_id)
+        WHERE profile_id = ? AND group_id = ? AND score_trend_slope_7d > 0.29
+      ]
+      @args << @options[:profile_id]
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      %|LEFT JOIN (
+          SELECT GROUP_CONCAT(name) recently_engaged_events, group_id
+          FROM (
+            SELECT name, group_id, SUM(count) count
+            FROM user_event_counts_by_day
+              INNER JOIN profile_users USING (user_id)
+              INNER JOIN user_groups USING (user_id)
+              INNER JOIN events ON event_id = events.id
+              INNER JOIN event_weights USING (event_id)
+            WHERE days_since_epoch >= #{today - 90}
+              AND event_weights.profile_id = ?
+              AND user_id IN (#{recently_engaged_user_ids})
+            GROUP BY name, group_id
+            ORDER BY count DESC, name ASC
+            LIMIT 5
+          ) engaged_events
+          GROUP BY group_id
+        ) top_five_recently_engaged_events ON top_five_recently_engaged_events.group_id = groups.id|
     end
 
     def filter_by_segmentation?
