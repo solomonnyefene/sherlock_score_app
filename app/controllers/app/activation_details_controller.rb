@@ -6,7 +6,6 @@ module App
       score.product.query do |query|
         @summary = query.send("#{scope}_summary".to_sym, common_attributes).first
 
-        activation_rate_filter = show_params[:facets].try(:[], :activation_rate)
         @filtered_summary = if activation_rate_filter.present?
                               query.send(
                                 "#{scope}_summary".to_sym,
@@ -56,7 +55,7 @@ module App
 
     def activation_rate_filter
       return show_params[:facets][:activation_rate] if
-        show_params[:facets]&.key?(:activation_rate)
+        show_params[:facets]&.key?(:activation_rate) && show_params[:facets][:activation_rate].present?
       nil
     end
 
