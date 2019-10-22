@@ -314,13 +314,14 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   return (
     <StoryItem icon={activationIcon(activation)}>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
-      {incompleteSteps && incompleteSteps.length > 0 && (
-        <IncompleteSteps
-          activation={activation}
-          incompleteSteps={incompleteSteps}
-          tenure={tenure}
-        />
-      )}
+      {incompleteSteps &&
+        incompleteSteps.length > 0 && (
+          <IncompleteSteps
+            activation={activation}
+            incompleteSteps={incompleteSteps}
+            tenure={tenure}
+          />
+        )}
     </StoryItem>
   );
 };
@@ -615,17 +616,32 @@ const eventsText = ({ activity }) =>
 // scoreId   - An Integer of the score ID.
 //
 // Return <React.Node>
-const Component = ({ accountId, scoreId }) => {
-  const StoriesSummary = ({ user: { id }, ...rest }) =>
-    withGatekeeper(StoriesAccountSummary, {
-      actorId: `User:${id}`,
-      featureName: 'stories'
-    })(rest);
+const Component = ({ accountId, scoreId }) => (
+  <UserContext.Consumer>
+    {user => <StoriesSummary {...{ accountId, scoreId }} user={user} />}
+  </UserContext.Consumer>
+);
 
+// Public: A wrapper to handle fetching the data that the StoriesAccountSummary
+//         relies on.
+//
+// accountId - An Integer of the account ID.
+// scoreId   - An Integer of the score ID.
+// user      - An Object representing the current user:
+//             :features - An Object where the keys are the feature name and
+//                         the value is the enabled state of that feature
+//                         for that user.
+//
+// Return <React.Node>
+const StoriesSummary = ({
+  accountId,
+  scoreId,
+  user: { features: { stories = false } = {} }
+}) => {
   const [data, setData] = useState({});
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    if (loaded) return;
+    if (!stories || loaded) return;
     API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
       response => {
         setData(response);
@@ -634,38 +650,32 @@ const Component = ({ accountId, scoreId }) => {
     );
   });
   if (!loaded) return null;
-
   return (
-    <UserContext.Consumer>
-      {user => (
-        <StoriesSummary
-          {...{
-            accountName: data.name,
-            activationRate: data.activation_rate,
-            activeUserChange: data.active_user_change,
-            adoptionRateAllTime: data.adoption_rate_all_time,
-            adoptionRateRecent: data.adoption_rate_recent,
-            eventsNotTriggered: data.events_not_triggered,
-            firstSeen: data.first_seen,
-            incompleteSteps: data.incomplete_steps,
-            lastActiveUser: data.last_active_user_name,
-            lastSeen: data.last_seen,
-            mostEngagedUserName: data.most_engaged_user_name,
-            newlyActiveUsers: data.newly_active_user_list,
-            newlyInactiveUsers: data.newly_inactive_user_list,
-            recentlyDisengagedUsers: data.recently_disengaged_user_list,
-            recentlyEngagedUsers: data.recently_engaged_user_list,
-            score: data.score,
-            scoreLookback: data.lookback,
-            scoreTrendSlope30d: data.score_trend_slope_30d,
-            scoreTrendSlope7d: data.score_trend_slope_7d,
-            topEvents90Days: data.top_events_90_days,
-            topEventsAllTime: data.top_events_all_time,
-            user
-          }}
-        />
-      )}
-    </UserContext.Consumer>
+    <StoriesAccountSummary
+      {...{
+        accountName: data.name,
+        activationRate: data.activation_rate,
+        activeUserChange: data.active_user_change,
+        adoptionRateAllTime: data.adoption_rate_all_time,
+        adoptionRateRecent: data.adoption_rate_recent,
+        eventsNotTriggered: data.events_not_triggered,
+        firstSeen: data.first_seen,
+        incompleteSteps: data.incomplete_steps,
+        lastActiveUser: data.last_active_user_name,
+        lastSeen: data.last_seen,
+        mostEngagedUserName: data.most_engaged_user_name,
+        newlyActiveUsers: data.newly_active_user_list,
+        newlyInactiveUsers: data.newly_inactive_user_list,
+        recentlyDisengagedUsers: data.recently_disengaged_user_list,
+        recentlyEngagedUsers: data.recently_engaged_user_list,
+        score: data.score,
+        scoreLookback: data.lookback,
+        scoreTrendSlope30d: data.score_trend_slope_30d,
+        scoreTrendSlope7d: data.score_trend_slope_7d,
+        topEvents90Days: data.top_events_90_days,
+        topEventsAllTime: data.top_events_all_time,
+      }}
+    />
   );
 };
 
