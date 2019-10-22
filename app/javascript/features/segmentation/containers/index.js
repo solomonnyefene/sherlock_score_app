@@ -131,7 +131,7 @@ const Segmentation = ({ scope, segmentId }) => {
         <section className={styles.dataSection}>
           <header>
             <h5>
-              {response.total} trait value
+              {response.total && response.total.toLocaleString('en')} trait value
               {response.total === 1 ? '' : 's'}
             </h5>
             <aside>
