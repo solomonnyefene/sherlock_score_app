@@ -230,154 +230,15 @@ module Query
       if filter_by_segmentation?
         raise 'trait and trait value ids required' unless @options[:segmentation_trait_id] && @options[:segmentation_trait_value_id]
       end
+
+      raise 'event ID is required' if include?(:event_count) && !@options[:event_id]
     end
 
     def select
-      select = []
-      select << 'users.id' if include?(:id)
-      select << 'users.tracking_id' if include?(:tracking_id)
-
-      select << 'profile_users.profile_id' if include?(:profile_id)
-
-      select << "(#{active?}) AS active" if include?(:active)
-
-      select << "(#{new?}) AS new" if include?(:new)
-
-      # FIXME: coerce these from NULL to 0.0?
-      select << 'user_calculations.score' if include?(:score)
-      select << 'user_calculations.score_yesterday' if include?(:score_yesterday)
-      select << 'user_calculations.score_last_period' if include?(:score_last_period)
-      select << 'user_calculations.score_change' if include?(:score_change)
-
-      select << 'user_calculations.score_trend_slope_7d' if include?(:score_trend_slope_7d)
-      select << 'user_calculations.score_trend_slope_30d' if include?(:score_trend_slope_30d)
-      select << 'user_calculations.score_trend_intercept_7d' if include?(:score_trend_intercept_7d)
-      select << 'user_calculations.score_trend_intercept_30d' if include?(:score_trend_intercept_30d)
-
-      if include?(:score_change_1d)
-        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
-      end
-      if include?(:score_change_7d)
-        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
-      end
-      if include?(:score_change_30d)
-        select << 'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
-      end
-
-      select << "#{tenure('created_at_trait.value')} AS first_seen" if include?(:first_seen)
-
-      if include?(:last_seen)
-        select << %(
-          DATE(
-            CONVERT_TZ(
-              FROM_UNIXTIME(user_calculations.last_seen * 86400),
-              @@global.time_zone,
-              '+00:00'
-            )
-          ) AS last_seen
-        )
-      end
-
-      if include?(:last_seen_days_ago)
-        select << "(#{today} - user_calculations.last_seen) AS last_seen_days_ago"
-      end
-
-      select << 'name_trait.value AS name' if include?(:name)
-      select << 'email_trait.value AS email' if include?(:email)
-
-      if include?(:display_name)
-        select << "#{display_name} AS display_name"
-      end
-
-      select << 'user_groups.group_id' if include?(:group_id)
-      select << 'group_name.value AS group_name' if include?(:group_name)
-      select << 'groups.tracking_id group_tracking_id' if include?(:group_tracking_id)
-
-      if include?(:display_name_with_group)
-        select << %(
-          IF(
-            group_name.value IS NULL OR group_name.value = "",
-            #{display_name},
-            CONCAT(#{display_name}, " (", group_name.value, ")")
-          ) AS display_name_with_group
-        )
-      end
-
-      select << 'user_segments.segments' if include?(:segments)
-
-      if include?(:event_count) && @options[:event_id]
-        select << 'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
-      end
-
-      if include?(:scoring_profile_events)
-        @args << @options[:profile_id]
-        select << '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
-      end
-
-      if include?(:overall_scored_events)
-        select << 'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
-      end
-      if include?(:overall_scored_event_ids)
-        select << 'overall_scored_events.event_ids AS overall_scored_event_ids'
-      end
-
-      if include?(:recently_scored_events)
-        select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
-      end
-      if include?(:recently_scored_event_ids)
-        select << 'recently_scored_events.event_ids AS recently_scored_event_ids'
-      end
-
-      if include?(:adoption_rate_recent)
-        @args << @options[:profile_id]
-        select << %(
-          IFNULL(
-            recently_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
-            0.0
-          ) AS adoption_rate_recent
-        )
-      end
-
-      if include?(:adoption_rate_overall)
-        @args << @options[:profile_id]
-        select << %(
-          IFNULL(
-            overall_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
-            0.0
-          ) AS adoption_rate_overall
-        )
-      end
-
-      select << '(blacklisted_users.user_id IS NOT NULL) AS blacklisted' if include?(:blacklisted)
-
-      if include?(:activation_steps)
-        select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
-      end
-
-      if include?(:activation_total)
-        select << "#{completed_steps} AS activation_total"
-      end
-
-      if include?(:activation_rate)
-        select << if activation
-                    "ROUND((#{completed_steps}) / #{activation_steps.length}, 2) AS activation_rate"
-                  else
-                    "0.0 AS activation_rate"
-                  end
-      end
+      select = includes.keys.flat_map { |field| send(field) }
 
       @options[:traits]&.each do |trait|
         select << "user_trait_#{trait}.value AS user_trait_#{trait}"
-      end
-
-      if include?(:frequency)
-        select << "CONCAT(IFNULL(days_active, 0), '/#{@options[:lookback]}') AS frequency"
-      end
-
-      select << 'days_active AS frequency_raw' if include?(:frequency_raw)
-
-      if include?(:profile_list)
-        select << "profile_ids"
       end
 
       select
@@ -695,6 +556,202 @@ module Query
 
     private
 
+    # Field definitions for :include
+
+    def activation_rate
+      if activation
+        "ROUND((#{completed_steps}) / #{activation_steps_sql.length}, 2) AS activation_rate"
+      else
+        "0.0 AS activation_rate"
+      end
+    end
+
+    def activation_steps
+      activation_steps_sql.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" }
+    end
+
+    def activation_total
+      "#{completed_steps} AS activation_total"
+    end
+
+    def active
+      "(#{active?}) AS active"
+    end
+
+    def adoption_rate_overall
+      @args << @options[:profile_id]
+      %[IFNULL(
+          overall_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
+          0.0
+        ) AS adoption_rate_overall]
+    end
+
+    def adoption_rate_recent
+      @args << @options[:profile_id]
+      %[IFNULL(
+          recently_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
+          0.0
+        ) AS adoption_rate_recent]
+    end
+
+    def blacklisted
+      '(blacklisted_users.user_id IS NOT NULL) AS blacklisted'
+    end
+
+    def display_name
+      "#{display_name_sql} AS display_name"
+    end
+
+    def display_name_with_group
+      %[IF(group_name.value IS NULL OR group_name.value = "",
+          #{display_name_sql},
+          CONCAT(#{display_name_sql}, " (", group_name.value, ")")
+        ) AS display_name_with_group]
+    end
+
+    def email
+      'email_trait.value AS email'
+    end
+
+    def event_count
+      'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
+    end
+
+    def first_seen
+      "#{tenure('created_at_trait.value')} AS first_seen"
+    end
+
+    def frequency
+      "CONCAT(IFNULL(days_active, 0), '/#{@options[:lookback]}') AS frequency"
+    end
+
+    def frequency_raw
+      'days_active AS frequency_raw'
+    end
+
+    def group_id
+      'user_groups.group_id'
+    end
+
+    def group_name
+      'group_name.value AS group_name'
+    end
+
+    def group_tracking_id
+      'groups.tracking_id group_tracking_id'
+    end
+
+    def id
+      'users.id'
+    end
+
+    def last_seen
+      %(
+        DATE(
+          CONVERT_TZ(
+            FROM_UNIXTIME(user_calculations.last_seen * 86400),
+            @@global.time_zone,
+            '+00:00'
+          )
+        ) AS last_seen
+      )
+    end
+
+    def last_seen_days_ago
+      "(#{today} - user_calculations.last_seen) AS last_seen_days_ago"
+    end
+
+    def name
+      'name_trait.value AS name'
+    end
+
+    def new
+      "(#{new?}) AS new"
+    end
+
+    def overall_scored_events
+      'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
+    end
+
+    def overall_scored_event_ids
+      'overall_scored_events.event_ids AS overall_scored_event_ids'
+    end
+
+    def profile_id
+      'profile_users.profile_id'
+    end
+
+    def profile_list
+      'profile_ids'
+    end
+
+    def recently_scored_events
+      'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
+    end
+
+    def recently_scored_event_ids
+      'recently_scored_events.event_ids AS recently_scored_event_ids'
+    end
+
+    def score
+      'user_calculations.score'
+    end
+
+    def score_yesterday
+      'user_calculations.score_yesterday'
+    end
+
+    def score_last_period
+      'user_calculations.score_last_period'
+    end
+
+    def score_change
+      'user_calculations.score_change'
+    end
+
+    def score_change_1d
+      'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
+    end
+
+    def score_change_7d
+      'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
+    end
+
+    def score_change_30d
+      'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
+    end
+
+    def score_trend_slope_7d
+      'user_calculations.score_trend_slope_7d'
+    end
+
+    def score_trend_slope_30d
+      'user_calculations.score_trend_slope_30d' if include?(:score_trend_slope_30d)
+    end
+
+    def score_trend_intercept_7d
+      'user_calculations.score_trend_intercept_7d'
+    end
+
+    def score_trend_intercept_30d
+      'user_calculations.score_trend_intercept_30d'
+    end
+
+    def scoring_profile_events
+      @args << @options[:profile_id]
+      '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
+    end
+
+    def segments
+      'user_segments.segments'
+    end
+
+    def tracking_id
+      'users.tracking_id'
+    end
+
+    # End of the field definitions
+
     def single_user?
       @options[:user_id] && !@options[:user_id].is_a?(Array)
     end
@@ -785,23 +842,21 @@ module Query
         user_calculations.score_trend_slope_7d < 0.29))]
     end
 
-    def display_name
-      %(
-        IF(
+    def display_name_sql
+      %[IF(
           name_trait.value IS NOT NULL AND name_trait.value != "",
           name_trait.value,
           IF(
             email_trait.value IS NOT NULL AND email_trait.value != "",
             email_trait.value,
-            users.tracking_id))
-      )
+            users.tracking_id))]
     end
 
     def activation
       @activation ||= @options[:activation_factory].user_activation(@options[:profile_id])
     end
 
-    def activation_steps
+    def activation_steps_sql
       return [] unless activation
 
       Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
@@ -878,7 +933,7 @@ module Query
     end
 
     def completed_steps
-      "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
+      "(#{activation_steps_sql.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
     end
 
     def activation_filter
