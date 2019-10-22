@@ -8,7 +8,7 @@ export const segmentationPath = ({ scope, trait, active, segment, limit }) => {
     trait_id: trait,
     segment_id: segment || 0,
     active: Boolean(active),
-    limit: limit || 10,
+    limit: limit || 10
   };
 
   return `${base}${qs.stringify(query)}`;
@@ -24,7 +24,7 @@ export const viewPath = ({
   const base = `/app/scores/${scoresStore.currentScoreId}/${scope}s?`;
   const query = {
     segmentation_trait_id: segmentationTraitId,
-    segmentation_trait_value_id: segmentationTraitValueId,
+    segmentation_trait_value_id: segmentationTraitValueId
   };
 
   if (segmentId) {

@@ -1,5 +1,12 @@
 import React from 'react';
-import { PieChart, Pie, Cell, Sector, ResponsiveContainer, Tooltip } from 'recharts';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Sector,
+  ResponsiveContainer,
+  Tooltip
+} from 'recharts';
 import styles from './graph.module.scss';
 import filter from 'lodash/filter';
 import findIndex from 'lodash/findIndex';
@@ -8,7 +15,7 @@ export const colors = filter(styles, (hex, name) => name.startsWith('graph'));
 export const colorOthers = styles.others;
 const RADIAN = Math.PI / 180;
 
-const renderActiveShape = (props) => {
+const renderActiveShape = props => {
   const {
     cx,
     cy,
@@ -49,7 +56,11 @@ const renderActiveShape = (props) => {
         outerRadius={outerRadius + 10}
         fill={fill}
       />
-      <path d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`} stroke={fill} fill="none"/>
+      <path
+        d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`}
+        stroke={fill}
+        fill="none"
+      />
     </g>
   );
 };
@@ -80,7 +91,9 @@ export default ({ data, view, onSelectView }) => {
           outerRadius={140}
           activeIndex={getActiveIndex()}
           activeShape={renderActiveShape}
-          onClick={({ id, name, fill }) => onSelectView({ id, fill, value: name })}
+          onClick={({ id, name, fill }) =>
+            onSelectView({ id, fill, value: name })
+          }
         >
           {data.map((entry, index) => (
             <Cell

@@ -1,19 +1,19 @@
-import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
+import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
 import unescape from 'unescape';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { track } from 'util/track';
-import useFetch, { method } from 'util/hooks/use_fetch';
-import { segmentationPath } from 'features/segmentation/routes/helpers';
-import traitsStore from 'features/traits/stores/traits';
-import GroupButton from 'components/group_button';
 import Graph from 'features/segmentation/components/graph';
+import GroupButton from 'components/group_button';
 import Table from 'features/segmentation/components/table';
 import ViewTable from 'features/segmentation/containers/view_table';
 import styles from './index.module.scss';
+import traitsStore from 'features/traits/stores/traits';
+import useFetch, { method } from 'util/hooks/use_fetch';
+import { segmentationPath } from 'features/segmentation/routes/helpers';
+import { track } from 'util/track';
 
-const GROUP = 'group';
 const USER = 'user';
 
 const Segmentation = ({ scope, segmentId }) => {
@@ -37,7 +37,7 @@ const Segmentation = ({ scope, segmentId }) => {
       scope,
       active,
       segment: segmentId,
-      limit: 9,
+      limit: 9
     }),
     condition: () => trait
   });
@@ -56,21 +56,54 @@ const Segmentation = ({ scope, segmentId }) => {
 
   const onSetView = newView => {
     setView(view && view.id === newView.id ? null : newView);
-  }
+  };
 
   const headerContent = () => {
-    return (view && view.value) ? (
-      <>
-        <span
-          style={{ background: view.fill }}
-          className={styles.badge}
+    return view && view.value ? (
+      <div
+        css={{
+          alignItems: 'center',
+          display: 'flex',
+          justifyContent: 'space-between'
+        }}
+      >
+        <div>
+          <span
+            css={{
+              background: view.fill,
+              borderRadius: 5,
+              display: 'inline-block',
+              height: 10,
+              marginRight: 10,
+              width: 10
+            }}
+          />
+          <span
+            css={{
+              fontSize: 18,
+              fontWeight: 'bold'
+            }}
+          >
+            {view.value}
+          </span>
+        </div>
+        <FontAwesomeIcon
+          css={{ cursor: 'pointer' }}
+          icon={['fas', 'times-circle']}
+          onClick={() => setView(null)}
         />
-        <span className={styles.viewName}>{view.value}</span>
-      </>
+      </div>
     ) : (
-      <span className={styles.viewName}>{`${trait.label} values`}</span>
+      <span
+        css={{
+          fontSize: 18,
+          fontWeight: 'bold'
+        }}
+      >
+        {`${trait.label} values`}
+      </span>
     );
-  }
+  };
 
   return (
     <div>
@@ -121,17 +154,11 @@ const Segmentation = ({ scope, segmentId }) => {
           </header>
           <main className={styles.mainData}>
             <div className={styles.graph}>
-              <Graph
-                data={data}
-                view={view}
-                onSelectView={onSetView}
-              />
+              <Graph data={data} view={view} onSelectView={onSetView} />
             </div>
             <div className={styles.table}>
-              <div className={styles.viewHeader}>
-                {headerContent()}
-              </div>
-              {(view && view.value) ? (
+              <div className={styles.viewHeader}>{headerContent()}</div>
+              {view && view.value ? (
                 <div>
                   <ViewTable
                     scope={scope}

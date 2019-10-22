@@ -25,7 +25,7 @@ const ViewTableContainer = ({
       active,
       segmentId,
       segmentationTraitId,
-      segmentationTraitValueId,
+      segmentationTraitValueId
     }),
     condition: () => !isNil(segmentationTraitValueId)
   });
@@ -39,12 +39,7 @@ const ViewTableContainer = ({
 
   const data = response.results || [];
 
-  return (
-    <ViewTable
-      data={data}
-      displayScope={displayScope}
-    />
-  );
+  return <ViewTable data={data} displayScope={displayScope} />;
 };
 
 ViewTableContainer.propTypes = {
