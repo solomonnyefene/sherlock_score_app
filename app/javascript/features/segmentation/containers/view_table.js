@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
+import isNil from 'lodash/isNil';
 
 import useFetch, { method } from 'util/hooks/use_fetch';
 import { viewPath } from 'features/segmentation/routes/helpers';
@@ -26,7 +27,7 @@ const ViewTableContainer = ({
       segmentationTraitId,
       segmentationTraitValueId,
     }),
-    condition: () => segmentationTraitValueId
+    condition: () => !isNil(segmentationTraitValueId)
   });
 
   useEffect(doUpdate, [
