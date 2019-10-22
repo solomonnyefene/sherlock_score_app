@@ -25,7 +25,7 @@ export default ({ displayScope, data }) => {
       data={data}
       columns={columns}
       showPagination={false}
-      pageSize={10}
+      pageSize={data && data.length ? 10 : 0}
     />
   );
 };
