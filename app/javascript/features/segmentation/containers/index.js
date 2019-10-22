@@ -10,6 +10,7 @@ import traitsStore from 'features/traits/stores/traits';
 import GroupButton from 'components/group_button';
 import Graph from 'features/segmentation/components/graph';
 import Table from 'features/segmentation/components/table';
+import ViewTable from 'features/segmentation/containers/view_table';
 import styles from './index.module.scss';
 
 const GROUP = 'group';
@@ -50,6 +51,7 @@ const Segmentation = ({ scope, segmentId }) => {
   const changeTrait = newTrait => {
     track(`Segment segmented - ${displayScope}`);
 
+    setView(null);
     setTrait(newTrait);
   };
 
@@ -114,7 +116,11 @@ const Segmentation = ({ scope, segmentId }) => {
                     />
                     <span className={styles.viewName}>{view.value}</span>
                   </div>
-                  <Table scope={scope} data={data} active={active} />
+                  <ViewTable
+                    scope={scope}
+                    segmentation_trait_id={trait && trait.value}
+                    segmentation_trait_value_id={view && view.id}
+                  />
                 </div>
               ) : (
                 <Table scope={scope} data={data} active={active} />
