@@ -124,7 +124,12 @@ const Segmentation = ({ scope, segmentId }) => {
                   />
                 </div>
               ) : (
-                <Table scope={scope} data={data} active={active} />
+                <>
+                  <div className={styles.viewHeader}>
+                    <span className={styles.viewName}>{`${trait.label} values`}</span>
+                  </div>
+                  <Table scope={scope} data={data} active={active} />
+                </>
               )}
             </div>
           </main>
