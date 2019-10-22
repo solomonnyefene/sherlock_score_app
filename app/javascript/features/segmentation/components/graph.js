@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import styles from './graph.module.scss';
 import filter from 'lodash/filter';
@@ -8,6 +8,10 @@ export const colorOthers = styles.others;
 
 export default ({ data, onSelectView }) => {
   const [cell, setCell] = useState(null);
+
+  useEffect(() => {
+    setCell(null);
+  }, [data])
 
   const getFillOpacity = value => {
     return cell && cell !== value ? 0.4 : 1;
