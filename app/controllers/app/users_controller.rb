@@ -38,6 +38,9 @@ module App
           respect_group_blacklist: group_id.nil?,
           segment_id: @segment_id,
           traits: params[:traits],
+          segmentation_trait_id: params[:segmentation_trait_id],
+          segmentation_trait_value_id: params[:segmentation_trait_value_id],
+          segmentation_limit: params[:segmentation_limit],
           include: user_columns,
           **sort_params
         )
@@ -52,6 +55,9 @@ module App
               profile_id: @score.id,
               profile_only: true,
               segment_id: @segment_id,
+              segmentation_trait_id: params[:segmentation_trait_id],
+              segmentation_trait_value_id: params[:segmentation_trait_value_id],
+              segmentation_limit: params[:segmentation_limit],    
               include: {
                 total_users: true
               }
@@ -259,7 +265,7 @@ module App
 
     def map_active_users_segment
       @segment_id = params[:segment] == '-1' ? nil : params[:segment]
-      @active_users = params[:segment] == '-1'
+      @active_users = params[:segment] == '-1' || params[:active] === 'true'
     end
   end
 end
