@@ -54,6 +54,20 @@ const Segmentation = ({ scope, segmentId }) => {
     setTrait(newTrait);
   };
 
+  const headerContent = () => {
+    return (view && view.value) ? (
+      <>
+        <span
+          style={{ background: view.fill }}
+          className={styles.badge}
+        />
+        <span className={styles.viewName}>{view.value}</span>
+      </>
+    ) : (
+      <span className={styles.viewName}>{`${trait.label} values`}</span>
+    );
+  }
+
   return (
     <div>
       <section className={styles.segmentSection}>
@@ -106,15 +120,11 @@ const Segmentation = ({ scope, segmentId }) => {
               <Graph data={data} onSelectView={setView} />
             </div>
             <div className={styles.table}>
+              <div className={styles.viewHeader}>
+                {headerContent()}
+              </div>
               {(view && view.value) ? (
                 <div>
-                  <div className={styles.viewHeader}>
-                    <span
-                      style={{ background: view.fill }}
-                      className={styles.badge}
-                    />
-                    <span className={styles.viewName}>{view.value}</span>
-                  </div>
                   <ViewTable
                     scope={scope}
                     active={active}
@@ -124,12 +134,7 @@ const Segmentation = ({ scope, segmentId }) => {
                   />
                 </div>
               ) : (
-                <>
-                  <div className={styles.viewHeader}>
-                    <span className={styles.viewName}>{`${trait.label} values`}</span>
-                  </div>
-                  <Table scope={scope} data={data} active={active} />
-                </>
+                <Table scope={scope} data={data} active={active} />
               )}
             </div>
           </main>
