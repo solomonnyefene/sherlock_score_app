@@ -13,9 +13,9 @@ export default ({ data, onSelectView }) => {
     return cell && cell !== value ? 0.4 : 1;
   };
 
-  const setSelectedCell = ({ value, fill }) => {
+  const setSelectedCell = ({ id, value, fill }) => {
     const alreadySelected = value === cell;
-    const view = alreadySelected ? null : { fill, value };
+    const view = alreadySelected ? null : { id, fill, value };
 
     setCell(alreadySelected ? null : value);
     onSelectView(view);
@@ -37,11 +37,11 @@ export default ({ data, onSelectView }) => {
             nameKey="value"
             innerRadius={70}
             outerRadius={140}
-            onClick={({ name, fill }) => setSelectedCell({ value: name, fill })}
+            onClick={({ id, name, fill }) => setSelectedCell({ id, fill, value: name })}
           >
             {data.map((entry, index) => (
               <Cell
-                key={entry.value}
+                key={entry.id}
                 fill={entry.others ? styles.others : colors[index]}
                 fillOpacity={getFillOpacity(entry.value)}
               />
