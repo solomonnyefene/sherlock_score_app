@@ -57,7 +57,7 @@ module App
               segment_id: @segment_id,
               segmentation_trait_id: params[:segmentation_trait_id],
               segmentation_trait_value_id: params[:segmentation_trait_value_id],
-              segmentation_limit: params[:segmentation_limit],    
+              segmentation_limit: params[:segmentation_limit],
               include: {
                 total_users: true
               }
@@ -265,7 +265,7 @@ module App
 
     def map_active_users_segment
       @segment_id = params[:segment] == '-1' ? nil : params[:segment]
-      @active_users = params[:segment] == '-1' || params[:active] === 'true'
+      @active_users = params[:segment] == '-1' || params[:active] == 'true'
     end
   end
 end
