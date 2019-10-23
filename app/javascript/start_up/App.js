@@ -12,8 +12,7 @@ import NoDataYet from 'components/blank';
 import Paywall from 'views/paywall';
 import Registration from 'features/registration/containers/index';
 import Router from './Router';
-import ScoreStatus from 'components/score_status';
-import ScoreUpdating from 'features/score/containers/updating';
+import LoadingBar from 'features/score/containers/loading_bar';
 import { injectStores } from 'lib/stores';
 
 const stores = {
@@ -117,14 +116,10 @@ class App extends Component {
       return <NewScore firstScore product={product} />;
     }
 
-    if (score.isUpdating) {
-      return <ScoreUpdating />;
-    }
-
     return (
       <div>
+        <LoadingBar status={score.isUpdating} />
         <Header product={product} />
-        <ScoreStatus />
         <main>
           <Router product={product} />
         </main>
