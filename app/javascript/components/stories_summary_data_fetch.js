@@ -42,7 +42,7 @@ const StoriesSummary = ({
     },
     [accountId, scoreId]
   );
-  if (data === {}) return null;
+  if (!stories || data === {}) return null;
   return (
     <StoriesAccountSummary
       {...{
