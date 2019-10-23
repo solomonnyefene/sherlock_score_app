@@ -1,6 +1,5 @@
 const context = require('path').resolve(__dirname, '../../app/javascript');
 const fs = require('fs');
-const babelrc = require('../../babel.config.js');
 
 module.exports = ({ config }) => {
   const folders = fs.readdirSync(context);
@@ -14,12 +13,6 @@ module.exports = ({ config }) => {
   config.resolve.alias = {
     ...config.resolve.alias,
     ...alias
-  };
-
-  config.module.rules[0].use[0].options = {
-    babelrc: false,
-    cacheDirectory: true,
-    ...babelrc
   };
 
   config.module.rules.push({
