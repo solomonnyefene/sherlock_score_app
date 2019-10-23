@@ -1,7 +1,7 @@
 import React from 'react';
 import moment from 'moment';
 import { StoriesAccountSummary as Component } from './stories_account_summary';
-import { array, number, text, date } from '@storybook/addon-knobs';
+import { array, date, number, text } from '@storybook/addon-knobs';
 
 export const StoriesAccountSummary = () => {
   const accountName = text('Account Name', 'Google Inc');

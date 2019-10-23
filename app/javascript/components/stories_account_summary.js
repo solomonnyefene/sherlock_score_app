@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import API from '../api';
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
 import Subheading from 'components/subheading';
@@ -10,9 +9,6 @@ import { css } from './styling';
 import { AccountEngagementStory } from './account_engagement_story';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
-import { UserContext } from '../index';
-import { withGatekeeper } from 'components/with_gatekeeper';
-import sherlockIcon from '../../assets/images/yellow_circle_bug.png';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -85,6 +81,7 @@ export const StoriesAccountSummary = ({
   const tenure = tenureState(firstSeen);
   const activation = activationState(activationRate);
   const [activity, inactiveFor] = activityState({ lastSeen, scoreLookback });
+  const sherlockIcon = require('../../assets/images/yellow_circle_bug.png');
   return (
     <StoryContainer>
       <>
@@ -612,76 +609,3 @@ const eventsText = ({ activity }) =>
   activity === 'dormant'
     ? 'When this account was active, these were their favorite features: '
     : 'When they were active, their favorite events were: ';
-
-// Public: A wrapper to handle fetching the data that the StoriesAccountSummary
-//         relies on.
-//
-// accountId - An Integer of the account ID.
-// scoreId   - An Integer of the score ID.
-//
-// Return <React.Node>
-const Component = ({ accountId, scoreId }) => (
-  <UserContext.Consumer>
-    {user => <StoriesSummary {...{ accountId, scoreId }} user={user} />}
-  </UserContext.Consumer>
-);
-
-// Public: A wrapper to handle fetching the data that the StoriesAccountSummary
-//         relies on.
-//
-// accountId - An Integer of the account ID.
-// scoreId   - An Integer of the score ID.
-// user      - An Object representing the current user:
-//             :features - An Object where the keys are the feature name and
-//                         the value is the enabled state of that feature
-//                         for that user.
-//
-// Return <React.Node>
-const StoriesSummary = ({
-  accountId,
-  scoreId,
-  user: { features: { stories = false } = {} }
-}) => {
-  const [data, setData] = useState({});
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    if (!stories || loaded) return;
-    API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
-      response => {
-        setData(response);
-        setLoaded(true);
-      }
-    );
-  });
-  if (!loaded) return null;
-  return (
-    <StoriesAccountSummary
-      {...{
-        accountName: data.name,
-        activationRate: data.activation_rate,
-        activeUserChange: data.active_user_change,
-        adoptionRateAllTime: data.adoption_rate_all_time,
-        adoptionRateRecent: data.adoption_rate_recent,
-        eventsNotTriggered: data.events_not_triggered,
-        firstSeen: data.first_seen,
-        incompleteSteps: data.incomplete_steps,
-        lastActiveUser: data.last_active_user_name,
-        lastSeen: data.last_seen,
-        mostEngagedUserName: data.most_engaged_user_name,
-        newlyActiveUsers: data.newly_active_user_list,
-        newlyInactiveUsers: data.newly_inactive_user_list,
-        recentlyDisengagedUsers: data.recently_disengaged_user_list,
-        recentlyEngagedUsers: data.recently_engaged_user_list,
-        recentlyEngagedEvents: data.recently_engaged_events,
-        score: data.score,
-        scoreLookback: data.lookback,
-        scoreTrendSlope30d: data.score_trend_slope_30d,
-        scoreTrendSlope7d: data.score_trend_slope_7d,
-        topEvents90Days: data.top_events_90_days,
-        topEventsAllTime: data.top_events_all_time,
-      }}
-    />
-  );
-};
-
-export default Component;

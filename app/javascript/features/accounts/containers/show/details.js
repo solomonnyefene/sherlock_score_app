@@ -18,7 +18,7 @@ import TabbedView from 'components/tabbed_view';
 import Traits from './traits';
 import UsersTable from 'features/users/containers/index/users_table';
 import lookup from 'decorators/simple_lookup';
-import StoriesAccountSummary from 'components/stories_account_summary';
+import StoriesAccountSummary from 'components/stories_summary_data_fetch';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const path = ({ id, scoresStore }) => {
