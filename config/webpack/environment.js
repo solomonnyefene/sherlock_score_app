@@ -20,6 +20,4 @@ environment.plugins.append(
   new webpack.EnvironmentPlugin(JSON.parse(JSON.stringify(process.env)))
 );
 
-environment.splitChunks();
-
 module.exports = environment;
