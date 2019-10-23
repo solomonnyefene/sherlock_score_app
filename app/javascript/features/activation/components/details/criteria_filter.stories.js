@@ -1,7 +1,11 @@
 import React from 'react';
-import Component from './criteria_filter';
+import { CriteriaFilter as Component } from './criteria_filter';
+import { select } from '@storybook/addon-knobs';
 
-const criteria = [
+const data = [];
+const scope = select('Scope', ['account', 'user'], 'user');
+
+const steps = [
   {
     criteria: 'invited teammate',
     frequencyOccurrence: 'more_than',
@@ -33,9 +37,7 @@ const criteria = [
 ];
 
 export const CriteriaFilter = () => (
-  <Component
-    criteria={criteria}
-  />
+  <Component data={data} scope={scope} steps={steps} />
 );
 
 export default {

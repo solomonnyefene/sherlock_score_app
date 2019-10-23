@@ -1,44 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
+import React, { useState } from 'react';
 
-import { injectStores } from 'lib/stores';
-import Subheading from 'components/subheading';
-import Humanize from 'features/humanize/components/activation_criteria';
 import ActivationFilter from 'features/activation/components/shared/activation_filter';
+import Humanize from 'features/humanize/components/activation_criteria';
+import Subheading from 'components/subheading';
 
-const stores = {
-  activationsStore: 'activationsStore'
-};
-
-const CriteriaFilter = ({
-  activationsStore,
-  score,
-  scope,
-  steps,
-  onChangeCriteria
+export const CriteriaFilter = ({
+  data = [],
+  onChangeCriteria = () => {},
+  scope = 'user',
+  steps = []
 }) => {
-  const [data, setData] = useState([]);
   const [criterias, setCriterias] = useState(steps);
-
-  useEffect(() => {
-    setCriterias(steps);
-    }, [steps]);
-
-  useEffect(() => {
-    loadActivations();
-  }, [score, scope]);
-
-  const loadActivations = () => {
-    activationsStore.activations.loadActivations(score.id).then(response => {
-      const { steps } = response.find(item => item.scope === scope);
-      const mappedSteps = steps.map((item, index) => ({
-        ...item,
-        position: index
-      }));
-
-      setData(mappedSteps);
-    });
-  };
 
   const handleCriteria = newCriteria => {
     setCriterias(newCriteria);
@@ -70,35 +42,29 @@ const CriteriaFilter = ({
   };
 
   const checkSelected = index => {
-    if (criterias.include.includes(index)) {
-      return 'check';
-    }
-
-    if (criterias.exclude.includes(index)) {
-      return 'incomplete';
-    }
-
+    if (criterias.include.includes(index)) return 'check';
+    if (criterias.exclude.includes(index)) return 'incomplete';
     return null;
   };
 
   return (
     <div>
       <Subheading>Activation criteria</Subheading>
-      <Body>
+      <Container>
         {data.map((item, index) => (
           <ActivationFilter
-            key={index}
-            title={<Humanize value={item} scope={scope} />}
-            onClick={selected => handleOnClick(selected, item.position)}
             isSelected={checkSelected(index)}
+            key={index}
+            onClick={selected => handleOnClick(selected, item.position)}
+            title={<Humanize value={item} scope={scope} />}
           />
         ))}
-      </Body>
+      </Container>
     </div>
   );
 };
 
-const Body = props => (
+const Container = props => (
   <section
     css={{
       margin: '20px 0'
@@ -106,10 +72,3 @@ const Body = props => (
     {...props}
   />
 );
-
-CriteriaFilter.propTypes = {
-  score: PropTypes.number.isRequired,
-  scope: PropTypes.string.isRequired
-};
-
-export default injectStores(stores)(CriteriaFilter);
