@@ -2,14 +2,16 @@ import React from 'react';
 
 import Table from 'components/new_table';
 import { round } from 'util/format';
-import { Company, Donut } from 'components/new_table/cells';
+import { Company, Identity, Donut } from 'components/new_table/cells';
 
 export default ({ displayScope, data }) => {
+  const IdentityComponent = displayScope === 'user' ? Identity : Company;
+
   const columns = [
     {
       id: 'name',
       name: displayScope,
-      render: ({ row }) => <Company value={row._original} />,
+      render: ({ row }) => <IdentityComponent value={row._original} />,
       accessor: row => row.name
     },
     {
