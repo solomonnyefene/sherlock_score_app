@@ -461,7 +461,13 @@ const summaryText = {
       ],
       stable: ({ mostEngagedUserName }) => [
         'Overall, this is one of your strongest new accounts.',
-        `They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely ${mostEngagedUserName}) to secure their bright future.`
+        `They are well-positioned to become one of your future stars. Be sure to stay in touch with the top users (namely ${
+          mostEngagedUserName.url ? (
+            <a href={mostEngagedUserName.url}>{mostEngagedUserName.name}</a>
+          ) : (
+            mostEngagedUserName
+          )
+        }) to secure their bright future.`
       ]
     },
     low: {
