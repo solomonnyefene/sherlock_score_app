@@ -388,6 +388,7 @@ module Query
       select << recently_disengaged_user_list if include?(:recently_disengaged_user_list)
       select << events_not_triggered if include?(:events_not_triggered)
       select << recently_engaged_events if include?(:recently_engaged_events)
+      select << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
 
       select
     end
@@ -681,6 +682,30 @@ module Query
           AND (days_since_epoch IS NULL OR days_since_epoch < #{today} - ?)
         GROUP BY group_id
       ) events_not_triggered ON events_not_triggered.group_id = groups.id]
+    end
+
+    def most_engaging_events_not_used
+      @args << @options[:profile_id]
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      %[(SELECT
+          GROUP_CONCAT(DISTINCT name) most_engaging_events_not_used
+        FROM event_weights
+          LEFT JOIN events ON events.id = event_id
+          LEFT JOIN user_event_counts_all_time USING (event_id)
+          LEFT JOIN user_groups USING (user_id)
+        WHERE profile_id = ?
+          AND event_id NOT IN (
+            SELECT event_id
+            FROM event_weights
+              INNER JOIN user_event_counts_all_time USING (event_id)
+              INNER JOIN user_groups USING (user_id)
+            WHERE profile_id = ?
+              AND group_id = ?
+            GROUP BY event_id
+          )
+        GROUP BY group_id
+        LIMIT 5) most_engaging_events_not_used]
     end
 
     def recently_engaged_user_list
