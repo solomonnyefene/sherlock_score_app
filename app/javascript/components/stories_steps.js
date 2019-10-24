@@ -32,7 +32,9 @@ export const Steps = ({ steps }) => (
   <>
     {listWithCommas(
       steps.map(text => (
-        <span css={{ textDecoration: 'underline' }}>{text}</span>
+        <span css={{ textDecoration: 'underline' }}>
+          {text.url ? <a href={text.url}>{text.text}</a> : text}
+        </span>
       ))
     )}
   </>
