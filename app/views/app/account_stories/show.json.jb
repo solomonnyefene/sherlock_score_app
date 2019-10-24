@@ -10,6 +10,7 @@
   last_seen: @account[:last_seen],
   lookback: score.lookback,
   most_engaged_user_name: @account[:most_engaged_user_name],
+  most_engaging_events_not_used: @account[:most_engaging_events_not_used]&.split(','),
   name: @account[:name],
   newly_active_user_list: @account[:newly_active_user_list]&.split(','),
   newly_inactive_user_list: @account[:newly_inactive_user_list]&.split(','),

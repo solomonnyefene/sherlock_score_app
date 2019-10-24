@@ -44,6 +44,7 @@ RSpec.describe 'app/account_stories' do
         it { should include :last_seen }
         it { should include :lookback }
         it { should include :most_engaged_user_name }
+        it { should include :most_engaging_events_not_used }
         it { should include :name }
         it { should include :newly_active_user_list }
         it { should include :newly_inactive_user_list }
@@ -91,6 +92,12 @@ RSpec.describe 'app/account_stories' do
         subject { json[:recently_engaged_events] }
 
         it { should eq ['visited site'] }
+      end
+
+      describe '->most_engaging_events_not_used' do
+        subject { json[:most_engaging_events_not_used] }
+
+        it { should eq ['page_view'] }
       end
     end
   end
