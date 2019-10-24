@@ -16,41 +16,43 @@ import { StoryItem } from './story_item';
 //         Stories are intended to make the metrics easier to understand
 //         by presenting them in natural language.
 //
-// accountName             - A String for the account name.
-// activationRate          - A Float for the percentage of complete activation steps
-//                           for a user, eg. 0.5.
-// activeUserChange        - An Integer of the change in active user count since the
-//                           last period.
-// adoptionRateAllTime     - A Float for the adoption rate of scored events since we
-//                           started tracking this account.
-// adoptionRateRecent      - A Float for the adoption rate of scored events for the
-//                           scoring period.
-// eventsNotTriggered      - An Array of Strings representing scored events that
-//                           weren't triggered by an user in this account during
-//                           the current scoring period.
-// firstSeen               - An Integer of the createdAt timestamp for a user in
-//                           microseconds.
-// incompleteSteps         - An Array of Strings representing the incomplete steps
-//                           for the account activation.
-// lastSeen                - A String of the date user last seen the app, with
-//                           format YYYY-MM-DD.
-// mostEngagedUserName     - A String for the name of the most engaged user.
-// newlyActiveUsers        - An Array of Strings for the names/emails of users who
-//                           were newly active in the current scoring period.
-// newlyInactiveUsers      - An Array of Strings for the names/emails of users who
-//                           were newly inactive in the current scoring period.
-// recentlyDisengagedUsers - An Array of Strings for the names/emails of users
-//                           who were recently disengaged in the last 7 days.
-// recentlyEngagedUsers    - An Array of Strings for the names/emails of users
-//                           who were recently engaged in the last 7 days.
-// recentlyEngagedEvents   - An Array of Strings for the events taken by the
-//                           recently engaged users.
-// score                   - A Float of the most recent engagement score, eg. 0.5.
-// scoreLookback           - An Integer of the score lookback (7, 30 or 60).
-// scoreTrendSlope30d      - A Float representing the trend of the score over the
-//                           last 30 days.
-// scoreTrendSlope7d       - A Float representing the trend of the score over the
-//                           last 7 days.
+// accountName               - A String for the account name.
+// activationRate            - A Float for the percentage of complete activation steps
+//                             for a user, eg. 0.5.
+// activeUserChange          - An Integer of the change in active user count since the
+//                             last period.
+// adoptionRateAllTime       - A Float for the adoption rate of scored events since we
+//                             started tracking this account.
+// adoptionRateRecent        - A Float for the adoption rate of scored events for the
+//                             scoring period.
+// eventsNotTriggered        - An Array of Strings representing scored events that
+//                             weren't triggered by an user in this account during
+//                             the current scoring period.
+// firstSeen                 - An Integer of the createdAt timestamp for a user in
+//                             microseconds.
+// incompleteSteps           - An Array of Strings representing the incomplete steps
+//                             for the account activation.
+// lastSeen                  - A String of the date user last seen the app, with
+//                             format YYYY-MM-DD.
+// mostEngagedUserName       - A String for the name of the most engaged user.
+// mostEngagingEventsNotUsed - An Array of up to 5 Strings for the most engaging
+//                             events not triggered by this account.
+// newlyActiveUsers          - An Array of Strings for the names/emails of users who
+//                             were newly active in the current scoring period.
+// newlyInactiveUsers        - An Array of Strings for the names/emails of users who
+//                             were newly inactive in the current scoring period.
+// recentlyDisengagedUsers   - An Array of Strings for the names/emails of users
+//                             who were recently disengaged in the last 7 days.
+// recentlyEngagedUsers      - An Array of Strings for the names/emails of users
+//                             who were recently engaged in the last 7 days.
+// recentlyEngagedEvents     - An Array of Strings for the events taken by the
+//                             recently engaged users.
+// score                     - A Float of the most recent engagement score, eg. 0.5.
+// scoreLookback             - An Integer of the score lookback (7, 30 or 60).
+// scoreTrendSlope30d        - A Float representing the trend of the score over the
+//                             last 30 days.
+// scoreTrendSlope7d         - A Float representing the trend of the score over the
+//                             last 7 days.
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
@@ -65,6 +67,7 @@ export const StoriesAccountSummary = ({
   lastActiveUser,
   lastSeen,
   mostEngagedUserName,
+  mostEngagingEventsNotUsed,
   newlyActiveUsers,
   newlyInactiveUsers,
   recentlyDisengagedUsers,
@@ -131,6 +134,7 @@ export const StoriesAccountSummary = ({
                         adoptionRateRecent,
                         eventsNotTriggered,
                         mostEngagedUserName,
+                        mostEngagingEventsNotUsed,
                         newlyActiveUsers,
                         newlyInactiveUsers,
                         recentlyEngagedEvents,

@@ -57,6 +57,7 @@ const StoriesSummary = ({
         lastActiveUser: data.last_active_user_name,
         lastSeen: data.last_seen,
         mostEngagedUserName: data.most_engaged_user_name,
+        mostEngagingEventsNotUsed: data.most_engaging_events_not_used,
         newlyActiveUsers: data.newly_active_user_list,
         newlyInactiveUsers: data.newly_inactive_user_list,
         recentlyDisengagedUsers: data.recently_disengaged_user_list,

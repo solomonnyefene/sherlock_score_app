@@ -21,6 +21,10 @@ export const StoriesAccountSummary = () => {
   const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
   const lastActiveUser = text('Last Active User', 'Larry Page');
   const mostEngagedUserName = text('Most Engaged User', 'Derek Skaletsky');
+  const mostEngagingEventsNotUsed = array('Most Engaging Events Not Used', [
+    'Viewed Account Page',
+    'Created Slack alert'
+  ]);
   const newlyActiveUsers = array('Newly Active Users', [
     'Derek',
     'felix@sherlockscore.com'
@@ -53,6 +57,7 @@ export const StoriesAccountSummary = () => {
         lastActiveUser,
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
         mostEngagedUserName,
+        mostEngagingEventsNotUsed,
         newlyActiveUsers,
         recentlyEngagedEvents,
         recentlyEngagedUsers,

@@ -10,44 +10,47 @@ import { StoryItem } from './story_item';
 //         The engagement stories are aimed at identifying trends in the
 //         data and suggesting next steps for the customer to take.
 //
-// activeUserChange        - An Integer of the change in active user count since
-//                           the last period. The value is the result of the
-//                           equation `active_users_last_period -
-//                           active_users_current_period`.
-//                           This means that a positive number is a decrease in
-//                           active users and a negative number represents a
-//                           growth in active users.
-// adoptionRateAllTime     - A Float for the adoption rate of scored events since we
-//                           started tracking this account.
-// adoptionRateRecent      - A Float for the adoption rate of scored events for
-//                           the scoring period.
-// disengagedUserFeatures  - An Array of Strings containing the features recently
-//                           disengaged users stopped using.
-// eventsNotTriggered      - An Array of strings representing the events not
-//                           triggered by any user in an account during the
-//                           current scoring period.
-// mostEngagedUserName     - A String for the name of the most engaged user.
-// newlyActiveUsers        - An Array of Strings containing the names/emails of
-//                           the users who were newly active in the current
-//                           scoring period.
-// newlyInactiveUsers      - An Array of Strings containing the names/emails of
-//                           the users who were newly inactive in the current
-//                           scoring period.
-// recentlyDisengagedUsers - An Array of Strings containing the names/emails of
-//                           the users who were disengaged in the last 7 days.
-// recentlyEngagedEvents   - An Array of Strings for the most used events by the
-//                           recently engaged users.
-// recentlyEngagedUsers    - An Array of Strings containing the names/emails of
-//                           the users who were recentlt engaged in the last 7
-//                           days.
-// score                   - A Float of the current engagement score, eg. 0.5.
-// scoreLookback           - An Integer of the score lookback (7, 30 or 60).
-// scoreTrendSlope30d      - A Float representing the trend of the score over
-//                           the last 30 days.
-// scoreTrendSlope7d       - A Float representing the trend of the score over
-//                           the last 30 days.
-// tenure                  - A String of the tenure state for the account. Will
-//                           be one of 'new', 'young', 'mature' or 'undefined'.
+// activeUserChange          - An Integer of the change in active user count since
+//                             the last period. The value is the result of the
+//                             equation `active_users_last_period -
+//                             active_users_current_period`.
+//                             This means that a positive number is a decrease in
+//                             active users and a negative number represents a
+//                             growth in active users.
+// adoptionRateAllTime       - A Float for the adoption rate of scored events since we
+//                             started tracking this account.
+// adoptionRateRecent        - A Float for the adoption rate of scored events for
+//                             the scoring period.
+// disengagedUserFeatures    - An Array of Strings containing the features recently
+//                             disengaged users stopped using.
+// eventsNotTriggered        - An Array of strings representing the events not
+//                             triggered by any user in an account during the
+//                             current scoring period.
+// mostEngagedUserName       - A String for the name of the most engaged user.
+// mostEngagingEventsNotUsed - An Array of up to 5 Strings for the most engaging
+//                             events that haven't been used by the current
+//                             account.
+// newlyActiveUsers          - An Array of Strings containing the names/emails of
+//                             the users who were newly active in the current
+//                             scoring period.
+// newlyInactiveUsers        - An Array of Strings containing the names/emails of
+//                             the users who were newly inactive in the current
+//                             scoring period.
+// recentlyDisengagedUsers   - An Array of Strings containing the names/emails of
+//                             the users who were disengaged in the last 7 days.
+// recentlyEngagedEvents     - An Array of Strings for the most used events by the
+//                             recently engaged users.
+// recentlyEngagedUsers      - An Array of Strings containing the names/emails of
+//                             the users who were recentlt engaged in the last 7
+//                             days.
+// score                     - A Float of the current engagement score, eg. 0.5.
+// scoreLookback             - An Integer of the score lookback (7, 30 or 60).
+// scoreTrendSlope30d        - A Float representing the trend of the score over
+//                             the last 30 days.
+// scoreTrendSlope7d         - A Float representing the trend of the score over
+//                             the last 30 days.
+// tenure                    - A String of the tenure state for the account. Will
+//                             be one of 'new', 'young', 'mature' or 'undefined'.
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({
@@ -57,6 +60,7 @@ export const AccountEngagementStory = ({
   disengagedUserFeatures = [],
   eventsNotTriggered = [],
   mostEngagedUserName,
+  mostEngagingEventsNotUsed = [],
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   recentlyDisengagedUsers = [],
