@@ -1,5 +1,5 @@
 GIT
-  remote: git://github.com/advocately/omniauth-hubspot.git
+  remote: https://github.com/advocately/omniauth-hubspot.git
   revision: 19c29210a6d5b16908df5b4c9319c295237dd4b8
   specs:
     omniauth-hubspot (0.1.0)
@@ -268,8 +268,7 @@ GEM
     multipart-post (2.1.1)
     mysql2 (0.5.2)
     nap (1.1.0)
-    net-http-persistent (3.1.0)
-      connection_pool (~> 2.2)
+    net-http-persistent (2.9.4)
     net-http-pipeline (1.0.1)
     nio4r (2.5.2)
     no_proxy_fix (0.1.2)
@@ -542,7 +541,7 @@ DEPENDENCIES
   webpacker-react
 
 RUBY VERSION
-   ruby 2.6.2p47
+   ruby 2.6.5p114
 
 BUNDLED WITH
    1.17.2
