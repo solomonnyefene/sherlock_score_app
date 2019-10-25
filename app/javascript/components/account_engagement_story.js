@@ -124,7 +124,7 @@ export const AccountEngagementStory = ({
       )}
       <Body>
         <>
-          <StoryItem icon={summaryIcon[tenure][engagement][trend]}>
+          <StoryItem icon={summaryIcon[engagement][trend]}>
             <Subheading>
               {
                 summaryText[tenure][engagement][trend]({
@@ -395,56 +395,20 @@ const UserEngagementFeaturesText = ({
 };
 
 const summaryIcon = {
-  new: {
-    high: {
-      decreasing: '🔥',
-      increasing: '🔥',
-      stable: '🔥'
-    },
-    low: {
-      decreasing: '🚨',
-      increasing: '📈',
-      stable: '😐'
-    },
-    medium: {
-      decreasing: '📞',
-      increasing: '👍',
-      stable: '👍'
-    }
+  high: {
+    decreasing: '🔥',
+    increasing: '🔥',
+    stable: '🔥'
   },
-  young: {
-    high: {
-      decreasing: '🔥',
-      increasing: '🔥',
-      stable: '🔥'
-    },
-    low: {
-      decreasing: '🚨',
-      increasing: '📈',
-      stable: '😐'
-    },
-    medium: {
-      decreasing: '📞',
-      increasing: '👍',
-      stable: '👍'
-    }
+  low: {
+    decreasing: '🚨',
+    increasing: '📈',
+    stable: '😐'
   },
-  mature: {
-    high: {
-      decreasing: '🔥',
-      increasing: '🔥',
-      stable: '🔥'
-    },
-    low: {
-      decreasing: '🚨',
-      increasing: '📈',
-      stable: '😐'
-    },
-    medium: {
-      decreasing: '📞',
-      increasing: '👍',
-      stable: '👍'
-    }
+  medium: {
+    decreasing: '📞',
+    increasing: '👍',
+    stable: '👍'
   }
 };
 
