@@ -1,7 +1,11 @@
 # Public: A facade to manage feature flipping without getting overly tied
 #         to `flipper`.
 class Gatekeeper
-  FEATURES = %i[activation_details stories].freeze
+  FEATURES = %i[
+    activation_details
+    slow_queries
+    stories
+  ].freeze
 
   def self.disable(feature_name, *args)
     new.disable(feature_name, *args)

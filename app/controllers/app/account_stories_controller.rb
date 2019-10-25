@@ -14,7 +14,7 @@ module App
             active_users_last_period: true,
             adoption_rate_overall: true,
             adoption_rate_recent: true,
-            events_not_triggered: true,
+            events_not_triggered: gate_slow_queries,
             first_seen: true,
             incomplete_steps: true,
             last_active_user_name: true,
@@ -30,7 +30,7 @@ module App
             score: true,
             score_trend_slope_30d: true,
             score_trend_slope_7d: true,
-            top_events_90_days: true,
+            top_events_90_days: gate_slow_queries,
             top_events_all_time: true
           }
         ).first&.symbolize_keys
@@ -41,5 +41,9 @@ module App
 
     attr_reader :score
     helper_method :score
+
+    def gate_slow_queries
+      Gatekeeper.enabled?(:slow_queries, current_user)
+    end
   end
 end

@@ -12,7 +12,6 @@ RSpec.describe 'app/account_stories' do
     let!(:profile) do
       fixtures.profile(score.id).weights("visited site" => 1, page_view: 1)
     end
-    let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
     let!(:tracked_user) do
       fixtures
         .user('1')
@@ -23,7 +22,12 @@ RSpec.describe 'app/account_stories' do
         .profiles(score.id)
         .traits(email: 'user1@example.com', name: 'Last User')
     end
+    let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
     let(:url) { "/app/scores/#{score.id}/account_stories/#{group.id}" }
+
+    before do
+      allow(Gatekeeper).to receive(:enabled?).and_return(true)
+    end
 
     describe 'when signed in' do
       before do
