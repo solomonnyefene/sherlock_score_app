@@ -55,13 +55,15 @@ class AppProvider extends Component {
     };
 
     return (
-      <StoreProvider>
-        <StripeProvider stripe={stripe}>
-          <AlertProvider template={Notification.AlertTemplate} {...options}>
-            {children}
-          </AlertProvider>
-        </StripeProvider>
-      </StoreProvider>
+      <React.StrictMode>
+        <StoreProvider>
+          <StripeProvider stripe={stripe}>
+            <AlertProvider template={Notification.AlertTemplate} {...options}>
+              {children}
+            </AlertProvider>
+          </StripeProvider>
+        </StoreProvider>
+      </React.StrictMode>
     );
   }
 }
