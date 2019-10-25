@@ -505,7 +505,7 @@ const activationState = activationRate => {
 };
 
 const activationText = ({ activation, tenure }) => {
-  if (tenure === 'mature') {
+  if (['mature', 'undefined'].includes(tenure)) {
     return null;
   }
   return {
