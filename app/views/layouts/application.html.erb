@@ -16,6 +16,9 @@
     <%= yield(:head) %>
   </head>
   <body>
+    <% if Rails.env.development? && ENV['DEVTOOLS'] %>
+      <script src="http://localhost:8097"></script>
+    <% end %>
     <%= yield %>
   </body>
 </html>
