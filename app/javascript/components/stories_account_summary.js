@@ -560,11 +560,11 @@ const TopEvents = ({ activity, events = [] }) => {
   if (!events || !events.length) return '';
   const text = eventsText({ activity });
   return (
-    <Body>
+    <>
       {text}
       <Steps steps={events} />
       {'.'}
-    </Body>
+    </>
   );
 };
 
