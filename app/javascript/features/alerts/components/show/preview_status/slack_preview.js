@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import classnames from 'classnames';
 import last from 'lodash/last';
 
@@ -51,6 +51,12 @@ export default ({
     traits: displayTraits || []
   });
 
+  useEffect(() => {
+    if (!isEdit) {
+      setState({ edit: false });
+    }
+  }, [isEdit]);
+  
   const handleButtonClick = () => {
     const { edit } = state;
 
