@@ -11,9 +11,13 @@ import { UserContext } from '../index';
 //
 // Return <React.Node>
 const Component = ({ accountId, scoreId }) => (
-  <UserContext.Consumer>
-    {user => <StoriesSummary {...{ accountId, scoreId }} user={user} />}
-  </UserContext.Consumer>
+  <ErrorBoundary
+    fallback={<p>Unable to load stories. Please try again later</p>}
+  >
+    <UserContext.Consumer>
+      {user => <StoriesSummary {...{ accountId, scoreId }} user={user} />}
+    </UserContext.Consumer>
+  </ErrorBoundary>
 );
 
 // Public: A wrapper to handle fetching the data that the StoriesAccountSummary
@@ -73,5 +77,23 @@ const StoriesSummary = ({
     />
   );
 };
+
+class ErrorBoundary extends React.Component {
+  state = {
+    error: null,
+    hasError: false
+  };
+
+  static getDerivedStateFromError(error) {
+    return {
+      error,
+      hasError: true
+    };
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
 
 export default Component;
