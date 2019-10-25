@@ -146,10 +146,7 @@ const scoreState = score => {
   return 'high';
 };
 
-const introText = ({ engagement, tenure }) => {
-  if (!tenure) return inactiveIntro[engagement];
-  return introChoices[tenure][engagement];
-};
+const introText = ({ engagement, tenure }) => introChoices[tenure][engagement];
 
 const introIcon = {
   low: '🚨',
@@ -174,14 +171,13 @@ const introChoices = {
     medium: 'a solid mature, account.',
     high:
       'one of your most engaged, mature accounts - the true backbone of a SaaS business!'
+  },
+  undefined: {
+    low:
+      'one of your least engaged accounts. We are somewhat concerned with their engagement level.',
+    medium: 'a stable account.',
+    high: 'clearly one of your most engaged accounts.'
   }
-};
-
-const inactiveIntro = {
-  low:
-    'one of your least engaged accounts. We are somewhat concerned with their engagement level.',
-  medium: 'a stable account.',
-  high: 'clearly one of your most engaged accounts.'
 };
 
 const trendState = value => {
