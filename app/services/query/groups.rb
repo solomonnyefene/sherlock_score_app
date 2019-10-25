@@ -690,22 +690,25 @@ module Query
       @args << @options[:group_id]
       %[(SELECT
           GROUP_CONCAT(DISTINCT name) most_engaging_events_not_used
-        FROM event_weights
-          LEFT JOIN events ON events.id = event_id
-          LEFT JOIN user_event_counts_all_time USING (event_id)
-          LEFT JOIN user_groups USING (user_id)
-        WHERE profile_id = ?
-          AND event_id NOT IN (
-            SELECT event_id
-            FROM event_weights
-              INNER JOIN user_event_counts_all_time USING (event_id)
-              INNER JOIN user_groups USING (user_id)
-            WHERE profile_id = ?
-              AND group_id = ?
-            GROUP BY event_id
-          )
-        GROUP BY group_id
-        LIMIT 5) most_engaging_events_not_used]
+        FROM (
+          SELECT name
+          FROM event_weights
+            LEFT JOIN events ON events.id = event_id
+            LEFT JOIN user_event_counts_all_time USING (event_id)
+            LEFT JOIN user_groups USING (user_id)
+          WHERE profile_id = ?
+            AND event_id NOT IN (
+              SELECT event_id
+              FROM event_weights
+                INNER JOIN user_event_counts_all_time USING (event_id)
+                INNER JOIN user_groups USING (user_id)
+              WHERE profile_id = ?
+                AND group_id = ?
+              GROUP BY event_id
+            )
+          GROUP BY group_id, name
+          LIMIT 5
+        ) engaging_events) most_engaging_events_not_used]
     end
 
     def recently_engaged_user_list
@@ -1025,33 +1028,34 @@ module Query
     end
 
     def recently_engaged_events_join
-      recently_engaged_user_ids = %[
-        SELECT user_id
-        FROM user_calculations
-          INNER JOIN user_groups USING (user_id)
-        WHERE profile_id = ? AND group_id = ? AND score_trend_slope_7d > 0.29
-      ]
       @args << @options[:profile_id]
-      @args << @options[:profile_id]
-      @args << @options[:group_id]
       %|LEFT JOIN (
           SELECT GROUP_CONCAT(name) recently_engaged_events, group_id
           FROM (
-            SELECT name, group_id, SUM(count) count
+            SELECT name, group_id
             FROM user_event_counts_by_day
               INNER JOIN profile_users USING (user_id)
               INNER JOIN user_groups USING (user_id)
               INNER JOIN events ON event_id = events.id
               INNER JOIN event_weights USING (event_id)
-            WHERE days_since_epoch >= #{today - 90}
+            WHERE days_since_epoch >= #{today - 30}
               AND event_weights.profile_id = ?
               AND user_id IN (#{recently_engaged_user_ids})
             GROUP BY name, group_id
-            ORDER BY count DESC, name ASC
+            ORDER BY SUM(count) DESC, name ASC
             LIMIT 5
           ) engaged_events
           GROUP BY group_id
         ) top_five_recently_engaged_events ON top_five_recently_engaged_events.group_id = groups.id|
+    end
+
+    def recently_engaged_user_ids
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      %[SELECT user_id
+        FROM user_calculations
+          INNER JOIN user_groups USING (user_id)
+        WHERE profile_id = ? AND group_id = ? AND score_trend_slope_7d > 0.29]
     end
 
     def filter_by_segmentation?
