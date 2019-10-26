@@ -14,7 +14,7 @@ const Link = ({ disabled, ...props }) => (
       fontWeight: 'bold',
       color: '#4a90e1',
       textDecoration: 'none',
-      fontFamily: '"Proxima Nova", "Lato", sans-serif',      
+      fontFamily: '"Proxima Nova", "Lato", sans-serif',
       cursor: disabled ? 'not-allowed' : 'pointer',
       display: 'block',
       marginTop: '20px',

@@ -2,7 +2,7 @@ import Backbone from 'backbone';
 import ParticleBase from 'models/particle_base';
 import ValidationContext from 'util/validation_context';
 
-var Property = ParticleBase.extend(
+const Property = ParticleBase.extend(
   {
     type: 'property',
     propertyType: 'property',
@@ -12,8 +12,8 @@ var Property = ParticleBase.extend(
     },
 
     validate: function() {
-      var errors,
-        validation = new ValidationContext(this);
+      let errors;
+      const validation = new ValidationContext(this);
 
       if (!this.getDisplayName()) {
         validation.addError(

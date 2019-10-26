@@ -48,6 +48,7 @@
     "@storybook/react": "^5.2.1",
     "@storybook/storybook-deployer": "^2.8.1",
     "axios": "^0.18.1",
+    "babel-eslint": "^10.0.3",
     "babel-loader": "^8.0.6",
     "babel-plugin-emotion": "^10.0.20",
     "babel-preset-mobx": "^1.0.3",
@@ -55,6 +56,9 @@
     "classnames": "^2.2.5",
     "deep-equal": "^1.0.1",
     "dotenv": "^4.0.0",
+    "eslint-config-prettier": "^6.4.0",
+    "eslint-plugin-prettier": "^3.1.1",
+    "eslint-plugin-react-hooks": "^2.2.0",
     "font-awesome": "^4.7.0",
     "fuse.js": "^3.4.4",
     "jquery": "3.4.0",
@@ -69,6 +73,7 @@
     "numeral": "^2.0.6",
     "postcss-loader": "^2.0.9",
     "postcss-smart-import": "^0.7.6",
+    "prettier": "^1.18.2",
     "prop-types": "^15.6.0",
     "query-string": "^6.2.0",
     "rc-collapse": "^1.10.2",
@@ -99,5 +104,10 @@
     "unescape": "^1.0.1",
     "uuid": "^3.3.2",
     "webpack-dev-server": "^3.8.1"
+  },
+  "devDependencies": {
+    "eslint": "^6.6.0",
+    "eslint-config-google": "^0.14.0",
+    "eslint-plugin-react": "^7.16.0"
   }
 }

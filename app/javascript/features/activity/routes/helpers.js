@@ -10,6 +10,4 @@ export const eventNamesPath = () =>
   `/app/scores/${scoresStore.currentScoreId}/event_names`;
 
 export const adoptionPath = ({ lookback, id }) =>
-  `/app/scores/${
-    scoresStore.currentScoreId
-  }/activity/${id}/adoption?lookback=${lookback}`;
+  `/app/scores/${scoresStore.currentScoreId}/activity/${id}/adoption?lookback=${lookback}`;

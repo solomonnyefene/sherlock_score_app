@@ -21,12 +21,12 @@ const LoadingBarContainer = props => {
       if (score.isUpdating) {
         return setTimeout(() => score.load().then(fetchStatus), 3000);
       }
-      
+
       setStatus(score.isUpdating);
     };
 
     fetchStatus();
-  }, [$status]);
+  }, [$status, props]);
 
   useEffect(() => {
     setStatus(props.status);

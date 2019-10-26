@@ -286,34 +286,33 @@ const Activation = ({ stepData, completeStep }) => {
           )}
         </div>
         {createActivation && <RedirectToCreateActivations />}
-        {segment &&
-          !createActivation && (
-            <div className={styles.filterBox}>
-              <div className={styles.close}>
-                <a onClick={toggleFilter}>
-                  <FontAwesomeIcon icon={faTimes} />
-                </a>
-              </div>
-              <div className={styles.line}>
-                <span>If the {scope} matches </span>
-                <Select
-                  options={filterTypeOptions}
-                  value={filterTypeObj}
-                  onChange={setFilterType}
-                  placeholder={null}
-                  className={styles.selectScoreCondition}
-                />
-                <span> conditions</span>
-              </div>
-              <ConditionActivate
-                scope={scope}
-                segment={segment}
-                onUpdate={onUpdateFilter}
-                lite
-                noEvents
-              />
+        {segment && !createActivation && (
+          <div className={styles.filterBox}>
+            <div className={styles.close}>
+              <a onClick={toggleFilter}>
+                <FontAwesomeIcon icon={faTimes} />
+              </a>
             </div>
-          )}
+            <div className={styles.line}>
+              <span>If the {scope} matches </span>
+              <Select
+                options={filterTypeOptions}
+                value={filterTypeObj}
+                onChange={setFilterType}
+                placeholder={null}
+                className={styles.selectScoreCondition}
+              />
+              <span> conditions</span>
+            </div>
+            <ConditionActivate
+              scope={scope}
+              segment={segment}
+              onUpdate={onUpdateFilter}
+              lite
+              noEvents
+            />
+          </div>
+        )}
       </SectionContent>
     </Section>
   );

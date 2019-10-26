@@ -139,9 +139,7 @@ export default class GraphBar extends React.Component {
               ? `+${adoptionRateGrowth}`
               : adoptionRateGrowth,
           title: 'Adoption change',
-          subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${
-            lookbackText.ago
-          }.`,
+          subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${lookbackText.ago}.`,
           dataClassname: classnames(styles.sectionData, {
             [styles.dataNegative]: adoptionRateGrowthAcessor < 0,
             [styles.dataPositive]: adoptionRateGrowthAcessor >= 0

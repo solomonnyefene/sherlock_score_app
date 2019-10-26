@@ -12,14 +12,11 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     selectedTraits: displayTraits || []
   });
 
-  useEffect(
-    () => {
-      setState({
-        selectedTraits: displayTraits || []
-      });
-    },
-    [displayTraits]
-  );
+  useEffect(() => {
+    setState({
+      selectedTraits: displayTraits || []
+    });
+  }, [displayTraits]);
 
   const addTrait = () => {
     const { selectedTraits } = state;

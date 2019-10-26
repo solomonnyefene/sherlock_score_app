@@ -22,7 +22,7 @@ const ValidationContext = createClass({
   },
 
   execute() {
-    var errors = {};
+    const errors = {};
 
     this._model.trigger('errors:reset');
 

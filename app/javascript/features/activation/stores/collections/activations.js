@@ -39,7 +39,10 @@ class Activations extends Collection {
     account: 0
   };
 
-  detailsFilter = { user: this.initialDetailsFilter, account: this.initialDetailsFilter };
+  detailsFilter = {
+    user: this.initialDetailsFilter,
+    account: this.initialDetailsFilter
+  };
 
   @observable
   operands = {
@@ -64,7 +67,7 @@ class Activations extends Collection {
   @action
   setDetailsFilterSegment = (segment, scope) => {
     this.detailsFilterSegment[scope] = segment;
-    console.log('segment', scope, this.detailsFilterSegment)
+    console.log('segment', scope, this.detailsFilterSegment);
   };
 
   @action
@@ -74,7 +77,7 @@ class Activations extends Collection {
 
   @action
   resetDetailsFilter = scope => {
-    this.detailsFilter[scope] = this.initialDetailsFilter ;
+    this.detailsFilter[scope] = this.initialDetailsFilter;
     this.detailsFilterSegment[scope] = new Segment(
       null,
       extend({ filterValues: [] }, DEFAULT_SEGMENT)
@@ -88,7 +91,7 @@ class Activations extends Collection {
       null,
       extend({ filterValues: [] }, DEFAULT_SEGMENT)
     );
-  }
+  };
 
   @action
   clearOperands = () => {

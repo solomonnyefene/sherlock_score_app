@@ -3,11 +3,10 @@ export default (schemaError, objToValid) => {
     throw new Error('is not object');
   }
 
-  const itemError = schemaError.find(
-    item =>
-      item.validate
-        ? item.validate(objToValid[item.key])
-        : objToValid[item.key] === undefined
+  const itemError = schemaError.find(item =>
+    item.validate
+      ? item.validate(objToValid[item.key])
+      : objToValid[item.key] === undefined
   );
 
   if (itemError) {

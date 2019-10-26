@@ -47,49 +47,43 @@ export default ({
     callback: null
   });
 
-  useEffect(
-    () => {
-      const { url, callback } = request;
+  useEffect(() => {
+    const { url, callback } = request;
 
-      const call = async () => {
-        const response = await requestHelper.get(url);
-        callback(response);
-      };
+    const call = async () => {
+      const response = await requestHelper.get(url);
+      callback(response);
+    };
 
-      if (url) {
-        call();
-      }
-    },
-    [request]
-  );
+    if (url) {
+      call();
+    }
+  }, [request]);
 
-  useEffect(
-    () => {
-      if (firstUpdate.current) {
-        firstUpdate.current = false;
-        return;
-      }
+  useEffect(() => {
+    if (firstUpdate.current) {
+      firstUpdate.current = false;
+      return;
+    }
 
-      const call = async (url, callback) => {
-        const response = await requestHelper.get(url);
-        callback(response);
-      };
+    const call = async (url, callback) => {
+      const response = await requestHelper.get(url);
+      callback(response);
+    };
 
-      const adoptionsUrl = `${userAdoptionsPath(id)}?lookback=${lookback}`;
-      const frequenciesUrl = `${userFrequenciesPath(id)}?lookback=${lookback}`;
+    const adoptionsUrl = `${userAdoptionsPath(id)}?lookback=${lookback}`;
+    const frequenciesUrl = `${userFrequenciesPath(id)}?lookback=${lookback}`;
 
-      call(adoptionsUrl, ({ over_time }) => {
-        setAdoptionRate(over_time);
-        setAdoptionRateFetched(true);
-      });
+    call(adoptionsUrl, ({ over_time }) => {
+      setAdoptionRate(over_time);
+      setAdoptionRateFetched(true);
+    });
 
-      call(frequenciesUrl, ({ over_time }) => {
-        setFrequency(over_time);
-        setFrequencyFetched(true);
-      });
-    },
-    [lookback]
-  );
+    call(frequenciesUrl, ({ over_time }) => {
+      setFrequency(over_time);
+      setFrequencyFetched(true);
+    });
+  }, [id, lookback]);
 
   const buildGraph = ({ title, data, dataKey, domain }) => {
     const mapData = data =>

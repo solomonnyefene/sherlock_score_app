@@ -17,12 +17,7 @@ const circleColors = [
   '#14CC84'
 ];
 
-const CriteriaSelector = ({
-  criteria,
-  scope,
-  onClickCriteria,
-  steps
-}) => {
+const CriteriaSelector = ({ criteria, scope, onClickCriteria, steps }) => {
   const [selected, setSelected] = useState([]);
 
   const label = scope === 'account' ? 'accounts' : 'users';
@@ -37,10 +32,13 @@ const CriteriaSelector = ({
 
   const percentToStepCount = Array(steps + 1)
     .fill()
-    .reduce((dict, _, index) => ({
-      ...dict,
-      [index ? Math.round(100 / steps * index) / 100 : 0]: index,
-    }), {})
+    .reduce(
+      (dict, _, index) => ({
+        ...dict,
+        [index ? Math.round((100 / steps) * index) / 100 : 0]: index
+      }),
+      {}
+    );
 
   const handleSelect = async value => {
     if (value === null) {

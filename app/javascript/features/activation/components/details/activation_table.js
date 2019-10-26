@@ -141,7 +141,7 @@ const Header = props => (
 const Bold = props => (
   <strong
     css={{
-      fontSize: '1.5em',
+      fontSize: '1.5em'
     }}
     {...props}
   />

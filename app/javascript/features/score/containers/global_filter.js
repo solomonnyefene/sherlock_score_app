@@ -56,10 +56,9 @@ class GlobalFilterContainer extends Component {
 
     return (
       <div>
-        {hasFilter &&
-          !filter.isValid && (
-            <Notice type="error" message={filter.errorMessage} />
-          )}
+        {hasFilter && !filter.isValid && (
+          <Notice type="error" message={filter.errorMessage} />
+        )}
         <GlobalFilterHeader
           hasFilter={hasFilter}
           onCreate={this._handleCreate}

@@ -24,7 +24,9 @@ export default ({
   overallScoredEvents,
   recentlyScoredEvents
 }) => {
-  let adoptionRateLabel, adoptionRateSuffix, frequencyLabel;
+  let adoptionRateLabel;
+  let adoptionRateSuffix;
+  let frequencyLabel;
   switch (lookback) {
     case 1:
       frequencyLabel = 'Frequency - yesterday';

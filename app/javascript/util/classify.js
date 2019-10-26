@@ -17,7 +17,8 @@ export const copyPrototype = function(from) {
 export const createClass = function(proto, classMethods, _super) {
   proto = proto || {};
 
-  var constructor, klass;
+  let constructor;
+  let klass;
 
   if (proto.hasOwnProperty('constructor')) {
     constructor = proto.constructor;

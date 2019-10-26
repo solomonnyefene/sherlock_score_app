@@ -2,7 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { inject } from 'mobx-react';
 import { CriteriaFilter } from '../features/activation/components/details/criteria_filter';
 
-const Component = ({ activationsStore, onChangeCriteria, scope, score, steps = [] }) => {
+const Component = ({
+  activationsStore,
+  onChangeCriteria,
+  scope,
+  score,
+  steps = []
+}) => {
   const [data, setData] = useState([]);
 
   const loadActivations = () => {
@@ -17,7 +23,7 @@ const Component = ({ activationsStore, onChangeCriteria, scope, score, steps = [
     });
   };
 
-  useEffect(() => loadActivations(), [score, scope]);
+  useEffect(() => loadActivations(), [score, scope, loadActivations]);
 
   return (
     <CriteriaFilter

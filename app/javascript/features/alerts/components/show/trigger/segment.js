@@ -155,32 +155,35 @@ const SegmentComponent = ({
   };
 
   const previousState = usePrevious(stepData.value);
-  useEffect(
-    () => {
-      const newScoreProfileId = scoreProfile && scoreProfile.value;
-      const oldScoreProfileId =
-        previousState &&
-        previousState.scoreProfile &&
-        previousState.scoreProfile.value;
+  useEffect(() => {
+    const newScoreProfileId = scoreProfile && scoreProfile.value;
+    const oldScoreProfileId =
+      previousState &&
+      previousState.scoreProfile &&
+      previousState.scoreProfile.value;
 
-      if (!newScoreProfileId || newScoreProfileId === oldScoreProfileId) {
-        return;
-      }
+    if (!newScoreProfileId || newScoreProfileId === oldScoreProfileId) {
+      return;
+    }
 
-      segments.setValue([]);
+    segments.setValue([]);
 
-      segmentsStore.segments
-        .loadSegments(newScoreProfileId)
-        .then(data =>
-          segments.setValue(
-            data.map(segment =>
-              pick(segment, ['id', 'name', 'scope', 'score_id', 'default'])
-            )
+    segmentsStore.segments
+      .loadSegments(newScoreProfileId)
+      .then(data =>
+        segments.setValue(
+          data.map(segment =>
+            pick(segment, ['id', 'name', 'scope', 'score_id', 'default'])
           )
-        );
-    },
-    [stepData.value]
-  );
+        )
+      );
+  }, [
+    previousState,
+    scoreProfile,
+    segments,
+    segmentsStore.segments,
+    stepData.value
+  ]);
 
   const filteredSegments = segments.value.map(segment => ({
     ...segment,

@@ -38,15 +38,12 @@ const StoriesSummary = ({
   user: { features: { stories = false } = {} }
 }) => {
   const [data, setData] = useState({});
-  useEffect(
-    () => {
-      if (!stories) return;
-      API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
-        response => setData(response)
-      );
-    },
-    [accountId, scoreId]
-  );
+  useEffect(() => {
+    if (!stories) return;
+    API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
+      response => setData(response)
+    );
+  }, [accountId, scoreId, stories]);
   if (!stories || isEmpty(data)) return null;
   return (
     <StoriesAccountSummary

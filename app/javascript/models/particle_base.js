@@ -1,7 +1,7 @@
 import BaseModel from 'models/base_model';
 import moment from 'moment';
 
-var ParticleBase = BaseModel.extend({
+const ParticleBase = BaseModel.extend({
   constructor: function() {
     BaseModel.apply(this, arguments);
     this.key = this.type + '-' + this.id;

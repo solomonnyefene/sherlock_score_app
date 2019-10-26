@@ -39,21 +39,18 @@ export default ({ id, lookback }) => {
 
   useEffect(() => track('Account detail Days Active viewed'), []);
 
-  useEffect(
-    () => {
-      const doFetch = async () => {
-        const over_time = await get(
-          `${accountDaysActivePath(id)}?lookback=${lookback}`
-        );
+  useEffect(() => {
+    const doFetch = async () => {
+      const over_time = await get(
+        `${accountDaysActivePath(id)}?lookback=${lookback}`
+      );
 
-        setFrequency(over_time);
-        setSelectedIndex(over_time.length - 1);
-      };
+      setFrequency(over_time);
+      setSelectedIndex(over_time.length - 1);
+    };
 
-      doFetch();
-    },
-    [id, lookback]
-  );
+    doFetch();
+  }, [id, lookback]);
 
   const CustomTooltip = props => {
     if (!props.payload || !props.payload.length) {

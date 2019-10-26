@@ -13,13 +13,13 @@ import ActivationTable from 'features/activation/components/details/activation_t
 
 // const defaultColumns = ['name', 'score', 'activation_rate'];
 
-  // columns =
-  //   columns ||
-  //   JSON.parse(localStorage.getItem('account_traits')) ||
-  //   defaultColumns;
-  // if (columns.indexOf(by) === -1) {
-  //   by = 'score';
-  // }
+// columns =
+//   columns ||
+//   JSON.parse(localStorage.getItem('account_traits')) ||
+//   defaultColumns;
+// if (columns.indexOf(by) === -1) {
+//   by = 'score';
+// }
 
 //   const query = [];
 //   if (order) {

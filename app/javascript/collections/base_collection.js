@@ -1,7 +1,7 @@
 import _ from 'underscore';
 import Backbone from 'backbone';
 
-var BaseCollection = Backbone.Collection.extend({
+const BaseCollection = Backbone.Collection.extend({
   initialize: function() {
     this._loadingDeferred = null;
   },

@@ -18,13 +18,9 @@ const mockData = {
   }
 };
 
-const title = <Humanize value={mockData} />
+const title = <Humanize value={mockData} />;
 
-export const ActivationFilter = () => (
-  <Component
-    title={title}
-  />
-);
+export const ActivationFilter = () => <Component title={title} />;
 
 export default {
   title: 'System|Molecules|ActivationFilter'

@@ -132,7 +132,7 @@ export const hyphenate = function(string) {
 };
 
 export const oxfordify = function(list, separator) {
-  var last;
+  let last;
 
   separator = separator || 'and';
 

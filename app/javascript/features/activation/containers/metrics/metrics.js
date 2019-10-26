@@ -15,7 +15,11 @@ const Metrics = ({ data, scope, style }) => {
   return (
     <Container style={style}>
       <InfoContainer>
-        <InfoHeader style={borderless} label={`${label}s`} info={totalAccounts} />
+        <InfoHeader
+          style={borderless}
+          label={`${label}s`}
+          info={totalAccounts}
+        />
         <InfoHeader
           style={borderless}
           label={`Average ${label.toLowerCase()} activation`}

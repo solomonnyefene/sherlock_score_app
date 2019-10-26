@@ -17,7 +17,7 @@ const SearchController = createClass({
   },
 
   setSearch(search) {
-    var items = this._items;
+    let items = this._items;
 
     if (search) {
       if (this._previousItems && this._searchIsContinuous(search)) {
@@ -41,36 +41,36 @@ const SearchController = createClass({
   },
 
   _filterAndSortItems(search, items) {
-    var regex =
-        '^(.*?)' +
-        search
-          .split('')
-          .map(escape)
-          .join('(.*?)'),
-      searchPrefix = this._options.searchPrefix,
-      textField = this._options.textField,
-      fuzzyMatcher = new RegExp(regex, 'i'),
-      valueForItem = function(item) {
-        var text;
+    const regex =
+      '^(.*?)' +
+      search
+        .split('')
+        .map(escape)
+        .join('(.*?)');
+    const searchPrefix = this._options.searchPrefix;
+    const textField = this._options.textField;
+    const fuzzyMatcher = new RegExp(regex, 'i');
+    const valueForItem = function(item) {
+      let text;
 
-        if (item && _.isFunction(item.get)) {
-          text = item.get(textField);
-        }
-        if (!text) {
-          text = _.result(item, textField);
-        }
+      if (item && _.isFunction(item.get)) {
+        text = item.get(textField);
+      }
+      if (!text) {
+        text = _.result(item, textField);
+      }
 
-        if (searchPrefix) {
-          text = searchPrefix + ' ' + text;
-        }
+      if (searchPrefix) {
+        text = searchPrefix + ' ' + text;
+      }
 
-        return text || '';
-      },
-      matches = [];
+      return text || '';
+    };
+    const matches = [];
 
     _.each(items, function(item) {
-      var match,
-        itemValue = valueForItem(item);
+      let match;
+      const itemValue = valueForItem(item);
 
       match = fuzzyMatcher.exec(itemValue);
 
@@ -81,7 +81,7 @@ const SearchController = createClass({
 
     return _.chain(matches)
       .sortBy(function(pair) {
-        var match = pair[1];
+        const match = pair[1];
         return (
           _.chain(match)
             .rest(2)

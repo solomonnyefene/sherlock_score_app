@@ -14,7 +14,7 @@ const GROUP_SCOPE = 'group';
  * The current workaround prevents `get` and `set` calls on this Collection,
  * as the id used for storing traits is different from the backend id for them.
  * A proper fix would be to separate traits into two different stores.
- * 
+ *
  */
 class Traits extends Collection {
   constructor(config = {}) {

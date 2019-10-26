@@ -14,18 +14,15 @@ const useFetch = url => {
   const [data, setData] = useState({ rows: [] });
   const [loading, setLoading] = useState(true);
 
-  useEffect(
-    () => {
-      const get = async () => {
-        const results = await API.get(url);
-        setData(mapResults(results));
-        setLoading(false);
-      };
-      setLoading(true);
-      get();
-    },
-    [url]
-  );
+  useEffect(() => {
+    const get = async () => {
+      const results = await API.get(url);
+      setData(mapResults(results));
+      setLoading(false);
+    };
+    setLoading(true);
+    get();
+  }, [url]);
   return { data, loading };
 };
 

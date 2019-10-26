@@ -9,12 +9,9 @@ import { percentage } from 'util/format';
 const CriteriaList = ({ activationsStore, breakdown, scope, score }) => {
   const [data, setData] = useState([]);
 
-  useEffect(
-    () => {
-      loadActivations();
-    },
-    [score, scope, breakdown]
-  );
+  useEffect(() => {
+    loadActivations();
+  }, [score, scope, breakdown, loadActivations]);
 
   const loadActivations = () => {
     activationsStore.activations.loadActivations(score.id).then(response => {
@@ -38,11 +35,7 @@ const CriteriaList = ({ activationsStore, breakdown, scope, score }) => {
       <Header>Activation criteria breakdown</Header>
       {data &&
         data.map((item, index) => (
-          <BarCard
-            data={item}
-            key={`barcard-${index}`}
-            scope={scope}
-          />
+          <BarCard data={item} key={`barcard-${index}`} scope={scope} />
         ))}
     </>
   );

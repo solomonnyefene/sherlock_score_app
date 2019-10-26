@@ -276,19 +276,16 @@ export default class PreviewStatus extends React.Component {
               <div>
                 <SectionTitle>Slack Preview</SectionTitle>
                 <SectionContent>
-                  {slackMessage &&
-                    slackMessage.message && (
-                      <SlackMessagePreview
-                        message={slackMessage.message}
-                        isEdit={showEditTraits}
-                        traits={traits}
-                        displayTraits={displayTraits}
-                        onChangeTraits={traits =>
-                          this.handleTraitsUpdate(traits)
-                        }
-                        analyticsTrack={analyticsTrack}
-                      />
-                    )}
+                  {slackMessage && slackMessage.message && (
+                    <SlackMessagePreview
+                      message={slackMessage.message}
+                      isEdit={showEditTraits}
+                      traits={traits}
+                      displayTraits={displayTraits}
+                      onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                      analyticsTrack={analyticsTrack}
+                    />
+                  )}
                 </SectionContent>
               </div>
               <div>

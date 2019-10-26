@@ -2,19 +2,19 @@ import _ from 'underscore';
 import Backbone from 'backbone';
 import BaseCollection from 'collections/base_collection';
 
-var BaseModel = Backbone.Model.extend(
+const BaseModel = Backbone.Model.extend(
   {
     url: function() {
-      var url = Backbone.Model.prototype.url.apply(this, arguments);
+      const url = Backbone.Model.prototype.url.apply(this, arguments);
       return url + '.json';
     }
   },
   {
     collectionForProduct: function(product, opts) {
-      var options,
-        url,
-        config = opts || {},
-        collectionKey = product.id;
+      let options;
+      let url;
+      const config = opts || {};
+      let collectionKey = product.id;
 
       if (config.name) {
         collectionKey += '_' + config.name;

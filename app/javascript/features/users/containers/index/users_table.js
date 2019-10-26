@@ -18,14 +18,10 @@ const primaryColumns = [
   'display_name',
   'display_name_with_group',
   'score',
-  'score_change',
-]
-
-const defaultColumns = [
-  'activation_rate',
-  'first_seen',
-  'last_seen',
+  'score_change'
 ];
+
+const defaultColumns = ['activation_rate', 'first_seen', 'last_seen'];
 
 const path = ({
   scoresStore,
@@ -44,12 +40,10 @@ const path = ({
   url += format ? `.${format}` : '';
 
   columns = union(
-    (
-      columns ||  
+    columns ||
       JSON.parse(localStorage.getItem('user_traits')) ||
-      defaultColumns
-    ),
-    primaryColumns,
+      defaultColumns,
+    primaryColumns
   );
 
   if (columns.indexOf(by) === -1) {

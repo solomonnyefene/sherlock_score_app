@@ -319,14 +319,13 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
   return (
     <StoryItem icon={activationIcon(activation)}>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
-      {incompleteSteps &&
-        incompleteSteps.length > 0 && (
-          <IncompleteSteps
-            activation={activation}
-            incompleteSteps={incompleteSteps}
-            tenure={tenure}
-          />
-        )}
+      {incompleteSteps && incompleteSteps.length > 0 && (
+        <IncompleteSteps
+          activation={activation}
+          incompleteSteps={incompleteSteps}
+          tenure={tenure}
+        />
+      )}
     </StoryItem>
   );
 };

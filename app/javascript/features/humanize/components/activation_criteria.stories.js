@@ -7,7 +7,11 @@ export const HumanizeActivationCriteria = () => {
   const criteria = text('Event name', 'invited teammate');
   const frequencyValue = number('Frequency Value', 1);
   const occurrences = FREQUENCIES.map(frequency => frequency.value);
-  const frequencyOccurrence = select('Frequency Occurrence', occurrences, 'more_than');
+  const frequencyOccurrence = select(
+    'Frequency Occurrence',
+    occurrences,
+    'more_than'
+  );
 
   const filter = {
     criteria,
