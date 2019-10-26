@@ -22,7 +22,12 @@ RSpec.describe 'app/account_stories' do
         .profiles(score.id)
         .traits(email: 'user1@example.com', name: 'Last User')
     end
-    let(:group) { fixtures.group('acme').traits(account_name: 'Acme') }
+    let(:group) do
+      fixtures
+        .group('acme')
+        .calculations(profile, events_not_triggered: 'page_view')
+        .traits(account_name: 'Acme')
+    end
     let(:url) { "/app/scores/#{score.id}/account_stories/#{group.id}" }
 
     before do

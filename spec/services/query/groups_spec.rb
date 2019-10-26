@@ -2636,7 +2636,11 @@ RSpec.describe Query::Groups do
   end
 
   describe 'with 2 active users' do
-    let(:group) { fixtures.group('acme') }
+    let(:group) do
+      fixtures
+        .group('acme')
+        .calculations(profile, events_not_triggered: 'page_view,signed_up')
+    end
     let(:score) { create(:score, product: product) }
     let!(:user1) do
       fixtures
@@ -2741,13 +2745,6 @@ RSpec.describe Query::Groups do
     end
 
     describe 'events_not_triggered' do
-      let!(:weights) do
-        profile.weights(
-          page_view: 1,
-          signed_up: 10
-        )
-      end
-
       subject do
         factory.groups(
           adoption_lookback: 7,
@@ -2760,18 +2757,6 @@ RSpec.describe Query::Groups do
       end
 
       it { should eq 'page_view,signed_up' }
-
-      describe 'when an event was triggered in the score period' do
-        let!(:user2) do
-          fixtures
-            .user('456', 2)
-            .events_by_day(page_view: [0])
-            .group(group)
-            .profiles(profile)
-        end
-
-        it { should eq 'signed_up' }
-      end
     end
 
     describe 'recently_engaged_events' do

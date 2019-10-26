@@ -147,6 +147,7 @@ CREATE TABLE user_calculations (
   score_trend_intercept_7d FLOAT DEFAULT NULL,
   score_trend_slope_30d FLOAT DEFAULT NULL,
   score_trend_intercept_30d FLOAT DEFAULT NULL,
+  events_not_triggered VARCHAR(250) DEFAULT NULL,
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
 
@@ -163,6 +164,7 @@ CREATE TABLE group_calculations (
   score_trend_intercept_7d FLOAT DEFAULT NULL,
   score_trend_slope_30d FLOAT DEFAULT NULL,
   score_trend_intercept_30d FLOAT DEFAULT NULL,
+  events_not_triggered VARCHAR(250) DEFAULT NULL,
   PRIMARY KEY (profile_id, group_id)
 ) ENGINE=MyISAM;
 

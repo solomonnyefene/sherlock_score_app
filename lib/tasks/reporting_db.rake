@@ -1,0 +1,18 @@
+namespace :reporting_db do
+  desc "Add events_not_triggered to the reporting database"
+  task add_events_not_triggered: :environment do
+    Product.all.each do |product|
+      ::Query::Connection.open(product.reporting_database) do |connection|
+        connection.query(
+          %[ALTER TABLE group_calculations
+              ADD COLUMN events_not_triggered VARCHAR(250) DEFAULT NULL]
+        )
+        connection.query(
+          %[ALTER TABLE user_calculations
+              ADD COLUMN events_not_triggered VARCHAR(250) DEFAULT NULL]
+        )
+      end
+    rescue StandardError
+    end
+  end
+end
