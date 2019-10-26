@@ -1,5 +1,6 @@
 import API from '../api';
 import React, { useEffect, useState } from 'react';
+import isEmpty from 'lodash/isEmpty';
 import { StoriesAccountSummary } from './stories_account_summary';
 import { UserContext } from '../index';
 
@@ -46,7 +47,7 @@ const StoriesSummary = ({
     },
     [accountId, scoreId]
   );
-  if (!stories || data === {}) return null;
+  if (!stories || isEmpty(data)) return null;
   return (
     <StoriesAccountSummary
       {...{
