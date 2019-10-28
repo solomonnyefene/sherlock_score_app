@@ -127,8 +127,10 @@ class ActivationTableContainer extends React.Component {
       total = tableData.total;
       filteredTotal = tableData.filtered_total;
       currentPage = Math.floor(offset / perPage) + 1;
-      totalPages = Math.ceil(total / perPage);
+      totalPages = Math.ceil(filteredTotal / perPage);
     }
+
+    console.log(total, filteredTotal, currentPage, totalPages)
 
     const accountPercentage = ((filteredTotal * 100) / total).toFixed(1);
 
