@@ -130,8 +130,6 @@ class ActivationTableContainer extends React.Component {
       totalPages = Math.ceil(filteredTotal / perPage);
     }
 
-    console.log(total, filteredTotal, currentPage, totalPages)
-
     const accountPercentage = ((filteredTotal * 100) / total).toFixed(1);
 
     return (
