@@ -32,6 +32,7 @@ class Company extends Component {
         <Link
           to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}
           onClick={onClick}
+          style={{ width: '100%' }}
         >
           <Avatar
             className={styles.avatar}
