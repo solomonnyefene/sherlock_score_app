@@ -534,8 +534,7 @@ const activationIcon = activation => {
 };
 
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
-  const steps = <Steps steps={incompleteSteps} />;
-  const text = stepsText({ activation, tenure })(steps);
+  const text = stepsText({ activation, tenure })(incompleteSteps);
 
   return (
     text && (
@@ -546,9 +545,11 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
         }}
       >
         {text[0]}
-        <li css={{ margin: '0.5rem 2rem', span: { textDecoration: 'none' } }}>
-          {text[1]}
-        </li>
+        {text[1].map(step => (
+          <li css={{ margin: '0.5rem 2rem', fontStyle: 'italic' }}>
+            {step}
+          </li>
+        ))}
         {text[2]}
       </ul>
     )
@@ -583,7 +584,7 @@ const stepsText = ({ activation, tenure }) => {
         steps,
         'Work with them to get these items done.'
       ],
-      minority: steps => ['Work with them to complete ', steps],
+      minority: steps => ['Work with them to complete: ', steps],
       majority: steps => [
         'Work with them to complete their final steps:',
         steps
