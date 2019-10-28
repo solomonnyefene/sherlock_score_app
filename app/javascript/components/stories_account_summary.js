@@ -214,7 +214,7 @@ const HeaderContent = props => (
 );
 
 const Title = props => (
-  <h4 css={{ fontSize: '14px', marginBottom: '0.5em' }} {...props} />
+  <h4 css={{ fontSize: '14px', marginTop: 0, marginBottom: '0.5em' }} {...props} />
 );
 
 const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
