@@ -4,6 +4,7 @@ import QueryString from 'query-string';
 import ActivationTable from 'features/activation/containers/activation_table/activation_table';
 import CriteriaList from 'features/activation/components/breakdown/criteria_list';
 import CriteriaSelector from 'features/activation/components/details/criteria_selector';
+import { track } from 'util/track';
 
 const Spreadsheet = ({
   data: { breakdown, criteriaData, tableData },
@@ -22,6 +23,7 @@ const Spreadsheet = ({
 
   const handleFilter = _facets => {
     setFacets(_facets);
+    track('Activation Detail activation filtered ');
     onChangeSpreadsheet(_facets);
   };
 
