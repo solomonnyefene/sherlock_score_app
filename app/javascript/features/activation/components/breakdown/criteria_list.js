@@ -6,15 +6,16 @@ import BarCard from 'components/bar_card/components/card';
 import Subheading from 'components/subheading';
 import { percentage } from 'util/format';
 
-const CriteriaList = ({ activationsStore, breakdown, scope, score }) => {
+const CriteriaList = ({
+  activationsStore: { activations },
+  breakdown,
+  scope,
+  score
+}) => {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    loadActivations();
-  }, [score, scope, breakdown, loadActivations]);
-
-  const loadActivations = () => {
-    activationsStore.activations.loadActivations(score.id).then(response => {
+    activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
       const mappedSteps = toJS(steps).map((item, index) => ({
         percentage: breakdown
@@ -28,7 +29,7 @@ const CriteriaList = ({ activationsStore, breakdown, scope, score }) => {
 
       setData(mappedSteps);
     });
-  };
+  }, [score, scope, breakdown, activations]);
 
   return (
     <>
