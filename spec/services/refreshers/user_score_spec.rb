@@ -500,4 +500,25 @@ RSpec.describe Refreshers::UserScore do
       end
     end
   end
+
+  describe 'events_not_triggered' do
+    let!(:user) do
+      fixtures
+        .user('1')
+        .events_by_day(visited_site: [0])
+        .profiles(score.id)
+    end
+
+    before { refresher.refresh }
+
+    subject do
+      fixtures.select(:user_calculations, :user_id, :events_not_triggered)
+    end
+
+    it do
+      should eq [
+        { user_id: user.id, events_not_triggered: 'ran_report' }
+      ]
+    end
+  end
 end

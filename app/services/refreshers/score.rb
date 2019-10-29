@@ -66,17 +66,19 @@ module Refreshers
           score_yesterday,
           score_last_period,
           score_change,
-          last_seen
+          last_seen,
+          events_not_triggered
         )
         SELECT
           ?,
-          IFNULL(calculations.#{scope}_id, activity.#{scope}_id) #{scope}_id,
+          IFNULL(calculations.#{scope}_id, IFNULL(activity.#{scope}_id, grouped_events.#{scope}_id)) #{scope}_id,
           calculations.raw_score,
           calculations.score,
           calculations.score_yesterday,
           calculations.score_last_period,
           score - score_last_period AS score_change,
-          last_seen
+          last_seen,
+          events_not_triggered
         FROM (
           SELECT
             #{scope}_id,
@@ -107,8 +109,26 @@ module Refreshers
             AND #{scope}_id IS NOT NULL
           GROUP BY 1
         ) activity USING (#{scope}_id)
+        LEFT JOIN (
+          SELECT
+            #{scope}s.id #{scope}_id,
+            GROUP_CONCAT(DISTINCT name ORDER BY name) events_not_triggered
+          FROM #{scope}s
+            #{'LEFT JOIN user_groups ON group_id = groups.id' if scope == 'group'}
+            LEFT JOIN profile_users #{scope == 'user' ? 'ON user_id = users.id' : 'USING (user_id)'}
+            LEFT JOIN event_weights USING (profile_id)
+            LEFT JOIN events ON events.id = event_id
+            LEFT JOIN user_event_counts_by_day ON
+              user_event_counts_by_day.user_id = profile_users.user_id
+              AND user_event_counts_by_day.event_id = events.id
+          WHERE profile_id = ?
+            AND (days_since_epoch IS NULL OR days_since_epoch < ? - ?)
+            AND count IS NULL
+          GROUP BY 1
+        ) grouped_events USING(#{scope}_id)
       ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
-        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id)
+        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id,
+        @score.id, today, @score.lookback)
     end
 
     def calculate_scores_over_time

@@ -46,5 +46,33 @@ RSpec.describe Refreshers::GroupScore do
         it { should eq(15.days.ago.to_i / 86_400) }
       end
     end
+
+    describe 'events_not_triggered' do
+      let!(:user) do
+        fixtures
+          .user('1')
+          .events_by_day(visited_site: [0])
+          .group(group)
+          .profiles(profile)
+      end
+      let!(:weights) do
+        profile.weights(
+          page_view: 1,
+          signed_up: 10
+        )
+      end
+
+      before { instance.refresh }
+
+      subject do
+        fixtures.select(:group_calculations, :group_id, :events_not_triggered)
+      end
+
+      it do
+        should eq [
+          { group_id: group.id, events_not_triggered: 'page_view,signed_up' }
+        ]
+      end
+    end
   end
 end
