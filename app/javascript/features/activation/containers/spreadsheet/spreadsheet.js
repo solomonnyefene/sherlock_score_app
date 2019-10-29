@@ -31,20 +31,29 @@ const Spreadsheet = ({
 
   return (
     <Container>
+      <section css={{ flexBasis: '15%' }}>
+        <CriteriaSelector
+          criteria={criteriaData}
+          onClickCriteria={handleFilter}
+          scope={scope}
+          steps={steps}
+          facets={facets}
+        />
+      </section>
       {loading ? (
-        <Loading />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            width: '68%',
+            marginTop: '30px'
+          }}
+        >
+          <Loading />
+        </div>
       ) : (
         <>
-          <section css={{ flexBasis: '15%' }}>
-            <CriteriaSelector
-              criteria={criteriaData}
-              onClickCriteria={handleFilter}
-              scope={scope}
-              steps={steps}
-              facets={facets}
-            />
-          </section>
-          <div style={{ width: '553px' }}>
+          <div css={{ width: 553 }}>
             <ActivationTable
               by={by}
               facets={facets}
