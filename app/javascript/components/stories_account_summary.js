@@ -81,7 +81,7 @@ export const StoriesAccountSummary = ({
   topEventsAllTime
 }) => {
   const [expanded, setExpanded] = useState(false);
-  const tenure = tenureState(firstSeen);
+  const [tenure, monthsSinceFirstSeen] = tenureState(firstSeen);
   const activation = activationState(activationRate);
   const [activity, inactiveFor] = activityState({ lastSeen, scoreLookback });
   const sherlockIcon = require('../../assets/images/yellow_circle_bug.png');
@@ -142,7 +142,8 @@ export const StoriesAccountSummary = ({
                         scoreLookback,
                         scoreTrendSlope30d,
                         scoreTrendSlope7d,
-                        tenure
+                        tenure,
+                        monthsSinceFirstSeen
                       }}
                     />
                   </>
@@ -341,9 +342,9 @@ const tenureState = firstSeen => {
   if (!firstSeen) return 'undefined';
   const createdAt = moment(new Date(firstSeen));
   const monthsDiff = moment().diff(createdAt, 'months');
-  if (monthsDiff <= 3) return 'new';
-  if (monthsDiff > 3 && monthsDiff <= 6) return 'young';
-  return 'mature';
+  if (monthsDiff <= 3) return ['new', monthsDiff];
+  if (monthsDiff > 3 && monthsDiff <= 6) return ['young', monthsDiff];
+  return ['mature', monthsDiff];
 };
 
 const tenureText = state => {
