@@ -111,24 +111,26 @@ module Refreshers
         ) activity USING (#{scope}_id)
         LEFT JOIN (
           SELECT
-            #{scope}s.id #{scope}_id,
+            #{scope}_id,
             GROUP_CONCAT(DISTINCT name ORDER BY name) events_not_triggered
-          FROM #{scope}s
-            #{'LEFT JOIN user_groups ON group_id = groups.id' if scope == 'group'}
-            LEFT JOIN profile_users #{scope == 'user' ? 'ON user_id = users.id' : 'USING (user_id)'}
-            LEFT JOIN event_weights USING (profile_id)
-            LEFT JOIN events ON events.id = event_id
-            LEFT JOIN user_event_counts_by_day ON
-              user_event_counts_by_day.user_id = profile_users.user_id
-              AND user_event_counts_by_day.event_id = events.id
-          WHERE profile_id = ?
-            AND (days_since_epoch IS NULL OR days_since_epoch < ? - ?)
-            AND count IS NULL
+          FROM (
+            SELECT name, SUM(count) count, #{scope}s.id AS #{scope}_id
+            FROM #{scope}s
+              #{'LEFT JOIN user_groups ON group_id = groups.id' if scope == 'group'}
+              LEFT JOIN profile_users #{scope == 'user' ? 'ON user_id = users.id' : 'USING (user_id)'}
+              LEFT JOIN event_weights USING (profile_id)
+              LEFT JOIN events ON events.id = event_id
+              LEFT JOIN user_event_counts_by_day USING (user_id, event_id)
+            WHERE profile_id = ?
+              AND (days_since_epoch IS NULL OR days_since_epoch BETWEEN ? AND ?)
+            GROUP BY 1, 3
+          ) summed_events
+          WHERE count IS NULL
           GROUP BY 1
         ) grouped_events USING(#{scope}_id)
       ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
         lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id,
-        @score.id, today, @score.lookback)
+        @score.id, @score.lookback, today)
     end
 
     def calculate_scores_over_time
