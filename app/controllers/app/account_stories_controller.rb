@@ -14,7 +14,7 @@ module App
             active_users_last_period: true,
             adoption_rate_overall: true,
             adoption_rate_recent: true,
-            events_not_triggered: gate_slow_queries,
+            events_not_triggered: true,
             first_seen: true,
             incomplete_steps: true,
             last_active_user_name: true,
