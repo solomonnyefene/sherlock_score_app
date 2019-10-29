@@ -3,7 +3,7 @@ import { inject } from 'mobx-react';
 import { CriteriaFilter } from '../features/activation/components/details/criteria_filter';
 
 const Component = ({
-  activationsStore,
+  activationsStore: { activations },
   onChangeCriteria,
   scope,
   score,
@@ -11,8 +11,8 @@ const Component = ({
 }) => {
   const [data, setData] = useState([]);
 
-  const loadActivations = () => {
-    activationsStore.activations.loadActivations(score.id).then(response => {
+  useEffect(() => {
+    activations.loadActivations(score.id).then(response => {
       const { steps } = response.find(item => item.scope === scope);
       const mappedSteps = steps.map((item, index) => ({
         ...item,
@@ -21,9 +21,7 @@ const Component = ({
 
       setData(mappedSteps);
     });
-  };
-
-  useEffect(() => loadActivations(), [score, scope, loadActivations]);
+  }, [score, scope, activations]);
 
   return (
     <CriteriaFilter
