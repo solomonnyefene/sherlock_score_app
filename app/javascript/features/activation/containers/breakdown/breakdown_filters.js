@@ -65,6 +65,7 @@ const Filter = ({
 
     track('Activation Detail Filter added');
     onClickApply(filters, filterSegment, filterCount);
+    setCollapseOpened(false);
   };
 
   const resetState = () => {
