@@ -5,27 +5,8 @@ import isNumber from 'lodash/isNumber';
 import { NavLink } from 'react-router-dom';
 
 import styles from './page_header.module.scss';
-import { UserContext } from '../index';
 
-const PageHeaderWithUser = props => (
-  <UserContext.Consumer>
-    {user => (
-      <PageHeader
-        hasActivationDetails={user.features.activation_details}
-        {...{ ...props }}
-      />
-    )}
-  </UserContext.Consumer>
-);
-
-const PageHeader = ({
-  actions,
-  className,
-  hasActivationDetails = false,
-  scoreId,
-  showNavigation,
-  title
-}) => {
+const PageHeader = ({ actions, className, scoreId, showNavigation, title }) => {
   const links = [
     {
       label: 'Dashboard',
@@ -38,18 +19,16 @@ const PageHeader = ({
     {
       label: 'Accounts',
       to: `/scores/${scoreId}/accounts`
-    }
-  ];
-  if (hasActivationDetails) {
-    links.push({
+    },
+    {
       label: 'Activation',
       to: `/scores/${scoreId}/activation`
-    });
-  }
-  links.push({
-    label: 'Events',
-    to: `/scores/${scoreId}/events`
-  });
+    },
+    {
+      label: 'Events',
+      to: `/scores/${scoreId}/events`
+    }
+  ];
 
   const containerClasses = classnames(styles.container, className);
 
@@ -104,4 +83,4 @@ PageHeader.defaultProps = {
   showNavigation: false
 };
 
-export default PageHeaderWithUser;
+export default PageHeader;
