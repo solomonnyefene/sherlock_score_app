@@ -17,8 +17,14 @@ const circleColors = [
   '#14CC84'
 ];
 
-const CriteriaSelector = ({ criteria, scope, onClickCriteria, steps }) => {
-  const [selected, setSelected] = useState([]);
+const CriteriaSelector = ({
+  criteria,
+  scope,
+  onClickCriteria,
+  steps,
+  facets
+}) => {
+  const [selected, setSelected] = useState(facets);
 
   const label = scope === 'account' ? 'accounts' : 'users';
 
