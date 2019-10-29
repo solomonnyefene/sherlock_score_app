@@ -4,6 +4,7 @@ import QueryString from 'query-string';
 import ActivationTable from 'features/activation/containers/activation_table/activation_table';
 import CriteriaList from 'features/activation/components/breakdown/criteria_list';
 import CriteriaSelector from 'features/activation/components/details/criteria_selector';
+import Loading from 'components/loading';
 import { track } from 'util/track';
 
 const Spreadsheet = ({
@@ -16,7 +17,8 @@ const Spreadsheet = ({
   scope,
   score,
   search,
-  steps
+  steps,
+  loading
 }) => {
   const [facets, setFacets] = useState([]);
   const { by } = QueryString.parse(search);
@@ -29,27 +31,33 @@ const Spreadsheet = ({
 
   return (
     <Container>
-      <section css={{ flexBasis: '15%' }}>
-        <CriteriaSelector
-          criteria={criteriaData}
-          onClickCriteria={handleFilter}
-          scope={scope}
-          steps={steps}
-        />
-      </section>
-      <ActivationTable
-        by={by}
-        facets={facets}
-        handleOffset={handleOffset}
-        handleSort={handleSort}
-        offset={offset}
-        registerResetPaginationFn={registerResetFn}
-        scope={scope}
-        tableData={tableData}
-      />
-      <section css={{ flexBasis: '25%' }}>
-        <CriteriaList scope={scope} score={score} breakdown={breakdown} />
-      </section>
+      {loading ? (
+        <Loading />
+      ) : (
+        <>
+          <section css={{ flexBasis: '15%' }}>
+            <CriteriaSelector
+              criteria={criteriaData}
+              onClickCriteria={handleFilter}
+              scope={scope}
+              steps={steps}
+            />
+          </section>
+          <ActivationTable
+            by={by}
+            facets={facets}
+            handleOffset={handleOffset}
+            handleSort={handleSort}
+            offset={offset}
+            registerResetPaginationFn={registerResetFn}
+            scope={scope}
+            tableData={tableData}
+          />
+          <section css={{ flexBasis: '25%' }}>
+            <CriteriaList scope={scope} score={score} breakdown={breakdown} />
+          </section>
+        </>
+      )}
     </Container>
   );
 };

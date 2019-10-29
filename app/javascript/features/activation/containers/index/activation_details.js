@@ -9,6 +9,7 @@ import Filter from '../breakdown/breakdown_filters';
 import GlobalSearch from 'features/global_search/containers/index';
 import GroupButton from 'components/group_button';
 import Metrics from '../metrics/metrics';
+import Loading from 'components/loading';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Spreadsheet from '../spreadsheet/spreadsheet';
@@ -30,6 +31,7 @@ const initialMetricsData = {
 
 const ACCOUNT = 'account';
 const USERS = 'user';
+const SPREADSHEET = 'spreadsheet';
 
 const stores = {
   activationsStore: 'activationsStore',
@@ -47,6 +49,7 @@ class ActivationDetails extends React.Component {
 
     this.state = {
       loading: false,
+      spreadsheetLoading: false,
       scope: ACCOUNT,
       menuOpen: true,
       showCreateSegment: false,
@@ -73,14 +76,18 @@ class ActivationDetails extends React.Component {
     track('Activation details tab viewed');
   }
 
-  fetchData = async filter => {
+  fetchData = async (filter, type) => {
     const { detailsFilterSegment } = this.props.activationsStore.activations;
     const { scope, offset, sort, facets } = this.state;
     const {
       scoresStore: { currentScoreId }
     } = this.props;
 
-    this.setState({ loading: true });
+    if (type === SPREADSHEET) {
+      this.setState({ spreadsheetLoading: true });
+    } else {
+      this.setState({ loading: true });
+    }
 
     const url = `/app/scores/${currentScoreId}/activation_detail`;
 
@@ -128,6 +135,7 @@ class ActivationDetails extends React.Component {
     await this.setState({
       detailsData: data,
       loading: false,
+      spreadsheetLoading: false,
       selectedSegment: detailsFilterSegment[scope]
     });
   };
@@ -177,7 +185,9 @@ class ActivationDetails extends React.Component {
     const { scope } = this.state;
     const { detailsFilter } = this.props.activationsStore.activations;
 
-    this.setState({ facets }, () => this.fetchData(detailsFilter[scope]));
+    this.setState({ facets }, () =>
+      this.fetchData(detailsFilter[scope], SPREADSHEET)
+    );
   };
 
   handleSort = sort => {
@@ -240,7 +250,13 @@ class ActivationDetails extends React.Component {
       }
     } = this.props;
 
-    const { scope, selectedSegment, offset } = this.state;
+    const {
+      scope,
+      selectedSegment,
+      offset,
+      loading,
+      spreadsheetLoading
+    } = this.state;
 
     const headerActions = displaySettings ? (
       <CloseButton onClick={this.closeSettings} />
@@ -330,23 +346,39 @@ class ActivationDetails extends React.Component {
             score={currentScoreId}
             segment={selectedSegment}
           />
-          <Metrics
-            data={handleMetricsData()}
-            scope={scope}
-            style={{ marginTop: '1rem' }}
-          />
-          <Spreadsheet
-            data={handleSpreadsheetData()}
-            handleOffset={this.handleOffset}
-            handleSort={this.handleSort}
-            offset={offset}
-            onChangeSpreadsheet={this.handleSpreadsheetChange}
-            registerResetFn={this.registerResetFn}
-            scope={scope}
-            score={currentScoreId}
-            search={search}
-            steps={steps || 0}
-          />
+          {loading ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                width: '100%',
+                marginTop: '30px'
+              }}
+            >
+              <Loading small />
+            </div>
+          ) : (
+            <>
+              <Metrics
+                data={handleMetricsData()}
+                scope={scope}
+                style={{ marginTop: '1rem' }}
+              />
+              <Spreadsheet
+                data={handleSpreadsheetData()}
+                handleOffset={this.handleOffset}
+                handleSort={this.handleSort}
+                offset={offset}
+                onChangeSpreadsheet={this.handleSpreadsheetChange}
+                registerResetFn={this.registerResetFn}
+                scope={scope}
+                score={currentScoreId}
+                search={search}
+                steps={steps || 0}
+                loading={spreadsheetLoading}
+              />
+            </>
+          )}
         </div>
       </>
     );
