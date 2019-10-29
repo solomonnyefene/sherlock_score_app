@@ -4,6 +4,7 @@ import Body from './body';
 import Subheading from './subheading';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
+import { percentage } from 'util/format';
 
 // Public: Outputs the engagement story for an account in natural language.
 //
@@ -75,7 +76,7 @@ export const AccountEngagementStory = ({
   const engagement = scoreState(score);
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
   const trend = trendState(scoreTrend);
-  const trendChange = `${Math.round(scoreTrend * 100)}%`;
+  const trendChange = percentage(scoreTrend);
   const userTrend = userTrendState(activeUserChange);
   return (
     <StoryItem icon={introIcon[engagement]}>
@@ -326,8 +327,10 @@ const adoptionRateText = ({
   eventsNotTriggered,
   scoreLookback
 }) => [
-  `The account's all-time adoption rate is ${adoptionRateAllTime}`,
-  ` and ${adoptionRateRecent} over the last ${scoreLookback} days`,
+  'The account\'s all-time adoption rate is ',
+  `${percentage(adoptionRateAllTime)} and `,
+  `${percentage(adoptionRateRecent)} over the `,
+  `last ${scoreLookback} days`,
   eventsNotTriggered && eventsNotTriggered.length
     ? '. No one on the account has done the following events: '
     : '',
