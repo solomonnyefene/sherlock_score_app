@@ -41,18 +41,21 @@ const Spreadsheet = ({
               onClickCriteria={handleFilter}
               scope={scope}
               steps={steps}
+              facets={facets}
             />
           </section>
-          <ActivationTable
-            by={by}
-            facets={facets}
-            handleOffset={handleOffset}
-            handleSort={handleSort}
-            offset={offset}
-            registerResetPaginationFn={registerResetFn}
-            scope={scope}
-            tableData={tableData}
-          />
+          <div style={{ width: '553px' }}>
+            <ActivationTable
+              by={by}
+              facets={facets}
+              handleOffset={handleOffset}
+              handleSort={handleSort}
+              offset={offset}
+              registerResetPaginationFn={registerResetFn}
+              scope={scope}
+              tableData={tableData}
+            />
+          </div>
           <section css={{ flexBasis: '25%' }}>
             <CriteriaList scope={scope} score={score} breakdown={breakdown} />
           </section>
