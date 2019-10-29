@@ -71,7 +71,8 @@ export const AccountEngagementStory = ({
   scoreLookback,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
-  tenure
+  tenure,
+  monthsSinceFirstSeen
 }) => {
   const engagement = scoreState(score);
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
@@ -80,7 +81,9 @@ export const AccountEngagementStory = ({
   const userTrend = userTrendState(activeUserChange);
   return (
     <StoryItem icon={introIcon[engagement]}>
-      <Subheading>This is {introText({ engagement, tenure })}</Subheading>
+      <Subheading>
+        This is {introText({ engagement, tenure })(monthsSinceFirstSeen)}
+      </Subheading>
       <Body>
         {trendText[tenure][engagement][trend]({
           activeUserChange,
@@ -108,8 +111,8 @@ export const AccountEngagementStory = ({
         <>
           <UserEngagementText
             {...{
-              newlyDisengagedUsers,
-              newlyEngagedUsers,
+              recentlyDisengagedUsers,
+              recentlyEngagedUsers,
               trend
             }}
           />
@@ -147,7 +150,8 @@ const scoreState = score => {
   return 'high';
 };
 
-const introText = ({ engagement, tenure }) => introChoices[tenure][engagement];
+const introText = ({ engagement, tenure }) => 
+  (monthsSinceFirstSeen) => introChoices[tenure][engagement](monthsSinceFirstSeen);
 
 const introIcon = {
   low: '🚨',
@@ -157,27 +161,27 @@ const introIcon = {
 
 const introChoices = {
   new: {
-    low: 'one of your least engaged, newer accounts.',
-    medium: 'showing potential as one of your newer accounts.',
-    high: 'one of your most engaged, newer accounts.'
+    low: () => 'one of your least engaged, newer accounts.',
+    medium: () => 'showing potential as one of your newer accounts.',
+    high: () => 'one of your most engaged, newer accounts.'
   },
   young: {
-    low: 'one of your least engaged, young accounts.',
-    medium: 'showing promise as one of your young accounts.',
-    high: 'one of your most engaged, young accounts.'
+    low: () => 'one of your least engaged, young accounts.',
+    medium: () => 'showing promise as one of your young accounts.',
+    high: () => 'one of your most engaged, young accounts.'
   },
   mature: {
-    low:
-      'one of your least engaged, mature accounts. They have been with you for x months, but we are concerned with their engagement level.',
-    medium: 'a solid mature, account.',
-    high:
+    low: (monthsSinceFirstSeen) =>
+      `one of your least engaged, mature accounts. They have been with you for ${monthsSinceFirstSeen} months, but we are concerned with their engagement level.`,
+    medium: () => 'a solid mature, account.',
+    high: () =>
       'one of your most engaged, mature accounts - the true backbone of a SaaS business!'
   },
   undefined: {
-    low:
+    low: () =>
       'one of your least engaged accounts. We are somewhat concerned with their engagement level.',
-    medium: 'a stable account.',
-    high: 'clearly one of your most engaged accounts.'
+    medium: () => 'a stable account.',
+    high: () => 'clearly one of your most engaged accounts.'
   }
 };
 
