@@ -81,7 +81,8 @@ export const StoriesAccountSummary = ({
   topEventsAllTime
 }) => {
   const [expanded, setExpanded] = useState(false);
-  const [tenure, monthsSinceFirstSeen] = tenureState(firstSeen);
+  const monthsSinceFirstSeen = monthsFromDate(firstSeen);
+  const tenure = tenureState(monthsSinceFirstSeen);
   const activation = activationState(activationRate);
   const [activity, inactiveFor] = activityState({ lastSeen, scoreLookback });
   const sherlockIcon = require('../../assets/images/yellow_circle_bug.png');
@@ -133,6 +134,7 @@ export const StoriesAccountSummary = ({
                         adoptionRateAllTime,
                         adoptionRateRecent,
                         eventsNotTriggered,
+                        monthsSinceFirstSeen,
                         mostEngagedUserName,
                         mostEngagingEventsNotUsed,
                         newlyActiveUsers,
@@ -142,8 +144,7 @@ export const StoriesAccountSummary = ({
                         scoreLookback,
                         scoreTrendSlope30d,
                         scoreTrendSlope7d,
-                        tenure,
-                        monthsSinceFirstSeen
+                        tenure
                       }}
                     />
                   </>
@@ -215,7 +216,10 @@ const HeaderContent = props => (
 );
 
 const Title = props => (
-  <h4 css={{ fontSize: '14px', marginTop: 0, marginBottom: '0.5em' }} {...props} />
+  <h4
+    css={{ fontSize: '14px', marginTop: 0, marginBottom: '0.5em' }}
+    {...props}
+  />
 );
 
 const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
@@ -334,17 +338,26 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
 // Private: Convert a timestamp into a String representing the
 //          state of the user's tenure.
 //
-// firstSeen - The Integer of microseconds since the user's createdAt
-//             date and time.
+// monthsSinceFirstSeen - The Integer of months since the user was first seen.
 //
 // Return String
-const tenureState = firstSeen => {
-  if (!firstSeen) return 'undefined';
-  const createdAt = moment(new Date(firstSeen));
-  const monthsDiff = moment().diff(createdAt, 'months');
-  if (monthsDiff <= 3) return ['new', monthsDiff];
-  if (monthsDiff > 3 && monthsDiff <= 6) return ['young', monthsDiff];
-  return ['mature', monthsDiff];
+const tenureState = monthsSinceFirstSeen => {
+  if (!monthsSinceFirstSeen) return 'undefined';
+  if (monthsSinceFirstSeen <= 3) return 'new';
+  if (monthsSinceFirstSeen > 3 && monthsSinceFirstSeen <= 6) return 'young';
+  return 'mature';
+};
+
+// Private: Convert a date into an Integer of the months between that
+//          date and now.
+//
+// date - The Integer of microseconds since the user's createdAt date and time.
+//
+// Return Integer
+const monthsFromDate = date => {
+  if (date === undefined) return;
+  const createdAt = moment(new Date(date));
+  return moment().diff(createdAt, 'months');
 };
 
 const tenureText = state => {
@@ -547,9 +560,7 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
       >
         {text[0]}
         {text[1].map(step => (
-          <li css={{ margin: '0.5rem 2rem', fontStyle: 'italic' }}>
-            {step}
-          </li>
+          <li css={{ margin: '0.5rem 2rem', fontStyle: 'italic' }}>{step}</li>
         ))}
         {text[2]}
       </ul>
