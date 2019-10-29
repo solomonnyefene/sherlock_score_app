@@ -51,7 +51,7 @@
 
 .customGroup {
   li button {
-    width: 150px!important;
+    width: 150px !important;
   }
 }
 
@@ -86,4 +86,12 @@
 .viewHeader {
   padding: 22px;
   border-left: 1px solid $borderColor;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 100px 0 300px 0;
+  width: 100%;
 }

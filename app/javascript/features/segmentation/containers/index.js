@@ -8,6 +8,7 @@ import Graph from 'features/segmentation/components/graph';
 import GroupButton from 'components/group_button';
 import Table from 'features/segmentation/components/table';
 import ViewTable from 'features/segmentation/containers/view_table';
+import Loading from 'components/loading';
 import styles from './index.module.scss';
 import traitsStore from 'features/traits/stores/traits';
 import useFetch, { method } from 'util/hooks/use_fetch';
@@ -153,30 +154,38 @@ const Segmentation = ({ scope, segmentId }) => {
             </aside>
           </header>
           <main className={styles.mainData}>
-            <div className={styles.graph}>
-              <Graph data={data} view={view} onSelectView={onSetView} />
-            </div>
-            <div className={styles.table}>
-              <div className={styles.viewHeader}>{headerContent()}</div>
-              {view && view.value ? (
-                <div>
-                  <ViewTable
-                    scope={scope}
-                    active={active}
-                    segmentId={segmentId}
-                    segmentationTraitId={trait && trait.value}
-                    segmentationTraitValueId={view && view.id}
-                  />
+            {data.length ? (
+              <>
+                <div className={styles.graph}>
+                  <Graph data={data} view={view} onSelectView={onSetView} />
                 </div>
-              ) : (
-                <Table
-                  scope={scope}
-                  data={data}
-                  active={active}
-                  onSelectTrait={setView}
-                />
-              )}
-            </div>
+                <div className={styles.table}>
+                  <div className={styles.viewHeader}>{headerContent()}</div>
+                  {view && view.value ? (
+                    <div>
+                      <ViewTable
+                        scope={scope}
+                        active={active}
+                        segmentId={segmentId}
+                        segmentationTraitId={trait && trait.value}
+                        segmentationTraitValueId={view && view.id}
+                      />
+                    </div>
+                  ) : (
+                    <Table
+                      scope={scope}
+                      data={data}
+                      active={active}
+                      onSelectTrait={setView}
+                    />
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className={styles.loading}>
+                <Loading />
+              </div>
+            )}
           </main>
         </section>
       )}
