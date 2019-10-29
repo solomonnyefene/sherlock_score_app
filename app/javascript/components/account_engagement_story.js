@@ -289,14 +289,18 @@ const trendText = {
   }
 };
 
-const userTrendState = activeUserChange =>
-  activeUserChange < 0 ? 'growing' : 'shrinking';
+const userTrendState = activeUserChange => {
+  if (activeUserChange > 0) return 'growing';
+  if (activeUserChange < 0) return 'shrinking';
+  return 'stable';
+}
 
 const userTrendText = {
   decreasing: {
     growing: () => '',
+    stable: () => '',
     shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
-      `${activeUserChange} users became inactive recently. They are `,
+      `${Math.abs(activeUserChange)} users became inactive recently. They are `,
       <Steps steps={newlyInactiveUsers} />,
       '.'
     ]
@@ -307,6 +311,7 @@ const userTrendText = {
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
+    stable: () => '',
     shrinking: () => ''
   },
   stable: {
@@ -315,8 +320,9 @@ const userTrendText = {
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
+    stable: () => '',
     shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
-      `However it has ${activeUserChange} fewer active users from last period - `,
+      `However it has ${Math.abs(activeUserChange)} fewer active users from last period - `,
       <Steps steps={newlyInactiveUsers || []} />,
       ` ${
         newlyInactiveUsers && newlyInactiveUsers.length > 1 ? 'were' : 'was'
