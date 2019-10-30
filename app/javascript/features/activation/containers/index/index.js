@@ -13,6 +13,7 @@ import Index from 'features/activation/components/index';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { SCOPES } from 'features/filters/constants';
+import { track } from 'util/track';
 
 const stores = {
   activationsStore: 'activationsStore'
@@ -156,9 +157,12 @@ export default class IndexContainer extends React.Component {
       body.scope = scopeName;
     }
 
-    return isCreate
-      ? activations.create(body, { scoreId })
-      : activations.update(activationId, body, { scoreId });
+    if (isCreate) {
+      return activations.create(body, { scoreId });
+    }
+
+    track(`Activation criteria saved - ${scopeName}`);
+    return activations.update(activationId, body, { scoreId });
   };
 
   deleteActivation = () => {
