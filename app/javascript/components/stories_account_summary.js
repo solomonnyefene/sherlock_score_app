@@ -43,16 +43,20 @@ import { StoryItem } from './story_item';
 //                             were newly inactive in the current scoring period.
 // recentlyDisengagedUsers   - An Array of Strings for the names/emails of users
 //                             who were recently disengaged in the last 7 days.
-// recentlyEngagedUsers      - An Array of Strings for the names/emails of users
-//                             who were recently engaged in the last 7 days.
 // recentlyEngagedEvents     - An Array of Strings for the events taken by the
 //                             recently engaged users.
+// recentlyEngagedUsers      - An Array of Strings for the names/emails of users
+//                             who were recently engaged in the last 7 days.
 // score                     - A Float of the most recent engagement score, eg. 0.5.
 // scoreLookback             - An Integer of the score lookback (7, 30 or 60).
 // scoreTrendSlope30d        - A Float representing the trend of the score over the
 //                             last 30 days.
 // scoreTrendSlope7d         - A Float representing the trend of the score over the
 //                             last 7 days.
+// topEvents90days           - An Array of Strings for the names of events most
+//                             used in the last 90 days.
+// topEventsAllTime          - An Array of Strings for the names of events most
+//                             used for all time.
 //
 // Returns <React.Node>
 export const StoriesAccountSummary = ({
@@ -71,8 +75,8 @@ export const StoriesAccountSummary = ({
   newlyActiveUsers,
   newlyInactiveUsers,
   recentlyDisengagedUsers,
-  recentlyEngagedUsers,
   recentlyEngagedEvents,
+  recentlyEngagedUsers,
   score,
   scoreLookback,
   scoreTrendSlope30d,

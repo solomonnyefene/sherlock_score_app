@@ -18,7 +18,7 @@ export const StoriesAccountSummary = () => {
     'connected to segment',
     'segment saved'
   ]);
-  const lastSeen = date('Last Seen', new Date('Sep 24 2019'));
+  const lastSeen = date('Last Seen', new Date());
   const lastActiveUser = text('Last Active User', 'Larry Page');
   const mostEngagedUserName = text('Most Engaged User', 'Derek Skaletsky');
   const mostEngagingEventsNotUsed = array('Most Engaging Events Not Used', [
@@ -28,6 +28,14 @@ export const StoriesAccountSummary = () => {
   const newlyActiveUsers = array('Newly Active Users', [
     'Derek',
     'felix@sherlockscore.com'
+  ]);
+  const newlyInactiveUsers = array('Newly Inactive Users', [
+    'Professor Moriarty',
+    'Irene Adler'
+  ]);
+  const recentlyDisengagedUsers = array('Recently Disengaged Users', [
+    'Mrs Hudson',
+    'Dr Watson'
   ]);
   const recentlyEngagedEvents = array('Recently Engaged Events', [
     'pageview',
@@ -41,7 +49,11 @@ export const StoriesAccountSummary = () => {
   const scoreLookback = number('Engagement Period', 7);
   const scoreTrendSlope30d = number('30-day score trend', 0.2);
   const scoreTrendSlope7d = number('7-day score trend', 0.2);
-  const topEvents = array('Top Events', [
+  const topEvents90Days = array('Top Events - 90 Days', [
+    'connected to segment',
+    'segment saved'
+  ]);
+  const topEventsAllTime = array('Top Events - All Time', [
     'connected to segment',
     'segment saved'
   ]);
@@ -51,6 +63,8 @@ export const StoriesAccountSummary = () => {
         accountName,
         activationRate,
         activeUserChange,
+        adoptionRateAllTime: number('Adoption Rate - All Time', 0.7),
+        adoptionRateRecent: number('Adoption Rate - Recent', 0.4),
         eventsNotTriggered,
         firstSeen,
         incompleteSteps,
@@ -59,14 +73,16 @@ export const StoriesAccountSummary = () => {
         mostEngagedUserName,
         mostEngagingEventsNotUsed,
         newlyActiveUsers,
+        newlyInactiveUsers,
+        recentlyDisengagedUsers,
         recentlyEngagedEvents,
         recentlyEngagedUsers,
         score,
         scoreLookback,
         scoreTrendSlope30d,
         scoreTrendSlope7d,
-        topEvents90Days: topEvents,
-        topEventsAllTime: topEvents
+        topEvents90Days,
+        topEventsAllTime
       }}
     />
   );
