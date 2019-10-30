@@ -59,7 +59,10 @@ class ActivationDetails extends React.Component {
       selectedSegment: null,
       offset: 0,
       facets: null,
-      sort: null
+      sort: {
+        id: 'activation_rate',
+        desc: true
+      }
     };
   }
 
@@ -117,7 +120,8 @@ class ActivationDetails extends React.Component {
 
       body = {
         ...body,
-        ...sort
+        by,
+        order
       };
     }
 
@@ -254,6 +258,7 @@ class ActivationDetails extends React.Component {
       scope,
       selectedSegment,
       offset,
+      sort,
       loading,
       spreadsheetLoading
     } = this.state;
@@ -368,6 +373,7 @@ class ActivationDetails extends React.Component {
                 data={handleSpreadsheetData()}
                 handleOffset={this.handleOffset}
                 handleSort={this.handleSort}
+                sort={sort}
                 offset={offset}
                 onChangeSpreadsheet={this.handleSpreadsheetChange}
                 registerResetFn={this.registerResetFn}

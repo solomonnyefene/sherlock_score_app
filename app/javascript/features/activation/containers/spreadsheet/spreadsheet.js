@@ -12,6 +12,7 @@ const Spreadsheet = ({
   handleOffset,
   handleSort,
   offset,
+  sort,
   onChangeSpreadsheet,
   registerResetFn,
   scope,
@@ -60,6 +61,7 @@ const Spreadsheet = ({
               handleOffset={handleOffset}
               handleSort={handleSort}
               offset={offset}
+              sort={sort}
               registerResetPaginationFn={registerResetFn}
               scope={scope}
               tableData={tableData}

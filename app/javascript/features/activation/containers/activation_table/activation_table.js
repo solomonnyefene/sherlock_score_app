@@ -82,6 +82,7 @@ class ActivationTableContainer extends React.Component {
     history: PropTypes.object.isRequired,
     limit: PropTypes.number,
     offset: PropTypes.number,
+    sort: PropTypes.object,
     order: PropTypes.string,
     by: PropTypes.string,
     handleSort: PropTypes.func.isRequired,
@@ -106,6 +107,7 @@ class ActivationTableContainer extends React.Component {
       scoresStore: {
         currentScore: { lookback }
       },
+      sort,
       traitsStore,
       scope,
       tableData
@@ -143,6 +145,7 @@ class ActivationTableContainer extends React.Component {
         currentPage={currentPage}
         totalPages={totalPages}
         perPage={perPage}
+        sort={sort}
         handleSort={handleSort}
         handleOffset={handleOffset}
       />
