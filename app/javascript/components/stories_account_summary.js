@@ -95,7 +95,7 @@ export const StoriesAccountSummary = ({
     <StoryContainer>
       <>
         <Header>
-          <span style={{ display: 'flex', alignItems: 'center' }}>
+          <div css={{ alignItems: 'center', display: 'flex' }}>
             <Image src={sherlockIcon} />
             <HeaderContent>
               <Title>
@@ -107,7 +107,7 @@ export const StoriesAccountSummary = ({
                 story.
               </Text>
             </HeaderContent>
-          </span>
+          </div>
           <Button
             varienty="primary"
             key="edit-score-save"
