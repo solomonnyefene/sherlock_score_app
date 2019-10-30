@@ -84,7 +84,8 @@ export const StoriesAccountSummary = ({
   const monthsSinceFirstSeen = monthsFromDate(firstSeen);
   const tenure = tenureState(monthsSinceFirstSeen);
   const activation = activationState(activationRate);
-  const [activity, inactiveFor] = activityState({ lastSeen, scoreLookback });
+  const inactiveFor = daysLastActive(lastSeen);
+  const activity = activityState({ lastSeen: inactiveFor, scoreLookback });
   const sherlockIcon = require('../../assets/images/yellow_circle_bug.png');
   return (
     <StoryContainer>
@@ -368,22 +369,33 @@ const tenureText = state => {
   }[state];
 };
 
-// Private: Convert a String of last seen date into an Integer of
-//          number of days an account is inactive
+// Private: Derive the state of the activity on an account based on
+//          the number of days since it was last active and its scoring
+//          duration.
 //
-// lastSeen      - A String of the date user last seen the app, with
-//                 format YYYY-MM-DD.
+// lastSeen      - An Integer of the days since the account was last active.
 // scoreLookback - An Integer of the score lookback (7, 30 or 60).
 //
-// Return Integer
+// Return String
 const activityState = ({ lastSeen, scoreLookback }) => {
+  const daysSinceLookback = lastSeen - scoreLookback;
+  if (daysSinceLookback < 1) return 'active';
+  if (daysSinceLookback <= 30) return 'inactive';
+  if (daysSinceLookback <= 60) return 'stagnant';
+  if (daysSinceLookback <= 90) return 'drifting';
+  return 'dormant';
+};
+
+// Private: Convert a String of the last seen date into an Integer of
+//          number of days from today.
+//
+// lastSeen - A String of the date user last seen the app, with
+//            format YYYY-MM-DD.
+//
+// Return Integer
+const daysLastActive = lastSeen => {
   const lastActive = moment(lastSeen, 'YYYY-MM-DD');
-  const daysDiff = moment().diff(lastActive, 'days');
-  if (daysDiff < scoreLookback) return ['active', null];
-  if (daysDiff < scoreLookback + 30) return ['inactive', daysDiff];
-  if (daysDiff < scoreLookback + 60) return ['stagnant', daysDiff];
-  if (daysDiff < scoreLookback + 90) return ['drifting', daysDiff];
-  return ['dormant', daysDiff];
+  return moment().diff(lastActive, 'days');
 };
 
 const inactiveText = ({
