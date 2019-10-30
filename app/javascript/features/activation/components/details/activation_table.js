@@ -19,14 +19,14 @@ const ActivationTable = props => {
     perPage,
     currentPage,
     totalPages,
-    customTraits,
     onChangeColumnSelection,
     handleSort,
-    handleOffset
+    handleOffset,
+    sort
   } = props;
 
   const onHandleSort = ([{ id, desc }]) => {
-    handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
+    handleSort({ id, desc, by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
   const onPageChange = page => {
@@ -100,12 +100,7 @@ const ActivationTable = props => {
         onSortedChange={onHandleSort}
         initialSortBy="activation_rate"
         initialSortDirection="DESC"
-        defaultSorted={[
-          {
-            id: 'activation_rate',
-            desc: true
-          }
-        ]}
+        defaultSorted={[sort]}
         fixedColumn={false}
         manual
         page={currentPage}
@@ -160,7 +155,8 @@ ActivationTable.propTypes = {
   handleSort: PropTypes.func,
   handleOffset: PropTypes.func,
   customTraits: PropTypes.array,
-  onChangeColumnSelection: PropTypes.func
+  onChangeColumnSelection: PropTypes.func,
+  sort: PropTypes.object
 };
 
 ActivationTable.defaultProps = {
