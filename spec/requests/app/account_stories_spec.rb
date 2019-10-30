@@ -44,7 +44,7 @@ RSpec.describe 'app/account_stories' do
         subject { json.keys }
 
         it { should include :activation_rate }
-        it { should include :active_user_change }
+        it { should include :active_user_increase }
         it { should include :adoption_rate_all_time }
         it { should include :adoption_rate_recent }
         it { should include :first_seen }

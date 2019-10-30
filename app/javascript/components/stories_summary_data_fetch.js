@@ -50,7 +50,7 @@ const StoriesSummary = ({
       {...{
         accountName: data.name,
         activationRate: data.activation_rate,
-        activeUserChange: data.active_user_change,
+        activeUserIncrease: data.active_user_increase,
         adoptionRateAllTime: data.adoption_rate_all_time,
         adoptionRateRecent: data.adoption_rate_recent,
         eventsNotTriggered: data.events_not_triggered,

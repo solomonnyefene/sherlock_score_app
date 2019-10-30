@@ -19,7 +19,7 @@ import { StoryItem } from './story_item';
 // accountName               - A String for the account name.
 // activationRate            - A Float for the percentage of complete activation steps
 //                             for a user, eg. 0.5.
-// activeUserChange          - An Integer of the change in active user count since the
+// activeUserIncrease        - An Integer of the increase in active user count since the
 //                             last period.
 // adoptionRateAllTime       - A Float for the adoption rate of scored events since we
 //                             started tracking this account.
@@ -62,7 +62,7 @@ import { StoryItem } from './story_item';
 export const StoriesAccountSummary = ({
   accountName,
   activationRate,
-  activeUserChange,
+  activeUserIncrease,
   adoptionRateAllTime,
   adoptionRateRecent,
   eventsNotTriggered,
@@ -135,7 +135,7 @@ export const StoriesAccountSummary = ({
                     />
                     <AccountEngagementStory
                       {...{
-                        activeUserChange,
+                        activeUserIncrease,
                         adoptionRateAllTime,
                         adoptionRateRecent,
                         eventsNotTriggered,

@@ -4,7 +4,7 @@ import { AccountEngagementStory as Component } from './account_engagement_story'
 
 export const AccountEngagementStory = () => (
   <Component
-    activeUserChange={number('Active User Change', 20)}
+    activeUserIncrease={number('Active User Increase', 20)}
     activeUsersList={array('Active Users List', ['Larry Page', 'Sergey Brin'])}
     disengagedUserFeatures={array(' Newly Disengaged User Features', [
       'connected to segment',

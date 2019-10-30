@@ -1,6 +1,6 @@
 {
   activation_rate: @account[:activation_rate].to_f,
-  active_user_change: (@account[:active_users_last_period] - @account[:active_users]),
+  active_user_increase: (@account[:active_users] - @account[:active_users_last_period]),
   adoption_rate_all_time: @account[:adoption_rate_overall],
   adoption_rate_recent: @account[:adoption_rate_recent],
   events_not_triggered: @account[:events_not_triggered]&.split(','),

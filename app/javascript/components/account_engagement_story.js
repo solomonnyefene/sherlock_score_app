@@ -11,13 +11,12 @@ import { percentage } from 'util/format';
 //         The engagement stories are aimed at identifying trends in the
 //         data and suggesting next steps for the customer to take.
 //
-// activeUserChange          - An Integer of the change in active user count since
+// activeUserIncrease        - An Integer of the change in active user count since
 //                             the last period. The value is the result of the
-//                             equation `active_users_last_period -
-//                             active_users_current_period`.
-//                             This means that a positive number is a decrease in
+//                             equation `active_users_current_period - active_users_last_period`.
+//                             This means that a positive number is an increase in
 //                             active users and a negative number represents a
-//                             growth in active users.
+//                             decrease in active users.
 // adoptionRateAllTime       - A Float for the adoption rate of scored events since we
 //                             started tracking this account.
 // adoptionRateRecent        - A Float for the adoption rate of scored events for
@@ -55,7 +54,7 @@ import { percentage } from 'util/format';
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({
-  activeUserChange = 0,
+  activeUserIncrease = 0,
   adoptionRateAllTime,
   adoptionRateRecent,
   disengagedUserFeatures = [],
@@ -78,7 +77,7 @@ export const AccountEngagementStory = ({
   const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
   const trend = trendState(scoreTrend);
   const trendChange = percentage(scoreTrend);
-  const userTrend = userTrendState(activeUserChange);
+  const userTrend = userTrendState(activeUserIncrease);
   return (
     <StoryItem icon={introIcon[engagement]}>
       <Subheading>
@@ -86,13 +85,13 @@ export const AccountEngagementStory = ({
       </Subheading>
       <Body>
         {trendText[tenure][engagement][trend]({
-          activeUserChange,
+          activeUserIncrease,
           trendChange
         })}
       </Body>
       <Body>
         {userTrendText[trend][userTrend]({
-          activeUserChange,
+          activeUserIncrease,
           newlyInactiveUsers,
           newlyActiveUsers
         })}
@@ -150,8 +149,8 @@ const scoreState = score => {
   return 'high';
 };
 
-const introText = ({ engagement, tenure }) => 
-  (monthsSinceFirstSeen) => introChoices[tenure][engagement](monthsSinceFirstSeen);
+const introText = ({ engagement, tenure }) => monthsSinceFirstSeen =>
+  introChoices[tenure][engagement](monthsSinceFirstSeen);
 
 const introIcon = {
   low: '🚨',
@@ -171,7 +170,7 @@ const introChoices = {
     high: () => 'one of your most engaged, young accounts.'
   },
   mature: {
-    low: (monthsSinceFirstSeen) =>
+    low: monthsSinceFirstSeen =>
       `one of your least engaged, mature accounts. They have been with you for ${monthsSinceFirstSeen} months, but we are concerned with their engagement level.`,
     medium: () => 'a solid mature, account.',
     high: () =>
@@ -244,8 +243,8 @@ const trendText = {
         `At the same time, their engagement seems to be heading in the wrong direction. In fact, its engagement has dropped ${trendChange} over the past 30-days.`,
       increasing: ({ trendChange }) =>
         `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
-      stable: ({ activeUserChange }) =>
-        `While their engagement has remained relatively stable, it has ${activeUserChange} fewer active users since the last period.`
+      stable: ({ activeUserIncrease }) =>
+        `While their engagement has remained relatively stable, it has ${activeUserIncrease} fewer active users since the last period.`
     },
     medium: {
       decreasing: ({ trendChange }) =>
@@ -289,25 +288,27 @@ const trendText = {
   }
 };
 
-const userTrendState = activeUserChange => {
-  if (activeUserChange > 0) return 'growing';
-  if (activeUserChange < 0) return 'shrinking';
+const userTrendState = activeUserIncrease => {
+  if (activeUserIncrease > 0) return 'growing';
+  if (activeUserIncrease < 0) return 'shrinking';
   return 'stable';
-}
+};
 
 const userTrendText = {
   decreasing: {
     growing: () => '',
     stable: () => '',
-    shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
-      `${Math.abs(activeUserChange)} users became inactive recently. They are `,
+    shrinking: ({ activeUserIncrease, newlyInactiveUsers }) => [
+      `${Math.abs(
+        activeUserIncrease
+      )} users became inactive recently. They are `,
       <Steps steps={newlyInactiveUsers} />,
       '.'
     ]
   },
   increasing: {
-    growing: ({ activeUserChange, newlyActiveUsers }) => [
-      `${Math.abs(activeUserChange)} users became active recently - `,
+    growing: ({ activeUserIncrease, newlyActiveUsers }) => [
+      `${activeUserIncrease} users became active recently - `,
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
@@ -321,8 +322,10 @@ const userTrendText = {
       '.'
     ],
     stable: () => '',
-    shrinking: ({ activeUserChange, newlyInactiveUsers }) => [
-      `However it has ${Math.abs(activeUserChange)} fewer active users from last period - `,
+    shrinking: ({ activeUserIncrease, newlyInactiveUsers }) => [
+      `However it has ${Math.abs(
+        activeUserIncrease
+      )} fewer active users from last period - `,
       <Steps steps={newlyInactiveUsers || []} />,
       ` ${
         newlyInactiveUsers && newlyInactiveUsers.length > 1 ? 'were' : 'was'
@@ -337,7 +340,7 @@ const adoptionRateText = ({
   eventsNotTriggered,
   scoreLookback
 }) => [
-  'The account\'s all-time adoption rate is ',
+  "The account's all-time adoption rate is ",
   `${percentage(Number(adoptionRateAllTime))} and `,
   `${percentage(Number(adoptionRateRecent))} over the `,
   `last ${scoreLookback} days`,
