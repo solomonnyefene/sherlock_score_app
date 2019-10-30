@@ -347,9 +347,9 @@ const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
 //
 // Return String
 const tenureState = monthsSinceFirstSeen => {
-  if (!monthsSinceFirstSeen) return 'undefined';
+  if (monthsSinceFirstSeen === undefined) return 'undefined';
   if (monthsSinceFirstSeen <= 3) return 'new';
-  if (monthsSinceFirstSeen > 3 && monthsSinceFirstSeen <= 6) return 'young';
+  if (monthsSinceFirstSeen <= 6) return 'young';
   return 'mature';
 };
 
@@ -537,6 +537,7 @@ const activationText = ({ activation, tenure }) => {
   if (['mature', 'undefined'].includes(tenure)) {
     return null;
   }
+
   return {
     new: {
       few: 'it has not made a lot of progress toward Activation',
@@ -602,7 +603,7 @@ const LastActiveUser = ({ user, lastSeen }) => {
 };
 
 const stepsText = ({ activation, tenure }) => {
-  if (activation === 'complete' || tenure === 'mature') {
+  if (activation === 'complete' || ['mature', 'undefined'].includes(tenure)) {
     return () => '';
   }
   return {
