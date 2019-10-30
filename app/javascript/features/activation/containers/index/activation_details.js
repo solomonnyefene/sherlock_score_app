@@ -198,11 +198,13 @@ class ActivationDetails extends React.Component {
     const { scope } = this.state;
     const { detailsFilter } = this.props.activationsStore.activations;
 
-    this.setState({ sort }, () => this.fetchData(detailsFilter[scope]));
+    this.setState({ sort }, () =>
+      this.fetchData(detailsFilter[scope], SPREADSHEET)
+    );
   };
 
   handleOffset = offset => {
-    this.setState({ offset }, () => this.fetchData());
+    this.setState({ offset }, () => this.fetchData(_, SPREADSHEET));
   };
 
   getHeaderActions = () => {
