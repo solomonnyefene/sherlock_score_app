@@ -3,8 +3,7 @@
   "private": true,
   "scripts": {
     "storybook:build": "build-storybook -c config/storybook -o .out",
-    "storybook:deploy": "yarn run storybook:build && storybook-to-ghpages -existing-output-dir=.out",
-    "storybook:deploy-ci": "yarn run storybook:build && storybook-to-ghpages --ci -existing-output-dir=.out || true",
+    "storybook:deploy": "yarn run storybook:build && now .out",
     "storybook:dev": "start-storybook -p 6006 -c config/storybook"
   },
   "dependencies": {
@@ -70,6 +69,7 @@
     "mobx-react": "^5.2.3",
     "moment": "^2.19",
     "moment-timezone": "^0.5.14",
+    "now": "^16.4.4",
     "numeral": "^2.0.6",
     "postcss-loader": "^2.0.9",
     "postcss-smart-import": "^0.7.6",
