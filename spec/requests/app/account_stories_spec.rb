@@ -54,6 +54,7 @@ RSpec.describe 'app/account_stories' do
         it { should include :lookback }
         it { should include :most_engaged_user_name }
         it { should include :most_engaging_events_not_used }
+        it { should include :most_engaging_events_used }
         it { should include :name }
         it { should include :newly_active_user_list }
         it { should include :newly_inactive_user_list }

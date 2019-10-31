@@ -2824,5 +2824,42 @@ RSpec.describe Query::Groups do
 
       it { should eq 'signed_up' }
     end
+
+    describe 'most_engaging_events_used' do
+      let!(:user1) do
+        fixtures
+          .user('123', 3)
+          .events_all_time(example: 1)
+          .group(group)
+          .profiles(profile)
+      end
+      let!(:user2) do
+        fixtures
+          .user('456', 2)
+          .events_all_time(page_view: 9, signed_up: 1)
+          .group(another_group)
+          .profiles(profile)
+      end
+      let!(:weights) do
+        profile.weights(
+          example: 10,
+          page_view: 1,
+          signed_up: 10
+        )
+      end
+      let(:another_group) { fixtures.group('another') }
+
+      subject do
+        factory.groups(
+          group_id: another_group.id,
+          profile_id: profile.id,
+          include: {
+            most_engaging_events_used: true
+          }
+        ).map(&:symbolize_keys).first[:most_engaging_events_used]
+      end
+
+      it { should eq 'signed_up,page_view' }
+    end
   end
 end

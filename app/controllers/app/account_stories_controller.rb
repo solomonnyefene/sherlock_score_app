@@ -21,6 +21,7 @@ module App
             last_seen: true,
             most_engaged_user_name: true,
             most_engaging_events_not_used: true,
+            most_engaging_events_used: true,
             name: true,
             newly_active_user_list: true,
             newly_inactive_user_list: true,

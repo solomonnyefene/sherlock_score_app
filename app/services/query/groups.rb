@@ -390,6 +390,7 @@ module Query
       select << events_not_triggered if include?(:events_not_triggered)
       select << recently_engaged_events if include?(:recently_engaged_events)
       select << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
+      select << most_engaging_events_used if include?(:most_engaging_events_used)
 
       select
     end
@@ -693,6 +694,24 @@ module Query
           GROUP BY group_id, name
           LIMIT 5
         ) engaging_events) most_engaging_events_not_used]
+    end
+
+    def most_engaging_events_used
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      %[(SELECT GROUP_CONCAT(name)
+        FROM (
+        SELECT name
+        FROM event_weights
+          INNER JOIN events ON events.id = event_id
+          INNER JOIN user_event_counts_all_time USING (event_id)
+          INNER JOIN user_groups USING (user_id)
+        WHERE profile_id = ?
+          AND group_id = ?
+        GROUP BY name, weight
+        ORDER BY SUM(count) * weight DESC
+        LIMIT 10
+        ) weighted_events) most_engaging_events_used]
     end
 
     def recently_engaged_user_list
