@@ -74,7 +74,7 @@
     "postcss-loader": "^2.0.9",
     "postcss-smart-import": "^0.7.6",
     "prettier": "^1.18.2",
-    "prop-types": "^15.6.0",
+    "prop-types": "^15.7.2",
     "query-string": "^6.2.0",
     "rc-collapse": "^1.10.2",
     "react": "^16.8.0",
