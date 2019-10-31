@@ -25,6 +25,10 @@ export const StoriesAccountSummary = () => {
     'Viewed Account Page',
     'Created Slack alert'
   ]);
+  const mostEngagingEventsUsed = array('Most Engaging Events Used', [
+    'Viewed Account Page',
+    'Created Slack alert'
+  ]);
   const newlyActiveUsers = array('Newly Active Users', [
     'Derek',
     'felix@sherlockscore.com'
@@ -72,6 +76,7 @@ export const StoriesAccountSummary = () => {
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
         mostEngagedUserName,
         mostEngagingEventsNotUsed,
+        mostEngagingEventsUsed,
         newlyActiveUsers,
         newlyInactiveUsers,
         recentlyDisengagedUsers,

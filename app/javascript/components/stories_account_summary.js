@@ -37,6 +37,8 @@ import { StoryItem } from './story_item';
 // mostEngagedUserName       - A String for the name of the most engaged user.
 // mostEngagingEventsNotUsed - An Array of up to 5 Strings for the most engaging
 //                             events not triggered by this account.
+// mostEngagingEventsUsed    - An Array of up to 1- Strings for the most engaging
+//                             events that were triggered by this account.
 // newlyActiveUsers          - An Array of Strings for the names/emails of users who
 //                             were newly active in the current scoring period.
 // newlyInactiveUsers        - An Array of Strings for the names/emails of users who
@@ -72,6 +74,7 @@ export const StoriesAccountSummary = ({
   lastSeen,
   mostEngagedUserName,
   mostEngagingEventsNotUsed,
+  mostEngagingEventsUsed,
   newlyActiveUsers,
   newlyInactiveUsers,
   recentlyDisengagedUsers,
@@ -143,6 +146,7 @@ export const StoriesAccountSummary = ({
                         monthsSinceFirstSeen,
                         mostEngagedUserName,
                         mostEngagingEventsNotUsed,
+                        mostEngagingEventsUsed,
                         newlyActiveUsers,
                         newlyInactiveUsers,
                         recentlyEngagedEvents,

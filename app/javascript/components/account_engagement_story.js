@@ -30,6 +30,8 @@ import { percentage } from 'util/format';
 // mostEngagingEventsNotUsed - An Array of up to 5 Strings for the most engaging
 //                             events that haven't been used by the current
 //                             account.
+// mostEngagingEventsUsed    - An Array of up to 10 Strings for the most engaging
+//                             events that have been used by the current account.
 // newlyActiveUsers          - An Array of Strings containing the names/emails of
 //                             the users who were newly active in the current
 //                             scoring period.
@@ -61,6 +63,7 @@ export const AccountEngagementStory = ({
   eventsNotTriggered = [],
   mostEngagedUserName,
   mostEngagingEventsNotUsed = [],
+  mostEngagingEventsUsed = [],
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   recentlyDisengagedUsers = [],
