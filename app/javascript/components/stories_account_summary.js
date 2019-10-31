@@ -106,8 +106,7 @@ export const StoriesAccountSummary = ({
                 for you.
               </Title>
               <Text>
-                This is one of your newer accounts, and it's an interesting
-                story.
+                It's quite the interesting tale! Click View Story to see more.
               </Text>
             </HeaderContent>
           </div>
