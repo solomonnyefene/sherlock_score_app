@@ -328,25 +328,39 @@ const userTrendText = {
     growing: () => '',
     stable: () => '',
     shrinking: ({ activeUserIncrease, newlyInactiveUsers }) => [
-      `${Math.abs(
-        activeUserIncrease
-      )} users became inactive recently. They are `,
+      `Some users became inactive recently - `,
       <Steps steps={newlyInactiveUsers} />,
       '.'
     ]
   },
   increasing: {
-    growing: ({ activeUserIncrease, newlyActiveUsers }) => [
-      `${activeUserIncrease} users became active recently - `,
+    growing: ({ newlyActiveUsers }) => [
+      `It has added more active users recently - `,
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
-    stable: () => '',
-    shrinking: () => ''
+    stable: ({ activeUserIncrease, newlyActiveUsers, newlyInactiveUsers }) => {
+      const start =
+        activeUserIncrease > 0
+          ? 'It has added more active users over the last period. They are '
+          : 'However it has fewer active users recently - ';
+      return [
+        start,
+        <Steps
+          steps={activeUserIncrease > 0 ? newlyActiveUsers : newlyInactiveUsers}
+        />,
+        '.'
+      ];
+    },
+    shrinking: ({ newlyInactiveUsers }) => [
+      `Some users became inactive recently - `,
+      <Steps steps={newlyInactiveUsers} />,
+      '.'
+    ]
   },
   stable: {
     growing: ({ newlyActiveUsers }) => [
-      `It has added more active users recently. They are `,
+      `It has added more active users recently - `,
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
