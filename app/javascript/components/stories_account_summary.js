@@ -93,7 +93,7 @@ export const StoriesAccountSummary = ({
   const activation = activationState(activationRate);
   const inactiveFor = daysLastActive(lastSeen);
   const activity = activityState({ lastSeen: inactiveFor, scoreLookback });
-  const sherlockIcon = require('../../assets/images/yellow_circle_bug.png');
+  const sherlockIcon = require('../../assets/images/sherlock_bug.png');
   return (
     <StoryContainer>
       <>
@@ -253,7 +253,7 @@ const StoryContainer = props => (
 const Image = props => (
   <img
     css={{
-      height: '50px',
+      height: '55px',
       marginRight: '1rem'
     }}
     {...props}
