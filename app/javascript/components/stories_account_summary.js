@@ -129,6 +129,7 @@ export const StoriesAccountSummary = ({
                 {activity === 'active' ? (
                   <>
                     <TenureAndActivation
+                      accountName={accountName}
                       activation={activation}
                       incompleteSteps={incompleteSteps}
                       tenure={tenure}
@@ -322,13 +323,21 @@ const Inactive = props => {
   );
 };
 
-const TenureAndActivation = ({ tenure, activation, incompleteSteps = [] }) => {
+const TenureAndActivation = ({
+  accountName,
+  tenure,
+  activation,
+  incompleteSteps = []
+}) => {
   const text = [];
   text.push(tenureText(tenure));
   text.push(activationText({ activation, tenure }));
   return (
     <StoryItem icon={activationIcon(activation)}>
-      <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
+      <Subheading>
+        {`${accountName} `}
+        {text.filter(Boolean).join(' and ')}.
+      </Subheading>
       {incompleteSteps && incompleteSteps.length > 0 && (
         <IncompleteSteps
           activation={activation}
@@ -367,9 +376,9 @@ const monthsFromDate = date => {
 
 const tenureText = state => {
   return {
-    new: 'This is one of your newer accounts',
-    young: 'This is one of your young, still adopting accounts',
-    mature: 'This is one of your mature accounts'
+    new: 'is one of your newer accounts',
+    young: 'is one of your young, still adopting accounts',
+    mature: 'is one of your mature accounts'
   }[state];
 };
 
