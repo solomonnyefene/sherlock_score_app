@@ -83,65 +83,57 @@ export const AccountEngagementStory = ({
   const userTrend = userTrendState(activeUserIncrease);
   return (
     <StoryItem icon={introIcon[engagement]}>
-      <Subheading>
-        This is {introText({ engagement, tenure })(monthsSinceFirstSeen)}
-      </Subheading>
-      <Body>
-        {trendText[tenure][engagement][trend]({
+      <Intro
+        engagement={engagement}
+        monthsSinceFirstSeen={monthsSinceFirstSeen}
+        tenure={tenure}
+      />
+      <TrendSentence
+        {...{
           activeUserIncrease,
+          engagement,
+          tenure,
+          trend,
           trendChange
-        })}
-      </Body>
-      <Body>
-        {userTrendText[trend][userTrend]({
+        }}
+      />
+      <UserTrendSentence
+        {...{
           activeUserIncrease,
+          newlyActiveUsers,
           newlyInactiveUsers,
-          newlyActiveUsers
-        })}
-      </Body>
+          trend,
+          userTrend
+        }}
+      />
       {trend === 'stable' && (
-        <Body>
-          {adoptionRateText({
+        <AdoptionRateSentence
+          {...{
             adoptionRateAllTime,
             adoptionRateRecent,
             eventsNotTriggered,
             scoreLookback
-          })}
-        </Body>
+          }}
+        />
       )}
-      {trend !== 'stable' && (
-        <>
-          <UserEngagementText
-            {...{
-              recentlyDisengagedUsers,
-              recentlyEngagedUsers,
-              trend
-            }}
-          />
-          <UserEngagementFeaturesText
-            {...{
-              disengagedUserFeatures,
-              recentlyEngagedEvents,
-              eventsNotTriggered,
-              trend
-            }}
-          />
-        </>
-      )}
-      <Body>
-        <>
-          <StoryItem icon={summaryIcon[engagement][trend]}>
-            <Subheading>
-              {
-                summaryText[tenure][engagement][trend]({
-                  mostEngagedUserName
-                })[0]
-              }
-            </Subheading>
-          </StoryItem>
-          {summaryText[tenure][engagement][trend]({ mostEngagedUserName })[1]}
-        </>
-      </Body>
+      <UserEngagementSentences
+        {...{
+          disengagedUserFeatures,
+          eventsNotTriggered,
+          recentlyDisengagedUsers,
+          recentlyEngagedEvents,
+          recentlyEngagedUsers,
+          trend
+        }}
+      />
+      <Summary
+        {...{
+          engagement,
+          mostEngagedUserName,
+          tenure,
+          trend
+        }}
+      />
     </StoryItem>
   );
 };
@@ -152,8 +144,11 @@ const scoreState = score => {
   return 'high';
 };
 
-const introText = ({ engagement, tenure }) => monthsSinceFirstSeen =>
-  introChoices[tenure][engagement](monthsSinceFirstSeen);
+const Intro = ({ engagement, monthsSinceFirstSeen, tenure }) => (
+  <Subheading>
+    This is {introChoices[tenure][engagement](monthsSinceFirstSeen)}
+  </Subheading>
+);
 
 const introIcon = {
   low: '🚨',
@@ -192,6 +187,21 @@ const trendState = value => {
   if (value > 0.29) return 'increasing';
   return 'stable';
 };
+
+const TrendSentence = ({
+  activeUserIncrease,
+  engagement,
+  tenure,
+  trend,
+  trendChange
+}) => (
+  <Body>
+    {trendText[tenure][engagement][trend]({
+      activeUserIncrease,
+      trendChange
+    })}
+  </Body>
+);
 
 const trendText = {
   new: {
@@ -297,6 +307,22 @@ const userTrendState = activeUserIncrease => {
   return 'stable';
 };
 
+const UserTrendSentence = ({
+  activeUserIncrease,
+  newlyActiveUsers,
+  newlyInactiveUsers,
+  trend,
+  userTrend
+}) => (
+  <Body>
+    {userTrendText[trend][userTrend]({
+      activeUserIncrease,
+      newlyActiveUsers,
+      newlyInactiveUsers
+    })}
+  </Body>
+);
+
 const userTrendText = {
   decreasing: {
     growing: () => '',
@@ -337,22 +363,52 @@ const userTrendText = {
   }
 };
 
-const adoptionRateText = ({
+const AdoptionRateSentence = ({
   adoptionRateAllTime,
   adoptionRateRecent,
   eventsNotTriggered,
   scoreLookback
-}) => [
-  "The account's all-time adoption rate is ",
-  `${percentage(Number(adoptionRateAllTime))} and `,
-  `${percentage(Number(adoptionRateRecent))} over the `,
-  `last ${scoreLookback} days`,
-  eventsNotTriggered && eventsNotTriggered.length
-    ? '. No one on the account has done the following events: '
-    : '',
-  <Steps steps={eventsNotTriggered} />,
-  '.'
-];
+}) => (
+  <Body>
+    "The account's all-time adoption rate is " `$
+    {percentage(Number(adoptionRateAllTime))} and ` `$
+    {percentage(Number(adoptionRateRecent))} over the ` `last ${scoreLookback}{' '}
+    days`
+    {eventsNotTriggered && eventsNotTriggered.length
+      ? '. No one on the account has done the following events: '
+      : ''}
+    <Steps steps={eventsNotTriggered} />
+    '.'
+  </Body>
+);
+
+const UserEngagementSentences = ({
+  disengagedUserFeatures,
+  eventsNotTriggered,
+  recentlyDisengagedUsers,
+  recentlyEngagedEvents,
+  recentlyEngagedUsers,
+  trend
+}) =>
+  trend !== 'stable' && (
+    <>
+      <UserEngagementText
+        {...{
+          recentlyDisengagedUsers,
+          recentlyEngagedUsers,
+          trend
+        }}
+      />
+      <UserEngagementFeaturesText
+        {...{
+          disengagedUserFeatures,
+          recentlyEngagedEvents,
+          eventsNotTriggered,
+          trend
+        }}
+      />
+    </>
+  );
 
 const UserEngagementText = ({
   recentlyDisengagedUsers,
@@ -412,6 +468,23 @@ const UserEngagementFeaturesText = ({
     )
   }[trend];
 };
+
+const Summary = ({ engagement, mostEngagedUserName, tenure, trend }) => (
+  <Body>
+    <>
+      <StoryItem icon={summaryIcon[engagement][trend]}>
+        <Subheading>
+          {
+            summaryText[tenure][engagement][trend]({
+              mostEngagedUserName
+            })[0]
+          }
+        </Subheading>
+      </StoryItem>
+      {summaryText[tenure][engagement][trend]({ mostEngagedUserName })[1]}
+    </>
+  </Body>
+);
 
 const summaryIcon = {
   high: {
