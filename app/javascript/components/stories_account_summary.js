@@ -106,8 +106,7 @@ export const StoriesAccountSummary = ({
                 for you.
               </Title>
               <Text>
-                This is one of your newer accounts, and it's an interesting
-                story.
+                It's quite the interesting tale! Click View Story to see more.
               </Text>
             </HeaderContent>
           </div>
@@ -227,7 +226,7 @@ const HeaderContent = props => (
 
 const Title = props => (
   <h4
-    css={{ fontSize: '14px', marginTop: 0, marginBottom: '0.5em' }}
+    css={{ fontSize: '16px', marginTop: 0, marginBottom: '0.5em' }}
     {...props}
   />
 );
