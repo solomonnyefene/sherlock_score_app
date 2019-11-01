@@ -336,7 +336,7 @@ const TenureAndActivation = ({
   const text = [];
   const hideStory = (!tenure && !activation) || tenure === 'mature';
   text.push(tenureText({ tenure, accountName }));
-  text.push(activationText({ activation, tenure }));
+  text.push(activationText({ activation, tenure, accountName }));
   return hideStory ? null : (
     <StoryItem icon={activationIcon(activation)}>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
@@ -544,8 +544,12 @@ const activationState = activationRate => {
   return 'complete';
 };
 
-const activationText = ({ activation, tenure }) => {
-  if (['mature', 'undefined'].includes(tenure)) {
+const activationText = ({
+  tenure,
+  activation,
+  accountName,
+}) => {
+  if (['mature'].includes(tenure)) {
     return null;
   }
 
@@ -562,6 +566,12 @@ const activationText = ({ activation, tenure }) => {
       minority: 'has still not become fully Activated',
       majority: 'they are almost fully Activated',
       complete: 'they are fully Activated'
+    },
+    undefined: {
+      few: `${accountName} has not made a lot of progress toward Activation`,
+      minority: `${accountName} has made some progress becoming Activated`,
+      majority: `${accountName} has made some progress becoming Activated`,
+      complete: `${accountName} is fully Activated!`
     }
   }[tenure][activation];
 };
@@ -614,7 +624,7 @@ const LastActiveUser = ({ user, lastSeen }) => {
 };
 
 const stepsText = ({ activation, tenure }) => {
-  if (activation === 'complete' || ['mature', 'undefined'].includes(tenure)) {
+  if (activation === 'complete' || ['mature'].includes(tenure)) {
     return () => '';
   }
   return {
@@ -645,6 +655,23 @@ const stepsText = ({ activation, tenure }) => {
         steps,
         'There is a bright light at the end of this tunnel.'
       ]
+    },
+    undefined: {
+      few: steps => [
+        'They need to complete these actions to become fully Activated:',
+        steps,
+        'Work with them to get these items done. Remember - be tough, but fair.'
+      ],
+      minority: steps => [
+        'Work with them to complete',
+        steps,
+        'Congratulate them on their efforts and encourage them to keep moving.'
+      ],
+      majority: steps => [
+        'Their success (and yours) is within reach. Work with them to complete their final steps:',
+        steps
+      ],
+      complete: () => 'A tip of the hat - to both you and them - is in order. They are surely set up for success.'
     }
   }[tenure][activation];
 };
