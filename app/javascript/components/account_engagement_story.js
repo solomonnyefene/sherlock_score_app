@@ -131,6 +131,9 @@ export const AccountEngagementStory = ({
       {userTrend === 'growing' && (
         <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
       )}
+      {trend !== 'stable' && (
+        <MostEngagingEventsNotUsed events={mostEngagingEventsNotUsed} />
+      )}
       <Summary
         {...{
           engagement,
@@ -688,5 +691,13 @@ const MostEngagingEventsUsed = ({ events }) => (
   <Body>
     The key features for this account include: <Steps steps={events} />
     {'.'}
+  </Body>
+);
+
+const MostEngagingEventsNotUsed = ({ events }) => (
+  <Body>
+    No one on the account has ever used some of your most important features.
+    Try to get them to use <Steps steps={events} /> to drive even higher
+    engagement.
   </Body>
 );
