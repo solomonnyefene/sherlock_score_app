@@ -50,7 +50,7 @@ import { percentage } from 'util/format';
 // scoreTrendSlope30d        - A Float representing the trend of the score over
 //                             the last 30 days.
 // scoreTrendSlope7d         - A Float representing the trend of the score over
-//                             the last 30 days.
+//                             the last 7 days.
 // tenure                    - A String of the tenure state for the account. Will
 //                             be one of 'new', 'young', 'mature' or 'undefined'.
 //
@@ -99,7 +99,7 @@ export const AccountEngagementStory = ({
       />
       <UserTrendSentence
         {...{
-          activeUserIncrease,
+          engagement,
           newlyActiveUsers,
           newlyInactiveUsers,
           trend,
@@ -308,7 +308,7 @@ const userTrendState = activeUserIncrease => {
 };
 
 const UserTrendSentence = ({
-  activeUserIncrease,
+  engagement,
   newlyActiveUsers,
   newlyInactiveUsers,
   trend,
@@ -316,7 +316,7 @@ const UserTrendSentence = ({
 }) => (
   <Body>
     {userTrendText[trend][userTrend]({
-      activeUserIncrease,
+      engagement,
       newlyActiveUsers,
       newlyInactiveUsers
     })}
@@ -327,7 +327,7 @@ const userTrendText = {
   decreasing: {
     growing: () => '',
     stable: () => '',
-    shrinking: ({ activeUserIncrease, newlyInactiveUsers }) => [
+    shrinking: ({ newlyInactiveUsers }) => [
       `Some users became inactive recently - `,
       <Steps steps={newlyInactiveUsers} />,
       '.'
@@ -339,40 +339,24 @@ const userTrendText = {
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
-    stable: ({ activeUserIncrease, newlyActiveUsers, newlyInactiveUsers }) => {
-      const start =
-        activeUserIncrease > 0
-          ? 'It has added more active users over the last period. They are '
-          : 'However it has fewer active users recently - ';
-      return [
-        start,
-        <Steps
-          steps={activeUserIncrease > 0 ? newlyActiveUsers : newlyInactiveUsers}
-        />,
-        '.'
-      ];
-    },
-    shrinking: ({ newlyInactiveUsers }) => [
-      `Some users became inactive recently - `,
-      <Steps steps={newlyInactiveUsers} />,
-      '.'
-    ]
+    stable: () => '',
+    shrinking: () => ''
   },
   stable: {
-    growing: ({ newlyActiveUsers }) => [
-      `It has added more active users recently - `,
+    growing: ({ engagement, newlyActiveUsers }) => [
+      engagement === 'low' ? 'On the bright side, it has also ' : 'It has ',
+      'added more active users recently. They are ',
       <Steps steps={newlyActiveUsers} />,
       '.'
     ],
     stable: () => '',
-    shrinking: ({ activeUserIncrease, newlyInactiveUsers }) => [
-      `However it has ${Math.abs(
-        activeUserIncrease
-      )} fewer active users from last period - `,
-      <Steps steps={newlyInactiveUsers || []} />,
-      ` ${
-        newlyInactiveUsers && newlyInactiveUsers.length > 1 ? 'were' : 'was'
-      } not active recently.`
+    shrinking: ({ engagement, newlyInactiveUsers = [] }) => [
+      engagement === 'low'
+        ? 'While their engagement has remained relatively stable'
+        : 'However',
+      ', it has fewer active users recently - ',
+      <Steps steps={newlyInactiveUsers} />,
+      ` ${newlyInactiveUsers.length > 1 ? 'were' : 'was'} not active recently.`
     ]
   }
 };
