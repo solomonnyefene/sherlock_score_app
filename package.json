@@ -68,7 +68,7 @@
     "mobx-decorators": "^5.0.1",
     "mobx-react": "^5.2.3",
     "moment": "^2.19",
-    "moment-timezone": "^0.5.14",
+    "moment-timezone": "^0.5.27",
     "now": "^16.4.4",
     "numeral": "^2.0.6",
     "postcss-loader": "^2.0.9",
