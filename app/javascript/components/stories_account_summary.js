@@ -319,19 +319,6 @@ const StoryList = props => (
   />
 );
 
-const Inactive = props => {
-  const text = inactiveText(props);
-  return (
-    <StoryItem icon={inactiveIcon(props)}>
-      <Subheading>
-        Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
-        {props.accountName}.
-      </Subheading>
-      <Body>{text}</Body>
-    </StoryItem>
-  );
-};
-
 const TenureAndActivation = ({
   accountName,
   activation,
@@ -340,8 +327,8 @@ const TenureAndActivation = ({
 }) => {
   const text = [];
   const hideStory = !activation || ['undefined', 'mature'].includes(tenure);
-  text.push(tenureText({ tenure, accountName }));
-  text.push(activationText({ activation, tenure, accountName }));
+  text.push(tenureText({ accountName, tenure }));
+  text.push(activationText({ accountName, activation, tenure }));
   return hideStory ? null : (
     <StoryItem icon={activationIcon(activation)}>
       <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
@@ -421,19 +408,15 @@ const activityState = ({ lastSeen, scoreLookback }) => {
   if (daysSinceLookback <= 30) return 'inactive';
   if (daysSinceLookback <= 60) return 'stagnant';
   if (daysSinceLookback <= 90) return 'drifting';
-  return 'dormant';
-};
-
-// Private: Convert a String of the last seen date into an Integer of
-//          number of days from today.
-//
-// lastSeen - A String of the date user last seen the app, with
-//            format YYYY-MM-DD.
-//
-// Return Integer
-const daysLastActive = lastSeen => {
-  const lastActive = moment(lastSeen, 'YYYY-MM-DD');
-  return moment().diff(lastActive, 'days');
+  return (
+    <StoryItem icon={inactiveIcon(props)}>
+      <Subheading>
+        Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
+        {props.accountName}.
+      </Subheading>
+      <Body>{text}</Body>
+    </StoryItem>
+  );
 };
 
 const inactiveText = ({
@@ -474,28 +457,29 @@ const inactiveText = ({
         'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
       ],
       dormant: [
-        'Unfortunately, we do not have good news to share for this account.',
-        `None of the good people from ${accountName} have been active for more than 90 days.`,
-        'Quite the ghost town, if we are being honest.',
-        <Body>
-          If this account is still paying for your service, it might be best to
-          steer clear. We feel confident in saying that this account qualifies,
-          quite definitively, for "don't poke the bear" status.
-        </Body>,
-        <Body>
-          If, however, they have stopped paying or have never paid, then maybe
-          they would appreciate someone checking in to see if they have solved
-          the pain for which they came to you in the first place. Their
-          re-engagement is not very likely, but certainly stranger things have
-          happened in this world...
-        </Body>
+        'Unfortunately, we do not have good news to share for this account. ',
+        `None of the good people from ${accountName} have been active for more than 90 days. `,
+        'Quite the ghost town, if we are being honest. ',
+        <br />,
+        <br />,
+        `If this account is still paying for your service, it might be best to
+         steer clear. We feel confident in saying that this account qualifies,
+         quite definitively, for "don't poke the bear" status.`,
+        <br />,
+        <br />,
+        `If, however, they have stopped paying or have never paid, then maybe
+         they would appreciate someone checking in to see if they have solved
+         the pain for which they came to you in the first place. Their
+         re-engagement is not very likely, but certainly stranger things have
+         happened in this world...`
       ]
     },
     mature: {
       inactive: [
         `The bad news is that ${accountName} has not been active since ${lastSeen}. `,
-        'The good news is that this is less than a month of inactivity - not a complete disaster.',
+        'The good news is that this is less than a month of inactivity - not a complete disaster. ',
         <TopEvents activity={activity} events={topEvents90Days} />,
+        ' ',
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
@@ -510,25 +494,26 @@ const inactiveText = ({
         `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
         'Surely a resurrection is in order. ',
         <TopEvents activity={activity} events={topEventsAllTime} />,
+        ' ',
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
       ],
       dormant: [
-        'Unfortunately, we do not have good news to share for this account.',
-        `None of the good people from ${accountName} have been active for more than 90 days.`,
-        'Quite the ghost town, if we are being honest.',
-        <Body>
-          If this account is still paying for your service, it might be best to
-          steer clear. We feel confident in saying that this account qualifies,
-          quite definitively, for "don't poke the bear" status.
-        </Body>,
-        <Body>
-          If, however, they have stopped paying or have never paid, then maybe
-          they would appreciate someone checking in to see if they have solved
-          the pain for which they came to you in the first place. Their
-          re-engagement is not very likely, but certainly stranger things have
-          happened in this world...
-        </Body>
+        'Unfortunately, we do not have good news to share for this account. ',
+        `None of the good people from ${accountName} have been active for more than 90 days. `,
+        'Quite the ghost town, if we are being honest. ',
+        <br />,
+        <br />,
+        `If this account is still paying for your service, it might be best to
+         steer clear. We feel confident in saying that this account qualifies,
+         quite definitively, for "don't poke the bear" status.`,
+        <br />,
+        <br />,
+        `If, however, they have stopped paying or have never paid, then maybe
+         they would appreciate someone checking in to see if they have solved
+         the pain for which they came to you in the first place. Their
+         re-engagement is not very likely, but certainly stranger things have
+         happened in this world...`
       ]
     }
   }[simplifiedTenure][activity];
@@ -567,12 +552,8 @@ const activationState = activationRate => {
   return 'complete';
 };
 
-const activationText = ({
-  tenure,
-  activation,
-  accountName,
-}) => {
-  if (['mature'].includes(tenure)) {
+const activationText = ({ accountName, activation, tenure }) => {
+  if (['brandNew', 'mature'].includes(tenure)) {
     return null;
   }
 
@@ -697,7 +678,8 @@ const stepsText = ({ activation, tenure }) => {
         'Their success (and yours) is within reach. Work with them to complete their final steps:',
         steps
       ],
-      complete: () => 'A tip of the hat - to both you and them - is in order. They are surely set up for success.'
+      complete: () =>
+        'A tip of the hat - to both you and them - is in order. They are surely set up for success.'
     }
   }[tenure][activation];
 };
