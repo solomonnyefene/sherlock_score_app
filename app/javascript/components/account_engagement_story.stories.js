@@ -4,30 +4,42 @@ import { AccountEngagementStory as Component } from './account_engagement_story'
 
 export const AccountEngagementStory = () => (
   <Component
+    accountName={text('Account Name', 'Google')}
     activeUserIncrease={number('Active User Increase', 20)}
     activeUsersList={array('Active Users List', ['Larry Page', 'Sergey Brin'])}
+    adoptionRateAllTime={number('Adoption Rate - All time', 0.2)}
+    adoptionRateRecent={number('Adoption Rate - Recent', 0.2)}
     disengagedUserFeatures={array(' Newly Disengaged User Features', [
       'connected to segment',
       'segment saved'
     ])}
-    engagedUserFeatures={array('Newly Engaged User Features', [
+    eventsNotTriggered={array('Events not triggered', [
       'connected to segment',
       'segment saved'
     ])}
-    inactiveUsersList={array('Inactive Users List', [
+    mostEngagedUserName={text('Most Engaged User', 'Derek Skaletsky')}
+    mostEngagingEventsNotUsed={array('Most Engaging Events Not Used', [
+      'slack_alert_created',
+      'Pressing a button'
+    ])}
+    mostEngagingEventsUsed={array('Most Engaging Events Used', [
+      'Score viewed',
+      'Account viewed'
+    ])}
+    newlyActiveUsers={array('Newly Active Users', ['Mekkie', 'Madeline'])}
+    newlyInactiveUsers={array('Newly Inactive Users', [
       'Mark Zuckerberg',
       'Andrew McCollum'
     ])}
-    mostEngagedUserName={text('Most Engaged User', 'Derek Skaletsky')}
     recentlyDisengagedUsers={array('Recently Disengaged Users', [
-      'Mark Zuckerberg',
-      'Andrew McCollum'
+      'Angela',
+      'Brian'
     ])}
     recentlyEngagedEvents={array('Recently Engaged Events', [
       'pageview',
       'login'
     ])}
-    recentlyEngagedUsers={array('Newly Engaged Users', [
+    recentlyEngagedUsers={array('Recently Engaged Users', [
       'André La Rocca',
       'Henrique Sá'
     ])}
@@ -40,12 +52,6 @@ export const AccountEngagementStory = () => (
       ['new', 'young', 'mature', 'undefined'],
       'young'
     )}
-    adoptionRateRecent={number('Adoption Rate - Recent', 0.2)}
-    adoptionRateAllTime={number('Adoption Rate - All time', 0.2)}
-    eventsNotTriggered={array('Events not triggered', [
-      'connected to segment',
-      'segment saved'
-    ])}
   />
 );
 
