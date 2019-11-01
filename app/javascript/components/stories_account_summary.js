@@ -334,14 +334,11 @@ const TenureAndActivation = ({
   incompleteSteps = []
 }) => {
   const text = [];
-  text.push(tenureText(tenure));
+  text.push(tenureText({ tenure, accountName }));
   text.push(activationText({ activation, tenure }));
   return (
     <StoryItem icon={activationIcon(activation)}>
-      <Subheading>
-        {`${accountName} `}
-        {text.filter(Boolean).join(' and ')}.
-      </Subheading>
+      <Subheading>{text.filter(Boolean).join(' and ')}</Subheading>
       {incompleteSteps && incompleteSteps.length > 0 && (
         <IncompleteSteps
           activation={activation}
@@ -378,12 +375,12 @@ const monthsFromDate = date => {
   return moment().diff(createdAt, 'months');
 };
 
-const tenureText = state => {
+const tenureText = ({ tenure, accountName }) => {
   return {
-    new: 'is one of your newer accounts',
-    young: 'is one of your young, still adopting accounts',
-    mature: 'is one of your mature accounts'
-  }[state];
+    new: `${accountName} is one of your newer accounts.`,
+    young: `${accountName} is one of your young, still adopting accounts.`,
+    mature: ''
+  }[tenure];
 };
 
 // Private: Derive the state of the activity on an account based on
