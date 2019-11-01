@@ -128,6 +128,9 @@ export const AccountEngagementStory = ({
           trend
         }}
       />
+      {userTrend === 'growing' && (
+        <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
+      )}
       <Summary
         {...{
           engagement,
@@ -360,14 +363,14 @@ const userTrendText = {
 const AdoptionRateSentence = ({
   adoptionRateAllTime,
   adoptionRateRecent,
-  eventsNotTriggered,
+  eventsNotTriggered = [],
   scoreLookback
 }) => (
   <Body>
     The account's all-time adoption rate is{' '}
     {percentage(Number(adoptionRateAllTime))} and{' '}
     {percentage(Number(adoptionRateRecent))} over the last {scoreLookback} days
-    {eventsNotTriggered && eventsNotTriggered.length
+    {eventsNotTriggered.length
       ? '. No one on the account has done the following events: '
       : ''}
     <Steps steps={eventsNotTriggered} />
@@ -395,8 +398,8 @@ const UserEngagementSentences = ({
       <UserEngagementFeaturesText
         {...{
           disengagedUserFeatures,
-          recentlyEngagedEvents,
           eventsNotTriggered,
+          recentlyEngagedEvents,
           trend
         }}
       />
@@ -426,8 +429,8 @@ const UserEngagementText = ({
 
 const UserEngagementFeaturesText = ({
   disengagedUserFeatures,
-  recentlyEngagedEvents,
   eventsNotTriggered,
+  recentlyEngagedEvents,
   trend
 }) => {
   if (trend === 'stable') return null;
@@ -680,3 +683,10 @@ const summaryText = {
     }
   }
 };
+
+const MostEngagingEventsUsed = ({ events }) => (
+  <Body>
+    The key features for this account include: <Steps steps={events} />
+    {'.'}
+  </Body>
+);
