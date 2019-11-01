@@ -89,7 +89,12 @@ export const StoriesAccountSummary = ({
 }) => {
   const [expanded, setExpanded] = useState(false);
   const monthsSinceFirstSeen = monthsFromDate(firstSeen);
-  const tenure = tenureState(monthsSinceFirstSeen);
+  const daysSinceFirstSeen = daysFromDate(firstSeen);
+  const tenure = tenureState({
+    daysSinceFirstSeen,
+    monthsSinceFirstSeen,
+    scoreLookback
+  });
   const activation = activationState(activationRate);
   const inactiveFor = daysLastActive(lastSeen);
   const activity = activityState({ lastSeen: inactiveFor, scoreLookback });
@@ -329,12 +334,12 @@ const Inactive = props => {
 
 const TenureAndActivation = ({
   accountName,
-  tenure,
   activation,
-  incompleteSteps = []
+  incompleteSteps = [],
+  tenure
 }) => {
   const text = [];
-  const hideStory = (!tenure && !activation) || tenure === 'mature';
+  const hideStory = !activation || ['undefined', 'mature'].includes(tenure);
   text.push(tenureText({ tenure, accountName }));
   text.push(activationText({ activation, tenure, accountName }));
   return hideStory ? null : (
@@ -354,11 +359,17 @@ const TenureAndActivation = ({
 // Private: Convert a timestamp into a String representing the
 //          state of the user's tenure.
 //
+// daysSinceFirstSeen   - The Integer of days since the user was first seen.
 // monthsSinceFirstSeen - The Integer of months since the user was first seen.
 //
 // Return String
-const tenureState = monthsSinceFirstSeen => {
+const tenureState = ({
+  daysSinceFirstSeen,
+  monthsSinceFirstSeen,
+  scoreLookback
+}) => {
   if (monthsSinceFirstSeen === undefined) return 'undefined';
+  if (daysSinceFirstSeen === scoreLookback) return 'brandNew';
   if (monthsSinceFirstSeen <= 3) return 'new';
   if (monthsSinceFirstSeen <= 6) return 'young';
   return 'mature';
@@ -376,8 +387,20 @@ const monthsFromDate = date => {
   return moment().diff(createdAt, 'months');
 };
 
-const tenureText = ({ tenure, accountName }) => {
+// Private: Convert a date into an Integer of the days since that date.
+//
+// date - The Integer of microseconds since the epoch began.
+//
+// Returns Integer
+const daysFromDate = date => {
+  if (date === undefined) return;
+  const since = moment(new Date(date));
+  return moment().diff(since, 'days');
+};
+
+const tenureText = ({ accountName, tenure }) => {
   return {
+    brandNew: `${accountName} is one of your newer accounts`,
     new: `${accountName} is one of your newer accounts`,
     young: `${accountName} is one of your young, still adopting accounts`,
     mature: ''
@@ -415,11 +438,11 @@ const daysLastActive = lastSeen => {
 
 const inactiveText = ({
   accountName,
-  tenure,
   activity,
   inactiveFor,
-  lastSeen,
   lastActiveUser,
+  lastSeen,
+  tenure,
   topEvents90Days,
   topEventsAllTime
 }) => {
@@ -624,7 +647,10 @@ const LastActiveUser = ({ user, lastSeen }) => {
 };
 
 const stepsText = ({ activation, tenure }) => {
-  if (activation === 'complete' || ['mature'].includes(tenure)) {
+  if (
+    activation === 'complete' ||
+    ['mature', 'undefined', 'brandNew'].includes(tenure)
+  ) {
     return () => '';
   }
   return {

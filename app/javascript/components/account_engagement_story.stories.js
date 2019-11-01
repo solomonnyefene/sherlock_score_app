@@ -49,7 +49,7 @@ export const AccountEngagementStory = () => (
     scoreTrendSlope7d={number('7 day trend', 0.5)}
     tenure={select(
       'Tenure State',
-      ['new', 'young', 'mature', 'undefined'],
+      ['brandNew', 'new', 'young', 'mature', 'undefined'],
       'young'
     )}
   />

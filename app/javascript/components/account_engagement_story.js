@@ -79,7 +79,9 @@ export const AccountEngagementStory = ({
   monthsSinceFirstSeen
 }) => {
   const engagement = scoreState(score);
-  const scoreTrend = tenure === 'new' ? scoreTrendSlope7d : scoreTrendSlope30d;
+  const scoreTrend = ['brandNew', 'new'].includes(tenure)
+    ? scoreTrendSlope7d
+    : scoreTrendSlope30d;
   const trend = trendState(scoreTrend);
   const trendChange = percentage(scoreTrend);
   const userTrend = userTrendState(activeUserIncrease);
@@ -167,6 +169,11 @@ const introIcon = {
 };
 
 const introChoices = {
+  brandNew: {
+    low: () => '',
+    medium: () => '',
+    high: () => ''
+  },
   new: {
     low: () => 'one of your least engaged, newer accounts.',
     medium: () => 'showing potential as one of your newer accounts.',
@@ -207,6 +214,11 @@ const TrendSentence = ({ engagement, tenure, trend, trendChange }) => (
 );
 
 const trendText = {
+  brandNew: {
+    low: () => '',
+    medium: () => '',
+    high: () => ''
+  },
   new: {
     low: {
       decreasing: ({ trendChange }) =>
@@ -504,6 +516,11 @@ const summaryIcon = {
 };
 
 const summaryText = {
+  brandNew: {
+    low: () => [],
+    medium: () => [],
+    high: () => []
+  },
   new: {
     high: {
       decreasing: () => [

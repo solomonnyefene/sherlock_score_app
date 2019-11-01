@@ -1,7 +1,7 @@
 import React from 'react';
 import moment from 'moment';
 import { StoriesAccountSummary as Component } from './stories_account_summary';
-import { array, date, number, text } from '@storybook/addon-knobs';
+import { array, boolean, date, number, text } from '@storybook/addon-knobs';
 
 export const StoriesAccountSummary = () => {
   const accountName = text('Account Name', 'Google Inc');
@@ -11,10 +11,8 @@ export const StoriesAccountSummary = () => {
     'connected to segment',
     'segment saved'
   ]);
-  const monthsAgo = number('First Seen (months ago)', 3)
-  const firstSeen = moment()
-    .subtract(monthsAgo, 'months')
-    .valueOf();
+  const hasCreatedAt = boolean('Has a created at value', true);
+  const firstSeen = hasCreatedAt ? date('First Seen', new Date()) : undefined;
   const incompleteSteps = array('Incomplete Steps', [
     'connected to segment',
     'segment saved'
@@ -71,7 +69,7 @@ export const StoriesAccountSummary = () => {
         adoptionRateAllTime: number('Adoption Rate - All Time', 0.7),
         adoptionRateRecent: number('Adoption Rate - Recent', 0.4),
         eventsNotTriggered,
-        firstSeen: monthsAgo === 0 ? undefined : firstSeen,
+        firstSeen,
         incompleteSteps,
         lastActiveUser,
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
