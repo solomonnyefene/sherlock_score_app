@@ -290,8 +290,8 @@ const introChoices = {
 };
 
 const trendState = value => {
-  if (value < -0.29) return 'decreasing';
-  if (value > 0.29) return 'increasing';
+  if (value < -0.05) return 'decreasing';
+  if (value > 0.05) return 'increasing';
   return 'stable';
 };
 
