@@ -334,11 +334,12 @@ const TenureAndActivation = ({
   incompleteSteps = []
 }) => {
   const text = [];
+  const hideStory = (!tenure && !activation) || tenure === 'mature';
   text.push(tenureText({ tenure, accountName }));
   text.push(activationText({ activation, tenure }));
-  return (
+  return hideStory ? null : (
     <StoryItem icon={activationIcon(activation)}>
-      <Subheading>{text.filter(Boolean).join(' and ')}</Subheading>
+      <Subheading>{text.filter(Boolean).join(' and ')}.</Subheading>
       {incompleteSteps && incompleteSteps.length > 0 && (
         <IncompleteSteps
           activation={activation}
@@ -377,8 +378,8 @@ const monthsFromDate = date => {
 
 const tenureText = ({ tenure, accountName }) => {
   return {
-    new: `${accountName} is one of your newer accounts.`,
-    young: `${accountName} is one of your young, still adopting accounts.`,
+    new: `${accountName} is one of your newer accounts`,
+    young: `${accountName} is one of your young, still adopting accounts`,
     mature: ''
   }[tenure];
 };
