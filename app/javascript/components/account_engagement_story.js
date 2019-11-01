@@ -86,7 +86,7 @@ export const AccountEngagementStory = ({
   const trendChange = percentage(scoreTrend);
   const userTrend = userTrendState(activeUserIncrease);
   return (
-    <StoryItem icon={introIcon[engagement]}>
+    <StoryItem icon={introIcon[tenure][engagement][userTrend]}>
       <Intro
         accountName={accountName}
         engagement={engagement}
@@ -162,10 +162,100 @@ const Intro = ({ accountName, engagement, monthsSinceFirstSeen, tenure }) => (
   </Subheading>
 );
 
+const defaultIntroIcons = {
+  alert: '🚨',
+  eyes: '👀',
+  fire: '🔥',
+  rock: '🤘',
+  strong: '💪'
+};
+
 const introIcon = {
-  low: '🚨',
-  medium: '💪',
-  high: '🔥'
+  brandNew: {
+    high: {
+      decreasing: defaultIntroIcons.eyes,
+      increasing: defaultIntroIcons.fire,
+      stable: defaultIntroIcons.fire
+    },
+    low: {
+      decreasing: defaultIntroIcons.alert,
+      increasing: defaultIntroIcons.alert,
+      stable: defaultIntroIcons.alert
+    },
+    medium: {
+      decreasing: defaultIntroIcons.eyes,
+      increasing: defaultIntroIcons.strong,
+      stable: defaultIntroIcons.strong
+    }
+  },
+  new: {
+    high: {
+      decreasing: defaultIntroIcons.eyes,
+      increasing: defaultIntroIcons.fire,
+      stable: defaultIntroIcons.fire
+    },
+    low: {
+      decreasing: defaultIntroIcons.alert,
+      increasing: defaultIntroIcons.alert,
+      stable: defaultIntroIcons.alert
+    },
+    medium: {
+      decreasing: defaultIntroIcons.eyes,
+      increasing: defaultIntroIcons.strong,
+      stable: defaultIntroIcons.strong
+    }
+  },
+  young: {
+    high: {
+      decreasing: defaultIntroIcons.eyes,
+      increasing: defaultIntroIcons.fire,
+      stable: defaultIntroIcons.fire
+    },
+    low: {
+      decreasing: defaultIntroIcons.alert,
+      increasing: defaultIntroIcons.alert,
+      stable: defaultIntroIcons.alert
+    },
+    medium: {
+      decreasing: defaultIntroIcons.eyes,
+      increasing: defaultIntroIcons.strong,
+      stable: defaultIntroIcons.strong
+    }
+  },
+  mature: {
+    high: {
+      decreasing: defaultIntroIcons.rock,
+      increasing: defaultIntroIcons.rock,
+      stable: defaultIntroIcons.rock
+    },
+    low: {
+      decreasing: defaultIntroIcons.alert,
+      increasing: defaultIntroIcons.alert,
+      stable: defaultIntroIcons.alert
+    },
+    medium: {
+      decreasing: defaultIntroIcons.strong,
+      increasing: defaultIntroIcons.strong,
+      stable: defaultIntroIcons.strong
+    }
+  },
+  undefined: {
+    high: {
+      decreasing: defaultIntroIcons.fire,
+      increasing: defaultIntroIcons.fire,
+      stable: defaultIntroIcons.fire
+    },
+    low: {
+      decreasing: defaultIntroIcons.alert,
+      increasing: defaultIntroIcons.alert,
+      stable: defaultIntroIcons.alert
+    },
+    medium: {
+      decreasing: defaultIntroIcons.strong,
+      increasing: defaultIntroIcons.strong,
+      stable: defaultIntroIcons.strong
+    }
+  }
 };
 
 const introChoices = {
