@@ -11,6 +11,7 @@ import { percentage } from 'util/format';
 //         The engagement stories are aimed at identifying trends in the
 //         data and suggesting next steps for the customer to take.
 //
+// accountName               - A String for the account name.
 // activeUserIncrease        - An Integer of the change in active user count since
 //                             the last period. The value is the result of the
 //                             equation `active_users_current_period - active_users_last_period`.
@@ -56,6 +57,7 @@ import { percentage } from 'util/format';
 //
 // Returns <React.Node>
 export const AccountEngagementStory = ({
+  accountName,
   activeUserIncrease = 0,
   adoptionRateAllTime,
   adoptionRateRecent,
@@ -84,6 +86,7 @@ export const AccountEngagementStory = ({
   return (
     <StoryItem icon={introIcon[engagement]}>
       <Intro
+        accountName={accountName}
         engagement={engagement}
         monthsSinceFirstSeen={monthsSinceFirstSeen}
         tenure={tenure}
@@ -144,9 +147,11 @@ const scoreState = score => {
   return 'high';
 };
 
-const Intro = ({ engagement, monthsSinceFirstSeen, tenure }) => (
+const Intro = ({ accountName, engagement, monthsSinceFirstSeen, tenure }) => (
   <Subheading>
-    This is {introChoices[tenure][engagement](monthsSinceFirstSeen)}
+    {['undefined', 'mature'].includes(tenure) ? accountName : 'This'}
+    {' is '}
+    {introChoices[tenure][engagement](monthsSinceFirstSeen)}
   </Subheading>
 );
 
@@ -368,15 +373,14 @@ const AdoptionRateSentence = ({
   scoreLookback
 }) => (
   <Body>
-    "The account's all-time adoption rate is " `$
-    {percentage(Number(adoptionRateAllTime))} and ` `$
-    {percentage(Number(adoptionRateRecent))} over the ` `last ${scoreLookback}{' '}
-    days`
+    The account's all-time adoption rate is{' '}
+    {percentage(Number(adoptionRateAllTime))} and{' '}
+    {percentage(Number(adoptionRateRecent))} over the last {scoreLookback} days
     {eventsNotTriggered && eventsNotTriggered.length
       ? '. No one on the account has done the following events: '
       : ''}
     <Steps steps={eventsNotTriggered} />
-    '.'
+    {'.'}
   </Body>
 );
 

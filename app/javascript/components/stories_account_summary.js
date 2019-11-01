@@ -138,6 +138,7 @@ export const StoriesAccountSummary = ({
                     />
                     <AccountEngagementStory
                       {...{
+                        accountName,
                         activeUserIncrease,
                         adoptionRateAllTime,
                         adoptionRateRecent,
