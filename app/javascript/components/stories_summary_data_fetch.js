@@ -90,6 +90,10 @@ class ErrorBoundary extends React.Component {
     };
   }
 
+  componentDidCatch(error, errorInfo) {
+    console.log(error, errorInfo);
+  }
+
   render() {
     return this.state.hasError ? this.props.fallback : this.props.children;
   }
