@@ -11,8 +11,9 @@ export const StoriesAccountSummary = () => {
     'connected to segment',
     'segment saved'
   ]);
+  const monthsAgo = number('First Seen (months ago)', 3)
   const firstSeen = moment()
-    .subtract(number('First Seen (months ago)', 3), 'months')
+    .subtract(monthsAgo, 'months')
     .valueOf();
   const incompleteSteps = array('Incomplete Steps', [
     'connected to segment',
@@ -70,7 +71,7 @@ export const StoriesAccountSummary = () => {
         adoptionRateAllTime: number('Adoption Rate - All Time', 0.7),
         adoptionRateRecent: number('Adoption Rate - Recent', 0.4),
         eventsNotTriggered,
-        firstSeen,
+        firstSeen: monthsAgo === 0 ? undefined : firstSeen,
         incompleteSteps,
         lastActiveUser,
         lastSeen: moment(lastSeen).format('YYYY-MM-DD'),
