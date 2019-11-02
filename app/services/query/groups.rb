@@ -360,7 +360,8 @@ module Query
           CONCAT_WS(
             ',',
             #{activation_steps.each_with_index.map do |step, index|
-                "IF(#{step}, null, '#{activation.steps[index]['event']}')"
+                step_type = activation.steps[index]['type']
+                "IF(#{step}, null, '#{activation.steps[index][step_type]}')"
               end.join(', ')}
           ) AS incomplete_steps
         |

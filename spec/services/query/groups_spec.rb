@@ -2335,7 +2335,8 @@ RSpec.describe Query::Groups do
     let(:steps) do
       [
         {type: 'event', event: 'visited_site'},
-        {type: 'event', event: 'ran_report'}
+        {type: 'event', event: 'ran_report'},
+        {type: 'property', property: 'has_trait'}
       ]
     end
     let!(:user) do
@@ -2348,7 +2349,7 @@ RSpec.describe Query::Groups do
 
     subject { factory.groups(params).first }
 
-    it { expect(subject['incomplete_steps']).to eq 'ran_report' }
+    it { expect(subject['incomplete_steps']).to eq 'ran_report,has_trait' }
 
     describe 'when no steps are completed' do
       let!(:user) do
@@ -2358,10 +2359,17 @@ RSpec.describe Query::Groups do
           .profiles(profile)
       end
 
-      it { expect(subject['incomplete_steps']).to eq 'visited_site,ran_report' }
+      it { expect(subject['incomplete_steps']).to eq 'visited_site,ran_report,has_trait' }
     end
 
     describe 'when all steps are completed' do
+      let(:steps) do
+        [
+          {type: 'event', event: 'visited_site'},
+          {type: 'event', event: 'ran_report'},
+        ]
+      end
+
       let!(:user) do
         fixtures
           .user(1)
