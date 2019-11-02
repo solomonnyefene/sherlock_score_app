@@ -658,8 +658,7 @@ const summaryText = {
       ],
       stable: ({ mostEngagedUserName }) => [
         'Keep in touch with this account. ',
-        'With a little push, it can easily become one of your stars. ',
-        `${mostEngagedUserName} is the top user here - this is a good place to start`
+        `With a little push, it can easily become one of your stars. ${mostEngagedUserName} is the top user here - this is a good place to start`
       ]
     }
   },
@@ -732,8 +731,7 @@ const summaryText = {
       ],
       stable: ({ mostEngagedUserName }) => [
         'While the engagement here is obviously not great, it is relatively stable. ',
-        'They may be getting just enough value to stick around. ',
-        `It may be worth the time to check in with ${mostEngagedUserName} - or you can just monitor this account to ensure they don't drop any further.`
+        `They may be getting just enough value to stick around. It may be worth the time to check in with ${mostEngagedUserName} - or you can just monitor this account to ensure they don't drop any further.`
       ]
     },
     medium: {
