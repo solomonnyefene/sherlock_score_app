@@ -96,7 +96,7 @@ export const StoriesAccountSummary = ({
     scoreLookback
   });
   const activation = activationState(activationRate);
-  const inactiveFor = daysLastActive(lastSeen);
+  const inactiveFor = daysFromDate(lastSeen);
   const activity = activityState({ lastSeen: inactiveFor, scoreLookback });
   const sherlockIcon = require('../../assets/images/sherlock_bug.png');
   return (
