@@ -28,7 +28,7 @@ const listWithCommas = steps => {
   }
 };
 
-export const Steps = ({ steps }) => (
+export const Steps = ({ steps = [] }) => (
   <>
     {listWithCommas(
       steps.map(text =>
