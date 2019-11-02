@@ -1,3 +1,4 @@
+const babelrc = require('../../babel.config.js');
 const context = require('path').resolve(__dirname, '../../app/javascript');
 const fs = require('fs');
 
@@ -13,6 +14,12 @@ module.exports = ({ config }) => {
   config.resolve.alias = {
     ...config.resolve.alias,
     ...alias
+  };
+
+  config.module.rules[0].use[0].options = {
+    babelrc: false,
+    cacheDirectory: true,
+    ...babelrc
   };
 
   config.module.rules.push({
