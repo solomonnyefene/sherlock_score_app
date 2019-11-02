@@ -408,16 +408,18 @@ const activityState = ({ lastSeen, scoreLookback }) => {
   if (daysSinceLookback <= 30) return 'inactive';
   if (daysSinceLookback <= 60) return 'stagnant';
   if (daysSinceLookback <= 90) return 'drifting';
-  return (
-    <StoryItem icon={inactiveIcon(props)}>
-      <Subheading>
-        Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
-        {props.accountName}.
-      </Subheading>
-      <Body>{text}</Body>
-    </StoryItem>
-  );
+  return 'dormant';
 };
+
+const Inactive = props => (
+  <StoryItem icon={inactiveIcon(props)}>
+    <Subheading>
+      Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
+      {props.accountName}.
+    </Subheading>
+    <Body>{inactiveText(props)}</Body>
+  </StoryItem>
+);
 
 const inactiveText = ({
   accountName,

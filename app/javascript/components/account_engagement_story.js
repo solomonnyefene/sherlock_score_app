@@ -547,44 +547,33 @@ const UserEngagementFeaturesText = ({
     decreasing: (
       <>
         <Body>
-          {
-            'They have stopped using the following features as much as they had been: '
-          }
-          <Steps steps={features} />
-          {'.'}
+          They have stopped using the following features as much as they had
+          been: <Steps steps={features} />.
         </Body>
         <Body>
-          {'They have not used '}
-          <Steps steps={eventsNotTriggered} />
-          {' this period.'}
+          They have not used <Steps steps={eventsNotTriggered} /> this period.
         </Body>
       </>
     ),
     increasing: (
       <Body>
-        {'Their favorite features have been '}
-        <Steps steps={features} />
-        {'.'}
+        Their favorite features have been <Steps steps={features} />.
       </Body>
     )
   }[trend];
 };
 
 const Summary = ({ engagement, mostEngagedUserName, tenure, trend }) => (
-  <Body>
-    <>
-      <StoryItem icon={summaryIcon[engagement][trend]}>
-        <Subheading>
-          {
-            summaryText[tenure][engagement][trend]({
-              mostEngagedUserName
-            })[0]
-          }
-        </Subheading>
-      </StoryItem>
+  <>
+    <StoryItem icon={summaryIcon[engagement][trend]}>
+      <Subheading>
+        {summaryText[tenure][engagement][trend]({ mostEngagedUserName })[0]}
+      </Subheading>
+    </StoryItem>
+    <Body>
       {summaryText[tenure][engagement][trend]({ mostEngagedUserName })[1]}
-    </>
-  </Body>
+    </Body>
+  </>
 );
 
 const summaryIcon = {
