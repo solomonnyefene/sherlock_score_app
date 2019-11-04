@@ -63,20 +63,20 @@ export const AccountEngagementStory = ({
   adoptionRateRecent,
   disengagedUserFeatures = [],
   eventsNotTriggered = [],
+  monthsSinceFirstSeen,
   mostEngagedUserName,
   mostEngagingEventsNotUsed = [],
   mostEngagingEventsUsed = [],
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   recentlyDisengagedUsers = [],
-  recentlyEngagedUsers = [],
   recentlyEngagedEvents = [],
+  recentlyEngagedUsers = [],
   score,
   scoreLookback,
   scoreTrendSlope30d,
   scoreTrendSlope7d,
-  tenure,
-  monthsSinceFirstSeen
+  tenure
 }) => {
   const engagement = scoreState(score);
   const scoreTrend = ['brandNew', 'new'].includes(tenure)
@@ -516,7 +516,6 @@ const UserEngagementText = ({
   recentlyEngagedUsers,
   trend
 }) => {
-  if (trend === 'stable') return null;
   const users = {
     decreasing: recentlyDisengagedUsers,
     increasing: recentlyEngagedUsers
@@ -538,17 +537,12 @@ const UserEngagementFeaturesText = ({
   recentlyEngagedEvents,
   trend
 }) => {
-  if (trend === 'stable') return null;
-  const features = {
-    decreasing: disengagedUserFeatures,
-    increasing: recentlyEngagedEvents
-  }[trend];
   return {
     decreasing: (
       <>
         <Body>
           They have stopped using the following features as much as they had
-          been: <Steps steps={features} />.
+          been: <Steps steps={disengagedUserFeatures} />.
         </Body>
         <Body>
           They have not used <Steps steps={eventsNotTriggered} /> this period.
@@ -557,7 +551,8 @@ const UserEngagementFeaturesText = ({
     ),
     increasing: (
       <Body>
-        Their favorite features have been <Steps steps={features} />.
+        Their favorite features have been{' '}
+        <Steps steps={recentlyEngagedEvents} />.
       </Body>
     )
   }[trend];
