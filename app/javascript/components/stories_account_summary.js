@@ -437,19 +437,31 @@ const inactiveText = ({
       inactive: [
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
         'The good news is that there still might be time to get them on the right track. ',
+        <br />,
+        <br />,
         <TopEvents activity={activity} events={topEvents90Days} />,
+        <br />,
+        <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
         `The bad news is that this account has not been active in ${inactiveFor} days. `,
+        <br />,
+        <br />,
         'The good news is that there still might be time to get them on the right track. ',
+        <br />,
+        <br />,
         <TopEvents activity={activity} events={topEvents90Days} />,
+        <br />,
+        <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       drifting: [
         `They have not been active for ${inactiveFor} days. `,
+        <br />,
+        <br />,
         'At this stage in their maturity, this is a grave sign. ',
         `${
           lastActiveUser
@@ -460,6 +472,8 @@ const inactiveText = ({
       ],
       dormant: [
         'Unfortunately, we do not have good news to share for this account. ',
+        <br />,
+        <br />,
         `None of the good people from ${accountName} have been active for more than 90 days. `,
         'Quite the ghost town, if we are being honest. ',
         <br />,
@@ -479,31 +493,52 @@ const inactiveText = ({
     mature: {
       inactive: [
         `The bad news is that ${accountName} has not been active since ${lastSeen}. `,
+        <br />,
+        <br />,
         'The good news is that this is less than a month of inactivity - not a complete disaster. ',
+        <br />,
+        <br />,
         <TopEvents activity={activity} events={topEvents90Days} />,
-        ' ',
+        <br />,
+        <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
         'That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
-        `You should definitely be worried about this account. They have not been active since ${lastSeen}. `,
-        'You should be hearing the sirens calling in the distance. ',
-        'If you would like to save this account, you should probably reach out to ',
-        `${lastActiveUser} who was the last one active (on ${lastSeen}). `,
-        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+        'You should definitely be worried about this account. ',
+        <br />,
+        <br />,
+        `They have not been active since ${lastSeen}. You should be hearing the sirens calling in the distance. `,
+        <br />,
+        <br />,
+        `If you would like to save this account, you should probably reach out to
+        ${lastActiveUser} who was the last one active (on ${lastSeen}). `,
+        <br />,
+        <br />,
+        'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
       ],
       drifting: [
-        `This is a grave situation indeed. This account has not been active since ${lastSeen}. `,
-        'Surely a resurrection is in order. ',
+        'This is a grave situation indeed. ',
+        <br />,
+        <br />,
+        `This account has not been active since ${lastSeen}.
+        Surely a resurrection is in order. `,
+        <br />,
+        <br />,
         <TopEvents activity={activity} events={topEventsAllTime} />,
-        ' ',
+        <br />,
+        <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
+        <br />,
+        <br />,
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
       ],
       dormant: [
         'Unfortunately, we do not have good news to share for this account. ',
-        `None of the good people from ${accountName} have been active for more than 90 days. `,
-        'Quite the ghost town, if we are being honest. ',
+        <br />,
+        <br />,
+        `None of the good people from ${accountName} have been active for more than 90 days.
+        Quite the ghost town, if we are being honest. `,
         <br />,
         <br />,
         `If this account is still paying for your service, it might be best to
