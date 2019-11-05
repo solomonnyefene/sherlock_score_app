@@ -568,7 +568,7 @@ const UserEngagementFeaturesText = ({
     ),
     increasing: (
       <Body>
-        Their favorite features have been{' '}
+        Their favorite features of all time include:{' '}
         <BulletList steps={recentlyEngagedEvents} />
       </Body>
     )
