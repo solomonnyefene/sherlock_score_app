@@ -658,8 +658,8 @@ const summaryText = {
         'It is showing true signs of value and may soon become one of your stars. Keep an eye on this one - there is much about which to be optimistic here.'
       ],
       stable: ({ mostEngagedUserName }) => [
-        'Keep in touch with this account. ',
-        `With a little push, it can easily become one of your stars. ${mostEngagedUserName} is the top user here - this is a good place to start`
+        'Keep in touch with this account. With a little push, it can easily become one of your stars. ',
+        `${mostEngagedUserName} has been most engaged lately and is probably the best place to start. Reach out and see if you can get them excited about some of your other features.`
       ]
     }
   },
