@@ -758,7 +758,8 @@ const summaryText = {
       ],
       stable: ({ mostEngagedUserName }) => [
         'While the engagement here is obviously not great, it is relatively stable. ',
-        `They may be getting just enough value to stick around. It may be worth the time to check in with ${mostEngagedUserName} - or you can just monitor this account to ensure they don't drop any further.`
+        'They may be getting just enough value to stick around, but it might be worth some effort to help them become more engaged. ',
+        `You could connect with ${mostEngagedUserName} and see if there are opportunities to expand usage.`
       ]
     },
     medium: {
