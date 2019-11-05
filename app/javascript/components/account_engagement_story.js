@@ -2,6 +2,7 @@ import React from 'react';
 
 import BodyComponent from './body';
 import Subheading from './subheading';
+import { BulletList } from './bullet_list';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { percentage } from 'util/format';
@@ -836,19 +837,3 @@ const MostEngagingEventsNotUsed = ({ events }) => (
     to drive even higher engagement.
   </Body>
 );
-
-const BulletList = ({ steps }) =>
-  steps && steps.length ? (
-    <ul
-      css={{
-        listStyleType: 'disc',
-        paddingInlineStart: 20
-      }}
-    >
-      {steps.map(step => (
-        <li css={{ margin: '0.5rem 2rem' }}>
-          <em>{step}</em>
-        </li>
-      ))}
-    </ul>
-  ) : null;

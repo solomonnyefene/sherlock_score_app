@@ -5,10 +5,11 @@ import Body from 'components/body';
 import Button from 'components/button_with_icon';
 import Subheading from 'components/subheading';
 import moment from 'moment';
-import { css } from './styling';
 import { AccountEngagementStory } from './account_engagement_story';
+import { BulletList } from 'components/bullet_list';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
+import { css } from './styling';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -310,10 +311,10 @@ const ListContainer = props => (
 const StoryList = props => (
   <ul
     css={{
-      width: '80%',
-      position: 'relative',
       listStyleType: 'none',
-      margin: '2rem'
+      margin: '2rem',
+      position: 'relative',
+      width: '80%'
     }}
     {...props}
   />
@@ -626,27 +627,6 @@ const activationIcon = activation => {
   }[activation];
 };
 
-const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
-  const text = stepsText({ activation, tenure })(incompleteSteps);
-
-  return (
-    text && (
-      <ul
-        css={{
-          listStyleType: 'disc',
-          margin: '1rem 0'
-        }}
-      >
-        {text[0]}
-        {text[1].map(step => (
-          <li css={{ margin: '0.5rem 2rem', fontStyle: 'italic' }}>{step}</li>
-        ))}
-        {text[2]}
-      </ul>
-    )
-  );
-};
-
 const TopEvents = ({ activity, events = [] }) => {
   if (!events || !events.length) return '';
   const text = eventsText({ activity });
@@ -665,6 +645,19 @@ const LastActiveUser = ({ user, lastSeen }) => {
     The last user to be active was ${user}
     ${lastSeen ? ` on ${lastSeen}` : ''}
     . `;
+};
+
+const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
+  const text = stepsText({ activation, tenure })(incompleteSteps);
+  if (!text) return null;
+
+  return (
+    <Body css={{ marginLeft: 40 }}>
+      {text[0]}
+      <BulletList steps={text[1]} />
+      {text[2]}
+    </Body>
+  );
 };
 
 const stepsText = ({ activation, tenure }) => {
