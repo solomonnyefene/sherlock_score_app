@@ -433,37 +433,51 @@ const userTrendText = {
   decreasing: {
     growing: () => '',
     stable: () => '',
-    shrinking: ({ newlyInactiveUsers }) => [
-      `Some users became inactive recently - `,
-      <Steps steps={newlyInactiveUsers} />,
-      '.'
-    ]
+    shrinking: ({ newlyInactiveUsers }) =>
+      newlyInactiveUsers && newlyInactiveUsers.length
+        ? [
+            `Some users became inactive recently - `,
+            <Steps steps={newlyInactiveUsers} />,
+            '.'
+          ]
+        : null
   },
   increasing: {
-    growing: ({ newlyActiveUsers }) => [
-      `It has added more active users recently - `,
-      <Steps steps={newlyActiveUsers} />,
-      '.'
-    ],
+    growing: ({ newlyActiveUsers }) =>
+      newlyActiveUsers && newlyActiveUsers.length
+        ? [
+            `It has added more active users recently - `,
+            <Steps steps={newlyActiveUsers} />,
+            '.'
+          ]
+        : null,
     stable: () => '',
     shrinking: () => ''
   },
   stable: {
     growing: ({ engagement, newlyActiveUsers }) => [
       engagement === 'low' ? 'On the bright side, it has also ' : 'It has ',
-      'added more active users recently. They are ',
-      <Steps steps={newlyActiveUsers} />,
-      '.'
+      'added more active users recently. ',
+      newlyActiveUsers && newlyActiveUsers.length ? (
+        <>
+          They are <Steps steps={newlyActiveUsers} />.
+        </>
+      ) : null
     ],
     stable: () => '',
-    shrinking: ({ engagement, newlyInactiveUsers = [] }) => [
-      engagement === 'low'
-        ? 'While their engagement has remained relatively stable'
-        : 'However',
-      ', it has fewer active users recently - ',
-      <Steps steps={newlyInactiveUsers} />,
-      ` ${newlyInactiveUsers.length > 1 ? 'were' : 'was'} not active recently.`
-    ]
+    shrinking: ({ engagement, newlyInactiveUsers = [] }) =>
+      newlyInactiveUsers && newlyInactiveUsers.length
+        ? [
+            engagement === 'low'
+              ? 'While their engagement has remained relatively stable'
+              : 'However',
+            ', it has fewer active users recently - ',
+            <Steps steps={newlyInactiveUsers} />,
+            ` ${
+              newlyInactiveUsers.length > 1 ? 'were' : 'was'
+            } not active recently.`
+          ]
+        : null
   }
 };
 
