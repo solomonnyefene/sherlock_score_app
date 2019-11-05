@@ -810,17 +810,18 @@ const MostEngagingEventsNotUsed = ({ events }) => (
   </Body>
 );
 
-const BulletList = ({ steps }) => (
-  <ul
-    css={{
-      listStyleType: 'disc',
-      paddingInlineStart: 20
-    }}
-  >
-    {steps.map(step => (
-      <li css={{ margin: '0.5rem 2rem' }}>
-        <em>{step}</em>
-      </li>
-    ))}
-  </ul>
-);
+const BulletList = ({ steps }) =>
+  steps && steps.length ? (
+    <ul
+      css={{
+        listStyleType: 'disc',
+        paddingInlineStart: 20
+      }}
+    >
+      {steps.map(step => (
+        <li css={{ margin: '0.5rem 2rem' }}>
+          <em>{step}</em>
+        </li>
+      ))}
+    </ul>
+  ) : null;
