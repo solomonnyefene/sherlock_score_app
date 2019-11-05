@@ -469,13 +469,15 @@ const userTrendText = {
       newlyInactiveUsers && newlyInactiveUsers.length
         ? [
             engagement === 'low'
-              ? 'While their engagement has remained relatively stable'
-              : 'However',
-            ', it has fewer active users recently - ',
+              ? 'While their engagement has remained relatively stable, they have'
+              : 'However, it has',
+            ' fewer active users recently - ',
             <Steps steps={newlyInactiveUsers} />,
-            ` ${
-              newlyInactiveUsers.length > 1 ? 'were' : 'was'
-            } not active recently.`
+            engagement === 'low'
+              ? ' stopped engaging.'
+              : ` ${
+                  newlyInactiveUsers.length > 1 ? 'were' : 'was'
+                } not active recently.`
           ]
         : null
   }
