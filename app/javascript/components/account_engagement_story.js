@@ -307,9 +307,21 @@ const TrendSentence = ({ engagement, tenure, trend, trendChange }) => (
 
 const trendText = {
   brandNew: {
-    low: () => '',
-    medium: () => '',
-    high: () => ''
+    low: {
+      decreasing: () => '',
+      increasing: () => '',
+      stable: () => ''
+    },
+    medium: {
+      decreasing: () => '',
+      increasing: () => '',
+      stable: () => ''
+    },
+    high: {
+      decreasing: () => '',
+      increasing: () => '',
+      stable: () => ''
+    }
   },
   new: {
     low: {
@@ -610,9 +622,21 @@ const summaryIcon = {
 
 const summaryText = {
   brandNew: {
-    low: () => [],
-    medium: () => [],
-    high: () => []
+    low: {
+      decreasing: () => [],
+      increasing: () => [],
+      stable: () => []
+    },
+    medium: {
+      decreasing: () => [],
+      increasing: () => [],
+      stable: () => []
+    },
+    high: {
+      decreasing: () => [],
+      increasing: () => [],
+      stable: () => []
+    }
   },
   new: {
     high: {
