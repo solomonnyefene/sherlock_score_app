@@ -175,86 +175,86 @@ const defaultIntroIcons = {
 const introIcon = {
   brandNew: {
     high: {
-      decreasing: defaultIntroIcons.eyes,
-      increasing: defaultIntroIcons.fire,
+      shrinking: defaultIntroIcons.eyes,
+      growing: defaultIntroIcons.fire,
       stable: defaultIntroIcons.fire
     },
     low: {
-      decreasing: defaultIntroIcons.alert,
-      increasing: defaultIntroIcons.alert,
+      shrinking: defaultIntroIcons.alert,
+      growing: defaultIntroIcons.alert,
       stable: defaultIntroIcons.alert
     },
     medium: {
-      decreasing: defaultIntroIcons.eyes,
-      increasing: defaultIntroIcons.strong,
+      shrinking: defaultIntroIcons.eyes,
+      growing: defaultIntroIcons.strong,
       stable: defaultIntroIcons.strong
     }
   },
   new: {
     high: {
-      decreasing: defaultIntroIcons.eyes,
-      increasing: defaultIntroIcons.fire,
+      shrinking: defaultIntroIcons.eyes,
+      growing: defaultIntroIcons.fire,
       stable: defaultIntroIcons.fire
     },
     low: {
-      decreasing: defaultIntroIcons.alert,
-      increasing: defaultIntroIcons.alert,
+      shrinking: defaultIntroIcons.alert,
+      growing: defaultIntroIcons.alert,
       stable: defaultIntroIcons.alert
     },
     medium: {
-      decreasing: defaultIntroIcons.eyes,
-      increasing: defaultIntroIcons.strong,
+      shrinking: defaultIntroIcons.eyes,
+      growing: defaultIntroIcons.strong,
       stable: defaultIntroIcons.strong
     }
   },
   young: {
     high: {
-      decreasing: defaultIntroIcons.eyes,
-      increasing: defaultIntroIcons.fire,
+      shrinking: defaultIntroIcons.eyes,
+      growing: defaultIntroIcons.fire,
       stable: defaultIntroIcons.fire
     },
     low: {
-      decreasing: defaultIntroIcons.alert,
-      increasing: defaultIntroIcons.alert,
+      shrinking: defaultIntroIcons.alert,
+      growing: defaultIntroIcons.alert,
       stable: defaultIntroIcons.alert
     },
     medium: {
-      decreasing: defaultIntroIcons.eyes,
-      increasing: defaultIntroIcons.strong,
+      shrinking: defaultIntroIcons.eyes,
+      growing: defaultIntroIcons.strong,
       stable: defaultIntroIcons.strong
     }
   },
   mature: {
     high: {
-      decreasing: defaultIntroIcons.rock,
-      increasing: defaultIntroIcons.rock,
+      shrinking: defaultIntroIcons.rock,
+      growing: defaultIntroIcons.rock,
       stable: defaultIntroIcons.rock
     },
     low: {
-      decreasing: defaultIntroIcons.alert,
-      increasing: defaultIntroIcons.alert,
+      shrinking: defaultIntroIcons.alert,
+      growing: defaultIntroIcons.alert,
       stable: defaultIntroIcons.alert
     },
     medium: {
-      decreasing: defaultIntroIcons.strong,
-      increasing: defaultIntroIcons.strong,
+      shrinking: defaultIntroIcons.strong,
+      growing: defaultIntroIcons.strong,
       stable: defaultIntroIcons.strong
     }
   },
   undefined: {
     high: {
-      decreasing: defaultIntroIcons.fire,
-      increasing: defaultIntroIcons.fire,
+      shrinking: defaultIntroIcons.fire,
+      growing: defaultIntroIcons.fire,
       stable: defaultIntroIcons.fire
     },
     low: {
-      decreasing: defaultIntroIcons.alert,
-      increasing: defaultIntroIcons.alert,
+      shrinking: defaultIntroIcons.alert,
+      growing: defaultIntroIcons.alert,
       stable: defaultIntroIcons.alert
     },
     medium: {
-      decreasing: defaultIntroIcons.strong,
-      increasing: defaultIntroIcons.strong,
+      shrinking: defaultIntroIcons.strong,
+      growing: defaultIntroIcons.strong,
       stable: defaultIntroIcons.strong
     }
   }
