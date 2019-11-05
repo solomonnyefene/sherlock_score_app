@@ -1,10 +1,12 @@
 import React from 'react';
 
-import Body from './body';
+import BodyComponent from './body';
 import Subheading from './subheading';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { percentage } from 'util/format';
+
+const Body = props => <BodyComponent css={{ marginLeft: 40 }} {...props} />;
 
 // Public: Outputs the engagement story for an account in natural language.
 //
