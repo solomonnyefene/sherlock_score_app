@@ -417,7 +417,7 @@ const Inactive = props => (
       Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
       {props.accountName}.
     </Subheading>
-    <Body>{inactiveText(props)}</Body>
+    <Body css={{ marginLeft: 40 }}>{inactiveText(props)}</Body>
   </StoryItem>
 );
 
@@ -515,7 +515,7 @@ const inactiveText = ({
         ${lastActiveUser} who was the last one active (on ${lastSeen}). `,
         <br />,
         <br />,
-        'We don\'t deny that it may be too late to bring this account back, but certainly, some effort here is justified.'
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       drifting: [
         'This is a grave situation indeed. ',
