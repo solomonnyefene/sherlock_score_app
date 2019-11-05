@@ -501,7 +501,7 @@ const inactiveText = ({
         <TopEvents activity={activity} events={topEvents90Days} />,
         <br />,
         <br />,
-        <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
+        <LastActiveUser user={lastActiveUser} />,
         'That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
@@ -528,7 +528,7 @@ const inactiveText = ({
         <TopEvents activity={activity} events={topEventsAllTime} />,
         <br />,
         <br />,
-        <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
+        <LastActiveUser user={lastActiveUser} />,
         <br />,
         <br />,
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
@@ -660,8 +660,11 @@ const TopEvents = ({ activity, events = [] }) => {
 };
 
 const LastActiveUser = ({ user, lastSeen }) => {
-  if (!user || !lastSeen) return '';
-  return `The last user to be active was ${user} on ${lastSeen}. `;
+  if (!user) return '';
+  return `
+    The last user to be active was ${user}
+    ${lastSeen ? ` on ${lastSeen}` : ''}
+    . `;
 };
 
 const stepsText = ({ activation, tenure }) => {
