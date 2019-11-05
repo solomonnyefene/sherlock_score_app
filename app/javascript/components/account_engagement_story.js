@@ -494,8 +494,7 @@ const AdoptionRateSentence = ({
     {eventsNotTriggered.length
       ? '. No one on the account has done the following events: '
       : ''}
-    <Steps steps={eventsNotTriggered} />
-    {'.'}
+    <BulletList steps={eventsNotTriggered} />
   </Body>
 );
 
@@ -558,17 +557,19 @@ const UserEngagementFeaturesText = ({
       <>
         <Body>
           They have stopped using the following features as much as they had
-          been: <Steps steps={disengagedUserFeatures} />.
+          been: <BulletList steps={disengagedUserFeatures} />
         </Body>
         <Body>
-          They have not used <Steps steps={eventsNotTriggered} /> this period.
+          They have not used
+          <BulletList steps={eventsNotTriggered} />
+          this period.
         </Body>
       </>
     ),
     increasing: (
       <Body>
         Their favorite features have been{' '}
-        <Steps steps={recentlyEngagedEvents} />.
+        <BulletList steps={recentlyEngagedEvents} />
       </Body>
     )
   }[trend];
@@ -796,15 +797,30 @@ const summaryText = {
 
 const MostEngagingEventsUsed = ({ events }) => (
   <Body>
-    The key features for this account include: <Steps steps={events} />
-    {'.'}
+    The key features for this account include:
+    <BulletList steps={events} />
   </Body>
 );
 
 const MostEngagingEventsNotUsed = ({ events }) => (
   <Body>
     No one on the account has ever used some of your most important features.
-    Try to get them to use <Steps steps={events} /> to drive even higher
-    engagement.
+    Try to get them to use <BulletList steps={events} />
+    to drive even higher engagement.
   </Body>
+);
+
+const BulletList = ({ steps }) => (
+  <ul
+    css={{
+      listStyleType: 'disc',
+      paddingInlineStart: 20
+    }}
+  >
+    {steps.map(step => (
+      <li css={{ margin: '0.5rem 2rem' }}>
+        <em>{step}</em>
+      </li>
+    ))}
+  </ul>
 );

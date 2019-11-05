@@ -28,9 +28,9 @@ const listWithCommas = steps => {
   }
 };
 
-export const Steps = ({ steps = [] }) => (
+export const Steps = ({ steps = [], parser = listWithCommas }) => (
   <>
-    {listWithCommas(
+    {parser(
       steps.map(text =>
         text.url ? (
           <a href={text.url}>{text.text}</a>
