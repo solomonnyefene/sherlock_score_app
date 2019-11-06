@@ -165,16 +165,18 @@ export const StoriesAccountSummary = ({
                     />
                   </>
                 ) : (
-                  <Inactive
-                    accountName={accountName}
-                    activity={activity}
-                    inactiveFor={inactiveFor}
-                    lastActiveUser={lastActiveUser}
-                    lastSeen={lastSeen}
-                    tenure={tenure}
-                    topEvents90Days={topEvents90Days}
-                    topEventsAllTime={topEventsAllTime}
-                  />
+                  tenure !== 'brandNew' && (
+                    <Inactive
+                      accountName={accountName}
+                      activity={activity}
+                      inactiveFor={inactiveFor}
+                      lastActiveUser={lastActiveUser}
+                      lastSeen={lastSeen}
+                      tenure={tenure}
+                      topEvents90Days={topEvents90Days}
+                      topEventsAllTime={topEventsAllTime}
+                    />
+                  )
                 )}
               </StoryList>
             </ListContainer>
@@ -415,12 +417,39 @@ const activityState = ({ lastSeen, scoreLookback }) => {
 const Inactive = props => (
   <StoryItem icon={inactiveIcon(props)}>
     <Subheading>
-      Not {props.activity === 'dormant' ? 'looking good' : 'a good start'} for{' '}
-      {props.accountName}.
+      {inactiveHeader[props.tenure][props.activity]({
+        accountName: props.accountName,
+        lastSeen: props.lastSeen
+      })}
     </Subheading>
     <Body css={{ marginLeft: 40 }}>{inactiveText(props)}</Body>
   </StoryItem>
 );
+
+const inactiveHeader = {
+  new: {
+    inactive: ({ accountName }) => `Not a good start for ${accountName}.`,
+    stagnant: ({ accountName }) => `Not a good start for ${accountName}.`,
+    drifting: ({ accountName }) => `Not looking good for ${accountName}.`,
+    dormant: () =>
+      'Unfortunately, we do not have good news to share for this account.'
+  },
+  young: {
+    inactive: ({ accountName }) => `Not a good start for ${accountName}.`,
+    stagnant: ({ accountName }) => `Not a good start for ${accountName}.`,
+    drifting: ({ accountName }) => `Not looking good for ${accountName}.`,
+    dormant: () =>
+      'Unfortunately, we do not have good news to share for this account.'
+  },
+  mature: {
+    inactive: ({ accountName, lastSeen }) =>
+      `The bad news is that ${accountName} has not been active since ${lastSeen}.`,
+    stagnant: 'You should definitely be worried about this account.',
+    drifting: () => 'This is a grave situation indeed.',
+    dormant: () =>
+      'Unfortunately, we do not have good news to share for this account.'
+  }
+};
 
 const inactiveText = ({
   accountName,
@@ -436,7 +465,6 @@ const inactiveText = ({
   return {
     default: {
       inactive: [
-        `The bad news is that this account has not been active in ${inactiveFor} days. `,
         'The good news is that there still might be time to get them on the right track. ',
         <br />,
         <br />,
@@ -444,12 +472,9 @@ const inactiveText = ({
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
-        'That might be a good place to start when trying to save this account.'
+        ' That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
-        `The bad news is that this account has not been active in ${inactiveFor} days. `,
-        <br />,
-        <br />,
         'The good news is that there still might be time to get them on the right track. ',
         <br />,
         <br />,
@@ -457,7 +482,7 @@ const inactiveText = ({
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
-        'That might be a good place to start when trying to save this account.'
+        ' That might be a good place to start when trying to save this account.'
       ],
       drifting: [
         `They have not been active for ${inactiveFor} days. `,
@@ -472,9 +497,6 @@ const inactiveText = ({
         'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
       ],
       dormant: [
-        'Unfortunately, we do not have good news to share for this account. ',
-        <br />,
-        <br />,
         `None of the good people from ${accountName} have been active for more than 90 days. `,
         'Quite the ghost town, if we are being honest. ',
         <br />,
@@ -493,22 +515,20 @@ const inactiveText = ({
     },
     mature: {
       inactive: [
-        `The bad news is that ${accountName} has not been active since ${lastSeen}. `,
-        <br />,
-        <br />,
         'The good news is that this is less than a month of inactivity - not a complete disaster. ',
-        <br />,
-        <br />,
-        <TopEvents activity={activity} events={topEvents90Days} />,
+        topEvents90Days && topEvents90Days.length ? (
+          <>
+            <br />
+            <br />
+            <TopEvents activity={activity} events={topEvents90Days} />
+          </>
+        ) : null,
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} />,
-        'That might be a good place to start when trying to save this account.'
+        ' That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
-        'You should definitely be worried about this account. ',
-        <br />,
-        <br />,
         `They have not been active since ${lastSeen}. You should be hearing the sirens calling in the distance. `,
         <br />,
         <br />,
@@ -519,11 +539,7 @@ const inactiveText = ({
         "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       drifting: [
-        'This is a grave situation indeed. ',
-        <br />,
-        <br />,
-        `This account has not been active since ${lastSeen}.
-        Surely a resurrection is in order. `,
+        `This account has not been active since ${lastSeen}. Surely a resurrection is in order. `,
         <br />,
         <br />,
         <TopEvents activity={activity} events={topEventsAllTime} />,
@@ -535,11 +551,7 @@ const inactiveText = ({
         'This situation certainly challenges our optimism, but we wish you the best of luck.'
       ],
       dormant: [
-        'Unfortunately, we do not have good news to share for this account. ',
-        <br />,
-        <br />,
-        `None of the good people from ${accountName} have been active for more than 90 days.
-        Quite the ghost town, if we are being honest. `,
+        `None of the good people from ${accountName} have been active for more than 90 days. Quite the ghost town, if we are being honest. `,
         <br />,
         <br />,
         `If this account is still paying for your service, it might be best to
@@ -639,12 +651,14 @@ const TopEvents = ({ activity, events = [] }) => {
   );
 };
 
-const LastActiveUser = ({ user, lastSeen }) => {
-  if (!user) return '';
-  return `
-    The last user to be active was ${user}
-    ${lastSeen ? ` on ${lastSeen}` : ''}
-    . `;
+const LastActiveUser = ({ lastSeen, user }) => {
+  if (!user) return null;
+  return (
+    <>
+      The last user to be active was {user}
+      {lastSeen && ` on ${lastSeen}`}.
+    </>
+  );
 };
 
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
