@@ -15,7 +15,7 @@ RSpec.describe 'app/account_stories' do
     let!(:tracked_user) do
       fixtures
         .user('1')
-        .calculations(profile, last_seen: -1, score: 1, score_trend_slope_7d: 1)
+        .calculations(profile, last_seen: -1, score: 1, score_change: 0.5)
         .events_all_time("visited site" => 1)
         .events_by_day("visited site" => [0])
         .group(group)
@@ -62,8 +62,7 @@ RSpec.describe 'app/account_stories' do
         it { should include :recently_engaged_user_list }
         it { should include :recently_engaged_events }
         it { should include :score }
-        it { should include :score_trend_slope_30d }
-        it { should include :score_trend_slope_7d }
+        it { should include :score_change }
         it { should include :top_events_90_days }
         it { should include :top_events_all_time }
       end

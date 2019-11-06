@@ -722,7 +722,7 @@ module Query
     def recently_engaged_user_list_join
       users = Users.new(
         limit: 3,
-        order_by: :score_trend_slope_7d,
+        order_by: :score_change,
         profile_id: @options[:profile_id],
         recently_engaged: true,
         timezone: @options[:timezone],
@@ -749,7 +749,7 @@ module Query
       users = Users.new(
         limit: 3,
         desc: false,
-        order_by: :score_trend_slope_7d,
+        order_by: :score_change,
         profile_id: @options[:profile_id],
         recently_disengaged: true,
         timezone: @options[:timezone],
@@ -1059,7 +1059,7 @@ module Query
       %[SELECT user_id
         FROM user_calculations
           INNER JOIN user_groups USING (user_id)
-        WHERE profile_id = ? AND group_id = ? AND score_trend_slope_7d > 0.29]
+        WHERE profile_id = ? AND group_id = ? AND score_change > 0.29]
     end
 
     def filter_by_segmentation?

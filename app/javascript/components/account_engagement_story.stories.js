@@ -44,9 +44,8 @@ export const AccountEngagementStory = () => (
       'Henrique Sá'
     ])}
     score={number('Engagement Score', 0.5)}
+    scoreChange={number('Score change', 0.5)}
     scoreLookback={number('Engagement Period', 7)}
-    scoreTrendSlope30d={number('30 day trend', 0.2)}
-    scoreTrendSlope7d={number('7 day trend', 0.5)}
     tenure={select(
       'Tenure State',
       ['brandNew', 'new', 'young', 'mature', 'undefined'],

@@ -2343,13 +2343,13 @@ RSpec.describe Query::Users do
       fixtures
         .user('123', 1)
         .profiles(profile)
-        .calculations(profile, score_trend_slope_7d: 0.3)
+        .calculations(profile, score_change: 0.3)
     end
     let!(:user2) do
       fixtures
         .user('456', 2)
         .profiles(profile)
-        .calculations(profile, score_trend_slope_7d: 1)
+        .calculations(profile, score_change: 1)
     end
     let!(:user3) do
       fixtures
@@ -2360,20 +2360,20 @@ RSpec.describe Query::Users do
 
     subject do
       factory.users(
-        order_by: :score_trend_slope_7d,
+        order_by: :score_change,
         profile_id: profile.id,
         recently_engaged: true,
         include: {
           id: true,
-          score_trend_slope_7d: true
+          score_change: true
         }
       ).map(&:symbolize_keys)
     end
 
     it do
       should eq [
-        { id: user2.id, score_trend_slope_7d: 1.0 },
-        { id: user1.id, score_trend_slope_7d: 0.30000001192092896 }
+        { id: user2.id, score_change: 1.0 },
+        { id: user1.id, score_change: 0.30000001192092896 }
       ]
     end
   end
@@ -2384,13 +2384,13 @@ RSpec.describe Query::Users do
       fixtures
         .user('123', 1)
         .profiles(profile)
-        .calculations(profile, score_trend_slope_7d: -0.29)
+        .calculations(profile, score_change: -0.29)
     end
     let!(:user2) do
       fixtures
         .user('456', 2)
         .profiles(profile)
-        .calculations(profile, score_trend_slope_7d: -1)
+        .calculations(profile, score_change: -1)
     end
     let!(:user3) do
       fixtures
@@ -2402,20 +2402,20 @@ RSpec.describe Query::Users do
     subject do
       factory.users(
         desc: false,
-        order_by: :score_trend_slope_7d,
+        order_by: :score_change,
         profile_id: profile.id,
         recently_disengaged: true,
         include: {
           id: true,
-          score_trend_slope_7d: true
+          score_change: true
         }
       ).map(&:symbolize_keys)
     end
 
     it do
       should eq [
-        { id: user2.id, score_trend_slope_7d: -1.0 },
-        { id: user1.id, score_trend_slope_7d: -0.28999999165534973 }
+        { id: user2.id, score_change: -1.0 },
+        { id: user1.id, score_change: -0.28999999165534973 }
       ]
     end
   end

@@ -50,11 +50,9 @@ const Body = props => <BodyComponent css={{ marginLeft: 40 }} {...props} />;
 //                             the users who were recentlt engaged in the last 7
 //                             days.
 // score                     - A Float of the current engagement score, eg. 0.5.
+// scoreChange               - A Float of the change in the score since the last
+//                             period.
 // scoreLookback             - An Integer of the score lookback (7, 30 or 60).
-// scoreTrendSlope30d        - A Float representing the trend of the score over
-//                             the last 30 days.
-// scoreTrendSlope7d         - A Float representing the trend of the score over
-//                             the last 7 days.
 // tenure                    - A String of the tenure state for the account. Will
 //                             be one of 'new', 'young', 'mature' or 'undefined'.
 //
@@ -76,17 +74,13 @@ export const AccountEngagementStory = ({
   recentlyEngagedEvents = [],
   recentlyEngagedUsers = [],
   score,
+  scoreChange,
   scoreLookback,
-  scoreTrendSlope30d,
-  scoreTrendSlope7d,
   tenure
 }) => {
   const engagement = scoreState(score);
-  const scoreTrend = ['brandNew', 'new'].includes(tenure)
-    ? scoreTrendSlope7d
-    : scoreTrendSlope30d;
-  const trend = trendState(scoreTrend);
-  const trendChange = percentage(scoreTrend);
+  const trend = trendState(scoreChange);
+  const trendChange = percentage(scoreChange);
   const userTrend = userTrendState(activeUserIncrease);
   return (
     <StoryItem icon={introIcon[tenure][engagement][userTrend]}>
@@ -293,8 +287,8 @@ const introChoices = {
 };
 
 const trendState = value => {
-  if (value < -0.05) return 'decreasing';
-  if (value > 0.05) return 'increasing';
+  if (value < -0.29) return 'decreasing';
+  if (value > 0.29) return 'increasing';
   return 'stable';
 };
 

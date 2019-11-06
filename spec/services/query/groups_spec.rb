@@ -2653,7 +2653,7 @@ RSpec.describe Query::Groups do
     let!(:user1) do
       fixtures
         .user('123', 3)
-        .calculations(profile, score: 0.2, score_trend_slope_7d: 0.4)
+        .calculations(profile, score: 0.2, score_change: 0.4)
         .calculations(another_profile, score: 1)
         .events_all_time(page_view: 1)
         .group(group)
@@ -2663,7 +2663,7 @@ RSpec.describe Query::Groups do
     let!(:user2) do
       fixtures
         .user('456', 2)
-        .calculations(profile, score: 1, score_trend_slope_7d: 0.3)
+        .calculations(profile, score: 1, score_change: 0.3)
         .events_all_time(signed_up: 1)
         .group(group)
         .profiles(profile)
@@ -2672,7 +2672,7 @@ RSpec.describe Query::Groups do
     let!(:inactive_user) do
       fixtures
         .user('inactive', 1)
-        .calculations(profile, score_last_period: 1, score_trend_slope_7d: -1)
+        .calculations(profile, score_last_period: 1, score_change: -1)
         .group(group)
         .profiles(profile)
         .traits(name: 'Inactive')
@@ -2771,7 +2771,7 @@ RSpec.describe Query::Groups do
       let!(:user1) do
         fixtures
           .user('123', 3)
-          .calculations(profile, score: 0.2, score_trend_slope_7d: 0.4)
+          .calculations(profile, score: 0.2, score_change: 0.4)
           .events_by_day(page_view: [0])
           .group(group)
           .profiles(profile)
