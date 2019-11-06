@@ -735,6 +735,7 @@ const UserEngagementText = ({
     decreasing: recentlyDisengagedUsers,
     increasing: recentlyEngagedUsers
   }[trend];
+  if (!users) return null;
   return (
     <Body>
       <Steps steps={users} />
@@ -755,18 +756,22 @@ const UserEngagementFeaturesText = ({
   return {
     decreasing: (
       <>
-        <Body>
-          They have stopped using the following features as much as they had
-          been: <BulletList steps={disengagedUserFeatures} />
-        </Body>
-        <Body>
-          They have not used
-          <BulletList steps={eventsNotTriggered} />
-          this period.
-        </Body>
+        {disengagedUserFeatures && (
+          <Body>
+            They have stopped using the following features as much as they had
+            been: <BulletList steps={disengagedUserFeatures} />
+          </Body>
+        )}
+        {eventsNotTriggered && (
+          <Body>
+            They have not used
+            <BulletList steps={eventsNotTriggered} />
+            this period.
+          </Body>
+        )}
       </>
     ),
-    increasing: (
+    increasing: recentlyEngagedEvents && (
       <Body>
         Their favorite features of all time include:{' '}
         <BulletList steps={recentlyEngagedEvents} />
