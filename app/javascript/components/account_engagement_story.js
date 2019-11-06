@@ -547,7 +547,7 @@ const UserEngagementText = ({
   return (
     <Body>
       <Steps steps={users} />
-      {users.length > 1 ? ' has ' : ' have '}
+      {users.length === 1 ? ' has ' : ' have '}
       become much
       {trend === 'increasing' ? ' more ' : ' less '}
       engaged recently.

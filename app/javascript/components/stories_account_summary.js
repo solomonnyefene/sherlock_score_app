@@ -153,6 +153,7 @@ export const StoriesAccountSummary = ({
                         newlyActiveUsers,
                         newlyInactiveUsers,
                         recentlyEngagedEvents,
+                        recentlyEngagedUsers,
                         score,
                         scoreChange,
                         scoreLookback,
