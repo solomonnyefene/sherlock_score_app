@@ -42,8 +42,6 @@ import { percentage } from 'util/format';
 //                             scoring period.
 // recentlyDisengagedUsers   - An Array of Strings containing the names/emails of
 //                             the users who were disengaged in the last 7 days.
-// recentlyEngagedEvents     - An Array of Strings for the most used events by the
-//                             recently engaged users.
 // recentlyEngagedUsers      - An Array of Strings containing the names/emails of
 //                             the users who were recentlt engaged in the last 7
 //                             days.
@@ -71,7 +69,6 @@ export const AccountEngagementStory = ({
   newlyActiveUsers = [],
   newlyInactiveUsers = [],
   recentlyDisengagedUsers = [],
-  recentlyEngagedEvents = [],
   recentlyEngagedUsers = [],
   score,
   scoreChange30d,
@@ -126,7 +123,6 @@ export const AccountEngagementStory = ({
           disengagedUserFeatures,
           eventsNotTriggered,
           recentlyDisengagedUsers,
-          recentlyEngagedEvents,
           recentlyEngagedUsers,
           trend
         }}
@@ -700,7 +696,6 @@ const UserEngagementSentences = ({
   disengagedUserFeatures,
   eventsNotTriggered,
   recentlyDisengagedUsers,
-  recentlyEngagedEvents,
   recentlyEngagedUsers,
   trend
 }) =>
@@ -717,7 +712,6 @@ const UserEngagementSentences = ({
         {...{
           disengagedUserFeatures,
           eventsNotTriggered,
-          recentlyEngagedEvents,
           trend
         }}
       />
@@ -748,34 +742,26 @@ const UserEngagementText = ({
 const UserEngagementFeaturesText = ({
   disengagedUserFeatures,
   eventsNotTriggered,
-  recentlyEngagedEvents,
   trend
 }) => {
-  return {
-    decreasing: (
-      <>
-        {disengagedUserFeatures && (
-          <Body>
-            They have stopped using the following features as much as they had
-            been: <BulletList steps={disengagedUserFeatures} />
-          </Body>
-        )}
-        {eventsNotTriggered && (
-          <Body>
-            They have not used
-            <BulletList steps={eventsNotTriggered} />
-            this period.
-          </Body>
-        )}
-      </>
-    ),
-    increasing: recentlyEngagedEvents && (
-      <Body>
-        Their favorite features of all time include:{' '}
-        <BulletList steps={recentlyEngagedEvents} />
-      </Body>
-    )
-  }[trend];
+  if (trend !== 'decreasing') return null;
+  return (
+    <>
+      {disengagedUserFeatures && (
+        <Body>
+          They have stopped using the following features as much as they had
+          been: <BulletList steps={disengagedUserFeatures} />
+        </Body>
+      )}
+      {eventsNotTriggered && (
+        <Body>
+          They have not used
+          <BulletList steps={eventsNotTriggered} />
+          this period.
+        </Body>
+      )}
+    </>
+  );
 };
 
 const Summary = ({ engagement, mostEngagedUserName, tenure, trend }) => (
@@ -1047,7 +1033,7 @@ const summaryText = {
 
 const MostEngagingEventsUsed = ({ events }) => (
   <Body>
-    The key features for this account include:
+    Their favorite features of all time include:
     <BulletList steps={events} />
   </Body>
 );
