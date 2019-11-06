@@ -1,10 +1,22 @@
 import React from 'react';
 
-import styles from './bar.module.scss';
-
 const Bar = ({ width }) => (
-  <div className={styles.container}>
-    <div className={styles.bar} style={{ width }} />
+  <div
+    css={{
+      backgroundColor: '#ddd',
+      borderRadius: 5,
+      height: 20,
+      width: '100%'
+    }}
+  >
+    <div
+      css={{
+        backgroundColor: '#15cbaa',
+        borderRadius: 5,
+        height: 20,
+        width
+      }}
+    />
   </div>
 );
 

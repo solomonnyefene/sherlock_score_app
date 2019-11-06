@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import React, { Suspense } from 'react';
+import React from 'react';
 import { find } from 'lodash';
 
 import { ALL_COMPARISON_MODES } from 'features/filters/constants';

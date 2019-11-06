@@ -21,7 +21,8 @@ export const BarCard = () => {
             label: 'ever',
             suffix: ''
           }
-        }
+        },
+        type: 'event'
       }
     }
   };
