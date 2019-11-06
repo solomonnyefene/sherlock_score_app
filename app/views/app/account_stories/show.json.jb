@@ -19,7 +19,8 @@
   recently_engaged_user_list: @account[:recently_engaged_user_list]&.split(','),
   recently_engaged_events: @account[:recently_engaged_events]&.split(','),
   score: @account[:score],
-  score_change: @account[:score_change],
+  score_change_30d: @account[:score_change_30d],
+  score_change_7d: @account[:score_change_7d],
   top_events_90_days: @account[:top_events_90_days]&.split(','),
   top_events_all_time: @account[:top_events_all_time]&.split(',')
 }

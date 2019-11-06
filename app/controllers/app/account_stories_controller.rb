@@ -29,7 +29,8 @@ module App
             recently_engaged_user_list: true,
             recently_engaged_events: true,
             score: true,
-            score_change: true,
+            score_change_30d: true,
+            score_change_7d: true,
             top_events_90_days: gate_slow_queries,
             top_events_all_time: true
           }

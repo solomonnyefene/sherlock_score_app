@@ -49,7 +49,8 @@ export const StoriesAccountSummary = () => {
     'Henrique Sá'
   ]);
   const score = number('Engagement Score', 0.5);
-  const scoreChange = number('Score change', 0.5);
+  const scoreChange30d = number('Score change - 30 days', 0.5);
+  const scoreChange7d = number('Score change - 7 days', 0.5);
   const scoreLookback = number('Engagement Period', 7);
   const topEvents90Days = array('Top Events - 90 Days', [
     'connected to segment',
@@ -81,7 +82,8 @@ export const StoriesAccountSummary = () => {
         recentlyEngagedEvents,
         recentlyEngagedUsers,
         score,
-        scoreChange,
+        scoreChange30d,
+        scoreChange7d,
         scoreLookback,
         topEvents90Days,
         topEventsAllTime

@@ -51,8 +51,10 @@ import { css } from './styling';
 // recentlyEngagedUsers      - An Array of Strings for the names/emails of users
 //                             who were recently engaged in the last 7 days.
 // score                     - A Float of the most recent engagement score, eg. 0.5.
-// scoreChange               - A Float of the change in the score since the last
-//                             period.
+// scoreChange30d            - A Float of the change in the score since 30 days
+//                             ago.
+// scoreChange7d             - A Float of the change in the score since 7 days
+//                             ago.
 // scoreLookback             - An Integer of the score lookback (7, 30 or 60).
 // topEvents90days           - An Array of Strings for the names of events most
 //                             used in the last 90 days.
@@ -80,7 +82,8 @@ export const StoriesAccountSummary = ({
   recentlyEngagedEvents,
   recentlyEngagedUsers,
   score,
-  scoreChange,
+  scoreChange30d,
+  scoreChange7d,
   scoreLookback,
   topEvents90Days,
   topEventsAllTime
@@ -155,7 +158,8 @@ export const StoriesAccountSummary = ({
                         recentlyEngagedEvents,
                         recentlyEngagedUsers,
                         score,
-                        scoreChange,
+                        scoreChange30d,
+                        scoreChange7d,
                         scoreLookback,
                         tenure
                       }}

@@ -67,7 +67,8 @@ const StoriesSummary = ({
         recentlyEngagedEvents: data.recently_engaged_events,
         recentlyEngagedUsers: data.recently_engaged_user_list,
         score: data.score,
-        scoreChange: data.score_change,
+        scoreChange30d: data.score_change_30d,
+        scorechange7d: data.score_change_7d,
         scoreLookback: data.lookback,
         topEvents90Days: data.top_events_90_days,
         topEventsAllTime: data.top_events_all_time

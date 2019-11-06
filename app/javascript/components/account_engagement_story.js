@@ -50,8 +50,10 @@ const Body = props => <BodyComponent css={{ marginLeft: 40 }} {...props} />;
 //                             the users who were recentlt engaged in the last 7
 //                             days.
 // score                     - A Float of the current engagement score, eg. 0.5.
-// scoreChange               - A Float of the change in the score since the last
-//                             period.
+// scoreChange30d            - A Float of the change in the score since 30 days
+//                             ago.
+// scoreChange7d             - A Float of the change in the score since 7 days
+//                             ago.
 // scoreLookback             - An Integer of the score lookback (7, 30 or 60).
 // tenure                    - A String of the tenure state for the account. Will
 //                             be one of 'new', 'young', 'mature' or 'undefined'.
@@ -74,11 +76,15 @@ export const AccountEngagementStory = ({
   recentlyEngagedEvents = [],
   recentlyEngagedUsers = [],
   score,
-  scoreChange,
+  scoreChange30d,
+  scoreChange7d,
   scoreLookback,
   tenure
 }) => {
   const engagement = scoreState(score);
+  const scoreChange = ['brandNew', 'new'].includes(engagement)
+    ? scoreChange7d
+    : scoreChange30d;
   const trend = trendState(scoreChange);
   const trendChange = percentage(scoreChange);
   const userTrend = userTrendState(activeUserIncrease);
