@@ -423,7 +423,7 @@ const Inactive = props => (
         lastSeen: props.lastSeen
       })}
     </Subheading>
-    <Body css={{ marginLeft: 40 }}>{inactiveText(props)}</Body>
+    <Body>{inactiveText(props)}</Body>
   </StoryItem>
 );
 
@@ -667,7 +667,7 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   if (!text) return null;
 
   return (
-    <Body css={{ marginLeft: 40 }}>
+    <Body>
       {text[0]}
       <BulletList steps={text[1]} />
       {text[2]}
