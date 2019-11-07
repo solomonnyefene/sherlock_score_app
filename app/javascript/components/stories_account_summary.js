@@ -394,7 +394,8 @@ const tenureText = ({ accountName, tenure }) => {
     brandNew: `${accountName} is one of your newer accounts`,
     new: `${accountName} is one of your newer accounts`,
     young: `${accountName} is one of your young, still adopting accounts`,
-    mature: ''
+    mature: '',
+    undefined: ''
   }[tenure];
 };
 
@@ -449,6 +450,16 @@ const inactiveHeader = {
     drifting: () => 'This is a grave situation indeed.',
     dormant: () =>
       'Unfortunately, we do not have good news to share for this account.'
+  },
+  undefined: {
+    inactive: () =>
+      'Unfortunately, we do not have good news to share for this account. ',
+    stagnant: () =>
+      'Unfortunately, we do not have good news to share for this account. ',
+    drifting: () =>
+      'Unfortunately, we do not have good news to share for this account. ',
+    dormant: () =>
+      'Unfortunately, we do not have good news to share for this account. '
   }
 };
 
@@ -462,7 +473,9 @@ const inactiveText = ({
   topEvents90Days,
   topEventsAllTime
 }) => {
-  const simplifiedTenure = tenure === 'mature' ? tenure : 'default';
+  const simplifiedTenure = ['mature', 'undefined'].includes(tenure)
+    ? tenure
+    : 'default';
   return {
     default: {
       inactive: [
@@ -565,6 +578,48 @@ const inactiveText = ({
          the pain for which they came to you in the first place. Their
          re-engagement is not very likely, but certainly stranger things have
          happened in this world...`
+      ]
+    },
+    undefined: {
+      inactive: [
+        `No one from this account have been active for ${inactiveFor} days. `,
+        <br />,
+        <br />,
+        `This is certainly not good news. But If you would like to save this account,
+        you should probably reach out to ${lastActiveUser} who was the last one active. `,
+        <br />,
+        <br />,
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+      ],
+      stagnant: [
+        `No one from this account have been active for ${inactiveFor} days. `,
+        <br />,
+        <br />,
+        `This is certainly not good news. But If you would like to save this account,
+        you should probably reach out to ${lastActiveUser} who was the last one active. `,
+        <br />,
+        <br />,
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+      ],
+      drifting: [
+        `No one from this account have been active for ${inactiveFor} days. `,
+        <br />,
+        <br />,
+        `This is certainly not good news. But If you would like to save this account,
+        you should probably reach out to ${lastActiveUser} who was the last one active. `,
+        <br />,
+        <br />,
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+      ],
+      dormant: [
+        `No one from this account have been active for ${inactiveFor} days. `,
+        <br />,
+        <br />,
+        `This is certainly not good news. But If you would like to save this account,
+        you should probably reach out to ${lastActiveUser} who was the last one active. `,
+        <br />,
+        <br />,
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ]
     }
   }[simplifiedTenure][activity];
