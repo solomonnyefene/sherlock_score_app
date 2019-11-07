@@ -550,7 +550,7 @@ const UserEngagementText = ({
     decreasing: recentlyDisengagedUsers,
     increasing: recentlyEngagedUsers
   }[trend];
-  if (!users) return null;
+  if (!users || !users.length) return null;
   return (
     <Body>
       <Steps steps={users} />
