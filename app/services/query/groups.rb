@@ -20,6 +20,8 @@ module Query
       score_change_1d
       score_change_30d
       score_change_7d
+      score_change_percentage_7d
+      score_change_percentage_30d
       score_last_period
       score_trend_intercept_30d
       score_trend_intercept_7d
@@ -53,6 +55,8 @@ module Query
       score_change_1d
       score_change_30d
       score_change_7d
+      score_change_percentage_7d
+      score_change_percentage_30d
       score_last_period
       score_trend_intercept_30d
       score_trend_intercept_7d
@@ -277,6 +281,8 @@ module Query
       if include?(:score_change_30d)
         select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
       end
+      select << score_change_percentage_7d if include?(:score_change_percentage_7d)
+      select << score_change_percentage_30d if include?(:score_change_percentage_30d)
 
       if include?(:first_seen)
         select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
@@ -456,10 +462,10 @@ module Query
       if include?(:score_change_1d)
         joins << calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
       end
-      if include?(:score_change_7d)
+      if include?(:score_change_7d, :score_change_percentage_7d)
         joins << calculations_over_time_join(:group, 7, as: :calculations_7d_ago)
       end
-      if include?(:score_change_30d)
+      if include?(:score_change_30d, :score_change_percentage_30d)
         joins << calculations_over_time_join(:group, 30, as: :calculations_30d_ago)
       end
 
@@ -1064,6 +1070,16 @@ module Query
 
     def filter_by_segmentation?
       @options[:segmentation_trait_id] || @options[:segmentation_trait_value_id]
+    end
+
+    def score_change_percentage_7d
+      %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0))
+        / IFNULL(calculations_7d_ago.score, 0) AS score_change_percentage_7d]
+    end
+
+    def score_change_percentage_30d
+      %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0))
+        / IFNULL(calculations_30d_ago.score, 0) AS score_change_percentage_30d]
     end
   end
 end

@@ -2870,4 +2870,50 @@ RSpec.describe Query::Groups do
       it { should eq 'signed_up,page_view' }
     end
   end
+
+  describe 'score_change_percentage_7d' do
+    let!(:group) do
+      fixtures
+        .group('test')
+        .calculations(profile, score: 0.3)
+        .calculations_over_time(profile, { days_ago: -7, score: 0.2 })
+    end
+    let!(:user) do
+      fixtures.user('1').group(group).profiles(profile)
+    end
+
+    subject do
+      factory.groups(
+        profile_id: profile.id,
+        include: {
+          score_change_percentage_7d: true
+        }
+      ).all
+    end
+
+    it { should eq [{ 'score_change_percentage_7d' => 0.5000000372529024 }] }
+  end
+
+  describe 'score_change_percentage_30d' do
+    let!(:group) do
+      fixtures
+        .group('test')
+        .calculations(profile, score: 0.3)
+        .calculations_over_time(profile, { days_ago: -30, score: 0.2 })
+    end
+    let!(:user) do
+      fixtures.user('1').group(group).profiles(profile)
+    end
+
+    subject do
+      factory.groups(
+        profile_id: profile.id,
+        include: {
+          score_change_percentage_30d: true
+        }
+      ).all
+    end
+
+    it { should eq [{ 'score_change_percentage_30d' => 0.5000000372529024 }] }
+  end
 end
