@@ -367,8 +367,8 @@ const tenureState = ({
 }) => {
   if (monthsSinceFirstSeen === undefined) return 'undefined';
   if (daysSinceFirstSeen <= scoreLookback) return 'brandNew';
-  if (monthsSinceFirstSeen <= 3) return 'new';
-  if (monthsSinceFirstSeen <= 6) return 'young';
+  if (monthsSinceFirstSeen <= 3.5) return 'new';
+  if (monthsSinceFirstSeen <= 6.5) return 'young';
   return 'mature';
 };
 
