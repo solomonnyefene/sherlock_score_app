@@ -694,7 +694,7 @@ const AdoptionRateSentence = ({
     {percentage(Number(adoptionRateRecent))} over the last {scoreLookback} days.
     {eventsNotTriggered && eventsNotTriggered.length && (
       <>
-        No one on the account has done the following events: '
+        No one on the account has done the following events:
         <BulletList steps={eventsNotTriggered} />
       </>
     )}
