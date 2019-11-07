@@ -774,7 +774,9 @@ const Summary = ({ engagement, mostEngagedUserName, tenure, trend }) => (
       </Subheading>
     </StoryItem>
     <Body>
-      {summaryText[tenure][engagement][trend]({ mostEngagedUserName })[1]}
+      {summaryText[tenure][engagement][trend]({
+        mostEngagedUserName
+      }).splice(1)}
     </Body>
   </>
 );
