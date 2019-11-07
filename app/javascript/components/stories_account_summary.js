@@ -600,7 +600,8 @@ const inactiveText = ({
     },
     undefined: {
       inactive: [
-        `No one from this account have been active for ${inactiveFor} days. `,
+        `No one from this account have been active for
+        ${inactiveFor || 'more than 90'} days. `,
         <br />,
         <br />,
         `This is certainly not good news. But If you would like to save this account,
@@ -610,7 +611,8 @@ const inactiveText = ({
         "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       stagnant: [
-        `No one from this account have been active for ${inactiveFor} days. `,
+        `No one from this account have been active for
+        ${inactiveFor || 'more than 90'} days. `,
         <br />,
         <br />,
         `This is certainly not good news. But If you would like to save this account,
@@ -620,7 +622,8 @@ const inactiveText = ({
         "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       drifting: [
-        `No one from this account have been active for ${inactiveFor} days. `,
+        `No one from this account have been active for
+        ${inactiveFor || 'more than 90'} days. `,
         <br />,
         <br />,
         `This is certainly not good news. But If you would like to save this account,
@@ -630,14 +633,16 @@ const inactiveText = ({
         "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       dormant: [
-        `No one from this account have been active for ${inactiveFor} days. `,
+        'This is a grave situation indeed. ',
         <br />,
         <br />,
-        `This is certainly not good news. But If you would like to save this account,
-        you should probably reach out to ${lastActiveUser} who was the last one active. `,
+        `None of the good people from ${accountName} have been active for more than 90 days. Quite the ghost town, if we are being honest. `,
         <br />,
         <br />,
-        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+        'If this account is still paying for your service, it might be best to steer clear. We feel confident in saying that this account qualifies, quite definitively, for "don\'t poke the bear" status. ',
+        <br />,
+        <br />,
+        'If, however, they have stopped paying or have never paid, then maybe they would appreciate someone checking in to see if they have solved the pain for which they came to you in the first place. Their re-engagement is not very likely, but certainly stranger things have happened in this world...'
       ]
     }
   }[simplifiedTenure][activity];
