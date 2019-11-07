@@ -534,9 +534,8 @@ const UserEngagementSentences = ({
       />
       <UserEngagementFeaturesText
         {...{
-          disengagedUserFeatures,
-          eventsNotTriggered,
-          trend
+          trend,
+          disengagedUserFeatures
         }}
       />
     </>
@@ -563,25 +562,14 @@ const UserEngagementText = ({
   );
 };
 
-const UserEngagementFeaturesText = ({
-  disengagedUserFeatures,
-  eventsNotTriggered,
-  trend
-}) => {
+const UserEngagementFeaturesText = ({ trend, disengagedUserFeatures }) => {
   if (trend !== 'decreasing') return null;
   return (
     <>
-      {disengagedUserFeatures && (
+      {disengagedUserFeatures && disengagedUserFeatures.length && (
         <Body>
           They have stopped using the following features as much as they had
           been: <BulletList steps={disengagedUserFeatures} />
-        </Body>
-      )}
-      {eventsNotTriggered && (
-        <Body>
-          They have not used
-          <BulletList steps={eventsNotTriggered} />
-          this period.
         </Body>
       )}
     </>
