@@ -77,7 +77,7 @@ export const AccountEngagementStory = ({
   tenure
 }) => {
   const engagement = scoreState(score);
-  const scoreChange = ['brandNew', 'new'].includes(engagement)
+  const scoreChange = ['brandNew', 'new'].includes(tenure)
     ? scoreChange7d
     : scoreChange30d;
   const trend = trendState(scoreChange);
