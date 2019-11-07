@@ -534,9 +534,8 @@ const UserEngagementSentences = ({
       />
       <UserEngagementFeaturesText
         {...{
-          disengagedUserFeatures,
-          eventsNotTriggered,
-          trend
+          trend,
+          disengagedUserFeatures
         }}
       />
     </>
@@ -563,11 +562,7 @@ const UserEngagementText = ({
   );
 };
 
-const UserEngagementFeaturesText = ({
-  disengagedUserFeatures,
-  eventsNotTriggered,
-  trend
-}) => {
+const UserEngagementFeaturesText = ({ trend, disengagedUserFeatures }) => {
   if (trend !== 'decreasing') return null;
   return (
     <>
