@@ -649,10 +649,10 @@ const userTrendText = {
   stable: {
     growing: ({ engagement, newlyActiveUsers }) => [
       engagement === 'low' ? 'On the bright side, they have ' : 'It has ',
-      'added more active users recently. ',
+      'added more active users recently - ',
       newlyActiveUsers && newlyActiveUsers.length ? (
         <>
-          They are <Steps steps={newlyActiveUsers} />.
+          <Steps steps={newlyActiveUsers} />.
         </>
       ) : null
     ],
