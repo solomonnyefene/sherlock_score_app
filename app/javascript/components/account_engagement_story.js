@@ -506,7 +506,7 @@ const AdoptionRateSentence = ({
   <Body>
     The account's all-time adoption rate is{' '}
     {percentage(Number(adoptionRateAllTime))} and{' '}
-    {percentage(Number(adoptionRateRecent))} over the last {scoreLookback} days.
+    {percentage(Number(adoptionRateRecent))} over the last {scoreLookback} days.{' '}
     {eventsNotTriggered && eventsNotTriggered.length && (
       <>
         No one on the account has done the following events:
