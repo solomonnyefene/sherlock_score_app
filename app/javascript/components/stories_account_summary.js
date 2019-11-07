@@ -381,7 +381,7 @@ const tenureState = ({
 const monthsFromDate = date => {
   if (date === undefined || date === null) return;
   const createdAt = moment(new Date(date));
-  return moment().diff(createdAt, 'months');
+  return moment().diff(createdAt, 'months', true);
 };
 
 // Private: Convert a date into an Integer of the days since that date.
