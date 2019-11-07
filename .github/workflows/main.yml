@@ -37,8 +37,6 @@ jobs:
       with:
         path: vendor/bundle
         key: ${{ runner.os }}-gem-${{ hashFiles('**/Gemfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-gem-
     - name: Install dependencies
       if: steps.cache.outputs.cache-hit != 'true'
       run: |
