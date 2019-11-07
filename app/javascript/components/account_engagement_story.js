@@ -1043,8 +1043,8 @@ const MostEngagingEventsUsed = ({ events }) => (
 const MostEngagingEventsNotUsed = ({ events }) => (
   <Body>
     No one on the account has ever used some of your most important features.
-    Try to get them to use <BulletList steps={events} />
-    to drive even higher engagement.
+    Try to get them to use the following features to drive even higher
+    engagement: <BulletList steps={events} />
   </Body>
 );
 
