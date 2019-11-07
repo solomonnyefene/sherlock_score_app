@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "storybook:build": "build-storybook -c config/storybook -o .out",
-    "storybook:deploy": "yarn run storybook:build && now .out",
+    "storybook:deploy": "yarn run storybook:build && now .out --prod",
     "storybook:dev": "start-storybook -p 6006 -c config/storybook"
   },
   "dependencies": {
