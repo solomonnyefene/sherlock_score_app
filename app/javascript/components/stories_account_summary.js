@@ -373,7 +373,7 @@ const tenureState = ({
 //
 // Return Integer
 const monthsFromDate = date => {
-  if (date === undefined) return;
+  if (date === undefined || date === null) return;
   const createdAt = moment(new Date(date));
   return moment().diff(createdAt, 'months');
 };
@@ -384,7 +384,7 @@ const monthsFromDate = date => {
 //
 // Returns Integer
 const daysFromDate = date => {
-  if (date === undefined) return;
+  if (date === undefined || date === null) return;
   const since = moment(new Date(date));
   return moment().diff(since, 'days');
 };
