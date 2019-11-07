@@ -10,6 +10,7 @@ import { BulletList } from 'components/bullet_list';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { css } from './styling';
+import { track } from 'util/track';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.
@@ -121,7 +122,12 @@ export const StoriesAccountSummary = ({
             key="edit-score-save"
             icon="expand-alt"
             text={expanded ? 'Hide story' : 'View story'}
-            onClick={() => setExpanded(!expanded)}
+            onClick={() => {
+              if (!expanded) {
+                track('Story viewed - Account');
+              }
+              setExpanded(!expanded);
+            }}
             css={{
               backgroundColor: '#FFC600',
               flexDirection: 'row-reverse',
