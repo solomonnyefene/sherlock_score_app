@@ -480,9 +480,13 @@ const inactiveText = ({
     default: {
       inactive: [
         'The good news is that there still might be time to get them on the right track. ',
-        <br />,
-        <br />,
-        <TopEvents activity={activity} events={topEvents90Days} />,
+        topEvents90Days && topEvents90Days.length ? (
+          <>
+            <br />
+            <br />
+            <TopEvents activity={activity} events={topEvents90Days} />
+          </>
+        ) : null,
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
@@ -490,9 +494,13 @@ const inactiveText = ({
       ],
       stagnant: [
         'The good news is that there still might be time to get them on the right track. ',
-        <br />,
-        <br />,
-        <TopEvents activity={activity} events={topEvents90Days} />,
+        topEvents90Days && topEvents90Days.length ? (
+          <>
+            <br />
+            <br />
+            <TopEvents activity={activity} events={topEvents90Days} />
+          </>
+        ) : null,
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
@@ -554,9 +562,13 @@ const inactiveText = ({
       ],
       drifting: [
         `This account has not been active since ${lastSeen}. Surely a resurrection is in order. `,
-        <br />,
-        <br />,
-        <TopEvents activity={activity} events={topEventsAllTime} />,
+        topEvents90Days && topEvents90Days.length ? (
+          <>
+            <br />
+            <br />
+            <TopEvents activity={activity} events={topEvents90Days} />
+          </>
+        ) : null,
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} />,
