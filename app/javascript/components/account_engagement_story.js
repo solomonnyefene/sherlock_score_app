@@ -324,280 +324,95 @@ const trendText = {
   },
   new: {
     low: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            This account hasn't always been one of your least engaged,
-          </NegativeText>
-          in fact, its engagement has dropped {trendChange} over the past
-          7-days. Some factors include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            Over the past 7-days, this account's engagement has grown{' '}
-            {trendChange}.{' '}
-          </PositiveText>
-          This growth is significant and indicates that this account might be
-          ready become one of your stronger accounts. Their growth is due to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${trendChange} over the past 7-days. Some factors include:`,
+      increasing: ({ trendChange }) =>
+        `Over the past 7-days, this account's engagement has grown ${trendChange}. This growth is significant and indicates that this account might be ready become one of your stronger accounts. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last period.'
     },
     medium: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            However this account's engagement has dropped {trendChange}{' '}
-          </NegativeText>
-          over the past 7-days - which is cause for some concern. Some factors
-          include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            Over the past 7-days, this account's engagement has grown{' '}
-            {trendChange}.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready to become one of your stars. Their growth is due to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 7-days - which is cause for some concern. Some factors include:`,
+      increasing: ({ trendChange }) =>
+        `Over the past 7-days, this account's engagement has grown ${trendChange}. This growth is significant and indicates that this account might be ready to become one of your stars. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last 7-days.'
     },
     high: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            While this account remains one of your most engaged, its overall
-            engagement has dropped {trendChange} since the last period.
-          </NegativeText>{' '}
-          This is something to keep an eye on. Some factors include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            This account's engagement has grown {trendChange} over the last
-            period.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready to expand its usage. Clearly a future star. Their growth is due
-          to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} since the last period. This is something to keep an eye on. Some factors include:`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the last period. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last period.'
     }
   },
   young: {
     low: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            This account hasn't always been one of your least engaged,
-          </NegativeText>{' '}
-          in fact, its engagement has dropped {trendChange} over the past
-          30-days. Some factors include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            However, this account's engagement has grown {trendChange} over the
-            past month.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready to become one of your stronger accounts. Their growth is due to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `This account hasn't always been one of your least engaged, in fact, its engagement has dropped ${trendChange} over the past 30-days. Some factors include:`,
+      increasing: ({ trendChange }) =>
+        `However, this account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready to become one of your stronger accounts. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last month.'
     },
     medium: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            However this account's engagement has dropped {trendChange}
-          </NegativeText>{' '}
-          over the past 30-days - which is cause for some concern. Some factors
-          include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            This account's engagement has grown {trendChange} over the past
-            month.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account may indeed
-          be ready to become one of your stars. Their growth is due to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern. Some factors include:`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account may indeed be ready to become one of your stars. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     },
     high: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            While this account remains one of your most engaged, its overall
-            engagement has dropped {trendChange} over the past 30-days.
-          </NegativeText>{' '}
-          This is something to keep an eye on. Some factors include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            This account's engagement has grown {trendChange} over the past 30
-            days.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready to expand its usage. Clearly a future star. Their growth is due
-          to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is something to keep an eye on. Some factors include:`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand its usage. Clearly a future star. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     }
   },
   mature: {
     low: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            At the same time, their engagement seems to be heading in the wrong
-            direction.
-          </NegativeText>{' '}
-          In fact, its engagement has dropped {trendChange} over the past
-          30-days. Some clues:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            With that said, their engagement has grown {trendChange} over the
-            past month.
-          </PositiveText>{' '}
-          This growth is strong and is a good sign for the overall health of
-          this account. Their growth is due to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `At the same time, their engagement seems to be heading in the wrong direction. In fact, its engagement has dropped ${trendChange} over the past 30-days. Some clues:`,
+      increasing: ({ trendChange }) =>
+        `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account. Their growth is due to:`,
       stable: () => ''
     },
     medium: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            However this account's engagement has dropped {trendChange}
-          </NegativeText>{' '}
-          over the past 30-days - which is cause for some concern. Some clues:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            Their engagement has grown {trendChange} over the past month.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready become one of your stars. Their growth is due to:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern. Some clues:`,
+      increasing: ({ trendChange }) =>
+        `Their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars. Their growth is due to:`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     },
     high: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            While this account remains one of your most engaged, its overall
-            engagement has dropped {trendChange} over the past 30-days.
-          </NegativeText>{' '}
-          This is may not prove to be a significant problem, but certainly
-          something to keep an eye on. Some factors in this drop include:
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            This account's engagement has grown {trendChange} over the past 30
-            days.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready to expand their usage - or become a key advocate for your
-          business. Their growth is coming from:
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on. Some factors in this drop include:`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business. Their growth is coming from:`,
       stable: () =>
         'Their engagement has remained stable over the last 30-days.'
     }
   },
   undefined: {
     high: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            While this account remains one of your most engaged, its overall
-            engagement has dropped {trendChange} over the past 30-days.
-          </NegativeText>{' '}
-          This is may not prove to be a significant problem, but certainly
-          something to keep an eye on.
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            This account's engagement has grown {trendChange} over the past 30
-            days.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready to expand their usage - or become a key advocate for your
-          business.
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `While this account remains one of your most engaged, its overall engagement has dropped ${trendChange} over the past 30-days. This is may not prove to be a significant problem, but certainly something to keep an eye on.`,
+      increasing: ({ trendChange }) =>
+        `This account's engagement has grown ${trendChange} over the past 30 days. This growth is significant and indicates that this account might be ready to expand their usage - or become a key advocate for your business.`,
       stable: () =>
         'Their engagement has remained stable over the last 30-days.'
     },
     low: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            At the same time, their engagement seems to be heading in the wrong
-            direction.
-          </NegativeText>{' '}
-          In fact, its engagement has dropped {trendChange} over the past
-          30-days.
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            With that said, their engagement has grown {trendChange} over the
-            past month.
-          </PositiveText>{' '}
-          This growth is strong and is a good sign for the overall health of
-          this account.
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `At the same time, their engagement seems to be heading in the wrong direction. In fact, its engagement has dropped ${trendChange} over the past 30-days.`,
+      increasing: ({ trendChange }) =>
+        `With that said, their engagement has grown ${trendChange} over the past month. This growth is strong and is a good sign for the overall health of this account.`,
       stable: () => ''
     },
     medium: {
-      decreasing: ({ trendChange }) => (
-        <>
-          <NegativeText>
-            However this account's engagement has dropped {trendChange}
-          </NegativeText>{' '}
-          over the past 30-days - which is cause for some concern.
-        </>
-      ),
-      increasing: ({ trendChange }) => (
-        <>
-          <PositiveText>
-            The good news is that their engagement has grown {trendChange} over
-            the past month.
-          </PositiveText>{' '}
-          This growth is significant and indicates that this account might be
-          ready become one of your stars.
-        </>
-      ),
+      decreasing: ({ trendChange }) =>
+        `However this account's engagement has dropped ${trendChange} over the past 30-days - which is cause for some concern.`,
+      increasing: ({ trendChange }) =>
+        `The good news is that their engagement has grown ${trendChange} over the past month. This growth is significant and indicates that this account might be ready become one of your stars.`,
       stable: () => 'Its engagement has remained stable over the last 30-days.'
     }
   }
@@ -1056,6 +871,3 @@ const MostEngagingEventsNotUsed = ({ events }) => (
     engagement: <BulletList steps={events} />
   </Body>
 );
-
-const PositiveText = props => <strong css={{ color: '#5ec29f' }} {...props} />;
-const NegativeText = props => <strong css={{ color: '#E6455A' }} {...props} />;
