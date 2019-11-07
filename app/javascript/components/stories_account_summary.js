@@ -604,11 +604,18 @@ const activationState = activationRate => {
 };
 
 const activationText = ({ accountName, activation, tenure }) => {
-  if (['brandNew', 'mature'].includes(tenure)) {
+  if (['mature'].includes(tenure)) {
     return null;
   }
 
   return {
+    brandNew: {
+      few: 'it has not made a lot of progress toward Activation',
+      minority: 'they have made some progress toward becoming Activated',
+      majority: 'they are almost fully Activated',
+      complete:
+        'they are fully Activated - congratulations! They surely are set up for success'
+    },
     new: {
       few: 'it has not made a lot of progress toward Activation',
       minority: 'they have made some progress toward becoming Activated',
@@ -663,8 +670,11 @@ const LastActiveUser = ({ lastSeen, user }) => {
 };
 
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
-  const text = stepsText({ activation, tenure })(incompleteSteps);
-  if (!text) return null;
+  if (activation === 'complete' || ['mature', 'brandNew'].includes(tenure)) {
+    return null;
+  }
+
+  const text = stepsText[tenure][activation](incompleteSteps);
 
   return (
     <Body>
@@ -675,61 +685,50 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
   );
 };
 
-const stepsText = ({ activation, tenure }) => {
-  if (
-    activation === 'complete' ||
-    ['mature', 'undefined', 'brandNew'].includes(tenure)
-  ) {
-    return () => '';
+const stepsText = {
+  new: {
+    few: steps => [
+      'They need to complete these actions to become fully Activated:',
+      steps,
+      'Work with them to get these items done.'
+    ],
+    minority: steps => ['Work with them to complete: ', steps],
+    majority: steps => ['Work with them to complete their final steps:', steps]
+  },
+  young: {
+    few: steps => [
+      'They need to complete these steps to become fully Activated:',
+      steps,
+      'This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
+    ],
+    minority: steps => [
+      'To get them to a good place (and set your mind at ease), work with them to complete:',
+      steps
+    ],
+    majority: steps => [
+      'Work with them to complete their final steps:',
+      steps,
+      'There is a bright light at the end of this tunnel.'
+    ]
+  },
+  undefined: {
+    few: steps => [
+      'They need to complete these actions to become fully Activated:',
+      steps,
+      'Work with them to get these items done. Remember - be tough, but fair.'
+    ],
+    minority: steps => [
+      'Work with them to complete',
+      steps,
+      'Congratulate them on their efforts and encourage them to keep moving.'
+    ],
+    majority: steps => [
+      'Their success (and yours) is within reach. Work with them to complete their final steps:',
+      steps
+    ],
+    complete: () =>
+      'A tip of the hat - to both you and them - is in order. They are surely set up for success.'
   }
-  return {
-    new: {
-      few: steps => [
-        'They need to complete these actions to become fully Activated:',
-        steps,
-        'Work with them to get these items done.'
-      ],
-      minority: steps => ['Work with them to complete: ', steps],
-      majority: steps => [
-        'Work with them to complete their final steps:',
-        steps
-      ]
-    },
-    young: {
-      few: steps => [
-        'They need to complete these steps to become fully Activated:',
-        steps,
-        'This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
-      ],
-      minority: steps => [
-        'To get them to a good place (and set your mind at ease), work with them to complete:',
-        steps
-      ],
-      majority: steps => [
-        'Work with them to complete their final steps:',
-        steps,
-        'There is a bright light at the end of this tunnel.'
-      ]
-    },
-    undefined: {
-      few: steps => [
-        'They need to complete these actions to become fully Activated:',
-        steps,
-        'Work with them to get these items done. Remember - be tough, but fair.'
-      ],
-      minority: steps => [
-        'Work with them to complete',
-        steps,
-        'Congratulate them on their efforts and encourage them to keep moving.'
-      ],
-      majority: steps => [
-        'Their success (and yours) is within reach. Work with them to complete their final steps:',
-        steps
-      ],
-      complete: () =>
-        'A tip of the hat - to both you and them - is in order. They are surely set up for success.'
-    }
-  }[tenure][activation];
 };
 
 const eventsText = ({ activity }) =>
