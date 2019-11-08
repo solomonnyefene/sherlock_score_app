@@ -136,7 +136,7 @@ export const AccountEngagementStory = ({
         mostEngagingEventsUsed.length > 0 && (
           <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
         )}
-      {eventsUsedLess && eventsUsedLess.length && (
+      {eventsUsedLess && eventsUsedLess.length > 0 && (
         <EventsUsedLess events={eventsUsedLess} />
       )}
       {trend !== 'stable' &&
