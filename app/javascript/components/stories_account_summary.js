@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
+import moment from 'moment';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
 import Subheading from 'components/subheading';
-import moment from 'moment';
 import { AccountEngagementStory } from './account_engagement_story';
 import { BulletList } from 'components/bullet_list';
 import { Steps } from './stories_steps';
@@ -451,7 +451,10 @@ const inactiveHeader = {
   },
   mature: {
     inactive: ({ accountName, lastSeen }) =>
-      `The bad news is that ${accountName} has not been active since ${lastSeen}.`,
+      `The bad news is that ${accountName} has not been active since ${moment(
+        lastSeen,
+        'YYYY-MM-DD'
+      ).format('MMMM DD, YYYY')}.`,
     stagnant: 'You should definitely be worried about this account.',
     drifting: () => 'This is a grave situation indeed.',
     dormant: () =>
