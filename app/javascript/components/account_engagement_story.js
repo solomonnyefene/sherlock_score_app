@@ -133,7 +133,7 @@ export const AccountEngagementStory = ({
       />
       {userTrend === 'growing' &&
         mostEngagingEventsUsed &&
-        mostEngagingEventsUsed.length && (
+        mostEngagingEventsUsed.length > 0 && (
           <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
         )}
       {eventsUsedLess && eventsUsedLess.length && (
@@ -141,7 +141,7 @@ export const AccountEngagementStory = ({
       )}
       {trend !== 'stable' &&
         mostEngagingEventsNotUsed &&
-        mostEngagingEventsNotUsed.length && (
+        mostEngagingEventsNotUsed.length > 0 && (
           <MostEngagingEventsNotUsed events={mostEngagingEventsNotUsed} />
         )}
       <Summary
@@ -646,7 +646,7 @@ const AdoptionRateSentence = ({
     The account's all-time adoption rate is{' '}
     {percentage(Number(adoptionRateAllTime))} and{' '}
     {percentage(Number(adoptionRateRecent))} over the last {scoreLookback} days.{' '}
-    {eventsNotTriggered && eventsNotTriggered.length && (
+    {eventsNotTriggered && eventsNotTriggered.length > 0 && (
       <>
         No one on the account has done the following events:
         <BulletList steps={eventsNotTriggered} />
@@ -705,7 +705,7 @@ const UserEngagementFeaturesText = ({ trend, disengagedUserFeatures }) => {
   if (trend !== 'decreasing') return null;
   return (
     <>
-      {disengagedUserFeatures && disengagedUserFeatures.length && (
+      {disengagedUserFeatures && disengagedUserFeatures.length > 0 && (
         <Body>
           They have stopped using the following features as much as they had
           been: <BulletList steps={disengagedUserFeatures} />
