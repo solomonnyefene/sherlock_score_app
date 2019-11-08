@@ -9,6 +9,8 @@ module Query
       adoption_rate_overall
       adoption_rate_recent
       event_count
+      event_usage_decreased
+      event_usage_increased
       frequency
       frequency_raw
       last_seen
@@ -224,7 +226,7 @@ module Query
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
 
-      if include?(:frequency, :frequency_raw)
+      if include?(:event_usage_decreased, :event_usage_increased, :frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
       end
 
@@ -398,6 +400,8 @@ module Query
       select << recently_engaged_events if include?(:recently_engaged_events)
       select << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
       select << most_engaging_events_used if include?(:most_engaging_events_used)
+      select << event_usage(:decreased) if include?(:event_usage_decreased)
+      select << event_usage(:increased) if include?(:event_usage_increased)
 
       select
     end
@@ -674,6 +678,50 @@ module Query
 
     def events_not_triggered
       'events_not_triggered'
+    end
+
+    def event_usage(direction = :decreased)
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      @args << today - lookback
+      @args << today
+      @args << @options[:profile_id]
+      @args << @options[:group_id]
+      @args << today - @options[:lookback] - lookback
+      @args << today - @options[:lookback]
+      %[(SELECT
+          GROUP_CONCAT(name ORDER BY movement #{direction == :decreased ? 'ASC' : 'DESC'})
+        FROM (
+          SELECT
+            (IFNULL(current.total, 0) - IFNULL(previous.total, 0)) / IFNULL(previous.total, 0) AS movement,
+            current.name
+          FROM (
+            SELECT IFNULL(sum(count), 0) total, event_id, name
+            FROM user_event_counts_by_day
+              INNER JOIN profile_users USING (user_id)
+              INNER JOIN user_groups USING (user_id)
+              LEFT JOIN events ON event_id = events.id
+            WHERE profile_id = ?
+              AND group_id = ?
+              AND days_since_epoch between ? and ?
+            GROUP BY event_id, name
+          ) AS current
+          LEFT JOIN (
+            SELECT IFNULL(sum(count), 0) total, event_id, name
+            FROM user_event_counts_by_day
+              INNER JOIN profile_users USING (user_id)
+              INNER JOIN user_groups USING (user_id)
+              LEFT JOIN events ON event_id = events.id
+            WHERE profile_id = ?
+              AND group_id = ?
+              AND days_since_epoch between ? and ?
+            GROUP BY event_id, name
+          ) AS previous USING (event_id)
+        ) event_usage
+        WHERE movement IS NOT NULL
+          #{'AND movement < -0.3' if direction == :decreased}
+          #{'AND movement > 0.3' if direction == :increased}
+      ) event_usage_#{direction}]
     end
 
     def most_engaging_events_not_used

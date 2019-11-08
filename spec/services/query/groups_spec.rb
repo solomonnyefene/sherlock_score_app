@@ -2916,4 +2916,52 @@ RSpec.describe Query::Groups do
 
     it { should eq [{ 'score_change_percentage_30d' => 0.5000000372529024 }] }
   end
+
+  describe 'event_usage_decreased' do
+    let!(:group) { fixtures.group('test') }
+    let!(:user) do
+      fixtures
+        .user('1')
+        .events_by_day(visited_site: [0, -7, -8], page_view: [-7])
+        .group(group)
+        .profiles(profile)
+    end
+
+    subject do
+      factory.groups(
+        group_id: group.id,
+        lookback: 7,
+        profile_id: profile.id,
+        include: {
+          event_usage_decreased: true
+        }
+      ).all
+    end
+
+    it { should eq [{ 'event_usage_decreased' => 'visited_site' }] }
+  end
+
+  describe 'event_usage_increased' do
+    let!(:group) { fixtures.group('test') }
+    let!(:user) do
+      fixtures
+        .user('1')
+        .events_by_day(visited_site: [0, -6, -8], page_view: [0])
+        .group(group)
+        .profiles(profile)
+    end
+
+    subject do
+      factory.groups(
+        group_id: group.id,
+        lookback: 7,
+        profile_id: profile.id,
+        include: {
+          event_usage_increased: true
+        }
+      ).all
+    end
+
+    it { should eq [{ 'event_usage_increased' => 'visited_site' }] }
+  end
 end
