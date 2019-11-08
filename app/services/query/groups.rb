@@ -735,13 +735,17 @@ module Query
         include: {
           email: true,
           group_id: true,
-          name: true
+          name: true,
+          score_change: true
         }
       )
 
       @args.concat(users.args)
       %[LEFT JOIN (
-          SELECT GROUP_CONCAT(IF(name IS NULL OR name = '', email, name)) recently_engaged_user_list, group_id
+          SELECT
+            GROUP_CONCAT(
+              IF(name IS NULL OR name = '', email, name) ORDER BY score_change DESC
+            ) recently_engaged_user_list, group_id
           FROM (#{users.sql}) u
           GROUP BY group_id
         ) recently_engaged_users_by_group ON recently_engaged_users_by_group.group_id = groups.id]
@@ -762,13 +766,17 @@ module Query
         include: {
           email: true,
           group_id: true,
-          name: true
+          name: true,
+          score_change: true
         }
       )
 
       @args.concat(users.args)
       %[LEFT JOIN (
-          SELECT GROUP_CONCAT(IF(name IS NULL OR name = '', email, name)) recently_disengaged_user_list, group_id
+          SELECT
+            GROUP_CONCAT(
+              IF(name IS NULL OR name = '', email, name) ORDER BY score_change DESC
+            ) recently_disengaged_user_list, group_id
           FROM (#{users.sql}) u
           GROUP BY group_id
         ) recently_disengaged_users_by_group ON recently_disengaged_users_by_group.group_id = groups.id]

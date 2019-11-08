@@ -2735,7 +2735,7 @@ RSpec.describe Query::Groups do
         ).map(&:symbolize_keys).first[:recently_engaged_user_list]
       end
 
-      it { should eq 'Engaged User,another@example.com' }
+      it { should eq 'another@example.com,Engaged User' }
     end
 
     describe 'recently_disengaged_user_list' do
