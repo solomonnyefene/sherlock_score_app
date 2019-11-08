@@ -9,6 +9,10 @@ export const AccountEngagementStory = () => (
     activeUsersList={array('Active Users List', ['Larry Page', 'Sergey Brin'])}
     adoptionRateAllTime={number('Adoption Rate - All time', 0.2)}
     adoptionRateRecent={number('Adoption Rate - Recent', 0.2)}
+    engagedUserFeatures={array(' Newly Engaged User Features', [
+      'connected to segment',
+      'segment saved'
+    ])}
     disengagedUserFeatures={array(' Newly Disengaged User Features', [
       'connected to segment',
       'segment saved'

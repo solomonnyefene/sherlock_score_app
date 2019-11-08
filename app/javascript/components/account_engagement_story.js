@@ -63,6 +63,7 @@ export const AccountEngagementStory = ({
   activeUserIncrease = 0,
   adoptionRateAllTime,
   adoptionRateRecent,
+  engagedUserFeatures = [],
   disengagedUserFeatures = [],
   eventsNotTriggered = [],
   eventsUsedLess = [],
@@ -124,10 +125,12 @@ export const AccountEngagementStory = ({
       )}
       <UserEngagementSentences
         {...{
+          engagedUserFeatures,
           disengagedUserFeatures,
           eventsNotTriggered,
           recentlyDisengagedUsers,
           recentlyEngagedUsers,
+          userTrend,
           trend
         }}
       />
@@ -659,10 +662,12 @@ const AdoptionRateSentence = ({
 );
 
 const UserEngagementSentences = ({
+  engagedUserFeatures,
   disengagedUserFeatures,
   eventsNotTriggered,
   recentlyDisengagedUsers,
   recentlyEngagedUsers,
+  userTrend,
   trend
 }) =>
   trend !== 'stable' && (
@@ -677,6 +682,8 @@ const UserEngagementSentences = ({
       <UserEngagementFeaturesText
         {...{
           trend,
+          userTrend,
+          engagedUserFeatures,
           disengagedUserFeatures
         }}
       />
@@ -704,18 +711,36 @@ const UserEngagementText = ({
   );
 };
 
-const UserEngagementFeaturesText = ({ trend, disengagedUserFeatures }) => {
-  if (trend !== 'decreasing') return null;
-  return (
-    <>
-      {disengagedUserFeatures && disengagedUserFeatures.length > 0 && (
-        <Body>
-          They have stopped using the following features as much as they had
-          been: <BulletList steps={disengagedUserFeatures} />
-        </Body>
-      )}
-    </>
-  );
+const UserEngagementFeaturesText = ({
+  trend,
+  userTrend,
+  engagedUserFeatures,
+  disengagedUserFeatures
+}) => {
+  return {
+    growing: (
+      <>
+        {engagedUserFeatures && engagedUserFeatures.length > 0 && (
+          <Body>
+            They have started using these features at a greater rate:
+            <BulletList steps={engagedUserFeatures} />
+          </Body>
+        )}
+      </>
+    ),
+    shrinking: (
+      <>
+        {trend === 'decreasing' &&
+          disengagedUserFeatures &&
+          disengagedUserFeatures.length > 0 && (
+            <Body>
+              They have stopped using the following features as much as they had
+              been: <BulletList steps={disengagedUserFeatures} />
+            </Body>
+          )}
+      </>
+    )
+  }[userTrend];
 };
 
 const Summary = ({ engagement, mostEngagedUserName, tenure, trend }) => (
