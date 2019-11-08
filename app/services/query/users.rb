@@ -818,27 +818,27 @@ module Query
     # Private: Define a filter for recently engaged users.
     #
     #          A user is recently engaged if their score has changed
-    #          positively over 0.29.
+    #          positively over 0.1.
     #
     # Returns String
     def recently_engaged
       %[(IF(
         user_calculations.score_change IS NULL,
         FALSE,
-        user_calculations.score_change > 0.29))]
+        user_calculations.score_change >= 0.1))]
     end
 
     # Private: Define a filter for recently disengaged users.
     #
     #          A user is recently disengaged if their score has changed
-    #          negatively 0.29 or less.
+    #          negatively 0.1 or less.
     #
     # Returns String
     def recently_disengaged
       %[(IF(
         user_calculations.score_change IS NULL,
         FALSE,
-        user_calculations.score_change < 0.29))]
+        user_calculations.score_change <= -0.1))]
     end
 
     def display_name_sql
