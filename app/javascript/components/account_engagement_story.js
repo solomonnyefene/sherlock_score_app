@@ -464,7 +464,7 @@ const trendText = {
           of this account. Their growth is due to:
         </>
       ),
-      stable: () => ''
+      stable: () => 'Its engagement has remained stable over the past 30-days.'
     },
     medium: {
       decreasing: ({ trendChange }) => (
