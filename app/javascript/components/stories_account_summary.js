@@ -748,7 +748,7 @@ const LastActiveUser = ({ lastSeen, user }) => {
 };
 
 const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
-  if (activation === 'complete' || ['mature', 'brandNew'].includes(tenure)) {
+  if (activation === 'complete' || ['mature'].includes(tenure)) {
     return null;
   }
 
@@ -764,6 +764,15 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
 };
 
 const stepsText = {
+  brandNew: {
+    few: steps => [
+      'They need to complete these actions to become fully Activated:',
+      steps,
+      'Work with them to get these items done.'
+    ],
+    minority: steps => ['Work with them to complete: ', steps],
+    majority: steps => ['Work with them to complete their final steps:', steps]
+  },
   new: {
     few: steps => [
       'They need to complete these actions to become fully Activated:',
