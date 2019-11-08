@@ -28,6 +28,9 @@ import { percentage } from 'util/format';
 // eventsNotTriggered        - An Array of strings representing the events not
 //                             triggered by any user in an account during the
 //                             current scoring period.
+// eventsUsedLess            - An Array of Strings for the events that had a drop
+//                             in usage of at least 30% compared to the last
+//                             period.
 // mostEngagedUserName       - A String for the name of the most engaged user.
 // mostEngagingEventsNotUsed - An Array of up to 5 Strings for the most engaging
 //                             events that haven't been used by the current
@@ -62,6 +65,7 @@ export const AccountEngagementStory = ({
   adoptionRateRecent,
   disengagedUserFeatures = [],
   eventsNotTriggered = [],
+  eventsUsedLess = [],
   monthsSinceFirstSeen,
   mostEngagedUserName,
   mostEngagingEventsNotUsed = [],
@@ -132,6 +136,9 @@ export const AccountEngagementStory = ({
         mostEngagingEventsUsed.length && (
           <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
         )}
+      {eventsUsedLess && eventsUsedLess.length && (
+        <EventsUsedLess events={eventsUsedLess} />
+      )}
       {trend !== 'stable' &&
         mostEngagingEventsNotUsed &&
         mostEngagingEventsNotUsed.length && (
@@ -499,9 +506,9 @@ const trendText = {
       decreasing: ({ trendChange }) => (
         <>
           While this account remains one of your most engaged, its overall
-          engagement has dropped {trendChange} over the past 30-days. This
-          may not prove to be a significant problem, but certainly something to
-          keep an eye on.
+          engagement has dropped {trendChange} over the past 30-days. This may
+          not prove to be a significant problem, but certainly something to keep
+          an eye on.
         </>
       ),
       increasing: ({ trendChange }) => (
@@ -990,5 +997,12 @@ const MostEngagingEventsNotUsed = ({ events }) => (
     No one on the account has ever used some of your most important features.
     Try to get them to use the following features to drive even higher
     engagement: <BulletList steps={events} />
+  </Body>
+);
+
+const EventsUsedLess = ({ events }) => (
+  <Body>
+    They have stopped using the following features as much as they had been:
+    <BulletList steps={events} />
   </Body>
 );
