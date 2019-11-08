@@ -5,7 +5,7 @@ import Subheading from './subheading';
 import { BulletList } from './bullet_list';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
-import { percentage } from 'util/format';
+import { round, percentage } from 'util/format';
 
 // Public: Outputs the engagement story for an account in natural language.
 //
@@ -284,7 +284,10 @@ const introChoices = {
   },
   mature: {
     low: monthsSinceFirstSeen =>
-      `one of your least engaged, mature accounts. They have been with you for ${monthsSinceFirstSeen} months, but we are concerned with their engagement level.`,
+      `one of your least engaged, mature accounts. They have been with you for ${round(
+        monthsSinceFirstSeen,
+        0
+      )} months, but we are concerned with their engagement level.`,
     medium: () => 'a solid mature, account.',
     high: () =>
       'one of your most engaged, mature accounts - the true backbone of a SaaS business!'
