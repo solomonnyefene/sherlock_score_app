@@ -347,7 +347,7 @@ const trendText = {
       ),
       increasing: ({ trendChange }) => (
         <>
-          Over the past 7-days, this account's engagement has grown
+          Over the past 7-days, this account's engagement has grown{' '}
           {trendChange}. This growth is significant and indicates that this
           account might be ready become one of your stronger accounts. Their
           growth is due to:
@@ -358,14 +358,13 @@ const trendText = {
     medium: {
       decreasing: ({ trendChange }) => (
         <>
-          However this account's engagement has dropped
-          {trendChange} over the past 7-days - which is cause for some concern.
-          Some factors include:
+          However this account's engagement has dropped {trendChange} over the
+          past 7-days - which is cause for some concern. Some factors include:
         </>
       ),
       increasing: ({ trendChange }) => (
         <>
-          Over the past 7-days, this account's engagement has grown
+          Over the past 7-days, this account's engagement has grown{' '}
           {trendChange}. This growth is significant and indicates that this
           account might be ready to become one of your stars. Their growth is
           due to:
@@ -526,15 +525,15 @@ const trendText = {
       decreasing: ({ trendChange }) => (
         <>
           At the same time, their engagement seems to be heading in the wrong
-          direction. In fact, its engagement has dropped ${trendChange} over the
+          direction. In fact, its engagement has dropped {trendChange} over the
           past 30-days.
         </>
       ),
       increasing: ({ trendChange }) => (
         <>
-          With that said, their engagement has grown ${trendChange} over the
-          past month. This growth is strong and is a good sign for the overall
-          health of this account.
+          With that said, their engagement has grown {trendChange} over the past
+          month. This growth is strong and is a good sign for the overall health
+          of this account.
         </>
       ),
       stable: () => ''
@@ -542,13 +541,13 @@ const trendText = {
     medium: {
       decreasing: ({ trendChange }) => (
         <>
-          However this account's engagement has dropped ${trendChange} over the
+          However this account's engagement has dropped {trendChange} over the
           past 30-days - which is cause for some concern.
         </>
       ),
       increasing: ({ trendChange }) => (
         <>
-          The good news is that their engagement has grown ${trendChange} over
+          The good news is that their engagement has grown {trendChange} over
           the past month. This growth is significant and indicates that this
           account might be ready become one of your stars.
         </>
