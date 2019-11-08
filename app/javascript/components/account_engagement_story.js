@@ -905,7 +905,8 @@ const summaryText = {
         'Stay in touch and be sure this drop does not become epidemic!'
       ],
       increasing: () => [
-        'Overall, we are supremely impressed with this account and you would do well to pay attention to how and why they use your product so that you can create more accounts in this mold! They should be one of your top advocates!'
+        'Overall, we are supremely impressed with this account.',
+        'You would do well to pay attention to how and why they use your product so that you can create more accounts in this mold! They should be one of your top advocates!'
       ],
       stable: () => [
         'Overall, this is one of your strongest accounts. ',
