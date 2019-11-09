@@ -15,7 +15,8 @@ import { round, percentage } from 'util/format';
 // accountName               - A String for the account name.
 // activeUserIncrease        - An Integer of the change in active user count since
 //                             the last period. The value is the result of the
-//                             equation `active_users_current_period - active_users_last_period`.
+//                             equation
+//                             `active_users_current_period - active_users_last_period`.
 //                             This means that a positive number is an increase in
 //                             active users and a negative number represents a
 //                             decrease in active users.
@@ -23,14 +24,15 @@ import { round, percentage } from 'util/format';
 //                             started tracking this account.
 // adoptionRateRecent        - A Float for the adoption rate of scored events for
 //                             the scoring period.
-// disengagedUserFeatures    - An Array of Strings containing the features recently
-//                             disengaged users stopped using.
+// eventUsageDecreased       - An Array of Strings for the events that were used at
+//                             least 30% less in the current period vs the last
+//                             period.
+// eventUsageIncreased       - An Array of Strings for the events that were used at
+//                             least 30% more in the current period vs the last
+//                             period.
 // eventsNotTriggered        - An Array of strings representing the events not
 //                             triggered by any user in an account during the
 //                             current scoring period.
-// eventsUsedLess            - An Array of Strings for the events that had a drop
-//                             in usage of at least 30% compared to the last
-//                             period.
 // mostEngagedUserName       - A String for the name of the most engaged user.
 // mostEngagingEventsNotUsed - An Array of up to 5 Strings for the most engaging
 //                             events that haven't been used by the current
@@ -63,10 +65,9 @@ export const AccountEngagementStory = ({
   activeUserIncrease = 0,
   adoptionRateAllTime,
   adoptionRateRecent,
-  engagedUserFeatures = [],
-  disengagedUserFeatures = [],
+  eventUsageDecreased,
+  eventUsageIncreased,
   eventsNotTriggered = [],
-  eventsUsedLess = [],
   monthsSinceFirstSeen,
   mostEngagedUserName,
   mostEngagingEventsNotUsed = [],
@@ -123,15 +124,18 @@ export const AccountEngagementStory = ({
           }}
         />
       )}
-      <UserEngagementSentences
+      <UserEngagementText
         {...{
-          engagedUserFeatures,
-          disengagedUserFeatures,
-          eventsNotTriggered,
           recentlyDisengagedUsers,
           recentlyEngagedUsers,
-          userTrend,
-          trend
+          userTrend
+        }}
+      />
+      <EventUsageChange
+        {...{
+          eventUsageDecreased,
+          eventUsageIncreased,
+          userTrend
         }}
       />
       {userTrend === 'growing' &&
@@ -139,9 +143,6 @@ export const AccountEngagementStory = ({
         mostEngagingEventsUsed.length > 0 && (
           <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
         )}
-      {eventsUsedLess && eventsUsedLess.length > 0 && (
-        <EventsUsedLess events={eventsUsedLess} />
-      )}
       {trend !== 'stable' &&
         mostEngagingEventsNotUsed &&
         mostEngagingEventsNotUsed.length > 0 && (
@@ -661,40 +662,12 @@ const AdoptionRateSentence = ({
   </Body>
 );
 
-const UserEngagementSentences = ({
-  engagedUserFeatures,
-  disengagedUserFeatures,
-  eventsNotTriggered,
-  recentlyDisengagedUsers,
-  recentlyEngagedUsers,
-  userTrend,
-  trend
-}) =>
-  trend !== 'stable' && (
-    <>
-      <UserEngagementText
-        {...{
-          recentlyDisengagedUsers,
-          recentlyEngagedUsers,
-          trend
-        }}
-      />
-      <UserEngagementFeaturesText
-        {...{
-          trend,
-          userTrend,
-          engagedUserFeatures,
-          disengagedUserFeatures
-        }}
-      />
-    </>
-  );
-
 const UserEngagementText = ({
   recentlyDisengagedUsers,
   recentlyEngagedUsers,
   trend
 }) => {
+  if (trend === 'stable') return null;
   const users = {
     decreasing: recentlyDisengagedUsers,
     increasing: recentlyEngagedUsers
@@ -711,35 +684,28 @@ const UserEngagementText = ({
   );
 };
 
-const UserEngagementFeaturesText = ({
-  trend,
-  userTrend,
-  engagedUserFeatures,
-  disengagedUserFeatures
+const EventUsageChange = ({
+  eventUsageDecreased,
+  eventUsageIncreased,
+  userTrend
 }) => {
   return {
-    growing: (
-      <>
-        {engagedUserFeatures && engagedUserFeatures.length > 0 && (
-          <Body>
-            They have started using these features at a greater rate:
-            <BulletList steps={engagedUserFeatures} />
-          </Body>
-        )}
-      </>
-    ),
-    shrinking: (
-      <>
-        {trend === 'decreasing' &&
-          disengagedUserFeatures &&
-          disengagedUserFeatures.length > 0 && (
-            <Body>
-              They have stopped using the following features as much as they had
-              been: <BulletList steps={disengagedUserFeatures} />
-            </Body>
-          )}
-      </>
-    )
+    growing:
+      eventUsageIncreased && eventUsageIncreased.length ? (
+        <Body>
+          They have started using these features at a greater rate:
+          <BulletList steps={eventUsageIncreased} />
+        </Body>
+      ) : null,
+    shrinking:
+      eventUsageDecreased && eventUsageDecreased.length ? (
+        <Body>
+          They have stopped using the following features as much as they had
+          been:
+          <BulletList steps={eventUsageDecreased} />
+        </Body>
+      ) : null,
+    stable: null
   }[userTrend];
 };
 
@@ -1025,12 +991,5 @@ const MostEngagingEventsNotUsed = ({ events }) => (
     No one on the account has ever used some of your most important features.
     Try to get them to use the following features to drive even higher
     engagement: <BulletList steps={events} />
-  </Body>
-);
-
-const EventsUsedLess = ({ events }) => (
-  <Body>
-    They have stopped using the following features as much as they had been:
-    <BulletList steps={events} />
   </Body>
 );

@@ -27,6 +27,12 @@ import { track } from 'util/track';
 //                             started tracking this account.
 // adoptionRateRecent        - A Float for the adoption rate of scored events for the
 //                             scoring period.
+// eventUsageDecreased       - An Array of Strings for the events that were used at
+//                             least 30% less in the current period vs the last
+//                             period.
+// eventUsageIncreased       - An Array of Strings for the events that were used at
+//                             least 30% more in the current period vs the last
+//                             period.
 // eventsNotTriggered        - An Array of Strings representing scored events that
 //                             weren't triggered by an user in this account during
 //                             the current scoring period.
@@ -69,6 +75,8 @@ export const StoriesAccountSummary = ({
   activeUserIncrease,
   adoptionRateAllTime,
   adoptionRateRecent,
+  eventUsageDecreased,
+  eventUsageIncreased,
   eventsNotTriggered,
   firstSeen,
   incompleteSteps,
@@ -154,6 +162,8 @@ export const StoriesAccountSummary = ({
                         activeUserIncrease,
                         adoptionRateAllTime,
                         adoptionRateRecent,
+                        eventUsageDecreased,
+                        eventUsageIncreased,
                         eventsNotTriggered,
                         monthsSinceFirstSeen,
                         mostEngagedUserName,

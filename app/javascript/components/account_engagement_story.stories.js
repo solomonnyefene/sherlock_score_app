@@ -9,13 +9,13 @@ export const AccountEngagementStory = () => (
     activeUsersList={array('Active Users List', ['Larry Page', 'Sergey Brin'])}
     adoptionRateAllTime={number('Adoption Rate - All time', 0.2)}
     adoptionRateRecent={number('Adoption Rate - Recent', 0.2)}
-    engagedUserFeatures={array(' Newly Engaged User Features', [
+    eventUsageDecreased={array('Event Usage Decreased', [
       'connected to segment',
       'segment saved'
     ])}
-    disengagedUserFeatures={array(' Newly Disengaged User Features', [
-      'connected to segment',
-      'segment saved'
+    eventUsageIncreased={array('Event Usage Increased', [
+      'alert triggered - Slack',
+      'Score changed'
     ])}
     eventsNotTriggered={array('Events not triggered', [
       'connected to segment',

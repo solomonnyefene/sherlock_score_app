@@ -53,6 +53,8 @@ const StoriesSummary = ({
         activeUserIncrease: data.active_user_increase,
         adoptionRateAllTime: data.adoption_rate_all_time,
         adoptionRateRecent: data.adoption_rate_recent,
+        eventUsageDecreased: data.event_usage_decreased,
+        eventUsageIncreased: data.event_usage_increased,
         eventsNotTriggered: data.events_not_triggered,
         firstSeen: data.first_seen,
         incompleteSteps: data.incomplete_steps,

@@ -7,6 +7,14 @@ export const StoriesAccountSummary = () => {
   const accountName = text('Account Name', 'Google Inc');
   const activationRate = number('Activation Rate', 0.5);
   const activeUserIncrease = number('Active User Increase', 10);
+  const eventUsageDecreased = array('Event Usage Decreased', [
+    'sign_up',
+    'connected to segment'
+  ]);
+  const eventUsageIncreased = array('Event Usage Increased', [
+    'alert triggered - slack',
+    'Dashboard viewed'
+  ]);
   const eventsNotTriggered = array('Events Not Triggered', [
     'connected to segment',
     'segment saved'
@@ -68,6 +76,8 @@ export const StoriesAccountSummary = () => {
         activeUserIncrease,
         adoptionRateAllTime: number('Adoption Rate - All Time', 0.7),
         adoptionRateRecent: number('Adoption Rate - Recent', 0.4),
+        eventUsageDecreased,
+        eventUsageIncreased,
         eventsNotTriggered,
         firstSeen,
         incompleteSteps,
