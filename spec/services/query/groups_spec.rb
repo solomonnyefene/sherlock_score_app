@@ -2938,7 +2938,7 @@ RSpec.describe Query::Groups do
       ).all
     end
 
-    it { should eq [{ 'event_usage_decreased' => 'visited_site' }] }
+    it { should eq [{ 'event_usage_decreased' => 'page_view,visited_site' }] }
   end
 
   describe 'event_usage_increased' do
@@ -2962,6 +2962,6 @@ RSpec.describe Query::Groups do
       ).all
     end
 
-    it { should eq [{ 'event_usage_increased' => 'visited_site' }] }
+    it { should eq [{ 'event_usage_increased' => 'page_view,visited_site' }] }
   end
 end

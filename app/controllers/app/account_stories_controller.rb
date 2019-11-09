@@ -7,6 +7,7 @@ module App
         @account = query.groups(
           adoption_lookback: score.lookback,
           group_id: params[:id],
+          lookback: score.lookback,
           profile_id: score.id,
           include: {
             activation_rate: true,
@@ -14,6 +15,8 @@ module App
             active_users_last_period: true,
             adoption_rate_overall: true,
             adoption_rate_recent: true,
+            event_usage_decreased: gate_slow_queries,
+            event_usage_increased: gate_slow_queries,
             events_not_triggered: true,
             first_seen: true,
             incomplete_steps: true,

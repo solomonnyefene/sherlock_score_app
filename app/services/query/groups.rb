@@ -400,8 +400,8 @@ module Query
       select << recently_engaged_events if include?(:recently_engaged_events)
       select << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
       select << most_engaging_events_used if include?(:most_engaging_events_used)
-      select << event_usage(:decreased) if include?(:event_usage_decreased)
-      select << event_usage(:increased) if include?(:event_usage_increased)
+      select << 'event_usage_decreased' if include?(:event_usage_decreased)
+      select << 'event_usage_increased' if include?(:event_usage_increased)
 
       select
     end
@@ -568,6 +568,14 @@ module Query
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
       joins << recently_engaged_events_join if include?(:recently_engaged_events)
 
+      if include?(:event_usage_decreased)
+        joins << "LEFT JOIN #{event_usage(:decreased)} ON event_usage_decreased.group_id = groups.id"
+      end
+
+      if include?(:event_usage_increased)
+        joins << "LEFT JOIN #{event_usage(:increased)} ON event_usage_increased.group_id = groups.id"
+      end
+
       joins
     end
 
@@ -682,45 +690,50 @@ module Query
 
     def event_usage(direction = :decreased)
       @args << @options[:profile_id]
-      @args << @options[:group_id]
       @args << today - lookback
       @args << today
       @args << @options[:profile_id]
-      @args << @options[:group_id]
       @args << today - @options[:lookback] - lookback
       @args << today - @options[:lookback]
       %[(SELECT
-          GROUP_CONCAT(name ORDER BY movement #{direction == :decreased ? 'ASC' : 'DESC'})
+          GROUP_CONCAT(name ORDER BY movement #{direction == :decreased ? 'ASC' : 'DESC'}) AS event_usage_#{direction},
+          group_id
         FROM (
           SELECT
-            (IFNULL(current.total, 0) - IFNULL(previous.total, 0)) / IFNULL(previous.total, 0) AS movement,
-            current.name
+            IF(IFNULL(previous.total, 0) = 0 AND current.total > 0,
+               1,
+               IF(IFNULL(current.total, 0) = 0 AND previous.total > 0,
+                  -1,
+                  (current.total - previous.total) / previous.total
+               )
+            ) AS movement,
+            IFNULL(current.name, previous.name) name,
+            IFNULL(current.group_id, previous.group_id) group_id
           FROM (
-            SELECT IFNULL(sum(count), 0) total, event_id, name
+            SELECT IFNULL(sum(count), 0) total, name, group_id
             FROM user_event_counts_by_day
               INNER JOIN profile_users USING (user_id)
               INNER JOIN user_groups USING (user_id)
               LEFT JOIN events ON event_id = events.id
             WHERE profile_id = ?
-              AND group_id = ?
               AND days_since_epoch between ? and ?
-            GROUP BY event_id, name
+            GROUP BY group_id, name
           ) AS current
-          LEFT JOIN (
-            SELECT IFNULL(sum(count), 0) total, event_id, name
+          #{direction == :increased ? 'LEFT' : 'RIGHT'} JOIN (
+            SELECT IFNULL(sum(count), 0) total, name, group_id
             FROM user_event_counts_by_day
               INNER JOIN profile_users USING (user_id)
               INNER JOIN user_groups USING (user_id)
               LEFT JOIN events ON event_id = events.id
             WHERE profile_id = ?
-              AND group_id = ?
               AND days_since_epoch between ? and ?
-            GROUP BY event_id, name
-          ) AS previous USING (event_id)
+            GROUP BY group_id, name
+          ) AS previous USING (group_id, name)
         ) event_usage
         WHERE movement IS NOT NULL
           #{'AND movement < -0.3' if direction == :decreased}
           #{'AND movement > 0.3' if direction == :increased}
+        GROUP BY group_id
       ) event_usage_#{direction}]
     end
 
