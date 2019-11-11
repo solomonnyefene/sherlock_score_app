@@ -461,10 +461,9 @@ const inactiveHeader = {
   },
   mature: {
     inactive: ({ accountName, lastSeen }) =>
-      `The bad news is that ${accountName} has not been active since ${moment(
-        lastSeen,
-        'YYYY-MM-DD'
-      ).format('MMMM DD, YYYY')}.`,
+      `The bad news is that ${accountName} has not been active since ${friendlyDate(
+        lastSeen
+      )}.`,
     stagnant: 'You should definitely be worried about this account.',
     drifting: () => 'This is a grave situation indeed.',
     dormant: () =>
@@ -532,7 +531,9 @@ const inactiveText = ({
         'At this stage in their maturity, this is a grave sign. ',
         `${
           lastActiveUser
-            ? `The last person to use your product was ${lastActiveUser} on ${lastSeen}. `
+            ? `The last person to use your product was ${lastActiveUser} on ${friendlyDate(
+                lastSeen
+              )}. `
             : ''
         }`,
         'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
@@ -570,17 +571,23 @@ const inactiveText = ({
         ' That might be a good place to start when trying to save this account.'
       ],
       stagnant: [
-        `They have not been active since ${lastSeen}. You should be hearing the sirens calling in the distance. `,
+        `They have not been active since ${friendlyDate(
+          lastSeen
+        )}. You should be hearing the sirens calling in the distance. `,
         <br />,
         <br />,
         `If you would like to save this account, you should probably reach out to
-        ${lastActiveUser} who was the last one active (on ${lastSeen}). `,
+        ${lastActiveUser} who was the last one active (on ${friendlyDate(
+          lastSeen
+        )}). `,
         <br />,
         <br />,
         "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
       ],
       drifting: [
-        `This account has not been active since ${lastSeen}. Surely a resurrection is in order. `,
+        `This account has not been active since ${friendlyDate(
+          lastSeen
+        )}. Surely a resurrection is in order. `,
         topEvents90Days && topEvents90Days.length ? (
           <>
             <br />
@@ -755,7 +762,7 @@ const LastActiveUser = ({ lastSeen, user }) => {
   return (
     <>
       The last user to be active was {user}
-      {lastSeen && ` on ${lastSeen}`}.
+      {lastSeen && ` on ${friendlyDate(lastSeen)}`}.
     </>
   );
 };
@@ -835,3 +842,5 @@ const eventsText = ({ activity }) =>
   activity === 'dormant'
     ? 'When this account was active, these were their favorite features: '
     : 'When they were active, their favorite events were: ';
+
+const friendlyDate = date => moment(date, 'YYYY-MM-DD').format('MMMM DD, YYYY');
