@@ -73,7 +73,7 @@
     "numeral": "^2.0.6",
     "postcss-loader": "^3.0.0",
     "postcss-smart-import": "^0.7.6",
-    "prettier": "^1.19.0",
+    "prettier": "^1.19.1",
     "prop-types": "^15.7.2",
     "query-string": "^6.8.3",
     "rc-collapse": "^1.10.2",
