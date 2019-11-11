@@ -17,15 +17,48 @@ import { track } from 'util/track';
 
 const USER = 'user';
 
+const sherlockOptions = [
+  {
+    label: 'Score',
+    value: 'score'
+  },
+  {
+    label: 'Activation',
+    value: 'activation'
+  },
+  {
+    label: 'Adoption - last 7 days',
+    value: 'recent_adoption'
+  },
+  {
+    label: 'Adoption - all time',
+    value: 'overall_adoption'
+  },
+  {
+    label: 'Tenure',
+    value: 'tenure'
+  }
+];
 const Segmentation = ({ scope, segmentId }) => {
   const traits = traitsStore.traits.alphabetize;
   const scopedTraits = traits.filter(item => item.scope === scope);
-  const traitOptions = scopedTraits
+  const filteredTraits = scopedTraits
     .filter(trait => !trait.name.startsWith('sherlock_'))
     .map(trait => ({
       value: trait.id,
       label: unescape(trait.name)
     }));
+
+  const traitOptions = [
+    {
+      label: 'SHERLOCK TRAITS',
+      options: sherlockOptions
+    },
+    {
+      label: 'CUSTOM TRAITS',
+      options: filteredTraits
+    }
+  ];
 
   const [trait, setTrait] = useState(null);
   const [active, setActive] = useState(true);
@@ -132,7 +165,8 @@ const Segmentation = ({ scope, segmentId }) => {
         <section className={styles.dataSection}>
           <header>
             <h5>
-              {response.total && response.total.toLocaleString('en')} trait value
+              {response.total && response.total.toLocaleString('en')} trait
+              value
               {response.total === 1 ? '' : 's'}
             </h5>
             <aside>
