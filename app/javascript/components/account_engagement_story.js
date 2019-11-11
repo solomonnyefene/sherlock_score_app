@@ -356,8 +356,7 @@ const trendText = {
         <>
           Over the past 7-days, this account's engagement has grown{' '}
           {trendChange}. This growth is significant and indicates that this
-          account might be ready become one of your stronger accounts. Their
-          growth is due to:
+          account might be ready become one of your stronger accounts.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last period.'
@@ -373,8 +372,7 @@ const trendText = {
         <>
           Over the past 7-days, this account's engagement has grown{' '}
           {trendChange}. This growth is significant and indicates that this
-          account might be ready to become one of your stars. Their growth is
-          due to:
+          account might be ready to become one of your stars.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last 7-days.'
@@ -391,8 +389,7 @@ const trendText = {
         <>
           This account's engagement has grown {trendChange} over the last
           period. This growth is significant and indicates that this account
-          might be ready to expand its usage. Clearly a future star. Their
-          growth is due to:
+          might be ready to expand its usage. Clearly a future star.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last period.'
@@ -411,8 +408,7 @@ const trendText = {
         <>
           However, this account's engagement has grown {trendChange} over the
           past month. This growth is significant and indicates that this account
-          might be ready to become one of your stronger accounts. Their growth
-          is due to:
+          might be ready to become one of your stronger accounts.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last month.'
@@ -428,7 +424,7 @@ const trendText = {
         <>
           This account's engagement has grown {trendChange} over the past month.
           This growth is significant and indicates that this account may indeed
-          be ready to become one of your stars. Their growth is due to:
+          be ready to become one of your stars.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last 30-days.'
@@ -445,8 +441,7 @@ const trendText = {
         <>
           This account's engagement has grown {trendChange} over the past 30
           days. This growth is significant and indicates that this account might
-          be ready to expand its usage. Clearly a future star. Their growth is
-          due to:
+          be ready to expand its usage. Clearly a future star.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last 30-days.'
@@ -465,7 +460,7 @@ const trendText = {
         <>
           With that said, their engagement has grown {trendChange} over the past
           month. This growth is strong and is a good sign for the overall health
-          of this account. Their growth is due to:
+          of this account.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the past 30-days.'
@@ -481,7 +476,7 @@ const trendText = {
         <>
           Their engagement has grown {trendChange} over the past month. This
           growth is significant and indicates that this account might be ready
-          become one of your stars. Their growth is due to:
+          become one of your stars.
         </>
       ),
       stable: () => 'Its engagement has remained stable over the last 30-days.'
