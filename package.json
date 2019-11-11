@@ -71,7 +71,7 @@
     "moment-timezone": "^0.5.27",
     "now": "^16.4.4",
     "numeral": "^2.0.6",
-    "postcss-loader": "^2.0.9",
+    "postcss-loader": "^3.0.0",
     "postcss-smart-import": "^0.7.6",
     "prettier": "^1.19.0",
     "prop-types": "^15.7.2",
