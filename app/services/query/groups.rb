@@ -689,52 +689,14 @@ module Query
     end
 
     def event_usage(direction = :decreased)
-      @args << @options[:profile_id]
-      @args << today - lookback
-      @args << today
-      @args << @options[:profile_id]
-      @args << today - @options[:lookback] - lookback
-      @args << today - @options[:lookback]
-      %[(SELECT
-          GROUP_CONCAT(name ORDER BY movement #{direction == :decreased ? 'ASC' : 'DESC'}) AS event_usage_#{direction},
-          group_id
-        FROM (
-          SELECT
-            IF(IFNULL(previous.total, 0) = 0 AND current.total > 0,
-               1,
-               IF(IFNULL(current.total, 0) = 0 AND previous.total > 0,
-                  -1,
-                  (current.total - previous.total) / previous.total
-               )
-            ) AS movement,
-            IFNULL(current.name, previous.name) name,
-            IFNULL(current.group_id, previous.group_id) group_id
-          FROM (
-            SELECT IFNULL(sum(count), 0) total, name, group_id
-            FROM user_event_counts_by_day
-              INNER JOIN profile_users USING (user_id)
-              INNER JOIN user_groups USING (user_id)
-              LEFT JOIN events ON event_id = events.id
-            WHERE profile_id = ?
-              AND days_since_epoch between ? and ?
-            GROUP BY group_id, name
-          ) AS current
-          #{direction == :increased ? 'LEFT' : 'RIGHT'} JOIN (
-            SELECT IFNULL(sum(count), 0) total, name, group_id
-            FROM user_event_counts_by_day
-              INNER JOIN profile_users USING (user_id)
-              INNER JOIN user_groups USING (user_id)
-              LEFT JOIN events ON event_id = events.id
-            WHERE profile_id = ?
-              AND days_since_epoch between ? and ?
-            GROUP BY group_id, name
-          ) AS previous USING (group_id, name)
-        ) event_usage
-        WHERE movement IS NOT NULL
-          #{'AND movement < -0.3' if direction == :decreased}
-          #{'AND movement > 0.3' if direction == :increased}
-        GROUP BY group_id
-      ) event_usage_#{direction}]
+      query = EventUsage.new(
+        direction: direction,
+        lookback: @options[:lookback],
+        profile_id: @options[:profile_id]
+      )
+      sql = query.sql
+      args.concat(query.args)
+      %[(#{sql}) AS event_usage_#{direction}]
     end
 
     def most_engaging_events_not_used
