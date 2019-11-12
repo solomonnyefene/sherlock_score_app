@@ -2455,7 +2455,7 @@ RSpec.describe Query::Groups do
 
     subject { factory.groups(params).first['top_events_90_days'] }
 
-    it { should eq 'page_view,signed_up' }
+    it { should eq 'signed_up,page_view' }
 
     describe 'with 6 events' do
       let!(:user) do
@@ -2473,7 +2473,7 @@ RSpec.describe Query::Groups do
           )
       end
 
-      it { should eq 'edited,created,page_view,signed_up,deleted' }
+      it { should eq 'signed_up,edited,created,page_view,deleted,invited' }
     end
 
     describe 'with no events' do

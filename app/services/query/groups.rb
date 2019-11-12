@@ -391,7 +391,7 @@ module Query
 
       select << "profile_ids" if include?(:profile_list)
       select << last_active_user_name if include?(:last_active_user_name)
-      select << top_events_90_days if include?(:top_events_90_days)
+      select << 'top_events_90_days' if include?(:top_events_90_days)
       select << top_events_all_time if include?(:top_events_all_time)
       select << most_engaged_user_name if include?(:most_engaged_user_name)
       select << newly_active_user_list if include?(:newly_active_user_list)
@@ -569,6 +569,8 @@ module Query
       joins << recently_engaged_user_list_join if include?(:recently_engaged_user_list)
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
       joins << recently_engaged_events_join if include?(:recently_engaged_events)
+
+      joins << top_events_90_days if include?(:top_events_90_days)
 
       joins
     end
@@ -953,25 +955,10 @@ module Query
     end
 
     def top_events_90_days
-      @args << @options[:profile_id]
-      %|
-        (
-          SELECT GROUP_CONCAT(name)
-          FROM (
-            SELECT name, SUM(count) count
-            FROM user_event_counts_by_day
-              INNER JOIN profile_users USING (user_id)
-              INNER JOIN user_groups USING (user_id)
-              INNER JOIN events ON event_id = events.id
-              INNER JOIN event_weights USING (event_id)
-            WHERE days_since_epoch >= #{today - 90}
-              AND event_weights.profile_id = ?
-            GROUP BY name
-            ORDER BY count DESC, name ASC
-            LIMIT 5
-          ) grouped_names
-        ) top_events_90_days
-      |
+      query = TopEventsNinetyDays.new(profile_id: @options[:profile_id])
+      @args.concat(query.args)
+      %[LEFT JOIN (#{query.sql}) top_events_90_days_join
+        ON top_events_90_days_join.group_id = groups.id]
     end
 
     def top_events_all_time
