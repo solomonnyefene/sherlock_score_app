@@ -167,6 +167,7 @@ CREATE TABLE group_calculations (
   events_not_triggered VARCHAR(250) DEFAULT NULL,
   event_usage_decreased VARCHAR(250) DEFAULT NULL,
   event_usage_increased VARCHAR(250) DEFAULT NULL,
+  top_events_90_days VARCHAR(250) DEFAULT NULL,
   PRIMARY KEY (profile_id, group_id)
 ) ENGINE=MyISAM;
 

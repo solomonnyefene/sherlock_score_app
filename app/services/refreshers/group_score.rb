@@ -8,6 +8,7 @@ module Refreshers
       super
       add_event_usage(:decreased)
       add_event_usage(:increased)
+      add_top_events_90_days
     end
 
     def scope
@@ -38,7 +39,7 @@ module Refreshers
     end
 
     def event_usage(direction = :decreased, args = [])
-      query = ::Query::EventUsage.new(
+      query = Query::EventUsage.new(
         direction: direction,
         lookback: score.lookback,
         profile_id: score.id
@@ -46,6 +47,31 @@ module Refreshers
       sql = query.sql
       args.concat(query.args)
       %[(#{sql}) AS event_usage_#{direction}]
+    end
+
+    def add_top_events_90_days
+      args = [score.id]
+      @connection.query(%[
+        INSERT INTO group_calculations (
+          profile_id,
+          group_id,
+          top_events_90_days
+        )
+        SELECT
+          ?,
+          groups.id AS group_id,
+          top_events_90_days
+        FROM groups
+          LEFT JOIN (#{top_events(score.id, args)}) events ON events.group_id = groups.id
+        ON DUPLICATE KEY UPDATE
+          top_events_90_days = VALUES(top_events_90_days)
+      ], *args)
+    end
+
+    def top_events(profile_id, args)
+      query = Query::TopEventsNinetyDays.new(profile_id: profile_id)
+      args.concat(query.args)
+      query.sql
     end
   end
 end

@@ -2420,7 +2420,14 @@ RSpec.describe Query::Groups do
   end
 
   describe 'top_events_90_days' do
-    let(:group) { fixtures.group('acme') }
+    let!(:user) do
+      fixtures.user(1).group(group).profiles(profile)
+    end
+    let(:group) do
+      fixtures
+        .group('acme')
+        .calculations(profile, top_events_90_days: 'signed_up,page_view')
+    end
     let(:params) do
       {
         profile_id: score.id,
@@ -2429,58 +2436,12 @@ RSpec.describe Query::Groups do
         }
       }
     end
-    let(:product) { create(:product) }
-    let(:profile) do
-      fixtures
-        .profile(score.id)
-        .weights(
-          created: 1,
-          deleted: 1,
-          edited: 1,
-          invited: 1,
-          old_event: 100,
-          page_view: 1,
-          signed_up: 10
-        )
-    end
-
-    let(:score) { create :score, product: product }
-    let!(:user) do
-      fixtures
-        .user(1)
-        .group(group)
-        .profiles(profile)
-        .events_by_day(page_view: [0, -1], signed_up: [0], old_event: [-91])
-    end
+    let(:profile) { fixtures.profile(score.id) }
+    let(:score) { create :score }
 
     subject { factory.groups(params).first['top_events_90_days'] }
 
     it { should eq 'signed_up,page_view' }
-
-    describe 'with 6 events' do
-      let!(:user) do
-        fixtures
-          .user(1)
-          .group(group)
-          .profiles(profile)
-          .events_by_day(
-            created: [0, -2, -90],
-            deleted: [0],
-            edited: [-1, -10, -30, -40],
-            invited: [0],
-            page_view: [0, -1],
-            signed_up: [0, -1]
-          )
-      end
-
-      it { should eq 'signed_up,edited,created,page_view,deleted,invited' }
-    end
-
-    describe 'with no events' do
-      let!(:user) { fixtures.user(1).group(group).profiles(profile) }
-
-      it { should eq nil }
-    end
   end
 
   describe 'top_events_all_time' do

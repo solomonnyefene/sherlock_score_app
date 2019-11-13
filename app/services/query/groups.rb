@@ -67,6 +67,7 @@ module Query
       score_trend_slope_30d
       score_trend_slope_7d
       score_yesterday
+      top_events_90_days
     ].freeze
 
     def defaults
@@ -570,8 +571,6 @@ module Query
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
       joins << recently_engaged_events_join if include?(:recently_engaged_events)
 
-      joins << top_events_90_days if include?(:top_events_90_days)
-
       joins
     end
 
@@ -952,13 +951,6 @@ module Query
       )
       @args.concat(query.args)
       "(#{query.sql})"
-    end
-
-    def top_events_90_days
-      query = TopEventsNinetyDays.new(profile_id: @options[:profile_id])
-      @args.concat(query.args)
-      %[LEFT JOIN (#{query.sql}) top_events_90_days_join
-        ON top_events_90_days_join.group_id = groups.id]
     end
 
     def top_events_all_time

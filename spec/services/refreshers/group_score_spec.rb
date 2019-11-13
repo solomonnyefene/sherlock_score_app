@@ -112,5 +112,32 @@ RSpec.describe Refreshers::GroupScore do
 
       it { should eq [{ group_id: group.id, event_usage_increased: 'page_view,visited_site' }] }
     end
+
+    describe 'top_events_90_days' do
+      let!(:weights) do
+        profile
+          .weights(
+            old_event: 100,
+            page_view: 1,
+            signed_up: 10
+          )
+      end
+      let!(:user) do
+        fixtures
+          .user(1)
+          .group(group)
+          .profiles(profile)
+          .events_by_day(page_view: [0, -1], signed_up: [0], old_event: [-91])
+      end
+      let(:group) { fixtures.group('test') }
+
+      before { instance.refresh }
+
+      subject do
+        fixtures.select(:group_calculations, :group_id, :top_events_90_days)
+      end
+
+      it { should eq [{ group_id: group.id, top_events_90_days: 'signed_up,page_view' }] }
+    end
   end
 end

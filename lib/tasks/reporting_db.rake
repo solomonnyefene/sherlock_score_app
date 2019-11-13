@@ -32,4 +32,17 @@ namespace :reporting_db do
     rescue StandardError
     end
   end
+
+  desc "Add top_events to the reporting database"
+  task add_top_events: :environment do
+    Product.all.each do |product|
+      ::Query::Connection.open(product.reporting_database) do |connection|
+        connection.query(
+          %[ALTER TABLE group_calculations
+              ADD COLUMN top_events_90_days VARCHAR(250) DEFAULT NULL]
+        )
+      end
+    rescue StandardError
+    end
+  end
 end

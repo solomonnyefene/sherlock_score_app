@@ -29,7 +29,8 @@ RSpec.describe 'app/account_stories' do
           profile,
           event_usage_decreased: 'page_view',
           event_usage_increased: 'visited site',
-          events_not_triggered: 'page_view'
+          events_not_triggered: 'page_view',
+          top_events_90_days: 'visited site,page_view'
         )
         .traits(account_name: 'Acme')
     end
