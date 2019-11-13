@@ -92,7 +92,7 @@
     "react-table": "^6.8.6",
     "react-toggle": "^4.0.2",
     "react-tooltip": "^3.9.0",
-    "react-virtualized": "^9.12.0",
+    "react-virtualized": "^9.21.2",
     "recharts": "1.0.0-beta.0",
     "sass-loader": "^8.0.0",
     "stylelint": "^11.1.1",
