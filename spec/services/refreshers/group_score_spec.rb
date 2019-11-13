@@ -74,5 +74,43 @@ RSpec.describe Refreshers::GroupScore do
         ]
       end
     end
+
+    describe 'event_usage_decreased' do
+      let!(:group) { fixtures.group('test') }
+      let!(:user) do
+        fixtures
+          .user('1')
+          .events_by_day(visited_site: [0, -7, -8], page_view: [-7])
+          .group(group)
+          .profiles(profile)
+      end
+
+      before { instance.refresh }
+
+      subject do
+        fixtures.select(:group_calculations, :group_id, :event_usage_decreased)
+      end
+
+      it { should eq [{ group_id: group.id, event_usage_decreased: 'page_view,visited_site' }] }
+    end
+
+    describe 'event_usage_increased' do
+      let!(:group) { fixtures.group('test') }
+      let!(:user) do
+        fixtures
+          .user('1')
+          .events_by_day(visited_site: [0, -6, -8], page_view: [0])
+          .group(group)
+          .profiles(profile)
+      end
+
+      before { instance.refresh }
+
+      subject do
+        fixtures.select(:group_calculations, :group_id, :event_usage_increased)
+      end
+
+      it { should eq [{ group_id: group.id, event_usage_increased: 'page_view,visited_site' }] }
+    end
   end
 end

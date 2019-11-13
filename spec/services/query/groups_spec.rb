@@ -2918,19 +2918,14 @@ RSpec.describe Query::Groups do
   end
 
   describe 'event_usage_decreased' do
-    let!(:group) { fixtures.group('test') }
-    let!(:user) do
+    let!(:group) do
       fixtures
-        .user('1')
-        .events_by_day(visited_site: [0, -7, -8], page_view: [-7])
-        .group(group)
-        .profiles(profile)
+        .group('test')
+        .calculations(profile, event_usage_decreased: 'page_view,visited_site')
     end
 
     subject do
       factory.groups(
-        group_id: group.id,
-        lookback: 7,
         profile_id: profile.id,
         include: {
           event_usage_decreased: true
@@ -2942,19 +2937,14 @@ RSpec.describe Query::Groups do
   end
 
   describe 'event_usage_increased' do
-    let!(:group) { fixtures.group('test') }
-    let!(:user) do
+    let!(:group) do
       fixtures
-        .user('1')
-        .events_by_day(visited_site: [0, -6, -8], page_view: [0])
-        .group(group)
-        .profiles(profile)
+        .group('test')
+        .calculations(profile, event_usage_increased: 'page_view,visited_site')
     end
 
     subject do
       factory.groups(
-        group_id: group.id,
-        lookback: 7,
         profile_id: profile.id,
         include: {
           event_usage_increased: true

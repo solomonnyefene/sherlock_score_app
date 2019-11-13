@@ -25,7 +25,12 @@ RSpec.describe 'app/account_stories' do
     let(:group) do
       fixtures
         .group('acme')
-        .calculations(profile, events_not_triggered: 'page_view')
+        .calculations(
+          profile,
+          event_usage_decreased: 'page_view',
+          event_usage_increased: 'visited site',
+          events_not_triggered: 'page_view'
+        )
         .traits(account_name: 'Acme')
     end
     let(:url) { "/app/scores/#{score.id}/account_stories/#{group.id}" }

@@ -49,6 +49,8 @@ module Query
 
     FIELDS_THAT_NEED_CALCULATIONS = %i[
       active
+      event_usage_decreased
+      event_usage_increased
       events_not_triggered
       last_seen
       last_seen_days_ago
@@ -226,7 +228,7 @@ module Query
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
 
-      if include?(:event_usage_decreased, :event_usage_increased, :frequency, :frequency_raw)
+      if include?(:frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
       end
 
@@ -568,14 +570,6 @@ module Query
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
       joins << recently_engaged_events_join if include?(:recently_engaged_events)
 
-      if include?(:event_usage_decreased)
-        joins << "LEFT JOIN #{event_usage(:decreased)} ON event_usage_decreased.group_id = groups.id"
-      end
-
-      if include?(:event_usage_increased)
-        joins << "LEFT JOIN #{event_usage(:increased)} ON event_usage_increased.group_id = groups.id"
-      end
-
       joins
     end
 
@@ -686,17 +680,6 @@ module Query
 
     def events_not_triggered
       'events_not_triggered'
-    end
-
-    def event_usage(direction = :decreased)
-      query = EventUsage.new(
-        direction: direction,
-        lookback: @options[:lookback],
-        profile_id: @options[:profile_id]
-      )
-      sql = query.sql
-      args.concat(query.args)
-      %[(#{sql}) AS event_usage_#{direction}]
     end
 
     def most_engaging_events_not_used

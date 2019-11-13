@@ -15,4 +15,21 @@ namespace :reporting_db do
     rescue StandardError
     end
   end
+
+  desc "Add event_usage to the reporting database"
+  task add_event_usage: :environment do
+    Product.all.each do |product|
+      ::Query::Connection.open(product.reporting_database) do |connection|
+        connection.query(
+          %[ALTER TABLE group_calculations
+              ADD COLUMN event_usage_decreased VARCHAR(250) DEFAULT NULL]
+        )
+        connection.query(
+          %[ALTER TABLE group_calculations
+              ADD COLUMN event_usage_increased VARCHAR(250) DEFAULT NULL]
+        )
+      end
+    rescue StandardError
+    end
+  end
 end
