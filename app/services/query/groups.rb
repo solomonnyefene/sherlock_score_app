@@ -229,7 +229,7 @@ module Query
       order_by = @options[:order_by]
       raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
 
-      if include?(:frequency, :frequency_raw)
+      if requires_lookback?
         raise 'a lookback is required' unless @options[:lookback]
       end
 
@@ -401,8 +401,8 @@ module Query
       select << recently_disengaged_user_list if include?(:recently_disengaged_user_list)
       select << events_not_triggered if include?(:events_not_triggered)
       select << recently_engaged_events if include?(:recently_engaged_events)
-      select << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
-      select << most_engaging_events_used if include?(:most_engaging_events_used)
+      select << 'most_engaging_events_not_used' if include?(:most_engaging_events_not_used)
+      select << 'most_engaging_events_used' if include?(:most_engaging_events_used)
       select << 'event_usage_decreased' if include?(:event_usage_decreased)
       select << 'event_usage_increased' if include?(:event_usage_increased)
 
@@ -570,6 +570,8 @@ module Query
       joins << recently_engaged_user_list_join if include?(:recently_engaged_user_list)
       joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
       joins << recently_engaged_events_join if include?(:recently_engaged_events)
+      joins << most_engaging_events_used if include?(:most_engaging_events_used)
+      joins << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
 
       joins
     end
@@ -684,48 +686,26 @@ module Query
     end
 
     def most_engaging_events_not_used
-      @args << @options[:profile_id]
-      @args << @options[:profile_id]
-      @args << @options[:group_id]
-      %[(SELECT
-          GROUP_CONCAT(DISTINCT name) most_engaging_events_not_used
-        FROM (
-          SELECT name
-          FROM event_weights
-            LEFT JOIN events ON events.id = event_id
-            LEFT JOIN user_event_counts_all_time USING (event_id)
-            LEFT JOIN user_groups USING (user_id)
-          WHERE profile_id = ?
-            AND event_id NOT IN (
-              SELECT event_id
-              FROM event_weights
-                INNER JOIN user_event_counts_all_time USING (event_id)
-                INNER JOIN user_groups USING (user_id)
-              WHERE profile_id = ?
-                AND group_id = ?
-              GROUP BY event_id
-            )
-          GROUP BY group_id, name
-          LIMIT 5
-        ) engaging_events) most_engaging_events_not_used]
+      query = MostEngagingEvents.new(
+        lookback: @options[:lookback],
+        not_used: true,
+        profile_id: @options[:profile_id]
+      )
+      sql = query.sql
+      @args.concat(query.args)
+      %[LEFT JOIN (#{sql}) most_engaging_events_not_used
+        ON most_engaging_events_not_used.group_id = groups.id]
     end
 
     def most_engaging_events_used
-      @args << @options[:profile_id]
-      @args << @options[:group_id]
-      %[(SELECT GROUP_CONCAT(name)
-        FROM (
-        SELECT name
-        FROM event_weights
-          INNER JOIN events ON events.id = event_id
-          INNER JOIN user_event_counts_all_time USING (event_id)
-          INNER JOIN user_groups USING (user_id)
-        WHERE profile_id = ?
-          AND group_id = ?
-        GROUP BY name, weight
-        ORDER BY SUM(count) * weight DESC
-        LIMIT 10
-        ) weighted_events) most_engaging_events_used]
+      query = MostEngagingEvents.new(
+        lookback: @options[:lookback],
+        profile_id: @options[:profile_id]
+      )
+      sql = query.sql
+      @args.concat(query.args)
+      %[LEFT JOIN (#{sql}) most_engaging_events
+        ON most_engaging_events.group_id = groups.id]
     end
 
     def recently_engaged_user_list
@@ -1037,6 +1017,15 @@ module Query
 
       %[LEFT JOIN (#{sql}) top_five_recently_engaged_events
         ON top_five_recently_engaged_events.group_id = groups.id]
+    end
+
+    def requires_lookback?
+      include?(
+        :frequency,
+        :frequency_raw,
+        :most_engaging_events_not_used,
+        :most_engaging_events_used
+      )
     end
 
     def filter_by_segmentation?

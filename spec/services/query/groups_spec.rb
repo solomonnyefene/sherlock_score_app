@@ -2762,14 +2762,14 @@ RSpec.describe Query::Groups do
       let!(:user1) do
         fixtures
           .user('123', 3)
-          .events_all_time(page_view: 1)
+          .events_by_day(page_view: [0], signed_up: [-7])
           .group(group)
           .profiles(profile)
       end
       let!(:user2) do
         fixtures
           .user('456', 2)
-          .events_all_time(page_view: 1, signed_up: 1)
+          .events_by_day(page_view: [0], signed_up: [-1])
           .group(another_group)
           .profiles(profile)
       end
@@ -2784,6 +2784,7 @@ RSpec.describe Query::Groups do
       subject do
         factory.groups(
           group_id: group.id,
+          lookback: score.lookback,
           profile_id: profile.id,
           include: {
             most_engaging_events_not_used: true
@@ -2798,14 +2799,14 @@ RSpec.describe Query::Groups do
       let!(:user1) do
         fixtures
           .user('123', 3)
-          .events_all_time(example: 1)
+          .events_by_day(example: [0])
           .group(group)
           .profiles(profile)
       end
       let!(:user2) do
         fixtures
           .user('456', 2)
-          .events_all_time(page_view: 9, signed_up: 1)
+          .events_by_day(page_view: [0, -1], signed_up: [-1], example: [-7])
           .group(another_group)
           .profiles(profile)
       end
@@ -2821,6 +2822,7 @@ RSpec.describe Query::Groups do
       subject do
         factory.groups(
           group_id: another_group.id,
+          lookback: score.lookback,
           profile_id: profile.id,
           include: {
             most_engaging_events_used: true
