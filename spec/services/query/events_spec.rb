@@ -8,11 +8,13 @@ RSpec.describe Query::Events do
   describe 'legacy accessors' do
     describe '#find_event' do
       let(:lookback) { 7 }
+      let(:lookback_yesterday) { false }
 
       subject do
         factory.events(
           event_id: event.id,
           lookback: lookback,
+          lookback_yesterday: lookback_yesterday,
           profile_id: profile.id,
           timezone: 'UTC',
           include: {
@@ -183,6 +185,15 @@ RSpec.describe Query::Events do
                         score: 0.0
                       )
                     end
+                  end
+                end
+
+                describe 'when lookback is yesterday only' do
+                  let(:lookback) { 1 }
+                  let(:lookback_yesterday) { true }
+
+                  it 'only counts activity from yesterday' do
+                    is_expected.to match(a_hash_including(count: 1))
                   end
                 end
 

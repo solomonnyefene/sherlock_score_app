@@ -416,6 +416,7 @@ module Query
     def lookback_filter(previous: false)
       return if all_time?
       return "AND days_since_epoch = #{today}" if @options[:lookback] == 0
+      return "AND days_since_epoch = #{yesterday}" if yesterday?
 
       today_with_offset = today - (previous ? @options[:lookback] : 0)
 
@@ -498,6 +499,14 @@ module Query
           score: include?(:avg_user_score)
         }
       )
+    end
+
+    def yesterday?
+      @options[:lookback_yesterday]
+    end
+
+    def yesterday
+      today - 1
     end
   end
 end

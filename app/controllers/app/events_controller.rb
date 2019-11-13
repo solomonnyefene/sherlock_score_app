@@ -34,6 +34,7 @@ module App
           group_segment: params[:account_segment],
           limit: sort_params[:limit],
           lookback: params[:lookback] || DEFAULT_LOOKBACK,
+          lookback_yesterday: lookback_yesterday?,
           non_profile_only: params[:scope] == 'nonscored',
           offset: sort_params[:offset],
           order_by: by,
@@ -128,6 +129,10 @@ module App
     end
 
     private
+
+    def lookback_yesterday?
+      params[:lookback].to_i == 1
+    end
 
     def need_adoption?
       !params[:user_id] && !params[:account_id]
