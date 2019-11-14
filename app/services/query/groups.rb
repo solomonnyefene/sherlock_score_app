@@ -1067,12 +1067,12 @@ module Query
 
     def score_change_percentage_7d
       %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0))
-        / IFNULL(calculations_7d_ago.score, 0) AS score_change_percentage_7d]
+        / IFNULL(calculations_7d_ago.score, 1) AS score_change_percentage_7d]
     end
 
     def score_change_percentage_30d
       %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0))
-        / IFNULL(calculations_30d_ago.score, 0) AS score_change_percentage_30d]
+        / IFNULL(calculations_30d_ago.score, 1) AS score_change_percentage_30d]
     end
   end
 end
