@@ -1031,34 +1031,12 @@ module Query
     end
 
     def recently_engaged_events_join
-      @args << @options[:profile_id]
-      %|LEFT JOIN (
-          SELECT GROUP_CONCAT(name) recently_engaged_events, group_id
-          FROM (
-            SELECT name, group_id
-            FROM user_event_counts_by_day
-              INNER JOIN profile_users USING (user_id)
-              INNER JOIN user_groups USING (user_id)
-              INNER JOIN events ON event_id = events.id
-              INNER JOIN event_weights USING (event_id)
-            WHERE days_since_epoch >= #{today - 30}
-              AND event_weights.profile_id = ?
-              AND user_id IN (#{recently_engaged_user_ids})
-            GROUP BY name, group_id
-            ORDER BY SUM(count) DESC, name ASC
-            LIMIT 5
-          ) engaged_events
-          GROUP BY group_id
-        ) top_five_recently_engaged_events ON top_five_recently_engaged_events.group_id = groups.id|
-    end
+      query = RecentlyEngagedEvents.new(profile_id: @options[:profile_id])
+      sql = query.sql
+      @args.concat(query.args)
 
-    def recently_engaged_user_ids
-      @args << @options[:profile_id]
-      @args << @options[:group_id]
-      %[SELECT user_id
-        FROM user_calculations
-          INNER JOIN user_groups USING (user_id)
-        WHERE profile_id = ? AND group_id = ? AND score_change > 0.29]
+      %[LEFT JOIN (#{sql}) top_five_recently_engaged_events
+        ON top_five_recently_engaged_events.group_id = groups.id]
     end
 
     def filter_by_segmentation?
