@@ -75,7 +75,7 @@
     "postcss-smart-import": "^0.7.6",
     "prettier": "^1.19.1",
     "prop-types": "^15.7.2",
-    "query-string": "^6.8.3",
+    "query-string": "^6.9.0",
     "rc-collapse": "^1.10.2",
     "react": "^16.8.0",
     "react-alert": "^5.4.0",
