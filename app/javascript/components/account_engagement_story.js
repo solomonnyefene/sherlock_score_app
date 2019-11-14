@@ -140,7 +140,8 @@ export const AccountEngagementStory = ({
       />
       {userTrend === 'growing' &&
         mostEngagingEventsUsed &&
-        mostEngagingEventsUsed.length > 0 && (
+        mostEngagingEventsUsed.length > 0 &&
+        (!eventUsageIncreased || !eventUsageIncreased.length) && (
           <MostEngagingEventsUsed events={mostEngagingEventsUsed} />
         )}
       {trend !== 'stable' &&
