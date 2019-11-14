@@ -26,14 +26,16 @@ module Query
     attr_writer :args
 
     def select
-      %[SELECT GROUP_CONCAT(name) recently_engaged_events, group_id]
+      %[SELECT
+        GROUP_CONCAT(name ORDER BY scored_weight DESC, name ASC) recently_engaged_events,
+        group_id]
     end
 
     def from
       args << thirty_days_ago
       args << profile_id
       %[FROM (
-        SELECT name, group_id
+        SELECT name, group_id, (SUM(count) * weight) scored_weight
         FROM user_event_counts_by_day
           INNER JOIN events ON event_id = events.id
           INNER JOIN user_groups USING (user_id)
@@ -43,7 +45,6 @@ module Query
           AND event_weights.profile_id = ?
           AND score_change >= 0.1
         GROUP BY group_id, name, weight
-        ORDER BY SUM(count) * weight DESC, name ASC
         LIMIT 5
       ) engaged_events]
     end

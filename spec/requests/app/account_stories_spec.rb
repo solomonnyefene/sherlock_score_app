@@ -109,7 +109,7 @@ RSpec.describe 'app/account_stories' do
       describe '->recently_engaged_events' do
         subject { json[:recently_engaged_events] }
 
-        it { should eq ['page_view', 'visited site'] }
+        it { should eq ['visited site', 'page_view'] }
       end
 
       describe '->most_engaging_events_not_used' do
