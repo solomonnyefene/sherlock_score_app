@@ -78,7 +78,7 @@
     "query-string": "^6.9.0",
     "rc-collapse": "^1.10.2",
     "react": "^16.8.0",
-    "react-alert": "^5.4.0",
+    "react-alert": "^6.0.0",
     "react-dom": "^16.8.0",
     "react-gravatar": "2.6.3",
     "react-hanger": "^2.1.3",
