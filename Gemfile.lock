@@ -152,7 +152,7 @@ GEM
     diff-lcs (1.3)
     domain_name (0.5.20190701)
       unf (>= 0.0.5, < 1.0.0)
-    doorkeeper (5.1.0)
+    doorkeeper (5.2.2)
       railties (>= 5)
     dotenv (2.7.5)
     dotenv-rails (2.7.5)
@@ -463,7 +463,7 @@ DEPENDENCIES
   devise-doorkeeper (~> 1.1.2)
   devise-encryptable
   devise_invitable
-  doorkeeper (~> 5.1.0)
+  doorkeeper (~> 5.2.2)
   dotenv-rails
   email_regex (~> 0.0.1)
   factory_bot_rails
