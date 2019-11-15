@@ -54,7 +54,7 @@ gem 'sidekiq-benchmark', '~> 0.6.0'
 gem 'sidekiq-throttled', '~> 0.11.0'
 gem 'sidekiq-unique-jobs'
 gem 'stripe'
-gem 'webpacker', '~> 4.0'
+gem 'webpacker', '~> 4.2'
 gem 'webpacker-react'
 
 group :development do
