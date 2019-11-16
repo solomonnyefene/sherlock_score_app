@@ -42,6 +42,7 @@ module Refreshers
 
       delete_stale_scores_over_time
       calculate_scores_over_time
+      add_events_not_triggered
 
       TREND_LOOKBACKS.each(&method(:calculate_trend))
     end
@@ -66,19 +67,17 @@ module Refreshers
           score_yesterday,
           score_last_period,
           score_change,
-          last_seen,
-          events_not_triggered
+          last_seen
         )
         SELECT
           ?,
-          IFNULL(calculations.#{scope}_id, IFNULL(activity.#{scope}_id, grouped_events.#{scope}_id)) #{scope}_id,
+          IFNULL(calculations.#{scope}_id, activity.#{scope}_id) #{scope}_id,
           calculations.raw_score,
           calculations.score,
           calculations.score_yesterday,
           calculations.score_last_period,
           score - score_last_period AS score_change,
-          last_seen,
-          events_not_triggered
+          last_seen
         FROM (
           SELECT
             #{scope}_id,
@@ -109,28 +108,8 @@ module Refreshers
             AND #{scope}_id IS NOT NULL
           GROUP BY 1
         ) activity USING (#{scope}_id)
-        LEFT JOIN (
-          SELECT
-            #{scope}_id,
-            GROUP_CONCAT(DISTINCT name ORDER BY name) events_not_triggered
-          FROM (
-            SELECT name, SUM(count) count, #{scope}s.id AS #{scope}_id
-            FROM #{scope}s
-              #{'LEFT JOIN user_groups ON group_id = groups.id' if scope == 'group'}
-              LEFT JOIN profile_users #{scope == 'user' ? 'ON user_id = users.id' : 'USING (user_id)'}
-              LEFT JOIN event_weights USING (profile_id)
-              LEFT JOIN events ON events.id = event_id
-              LEFT JOIN user_event_counts_by_day USING (user_id, event_id)
-            WHERE profile_id = ?
-              AND (days_since_epoch IS NULL OR days_since_epoch BETWEEN ? AND ?)
-            GROUP BY 1, 3
-          ) summed_events
-          WHERE count IS NULL
-          GROUP BY 1
-        ) grouped_events USING(#{scope}_id)
       ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
-        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id,
-        @score.id, @score.lookback, today)
+        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id)
     end
 
     def calculate_scores_over_time
@@ -265,6 +244,29 @@ module Refreshers
           AND #{scope}_id IS NOT NULL
           AND profile_id = ?
       ], QUANTILE, @score.lookback, @score.id).first['quantile_count'].to_i
+    end
+
+    def add_events_not_triggered
+      query = Query::MostEngagingEvents.new(
+        lookback: @score.lookback,
+        not_used: true,
+        profile_id: @score.id,
+        scope: scope
+      )
+      @connection.query(%[
+        INSERT INTO #{scope}_calculations (
+          profile_id,
+          #{scope}_id,
+          events_not_triggered
+        )
+        SELECT
+          ?,
+          #{scope}_id,
+          most_engaging_events_not_used AS events_not_triggered
+        FROM (#{query.sql}) grouped_events
+        ON DUPLICATE KEY UPDATE
+          events_not_triggered = VALUES(events_not_triggered)
+      ], @score.id, *query.args)
     end
   end
 end

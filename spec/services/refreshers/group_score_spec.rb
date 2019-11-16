@@ -70,7 +70,7 @@ RSpec.describe Refreshers::GroupScore do
 
       it do
         should eq [
-          { group_id: group.id, events_not_triggered: 'page_view,signed_up' }
+          { group_id: group.id, events_not_triggered: 'signed_up,page_view' }
         ]
       end
     end

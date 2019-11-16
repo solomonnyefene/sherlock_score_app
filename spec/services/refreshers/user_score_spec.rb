@@ -506,8 +506,10 @@ RSpec.describe Refreshers::UserScore do
       fixtures
         .user('1')
         .events_by_day(visited_site: [0])
+        .group(group)
         .profiles(score.id)
     end
+    let(:group) { fixtures.group('test') }
 
     before { refresher.refresh }
 

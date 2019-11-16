@@ -15,12 +15,12 @@ RSpec.describe Query::MostEngagingEvents do
   describe '#sql' do
     let!(:user) do
       fixtures
-        .user(1)
+        .user('user@example.com', 1)
         .group(group)
         .profiles(profile)
         .events_by_day(page_view: [0, -1], signed_up: [0], old_event: [-7])
     end
-    let(:group) { fixtures.group('test') }
+    let(:group) { fixtures.group('test', 2) }
     let(:profile) do
       fixtures
         .profile(score.id)
@@ -58,7 +58,7 @@ RSpec.describe Query::MostEngagingEvents do
           .profiles(profile)
           .events_by_day(signed_up: [0, -7], old_event: [-7])
       end
-      let(:another_group) { fixtures.group('another') }
+      let(:another_group) { fixtures.group('another', 1) }
       let(:params) do
         { lookback: score.lookback, not_used: true, profile_id: profile.id }
       end
@@ -74,6 +74,51 @@ RSpec.describe Query::MostEngagingEvents do
             'group_id' => group.id
           }
         ]
+      end
+    end
+
+    describe 'scoped to user' do
+      let!(:another_user) do
+        fixtures
+          .user('another@example.com', 2)
+          .group(group)
+          .profiles(profile)
+          .events_by_day(deleted: [0, -1], page_view: [0, -7, -8])
+      end
+      let(:params) do
+        { lookback: score.lookback, profile_id: profile.id, scope: :user }
+      end
+
+      it 'returns events in the current period ordered by score' do
+        should eq [
+          {
+            'most_engaging_events_used' => 'signed_up,page_view',
+            'user_id' => user.id
+          },
+          {
+            'most_engaging_events_used' => 'deleted,page_view',
+            'user_id' => another_user.id
+          }
+        ]
+      end
+
+      describe 'querying for events not used' do
+        let(:params) do
+          { lookback: score.lookback, not_used: true, profile_id: profile.id, scope: :user }
+        end
+
+        it 'returns events not used in the current period ordered by score' do
+          should eq [
+            {
+              'most_engaging_events_not_used' => 'old_event,deleted',
+              'user_id' => user.id
+            },
+            {
+              'most_engaging_events_not_used' => 'old_event,signed_up',
+              'user_id' => another_user.id
+            }
+          ]
+        end
       end
     end
   end
