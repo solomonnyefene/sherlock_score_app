@@ -19,6 +19,7 @@ const ButtonWithIcon = ({
   disabled,
   tooltip,
   icon,
+  iconColor = '#000',
   text,
   varienty,
   ...props
@@ -35,7 +36,13 @@ const ButtonWithIcon = ({
 
   return (
     <button style={style} className={classes} {...props}>
-      {icon && <FontAwesomeIcon className={styles.icon} icon={icon} />}
+      {icon && (
+        <FontAwesomeIcon
+          className={styles.icon}
+          icon={icon}
+          color={iconColor}
+        />
+      )}
       {text ? <span>{text}</span> : children}
       {tooltip && (
         <TooltipButton
