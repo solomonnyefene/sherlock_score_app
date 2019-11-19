@@ -323,7 +323,7 @@ const Details = ({
             placeholder="Name your alert"
             badges={[pageTitleBadge()]}
             editable
-            {...alertTitle.bind}
+            {...alertTitle.valueBind}
           />
         }
       />
