@@ -59,15 +59,15 @@ module App
       if is_percentage_type?
         results = results.map do |result|
           if result[:id].to_s.end_with? "_0"
-            { **result, value: '0%' }
+            { **result, value: '0' }
           elsif result[:id].to_s.end_with? "_25"
-            { **result, value: '1 to 25%' }
+            { **result, value: '1 to 25' }
           elsif result[:id].to_s.end_with? "_50"
-            { **result, value: '26 to 50%' }
+            { **result, value: '26 to 50' }
           elsif result[:id].to_s.end_with? "_75"
-            { **result, value: '51 to 75%' }
+            { **result, value: '51 to 75' }
           else
-            { **result, value: 'Above 75%' }
+            { **result, value: 'Above 75' }
           end
         end
       end
@@ -95,7 +95,7 @@ module App
       end
 
       if (type == :overall_adoption || type == :recent_adoption)
-        return results.map { |result| { **result, disable_breakdown: true }}
+        return results.map { |result| { **result, value: "#{result[:value]}%", disable_breakdown: true }}
       end
 
       if type == :tenure

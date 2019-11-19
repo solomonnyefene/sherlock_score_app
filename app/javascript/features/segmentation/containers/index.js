@@ -19,7 +19,7 @@ const USER = 'user';
 
 const sherlockOptions = [
   {
-    label: 'Score',
+    label: 'Engagement score',
     value: 'score'
   },
   {
