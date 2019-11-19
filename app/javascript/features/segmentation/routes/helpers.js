@@ -26,7 +26,7 @@ export const viewPath = ({
   const base = `/app/scores/${scoresStore.currentScoreId}/${scope}s?`;
   const query = {};
   if (semijoin || activation) {
-    query.semijoin = semijoin;
+    query.semijoin = JSON.stringify(semijoin);
     query.activation_filter = activation;
   } else {
     query.segmentation_trait_id = segmentationTraitId;
