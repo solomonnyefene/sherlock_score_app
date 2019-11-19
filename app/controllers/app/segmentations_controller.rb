@@ -6,7 +6,7 @@ module App
       authorize! :read, @score
       @score.product.query do |query|
         segment = nil
-        if params[:segment_id] != "-1" && params[:segment_id] != "0"
+        if params[:segment_id] != '-1' && params[:segment_id] != '0'
           segment = params[:segment_id]
         end
 
@@ -20,82 +20,12 @@ module App
         }
 
         if %i[score activation recent_adoption overall_adoption tenure].include?(params[:trait_id].to_sym)
-          i = -1
-          total = 0
-
-          semijoins = {
-            score_0: {
-              value: '0%',
-              semijoin: %[{"type":"and","operands":[{"negate":false,"comparison_mode":"less_than_or_equal_to","score_id":#{@score.id},"comparison_string":0,"type":"score"}],"scope":"#{params[:scope]}"}],
-            },
-            score_1_to_25: {
-              value: '1 to 25%',
-              semijoin: %[{"type":"and","operands":[{"negate":false,"comparison_mode":"in_range","score_id":#{@score.id},"comparison_range_min":0.00001,"comparison_range_max":25,"type":"score"}],"scope":"#{params[:scope]}"}],
-            },
-            score_26_to_50: {
-              value: '26 to 50%',
-              semijoin: %[{"type":"and","operands":[{"negate":false,"comparison_mode":"in_range","score_id":#{@score.id},"comparison_range_min":25.00001,"comparison_range_max":50,"type":"score"}],"scope":"#{params[:scope]}"}],
-            },
-            score_51_to_75: {
-              value: '51 to 75%',
-              semijoin: %[{"type":"and","operands":[{"negate":false,"comparison_mode":"in_range","score_id":#{@score.id},"comparison_range_min":50.00001,"comparison_range_max":75,"type":"score"}],"scope":"#{params[:scope]}"}],
-            },
-            score_76_to_100: {
-              value: 'Above 75%',
-              semijoin: %[{"type":"and","operands":[{"negate":false,"comparison_mode":"greater_than_or_equal_to","score_id":#{@score.id},"comparison_string":75,"type":"score"}],"scope":"#{params[:scope]}"}],
-            },
-            activation_0: { value: '0 steps', activation: 0 },
-            activation_1: { value: '1 step', activation: 1 },
-            activation_2: { value: '2 steps', activation: 2 },
-            activation_3: { value: '3 steps', activation: 3 },
-            activation_4: { value: '4 steps', activation: 4 },
-            activation_5: { value: '5 steps', activation: 5 },
-            activation_6: { value: '6 steps', activation: 6 },
-            activation_7: { value: '7 steps', activation: 7 },
-            activation_8: { value: '8 steps', activation: 8 },
-            recent_adoption_0: { value: '0%', disable_breakdown: true },
-            recent_adoption_1_to_25: { value: '1 to 25%', disable_breakdown: true },
-            recent_adoption_26_to_50: {  value: '26 to 50%', disable_breakdown: true },
-            recent_adoption_51_to_75: { value: '51 to 75%', disable_breakdown: true },
-            recent_adoption_76_to_100: { value: 'Above 75%', disable_breakdown: true },
-            overall_adoption_0: { value: '0%', disable_breakdown: true },
-            overall_adoption_1_to_25: { value: '1 to 25%', disable_breakdown: true },
-            overall_adoption_26_to_50: { value: '26 to 50%', disable_breakdown: true },
-            overall_adoption_51_to_75: { value: '51 to 75%', disable_breakdown: true },
-            overall_adoption_76_to_100: { value: 'Above 75%', disable_breakdown: true },
-            tenure_0_to_30: {
-              value: 'Less than one month',
-              semijoin: %[{"type":"and","operands":[{"date_range":{"type":"after","date":"-P30D"},"score_id":11,"type":"signed_up_at"}],"scope":"#{params[:scope]}"}],
-            },
-            tenure_30_to_90: {
-              value: 'One to three months',
-              semijoin: %[{"type":"and","operands":[{"date_range":{"type":"between","date":"-P90D/-P30D"},"score_id":11,"type":"signed_up_at"}],"scope":"#{params[:scope]}"}],
-            },
-            tenure_90_to_365: {
-              value: 'Three months to one year',
-              semijoin: %[{"type":"and","operands":[{"date_range":{"type":"between","date":"-P365D/-P90D"},"score_id":11,"type":"signed_up_at"}],"scope":"#{params[:scope]}"}],
-            },
-            tenure_over_365: {
-              value: 'Over one year',
-              semijoin: %[{"type":"and","operands":[{"date_range":{"type":"before","date":"-P365D"},"score_id":11,"type":"signed_up_at"}],"scope":"#{params[:scope]}"}],
-            }
-          }
-
-          @values = query.segmentation_sherlock(
+          @values = map_sherlock_query(query.segmentation_sherlock(
             **segmentation_params,
             type: params[:trait_id]
-          ).all.first.map do |bucket, value|
-            i += 1
-            total += value.to_i
-            {
-              id: i,
-              value: bucket,
-              others: false,
-              occurrence: value.to_i,
-              **semijoins[bucket.to_sym]
-            }
-          end
-          @total = total
+          ).all.first)
+
+          @total = @values.inject(0){ |sum, result| sum + result[:occurrence] }
         else
           @values = query.segmentation(**segmentation_params).all.map do |curr_segment|
             curr_segment["others"] = curr_segment["others"] == 1
@@ -103,6 +33,96 @@ module App
             curr_segment
           end
           @total = query.segmentation_total(**segmentation_params).first.values.first
+        end
+      end
+    end
+    
+    private
+
+    def type
+      params[:trait_id].to_sym
+    end
+
+    def is_sherlock_type?
+      %i[score activation recent_adoption overall_adoption tenure].include?(type)
+    end
+
+    def is_percentage_type?
+      %i[score recent_adoption overall_adoption].include?(type)
+    end
+
+    def map_sherlock_query(query_result)
+      results = query_result.map do |bucket, value|
+        { id: bucket, occurrence: value.to_i, others: false }
+      end.to_a
+
+      if is_percentage_type?
+        results = results.map do |result|
+          if result[:id].to_s.end_with? "_0"
+            { **result, value: '0%' }
+          elsif result[:id].to_s.end_with? "_25"
+            { **result, value: '1 to 25%' }
+          elsif result[:id].to_s.end_with? "_50"
+            { **result, value: '26 to 50%' }
+          elsif result[:id].to_s.end_with? "_75"
+            { **result, value: '51 to 75%' }
+          else
+            { **result, value: 'Above 75%' }
+          end
+        end
+      end
+
+      if type == :score
+        base_semijoin = { type: "and", scope: params[:scope] }
+        base_operand = { negate: false, score_id: @score.id, type: "score" }
+        ordered_semijoins = [
+          { comparison_mode: "less_than_or_equal_to", comparison_string: 0 },
+          { comparison_mode: "in_range", comparison_range_min: 0.00001, comparison_range_max: 25 },
+          { comparison_mode: "in_range", comparison_range_min: 25.00001, comparison_range_max: 50 },
+          { comparison_mode: "in_range", comparison_range_min: 50.00001, comparison_range_max: 75 },
+          { comparison_mode: "greater_than_or_equal_to", comparison_string: 75 }
+        ]
+
+        return results.map.with_index do |result, index|
+          { **result, semijoin: { **base_semijoin, operands: [{ **base_operand, **ordered_semijoins[index] }] } }
+        end
+      end
+
+      if type == :activation
+        return results.map.with_index do |result, index|
+          { **result, value: "#{index} step#{index != 1 ? 's' : ''}", activation: index }
+        end
+      end
+
+      if (type == :overall_adoption || type == :recent_adoption)
+        return results.map { |result| { **result, disable_breakdown: true }}
+      end
+
+      if type == :tenure
+        base_semijoin = { type: "and", scope: params[:scope] }
+        base_operand = { score_id: @score.id, type: "signed_up_at" }
+        ordered_semijoins = [
+          { date_range: { type: "after", date: "-P30D" } },
+          { date_range: { type: "between", date: "-P90D/-P30D" } },
+          { date_range: { type: "between", date: "-P365D/-P90D" } },
+          { date_range: { type: "before", date: "-P365D" } }
+        ]
+
+        return results.map.with_index do |result, index|
+          result_with_value = if result[:id].to_s.end_with? '_30'
+            { **result, value: 'Less than one month' }
+          elsif result[:id].to_s.end_with? '_90'
+            { **result, value: 'One to three months' }
+          elsif result[:id].to_s.end_with? 'to_365'
+            { **result, value: 'Three months to one year' }
+          else
+            { **result, value: 'Over one year' }
+          end
+
+          {
+            **result_with_value,
+            semijoin: { **base_semijoin, operands: [{ **base_operand, **ordered_semijoins[index] }] }
+          }
         end
       end
     end
