@@ -25,7 +25,7 @@ const Card = ({ data }) => {
 
   return (
     <Container>
-      <Span>{email}</Span>
+      <strong>{email}</strong>
       {renderButtons()}
     </Container>
   );
@@ -40,15 +40,6 @@ const Container = props => (
       padding: '1em',
       justifyContent: 'space-between',
       boxShadow: '0 4px 3px -3px #acacac',
-    }}
-    {...props}
-  />
-);
-
-const Span = props => (
-  <span
-    css={{
-      fontWeight: 'bold',
     }}
     {...props}
   />
