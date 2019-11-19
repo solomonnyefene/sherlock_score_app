@@ -9,6 +9,7 @@ RSpec.describe Refreshers::GroupScore do
     fixtures.profile(score.id).weights(visited_site: 1)
   end
   let(:today) { Time.now.utc.to_i / 86_400 }
+  let!(:gatekeeper) { allow(Gatekeeper).to receive(:enabled?).and_return(true) }
 
   describe '#refresh' do
     describe '->last_seen' do

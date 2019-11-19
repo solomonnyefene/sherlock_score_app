@@ -6,9 +6,9 @@ module Refreshers
   class GroupScore < Refreshers::Score
     def refresh
       super
-      add_event_usage(:decreased)
-      add_event_usage(:increased)
-      add_top_events_90_days
+      add_event_usage(:decreased) if slow_queries?
+      add_event_usage(:increased) if slow_queries?
+      add_top_events_90_days if slow_queries?
     end
 
     def scope
