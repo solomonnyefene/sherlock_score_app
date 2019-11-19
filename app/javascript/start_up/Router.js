@@ -15,7 +15,7 @@ import Score from 'features/score/containers/index';
 import {
   ConfigureDestination,
   ConnectDestination,
-  Destinations
+  Destinations,
 } from 'routes/destinations';
 import Dashboard from 'features/dashboard/containers/dashboard';
 import EditScore from 'features/score/containers/edit';
@@ -25,6 +25,7 @@ import Settings from 'settings';
 import UserDetails from 'features/users/containers/show/details';
 import Users from 'features/users/containers/index';
 import { injectStores } from 'lib/stores';
+import { UserContext } from '..';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -138,7 +139,19 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/destinations"
-          render={props => <Destinations {...props} {...routeProps} />}
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  <Destinations
+                    hasGmailConnection={user.features.gmail_connection}
+                    {...props}
+                    {...routeProps}
+                  />
+                );
+              }}
+            </UserContext.Consumer>
+          )}
         />
         <Route
           exact
@@ -148,7 +161,19 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/destinations/:provider"
-          render={props => <ConfigureDestination {...props} {...routeProps} />}
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  <ConfigureDestination
+                    hasGmailConnection={user.features.gmail_connection}
+                    {...props}
+                    {...routeProps}
+                  />
+                );
+              }}
+            </UserContext.Consumer>
+          )}
         />
         <Route
           exact

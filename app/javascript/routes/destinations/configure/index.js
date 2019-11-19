@@ -202,6 +202,7 @@ export default class ConfigureDestination extends Component {
       match: {
         params: { provider: providerParam }
       },
+      hasGmailConnection,
       scoresStore
     } = this.props;
 
@@ -209,7 +210,7 @@ export default class ConfigureDestination extends Component {
       return 'Loading...';
     }
 
-    const provider = allProviders.find(i => i.name === providerParam);
+    const provider = allProviders(hasGmailConnection).find(i => i.name === providerParam);
 
     // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection

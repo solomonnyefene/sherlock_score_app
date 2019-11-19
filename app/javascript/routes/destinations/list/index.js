@@ -48,7 +48,8 @@ class Destinations extends React.Component {
   render() {
     const { authorizationsByIntegration } = this.state;
     const {
-      location: { search }
+      location: { search },
+      hasGmailConnection
     } = this.props;
 
     // Ya'll got errors?
@@ -56,7 +57,7 @@ class Destinations extends React.Component {
     const error = queryParams.error;
 
     // Map the providers to destination components.
-    const destinations = allProviders.map((p, i) => {
+    const destinations = allProviders(hasGmailConnection).map((p, i) => {
       const authorization = authorizationsByIntegration[p.name] || {};
       return <Destination key={i} provider={p} authorization={authorization} />;
     });

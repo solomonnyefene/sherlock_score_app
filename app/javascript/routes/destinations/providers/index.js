@@ -19,68 +19,76 @@ import segmentDetails from './details/segment';
 import slackDetails from './details/slack';
 import gmailDetails from './details/gmail';
 
-const providers = [
-  {
-    name: 'slack',
-    readableName: 'Slack',
-    description: 'Get important product engagement alerts in Slack.',
-    icon: slackIcon,
-    details: slackDetails
-  },
-  {
-    name: 'intercom',
-    readableName: 'Intercom',
-    description:
-      'Send Sherlock data to intercom for even better message targeting.',
-    icon: intercomIcon,
-    details: intercomDetails
-  },
-  {
-    beta: true,
-    name: 'hubspot',
-    readableName: 'Hubspot',
-    description:
-      'Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.',
-    icon: hubspotIcon,
-    details: hubspotDetails
-  },
-  {
-    name: 'salesforce',
-    readableName: 'Salesforce',
-    description:
-      'You can push Sherlock data directly to your Salesforce account.',
-    icon: salesforceIcon,
-    details: salesforceDetails
-  },
-  {
-    name: 'segment',
-    readableName: 'Segment',
-    description: 'Make customer communication better with Sherlock scores.',
-    icon: segmentIcon,
-    details: segmentDetails
-  },
-  {
-    name: 'appcues',
-    readableName: 'Appcues',
-    description:
-      'Send Sherlock data to Appcues for more targeted product adoption.',
-    icon: appcuesIcon,
-    details: appcuesDetails
-  },
-  {
-    name: 'sherlock_chrome_extension',
-    readableName: 'Sherlock Chrome Extension',
-    description:
-      'Lookup Sherlock scores of customers directly from your Chrome browser.',
-    icon: sherlockIcon
-  },
-  {
-    name: 'gmail',
-    readableName: 'Gmail',
-    description: 'Trigger emails using Sherlock data from your personal inbox',
-    icon: gmailIcon,
-    details: gmailDetails
+const providers = hasGmailConnection => {
+  const allProviders = [
+    {
+      name: 'slack',
+      readableName: 'Slack',
+      description: 'Get important product engagement alerts in Slack.',
+      icon: slackIcon,
+      details: slackDetails
+    },
+    {
+      name: 'intercom',
+      readableName: 'Intercom',
+      description:
+        'Send Sherlock data to intercom for even better message targeting.',
+      icon: intercomIcon,
+      details: intercomDetails
+    },
+    {
+      beta: true,
+      name: 'hubspot',
+      readableName: 'Hubspot',
+      description:
+        'Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.',
+      icon: hubspotIcon,
+      details: hubspotDetails
+    },
+    {
+      name: 'salesforce',
+      readableName: 'Salesforce',
+      description:
+        'You can push Sherlock data directly to your Salesforce account.',
+      icon: salesforceIcon,
+      details: salesforceDetails
+    },
+    {
+      name: 'segment',
+      readableName: 'Segment',
+      description: 'Make customer communication better with Sherlock scores.',
+      icon: segmentIcon,
+      details: segmentDetails
+    },
+    {
+      name: 'appcues',
+      readableName: 'Appcues',
+      description:
+        'Send Sherlock data to Appcues for more targeted product adoption.',
+      icon: appcuesIcon,
+      details: appcuesDetails
+    },
+    {
+      name: 'sherlock_chrome_extension',
+      readableName: 'Sherlock Chrome Extension',
+      description:
+        'Lookup Sherlock scores of customers directly from your Chrome browser.',
+      icon: sherlockIcon
+    },
+  ];
+
+  if (hasGmailConnection) {
+    allProviders.push({
+      name: 'gmail',
+      readableName: 'Gmail',
+      description:
+        'Trigger emails using Sherlock data from your personal inbox',
+      icon: gmailIcon,
+      details: gmailDetails
+    });
   }
-];
+
+  return allProviders;
+};
 
 export default providers;
