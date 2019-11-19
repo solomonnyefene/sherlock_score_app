@@ -19,13 +19,19 @@ export const viewPath = ({
   scope,
   segmentId,
   segmentationTraitId,
-  segmentationTraitValueId
+  segmentationTraitValueId,
+  semijoin,
+  activation
 }) => {
   const base = `/app/scores/${scoresStore.currentScoreId}/${scope}s?`;
-  const query = {
-    segmentation_trait_id: segmentationTraitId,
-    segmentation_trait_value_id: segmentationTraitValueId
-  };
+  const query = {};
+  if (semijoin || activation) {
+    query.semijoin = semijoin;
+    query.activation_filter = activation;
+  } else {
+    query.segmentation_trait_id = segmentationTraitId;
+    query.segmentation_trait_value_id = segmentationTraitValueId;
+  }
 
   if (segmentId) {
     query.segment = segmentId;

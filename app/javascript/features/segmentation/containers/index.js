@@ -203,6 +203,8 @@ const Segmentation = ({ scope, segmentId }) => {
                         segmentId={segmentId}
                         segmentationTraitId={trait && trait.value}
                         segmentationTraitValueId={view && view.id}
+                        semijoin={view.semijoin}
+                        activation={view.activation}
                       />
                     </div>
                   ) : (
@@ -210,7 +212,9 @@ const Segmentation = ({ scope, segmentId }) => {
                       scope={scope}
                       data={data}
                       active={active}
-                      onSelectTrait={setView}
+                      onSelectTrait={newView =>
+                        !view.disable_breakdown && setView(newView)
+                      }
                     />
                   )}
                 </div>

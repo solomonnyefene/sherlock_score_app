@@ -14,7 +14,9 @@ const ViewTableContainer = ({
   active,
   segmentId,
   segmentationTraitId,
-  segmentationTraitValueId
+  segmentationTraitValueId,
+  semijoin,
+  activation
 }) => {
   const displayScope = scope === USER ? 'user' : 'account';
 
@@ -25,7 +27,9 @@ const ViewTableContainer = ({
       active,
       segmentId,
       segmentationTraitId,
-      segmentationTraitValueId
+      segmentationTraitValueId,
+      semijoin,
+      activation
     }),
     condition: () => !isNil(segmentationTraitValueId)
   });
