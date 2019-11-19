@@ -100,26 +100,27 @@ module Query
         select = [
           %[
             SUM(IF(
-              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')})) < 30, 1, 0
+              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')} / 1000)) < 30,
+              1, 0
             )) AS "tenure_0_to_30"
           ],
           %[
             SUM(IF(
-              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')})) > 30 AND
-              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')})) <= 90,
+              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')} / 1000)) > 30 AND
+              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')} / 1000)) <= 90,
               1, 0
             )) AS "tenure_30_to_90"
           ],
           %[
             SUM(IF(
-              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')})) > 90 AND
-              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')})) <= 365,
+              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')} / 1000)) > 90 AND
+              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')} / 1000)) <= 365,
               1, 0
             )) AS "tenure_90_to_365"
           ],
           %[
             SUM(IF(
-              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')})) > 365, 1, 0
+              DATEDIFF(CURDATE(), FROM_UNIXTIME(#{tenure('first_seen.value')} / 1000)) > 365, 1, 0
             )) AS "tenure_over_365"
           ]
         ]
