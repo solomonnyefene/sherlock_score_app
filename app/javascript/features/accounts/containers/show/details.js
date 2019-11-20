@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import isUndefined from 'lodash/isUndefined';
+import moment from 'moment';
 import { css } from 'components/styling';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
@@ -25,7 +26,7 @@ const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
 
   return `/app/scores/${scoreId}/accounts/${id}`;
-}
+};
 
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
@@ -154,7 +155,9 @@ export default class AccountDetails extends Component {
               minWidth: 0
             }}
           >
-            <StoriesAccountSummary accountId={id} scoreId={scoreId} />
+            {moreThanSevenDays(first_seen) && (
+              <StoriesAccountSummary accountId={id} scoreId={scoreId} />
+            )}
             <Card
               css={{
                 boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
@@ -193,3 +196,9 @@ export default class AccountDetails extends Component {
     );
   }
 }
+
+const moreThanSevenDays = date => {
+  if (date === undefined || date === null) return false;
+  const since = moment(new Date(date));
+  return moment().diff(since, 'days') > 7;
+};
