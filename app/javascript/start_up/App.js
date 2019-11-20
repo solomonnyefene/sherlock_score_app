@@ -119,7 +119,7 @@ class App extends Component {
     return (
       <div>
         <LoadingBar status={score.isUpdating} />
-        <Header product={product} />
+        <Header hasEmail={user.features.emails} product={product} />
         <main>
           <Router product={product} />
         </main>
