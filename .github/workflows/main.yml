@@ -30,7 +30,9 @@ jobs:
       with:
         ruby-version: 2.6.3
     - name: Install MySQL client
-      run: sudo apt-get install -y mysql-client libmysqlclient-dev
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y mysql-client libmysqlclient-dev
     - name: Cache gems
       id: cache
       uses: actions/cache@v1
