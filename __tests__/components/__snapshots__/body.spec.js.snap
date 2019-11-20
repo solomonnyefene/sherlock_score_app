@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Body renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1qoxrn9-Body{font-size:16px;font-weight:normal;line-height:1.2;margin-top:0;margin-bottom:10px;-webkit-text-decoration:none;text-decoration:none;}",
+      }
+    }
+    data-emotion-css="1qoxrn9-Body"
+  />,
+  <p
+    className="css-1qoxrn9-Body"
+  >
+    Example
+  </p>,
+]
+`;

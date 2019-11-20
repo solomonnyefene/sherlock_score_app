@@ -61,3 +61,8 @@ jobs:
         bundle exec rails db:migrate
         bundle exec rails db:test:prepare
         bundle exec rails spec
+  js:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v1
+    - uses: stefanoeb/jest-action@1.0.0
