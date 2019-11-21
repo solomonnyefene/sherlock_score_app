@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+if [[ $(which brew >/dev/null 2>&1; echo $?) == "1" ]] ; then
+  echo "Installing Homebrew..."
+  ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+fi
+
+if [ ! -d "/Applications/Docker.app" ]; then
+  echo "Installing Docker for Mac..."
+  brew install Caskroom/cask/docker
+  open /Applications/Docker.app
+fi
+
+if [[ $(which heroku >/dev/null 2>&1; echo $?) == "1" ]] ; then
+  echo "Installing Heroku CLI..."
+  brew install heroku
+fi

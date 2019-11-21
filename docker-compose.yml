@@ -1,0 +1,53 @@
+version: '3'
+
+services:
+  db:
+    image: mysql:5.7
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+    env_file: .env
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./tmp/mysql:/var/lib/mysql:delegated
+      - ./db:/db:delegated
+
+  redis:
+    image: redis:latest
+
+  web:
+    build: .
+    command: bin/rails s -b 0.0.0.0 -p 3000
+    depends_on:
+      - db
+      - redis
+    env_file: .env
+    links:
+      - db
+      - memcached
+      - redis
+      - webpacker
+    ports:
+      - "3000:3000"
+    tmpfs:
+      - /myapp/tmp/pids
+    volumes:
+      - .:/myapp:delegated
+      - /myapp/node_modules
+
+  webpacker:
+    build: .
+    command: bin/webpack-dev-server
+    volumes:
+      - .:/myapp:delegated
+      - /myapp/node_modules
+    tmpfs:
+      - /myapp/tmp/cache
+    ports:
+      - 3035:3035
+
+  memcached:
+    image: memcached
+    ports:
+      - 11211:11211

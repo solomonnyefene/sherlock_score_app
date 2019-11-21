@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+hosts=("sherlock" "db" "redis")
+for host in "${hosts[@]}"
+do
+  if ! grep -q "127.0.0.1 $host" /etc/hosts; then
+    echo "127.0.0.1 $host # added by sherlock-dev" | sudo tee -a /etc/hosts > /dev/null
+  fi
+done

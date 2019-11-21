@@ -90,7 +90,7 @@ Devise.setup do |config|
   config.stretches = Rails.env.production? ? 12 : 1
 
   # Set up a pepper to generate the hashed password.
-  config.pepper = ENV['PASSWORD_PEPPER']
+  config.pepper = ENV['PASSWORD_PEPPER'] || ''
 
   # Send a notification to the original email when the user's email is changed.
   config.send_email_changed_notification = true

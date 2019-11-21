@@ -1,0 +1,4 @@
+#!/bin/bash
+
+# this runs in a fresh new container.
+docker-compose run --rm web /bin/bash -c "$@"

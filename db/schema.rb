@@ -2,17 +2,17 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 #
-# Note that this schema.rb definition is the authoritative source for your
-# database schema. If you need to create the application database on another
-# system, you should be using db:schema:load, not running all the migrations
-# from scratch. The latter is a flawed and unsustainable approach (the more migrations
-# you'll amass, the slower it'll run and the greater likelihood for issues).
+# This file is the source Rails uses to define your schema when running `rails
+# db:schema:load`. When creating a new database, `rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_08_02_222002) do
+ActiveRecord::Schema.define(version: 2019_10_16_203149) do
 
-  create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -26,7 +26,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
-  create_table "accounts_users", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "accounts_users", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id", null: false
     t.datetime "created_at", null: false
@@ -36,7 +36,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
   end
 
-  create_table "activations", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "activations", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "score_id"
     t.string "scope", null: false
     t.json "steps", null: false
@@ -44,7 +44,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["score_id"], name: "index_activations_on_score_id"
   end
 
-  create_table "alerts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "alerts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "product_id", null: false
     t.bigint "score_id"
     t.bigint "segment_id"
@@ -52,14 +52,14 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.bigint "activation_id"
     t.string "name", null: false
     t.boolean "live", default: false, null: false
-    t.string "type", limit: 15, null: false
-    t.string "channel", limit: 5, null: false
-    t.string "frequency", limit: 8, null: false
-    t.string "scope", limit: 7, null: false
+    t.column "type", "enum('segment','custom','score','activation_rate','new_user','new_account')", null: false
+    t.column "channel", "enum('slack')", null: false
+    t.column "frequency", "enum('realtime','daily')", null: false
+    t.column "scope", "enum('user','account')", null: false
     t.json "activation_filter"
     t.json "score_filter"
     t.json "custom_filter"
-    t.string "new_user_action", limit: 14
+    t.column "new_user_action", "enum('signed_up','joined_account')"
     t.string "slack_channel_id"
     t.json "display_traits"
     t.datetime "created_at", null: false
@@ -74,7 +74,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
-  create_table "connection_authorizations", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "connection_authorizations", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "product_id", null: false
     t.json "credentials"
     t.datetime "created_at", null: false
@@ -84,7 +84,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.json "metadata"
   end
 
-  create_table "connections", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "connections", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "score_id", null: false
     t.integer "connection_authorization_id", null: false
     t.integer "custom_segment_id"
@@ -95,7 +95,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.string "integration", null: false
   end
 
-  create_table "default_scores", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "default_scores", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "score_id"
     t.bigint "user_id"
     t.datetime "created_at", null: false
@@ -104,7 +104,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["user_id"], name: "index_default_scores_on_user_id"
   end
 
-  create_table "oauth_access_grants", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "oauth_access_grants", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "resource_owner_id", null: false
     t.bigint "application_id", null: false
     t.string "token", null: false
@@ -118,7 +118,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
   end
 
-  create_table "oauth_access_tokens", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "oauth_access_tokens", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "resource_owner_id"
     t.bigint "application_id", null: false
     t.string "token", null: false
@@ -134,7 +134,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["token"], name: "index_oauth_access_tokens_on_token", unique: true
   end
 
-  create_table "oauth_applications", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "oauth_applications", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.string "name", null: false
     t.string "uid", null: false
     t.string "secret", null: false
@@ -146,7 +146,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
-  create_table "plan_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "plan_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "name", default: 0, null: false
     t.integer "value"
     t.bigint "plan_id"
@@ -155,13 +155,13 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["plan_id"], name: "index_plan_limits_on_plan_id"
   end
 
-  create_table "plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
-  create_table "pricing_plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "pricing_plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "plan_id"
     t.integer "amount_in_cents"
     t.string "interval"
@@ -171,7 +171,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["plan_id"], name: "index_pricing_plans_on_plan_id"
   end
 
-  create_table "products", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "products", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "km_product_id", null: false
     t.string "km_auth_token", null: false
@@ -187,7 +187,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
 
-  create_table "scores", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "scores", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "product_id", null: false
     t.json "config"
     t.datetime "created_at", null: false
@@ -201,7 +201,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["product_id"], name: "index_scores_on_product_id"
   end
 
-  create_table "segments", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "segments", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "product_id"
     t.integer "created_by_user_id"
     t.string "name"
@@ -218,7 +218,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 
-  create_table "subscriptions", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "subscriptions", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "status", null: false
     t.datetime "trial_end"
@@ -231,7 +231,7 @@ ActiveRecord::Schema.define(version: 2019_08_02_222002) do
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
   end
 
-  create_table "users", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "users", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"

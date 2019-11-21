@@ -1,0 +1,13 @@
+#!/bin/bash
+
+echo "Starting dependent web server images."
+
+if [[ $(docker ps | grep score-app_db >/dev/null 2>&1; echo $?) == "1" ]]; then #1 means not found
+  docker-compose up -d --no-recreate db
+fi
+if [[ $(docker ps | grep score-app_redis >/dev/null 2>&1; echo $?) == "1" ]] ; then #1 means not found
+  docker-compose up -d --no-recreate redis
+fi
+
+docker-compose up -d web
+docker-compose up -d app

@@ -1,0 +1,3 @@
+#!/bin/bash
+# this runs in a currently running web container.
+docker-compose exec web /bin/bash "$@"
