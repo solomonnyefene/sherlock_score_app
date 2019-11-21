@@ -8,8 +8,7 @@ import StoreProvider from './providers/store';
 
 class AppProvider extends Component {
   static propTypes = {
-    children: PropTypes.node.isRequired,
-    stripeApiKey: PropTypes.string.isRequired
+    children: PropTypes.node.isRequired
   };
 
   static childContextTypes = {
@@ -19,35 +18,14 @@ class AppProvider extends Component {
     user: PropTypes.object
   };
 
-  state = {
-    stripe: null
-  };
-
-  componentDidMount() {
-    const { stripeApiKey } = this.props;
-
-    if (window.Stripe) {
-      this._setStripe(stripeApiKey);
-    } else {
-      document
-        .querySelector('#stripe-js')
-        .addEventListener('load', () => this._setStripe(stripeApiKey));
-    }
-  }
-
   getChildContext() {
     const { account, product, subscription, user } = this.props;
 
     return { account, product, subscription, user };
   }
 
-  _setStripe(stripeApiKey) {
-    this.setState({ stripe: window.Stripe(stripeApiKey) });
-  }
-
   render() {
-    const { children } = this.props;
-    const { stripe } = this.state;
+    const { children, stripeApiKey } = this.props;
 
     const options = {
       position: positions.TOP_RIGHT,
@@ -57,7 +35,7 @@ class AppProvider extends Component {
     return (
       <React.StrictMode>
         <StoreProvider>
-          <StripeProvider stripe={stripe}>
+          <StripeProvider apiKey={stripeApiKey}>
             <AlertProvider template={Notification.AlertTemplate} {...options}>
               {children}
             </AlertProvider>
