@@ -15,5 +15,5 @@ export const EmailStep = () => (
 );
 
 export default {
-  title: 'System|Atoms'
+  title: 'System|Molecules'
 };
