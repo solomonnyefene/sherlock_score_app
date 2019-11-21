@@ -58,3 +58,11 @@
   color: $linkColor;
   cursor: pointer;
 }
+
+.cardsContainer {
+  margin-top: 20px;
+
+  & > * {
+    margin-bottom: 20px;
+  }
+}

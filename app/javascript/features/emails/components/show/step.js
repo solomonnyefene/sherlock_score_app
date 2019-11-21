@@ -11,7 +11,7 @@ const Step = ({ children, title, number, done, isEdit, preview }) => {
         isEdit={isEdit}
         preview={preview}
       />
-      {children}
+      {isEdit && children}
     </StepBox>
   );
 };

@@ -38,9 +38,11 @@
   cursor: pointer;
 
   .content {
-    display: flex;
     align-items: center;
+    display: flex;
     justify-content: space-between;
+    max-width: 20rem;
+    overflow: hidden;
 
     i {
       margin: 0 10px 0 4px;

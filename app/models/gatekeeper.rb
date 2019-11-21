@@ -2,6 +2,7 @@
 #         to `flipper`.
 class Gatekeeper
   FEATURES = %i[
+    gmail_connection
     slow_queries
     stories
   ].freeze

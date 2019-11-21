@@ -14,6 +14,7 @@ import allProviders from '../providers';
 import currentProductStore from 'features/current_product/store';
 import styles from './index.module.scss';
 import { injectStores } from 'lib/stores';
+import Card from './card';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -122,33 +123,74 @@ export default class ConfigureDestination extends Component {
     );
   };
 
+  renderConnectCards = data => (
+    <div className={styles.cardsContainer}> 
+      {data.map(item => <Card data={item} />)}
+    </div>
+  )
+
   renderConfigure = provider => {
     const {
       authorization: { id }
     } = this.state;
     const isSlack = provider.name === 'slack';
+    const isGmail = provider.name === 'gmail';
+
+    // @TODO: Remove mock-data
+    const mockGmailData = [
+      {
+        id: 0,
+        email: 'psutherland@sherlockscore.com',
+        connected: true
+      },
+      {
+        id: 1,
+        email: 'mle@sherlockscore.com',
+        connected: true
+      },
+      {
+        id: 2,
+        email: 'dskaletsky@sherlockscore.com',
+        connected: true
+      },
+      {
+        id: 3,
+        email: 'lhu@sherlockscore.com',
+        connected: false
+      },
+      {
+        id: 4,
+        email: 'mbansil@sherlockscore.com',
+        connected: false
+      },
+    ]
 
     return (
       <>
-        <Title>Configure {provider.readableName}</Title>
+        <Title>{
+          isGmail
+            ? 'Connect your Gmail account' 
+            : `Configure ${provider.readableName}`}
+        </Title>
         <Body>
           {isSlack ? (
             <SlackText />
           ) : (
-            "Please configure each score profile you'd like to sync."
+            isGmail ? 'And send automated emails from your inbox' : "Please configure each score profile you'd like to sync."
           )}
         </Body>
-        {!isSlack && this.renderScores(provider)}
-        <DeleteButton
-          onComplete={() => {
-            this.fetchAuthorizationWithConnections();
-            this.setState({ connected: false });
-          }}
+        {!isSlack && isGmail ? this.renderConnectCards(mockGmailData) : this.renderScores(provider)}
+        {!isGmail && 
+          <DeleteButton
+            onComplete={() => {
+              this.fetchAuthorizationWithConnections();
+              this.setState({ connected: false });
+            }}
           text="Disconnect"
           url={`/products/${
             currentProductStore.id
           }/connection_authorizations/${id}`}
-        />
+        />}
       </>
     );
   };
@@ -160,6 +202,7 @@ export default class ConfigureDestination extends Component {
       match: {
         params: { provider: providerParam }
       },
+      hasGmailConnection,
       scoresStore
     } = this.props;
 
@@ -167,7 +210,7 @@ export default class ConfigureDestination extends Component {
       return 'Loading...';
     }
 
-    const provider = allProviders.find(i => i.name === providerParam);
+    const provider = allProviders(hasGmailConnection).find(i => i.name === providerParam);
 
     // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection
@@ -215,7 +258,7 @@ export default class ConfigureDestination extends Component {
             <div className={styles.flexContainer}>
               <div className={styles.card}>{provider.details}</div>
               <div className={styles.card}>
-                {connected
+                {connected || provider.name === 'gmail'
                   ? this.renderConfigure(provider)
                   : this.renderConnect(provider)}
               </div>

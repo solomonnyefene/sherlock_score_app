@@ -42,7 +42,7 @@ module Refreshers
 
       delete_stale_scores_over_time
       calculate_scores_over_time
-      add_events_not_triggered
+      add_events_not_triggered if slow_queries?
 
       TREND_LOOKBACKS.each(&method(:calculate_trend))
     end
@@ -267,6 +267,10 @@ module Refreshers
         ON DUPLICATE KEY UPDATE
           events_not_triggered = VALUES(events_not_triggered)
       ], @score.id, *query.args)
+    end
+
+    def slow_queries?
+      Gatekeeper.enabled?(:slow_queries, @score.account)
     end
   end
 end

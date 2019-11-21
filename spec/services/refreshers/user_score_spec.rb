@@ -1,21 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Refreshers::UserScore do
-  let(:refresher) { described_class.new(score, connection) }
-
-  let(:product) { create(:product) }
-
+  let!(:gatekeeper) { allow(Gatekeeper).to receive(:enabled?).and_return(true) }
   let(:lookback) { 7 }
-
-  let(:today) { Time.now.utc.to_i / 86_400 }
-
-  before do
-    fixtures.event(:visited_site, id = 1)
-    fixtures.event(:ran_report, id = 2)
-  end
-
-  let(:weights) { { visited_site: 1, ran_report: 10 } }
-
+  let(:product) { create(:product) }
+  let(:refresher) { described_class.new(score, connection) }
   let(:score) do
     event_weights =
       weights.map do |name, weight|
@@ -25,6 +14,14 @@ RSpec.describe Refreshers::UserScore do
     config = { event_weights: event_weights, lookback: lookback * 86_400_000 }
 
     create(:score, product: product, config: config, lookback: lookback)
+  end
+  let(:today) { Time.now.utc.to_i / 86_400 }
+  let(:weights) { { visited_site: 1, ran_report: 10 } }
+
+
+  before do
+    fixtures.event(:visited_site, id = 1)
+    fixtures.event(:ran_report, id = 2)
   end
 
   describe '#refresh' do

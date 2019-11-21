@@ -1,29 +1,29 @@
 import React from 'react';
 
 const LoadingBar = ({ children, backgroundColor, display }) => (
-  <Container backgroundColor={backgroundColor} display={display}>
+  <Container background={backgroundColor} display={display}>
     {children}
   </Container>
 );
 
 const Container = props => {
-  const { backgroundColor, display } = props;
+  const { background, display } = props;
 
   return (
     <div
       css={{
+        alignItems: 'center',
+        backgroundColor: background,
+        color: 'white',
         display,
         fontSize: '14px',
-        alignItems: 'center',
         height: '65px',
-        backgroundColor,
-        color: 'white',
         padding: '0 3rem',
 
         button: {
+          height: '35px',
           marginLeft: '1rem',
           minHeight: 0,
-          height: '35px',
           padding: '5px 20px'
         }
       }}

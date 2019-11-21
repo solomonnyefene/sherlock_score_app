@@ -217,7 +217,7 @@ export default class Kpi extends React.Component {
                   deltaLabel={kpi.deltaLabel || HUMANIZE_DELTA[lookback]}
                 />
               </div>
-              {kpi.graph && (
+              {kpi.graph && kpi.graph.length && (
                 <div className={styles.graph}>
                   <ResponsiveContainer
                     width="100%"
