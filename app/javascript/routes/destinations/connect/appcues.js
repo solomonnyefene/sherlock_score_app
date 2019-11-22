@@ -39,7 +39,7 @@ export default class ConnectAppcues extends Component {
       scoresStore: { currentScoreId }
     } = this.props;
 
-    const { readableName, description } = allProviders.find(
+    const { readableName, description } = allProviders().find(
       p => p.name === provider
     );
 

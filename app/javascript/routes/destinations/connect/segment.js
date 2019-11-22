@@ -40,7 +40,7 @@ export default class ConnectSegment extends Component {
     const { writeKey } = this.state;
     const { provider, scoresStore } = this.props;
 
-    const { readableName, description } = allProviders.find(
+    const { readableName, description } = allProviders().find(
       p => p.name === provider
     );
 

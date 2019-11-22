@@ -74,7 +74,7 @@ const providers = hasGmailConnection => {
       description:
         'Lookup Sherlock scores of customers directly from your Chrome browser.',
       icon: sherlockIcon
-    },
+    }
   ];
 
   if (hasGmailConnection) {
