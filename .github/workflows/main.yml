@@ -50,6 +50,9 @@ jobs:
         APP_DATABASE_PASSWORD: root
         APP_DATABASE_PORT: ${{job.services.mysql.ports[3306]}}
         APP_ROOT: http://localhost:3000
+        AUTH0_CLIENT_ID: test
+        AUTH0_CLIENT_SECRET: secret
+        AUTH0_DOMAIN: test
         CLEARDB_HOST: localhost
         CLEARDB_PASSWORD: root
         CLEARDB_USERNAME: root

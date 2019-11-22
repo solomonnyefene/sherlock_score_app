@@ -3,6 +3,9 @@
   "scripts": {},
   "env": {
     "APP_ROOT": { "value": "" },
+    "AUTH0_CLIENT_ID": { "required": true },
+    "AUTH0_CLIENT_SECRET": { "required": true },
+    "AUTH0_DOMAIN": { "required": true },
     "CLEARDB_HOST": { "value": "scorereporting.chdkqxsqawco.us-east-1.rds.amazonaws.com" },
     "CLEARDB_PASSWORD": { "value": "cntmxmGm3i%9x<bygu38r?3nvKsid8v8akxo5ixnwh" },
     "CLEARDB_USERNAME": { "value": "score-app" },
@@ -17,7 +20,6 @@
     "STRIPE_PUBLISHABLE_API_KEY": { "value": "123abc" }
   },
   "addons": [
-    "heroku-redis",
-    "logdna:quaco"
+    "heroku-redis"
   ]
 }
