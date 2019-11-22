@@ -14,6 +14,7 @@ gem 'api-ai-ruby'
 gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'colorize'
+gem 'dalli', '~> 2.7'
 gem 'danger'
 gem 'danger-commit_lint'
 gem 'danger-rubocop'
@@ -79,3 +80,4 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
+

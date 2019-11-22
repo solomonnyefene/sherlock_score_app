@@ -43,20 +43,30 @@ module App
 
         respond_to do |format|
           format.json do
-            @account_list = account_list.all
+            @account_list =
+              Rails.cache.fetch(
+                "#{@score.cache_key_with_version}/#{mask.hash}/#{sort_params.hash}/account_list",
+                expires_in: 8.hours
+              ) { account_list.all }
 
-            @total = query.group_summary(
-              active: @active_groups,
-              profile_id: @score.id,
-              profile_only: true,
-              segment_id: @segment_id,
-              segmentation_trait_id: params[:segmentation_trait_id],
-              segmentation_trait_value_id: params[:segmentation_trait_value_id],
-              segmentation_limit: params[:segmentation_limit],
-              include: {
-                total_groups: true
-              }
-            ).pluck_first('total_groups')
+            @total =
+              Rails.cache.fetch(
+                "#{@score.cache_key_with_version}/#{mask.hash}/accounts_summary",
+                expires_in: 8.hours
+              ) do
+                query.group_summary(
+                  active: @active_groups,
+                  profile_id: @score.id,
+                  profile_only: true,
+                  segment_id: @segment_id,
+                  segmentation_trait_id: params[:segmentation_trait_id],
+                  segmentation_trait_value_id: params[:segmentation_trait_value_id],
+                  segmentation_limit: params[:segmentation_limit],
+                  include: {
+                    total_groups: true
+                  }
+                ).pluck_first('total_groups')
+              end
           end
 
           format.csv do
@@ -159,47 +169,59 @@ module App
       authorize! :read, @score
 
       @score.product.query do |query|
-        @summary = query.group_summary(
-          active: @active_groups,
-          adoption_lookback: @score.lookback,
-          profile_id: @score.id,
-          profile_only: true,
-          segment_id: @segment_id,
-          include: {
-            active_groups: true,
-            active_groups_last_period: true,
-            avg_activation_rate: true,
-            avg_active_users: true,
-            avg_active_users_last_period: true,
-            avg_active_users_percentage: true,
-            avg_active_users_percentage_last_period: true,
-            avg_adoption_rate: true,
-            avg_overall_adoption_rate: true,
-            avg_score: true,
-            avg_score_last_period: true,
-            total_groups: true
-          }
-        ).first&.symbolize_keys
+        @summary =
+          Rails.cache.fetch(
+            "#{@score.cache_key_with_version}/stats/accounts_summary",
+            expires_in: 8.hours
+          ) do
+            query.group_summary(
+            active: @active_groups,
+            adoption_lookback: @score.lookback,
+            profile_id: @score.id,
+            profile_only: true,
+            segment_id: @segment_id,
+            include: {
+              active_groups: true,
+              active_groups_last_period: true,
+              avg_activation_rate: true,
+              avg_active_users: true,
+              avg_active_users_last_period: true,
+              avg_active_users_percentage: true,
+              avg_active_users_percentage_last_period: true,
+              avg_adoption_rate: true,
+              avg_overall_adoption_rate: true,
+              avg_score: true,
+              avg_score_last_period: true,
+              total_groups: true
+            }
+          ).first&.symbolize_keys
+        end
 
-        @default_summary = if @segment_id
-                             query.group_summary(
-                               adoption_lookback: @score.lookback,
-                               profile_id: @score.id,
-                               profile_only: true,
-                               include: {
-                                 active_groups: true,
-                                 avg_activation_rate: true,
-                                 avg_active_users: true,
-                                 avg_active_users_percentage: true,
-                                 avg_adoption_rate: true,
-                                 avg_overall_adoption_rate: true,
-                                 avg_score: true,
-                                 total_groups: true
-                               }
-                             ).first&.symbolize_keys
-                           else
-                             @default_summary = {}
-                           end
+        @default_summary =
+          if @segment_id
+            Rails.cache.fetch(
+              "#{@score.cache_key_with_version}/segment/#{@segment_id}/accounts_summary",
+              expires_in: 8.hours
+            ) do
+              query.group_summary(
+                adoption_lookback: @score.lookback,
+                profile_id: @score.id,
+                profile_only: true,
+                include: {
+                  active_groups: true,
+                  avg_activation_rate: true,
+                  avg_active_users: true,
+                  avg_active_users_percentage: true,
+                  avg_adoption_rate: true,
+                  avg_overall_adoption_rate: true,
+                  avg_score: true,
+                  total_groups: true
+                }
+              ).first&.symbolize_keys
+            end
+          else
+            {}
+          end
       end
     end
 
