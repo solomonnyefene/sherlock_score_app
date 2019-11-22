@@ -11,6 +11,7 @@ import ActivityDetails from 'features/activity/containers/show/index';
 import ActivationDetails from 'features/activation/containers/index/activation_details.js';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
+import EmailsDetails from 'features/emails/containers/show/details';
 import Score from 'features/score/containers/index';
 import {
   ConfigureDestination,
@@ -201,6 +202,25 @@ class Router extends Component {
               {...props}
               {...routeProps}
             />
+          )}
+        />
+        <Route
+          path="/emails"
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  user.features.emails && (
+                    <EmailsDetails
+                      id={props.match.params.id}
+                      updateKey={props.match.params.id}
+                      {...props}
+                      {...routeProps}
+                    />
+                  )
+                );
+              }}
+            </UserContext.Consumer>
           )}
         />
         <Route

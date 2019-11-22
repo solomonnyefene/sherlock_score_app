@@ -3,6 +3,7 @@
 class Gatekeeper
   FEATURES = %i[
     gmail_connection
+    emails
     slow_queries
     stories
   ].freeze

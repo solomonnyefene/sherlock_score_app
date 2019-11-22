@@ -29,7 +29,8 @@ class Header extends Component {
       scoresStore,
       history: {
         location: { pathname }
-      }
+      },
+      hasEmail
     } = this.props;
 
     const id = scoresStore.currentScoreId;
@@ -46,6 +47,13 @@ class Header extends Component {
         to: `/scores/${id}/destinations`
       }
     ];
+
+    if (hasEmail) {
+      links.push({
+        name: 'Emails',
+        to: '/emails'
+      });
+    }
 
     return (
       <header className={style.header}>
