@@ -9,6 +9,10 @@ import Sidebar from 'features/alerts/components/show/sidebar';
 
 const STEPS = [
   {
+    key: 'user_account',
+    name: 'User or account'
+  },
+  {
     key: 'conditions',
     name: 'Entry conditions'
   },
@@ -30,6 +34,7 @@ const Details = ({
 }) => {
   const emailTitle = useInput(email.name || '');
   const isNewEmail = id === 'new';
+  const isLive = useBoolean(email.live || isNewEmail);
   const saveDisabled = !emailTitle.value;
 
   const onClickEditButton = () => {
@@ -64,6 +69,7 @@ const Details = ({
   };
 
   const stepProgress = {
+    user_account: useBoolean(!isNewEmail),
     conditions: useBoolean(!isNewEmail),
     sender_recipient: useBoolean(!isNewEmail),
     timing_content: useBoolean(!isNewEmail)
@@ -91,8 +97,7 @@ const Details = ({
         <SidebarContainer>
           <Sidebar items={sidebarItems} />
         </SidebarContainer>
-        <Steps>
-        </Steps>
+        <Steps></Steps>
       </Container>
     </>
   );

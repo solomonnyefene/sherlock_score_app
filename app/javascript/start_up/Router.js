@@ -207,12 +207,20 @@ class Router extends Component {
         <Route
           path="/emails"
           render={props => (
-            <EmailsDetails
-              id={props.match.params.id}
-              updateKey={props.match.params.id}
-              {...props}
-              {...routeProps}
-            />
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  user.features.emails && (
+                    <EmailsDetails
+                      id={props.match.params.id}
+                      updateKey={props.match.params.id}
+                      {...props}
+                      {...routeProps}
+                    />
+                  )
+                );
+              }}
+            </UserContext.Consumer>
           )}
         />
         <Route
