@@ -33,7 +33,7 @@ export default class ConfigureDestination extends Component {
     const queryParams = this.parseQueryParams(props.location.search);
     if (queryParams.success) {
       const providerParam = props.match.params.provider;
-      const provider = allProviders.find(i => i.name === providerParam);
+      const provider = allProviders().find(i => i.name === providerParam);
 
       analytics.track('Destination integrated', {
         'Destination name': provider.readableName
