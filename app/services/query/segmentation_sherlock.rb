@@ -154,13 +154,13 @@ module Query
         joins << %(
           LEFT JOIN (
             SELECT 
-              steps.user_id,
-              IFNULL(COUNT(steps.user_id), 0) AS total
+              steps.#{scope}_id,
+              IFNULL(COUNT(steps.#{scope}_id), 0) AS total
             FROM (
               #{activation_joins.join(' UNION ALL ')}
             ) steps
-            GROUP BY steps.user_id
-          ) activation_total ON users.id = activation_total.user_id
+            GROUP BY steps.#{scope}_id
+          ) activation_total ON #{scope}s.id = activation_total.#{scope}_id
         )
       end
 
@@ -169,13 +169,13 @@ module Query
         joins << %[
           LEFT JOIN (
             SELECT
-              user_id,
+              #{scope}_id,
               COUNT(*) AS count
-            FROM user_event_counts_all_time
+            FROM #{scope}_event_counts_all_time
             INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
             GROUP BY 1
-          ) scored_events ON scored_events.user_id = users.id
+          ) scored_events ON scored_events.#{scope}_id = #{scope}s.id
         ]
       end
 
@@ -184,22 +184,22 @@ module Query
         joins << %[
           LEFT JOIN (
             SELECT
-              user_id,
+              #{scope}_id,
               COUNT(DISTINCT event_id) AS count
-            FROM user_event_counts_by_day
+            FROM #{scope}_event_counts_by_day
             INNER JOIN event_weights USING (event_id)
             WHERE profile_id = ?
               AND days_since_epoch >= #{today} - 7
             GROUP BY 1
-          ) scored_events ON scored_events.user_id = users.id
+          ) scored_events ON scored_events.#{scope}_id = #{scope}s.id
         ]
       end
 
       if type == :tenure
         joins << %[
-          LEFT JOIN user_trait_values first_seen_trait
-            ON first_seen_trait.trait_id = (SELECT id FROM user_traits WHERE name = 'created_at')
-            AND first_seen_trait.user_id = users.id
+          LEFT JOIN #{scope}_trait_values first_seen_trait
+            ON first_seen_trait.trait_id = (SELECT id FROM #{scope}_traits WHERE name = 'created_at')
+            AND first_seen_trait.#{scope}_id = #{scope}s.id
           LEFT JOIN trait_values first_seen ON first_seen.id = first_seen_trait.last_value_id
         ]
       end
@@ -263,13 +263,13 @@ module Query
     end
 
     def activation
-      @activation ||= @options[:activation_factory].user_activation(@options[:profile_id])
+      @activation ||= scope == :user ? @options[:activation_factory].user_activation(@options[:profile_id]) : @options[:activation_factory].group_activation(@options[:profile_id])
     end
 
     def activation_steps_sql
       return [] unless activation
 
-      Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
+      Array.new(activation.steps.length) { |i| "activation_step_#{i}.#{scope}_id IS NOT NULL" }
     end
 
     def completed_steps

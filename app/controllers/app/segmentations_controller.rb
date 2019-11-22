@@ -28,7 +28,7 @@ module App
           @total = @values.inject(0){ |sum, result| sum + result[:occurrence] }
         else
           @values = query.segmentation(**segmentation_params).all.map do |curr_segment|
-            curr_segment["others"] = curr_segment["others"] == 1
+            curr_segment['others'] = curr_segment['others'] == 1
 
             curr_segment
           end
@@ -72,15 +72,17 @@ module App
         end
       end
 
+      semijoin_scope = params[:scope] == 'user' ? 'user' : 'account'
+
       if type == :score
-        base_semijoin = { type: "and", scope: params[:scope] }
-        base_operand = { negate: false, score_id: @score.id, type: "score" }
+        base_semijoin = { type: 'and', scope: semijoin_scope }
+        base_operand = { negate: false, score_id: @score.id, type: 'score' }
         ordered_semijoins = [
-          { comparison_mode: "less_than_or_equal_to", comparison_string: 0 },
-          { comparison_mode: "in_range", comparison_range_min: 0.00001, comparison_range_max: 25 },
-          { comparison_mode: "in_range", comparison_range_min: 25.00001, comparison_range_max: 50 },
-          { comparison_mode: "in_range", comparison_range_min: 50.00001, comparison_range_max: 75 },
-          { comparison_mode: "greater_than_or_equal_to", comparison_string: 75 }
+          { comparison_mode: 'less_than_or_equal_to', comparison_string: 0 },
+          { comparison_mode: 'in_range', comparison_range_min: 0.00001, comparison_range_max: 25 },
+          { comparison_mode: 'in_range', comparison_range_min: 25.00001, comparison_range_max: 50 },
+          { comparison_mode: 'in_range', comparison_range_min: 50.00001, comparison_range_max: 75 },
+          { comparison_mode: 'greater_than_or_equal_to', comparison_string: 75 }
         ]
 
         return results.map.with_index do |result, index|
@@ -99,13 +101,13 @@ module App
       end
 
       if type == :tenure
-        base_semijoin = { type: "and", scope: params[:scope] }
-        base_operand = { score_id: @score.id, type: "signed_up_at" }
+        base_semijoin = { type: 'and', scope: semijoin_scope }
+        base_operand = { score_id: @score.id, type: 'signed_up_at' }
         ordered_semijoins = [
-          { date_range: { type: "after", date: "-P30D" } },
-          { date_range: { type: "between", date: "-P90D/-P30D" } },
-          { date_range: { type: "between", date: "-P365D/-P90D" } },
-          { date_range: { type: "before", date: "-P365D" } }
+          { date_range: { type: 'after', date: '-P30D' } },
+          { date_range: { type: 'between', date: '-P90D/-P30D' } },
+          { date_range: { type: 'between', date: '-P365D/-P90D' } },
+          { date_range: { type: 'before', date: '-P365D' } }
         ]
 
         return results.map.with_index do |result, index|

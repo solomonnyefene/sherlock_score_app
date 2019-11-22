@@ -26,14 +26,15 @@ const sherlockOptions = [
     label: 'Activation',
     value: 'activation'
   },
-  {
-    label: 'Adoption - last 7 days',
-    value: 'recent_adoption'
-  },
-  {
-    label: 'Adoption - all time',
-    value: 'overall_adoption'
-  },
+  // These are commented because we don't have the breakdown logic in place
+  // {
+  //   label: 'Adoption - last 7 days',
+  //   value: 'recent_adoption'
+  // },
+  // {
+  //   label: 'Adoption - all time',
+  //   value: 'overall_adoption'
+  // },
   {
     label: 'Tenure',
     value: 'tenure'
@@ -156,7 +157,7 @@ const Segmentation = ({ scope, segmentId }) => {
       </section>
       {!trait && (
         <section className={styles.emptySection}>
-          <div class={styles.arrow} />
+          <div className={styles.arrow} />
           <h3>Please select a trait to segment</h3>
           <h5>We'll break it down and show you insights</h5>
         </section>

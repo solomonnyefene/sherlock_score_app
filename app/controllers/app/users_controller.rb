@@ -73,6 +73,7 @@ module App
                 expires_in: 8.hours
               ) do
                 query.user_summary(
+                  activation_filter: params[:activation_filter] && [params[:activation_filter]],
                   active: @active_users,
                   group_id: group_id,
                   profile_id: @score.id,

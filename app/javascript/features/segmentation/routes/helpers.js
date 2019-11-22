@@ -25,7 +25,7 @@ export const viewPath = ({
 }) => {
   const base = `/app/scores/${scoresStore.currentScoreId}/${scope}s?`;
   const query = {};
-  if (semijoin || activation) {
+  if (semijoin || typeof activation === 'number') {
     query.semijoin = JSON.stringify(semijoin);
     query.activation_filter = activation;
   } else {
