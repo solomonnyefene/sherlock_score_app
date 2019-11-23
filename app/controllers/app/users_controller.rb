@@ -6,8 +6,6 @@ module App
     def index
       group_id = params[:account_id]
 
-      mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
-
       user_columns = {
         activation_rate: mask.include?(:activation_rate),
         adoption_rate_overall: mask.include?(:adoption_rate_overall),
@@ -47,21 +45,31 @@ module App
 
         respond_to do |format|
           format.json do
-            @user_list = user_list.all
+            @user_list =
+              Rails.cache.fetch(
+                "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_list",
+                expires_in: 8.hours
+              ) { user_list.all }
 
-            @total = query.user_summary(
-              active: @active_users,
-              group_id: group_id,
-              profile_id: @score.id,
-              profile_only: true,
-              segment_id: @segment_id,
-              segmentation_trait_id: params[:segmentation_trait_id],
-              segmentation_trait_value_id: params[:segmentation_trait_value_id],
-              segmentation_limit: params[:segmentation_limit],
-              include: {
-                total_users: true
-              }
-            ).pluck_first('total_users')
+            @total =
+              Rails.cache.fetch(
+                "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_summary",
+                expires_in: 8.hours
+              ) do
+                query.user_summary(
+                  active: @active_users,
+                  group_id: group_id,
+                  profile_id: @score.id,
+                  profile_only: true,
+                  segment_id: @segment_id,
+                  segmentation_trait_id: params[:segmentation_trait_id],
+                  segmentation_trait_value_id: params[:segmentation_trait_value_id],
+                  segmentation_limit: params[:segmentation_limit],
+                  include: {
+                    total_users: true
+                  }
+                ).pluck_first('total_users')
+              end
           end
 
           format.csv do
@@ -167,41 +175,52 @@ module App
       authorize! :read, @score
 
       @score.product.query do |query|
-        @summary = query.user_summary(
-          active: @active_users,
-          adoption_lookback: @score.lookback,
-          profile_id: @score.id,
-          profile_only: true,
-          segment_id: @segment_id,
-          include: {
-            active_users: true,
-            active_users_last_period: true,
-            avg_activation_rate: true,
-            avg_adoption_rate: true,
-            avg_overall_adoption_rate: true,
-            avg_score: true,
-            avg_score_last_period: true,
-            avg_unique_events: true,
-            total_users: true
-          }
-        ).first&.symbolize_keys
+        @summary =
+          Rails.cache.fetch(
+            "#{@score.cache_key_with_version}/#{cache_params_hash}/user_summary",
+            expires_in: 8.hours
+          ) do
+            query.user_summary(
+              active: @active_users,
+              adoption_lookback: @score.lookback,
+              profile_id: @score.id,
+              profile_only: true,
+              segment_id: @segment_id,
+              include: {
+                active_users: true,
+                active_users_last_period: true,
+                avg_activation_rate: true,
+                avg_adoption_rate: true,
+                avg_overall_adoption_rate: true,
+                avg_score: true,
+                avg_score_last_period: true,
+                avg_unique_events: true,
+                total_users: true
+              }
+            ).first&.symbolize_keys
+          end
 
         @default_summary = if @segment_id
-                             query.user_summary(
-                               adoption_lookback: @score.lookback,
-                               profile_id: @score.id,
-                               profile_only: true,
-                               include: {
-                                 active_users: true,
-                                 avg_activation_rate: true,
-                                 avg_adoption_rate: true,
-                                 avg_overall_adoption_rate: true,
-                                 avg_score: true,
-                                 total_users: true
-                               }
-                             ).first&.symbolize_keys
+                             Rails.cache.fetch(
+                               "#{@score.cache_key_with_version}/#{cache_params_hash}/user_default_summary",
+                               expires_in: 8.hours
+                             ) do
+                               query.user_summary(
+                                 adoption_lookback: @score.lookback,
+                                 profile_id: @score.id,
+                                 profile_only: true,
+                                 include: {
+                                   active_users: true,
+                                   avg_activation_rate: true,
+                                   avg_adoption_rate: true,
+                                   avg_overall_adoption_rate: true,
+                                   avg_score: true,
+                                   total_users: true
+                                 }
+                               ).first&.symbolize_keys
+                             end
                            else
-                             @default_summary = {}
+                             {}
                            end
       end
     end
@@ -266,6 +285,23 @@ module App
     def map_active_users_segment
       @segment_id = params[:segment] == '-1' ? nil : params[:segment]
       @active_users = params[:segment] == '-1' || params[:active] == 'true'
+    end
+
+    def cache_params_hash
+      [
+        mask.hash,
+        params[:active],
+        params[:segment],
+        params[:segmentation_limit],
+        params[:segmentation_trait_id],
+        params[:segmentation_trait_value_id],
+        params[:traits].hash,
+        sort_params.hash
+      ].hash
+    end
+
+    def mask
+      @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
     end
   end
 end

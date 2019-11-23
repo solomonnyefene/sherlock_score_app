@@ -5,8 +5,6 @@ module App
     def index
       authorize! :read, @score
 
-      mask = Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
-
       account_columns = {
         id: true,
         activation_rate: mask.include?(:activation_rate),
@@ -45,13 +43,13 @@ module App
           format.json do
             @account_list =
               Rails.cache.fetch(
-                "#{@score.cache_key_with_version}/#{mask.hash}/#{sort_params.hash}/account_list",
+                "#{@score.cache_key_with_version}/#{cache_params_hash}/account_list",
                 expires_in: 8.hours
               ) { account_list.all }
 
             @total =
               Rails.cache.fetch(
-                "#{@score.cache_key_with_version}/#{mask.hash}/accounts_summary",
+                "#{@score.cache_key_with_version}/#{cache_params_hash}/accounts_summary",
                 expires_in: 8.hours
               ) do
                 query.group_summary(
@@ -247,6 +245,19 @@ module App
 
     private
 
+    def cache_params_hash
+      [
+        mask.hash,
+        params[:active],
+        params[:segment],
+        params[:segmentation_limit],
+        params[:segmentation_trait_id],
+        params[:segmentation_trait_value_id],
+        params[:traits].hash,
+        sort_params.hash
+      ].hash
+    end
+
     def lookback
       params[:lookback]&.to_i || 30
     end
@@ -255,6 +266,10 @@ module App
     def map_active_groups_segment
       @segment_id = params[:segment] === '-1' ? nil : params[:segment]
       @active_groups = params[:segment] === '-1' || params[:active] === 'true'
+    end
+
+    def mask
+      @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
     end
   end
 end
