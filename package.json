@@ -58,7 +58,7 @@
     "deep-equal": "^1.1.1",
     "dotenv": "^8.2.0",
     "emotion": "^10.0.23",
-    "eslint": "^6.6.0",
+    "eslint": "^6.7.1",
     "eslint-config-google": "^0.14.0",
     "eslint-config-prettier": "^6.7.0",
     "eslint-plugin-prettier": "^3.1.1",
