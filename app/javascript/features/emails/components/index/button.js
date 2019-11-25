@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { css, cx } from 'emotion';
 import MaterialIcon from 'material-icons-react';
+
+import { _css, cx } from 'components/styling';
 
 const Button = ({ label }) => {
   const [expanded, setExpanded] = useState(false);
@@ -26,7 +27,7 @@ const Button = ({ label }) => {
   );
 };
 
-const button = css`
+const button = _css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,13 +51,13 @@ const button = css`
   }
 `;
 
-const button_active = css`
+const button_active = _css`
   i {
     transform: rotate(180deg);
   }
 `;
 
-const dropdown = css`
+const dropdown = _css`
   position: absolute;
   bottom: -5px;
   left: -9999px;
@@ -76,7 +77,7 @@ const dropdown = css`
   overflow: hidden;
 `;
 
-const dropdown_active = css`
+const dropdown_active = _css`
   left: -42px;
   opacity: 1;
   transform: translate(0, 100%) scale(1);
@@ -85,7 +86,7 @@ const dropdown_active = css`
   overflow-y: scroll;
 `;
 
-const dropdown_options = css`
+const dropdown_options = _css`
   color: #767c8c;
   font-size: 16px;
   line-height: 14px;
