@@ -11,12 +11,13 @@ import ActivityDetails from 'features/activity/containers/show/index';
 import ActivationDetails from 'features/activation/containers/index/activation_details.js';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
+import EmailsIndex from 'features/emails/containers/index';
 import EmailsDetails from 'features/emails/containers/show/details';
 import Score from 'features/score/containers/index';
 import {
   ConfigureDestination,
   ConnectDestination,
-  Destinations,
+  Destinations
 } from 'routes/destinations';
 import Dashboard from 'features/dashboard/containers/dashboard';
 import EditScore from 'features/score/containers/edit';
@@ -211,7 +212,7 @@ class Router extends Component {
               {user => {
                 return (
                   user.features.emails && (
-                    <EmailsDetails
+                    <EmailsIndex
                       id={props.match.params.id}
                       updateKey={props.match.params.id}
                       {...props}

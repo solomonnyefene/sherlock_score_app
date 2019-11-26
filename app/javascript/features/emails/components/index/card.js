@@ -49,7 +49,7 @@ const Container = props => (
       boxShadow: '0 4px 3px -3px #acacac',
       border: '1px solid #DCDCDC',
       backgroundColor: '#ffffff',
-      padding: '30px',
+      padding: '1rem',
       width: '100%',
       alignItems: 'center',
       justifyContent: 'space-between'
@@ -64,7 +64,7 @@ const MainContainer = props => (
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 60%;
+      width: 65%;
     `}
     {...props}
   />
@@ -77,7 +77,7 @@ const InfoContainer = props => (
       align-items: center;
 
       * {
-        margin: 0 10px;
+        margin: 0 0.5rem;
       }
     `}
     {...props}
