@@ -5,7 +5,6 @@ import Card from './card';
 export const emailCardMockData = {
   name: 'Activation 80% Sales',
   id: '1',
-  live: false,
   sent: 488,
   opened: 0.45,
   clicked: null,
