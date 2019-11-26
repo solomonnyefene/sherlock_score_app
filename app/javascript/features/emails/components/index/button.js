@@ -1,13 +1,26 @@
 import React, { useState } from 'react';
 import MaterialIcon from 'material-icons-react';
 
-import { _css, cx } from 'components/styling';
+import { _css, css, cx } from 'components/styling';
 
-const Button = ({ label }) => {
+const Button = ({ label, options }) => {
   const [expanded, setExpanded] = useState(false);
 
-  // @TODO: Options
-  const renderLists = () => {};
+  const renderOption = option => {
+    return (
+      <DropdownOptions
+        key={option.key}
+        onClick={() => option.onPress()}
+        {...option}
+      >
+        {option.label}
+      </DropdownOptions>
+    );
+  };
+
+  const renderLists = () => {
+    return <ul>{options.map(renderOption)}</ul>;
+  };
 
   return (
     <div
@@ -16,19 +29,22 @@ const Button = ({ label }) => {
     >
       <span>{label}</span>
       <MaterialIcon icon="arrow_drop_down" size={22} />
-      <div
-        className={cx(dropdown, {
-          [dropdown_active]: expanded
-        })}
-      >
-        {renderLists()}
-      </div>
+      {options && (
+        <div
+          className={cx(dropdown, {
+            [dropdown_active]: expanded
+          })}
+        >
+          {renderLists()}
+        </div>
+      )}
     </div>
   );
 };
 
 const button = _css`
   display: flex;
+  position: relative;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -60,8 +76,8 @@ const button_active = _css`
 const dropdown = _css`
   position: absolute;
   bottom: -5px;
-  left: -9999px;
   background: #fff;
+  width: 150px;
   padding: 0 20px;
   border: 1px solid #dcdcdc;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
@@ -71,34 +87,38 @@ const dropdown = _css`
   transform: translate(0, 100%);
   transform: translate(0, calc(100% + 20px)) scale(0.9);
   z-index: -1;
-  width: 200px;
   text-overflow: ellipsis;
   text-decoration: none;
   overflow: hidden;
+  display: none; 
 `;
 
 const dropdown_active = _css`
-  left: -42px;
+  display: inline-block;
   opacity: 1;
   transform: translate(0, 100%) scale(1);
   z-index: 999;
   max-height: 300px;
-  overflow-y: scroll;
 `;
 
-const dropdown_options = _css`
-  color: #767c8c;
-  font-size: 16px;
-  line-height: 14px;
-  padding: 0 10px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-decoration: none;
-  overflow: hidden;
-  margin: 12px 0;
-  padding: 4px 0;
-  display: flex;
-  align-items: center;
-`;
+const DropdownOptions = props => (
+  <li
+    css={css`
+      color: #767c8c;
+      font-size: 16px;
+      line-height: 14px;
+      padding: 0 10px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      text-decoration: none;
+      overflow: hidden;
+      margin: 12px 0;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+    `}
+    {...props}
+  />
+);
 
 export default Button;

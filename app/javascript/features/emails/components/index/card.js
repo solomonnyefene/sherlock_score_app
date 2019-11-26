@@ -16,6 +16,17 @@ export default compose(withRouter)(
       }
     ];
 
+    const moreActions = [
+      {
+        id: 'act_1',
+        label: 'Delete',
+        key: 'delete-action',
+        onPress: () => deleteAlert(id)
+      }
+    ];
+
+    const deleteAlert = id => {};
+
     const handlePercentage = value => {
       return value ? percentage(value) : 'N/A';
     };
@@ -24,7 +35,7 @@ export default compose(withRouter)(
       <Container>
         <MainContainer>
           <div>
-            <span onClick={() => history.push(`/emails/edit/${id}`)}>
+            <span onClick={() => history.push(`/emails/${id}`)}>
               <PageTitle clickable value={name} badges={badges} />
             </span>
             <Subtitle>Score Profile: Trial accounts</Subtitle>
@@ -36,7 +47,7 @@ export default compose(withRouter)(
             <Info title="Replied" value={handlePercentage(replied)} />
           </InfoContainer>
         </MainContainer>
-        <Button label="More" />
+        <Button label="More" options={moreActions} />
       </Container>
     );
   }
