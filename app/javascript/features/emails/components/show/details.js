@@ -6,6 +6,7 @@ import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import DropdownButton from '../index/button';
+import Conditions from './conditions';
 import Sidebar from 'features/alerts/components/show/sidebar';
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 
@@ -159,7 +160,9 @@ const Details = ({
         <SidebarContainer>
           <Sidebar items={sidebarItems} />
         </SidebarContainer>
-        <Steps></Steps>
+        <Steps>
+          <Conditions stepProgress={stepProgress.conditions} isEdit={isEdit} />
+        </Steps>
       </Container>
     </>
   );
