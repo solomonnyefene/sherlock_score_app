@@ -3,7 +3,6 @@ import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
 import filter from 'lodash/filter';
-import { get } from 'util/request_helpers';
 import {
   BarChart,
   Bar,
@@ -14,6 +13,7 @@ import {
   CartesianGrid
 } from 'recharts';
 
+import api from 'api';
 import styles from './graph_bar.module.scss';
 import Avatar from 'components/avatar';
 import { track } from 'util/track';
@@ -41,7 +41,7 @@ export default ({ id, lookback }) => {
 
   useEffect(() => {
     const doFetch = async () => {
-      const over_time = await get(
+      const over_time = await api.get(
         `${accountDaysActivePath(id)}?lookback=${lookback}`
       );
 
