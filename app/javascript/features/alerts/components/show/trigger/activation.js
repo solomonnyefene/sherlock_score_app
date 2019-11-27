@@ -21,7 +21,7 @@ import {
   getActivationsByScoreId,
   activationsCreate
 } from 'features/alerts/routes/helpers';
-import { get } from 'util/request_helpers';
+import api from 'api';
 import to from 'util/to';
 import { isNumber } from 'lodash';
 
@@ -136,7 +136,9 @@ const Activation = ({ stepData, completeStep }) => {
         : false;
     }
 
-    const [activations, err] = await to(get(getActivationsByScoreId(score_id)));
+    const [activations, err] = await to(
+      api.get(getActivationsByScoreId(score_id))
+    );
     if (err) {
       // TODO: Notify
       return;
