@@ -3,9 +3,9 @@ import React, { Suspense } from 'react';
 import Details from 'features/alerts/components/show/details';
 import { alertsPath } from 'features/alerts/routes/helpers';
 import useFetch, { method } from 'util/hooks/use_fetch';
-import { post, put, destroy } from 'util/request_helpers';
 import isEmpty from 'lodash/isEmpty';
 import { track } from 'util/track';
+import api from 'api';
 
 const AlertNotFound = () => <div>Alert not found</div>;
 
@@ -16,7 +16,7 @@ export default ({ id, history, location }) => {
     condition: () => id !== 'new'
   });
   const deleteAlert = async id => {
-    await destroy(alertsPath(id));
+    await api.delete(alertsPath(id));
     const bodyTrack = {
       'Alert name': alert.name,
       'Delivery type': alert.channel,
@@ -29,7 +29,7 @@ export default ({ id, history, location }) => {
   };
 
   const saveAlert = async (newAlert, redirect = true) => {
-    const method = newAlert.id ? put : post;
+    const method = newAlert.id ? api.put : api.post;
     const promise = method(alertsPath(newAlert.id), newAlert);
 
     return promise.then(res => {
