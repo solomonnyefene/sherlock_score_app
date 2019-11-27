@@ -6,7 +6,7 @@ import styles from './tabs.module.scss';
 import cx from 'classnames';
 import moment from 'moment';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
-import { post, put, destroy } from 'util/request_helpers';
+import api from 'api';
 
 const COLUMNS = ({ showActions, update, destroy }) => [
   {
@@ -113,10 +113,11 @@ class TeamTab extends Component {
     }
 
     // Send the request.
-    put(`/accounts/${account.id}/accounts_users`, {
-      role,
-      user_id
-    })
+    api
+      .put(`/accounts/${account.id}/accounts_users`, {
+        role,
+        user_id
+      })
       .then(() => window.location.reload())
       .catch(err => {
         console.error(err);
@@ -138,7 +139,8 @@ class TeamTab extends Component {
     }
 
     // Send the request.
-    destroy(`/accounts/${account.id}/accounts_users?user_id=${userId}`)
+    api
+      .delete(`/accounts/${account.id}/accounts_users?user_id=${userId}`)
       .then(() => window.location.reload())
       .catch(err => {
         console.error(err);
