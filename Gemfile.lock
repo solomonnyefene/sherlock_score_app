@@ -255,7 +255,7 @@ GEM
     multi_json (1.14.1)
     multi_xml (0.6.0)
     multipart-post (2.1.1)
-    mysql2 (0.5.2)
+    mysql2 (0.5.3)
     nap (1.1.0)
     nio4r (2.5.2)
     no_proxy_fix (0.1.2)
