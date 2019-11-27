@@ -4,11 +4,11 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import curry from 'lodash/curry';
 import startsWith from 'lodash/startsWith';
 
+import api from 'api';
 import { injectStores } from 'lib/stores';
 import TraitEditor from 'features/filters/components/edit/trait_editor';
 import ComparisonEditor from 'features/filters/containers/edit/comparison_editor';
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants/index';
-import { get } from 'util/request_helpers';
 
 const stores = {
   traitsStore: 'traitsStore',
@@ -42,10 +42,9 @@ class TraitEditorContainer extends Component {
     const escapedQuery = window.encodeURIComponent(query || '');
     const url = `/app/scores/${currentScoreId}/traits/${trait}/${escapedQuery}?scope=${scope}`;
 
-    return get(url).then(
-      response => (response && response.results) || [],
-      () => []
-    );
+    return api
+      .get(url)
+      .then(response => (response && response.results) || [], () => []);
   };
 
   render() {
