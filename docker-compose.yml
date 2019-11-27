@@ -35,7 +35,6 @@ services:
     volumes:
       - .:/myapp
       - /myapp/node_modules
-      - /myapp/vendor/bundle
 
   webpacker:
     build: .
@@ -44,7 +43,6 @@ services:
     volumes:
       - .:/myapp
       - /myapp/node_modules
-      - /myapp/vendor/bundle
     tmpfs:
       - /myapp/tmp/cache
     ports:
