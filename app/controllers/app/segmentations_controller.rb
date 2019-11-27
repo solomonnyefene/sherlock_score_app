@@ -23,7 +23,7 @@ module App
           @values = map_sherlock_query(query.segmentation_sherlock(
             **segmentation_params,
             type: params[:trait_id]
-          ).all.first)
+          ).all.first).sort_by { |val| -val[:occurrence] }
 
           @total = @values.inject(0){ |sum, result| sum + result[:occurrence] }
         else
