@@ -20,8 +20,8 @@ import SlackMessagePreview from './slack_preview';
 import { DISPLAY_TRAITS } from '../../../constants';
 import traitsStore from '../../../../traits/stores/traits';
 import { alertsPreviewPath } from './../../../routes/helpers';
-import { post } from 'util/request_helpers';
 import equal from 'deep-equal';
+import api from 'api';
 
 const renderBadge = (alert, isLive) => {
   const type =
@@ -125,7 +125,7 @@ export default class PreviewStatus extends React.Component {
   fetchPreview(newTraits) {
     try {
       const payload = this.getPayload(newTraits);
-      return post(alertsPreviewPath(), payload);
+      return api.post(alertsPreviewPath(), payload);
     } catch (error) {
       return new Promise(() => {
         throw new Error(error.message);
