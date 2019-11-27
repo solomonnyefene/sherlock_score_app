@@ -15,10 +15,10 @@ Rails.application.routes.draw do
   get '/connect-segment', to: 'marketing#connect_segment'
   get '/connect-segment-success', to: 'marketing#connect_segment_success'
 
-  get 'auth/auth0/callback', to: 'auth0_callback#show'
   # A callback for our Omniauth providers.
   # Is there a better way to write these routes?
   get '/destinations/auth/:provider/callback', to: 'oauth#authorize'
+  get 'auth/auth0/callback', to: 'auth0_callback#show'
 
   # An endpoint to get the current user object.
   get '/me', to: 'me#get'

@@ -1,10 +1,11 @@
 import React, { Fragment, Component } from 'react';
 import qs from 'qs';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { Link } from 'react-router-dom';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
+import Card from './card';
 import DeleteButton from 'components/delete_button';
 import Notification from 'components/notification';
 import PageHeader from 'components/page_header';
@@ -14,7 +15,6 @@ import allProviders from '../providers';
 import currentProductStore from 'features/current_product/store';
 import styles from './index.module.scss';
 import { injectStores } from 'lib/stores';
-import Card from './card';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -104,27 +104,29 @@ export default class ConfigureDestination extends Component {
   };
 
   renderConnect = provider => {
-    const onConnectClick = () => {
-      window.location = `/destinations/auth/${provider.name}`;
-    };
+    const token = document.querySelector('[name=csrf-token]').getAttribute('content');
+    const url = `/destinations/auth/${provider.name}`
 
     return (
-      <Fragment>
+      <>
         <Title>Connect {provider.readableName}</Title>
-        <Button
-          className={styles.connectButton}
-          key={`connect-provider-${provider.name}`}
-          onClick={onConnectClick}
-          varienty="primary"
-        >
-          Sign into {provider.readableName}
-        </Button>
-      </Fragment>
+        <form action={url} method='post'>
+          <input name='authenticity_token' type='hidden' value={token} />
+          <Button
+            css={{
+              marginTop: 20
+            }}
+            varienty="primary"
+          >
+            Sign into {provider.readableName}
+          </Button>
+        </form>
+      </>
     );
   };
 
   renderConnectCards = data => (
-    <div className={styles.cardsContainer}> 
+    <div className={styles.cardsContainer}>
       {data.map(item => <Card data={item} />)}
     </div>
   )
@@ -169,7 +171,7 @@ export default class ConfigureDestination extends Component {
       <>
         <Title>{
           isGmail
-            ? 'Connect your Gmail account' 
+            ? 'Connect your Gmail account'
             : `Configure ${provider.readableName}`}
         </Title>
         <Body>
@@ -180,7 +182,7 @@ export default class ConfigureDestination extends Component {
           )}
         </Body>
         {!isSlack && isGmail ? this.renderConnectCards(mockGmailData) : this.renderScores(provider)}
-        {!isGmail && 
+        {!isGmail &&
           <DeleteButton
             onComplete={() => {
               this.fetchAuthorizationWithConnections();
