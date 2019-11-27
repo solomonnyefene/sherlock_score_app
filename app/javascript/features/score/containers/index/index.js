@@ -5,7 +5,7 @@ import currentProductStore from 'features/current_product/store';
 import Header from './components/header';
 import Container from './components/container';
 import { GROUP } from './constants';
-import { get } from 'util/request_helpers';
+import api from 'api';
 import to from 'util/to';
 
 export default () => {
@@ -16,7 +16,7 @@ export default () => {
   React.useEffect(() => {
     const doFetch = async () => {
       const [data, err] = await to(
-        get(`app/products/${currentProductStore.id}/scores?scope=${$scope}`)
+        api.get(`app/products/${currentProductStore.id}/scores?scope=${$scope}`)
       );
 
       if (err) {
