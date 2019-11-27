@@ -12,6 +12,7 @@ docker-compose down
 docker rmi $(docker images | grep '^<none>' | awk '{print $3}')
 rm ../tmp/pids/*
 docker-compose build web
+docker-compose build webpacker
 docker-compose up -d
 
 echo $'\n\xF0\x9F\x92\xBE  Setting up database...\n'

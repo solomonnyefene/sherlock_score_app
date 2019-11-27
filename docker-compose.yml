@@ -33,15 +33,18 @@ services:
     tmpfs:
       - /myapp/tmp/pids
     volumes:
-      - .:/myapp:delegated
+      - .:/myapp
       - /myapp/node_modules
+      - /myapp/vendor/bundle
 
   webpacker:
     build: .
     command: bin/webpack-dev-server
+    env_file: .env
     volumes:
-      - .:/myapp:delegated
+      - .:/myapp
       - /myapp/node_modules
+      - /myapp/vendor/bundle
     tmpfs:
       - /myapp/tmp/cache
     ports:
