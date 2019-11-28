@@ -10,8 +10,8 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - ./tmp/mysql:/var/lib/mysql:delegated
-      - ./db:/db:delegated
+      - ./tmp/mysql:/var/lib/mysql:cached
+      - ./db:/db:cached
 
   redis:
     image: redis:latest
@@ -33,18 +33,16 @@ services:
     tmpfs:
       - /myapp/tmp/pids
     volumes:
-      - .:/myapp
-      - /myapp/node_modules
+      - .:/myapp:cached
+      - node_modules:/myapp/node_modules
 
   webpacker:
     build: .
     command: bin/webpack-dev-server
     env_file: .env
     volumes:
-      - .:/myapp
-      - /myapp/node_modules
-    tmpfs:
-      - /myapp/tmp/cache
+      - .:/myapp:cached
+      - node_modules:/myapp/node_modules
     ports:
       - 3035:3035
 
@@ -52,3 +50,6 @@ services:
     image: memcached
     ports:
       - 11211:11211
+
+volumes:
+  node_modules:
