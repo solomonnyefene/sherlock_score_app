@@ -1,9 +1,8 @@
 module App
   class SegmentationsController < KmAuthenticatedController
-    load_resource :score, parent: true
+    load_and_authorize_resource :score, parent: true
 
     def show
-      authorize! :read, @score
       @score.product.query do |query|
         segment = nil
         if params[:segment_id] != '-1' && params[:segment_id] != '0'
@@ -19,7 +18,7 @@ module App
           limit: params[:limit],
         }
 
-        if %i[score activation recent_adoption overall_adoption tenure].include?(params[:trait_id].to_sym)
+        if sherlock_type?
           @values = map_sherlock_query(query.segmentation_sherlock(
             **segmentation_params,
             type: params[:trait_id]
@@ -36,14 +35,14 @@ module App
         end
       end
     end
-    
+
     private
 
     def type
       params[:trait_id].to_sym
     end
 
-    def is_sherlock_type?
+    def sherlock_type?
       %i[score activation recent_adoption overall_adoption tenure].include?(type)
     end
 
