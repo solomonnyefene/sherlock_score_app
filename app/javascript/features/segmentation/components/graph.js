@@ -75,9 +75,7 @@ export default ({ data, view, onSelectView }) => {
           outerRadius={140}
           activeIndex={getActiveIndex()}
           activeShape={renderActiveShape}
-          onClick={({ id, name, fill }) =>
-            onSelectView({ id, fill, value: name })
-          }
+          onClick={({ payload }) => onSelectView(payload)}
         >
           {data.map((entry, index) => (
             <Cell

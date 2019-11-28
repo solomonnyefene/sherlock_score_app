@@ -201,7 +201,13 @@ const Segmentation = ({ scope, segmentId }) => {
             {data.length ? (
               <>
                 <div className={styles.graph}>
-                  <Graph data={data} view={view} onSelectView={onSetView} />
+                  <Graph
+                    data={data}
+                    view={view}
+                    onSelectView={newView =>
+                      !newView.disable_breakdown && setView(newView)
+                    }
+                  />
                 </div>
                 <div className={styles.table}>
                   <div className={styles.viewHeader}>{headerContent()}</div>
