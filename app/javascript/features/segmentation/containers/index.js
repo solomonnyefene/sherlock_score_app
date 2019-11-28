@@ -14,6 +14,7 @@ import traitsStore from 'features/traits/stores/traits';
 import useFetch, { method } from 'util/hooks/use_fetch';
 import { segmentationPath } from 'features/segmentation/routes/helpers';
 import { track } from 'util/track';
+import theme from 'lib/ui_common/score_theme.module.scss';
 
 const USER = 'user';
 
@@ -149,6 +150,14 @@ const Segmentation = ({ scope, segmentId }) => {
             value={trait}
             onChange={changeTrait}
             placeholder="select trait"
+            styles={{
+              groupHeading: () => ({
+                color: styles.grayMidnight,
+                fontSize: '12px',
+                margin: '0 4px 8px 8px',
+                fontWeight: '700'
+              })
+            }}
           />
         </div>
         <label className={styles.selectorLabel}>
