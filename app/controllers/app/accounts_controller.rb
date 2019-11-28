@@ -1,10 +1,10 @@
 module App
   class AccountsController < EntityController
+    load_and_authorize_resource :score, parent: true
+
     before_action :map_active_groups_segment, only: %i[index stats]
 
     def index
-      authorize! :read, @score
-
       account_columns = {
         id: true,
         activation_rate: mask.include?(:activation_rate),
@@ -83,32 +83,32 @@ module App
     end
 
     def show
-      authorize! :read, @score
-
       group_id = params.require(:id)
 
       @score.product.query do |query|
-        @account = query.groups(
-          adoption_lookback: @score.lookback,
-          group_id: group_id,
-          profile_id: @score.id,
-          profile_only: false,
-          respect_group_blacklist: false,
-          include: {
-            activation_rate: true,
-            activation_steps: true,
-            active_users: true,
-            blacklisted: true,
-            first_seen: true,
-            last_seen: true,
-            name: true,
-            overall_scored_events: true,
-            profile_users: true,
-            recently_scored_events: true,
-            scoring_profile_events: true,
-            segments: true
-          }
-        ).first&.symbolize_keys
+        @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
+          query.groups(
+            adoption_lookback: @score.lookback,
+            group_id: group_id,
+            profile_id: @score.id,
+            profile_only: false,
+            respect_group_blacklist: false,
+            include: {
+              activation_rate: true,
+              activation_steps: true,
+              active_users: true,
+              blacklisted: true,
+              first_seen: true,
+              last_seen: true,
+              name: true,
+              overall_scored_events: true,
+              profile_users: true,
+              recently_scored_events: true,
+              scoring_profile_events: true,
+              segments: true
+            }
+          ).first&.symbolize_keys
+        end
 
         @activation_steps =
           @account.to_a
@@ -127,7 +127,11 @@ module App
           ).all
 
           @score_over_time =
-            query.misc.score_over_time_for_account(@score.id, group_id)
+            Rails.cache.fetch(
+              "#{@score.cache_key_with_version}/accounts/#{group_id}/score_over_time"
+            ) do
+              query.misc.score_over_time_for_account(@score.id, group_id)
+            end
 
           @frequency_change = query.frequency_change(
             group_id: group_id,
@@ -137,13 +141,18 @@ module App
 
           @traits.push({ name: 'frequency', value: @frequency_change["days_active"] })
 
-          adoption = query.adoption_over_time(
-            days_ago: lookback,
-            events: @score.events,
-            group_id: group_id,
-            lookback: @score.lookback,
-            profile_id: @score.id
-          ).all
+          adoption =
+            Rails.cache.fetch(
+              "#{@score.cache_key_with_version}/accounts/#{group_id}/adoption"
+            ) do
+              query.adoption_over_time(
+                days_ago: lookback,
+                events: @score.events,
+                group_id: group_id,
+                lookback: @score.lookback,
+                profile_id: @score.id
+              ).all
+            end
 
           @adoption_rate = adoption.first["adoption_rate"]
           @last_adoption_rate = adoption.last["adoption_rate"]
@@ -164,8 +173,6 @@ module App
     end
 
     def stats
-      authorize! :read, @score
-
       @score.product.query do |query|
         @summary =
           Rails.cache.fetch(
