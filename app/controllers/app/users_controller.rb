@@ -314,6 +314,7 @@ module App
         params[:segmentation_limit],
         params[:segmentation_trait_id],
         params[:segmentation_trait_value_id],
+        params[:activation_filter],
         params[:traits].hash,
         sort_params.hash
       ].hash
