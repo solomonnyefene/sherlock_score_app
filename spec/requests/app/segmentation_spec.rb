@@ -99,12 +99,12 @@ RSpec.describe 'Segmentation' do
           before { get_url }
 
           it 'groups the results into ranges' do
-            is_expected.to eq([
+            is_expected.to include(
               ['Over one year', 1],
               ['Three months to one year', 0],
               ['One to three months', 0],
               ['Less than one month', 0]
-            ])
+            )
           end
         end
 
@@ -131,8 +131,8 @@ RSpec.describe 'Segmentation' do
 
           it 'groups the results into ranges' do
             is_expected.to eq([
-              ['0 steps', 5],
-              ['1 step', 1]
+              ['0%', 5],
+              ['100%', 1]
             ])
           end
         end
