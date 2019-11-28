@@ -2,41 +2,16 @@ module App
   class AccountsController < EntityController
     load_and_authorize_resource :score, parent: true
 
-    before_action :map_active_groups_segment, only: %i[index stats]
-
     def index
-      account_columns = {
-        id: true,
-        activation_rate: mask.include?(:activation_rate),
-        active_user_percentage: mask.include?(:active_user_percentage),
-        active_users: mask.include?(:active_users),
-        adoption_rate_overall: mask.include?(:adoption_rate_overall),
-        adoption_rate_recent: mask.include?(:adoption_rate_recent),
-        first_seen: mask.include?(:first_seen),
-        frequency: mask.include?(:frequency),
-        last_seen: mask.include?(:last_seen),
-        name: true,
-        score: true,
-        score_change: true,
-        segments: mask.include?(:segments),
-        total_users: mask.include?(:total_users),
-        tracking_id: true
-      }
-
       @score.product.query do |query|
         account_list = query.groups(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
-          active: @active_groups,
-          adoption_lookback: @score.lookback,
-          include: account_columns,
-          lookback: @score.lookback,
-          traits: params[:traits],
-          segmentation_trait_id: params[:segmentation_trait_id],
-          segmentation_trait_value_id: params[:segmentation_trait_value_id],
-          segmentation_limit: params[:segmentation_limit],
-          **sort_params
+          common_attributes.merge(
+            adoption_lookback: @score.lookback,
+            lookback: @score.lookback,
+            traits: params[:traits],
+            include: account_columns,
+            **sort_params
+          )
         )
 
         respond_to do |format|
@@ -52,18 +27,9 @@ module App
                 "#{@score.cache_key_with_version}/#{cache_params_hash}/accounts_summary",
                 expires_in: 8.hours
               ) do
-                query.group_summary(
-                  active: @active_groups,
-                  profile_id: @score.id,
-                  profile_only: true,
-                  segment_id: @segment_id,
-                  segmentation_trait_id: params[:segmentation_trait_id],
-                  segmentation_trait_value_id: params[:segmentation_trait_value_id],
-                  segmentation_limit: params[:segmentation_limit],
-                  include: {
-                    total_groups: true
-                  }
-                ).pluck_first('total_groups')
+                query
+                  .group_summary(common_attributes.merge(include: { total_groups: true }))
+                  .pluck_first('total_groups')
               end
           end
 
@@ -180,11 +146,11 @@ module App
             expires_in: 8.hours
           ) do
             query.group_summary(
-            active: @active_groups,
+            active: active_groups,
             adoption_lookback: @score.lookback,
             profile_id: @score.id,
             profile_only: true,
-            segment_id: @segment_id,
+            segment_id: segment_id,
             include: {
               active_groups: true,
               active_groups_last_period: true,
@@ -205,7 +171,7 @@ module App
         @default_summary =
           if @segment_id
             Rails.cache.fetch(
-              "#{@score.cache_key_with_version}/segment/#{@segment_id}/accounts_summary",
+              "#{@score.cache_key_with_version}/segment/#{segment_id}/accounts_summary",
               expires_in: 8.hours
             ) do
               query.group_summary(
@@ -256,6 +222,26 @@ module App
 
     private
 
+    def account_columns
+      @account_columns ||= {
+        id: true,
+        activation_rate: mask.include?(:activation_rate),
+        active_user_percentage: mask.include?(:active_user_percentage),
+        active_users: mask.include?(:active_users),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        first_seen: mask.include?(:first_seen),
+        frequency: mask.include?(:frequency),
+        last_seen: mask.include?(:last_seen),
+        name: true,
+        score: true,
+        score_change: true,
+        segments: mask.include?(:segments),
+        total_users: mask.include?(:total_users),
+        tracking_id: true
+      }
+    end
+
     def cache_params_hash
       [
         mask.hash,
@@ -269,18 +255,33 @@ module App
       ].hash
     end
 
+    def common_attributes
+      @common_attributes ||= {
+        active: active_groups,
+        profile_id: @score.id,
+        profile_only: true,
+        segment_id: segment_id,
+        segmentation_limit: params[:segmentation_limit],
+        segmentation_trait_id: params[:segmentation_trait_id],
+        segmentation_trait_value_id: params[:segmentation_trait_value_id]
+      }
+    end
+
     def lookback
       params[:lookback]&.to_i || 30
     end
     helper_method :lookback
 
-    def map_active_groups_segment
-      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
-      @active_groups = params[:segment] === '-1' || params[:active] === 'true'
+    def active_groups
+      @active_groups ||= params[:segment] === '-1' || params[:active] === 'true'
     end
 
     def mask
       @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
+    end
+
+    def segment_id
+      @segment_id ||= params[:segment] === '-1' ? nil : params[:segment]
     end
   end
 end
