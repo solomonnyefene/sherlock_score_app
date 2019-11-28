@@ -90,8 +90,10 @@ module App
       end
 
       if type == :activation
-        return results.map.with_index do |result, index|
-          { **result, value: "#{index} step#{index != 1 ? 's' : ''}", activation: index }
+        activation_total = results.select { |result| result[:id] == 'activation_total' }.first[:occurrence]
+
+        return results.select { |result| result[:id] != 'activation_total' }.map.with_index do |result, index|
+          { **result, value: "#{(index.to_f/activation_total*100).to_i}%", activation: index }
         end
       end
 

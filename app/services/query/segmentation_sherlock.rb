@@ -49,13 +49,13 @@ module Query
       end
 
       if type == :activation
-        select = activation.step_filters.map.with_index do |_, index|
-          if index == 0
-            "SUM(IF(activation_total.total IS NULL, 1, 0)) AS activation_0"
-          else
-            "SUM(IF(activation_total.total = #{index}, 1, 0)) AS activation_#{index}"
-          end
+        select << "SUM(IF(activation_total.total IS NULL, 1, 0)) AS activation_0"
+
+        for index in 1..activation.steps.length do
+          select << "SUM(IF(activation_total.total = #{index}, 1, 0)) AS activation_#{index}"
         end
+
+        select << "#{activation.steps.length} AS activation_total"
       end
 
       if %i[recent_adoption overall_adoption].include?(type)
@@ -244,6 +244,10 @@ module Query
       end
 
       where
+    end
+
+    def limit
+      nil
     end
 
     private
