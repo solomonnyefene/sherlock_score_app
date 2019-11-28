@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { StripeProvider } from 'react-stripe-elements';
 import { positions, Provider as AlertProvider } from 'react-alert';
 
 import Notification from 'components/notification';
@@ -25,7 +24,7 @@ class AppProvider extends Component {
   }
 
   render() {
-    const { children, stripeApiKey } = this.props;
+    const { children } = this.props;
 
     const options = {
       position: positions.TOP_RIGHT,
@@ -35,11 +34,9 @@ class AppProvider extends Component {
     return (
       <React.StrictMode>
         <StoreProvider>
-          <StripeProvider apiKey={stripeApiKey}>
-            <AlertProvider template={Notification.AlertTemplate} {...options}>
-              {children}
-            </AlertProvider>
-          </StripeProvider>
+          <AlertProvider template={Notification.AlertTemplate} {...options}>
+            {children}
+          </AlertProvider>
         </StoreProvider>
       </React.StrictMode>
     );

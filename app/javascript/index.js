@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const lastExport = window.Score.lastExport;
   const product = new Product(window.Score.product || {});
   const scoresJSON = window.Score.scores || [];
-  const stripeApiKey = window.Score.stripeApiKey || '';
   const subscriptionJSON = window.Score.subscription || {};
   const timezonesJSON = window.timezones || [];
   const userJSON = window.Score.user || {};
@@ -27,7 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
     <AppProvider
       account={accountJSON}
       product={product}
-      stripeApiKey={stripeApiKey}
       subscription={subscriptionJSON}
       user={userJSON}
     >

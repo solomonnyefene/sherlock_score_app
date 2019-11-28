@@ -43,7 +43,6 @@
     features: <%= raw @features.to_json %>
   };
   window.Score.scores = <%= raw @scores.to_json %>
-  window.Score.stripeApiKey = "<%= ENV['STRIPE_PUBLISHABLE_API_KEY'] %>";
   <% if @last_export %>
     window.Score.lastExport = "<%= @last_export %>";
   <% end %>
