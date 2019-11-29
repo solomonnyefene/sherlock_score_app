@@ -7,9 +7,6 @@ module Query
         # A required scope, either 'user' or 'group'
         scope: nil,
 
-        # Trait id
-        trait_id: nil,
-
         # Score id
         profile_id: nil,
 
@@ -29,8 +26,7 @@ module Query
 
       raise 'missing scope' unless scope
       raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
-      raise 'missing trait id' unless @options[:trait_id]
-      raise 'missing score id' unless @options[:profile_id]
+      raise 'missing profile id' unless @options[:profile_id]
       raise "invalid type: #{type}" unless %i[score activation recent_adoption overall_adoption tenure].include?(type)
       raise 'an activation factory is required' unless type != :activation || @options[:activation_factory]
     end
@@ -153,7 +149,7 @@ module Query
 
         joins << %(
           LEFT JOIN (
-            SELECT 
+            SELECT
               steps.#{scope}_id,
               IFNULL(COUNT(steps.#{scope}_id), 0) AS total
             FROM (
