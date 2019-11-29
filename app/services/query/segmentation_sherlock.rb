@@ -26,7 +26,7 @@ module Query
 
       raise 'missing scope' unless scope
       raise "invalid scope: #{scope}" unless %i[user group].include?(scope)
-      raise 'missing profile id' unless @options[:profile_id]
+      raise 'missing profile ID' unless @options[:profile_id]
       raise "invalid type: #{type}" unless %i[score activation recent_adoption overall_adoption tenure].include?(type)
       raise 'an activation factory is required' unless type != :activation || @options[:activation_factory]
     end
