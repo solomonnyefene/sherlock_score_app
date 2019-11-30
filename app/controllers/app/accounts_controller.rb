@@ -1,5 +1,5 @@
 module App
-  class AccountsController < EntityController
+  class AccountsController < KmAuthenticatedController
     load_and_authorize_resource :score, parent: true
 
     def index
@@ -34,13 +34,14 @@ module App
           end
 
           format.csv do
-            csv = generate_csv(
-              :group,
-              @account_list,
-              account_columns.select { |_, include| include }.keys,
-              Array.wrap(params[:traits]),
-              query
-            )
+            csv =
+              QueryCsv.new(
+                entity_list: @account_list,
+                include_columns: account_columns.select { |_, include| include }.keys,
+                query: query,
+                scope: :group,
+                traits: Array.wrap(params[:traits])
+              ).call
 
             send_data csv, filename: "accounts.csv"
           end
