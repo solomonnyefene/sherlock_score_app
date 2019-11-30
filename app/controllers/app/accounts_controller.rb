@@ -4,33 +4,11 @@ module App
 
     def index
       @score.product.query do |query|
-        @account_list =
-          Rails.cache.fetch(
-            "#{@score.cache_key_with_version}/#{cache_params_hash}/account_list",
-            expires_in: 8.hours
-          ) do
-            query.groups(
-              common_attributes.merge(
-                adoption_lookback: @score.lookback,
-                lookback: @score.lookback,
-                traits: params[:traits],
-                include: account_columns,
-                **sort_params
-              )
-            ).all
-          end
+        @account_list = accounts.all
 
         respond_to do |format|
           format.json do
-            @total =
-              Rails.cache.fetch(
-                "#{@score.cache_key_with_version}/#{cache_params_hash}/accounts_summary",
-                expires_in: 8.hours
-              ) do
-                query
-                  .group_summary(common_attributes.merge(include: { total_groups: true }))
-                  .pluck_first('total_groups')
-              end
+            @total = accounts.summary
           end
 
           format.csv do
@@ -141,33 +119,7 @@ module App
 
     def stats
       @score.product.query do |query|
-        @summary =
-          Rails.cache.fetch(
-            "#{@score.cache_key_with_version}/#{cache_params_hash}/stats/accounts_summary",
-            expires_in: 8.hours
-          ) do
-            query.group_summary(
-            active: active_groups,
-            adoption_lookback: @score.lookback,
-            profile_id: @score.id,
-            profile_only: true,
-            segment_id: segment_id,
-            include: {
-              active_groups: true,
-              active_groups_last_period: true,
-              avg_activation_rate: true,
-              avg_active_users: true,
-              avg_active_users_last_period: true,
-              avg_active_users_percentage: true,
-              avg_active_users_percentage_last_period: true,
-              avg_adoption_rate: true,
-              avg_overall_adoption_rate: true,
-              avg_score: true,
-              avg_score_last_period: true,
-              total_groups: true
-            }
-          ).first&.symbolize_keys
-        end
+        @summary = accounts.stats_summary
 
         @default_summary =
           if @segment_id
@@ -223,24 +175,13 @@ module App
 
     private
 
-    def account_columns
-      @account_columns ||= {
-        id: true,
-        activation_rate: mask.include?(:activation_rate),
-        active_user_percentage: mask.include?(:active_user_percentage),
-        active_users: mask.include?(:active_users),
-        adoption_rate_overall: mask.include?(:adoption_rate_overall),
-        adoption_rate_recent: mask.include?(:adoption_rate_recent),
-        first_seen: mask.include?(:first_seen),
-        frequency: mask.include?(:frequency),
-        last_seen: mask.include?(:last_seen),
-        name: true,
-        score: true,
-        score_change: true,
-        segments: mask.include?(:segments),
-        total_users: mask.include?(:total_users),
-        tracking_id: true
-      }
+    def accounts
+      @accounts ||=
+        Query::AccountList.new(
+          params: index_params,
+          score: @score,
+          sort_params: sort_params
+        )
     end
 
     def cache_params_hash
@@ -258,19 +199,15 @@ module App
       ].hash
     end
 
-    def common_attributes
-      @common_attributes ||= {
-        active: active_groups,
-        profile_id: @score.id,
-        profile_only: true,
-        segment_id: segment_id,
-        segmentation_limit: params[:segmentation_limit],
-        segmentation_trait_id: params[:segmentation_trait_id],
-        segmentation_trait_value_id: params[:segmentation_trait_value_id],
-        activation_filter: params[:activation_filter] && [params[:activation_filter]],
-        semijoin: semijoin,
-        semijoin_args: semijoin_args
-      }
+    def index_params
+      params.permit(
+        :active,
+        :segment,
+        :segmentation_limit,
+        :segmentation_trait_id,
+        :segmentation_trait_value_id,
+        column: []
+      )
     end
 
     def lookback
@@ -278,23 +215,11 @@ module App
     end
     helper_method :lookback
 
-    def active_groups
-      @active_groups ||= params[:segment] === '-1' || params[:active] === 'true'
-    end
-
-    def mask
-      @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
-    end
-
     def query_params
       params
         .permit(:by, :limit, :offset, :order)
         .to_h
         .symbolize_keys
-    end
-
-    def segment_id
-      @segment_id ||= params[:segment] == '-1' ? nil : params[:segment]
     end
 
     def sort_params
