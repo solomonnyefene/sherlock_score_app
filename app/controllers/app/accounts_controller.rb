@@ -280,8 +280,20 @@ module App
       @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
     end
 
+    def query_params
+      params
+        .permit(:by, :limit, :offset, :order)
+        .to_h
+        .symbolize_keys
+    end
+
     def segment_id
       @segment_id ||= params[:segment] === '-1' ? nil : params[:segment]
+    end
+
+    def sort_params
+      @sort_params ||=
+        SortParam.new(format: request.format, params: query_params).to_h
     end
   end
 end
