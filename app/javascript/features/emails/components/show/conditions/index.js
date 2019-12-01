@@ -14,7 +14,7 @@ import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import Segment from 'features/segments/stores/models/segment';
 import ExpressionTree from 'features/filters/containers/expression_tree';
 
-const Conditions = ({ scoresStore, stepData, stepProgress, isEdit }) => {
+const Conditions = ({ scoresStore, stepData, stepProgress, isEdit, scope }) => {
   const mappedScoreProfiles = scoresStore.scores.items.map(score => ({
     value: score.id,
     label: score.name
@@ -30,11 +30,13 @@ const Conditions = ({ scoresStore, stepData, stepProgress, isEdit }) => {
       isEdit={isEdit}
     >
       <Section>
-        <SectionTitle>Where an account...</SectionTitle>
+        <SectionTitle>
+          Where an {scope === 'group' ? 'account' : 'user'}...
+        </SectionTitle>
         <SectionContent>
           <ExpressionTree
             editable
-            scope="group"
+            scope={scope}
             operandsLimit={8}
             expressionTree={segment.filter}
           />
