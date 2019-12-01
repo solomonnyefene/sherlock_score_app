@@ -263,16 +263,6 @@ module App
       end
     end
 
-    def insights
-      authorize! :read, @score
-
-      user_id = params.require(:id)
-      data_provider = Insights::User::DataProvider.new(@score, user_id)
-      insights_generator = Insights::User::Generator.new(data_provider)
-
-      render json: { insights: insights_generator.generate }
-    end
-
     private
 
     def connected_urls
