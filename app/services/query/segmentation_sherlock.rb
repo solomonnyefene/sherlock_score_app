@@ -55,6 +55,10 @@ module Query
       end
 
       if %i[recent_adoption overall_adoption].include?(type)
+        for i in 1..7
+          @args << @options[:profile_id]
+        end
+
         select = [
           %[
             SUM(IF(
@@ -64,28 +68,28 @@ module Query
           ],
           %[
             SUM(IF(
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) > 0 AND
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) <= 0.25,
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) > 0 AND
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) <= 0.25,
               1, 0
             )) AS "#{type}_1_to_25"
           ],
           %[
             SUM(IF(
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) > 0.25 AND
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) <= 0.5,
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) > 0.25 AND
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) <= 0.5,
               1, 0
             )) AS "#{type}_26_to_50"
           ],
           %[
             SUM(IF(
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) > 0.5 AND
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) <= 0.75,
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) > 0.5 AND
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) <= 0.75,
               1, 0
             )) AS "#{type}_51_to_75"
           ],
           %[
             SUM(IF(
-              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = 11) > 0.75,
+              scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) > 0.75,
               1, 0
             )) AS "#{type}_76_to_100"
           ]
