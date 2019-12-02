@@ -24,7 +24,7 @@ const Conditions = ({ scoresStore, stepData, stepProgress, isEdit }) => {
 
   return (
     <Step
-      number={1}
+      number={2}
       title="Entry conditions"
       done={stepProgress.value}
       isEdit={isEdit}

@@ -5,7 +5,10 @@ import { injectStores } from 'lib/stores';
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
+import DropdownButton from '../index/button';
+import Conditions from './conditions';
 import Sidebar from 'features/alerts/components/show/sidebar';
+import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 
 const STEPS = [
   {
@@ -80,10 +83,70 @@ const Details = ({
     done: stepProgress[step.key].value
   }));
 
+  const ReturnButton = () =>
+    isEdit ? (
+      <Button
+        key="cancel"
+        text="Cancel"
+        varienty="normal"
+        onClick={() => history.push(isNewEmail ? `/emails/` : `/emails/${id}`)}
+      />
+    ) : (
+      <Button
+        key="back"
+        varienty="normal"
+        text="Back"
+        onClick={() => history.push('/emails/')}
+      />
+    );
+
+  const LiveButton = () =>
+    !isLive.value ? (
+      <Button
+        key="live"
+        varienty="second"
+        icon={faPlayCircle}
+        iconColor="#ffffff"
+        text="Set Live"
+        onClick={() => {
+          onClickLiveButton();
+        }}
+      />
+    ) : (
+      <Button
+        key="pause"
+        varienty="outline"
+        icon={faPauseCircle}
+        iconColor="color: #0000008a"
+        text="Pause"
+        onClick={() => {
+          onClickLiveButton();
+        }}
+      />
+    );
+
+  const MoreActionsButton = () => {
+    const moreActions = [
+      {
+        id: 'act_1',
+        label: 'Delete',
+        key: 'delete-action',
+        onPress: () => deleteEmail(id)
+      }
+    ];
+
+    return <DropdownButton key="more" label="More" options={moreActions} />;
+  };
+
   return (
     <>
       <PageHeader
-        actions={[<SaveButton key="save-button" />]}
+        actions={[
+          <ReturnButton key="return-button" />,
+          !isNewEmail && <MoreActionsButton key="more-actions-button" />,
+          !isNewEmail && !isEdit && <LiveButton key="live-button" />,
+          <SaveButton key="save-button" />
+        ]}
         title={
           <PageTitle
             placeholder="Name your email"
@@ -97,7 +160,9 @@ const Details = ({
         <SidebarContainer>
           <Sidebar items={sidebarItems} />
         </SidebarContainer>
-        <Steps></Steps>
+        <Steps>
+          <Conditions stepProgress={stepProgress.conditions} isEdit={isEdit} />
+        </Steps>
       </Container>
     </>
   );
