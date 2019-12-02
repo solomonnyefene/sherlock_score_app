@@ -8,6 +8,7 @@ import Button from 'components/button_with_icon';
 import DropdownButton from '../index/button';
 import UserAccount from './user_account';
 import Conditions from './conditions';
+import SenderRecipient from './sender_recipient';
 import Sidebar from 'features/alerts/components/show/sidebar';
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 
@@ -167,6 +168,10 @@ const Details = ({
             isEdit={isEdit}
           />
           <Conditions stepProgress={stepProgress.conditions} isEdit={isEdit} />
+          <SenderRecipient
+            stepProgress={stepProgress.sender_recipient}
+            isEdit={isEdit}
+          />
         </Steps>
       </Container>
     </>
