@@ -108,18 +108,30 @@ module App
           { date_range: { type: 'after', date: '-P30D' } },
           { date_range: { type: 'between', date: '-P90D/-P30D' } },
           { date_range: { type: 'between', date: '-P365D/-P90D' } },
-          { date_range: { type: 'before', date: '-P365D' } }
+          { date_range: { type: 'between', date: '-P730D/-P365D' } },
+          { date_range: { type: 'between', date: '-P1095D/-P730D' } },
+          { date_range: { type: 'between', date: '-P1460D/-P1095D' } },
+          { date_range: { type: 'between', date: '-P1825D/-P1460D' } },
+          { date_range: { type: 'before', date: '-P1825D' } }
         ]
 
         return results.map.with_index do |result, index|
           result_with_value = if result[:id].to_s.end_with? '_30'
-            { **result, value: 'Less than one month' }
+            { **result, value: '<1 month' }
           elsif result[:id].to_s.end_with? '_90'
-            { **result, value: 'One to three months' }
+            { **result, value: '1-3 months' }
           elsif result[:id].to_s.end_with? 'to_365'
-            { **result, value: 'Three months to one year' }
+            { **result, value: '3 months to 1 year' }
+          elsif result[:id].to_s.end_with? 'to_730'
+            { **result, value: '1-2 years' }
+          elsif result[:id].to_s.end_with? 'to_1095'
+            { **result, value: '2-3 years' }
+          elsif result[:id].to_s.end_with? 'to_1460'
+            { **result, value: '3-4 years' }
+          elsif result[:id].to_s.end_with? 'to_1825'
+            { **result, value: '4-5 years' }
           else
-            { **result, value: 'Over one year' }
+            { **result, value: 'Over 5 years' }
           end
 
           {
