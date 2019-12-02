@@ -267,8 +267,8 @@ module App
         segmentation_trait_id: params[:segmentation_trait_id],
         segmentation_trait_value_id: params[:segmentation_trait_value_id],
         activation_filter: params[:activation_filter] && [params[:activation_filter]],
-        semijoin: @semijoin,
-        semijoin_args: @semijoin_args
+        semijoin: semijoin,
+        semijoin_args: semijoin_args
       }
     end
 
@@ -311,11 +311,11 @@ module App
     end
 
     def semijoin
-      @semijoin ||= @semijoin_filter.nil? ? nil : @semijoin_filter.sql
+      @semijoin ||= semijoin_filter.nil? ? nil : semijoin_filter.sql
     end
 
     def semijoin_args
-      @semijoin_args ||= @semijoin_filter.nil? ? nil : @semijoin_filter.args
+      @semijoin_args ||= semijoin_filter.nil? ? nil : semijoin_filter.args
     end
   end
 end
