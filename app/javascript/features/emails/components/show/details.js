@@ -8,12 +8,13 @@ import Button from 'components/button_with_icon';
 import DropdownButton from '../index/button';
 import UserAccount from './user_account';
 import Conditions from './conditions';
+import SenderRecipient from './sender_recipient';
 import Sidebar from 'features/alerts/components/show/sidebar';
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 
 const STEPS = [
   {
-    key: 'user_account',
+    key: 'userAccount',
     name: 'User or account'
   },
   {
@@ -21,11 +22,11 @@ const STEPS = [
     name: 'Entry conditions'
   },
   {
-    key: 'sender_recipient',
+    key: 'senderRecipient',
     name: 'Sender and Recipient'
   },
   {
-    key: 'timing_content',
+    key: 'timingContent',
     name: 'Timing and content'
   }
 ];
@@ -73,10 +74,10 @@ const Details = ({
   };
 
   const stepProgress = {
-    user_account: useBoolean(!isNewEmail),
+    userAccount: useBoolean(!isNewEmail),
     conditions: useBoolean(!isNewEmail),
-    sender_recipient: useBoolean(!isNewEmail),
-    timing_content: useBoolean(!isNewEmail)
+    senderRecipient: useBoolean(!isNewEmail),
+    timingContent: useBoolean(!isNewEmail)
   };
 
   const sidebarItems = STEPS.map(step => ({
@@ -163,10 +164,14 @@ const Details = ({
         </SidebarContainer>
         <Steps>
           <UserAccount
-            stepProgress={stepProgress.user_account}
+            stepProgress={stepProgress.userAccount}
             isEdit={isEdit}
           />
           <Conditions stepProgress={stepProgress.conditions} isEdit={isEdit} />
+          <SenderRecipient
+            stepProgress={stepProgress.senderRecipient}
+            isEdit={isEdit}
+          />
         </Steps>
       </Container>
     </>
