@@ -4,24 +4,24 @@ module App
 
     def index
       @score.product.query do |query|
-        account_list = query.groups(
-          common_attributes.merge(
-            adoption_lookback: @score.lookback,
-            lookback: @score.lookback,
-            traits: params[:traits],
-            include: account_columns,
-            **sort_params
-          )
-        )
+        @account_list =
+          Rails.cache.fetch(
+            "#{@score.cache_key_with_version}/#{cache_params_hash}/account_list",
+            expires_in: 8.hours
+          ) do
+            query.groups(
+              common_attributes.merge(
+                adoption_lookback: @score.lookback,
+                lookback: @score.lookback,
+                traits: params[:traits],
+                include: account_columns,
+                **sort_params
+              )
+            ).all
+          end
 
         respond_to do |format|
           format.json do
-            @account_list =
-              Rails.cache.fetch(
-                "#{@score.cache_key_with_version}/#{cache_params_hash}/account_list",
-                expires_in: 8.hours
-              ) { account_list.all }
-
             @total =
               Rails.cache.fetch(
                 "#{@score.cache_key_with_version}/#{cache_params_hash}/accounts_summary",
@@ -36,7 +36,7 @@ module App
           format.csv do
             csv = generate_csv(
               :group,
-              account_list,
+              @account_list,
               account_columns.select { |_, include| include }.keys,
               Array.wrap(params[:traits]),
               query
@@ -142,7 +142,7 @@ module App
       @score.product.query do |query|
         @summary =
           Rails.cache.fetch(
-            "#{@score.cache_key_with_version}/stats/accounts_summary",
+            "#{@score.cache_key_with_version}/#{cache_params_hash}/stats/accounts_summary",
             expires_in: 8.hours
           ) do
             query.group_summary(
