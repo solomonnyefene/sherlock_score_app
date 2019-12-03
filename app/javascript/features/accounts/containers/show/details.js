@@ -198,7 +198,7 @@ export default class AccountDetails extends Component {
 }
 
 const moreThanSevenDays = date => {
-  if (date === undefined || date === null) return false;
+  if (date === undefined || date === null) return true;
   const since = moment(new Date(date));
   return moment().diff(since, 'days') > 7;
 };

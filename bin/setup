@@ -8,10 +8,10 @@ fi
 
 echo $'\xF0\x9F\x90\xB3  Setting up Docker containers...\n'
 bin/setup-etc-hosts
-docker-compose down
-docker rmi $(docker images | grep '^<none>' | awk '{print $3}')
-rm ../tmp/pids/*
+docker-compose down --remove-orphans
+docker images -aq -f 'dangling=true' | xargs docker rmi
 docker-compose build web
+docker-compose build webpacker
 docker-compose up -d
 
 echo $'\n\xF0\x9F\x92\xBE  Setting up database...\n'

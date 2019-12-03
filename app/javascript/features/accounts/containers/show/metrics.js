@@ -6,8 +6,8 @@ import minBy from 'lodash/minBy';
 import maxBy from 'lodash/maxBy';
 import filter from 'lodash/filter';
 
+import api from 'api';
 import styles from './graph.module.scss';
-import * as requestHelper from 'util/request_helpers';
 import ScoreGraph from './graph';
 import GenericGraph from 'components/charts/line';
 import Select from 'components/km_select';
@@ -72,7 +72,7 @@ export default ({
     const { url, callback } = request;
 
     const call = async () => {
-      const response = await requestHelper.get(url);
+      const response = await api.get(url);
       callback(response);
     };
 
@@ -88,7 +88,7 @@ export default ({
     }
 
     const call = async (url, callback) => {
-      const response = await requestHelper.get(url);
+      const response = await api.get(url);
       callback(response);
     };
 

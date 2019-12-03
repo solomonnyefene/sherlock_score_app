@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
+import api from 'api';
 import to from '../to';
-import * as request from '../request_helpers';
 
 export const method = {
   POST: 'post',
@@ -33,7 +33,7 @@ export default (
       setIsError(false);
       setIsLoading(true);
 
-      const [data, err] = await to(request[method](url, payload));
+      const [data, err] = await to(api[method](url, payload));
 
       if (err) {
         setIsError(true);

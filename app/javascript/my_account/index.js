@@ -10,8 +10,7 @@ import TeamTab from './views/team_tab';
 import BillingTab from './views/billing_tab';
 import PlansTab from './views/plans_tab';
 
-import { get } from 'util/request_helpers';
-
+import api from 'api';
 import Heading from 'components/layout/heading';
 
 class MyAccount extends Component {
@@ -31,7 +30,7 @@ class MyAccount extends Component {
   componentDidMount() {
     const { account } = this.context;
 
-    get(`/accounts/${account.id}/invoices`, invoices => {
+    api.get(`/accounts/${account.id}/invoices`).then(invoices => {
       this.setState({ invoices });
     });
   }

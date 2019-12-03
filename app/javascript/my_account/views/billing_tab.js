@@ -9,7 +9,7 @@ import Table from 'components/table/simple';
 import moment from 'moment';
 import styles from './tabs.module.scss';
 import { humanize, numeric, titleize } from 'util/format';
-import { put, destroy } from 'util/request_helpers';
+import api from 'api';
 
 const CANCELLATION_ERROR =
   'There was an error cancelling your account.  Please contact us to resolve this issue.';
@@ -79,7 +79,7 @@ class BillingTab extends Component {
       stripe_card_id: cardToken.id
     };
 
-    return put(`/accounts/${account.id}/customer`, params, resp => {
+    return api.put(`/accounts/${account.id}/customer`, params).then(resp => {
       resp.status === 200
         ? this._renderSuccess(SUCCESS_MESSAGE)
         : this._renderError();
@@ -94,7 +94,7 @@ class BillingTab extends Component {
     if (hasConfirmationToRemove) {
       analytics.track('Cancelled');
 
-      destroy(`/accounts/${account.id}/subscription`).catch(() => {
+      api.delete(`/accounts/${account.id}/subscription`).catch(() => {
         this._renderError(CANCELLATION_ERROR);
       });
     }

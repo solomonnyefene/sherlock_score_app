@@ -1,76 +1,42 @@
 module App
   class AccountsController < EntityController
-    before_action :map_active_groups_segment, only: %i[index stats]
+    load_and_authorize_resource :score, parent: true
 
     def index
-      authorize! :read, @score
-
-      account_columns = {
-        id: true,
-        activation_rate: mask.include?(:activation_rate),
-        active_user_percentage: mask.include?(:active_user_percentage),
-        active_users: mask.include?(:active_users),
-        adoption_rate_overall: mask.include?(:adoption_rate_overall),
-        adoption_rate_recent: mask.include?(:adoption_rate_recent),
-        first_seen: mask.include?(:first_seen),
-        frequency: mask.include?(:frequency),
-        last_seen: mask.include?(:last_seen),
-        name: true,
-        score: true,
-        score_change: true,
-        segments: mask.include?(:segments),
-        total_users: mask.include?(:total_users),
-        tracking_id: true
-      }
-
       @score.product.query do |query|
-        account_list = query.groups(
-          profile_only: true,
-          profile_id: @score.id,
-          segment_id: @segment_id,
-          active: @active_groups,
-          adoption_lookback: @score.lookback,
-          include: account_columns,
-          lookback: @score.lookback,
-          traits: params[:traits],
-          segmentation_trait_id: params[:segmentation_trait_id],
-          segmentation_trait_value_id: params[:segmentation_trait_value_id],
-          segmentation_limit: params[:segmentation_limit],
-          **sort_params
-        )
+        @account_list =
+          Rails.cache.fetch(
+            "#{@score.cache_key_with_version}/#{cache_params_hash}/account_list",
+            expires_in: 8.hours
+          ) do
+            query.groups(
+              common_attributes.merge(
+                adoption_lookback: @score.lookback,
+                lookback: @score.lookback,
+                traits: params[:traits],
+                include: account_columns,
+                **sort_params
+              )
+            ).all
+          end
 
         respond_to do |format|
           format.json do
-            @account_list =
-              Rails.cache.fetch(
-                "#{@score.cache_key_with_version}/#{cache_params_hash}/account_list",
-                expires_in: 8.hours
-              ) { account_list.all }
-
             @total =
               Rails.cache.fetch(
                 "#{@score.cache_key_with_version}/#{cache_params_hash}/accounts_summary",
                 expires_in: 8.hours
               ) do
-                query.group_summary(
-                  active: @active_groups,
-                  profile_id: @score.id,
-                  profile_only: true,
-                  segment_id: @segment_id,
-                  segmentation_trait_id: params[:segmentation_trait_id],
-                  segmentation_trait_value_id: params[:segmentation_trait_value_id],
-                  segmentation_limit: params[:segmentation_limit],
-                  include: {
-                    total_groups: true
-                  }
-                ).pluck_first('total_groups')
+                query
+                  .group_summary(common_attributes.merge(include: { total_groups: true }))
+                  .pluck_first('total_groups')
               end
           end
 
           format.csv do
             csv = generate_csv(
               :group,
-              account_list,
+              @account_list,
               account_columns.select { |_, include| include }.keys,
               Array.wrap(params[:traits]),
               query
@@ -83,32 +49,32 @@ module App
     end
 
     def show
-      authorize! :read, @score
-
       group_id = params.require(:id)
 
       @score.product.query do |query|
-        @account = query.groups(
-          adoption_lookback: @score.lookback,
-          group_id: group_id,
-          profile_id: @score.id,
-          profile_only: false,
-          respect_group_blacklist: false,
-          include: {
-            activation_rate: true,
-            activation_steps: true,
-            active_users: true,
-            blacklisted: true,
-            first_seen: true,
-            last_seen: true,
-            name: true,
-            overall_scored_events: true,
-            profile_users: true,
-            recently_scored_events: true,
-            scoring_profile_events: true,
-            segments: true
-          }
-        ).first&.symbolize_keys
+        @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
+          query.groups(
+            adoption_lookback: @score.lookback,
+            group_id: group_id,
+            profile_id: @score.id,
+            profile_only: false,
+            respect_group_blacklist: false,
+            include: {
+              activation_rate: true,
+              activation_steps: true,
+              active_users: true,
+              blacklisted: true,
+              first_seen: true,
+              last_seen: true,
+              name: true,
+              overall_scored_events: true,
+              profile_users: true,
+              recently_scored_events: true,
+              scoring_profile_events: true,
+              segments: true
+            }
+          ).first&.symbolize_keys
+        end
 
         @activation_steps =
           @account.to_a
@@ -127,7 +93,11 @@ module App
           ).all
 
           @score_over_time =
-            query.misc.score_over_time_for_account(@score.id, group_id)
+            Rails.cache.fetch(
+              "#{@score.cache_key_with_version}/accounts/#{group_id}/score_over_time"
+            ) do
+              query.misc.score_over_time_for_account(@score.id, group_id)
+            end
 
           @frequency_change = query.frequency_change(
             group_id: group_id,
@@ -137,13 +107,18 @@ module App
 
           @traits.push({ name: 'frequency', value: @frequency_change["days_active"] })
 
-          adoption = query.adoption_over_time(
-            days_ago: lookback,
-            events: @score.events,
-            group_id: group_id,
-            lookback: @score.lookback,
-            profile_id: @score.id
-          ).all
+          adoption =
+            Rails.cache.fetch(
+              "#{@score.cache_key_with_version}/accounts/#{group_id}/adoption"
+            ) do
+              query.adoption_over_time(
+                days_ago: lookback,
+                events: @score.events,
+                group_id: group_id,
+                lookback: @score.lookback,
+                profile_id: @score.id
+              ).all
+            end
 
           @adoption_rate = adoption.first["adoption_rate"]
           @last_adoption_rate = adoption.last["adoption_rate"]
@@ -164,20 +139,18 @@ module App
     end
 
     def stats
-      authorize! :read, @score
-
       @score.product.query do |query|
         @summary =
           Rails.cache.fetch(
-            "#{@score.cache_key_with_version}/stats/accounts_summary",
+            "#{@score.cache_key_with_version}/#{cache_params_hash}/stats/accounts_summary",
             expires_in: 8.hours
           ) do
             query.group_summary(
-            active: @active_groups,
+            active: active_groups,
             adoption_lookback: @score.lookback,
             profile_id: @score.id,
             profile_only: true,
-            segment_id: @segment_id,
+            segment_id: segment_id,
             include: {
               active_groups: true,
               active_groups_last_period: true,
@@ -198,7 +171,7 @@ module App
         @default_summary =
           if @segment_id
             Rails.cache.fetch(
-              "#{@score.cache_key_with_version}/segment/#{@segment_id}/accounts_summary",
+              "#{@score.cache_key_with_version}/segment/#{segment_id}/accounts_summary",
               expires_in: 8.hours
             ) do
               query.group_summary(
@@ -249,6 +222,26 @@ module App
 
     private
 
+    def account_columns
+      @account_columns ||= {
+        id: true,
+        activation_rate: mask.include?(:activation_rate),
+        active_user_percentage: mask.include?(:active_user_percentage),
+        active_users: mask.include?(:active_users),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        first_seen: mask.include?(:first_seen),
+        frequency: mask.include?(:frequency),
+        last_seen: mask.include?(:last_seen),
+        name: true,
+        score: true,
+        score_change: true,
+        segments: mask.include?(:segments),
+        total_users: mask.include?(:total_users),
+        tracking_id: true
+      }
+    end
+
     def cache_params_hash
       [
         mask.hash,
@@ -262,18 +255,45 @@ module App
       ].hash
     end
 
+    def common_attributes
+      @common_attributes ||= {
+        active: active_groups,
+        profile_id: @score.id,
+        profile_only: true,
+        segment_id: segment_id,
+        segmentation_limit: params[:segmentation_limit],
+        segmentation_trait_id: params[:segmentation_trait_id],
+        segmentation_trait_value_id: params[:segmentation_trait_value_id]
+      }
+    end
+
     def lookback
       params[:lookback]&.to_i || 30
     end
     helper_method :lookback
 
-    def map_active_groups_segment
-      @segment_id = params[:segment] === '-1' ? nil : params[:segment]
-      @active_groups = params[:segment] === '-1' || params[:active] === 'true'
+    def active_groups
+      @active_groups ||= params[:segment] === '-1' || params[:active] === 'true'
     end
 
     def mask
       @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
+    end
+
+    def query_params
+      params
+        .permit(:by, :limit, :offset, :order)
+        .to_h
+        .symbolize_keys
+    end
+
+    def segment_id
+      @segment_id ||= params[:segment] === '-1' ? nil : params[:segment]
+    end
+
+    def sort_params
+      @sort_params ||=
+        SortParam.new(format: request.format, params: query_params).to_h
     end
   end
 end

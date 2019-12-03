@@ -1,9 +1,9 @@
+import BaseModal from './base_modal';
+import CheckoutForm from 'views/stripe/checkout_form';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import BaseModal from './base_modal';
-import { Elements } from 'react-stripe-elements';
-import CheckoutForm from 'views/stripe/checkout_form';
 import styles from './modal.module.scss';
+import { Elements, StripeProvider } from 'react-stripe-elements';
 
 class StripeModal extends Component {
   static propTypes = {
@@ -16,17 +16,19 @@ class StripeModal extends Component {
 
     return (
       <BaseModal>
-        <Elements>
-          <div>
-            <div onClick={onClose} className={styles.screen} />
-            <div className={styles.modal}>
-              <button onClick={onClose} className={styles.close}>
-                <i className="fas fa-times" />
-              </button>
-              <CheckoutForm onSubmit={onSubmit} />
+        <StripeProvider apiKey={process.env.STRIPE_PUBLISHABLE_API_KEY}>
+          <Elements>
+            <div>
+              <div onClick={onClose} className={styles.screen} />
+              <div className={styles.modal}>
+                <button onClick={onClose} className={styles.close}>
+                  <i className="fas fa-times" />
+                </button>
+                <CheckoutForm onSubmit={onSubmit} />
+              </div>
             </div>
-          </div>
-        </Elements>
+          </Elements>
+        </StripeProvider>
       </BaseModal>
     );
   }

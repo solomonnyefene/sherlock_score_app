@@ -1,9 +1,9 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { any, isNull, reduce, omit } from 'underscore';
-import { get } from 'util/request_helpers';
 import { camelCase, isEmpty, map, pickBy } from 'lodash';
 import { isNullOrUndefined } from 'util';
+import api from 'api';
 
 const lookup = defaultProps => ComposedComponent =>
   class Lookup extends Component {
@@ -79,7 +79,7 @@ const lookup = defaultProps => ComposedComponent =>
     }
 
     _getResults() {
-      get(this._endpoint, response => {
+      api.get(this._endpoint).then(response => {
         const data = reduce(
           response,
           (memo, value, key) => {

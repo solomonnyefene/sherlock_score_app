@@ -50,6 +50,7 @@ gem 'pretender'
 gem 'puma'
 gem 'rack-cors', '~> 1.1'
 gem 'redis-namespace', '~> 1.6.0'
+gem 'repost', '~> 0.3.1'
 gem 'sass-rails'
 gem 'sentry-raven'
 gem 'sidekiq'
@@ -80,4 +81,3 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
-

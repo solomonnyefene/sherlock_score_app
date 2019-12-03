@@ -5,8 +5,8 @@ import Notice from 'components/core/notice';
 import moment from 'moment';
 import lookup from 'decorators/lookup';
 import { numeric, humanize, titleize } from 'util/format';
-import { put } from 'util/request_helpers';
 import styles from './tabs.module.scss';
+import api from 'api';
 
 @lookup({
   id: 'account',
@@ -46,12 +46,14 @@ class AccountTab extends Component {
   _updateProduct({ name }) {
     const { product } = this.props;
 
-    put(`/products/${product.id}`, { name }, ({ status, messages }) => {
-      this._handleSave({ status, messages, name });
-      this.setState({
-        name
+    api
+      .put(`/products/${product.id}`, { name })
+      .then(({ status, messages }) => {
+        this._handleSave({ status, messages, name });
+        this.setState({
+          name
+        });
       });
-    });
   }
 
   _handleSave({ status, messages, name }) {

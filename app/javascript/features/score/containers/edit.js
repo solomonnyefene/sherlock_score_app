@@ -9,8 +9,8 @@ import noop from 'lodash/noop';
 import forOwn from 'lodash/forOwn';
 import isFunction from 'lodash/isFunction';
 
+import api from 'api';
 import { track } from 'util/track';
-import { patch } from 'util/request_helpers';
 import { scoresPath } from 'features/score/routes/helpers';
 import Edit from 'features/score/components/edit';
 import ActivationsStore from 'features/activation/stores/activations';
@@ -151,7 +151,7 @@ class EditContainer extends Component {
     const { scoresStore } = this.props;
 
     this._handleChange(({ id }) =>
-      patch(scoresPath(id), { default: true }).then(() =>
+      api.patch(scoresPath(id), { default: true }).then(() =>
         each(scoresStore.scores.items, score => {
           const isDefault = score.id === id;
           const windowScore = find(window.Score.scores, { id: score.id });

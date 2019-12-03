@@ -7,7 +7,7 @@ import Loading from 'components/loading';
 import Header from 'features/account_settings/components/header';
 import Mapping from 'features/account_settings/components/mapping';
 import Notice from 'components/core/notice';
-import { put } from 'util/request_helpers';
+import api from 'api';
 import { track } from 'util/track';
 
 import styles from 'features/account_settings/components/mapping.module.scss';
@@ -145,7 +145,7 @@ class AccountSettings extends Component {
         isNil
       );
 
-      put(`/products/${product.id}`, params, response => {
+      api.put(`/products/${product.id}`, params).then(response => {
         if (status && status !== 200) {
           return this._handleSaveFailure(response);
         }

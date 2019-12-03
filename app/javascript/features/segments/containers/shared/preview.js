@@ -3,7 +3,8 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
 import { debounce } from 'underscore';
-import { get } from 'util/request_helpers';
+
+import api from 'api';
 import Preview from 'features/segments/components/shared/preview';
 import EmptyPreview from 'features/segments/components/shared/empty_preview';
 
@@ -57,7 +58,9 @@ class PreviewContainer extends Component {
       const url = `/app/scores/${score.id}/previews?segment=${params}`;
 
       this.setState({ loading: true });
-      get(url, ({ preview }) => this.setState({ preview, loading: false }));
+      api
+        .get(url)
+        .then(({ preview }) => this.setState({ preview, loading: false }));
     }
   }
 

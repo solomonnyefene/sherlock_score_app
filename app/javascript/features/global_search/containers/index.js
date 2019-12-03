@@ -3,8 +3,8 @@ import { observer } from 'mobx-react';
 import debounce from 'lodash/debounce';
 import some from 'lodash/some';
 
+import api from 'api';
 import { injectStores } from 'lib/stores';
-import { get } from 'util/request_helpers';
 import Results from 'features/global_search/components/results';
 import styles from './index.module.scss';
 import TextInput from 'components/core/text_input';
@@ -32,9 +32,11 @@ export default class GlobalSearchContainer extends React.Component {
     const url = `/app/scores/${currentScoreId}/globosearches/${escapedQuery}`;
 
     this.setState({ loading: true });
-    get(url, results =>
-      this.setState({ results, loading: false, open: some(results, 'length') })
-    );
+    api
+      .get(url)
+      .then(results =>
+        this.setState({ results, loading: false, open: some(results, 'length') })
+      );
   }
 
   debouncedSearch = debounce(this.search, 500);

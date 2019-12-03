@@ -4,8 +4,8 @@ import styles from './tabs.module.scss';
 import ButtonGroup from 'components/core/button_group';
 import StripeModal from 'modals/stripe_modal';
 import Notice from 'components/core/notice';
-import { post, put } from 'util/request_helpers';
 import { fetchPlans } from '../../lib/plans';
+import api from 'api';
 
 /**
  * For new accounts that don't have card information on file, selecting a plan
@@ -84,7 +84,7 @@ class PlansTab extends Component {
       last_four: cardToken.card.last4
     };
 
-    return post(`/accounts/${account.id}/customer`, params);
+    return api.post(`/accounts/${account.id}/customer`, params);
   }
 
   _createSubscription(coupon) {
@@ -92,10 +92,12 @@ class PlansTab extends Component {
     const { account } = this.context;
 
     if (planId) {
-      post(
-        `/accounts/${account.id}/subscription`,
-        { plan_id: planId, coupon: coupon },
-        ({ status }) => {
+      api
+        .post(`/accounts/${account.id}/subscription`, {
+          plan_id: planId,
+          coupon: coupon
+        })
+        .then(({ status }) => {
           if (status === 200) {
             analytics.track('Upgraded to paid', {
               'Plan name': planId,
@@ -107,8 +109,7 @@ class PlansTab extends Component {
             this._renderError();
           }
           this._hideModal();
-        }
-      );
+        });
     }
   }
 
@@ -116,16 +117,16 @@ class PlansTab extends Component {
     const { account } = this.context;
 
     if (planId) {
-      put(
-        `/accounts/${account.id}/subscription`,
-        { plan_id: planId },
-        ({ status }) => {
+      api
+        .put(`/accounts/${account.id}/subscription`, {
+          plan_id: planId
+        })
+        .then(({ status }) => {
           status === 200
             ? this._renderSuccess('Account updated!')
             : this._renderError();
           this._hideModal();
-        }
-      );
+        });
     }
   }
 

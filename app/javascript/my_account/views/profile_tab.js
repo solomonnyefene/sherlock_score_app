@@ -4,7 +4,6 @@ import { withRouter } from 'react-router-dom';
 import Field from './field';
 import Notice from 'components/core/notice';
 import { titleize } from 'util/format';
-import { put } from 'util/request_helpers';
 import styles from './tabs.module.scss';
 
 class ProfileTab extends Component {

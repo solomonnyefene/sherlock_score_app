@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { get } from 'util/request_helpers';
 import { isNumber } from 'lodash';
+import api from 'api';
 import { injectStores } from 'lib/stores';
 
 const stores = {
@@ -42,9 +42,11 @@ const lookup = options => ComposedComponent =>
     }
 
     _performLookup(state) {
-      get(options.path(state || { ...this.props, ...this.state }), response => {
-        this.setState({ lookup: response });
-      });
+      api
+        .get(options.path(state || { ...this.props, ...this.state }))
+        .then(response => {
+          this.setState({ lookup: response });
+        });
     }
 
     _paginate(attributes) {

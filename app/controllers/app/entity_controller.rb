@@ -1,11 +1,5 @@
 module App
   class EntityController < KmAuthenticatedController
-    DEFAULT_BY = 'score'.freeze
-    DEFAULT_ORDER = 'DESC'.freeze
-    DEFAULT_LIMIT = 50
-    DEFAULT_OFFSET = 0
-    DEFAULT_LOOKBACK = 7
-
     EXPORT_HEADER_MAP = {
       first_seen: 'tenure',
       last_seen: 'last_active',
@@ -55,28 +49,6 @@ module App
 
     def trait_slug(name)
       name.gsub(/[^a-z0-9_]/, '_').gsub(/__+/, '_').gsub(/^_|_$/, '')
-    end
-
-    def query_params
-      params.permit(:limit, :offset, :order, :by).to_h.symbolize_keys
-    end
-
-    def sort_params
-      @sort_params ||= begin
-        base = {
-          order_by: params[:by] || DEFAULT_BY,
-          desc: (params[:order] || DEFAULT_ORDER).casecmp('desc').zero?,
-        }
-
-        if request.format.csv?
-          base
-        else
-          base.merge(
-            limit: params[:limit] || DEFAULT_LIMIT,
-            offset: params[:offset] || DEFAULT_OFFSET
-          )
-        end
-      end
     end
   end
 end

@@ -5,7 +5,7 @@ import modalStyles from './modal.module.scss';
 import TextInput from 'components/core/text_input';
 import styles from './invite_team_member_modal.module.scss';
 import Button from 'components/button';
-import { post } from 'util/request_helpers';
+import api from 'api';
 
 class InviteTeamMemberModal extends Component {
   static propTypes = {
@@ -23,13 +23,15 @@ class InviteTeamMemberModal extends Component {
     this.setState({ loading: true });
     analytics.track('Team member added');
     // Send Post
-    post(`/accounts/${this.props.accountId}/accounts_users`, {
-      emails: this.state.emails
-    }).then(r => {
-      this.setState({ loading: false });
-      this.props.refetch();
-      this.props.onClose();
-    });
+    api
+      .post(`/accounts/${this.props.accountId}/accounts_users`, {
+        emails: this.state.emails
+      })
+      .then(r => {
+        this.setState({ loading: false });
+        this.props.refetch();
+        this.props.onClose();
+      });
     // Close
   };
 

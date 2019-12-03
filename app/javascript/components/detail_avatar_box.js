@@ -2,15 +2,15 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import isNil from 'lodash/isNil';
 
-import { post, destroy } from 'util/request_helpers';
+import api from 'api';
 import styles from './detail_avatar_box.module.scss';
 import AvatarBox from 'components/avatar_box';
 
 const REQUESTS = {
   include: (score, scope, id) =>
-    destroy(`/queries/scores/${score}/blacklist/${scope}s/${id}`),
+    api.delete(`/queries/scores/${score}/blacklist/${scope}s/${id}`),
   exclude: (score, scope, id) =>
-    post(`/queries/scores/${score}/blacklist/${scope}s`, { id })
+    api.post(`/queries/scores/${score}/blacklist/${scope}s`, { id })
 };
 
 export default class DetailAvatarBox extends React.Component {

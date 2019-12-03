@@ -5,8 +5,8 @@ import { withRouter } from 'react-router-dom';
 import map from 'lodash/map';
 import find from 'lodash/find';
 
+import api from 'api';
 import Index from '../../components/index';
-import { put, destroy } from 'util/request_helpers';
 import lookup from 'decorators/simple_lookup';
 import { alertsPath } from 'features/alerts/routes/helpers';
 import { slackChannelsPath } from 'features/alerts/routes/helpers';
@@ -61,7 +61,8 @@ class Alerts extends React.Component {
   };
 
   toggleLive = alert => (id, live) => {
-    return put(alertsPath(id), { live })
+    return api
+      .put(alertsPath(id), { live })
       .then(() => this.props.reload())
       .then(() => {
         const bodyTrack = this.getBodyTrack(alert);
@@ -77,7 +78,8 @@ class Alerts extends React.Component {
   });
 
   deleteAlert = alert => id => {
-    return destroy(alertsPath(id))
+    return api
+      .delete(alertsPath(id))
       .then(() => this.props.reload())
       .then(() => {
         const bodyTrack = this.getBodyTrack(alert);
