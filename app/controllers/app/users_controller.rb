@@ -25,6 +25,19 @@ module App
         tracking_id: true
       }
 
+      semijoin = nil
+      semijoin_args = nil
+
+      if params[:semijoin]
+        filter = FilterTree::Filter.from_type(
+          timezone: @score.product.timezone,
+          profile_id: @score.id,
+          **Oj.load(params[:semijoin], symbol_keys: true)
+        )
+        semijoin = filter.sql
+        semijoin_args = filter.args
+      end
+
       @score.product.query do |query|
         user_list = query.users(
           active: @active_users,
@@ -40,6 +53,9 @@ module App
           segmentation_trait_value_id: params[:segmentation_trait_value_id],
           segmentation_limit: params[:segmentation_limit],
           include: user_columns,
+          activation_filter: params[:activation_filter] && [params[:activation_filter]],
+          semijoin: semijoin,
+          semijoin_args: semijoin_args,
           **sort_params
         )
 
@@ -57,6 +73,7 @@ module App
                 expires_in: 8.hours
               ) do
                 query.user_summary(
+                  activation_filter: params[:activation_filter] && [params[:activation_filter]],
                   active: @active_users,
                   group_id: group_id,
                   profile_id: @score.id,
@@ -65,6 +82,8 @@ module App
                   segmentation_trait_id: params[:segmentation_trait_id],
                   segmentation_trait_value_id: params[:segmentation_trait_value_id],
                   segmentation_limit: params[:segmentation_limit],
+                  semijoin: semijoin,
+                  semijoin_args: semijoin_args,
                   include: {
                     total_users: true
                   }
@@ -295,6 +314,8 @@ module App
         params[:segmentation_limit],
         params[:segmentation_trait_id],
         params[:segmentation_trait_value_id],
+        params[:activation_filter],
+        params[:semijoin],
         params[:traits].hash,
         sort_params.hash
       ].hash

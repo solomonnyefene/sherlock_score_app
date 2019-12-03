@@ -14,18 +14,53 @@ import traitsStore from 'features/traits/stores/traits';
 import useFetch, { method } from 'util/hooks/use_fetch';
 import { segmentationPath } from 'features/segmentation/routes/helpers';
 import { track } from 'util/track';
+import theme from 'lib/ui_common/score_theme.module.scss';
 
 const USER = 'user';
 
+const sherlockOptions = [
+  {
+    label: 'Engagement score',
+    value: 'score'
+  },
+  {
+    label: 'Activation',
+    value: 'activation'
+  },
+  // These are commented because we don't have the breakdown logic in place
+  // {
+  //   label: 'Adoption - last 7 days',
+  //   value: 'recent_adoption'
+  // },
+  // {
+  //   label: 'Adoption - all time',
+  //   value: 'overall_adoption'
+  // },
+  {
+    label: 'Tenure',
+    value: 'tenure'
+  }
+];
 const Segmentation = ({ scope, segmentId }) => {
   const traits = traitsStore.traits.alphabetize;
   const scopedTraits = traits.filter(item => item.scope === scope);
-  const traitOptions = scopedTraits
+  const filteredTraits = scopedTraits
     .filter(trait => !trait.name.startsWith('sherlock_'))
     .map(trait => ({
       value: trait.id,
       label: unescape(trait.name)
     }));
+
+  const traitOptions = [
+    {
+      label: 'SHERLOCK TRAITS',
+      options: sherlockOptions
+    },
+    {
+      label: 'CUSTOM TRAITS',
+      options: filteredTraits
+    }
+  ];
 
   const [trait, setTrait] = useState(null);
   const [active, setActive] = useState(true);
@@ -115,6 +150,14 @@ const Segmentation = ({ scope, segmentId }) => {
             value={trait}
             onChange={changeTrait}
             placeholder="select trait"
+            styles={{
+              groupHeading: () => ({
+                color: styles.grayMidnight,
+                fontSize: '12px',
+                margin: '0 4px 8px 8px',
+                fontWeight: '700'
+              })
+            }}
           />
         </div>
         <label className={styles.selectorLabel}>
@@ -123,7 +166,7 @@ const Segmentation = ({ scope, segmentId }) => {
       </section>
       {!trait && (
         <section className={styles.emptySection}>
-          <div class={styles.arrow} />
+          <div className={styles.arrow} />
           <h3>Please select a trait to segment</h3>
           <h5>We'll break it down and show you insights</h5>
         </section>
@@ -132,7 +175,8 @@ const Segmentation = ({ scope, segmentId }) => {
         <section className={styles.dataSection}>
           <header>
             <h5>
-              {response.total && response.total.toLocaleString('en')} trait value
+              {response.total && response.total.toLocaleString('en')} trait
+              value
               {response.total === 1 ? '' : 's'}
             </h5>
             <aside>
@@ -157,7 +201,13 @@ const Segmentation = ({ scope, segmentId }) => {
             {data.length ? (
               <>
                 <div className={styles.graph}>
-                  <Graph data={data} view={view} onSelectView={onSetView} />
+                  <Graph
+                    data={data}
+                    view={view}
+                    onSelectView={newView =>
+                      !newView.disable_breakdown && setView(newView)
+                    }
+                  />
                 </div>
                 <div className={styles.table}>
                   <div className={styles.viewHeader}>{headerContent()}</div>
@@ -169,6 +219,8 @@ const Segmentation = ({ scope, segmentId }) => {
                         segmentId={segmentId}
                         segmentationTraitId={trait && trait.value}
                         segmentationTraitValueId={view && view.id}
+                        semijoin={view && view.semijoin}
+                        activation={view && view.activation}
                       />
                     </div>
                   ) : (
@@ -176,7 +228,9 @@ const Segmentation = ({ scope, segmentId }) => {
                       scope={scope}
                       data={data}
                       active={active}
-                      onSelectTrait={setView}
+                      onSelectTrait={newView =>
+                        !newView.disable_breakdown && setView(newView)
+                      }
                     />
                   )}
                 </div>

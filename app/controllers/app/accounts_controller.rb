@@ -250,6 +250,8 @@ module App
         params[:segmentation_limit],
         params[:segmentation_trait_id],
         params[:segmentation_trait_value_id],
+        params[:activation_filter],
+        params[:semijoin],
         params[:traits].hash,
         sort_params.hash
       ].hash
@@ -263,7 +265,10 @@ module App
         segment_id: segment_id,
         segmentation_limit: params[:segmentation_limit],
         segmentation_trait_id: params[:segmentation_trait_id],
-        segmentation_trait_value_id: params[:segmentation_trait_value_id]
+        segmentation_trait_value_id: params[:segmentation_trait_value_id],
+        activation_filter: params[:activation_filter] && [params[:activation_filter]],
+        semijoin: semijoin,
+        semijoin_args: semijoin_args
       }
     end
 
@@ -288,12 +293,29 @@ module App
     end
 
     def segment_id
-      @segment_id ||= params[:segment] === '-1' ? nil : params[:segment]
+      @segment_id ||= params[:segment] == '-1' ? nil : params[:segment]
     end
 
     def sort_params
       @sort_params ||=
         SortParam.new(format: request.format, params: query_params).to_h
+    end
+
+    def semijoin_filter
+      @semijoin_filter ||= params[:semijoin].nil? ? nil :
+        FilterTree::Filter.from_type(
+          timezone: @score.product.timezone,
+          profile_id: @score.id,
+          **Oj.load(params[:semijoin], symbol_keys: true)
+        )
+    end
+
+    def semijoin
+      @semijoin ||= semijoin_filter.nil? ? nil : semijoin_filter.sql
+    end
+
+    def semijoin_args
+      @semijoin_args ||= semijoin_filter.nil? ? nil : semijoin_filter.args
     end
   end
 end

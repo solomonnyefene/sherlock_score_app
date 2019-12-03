@@ -14,7 +14,9 @@ const ViewTableContainer = ({
   active,
   segmentId,
   segmentationTraitId,
-  segmentationTraitValueId
+  segmentationTraitValueId,
+  semijoin,
+  activation
 }) => {
   const displayScope = scope === USER ? 'user' : 'account';
 
@@ -25,7 +27,9 @@ const ViewTableContainer = ({
       active,
       segmentId,
       segmentationTraitId,
-      segmentationTraitValueId
+      segmentationTraitValueId,
+      semijoin,
+      activation
     }),
     condition: () => !isNil(segmentationTraitValueId)
   });
@@ -44,7 +48,10 @@ const ViewTableContainer = ({
 
 ViewTableContainer.propTypes = {
   scope: PropTypes.oneOf(['group', 'user']).isRequired,
-  segmentationTraitId: PropTypes.number,
+  segmentationTraitId: PropTypes.oneOfType([
+    PropTypes.number,
+    PropTypes.string
+  ]),
   segmentationTraitValueId: PropTypes.number
 };
 
