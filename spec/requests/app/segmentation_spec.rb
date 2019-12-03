@@ -17,7 +17,7 @@ RSpec.describe 'Segmentation' do
         .events_by_day('visited site' => -1)
         .group(group)
         .profiles(profile)
-        .traits(created_at: '2018-02-01T02:00:00.000Z', name: 'John Doe', role: 'admin')
+        .traits(created_at: '2018-12-01T02:00:00.000Z', name: 'John Doe', role: 'admin')
     end
     let!(:user_activation) { create(:activation, score: score) }
     let(:get_url) { get url, params: params }
@@ -65,7 +65,7 @@ RSpec.describe 'Segmentation' do
             should include(
               occurrence: 1,
               others: false,
-              value: '2018-02-01T02:00:00.000Z'
+              value: '2018-12-01T02:00:00.000Z'
             )
           end
         end
@@ -100,10 +100,14 @@ RSpec.describe 'Segmentation' do
 
           it 'groups the results into ranges' do
             is_expected.to include(
-              ['Over one year', 1],
-              ['Three months to one year', 0],
-              ['One to three months', 0],
-              ['Less than one month', 0]
+              ['1-2 years', 1],
+              ['<1 month', 0],
+              ['1-3 months', 0],
+              ['3 months to 1 year', 0],
+              ['2-3 years', 0],
+              ['3-4 years', 0],
+              ['4-5 years', 0],
+              ['Over 5 years', 0]
             )
           end
         end
