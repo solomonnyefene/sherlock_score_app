@@ -8,7 +8,7 @@ import {
 import Step from 'features/emails/components/show/step';
 import Select from './select';
 
-const SenderRecipient = ({ stepData, stepProgress, isEdit }) => {
+const SenderRecipient = ({ stepData, stepProgress, scope, isEdit }) => {
   return (
     <Step
       number={3}
@@ -21,7 +21,7 @@ const SenderRecipient = ({ stepData, stepProgress, isEdit }) => {
         <SectionTitle>Start an email sequence...</SectionTitle>
         <SectionContent>
           <Select label="From" options={[]} />
-          <Select label="To" options={[]} />
+          {scope !== 'user' && <Select label="To" options={[]} />}
         </SectionContent>
       </Section>
     </Step>
