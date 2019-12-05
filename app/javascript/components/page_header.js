@@ -6,29 +6,40 @@ import { NavLink } from 'react-router-dom';
 
 import styles from './page_header.module.scss';
 
-const PageHeader = ({ actions, className, scoreId, showNavigation, title }) => {
-  const links = [
-    {
-      label: 'Dashboard',
-      to: `/scores/${scoreId}/dashboard`
-    },
-    {
-      label: 'Users',
-      to: `/scores/${scoreId}/users`
-    },
-    {
-      label: 'Accounts',
-      to: `/scores/${scoreId}/accounts`
-    },
-    {
-      label: 'Activation',
-      to: `/scores/${scoreId}/activation`
-    },
-    {
-      label: 'Events',
-      to: `/scores/${scoreId}/events`
-    }
-  ];
+const PageHeader = ({
+  actions,
+  className,
+  scoreId,
+  showNavigation,
+  title,
+  links
+}) => {
+  const getLinks = () => {
+    return links
+      ? links
+      : [
+          {
+            label: 'Dashboard',
+            to: `/scores/${scoreId}/dashboard`
+          },
+          {
+            label: 'Users',
+            to: `/scores/${scoreId}/users`
+          },
+          {
+            label: 'Accounts',
+            to: `/scores/${scoreId}/accounts`
+          },
+          {
+            label: 'Activation',
+            to: `/scores/${scoreId}/activation`
+          },
+          {
+            label: 'Events',
+            to: `/scores/${scoreId}/events`
+          }
+        ];
+  };
 
   const containerClasses = classnames(styles.container, className);
 
@@ -40,7 +51,7 @@ const PageHeader = ({ actions, className, scoreId, showNavigation, title }) => {
       </div>
       {showNavigation && (
         <div className={styles.navigation}>
-          {links.map(({ label, to }) => (
+          {getLinks().map(({ label, to }) => (
             <div key={`header-link-to-${label}`} className={styles.link}>
               <NavLink exact to={to} activeClassName={styles.active}>
                 {label}

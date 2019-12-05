@@ -22,11 +22,24 @@ const Index = ({ history }) => {
     </Button>
   );
 
+  const links = [
+    {
+      label: 'Sequence',
+      to: `/emails`
+    },
+    {
+      label: 'Report',
+      to: `/`
+    }
+  ];
+
   return (
     <>
       <PageHeader
         actions={[renderNewButton()]}
         title={<PageTitle value="Email sequences" />}
+        showNavigation
+        links={links}
       />
       <Wrapper>
         <Container>

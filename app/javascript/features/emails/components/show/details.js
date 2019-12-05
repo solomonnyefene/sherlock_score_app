@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useInput, useBoolean } from 'react-hanger';
 
 import { injectStores } from 'lib/stores';
@@ -37,6 +37,7 @@ const Details = ({
   isEdit = false,
   history
 }) => {
+  const [scope, setScope] = useState(null);
   const emailTitle = useInput(email.name || '');
   const isNewEmail = id === 'new';
   const isLive = useBoolean(email.live || isNewEmail);
@@ -140,6 +141,11 @@ const Details = ({
     return <DropdownButton key="more" label="More" options={moreActions} />;
   };
 
+  const onChangeScope = value => {
+    const scopeValue = value === 'account' ? 'group' : value;
+    setScope(scopeValue);
+  };
+
   return (
     <>
       <PageHeader
@@ -166,8 +172,13 @@ const Details = ({
           <UserAccount
             stepProgress={stepProgress.userAccount}
             isEdit={isEdit}
+            onChangeScope={onChangeScope}
           />
-          <Conditions stepProgress={stepProgress.conditions} isEdit={isEdit} />
+          <Conditions
+            stepProgress={stepProgress.conditions}
+            isEdit={isEdit}
+            scope={scope}
+          />
           <SenderRecipient
             stepProgress={stepProgress.senderRecipient}
             isEdit={isEdit}

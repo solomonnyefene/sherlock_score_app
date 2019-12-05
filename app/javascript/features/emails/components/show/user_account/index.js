@@ -8,15 +8,16 @@ import {
   StepFlow
 } from 'features/alerts/components/show/step';
 
-const UserAccount = ({ scoresStore, stepData, stepProgress, isEdit }) => {
+const UserAccount = ({
+  scoresStore,
+  stepData,
+  stepProgress,
+  isEdit,
+  onChangeScope
+}) => {
   const updateProgress = newFlow => {
-    switch (newFlow) {
-      case 'account':
-        stepProgress.setValue(true);
-        break;
-      case 'user':
-        stepProgress.setValue(true);
-    }
+    stepProgress.setValue(true);
+    onChangeScope(newFlow);
   };
 
   return (
