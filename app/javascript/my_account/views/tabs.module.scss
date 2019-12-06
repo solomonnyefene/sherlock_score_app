@@ -120,11 +120,10 @@
 }
 
 .inviteContainer {
-  position: absolute;
-  right: 20px;
-  top: 20px;
+  float: right;
 
   a.inviteButton {
+    margin-right: 20px;
     padding: 8px 15px;
     border-color: #39C99C;
     background: #39C99C;
