@@ -158,12 +158,12 @@ class TeamTab extends Component {
       <div className={cx(styles.container, styles.noPadding)}>
         <h2 style={{ marginLeft: '20px' }} className={styles.header}>
           Members
+          <span className={styles.inviteContainer}>
+            <a className={styles.inviteButton} onClick={this._showModal}>
+              Invite Members
+            </a>
+          </span>
         </h2>
-        <div className={styles.inviteContainer}>
-          <a className={styles.inviteButton} onClick={this._showModal}>
-            Invite Members
-          </a>
-        </div>
         <Table
           columns={COLUMNS({
             showActions,
