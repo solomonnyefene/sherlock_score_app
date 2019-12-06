@@ -1,7 +1,6 @@
 import React from 'react';
 
 import api from '../api';
-import Body from 'components/body';
 import { css } from 'components/styling';
 
 export const DeleteButton = ({
@@ -13,6 +12,7 @@ export const DeleteButton = ({
   return (
     <button
       css={css`
+        font-size: 16px;
         background-color: #ff7c64;
         border: 0;
         border-radius: 3px;
@@ -26,7 +26,7 @@ export const DeleteButton = ({
           api.delete(url).then(() => onComplete && onComplete());
       }}
     >
-      <Body>{text}</Body>
+      {text}
     </button>
   );
 };
