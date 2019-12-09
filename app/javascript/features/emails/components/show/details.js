@@ -182,6 +182,7 @@ const Details = ({
           <SenderRecipient
             stepProgress={stepProgress.senderRecipient}
             isEdit={isEdit}
+            scope={scope}
           />
         </Steps>
       </Container>
