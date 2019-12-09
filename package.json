@@ -37,7 +37,7 @@
     "@fortawesome/pro-solid-svg-icons": "^5.11.2",
     "@fortawesome/react-fontawesome": "^0.1.7",
     "@rails/webpacker": "^4.2.0",
-    "@sentry/browser": "^5.9.1",
+    "@sentry/browser": "^5.10.2",
     "@storybook/addon-a11y": "^5.2.8",
     "@storybook/addon-actions": "^5.2.8",
     "@storybook/addon-info": "^5.2.8",
