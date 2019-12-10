@@ -8,8 +8,10 @@ import Button from 'components/button_with_icon';
 import DropdownButton from '../index/button';
 import UserAccount from './user_account';
 import Conditions from './conditions';
+import Content from './content';
 import SenderRecipient from './sender_recipient';
 import Sidebar from 'features/alerts/components/show/sidebar';
+
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 
 const STEPS = [
@@ -26,8 +28,8 @@ const STEPS = [
     name: 'Sender and Recipient'
   },
   {
-    key: 'timingContent',
-    name: 'Timing and content'
+    key: 'content',
+    name: 'Content'
   }
 ];
 
@@ -78,7 +80,7 @@ const Details = ({
     userAccount: useBoolean(!isNewEmail),
     conditions: useBoolean(!isNewEmail),
     senderRecipient: useBoolean(!isNewEmail),
-    timingContent: useBoolean(!isNewEmail)
+    content: useBoolean(!isNewEmail)
   };
 
   const sidebarItems = STEPS.map(step => ({
@@ -184,6 +186,7 @@ const Details = ({
             isEdit={isEdit}
             scope={scope}
           />
+          <Content stepProgress={stepProgress.content} isEdit={isEdit} />
         </Steps>
       </Container>
     </>
