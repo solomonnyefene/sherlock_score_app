@@ -1,5 +1,5 @@
 module App
-  class UsersController < EntityController
+  class UsersController < KmAuthenticatedController
     load_and_authorize_resource :score
     before_action :map_active_users_segment, only: %i[index stats]
 
@@ -92,13 +92,12 @@ module App
           end
 
           format.csv do
-            csv = generate_csv(
-              :user,
-              user_list,
-              user_columns.select { |_, include| include }.keys,
-              Array.wrap(params[:traits]),
-              query
-            )
+            csv = QueryCsv.new(
+              entity_list: user_list,
+              include_columns: user_columns.select { |_, include| include }.keys,
+              query: query,
+              traits: Array.wrap(params[:traits]),
+            ).call
 
             send_data csv, filename: "users.csv"
           end
@@ -262,16 +261,6 @@ module App
                           .order(:id)
                           .enrich_with_reporting_db_segments(query.misc.segment_user_info(@score.id))
       end
-    end
-
-    def insights
-      authorize! :read, @score
-
-      user_id = params.require(:id)
-      data_provider = Insights::User::DataProvider.new(@score, user_id)
-      insights_generator = Insights::User::Generator.new(data_provider)
-
-      render json: { insights: insights_generator.generate }
     end
 
     private
