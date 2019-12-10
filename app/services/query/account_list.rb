@@ -21,7 +21,7 @@ module Query
           query.groups(
             common_attributes.merge(
               adoption_lookback: lookback,
-              include: account_columns,
+              include: columns,
               lookback: lookback,
               traits: traits,
               **sort_params
@@ -29,6 +29,10 @@ module Query
           ).all
         end
       end
+    end
+
+    def column_names
+      @column_names ||= columns.select { |_, include| include }.keys
     end
 
     def summary
@@ -75,26 +79,6 @@ module Query
 
     delegate :lookback, to: :score
 
-    def account_columns
-      @account_columns ||= {
-        id: true,
-        activation_rate: mask.include?(:activation_rate),
-        active_user_percentage: mask.include?(:active_user_percentage),
-        active_users: mask.include?(:active_users),
-        adoption_rate_overall: mask.include?(:adoption_rate_overall),
-        adoption_rate_recent: mask.include?(:adoption_rate_recent),
-        first_seen: mask.include?(:first_seen),
-        frequency: mask.include?(:frequency),
-        last_seen: mask.include?(:last_seen),
-        name: true,
-        score: true,
-        score_change: true,
-        segments: mask.include?(:segments),
-        total_users: mask.include?(:total_users),
-        tracking_id: true
-      }
-    end
-
     def active
       @active ||= params[:segment] === '-1' || params[:active] === 'true'
     end
@@ -118,6 +102,26 @@ module Query
         traits.hash,
         sort_params.hash
       ].hash
+    end
+
+    def columns
+      @columns ||= {
+        id: true,
+        activation_rate: mask.include?(:activation_rate),
+        active_user_percentage: mask.include?(:active_user_percentage),
+        active_users: mask.include?(:active_users),
+        adoption_rate_overall: mask.include?(:adoption_rate_overall),
+        adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        first_seen: mask.include?(:first_seen),
+        frequency: mask.include?(:frequency),
+        last_seen: mask.include?(:last_seen),
+        name: true,
+        score: true,
+        score_change: true,
+        segments: mask.include?(:segments),
+        total_users: mask.include?(:total_users),
+        tracking_id: true
+      }
     end
 
     def common_attributes

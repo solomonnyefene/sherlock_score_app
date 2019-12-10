@@ -15,7 +15,7 @@ module App
             csv =
               QueryCsv.new(
                 entity_list: @account_list,
-                include_columns: account_columns.select { |_, include| include }.keys,
+                include_columns: accounts.column_names,
                 query: query,
                 scope: :group,
                 traits: Array.wrap(params[:traits])
