@@ -12,34 +12,31 @@ import { emailCardMockData } from './card.stories';
 const emails = [emailCardMockData, emailCardMockData];
 
 const Index = ({ history }) => {
-  const onClickNewAlert = () => {
+  const onClickNewSequence = () => {
     history.push('/emails/new');
   };
 
-  const renderNewButton = () => (
-    <Button varienty="primary" key="new" onClick={onClickNewAlert}>
-      + New alert
+  const onClickSettings = () => {
+    history.push('/emails/settings');
+  };
+
+  const NewButton = () => (
+    <Button varienty="primary" key="new" onClick={onClickNewSequence}>
+      + New sequence
     </Button>
   );
 
-  const links = [
-    {
-      label: 'Sequence',
-      to: `/emails`
-    },
-    {
-      label: 'Report',
-      to: `/`
-    }
-  ];
+  const SettingsButton = () => (
+    <Button varienty="outline" key="new" onClick={onClickSettings}>
+      Email settings
+    </Button>
+  );
 
   return (
     <>
       <PageHeader
-        actions={[renderNewButton()]}
+        actions={[<SettingsButton />, <NewButton />]}
         title={<PageTitle value="Email sequences" />}
-        showNavigation
-        links={links}
       />
       <Wrapper>
         <Container>
