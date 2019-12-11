@@ -43,15 +43,16 @@ const Button = ({ label, options, onClick }) => {
 };
 
 const button = _css`
-  display: flex;
   position: relative;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
   border: 1px solid #dddddd;
-  border-radius: 1px;
-  height: 40px;
-  width: 100px;
+  border-radius: 5%;
+  padding: 2.5px 2.5px 2.5px 7.5px;
+  background-color: #f4f4f4;
+  font-size: 14px;
+  height: fit-content;
+
 
   span {
     vertical-align: middle;
@@ -76,10 +77,10 @@ const button_active = _css`
 const dropdown = _css`
   position: absolute;
   bottom: -5px;
-  background: #fff;
-  width: 150px;
+  background-color: #f4f4f4;
+  width: 100px;
   padding: 0 20px;
-  border: 1px solid #dcdcdc;
+  border: 1px solid #dddddd;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
   transition: opacity 200ms ease-in-out;
   transition-property: opacity, transform;
@@ -116,6 +117,7 @@ const DropdownOptions = props => (
       padding: 4px 0;
       display: flex;
       align-items: center;
+      cursor: pointer;
     `}
     {...props}
   />
