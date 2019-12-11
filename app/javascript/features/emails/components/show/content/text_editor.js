@@ -4,7 +4,8 @@ import {
   EditorState,
   RichUtils,
   getDefaultKeyBinding,
-  CompositeDecorator
+  CompositeDecorator,
+  Modifier
 } from 'draft-js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -116,24 +117,32 @@ const TextEditor = ({ placeholder }) => {
   };
 
   const createEmailData = value => {
+    const selection = editorState.getSelection();
     const contentState = editorState.getCurrentContent();
     const contentStateWithEntity = contentState.createEntity(
       'EMAIL-DATA',
-      'IMMUTABLE',
-      { value }
+      'IMMUTABLE'
     );
     const entityKey = contentStateWithEntity.getLastCreatedEntityKey();
-    const newEditorState = EditorState.set(editorState, {
-      currentContent: contentStateWithEntity
-    });
 
-    setEditorState(
-      RichUtils.toggleLink(
-        newEditorState,
-        newEditorState.getSelection(),
+    let nextEditorState = EditorState.createEmpty();
+    if (selection.isCollapsed()) {
+      const nextContentState = Modifier.insertText(
+        contentStateWithEntity,
+        selection,
+        value,
+        null,
         entityKey
-      )
-    );
+      );
+
+      nextEditorState = EditorState.push(
+        editorState,
+        nextContentState,
+        'insert-characters'
+      );
+    }
+
+    setEditorState(nextEditorState);
   };
 
   const confirmLink = value => {
@@ -241,11 +250,11 @@ const TextEditor = ({ placeholder }) => {
             ? renderInlineController(icon, style)
             : renderBlockController(icon, style)
         )}
-        {/* <DataButton
+        <DataButton
           label="Data"
           options={[{ key: 0, label: 'user_name' }]}
           onClick={createEmailData}
-        /> */}
+        />
       </Footer>
     </Container>
   );
@@ -296,6 +305,7 @@ const Footer = props => (
     css={{
       display: 'flex',
       flexDirection: 'row',
+      alignItems: 'center',
       borderTop: '1px',
       borderStyle: 'solid',
       borderColor: '#dddddd',
@@ -330,19 +340,17 @@ const Link = ({ contentState, entityKey, ...other }) => {
 };
 
 const EmailData = ({ contentState, entityKey, ...other }) => {
-  const { value } = contentState.getEntity(entityKey).getData();
-
   return (
     <span
       css={{
         border: '1px solid #dddddd',
-        padding: '5px',
-        backgroundColor: '#f4f4f4'
+        borderRadius: '5%',
+        padding: '1.5px 2.5px',
+        backgroundColor: '#f4f4f4',
+        fontSize: '14px'
       }}
       {...other}
-    >
-      {value}
-    </span>
+    />
   );
 };
 
