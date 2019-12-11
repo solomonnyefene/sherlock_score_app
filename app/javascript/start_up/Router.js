@@ -12,6 +12,7 @@ import ActivationDetails from 'features/activation/containers/index/activation_d
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
 import EmailsIndex from 'features/emails/containers/index';
+import EmailsSettings from 'features/emails/containers/settings/settings';
 import EmailsDetails from 'features/emails/containers/show/details';
 import Score from 'features/score/containers/index';
 import {
@@ -215,6 +216,19 @@ class Router extends Component {
                   user.features.emails && (
                     <EmailsIndex {...props} {...routeProps} />
                   )
+                );
+              }}
+            </UserContext.Consumer>
+          )}
+        />
+        <Route
+          path="/emails/settings"
+          exact
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  user.features.emails && <EmailsSettings {...routeProps} />
                 );
               }}
             </UserContext.Consumer>

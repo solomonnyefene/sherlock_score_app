@@ -2,6 +2,6 @@ import React from 'react';
 
 import Index from 'features/emails/components/index';
 
-export default ({ history, location }) => {
+export default ({ history }) => {
   return <Index history={history} />;
 };
