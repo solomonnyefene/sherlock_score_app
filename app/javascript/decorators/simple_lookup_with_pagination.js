@@ -42,6 +42,7 @@ const lookup = options => ComposedComponent =>
     }
 
     _performLookup(state) {
+      console.log(this.props, this.state);
       api
         .get(options.path(state || { ...this.props, ...this.state }))
         .then(response => {
