@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import MaterialIcon from 'material-icons-react';
+import PropTypes from 'prop-types';
 
 import { _css, css, cx } from 'components/styling';
 
@@ -36,6 +37,21 @@ const Button = ({ label, options, onClick }) => {
       )}
     </div>
   );
+};
+
+Button.propTypes = {
+  label: PropTypes.string,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.number,
+      label: PropTypes.string
+    })
+  ).isRequired,
+  onClick: PropTypes.func.isRequired
+};
+
+Button.defaultProps = {
+  label: ''
 };
 
 const button = _css`

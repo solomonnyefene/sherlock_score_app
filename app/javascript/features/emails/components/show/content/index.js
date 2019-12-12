@@ -16,6 +16,7 @@ const mockOptions = [
     label: 'Incomplete activation tasks'
   }
 ];
+
 const Content = ({ stepProgress, isEdit }) => {
   return (
     <Step number={4} title="Content" done={stepProgress.value} isEdit={isEdit}>

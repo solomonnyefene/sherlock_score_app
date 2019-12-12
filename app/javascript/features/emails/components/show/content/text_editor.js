@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import {
   Editor,
   EditorState,
@@ -21,7 +22,6 @@ import 'draft-js/dist/Draft.css';
 import { _css, cx } from 'components/styling';
 import LinkInput from './link_input';
 import DataButton from './data_dropdown';
-
 const footerControls = [
   {
     icon: faBold,
@@ -200,12 +200,12 @@ const TextEditor = ({ placeholder, hasData, dataOptions }) => {
     return getDefaultKeyBinding(e);
   };
 
-  const renderInlineController = (icon, style) => {
+  const renderInlineController = ({ icon, style, index }) => {
     const currentStyle = editorState.getCurrentInlineStyle();
 
     if (style === 'LINK') {
       return (
-        <LinkContainer>
+        <LinkContainer key={`${style}-${index}`}>
           <FontAwesomeIcon
             className={cx(controller, {
               [controller_active]: currentStyle.has(style)
@@ -227,11 +227,12 @@ const TextEditor = ({ placeholder, hasData, dataOptions }) => {
         })}
         icon={icon}
         onClick={() => onChangeInlineStyle(style)}
+        key={`${style}-${index}`}
       />
     );
   };
 
-  const renderBlockController = (icon, style) => {
+  const renderBlockController = ({ icon, style, index }) => {
     const selection = editorState.getSelection();
     const blockType = editorState
       .getCurrentContent()
@@ -243,6 +244,7 @@ const TextEditor = ({ placeholder, hasData, dataOptions }) => {
         className={cx(controller, { [controller_active]: style === blockType })}
         icon={icon}
         onClick={() => onChangeBlockStyle(style)}
+        key={`${style}-${index}`}
       />
     );
   };
@@ -265,10 +267,10 @@ const TextEditor = ({ placeholder, hasData, dataOptions }) => {
         />
       </Body>
       <Footer>
-        {footerControls.map(({ icon, type, style }) =>
+        {footerControls.map(({ icon, type, style }, index) =>
           type === 'inline'
-            ? renderInlineController(icon, style)
-            : renderBlockController(icon, style)
+            ? renderInlineController({ icon, style, index })
+            : renderBlockController({ icon, style, index })
         )}
         {hasData && (
           <DataButton
@@ -280,6 +282,21 @@ const TextEditor = ({ placeholder, hasData, dataOptions }) => {
       </Footer>
     </Container>
   );
+};
+
+TextEditor.propTypes = {
+  placeholder: PropTypes.string.isRequired,
+  hasData: PropTypes.bool,
+  dataOptions: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.number,
+      label: PropTypes.string
+    })
+  )
+};
+
+TextEditor.defaultProps = {
+  hasData: false
 };
 
 const Container = props => (
