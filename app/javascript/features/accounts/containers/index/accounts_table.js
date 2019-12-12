@@ -159,8 +159,8 @@ class AccountsTableContainer extends React.Component {
         group: 'custom',
         accessor: row => row[row_id],
         render: ({ row }) => {
-          const data = row[row_id];
-          return name === 'created_at' ? date(data, 'L') : data;
+          const data = row && row[row_id];
+          return data ? (name === 'created_at' ? date(data, 'L') : data) : null;
         }
       };
     });
