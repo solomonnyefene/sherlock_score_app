@@ -22,7 +22,60 @@ import { _css, cx } from 'components/styling';
 import LinkInput from './link_input';
 import DataButton from './data_dropdown';
 
-const TextEditor = ({ placeholder }) => {
+const footerControls = [
+  {
+    icon: faBold,
+    type: 'inline',
+    style: 'BOLD'
+  },
+  {
+    icon: faUnderline,
+    type: 'inline',
+    style: 'UNDERLINE'
+  },
+  {
+    icon: faItalic,
+    type: 'inline',
+    style: 'ITALIC'
+  },
+  {
+    icon: faLink,
+    type: 'inline',
+    style: 'LINK'
+  },
+  {
+    icon: faListUl,
+    type: 'block',
+    style: 'unordered-list-item'
+  },
+  {
+    icon: faListOl,
+    type: 'block',
+    style: 'ordered-list-item'
+  }
+];
+
+const findLinkEntities = (contentBlock, callback, contentState) => {
+  contentBlock.findEntityRanges(character => {
+    const entityKey = character.getEntity();
+    return (
+      entityKey !== null &&
+      contentState.getEntity(entityKey).getType() === 'LINK'
+    );
+  }, callback);
+};
+
+const findDataEntities = (contentBlock, callback, contentState) => {
+  contentBlock.findEntityRanges(character => {
+    const entityKey = character.getEntity();
+    return (
+      entityKey !== null &&
+      contentState.getEntity(entityKey).getType() === 'EMAIL-DATA'
+    );
+  }, callback);
+};
+
+const TextEditor = ({ placeholder, hasData, dataOptions }) => {
   const [title, setTitle] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
@@ -41,38 +94,14 @@ const TextEditor = ({ placeholder }) => {
     )
   );
 
-  const footerControls = [
-    {
-      icon: faBold,
-      type: 'inline',
-      style: 'BOLD'
-    },
-    {
-      icon: faUnderline,
-      type: 'inline',
-      style: 'UNDERLINE'
-    },
-    {
-      icon: faItalic,
-      type: 'inline',
-      style: 'ITALIC'
-    },
-    {
-      icon: faLink,
-      type: 'inline',
-      style: 'LINK'
-    },
-    {
-      icon: faListUl,
-      type: 'block',
-      style: 'unordered-list-item'
-    },
-    {
-      icon: faListOl,
-      type: 'block',
-      style: 'ordered-list-item'
+  const getLinkKey = (linkKey, contentState) => {
+    if (linkKey) {
+      const linkInstance = contentState.getEntity(linkKey);
+      return linkInstance.getData().url;
     }
-  ];
+
+    return '';
+  };
 
   const handleKeyCommand = (command, editorState) => {
     const newState = RichUtils.handleKeyCommand(editorState, command);
@@ -89,15 +118,6 @@ const TextEditor = ({ placeholder }) => {
 
   const onChangeBlockStyle = style => {
     setEditorState(RichUtils.toggleBlockType(editorState, style));
-  };
-
-  const getLinkKey = (linkKey, contentState) => {
-    if (linkKey) {
-      const linkInstance = contentState.getEntity(linkKey);
-      return linkInstance.getData().url;
-    }
-
-    return '';
   };
 
   const onChangeLink = () => {
@@ -245,16 +265,18 @@ const TextEditor = ({ placeholder }) => {
         />
       </Body>
       <Footer>
-        {footerControls.map(({ icon, type, style }, index) =>
+        {footerControls.map(({ icon, type, style }) =>
           type === 'inline'
             ? renderInlineController(icon, style)
             : renderBlockController(icon, style)
         )}
-        <DataButton
-          label="Data"
-          options={[{ key: 0, label: 'user_name' }]}
-          onClick={createEmailData}
-        />
+        {hasData && (
+          <DataButton
+            label="Data"
+            options={dataOptions}
+            onClick={createEmailData}
+          />
+        )}
       </Footer>
     </Container>
   );
@@ -353,26 +375,6 @@ const EmailData = ({ contentState, entityKey, ...other }) => {
     />
   );
 };
-
-function findLinkEntities(contentBlock, callback, contentState) {
-  contentBlock.findEntityRanges(character => {
-    const entityKey = character.getEntity();
-    return (
-      entityKey !== null &&
-      contentState.getEntity(entityKey).getType() === 'LINK'
-    );
-  }, callback);
-}
-
-function findDataEntities(contentBlock, callback, contentState) {
-  contentBlock.findEntityRanges(character => {
-    const entityKey = character.getEntity();
-    return (
-      entityKey !== null &&
-      contentState.getEntity(entityKey).getType() === 'EMAIL-DATA'
-    );
-  }, callback);
-}
 
 const controller = _css`
   cursor: pointer;

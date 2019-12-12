@@ -6,7 +6,17 @@ import { css } from 'components/styling';
 import { Section } from 'features/alerts/components/show/step';
 import TextEditor from './text_editor';
 
-const Content = ({ stepData, stepProgress, isEdit }) => {
+const mockOptions = [
+  {
+    key: 0,
+    label: 'User name'
+  },
+  {
+    key: 1,
+    label: 'Incomplete activation tasks'
+  }
+];
+const Content = ({ stepProgress, isEdit }) => {
   return (
     <Step number={4} title="Content" done={stepProgress.value} isEdit={isEdit}>
       <Section>
@@ -16,7 +26,11 @@ const Content = ({ stepData, stepProgress, isEdit }) => {
             <FontAwesomeIcon icon={faPlusCircle} color="#acacac" size="2x" />
           </Sidebar>
           <EditorContainer>
-            <TextEditor placeholder="Email Title" />
+            <TextEditor
+              placeholder="Email Title"
+              hasData
+              dataOptions={mockOptions}
+            />
             <SecondaryText>Add email to sequence (COMING SOON)</SecondaryText>
           </EditorContainer>
         </Wrapper>
