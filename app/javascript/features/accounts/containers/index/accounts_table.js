@@ -121,12 +121,16 @@ class AccountsTableContainer extends React.Component {
   }
 
   getCustomTraits = () => {
-    const {
-      traitsStore: {
-        traits: { items }
-      }
-    } = this.props;
+    const items =
+      this.props.traitsStore &&
+      this.props.traitsStore.traits &&
+      this.props.traitsStore.traits.items;
 
+    if (!items || !items.length) {
+      console.log('empty');
+      return [];
+    }
+    console.log(items);
     const traits = filter(items, trait => {
       const { name, scope } = trait;
 
@@ -139,7 +143,7 @@ class AccountsTableContainer extends React.Component {
     });
 
     const shownCols = JSON.parse(localStorage.getItem('account_traits'));
-
+    console.log(shownCols);
     return map(traits, trait => {
       const { id, name } = trait;
 
