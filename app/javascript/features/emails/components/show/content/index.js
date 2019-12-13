@@ -5,17 +5,7 @@ import Step from 'features/emails/components/show/step';
 import { css } from 'components/styling';
 import { Section } from 'features/alerts/components/show/step';
 import TextEditor from './text_editor';
-
-const mockOptions = [
-  {
-    key: 0,
-    label: 'User name'
-  },
-  {
-    key: 1,
-    label: 'Incomplete activation tasks'
-  }
-];
+import { mockOptions } from './text_editor.stories';
 
 const Content = ({ stepProgress, isEdit }) => {
   return (
