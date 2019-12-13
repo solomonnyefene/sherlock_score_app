@@ -16,5 +16,5 @@ export const EmailIndexCard = () => (
 );
 
 export default {
-  title: 'System|Molecules'
+  title: 'System|Molecules|EmailIndexCard'
 };
