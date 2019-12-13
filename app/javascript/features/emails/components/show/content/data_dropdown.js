@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import MaterialIcon from 'material-icons-react';
+import PropTypes from 'prop-types';
 
 import { _css, css, cx } from 'components/styling';
 
@@ -18,10 +19,6 @@ const Button = ({ label, options, onClick }) => {
     );
   };
 
-  const renderLists = () => {
-    return <ul>{options.map(renderOption)}</ul>;
-  };
-
   return (
     <div
       className={cx(button, { [button_active]: expanded })}
@@ -35,11 +32,26 @@ const Button = ({ label, options, onClick }) => {
             [dropdown_active]: expanded
           })}
         >
-          {renderLists()}
+          <ul>{options.map(renderOption)}</ul>
         </div>
       )}
     </div>
   );
+};
+
+Button.propTypes = {
+  label: PropTypes.string,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.number,
+      label: PropTypes.string
+    })
+  ).isRequired,
+  onClick: PropTypes.func.isRequired
+};
+
+Button.defaultProps = {
+  label: ''
 };
 
 const button = _css`
@@ -52,6 +64,7 @@ const button = _css`
   background-color: #f4f4f4;
   font-size: 14px;
   height: fit-content;
+  cursor: pointer;
 
 
   span {
@@ -78,7 +91,7 @@ const dropdown = _css`
   position: absolute;
   bottom: -5px;
   background-color: #f4f4f4;
-  width: 100px;
+  min-width: 100px;
   padding: 0 20px;
   border: 1px solid #dddddd;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);

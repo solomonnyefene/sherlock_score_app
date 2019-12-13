@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import {
   Editor,
   EditorState,
@@ -21,8 +22,60 @@ import 'draft-js/dist/Draft.css';
 import { _css, cx } from 'components/styling';
 import LinkInput from './link_input';
 import DataButton from './data_dropdown';
+const footerControls = [
+  {
+    icon: faBold,
+    type: 'inline',
+    style: 'BOLD'
+  },
+  {
+    icon: faUnderline,
+    type: 'inline',
+    style: 'UNDERLINE'
+  },
+  {
+    icon: faItalic,
+    type: 'inline',
+    style: 'ITALIC'
+  },
+  {
+    icon: faLink,
+    type: 'inline',
+    style: 'LINK'
+  },
+  {
+    icon: faListUl,
+    type: 'block',
+    style: 'unordered-list-item'
+  },
+  {
+    icon: faListOl,
+    type: 'block',
+    style: 'ordered-list-item'
+  }
+];
 
-const TextEditor = ({ placeholder }) => {
+const findLinkEntities = (contentBlock, callback, contentState) => {
+  contentBlock.findEntityRanges(character => {
+    const entityKey = character.getEntity();
+    return (
+      entityKey !== null &&
+      contentState.getEntity(entityKey).getType() === 'LINK'
+    );
+  }, callback);
+};
+
+const findDataEntities = (contentBlock, callback, contentState) => {
+  contentBlock.findEntityRanges(character => {
+    const entityKey = character.getEntity();
+    return (
+      entityKey !== null &&
+      contentState.getEntity(entityKey).getType() === 'EMAIL-DATA'
+    );
+  }, callback);
+};
+
+const TextEditor = ({ placeholder, hasData, dataOptions }) => {
   const [title, setTitle] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
@@ -41,38 +94,14 @@ const TextEditor = ({ placeholder }) => {
     )
   );
 
-  const footerControls = [
-    {
-      icon: faBold,
-      type: 'inline',
-      style: 'BOLD'
-    },
-    {
-      icon: faUnderline,
-      type: 'inline',
-      style: 'UNDERLINE'
-    },
-    {
-      icon: faItalic,
-      type: 'inline',
-      style: 'ITALIC'
-    },
-    {
-      icon: faLink,
-      type: 'inline',
-      style: 'LINK'
-    },
-    {
-      icon: faListUl,
-      type: 'block',
-      style: 'unordered-list-item'
-    },
-    {
-      icon: faListOl,
-      type: 'block',
-      style: 'ordered-list-item'
+  const getLinkKey = (linkKey, contentState) => {
+    if (linkKey) {
+      const linkInstance = contentState.getEntity(linkKey);
+      return linkInstance.getData().url;
     }
-  ];
+
+    return '';
+  };
 
   const handleKeyCommand = (command, editorState) => {
     const newState = RichUtils.handleKeyCommand(editorState, command);
@@ -89,15 +118,6 @@ const TextEditor = ({ placeholder }) => {
 
   const onChangeBlockStyle = style => {
     setEditorState(RichUtils.toggleBlockType(editorState, style));
-  };
-
-  const getLinkKey = (linkKey, contentState) => {
-    if (linkKey) {
-      const linkInstance = contentState.getEntity(linkKey);
-      return linkInstance.getData().url;
-    }
-
-    return '';
   };
 
   const onChangeLink = () => {
@@ -180,12 +200,12 @@ const TextEditor = ({ placeholder }) => {
     return getDefaultKeyBinding(e);
   };
 
-  const renderInlineController = (icon, style) => {
+  const renderInlineController = ({ icon, style, index }) => {
     const currentStyle = editorState.getCurrentInlineStyle();
 
     if (style === 'LINK') {
       return (
-        <LinkContainer>
+        <LinkContainer key={`${style}-${index}`}>
           <FontAwesomeIcon
             className={cx(controller, {
               [controller_active]: currentStyle.has(style)
@@ -207,11 +227,12 @@ const TextEditor = ({ placeholder }) => {
         })}
         icon={icon}
         onClick={() => onChangeInlineStyle(style)}
+        key={`${style}-${index}`}
       />
     );
   };
 
-  const renderBlockController = (icon, style) => {
+  const renderBlockController = ({ icon, style, index }) => {
     const selection = editorState.getSelection();
     const blockType = editorState
       .getCurrentContent()
@@ -223,6 +244,7 @@ const TextEditor = ({ placeholder }) => {
         className={cx(controller, { [controller_active]: style === blockType })}
         icon={icon}
         onClick={() => onChangeBlockStyle(style)}
+        key={`${style}-${index}`}
       />
     );
   };
@@ -247,17 +269,34 @@ const TextEditor = ({ placeholder }) => {
       <Footer>
         {footerControls.map(({ icon, type, style }, index) =>
           type === 'inline'
-            ? renderInlineController(icon, style)
-            : renderBlockController(icon, style)
+            ? renderInlineController({ icon, style, index })
+            : renderBlockController({ icon, style, index })
         )}
-        <DataButton
-          label="Data"
-          options={[{ key: 0, label: 'user_name' }]}
-          onClick={createEmailData}
-        />
+        {hasData && (
+          <DataButton
+            label="Data"
+            options={dataOptions}
+            onClick={createEmailData}
+          />
+        )}
       </Footer>
     </Container>
   );
+};
+
+TextEditor.propTypes = {
+  placeholder: PropTypes.string.isRequired,
+  hasData: PropTypes.bool,
+  dataOptions: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.number,
+      label: PropTypes.string
+    })
+  )
+};
+
+TextEditor.defaultProps = {
+  hasData: false
 };
 
 const Container = props => (
@@ -353,26 +392,6 @@ const EmailData = ({ contentState, entityKey, ...other }) => {
     />
   );
 };
-
-function findLinkEntities(contentBlock, callback, contentState) {
-  contentBlock.findEntityRanges(character => {
-    const entityKey = character.getEntity();
-    return (
-      entityKey !== null &&
-      contentState.getEntity(entityKey).getType() === 'LINK'
-    );
-  }, callback);
-}
-
-function findDataEntities(contentBlock, callback, contentState) {
-  contentBlock.findEntityRanges(character => {
-    const entityKey = character.getEntity();
-    return (
-      entityKey !== null &&
-      contentState.getEntity(entityKey).getType() === 'EMAIL-DATA'
-    );
-  }, callback);
-}
 
 const controller = _css`
   cursor: pointer;
