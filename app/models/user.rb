@@ -32,7 +32,6 @@ class User < ApplicationRecord
     where(email: auth.info.email).first_or_create do |user|
       user.password = Devise.friendly_token[0, 20]
       user.name = auth.info.name
-      user.skip_confirmation!
     end
   end
 
