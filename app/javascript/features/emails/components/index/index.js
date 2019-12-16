@@ -17,7 +17,7 @@ const Index = ({ history }) => {
   };
 
   const onClickSettings = () => {
-    history.push('/emails/settings');
+    history.push('/emails/settings/assignment');
   };
 
   const NewButton = () => (
