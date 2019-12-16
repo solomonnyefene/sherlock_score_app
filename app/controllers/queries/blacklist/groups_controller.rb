@@ -7,6 +7,7 @@ module Queries
         product.query do |query|
           query.misc.blacklist_group(params[:id])
         end
+        score.touch
 
         render json: { success: true }, status: :ok
       end
@@ -15,6 +16,7 @@ module Queries
         product.query do |query|
           query.misc.whitelist_group(params[:id])
         end
+        score.touch
 
         render json: { success: true }, status: :ok
       end
