@@ -1,12 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
+import Select from 'react-select';
 
 import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import TitleSubtitle from './title_subtitle';
-import { css } from 'components/styling';
+import Table from './table';
+import { css, _css } from 'components/styling';
+import traitsStore from 'features/traits/stores/traits';
 
 const Index = ({ history }) => {
+  const [traitValue, setTraitValue] = useState(null);
+
+  const traits = traitsStore.traits.alphabetize;
+  const traitOptions = traits.map(({ id, name }) => ({
+    value: id,
+    label: name
+  }));
+
   const links = [
     {
       label: 'Owner Assignment',
@@ -35,7 +46,25 @@ const Index = ({ history }) => {
             />
             <Button varienty="primary">Save changes</Button>
           </Row>
-          <Content></Content>
+          <Content>
+            <Section>
+              <SectionTitle>
+                Which trait is the account owner stored in?
+              </SectionTitle>
+              <Select
+                options={traitOptions}
+                value={traitValue}
+                onChange={setTraitValue}
+                placeholder="select a trait"
+              />
+            </Section>
+            <Section>
+              <SectionTitle>
+                Assign account owner trait values to Sherlock team members
+              </SectionTitle>
+              <Table data={[]} />
+            </Section>
+          </Content>
         </Container>
       </Wrapper>
     </>
@@ -56,16 +85,16 @@ const Wrapper = props => (
 
 const Container = props => (
   <div
-    css={css`
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 90%;
+    css={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      width: '90%',
 
-      & > *:not(:first-child) {
-        margin: 10px 0;
+      ['& > *:not(:first-child)']: {
+        margin: '10px 0'
       }
-    `}
+    }}
     {...props}
   />
 );
@@ -90,11 +119,37 @@ const Content = props => (
       boxShadow: '0 4px 3px -3px #acacac',
       border: '1px solid #DCDCDC',
       backgroundColor: '#ffffff',
-      padding: '1rem',
+      padding: '2rem',
       width: '100%',
-      alignItems: 'center',
-      justifyContent: 'space-between'
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+
+      ['& > :first-child']: {
+        width: '30%'
+      },
+
+      ['& > :nth-child(2)']: {
+        width: '65%'
+      }
     }}
+    {...props}
+  />
+);
+
+const Section = props => (
+  <div
+    css={{
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-start'
+    }}
+    {...props}
+  />
+);
+
+const SectionTitle = props => (
+  <span
+    css={{ fontSize: '14px', fontWeight: 'bold', margin: '20px 0' }}
     {...props}
   />
 );
