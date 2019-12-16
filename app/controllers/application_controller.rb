@@ -17,11 +17,6 @@ class ApplicationController < ActionController::Base
     new_km_registration_path
   end
 
-  def after_sign_out_path_for(_resource)
-    return root_url unless Gatekeeper.enabled?(:auth0)
-    "https://sherlockscore.com"
-  end
-
   def set_raven_context
     Raven.user_context(
       id: current_user.id,
