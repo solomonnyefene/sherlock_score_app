@@ -7,4 +7,11 @@
   .expand {
     cursor: pointer;
   }
+
+  & > a {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
