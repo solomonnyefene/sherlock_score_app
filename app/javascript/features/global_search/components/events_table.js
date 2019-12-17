@@ -13,7 +13,15 @@ export default ({ results, closeResults, lookback }) => {
       name: `⚡ Events – ${lookbackLabel}`,
       width: 240,
       render: ({ row: { _original } }) => (
-        <Event value={_original} onClick={closeResults} />
+        <div
+          css={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          <Event value={_original} onClick={closeResults} />
+        </div>
       ),
       accessor: row => row.name
     },
