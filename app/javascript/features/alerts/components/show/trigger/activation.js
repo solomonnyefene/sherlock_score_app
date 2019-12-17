@@ -92,7 +92,9 @@ const Activation = ({ stepData, completeStep }) => {
   const activationObj = stepData.value.activation_rate[scope];
   const filterTypeObj = activationObj.filterType;
   const filterType = filterTypeObj.value;
-  const operands = stepData.value.activation_rate[scope].operands;
+  const operands =
+    stepData.value.activation_rate[scope].operands ||
+    stepData.value.custom[scope].operands;
 
   let segment;
 
