@@ -6,7 +6,8 @@ RUN apk add -U --no-cache \
     git \
     ruby-dev libxml2-dev libxslt-dev mysql-dev \
     tzdata \
-    npm yarn
+    npm yarn \
+    vim
 
 ENV APP_HOME /myapp
 WORKDIR $APP_HOME
