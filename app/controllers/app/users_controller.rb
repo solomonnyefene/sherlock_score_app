@@ -247,19 +247,30 @@ module App
       authorize! :read, @score
 
       @score.product.query do |query|
-        @summary = query.user_summary(
-          profile_id: @score.id,
-          profile_only: true,
-          include: {
-            active_users: true,
-            total_users: true
-          }
-        ).first&.symbolize_keys
+        @summary = Rails.cache.fetch(
+          "#{@score.cache_key_with_version}/segments/user_summary"
+        ) do
+          query.user_summary(
+            profile_id: @score.id,
+            profile_only: true,
+            include: {
+              active_users: true,
+              total_users: true
+            }
+          ).first&.symbolize_keys
+        end
 
-        @segments = @score.segments
-                          .user
-                          .order(:id)
-                          .enrich_with_reporting_db_segments(query.misc.segment_user_info(@score.id))
+        @segments = Rails.cache.fetch(
+          "#{@score.cache_key_with_version}/user_segments"
+        ) do
+          @score
+            .segments
+            .user
+            .order(:id)
+            .enrich_with_reporting_db_segments(
+              query.misc.segment_user_info(@score.id)
+            )
+        end
       end
     end
 
