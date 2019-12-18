@@ -73,7 +73,7 @@ class NewContainer extends Component {
           return Promise.all(promises);
         })
         .then(() => {
-          history.push(`/scores/${score.id}/dashboard`);
+          history.push(`/scores/${scoresStore.currentScoreId}/dashboard`);
         })
         .catch(errorMessage =>
           this.setState({
