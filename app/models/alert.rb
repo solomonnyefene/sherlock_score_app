@@ -66,7 +66,7 @@ class Alert < ApplicationRecord
   belongs_to :activation, optional: true
   belongs_to :connection_authorization, optional: true
   belongs_to :product
-  belongs_to :score, optional: true
+  belongs_to :score, optional: true, touch: true
   belongs_to :segment, optional: true
 
   delegate :account, to: :product

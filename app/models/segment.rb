@@ -3,8 +3,8 @@ class Segment < ApplicationRecord
 
   include AsynchronouslyUpdatable
 
-  belongs_to :product
-  belongs_to :score
+  belongs_to :product, touch: true
+  belongs_to :score, touch: true
   belongs_to :created_by_user, class_name: 'User', optional: :default?
 
   has_many :alerts, :dependent => :destroy
