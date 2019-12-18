@@ -25,31 +25,17 @@
   @include screen(min-md) {
     display: initial;
   }
+}
 
-  .collapseHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    // workaround to override lib css
-    padding: 15px !important;
+.collapseHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  // workaround to override lib css
+  padding: 15px !important;
 
-    h5 {
-      color: $actionYellow;
-    }
-  }
-
-  .collapseContent {
-    color: $black;
-    line-height: 21px;
-
-    .quote {
-      font-style: italic;
-      margin-top: 30px;
-
-      a {
-        cursor: pointer;
-      }
-    }
+  h5 {
+    color: $actionYellow;
   }
 }
 

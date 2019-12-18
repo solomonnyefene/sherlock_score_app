@@ -4,6 +4,8 @@ import cx from 'classnames';
 import ConnectSegmentButton from 'components/connect_segment_button';
 import Progress from 'features/registration/components/shared/progress';
 import SegmentSherlock from '../../../../../assets/images/segment_sherlock.png';
+import Subheading from 'components/subheading';
+import Title from 'components/title';
 import styles from './segment_connect_box.module.scss';
 
 export default ({ apiKey, containerClassName = '' }) => {
@@ -28,11 +30,13 @@ export default ({ apiKey, containerClassName = '' }) => {
             <div className={styles.headerImage}>
               <img src={SegmentSherlock} />
             </div>
-            <p className={styles.info}>
-              <h3>It's simplicity itself!</h3>
-              <h1>Enable Segment & select the data source you'd like to use</h1>
-            </p>
-            <ConnectSegmentButton apiKey={apiKey} />
+            <div className={styles.info}>
+              <Subheading>It's simplicity itself!</Subheading>
+              <Title>
+                Enable Segment & select the data source you'd like to use
+              </Title>
+            </div>
+            <ConnectWithSegment />
             <div
               className={styles.link}
               onClick={() => setCollapsed('segment')}
@@ -49,17 +53,17 @@ export default ({ apiKey, containerClassName = '' }) => {
             className={styles.overlay}
             onClick={() => setCollapsed('segment')}
           >
-            <p className={cx(styles.info, styles.vertical)}>
-              <h1>Connect using an API</h1>
-            </p>
+            <div className={cx(styles.info, styles.vertical)}>
+              <Title>Connect using an API</Title>
+            </div>
           </div>
         ) : (
           <>
-            <p className={styles.info}>
-              <h3>Very well, another option!</h3>
-              <h1>Connect using an API</h1>
-            </p>
-            <p className={styles.info}>
+            <div className={styles.info}>
+              <Subheading>Very well, another option!</Subheading>
+              <Title>Connect using an API</Title>
+            </div>
+            <div className={styles.info}>
               <h2>{`API key: ${apiKey}`}</h2>
               <a
                 target="_blank"
@@ -68,7 +72,7 @@ export default ({ apiKey, containerClassName = '' }) => {
               >
                 Read our API docs
               </a>
-            </p>
+            </div>
             <a
               target="_blank"
               className={styles.link}
@@ -80,5 +84,29 @@ export default ({ apiKey, containerClassName = '' }) => {
         )}
       </div>
     </div>
+  );
+};
+
+const ConnectWithSegment = () => {
+  const token = document
+    .querySelector('[name=csrf-token]')
+    .getAttribute('content');
+  return (
+    <form action="/destinations/auth/segment" method="post">
+      <input type="hidden" name="authenticity_token" value={token} />
+      <button
+        css={{
+          backgroundColor: 'green',
+          border: 0,
+          borderRadius: 8,
+          color: '#fff',
+          cursor: 'pointer',
+          fontSize: '1.1rem',
+          padding: '10px 20px'
+        }}
+      >
+        Connect with Segment
+      </button>
+    </form>
   );
 };

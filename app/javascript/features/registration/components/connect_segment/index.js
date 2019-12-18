@@ -1,13 +1,80 @@
-import 'rc-collapse/assets/index.css';
 import Collapse, { Panel } from 'rc-collapse';
-import PropTypes from 'prop-types';
 import React from 'react';
+require('rc-collapse/assets/index.css');
 
+import Body from 'components/body';
+import ResponsiveLogo from '../shared/responsive_logo';
+import SegmentConnectBox from '../shared/segment_connect_box';
 import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
+import SidePanelContainer from '../shared/side_panel_container';
+import Subheading from 'components/subheading';
+import Title from 'components/title';
 import styles from './index.module.scss';
-import ResponsiveLogo from 'features/registration/components/shared/responsive_logo';
-import SegmentConnectBox from 'features/registration/components/shared/segment_connect_box';
-import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
+
+const ConnectSegment = ({ apiKey }) => {
+  return (
+    <SidePanelContainer
+      rightPanelContent={<SegmentConnectBox apiKey={apiKey} />}
+    >
+      <ResponsiveLogo image={SherlockLogo} />
+      <div className={styles.topMarketingText}>
+        <Title>Connect your data source</Title>
+        <Subheading>to start scoring users and accounts</Subheading>
+      </div>
+      <SegmentConnectBox
+        apiKey={apiKey}
+        containerClassName={styles.hideOnLargeScreens}
+      />
+      <HelperText apiKey={apiKey} />
+      <div className={styles.bottomMarketingText}>
+        <Subheading>Remember, you can always come back later.</Subheading>
+        <Title>We'll save your progress!</Title>
+      </div>
+    </SidePanelContainer>
+  );
+};
+
+const HelperText = ({ apiKey }) => (
+  <Collapse className={styles.collapse}>
+    <Panel
+      header={<CollapseHeader />}
+      headerClass={styles.collapseHeader}
+      showArrow={false}
+    >
+      <Body>
+        We suggest emailing your <strong>product team</strong>. Not sure what to
+        say? Try this:
+      </Body>
+      <Body
+        css={{
+          fontStyle: 'italic',
+          marginTop: 30
+        }}
+      >
+        Dear [amazing product manager],
+        <br />
+        <br />
+        Are we using Segment?
+        <br />
+        <br />
+        If we are, I'd like to try out a product called{' '}
+        <a
+          css={{ cursor: 'pointer' }}
+          href="https://www.sherlockscore.com/"
+          target="_blank"
+        >
+          Sherlock
+        </a>
+        . Would you mind enabling with our production data?
+        <br />
+        <br />
+        The API key is <strong>{`${apiKey}`}</strong>.<br />
+        <br />
+        Thanks!
+      </Body>
+    </Panel>
+  </Collapse>
+);
 
 const CollapseHeader = () => (
   <>
@@ -15,80 +82,5 @@ const CollapseHeader = () => (
     <i className="arrow" />
   </>
 );
-
-class ConnectSegment extends React.Component {
-  static propTypes = {
-    apiKey: PropTypes.string.isRequired
-  };
-
-  renderForm = containerClassName => {
-    const { apiKey } = this.props;
-
-    return (
-      <SegmentConnectBox
-        apiKey={apiKey}
-        containerClassName={containerClassName}
-      />
-    );
-  };
-
-  renderHelperText = () => (
-    <Collapse className={styles.collapse}>
-      <Panel
-        showArrow={false}
-        header={<CollapseHeader />}
-        headerClass={styles.collapseHeader}
-      >
-        <div className={styles.collapseContent}>
-          <p>
-            We suggest emailing your <strong> product team</strong>. Not sure
-            what to say? Try this:
-          </p>
-          <p className={styles.quote}>
-            {
-              <>
-                Dear [amazing product manager],
-                <br />
-                <br />
-                Are we using Segment?
-                <br />
-                <br />
-                If we are, I'd like to try out a product called
-                <a href="https://www.sherlockscore.com/" target="_blank">
-                  {' '}
-                  Sherlock
-                </a>
-                . Would you mind enabling with our production data?
-                <br />
-                <br />
-                The API key is <strong>{`${this.props.apiKey}`}</strong>.<br />
-                <br />
-                Thanks!
-              </>
-            }
-          </p>
-        </div>
-      </Panel>
-    </Collapse>
-  );
-
-  render() {
-    return (
-      <SidePanelContainer rightPanelContent={this.renderForm()}>
-        <ResponsiveLogo image={SherlockLogo} />
-        <div className={styles.topMarketingText}>
-          <h1>Connect your data source</h1>
-          <h3>to start scoring users and accounts</h3>
-        </div>
-        {this.renderForm(styles.hideOnLargeScreens)}
-        {this.renderHelperText()}
-        <div className={styles.bottomMarketingText}>
-          <h3>Remember, you can always come back later.</h3>
-          <h1>We'll save your progress!</h1>
-        </div>
-      </SidePanelContainer>
-    );
-  }
-}
 
 export default ConnectSegment;
