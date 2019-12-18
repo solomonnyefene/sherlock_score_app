@@ -16,11 +16,17 @@ module Oauth
         product_id: @product.id,
         user_id: @user.id,
         credentials: {
-          access_token: auth.credentials['access_token'],
-          # NOTE Segment write keys don't expire.
-          expires_at: false
+          access_token: auth.credentials['token'],
+          expires_at: auth.credentials['expires_at']
         }
       )
+      SegmentDestination.create_or_update(
+        api_key: product.api_key,
+        source_names: auth.info['source_names'],
+        token: auth.credentials['token']
+      )
+      @product.account.update(integrated_segment: true)
+      track
     end
 
     private
@@ -32,6 +38,14 @@ module Oauth
         integration: SEGMENT_INTEGRATION,
         user_id: @user.id
       )
+    end
+
+    def track
+      InternalSegmentTracker.connected_to_segment(user_emails)
+    end
+
+    def user_emails
+      @product.account.users.map(&:email)
     end
   end
 end
