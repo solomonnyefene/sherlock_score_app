@@ -59,11 +59,6 @@ class Field extends Component {
       <li>
         {field && <span className={styles.field}>{field}</span>}
         <span className={styles.value}>{value}</span>
-        {isEditable && (
-          <span className={styles.change} onClick={() => this._handleClick()}>
-            change
-          </span>
-        )}
         {isEditing && this._renderInput()}
       </li>
     );
