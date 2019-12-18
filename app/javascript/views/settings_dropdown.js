@@ -55,7 +55,11 @@ class SettingsDropdown extends Component {
       },
       {
         children: 'Log out',
-        href: '/logout'
+        href: `https://${
+          process.env.AUTH0_DOMAIN
+        }/v2/logout?returnTo=${encodeURIComponent(
+          process.env.APP_ROOT + '/logout'
+        )}`
       }
     ];
 
