@@ -65,12 +65,12 @@ const createSegment = (operands, scope, type) => {
 };
 
 const NewUsers = ({ stepData }) => {
-  const { new_user } = stepData.value;
+  const { new_user, custom } = stepData.value;
   const scope = new_user.scope;
   const userType = new_user.type;
   const filterTypeObj = new_user.filterType;
   const filterType = filterTypeObj.value;
-  const operands = new_user.operands;
+  const operands = new_user.operands || custom[scope].operands;
 
   let segment;
   if (operands) {
