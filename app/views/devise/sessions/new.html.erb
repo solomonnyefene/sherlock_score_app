@@ -1,57 +1,52 @@
 <div class="devise">
   <%= image_tag 'sherlock_horizontal.png', :style => "width: 250px;" %>
 
-  <% if Gatekeeper.enabled?(:auth0) %>
-    <%= button_to 'Log in to Sherlock', '/destinations/auth/auth0', method: :post, style: 'background-color: #FFCE00; border: 0; color: #111100; ' %>
-  <% else %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+    <div class="field">
+      <%= f.label :email %>
+      <%= f.email_field :email, autofocus: true %>
+    </div>
 
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+    <div class="field">
+      <%= f.label :password %>
+      <%= f.password_field :password, autocomplete: "off" %>
+
+      <svg class="showpass" fill="#000000" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0h24v24H0z" fill="none"/>
+        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+      </svg>
+    </div>
+
+    <% if devise_mapping.rememberable? -%>
       <div class="field">
-        <%= f.label :email %>
-        <%= f.email_field :email, autofocus: true %>
-      </div>
-
-      <div class="field">
-        <%= f.label :password %>
-        <%= f.password_field :password, autocomplete: "off" %>
-
-        <svg class="showpass" fill="#000000" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 0h24v24H0z" fill="none"/>
-          <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-        </svg>
-      </div>
-
-      <% if devise_mapping.rememberable? -%>
-        <div class="field">
-          <div class="label">
-            <%= f.check_box :remember_me %>
-          </div>
-          <%= f.label :remember_me, :class => "remember" %>
+        <div class="label">
+          <%= f.check_box :remember_me %>
         </div>
-      <% end -%>
-
-      <div class="actions">
-        <%= f.submit "Sign in", :style => "background-color: #FFCE00; color: #111100;" %>
-
-        <p>
-          <%= link_to "Forgot your password?", new_password_path(resource_name) %>
-        </p>
+        <%= f.label :remember_me, :class => "remember" %>
       </div>
-    <% end %>
-  </div>
+    <% end -%>
 
-  <script>
-    var eye = document.querySelector(".showpass");
-    eye.addEventListener("click", function(){
-      var pass = document.getElementById("user_password");
+    <div class="actions">
+      <%= f.submit "Sign in", :style => "background-color: #FFCE00; color: #111100;" %>
 
-      if (pass.type === 'password') {
-        pass.type = 'text';
-        eye.classList.add('active');
-      } else {
-        pass.type = 'password';
-        eye.classList.remove('active');
-      }
-    });
-  </script>
-<% end %>
+      <p>
+        <%= link_to "Forgot your password?", new_password_path(resource_name) %>
+      </p>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  var eye = document.querySelector(".showpass");
+  eye.addEventListener("click", function(){
+    var pass = document.getElementById("user_password");
+
+    if (pass.type === 'password') {
+      pass.type = 'text';
+      eye.classList.add('active');
+    } else {
+      pass.type = 'password';
+      eye.classList.remove('active');
+    }
+  });
+</script>

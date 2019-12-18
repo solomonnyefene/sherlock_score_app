@@ -6,7 +6,11 @@ class MarketingController < ApplicationController
 
       redirect_to destination
     else
-      redirect_to new_user_session_url
+      if Gatekeeper.enabled?(:auth0)
+        redirect_post('/destinations/auth/auth0', options: { authenticity_token: :auto })
+      else
+        redirect_to new_user_session_url
+      end
     end
   end
 
