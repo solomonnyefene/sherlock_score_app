@@ -7,6 +7,10 @@ Rails.application.routes.draw do
   # TODO: Remove and move segment callbacks into onboarding namespace
   root to: 'marketing#home'
 
+  if Gatekeeper.enabled?(:auth0)
+    get 'users/sign_in', to: 'marketing#home'
+  end
+
   devise_for :users, controllers: { registrations: 'registrations' }
   devise_scope :user do
     get 'logout', to: 'devise/sessions#destroy'
