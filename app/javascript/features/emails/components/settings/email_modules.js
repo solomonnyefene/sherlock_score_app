@@ -48,7 +48,7 @@ const Index = ({ history }) => {
                 text="Include a helpful message to people who haven't met activation conditions"
                 emoji="🚀"
                 linkLabel="Configure →"
-                link="/"
+                link="/emails/settings/modules/1"
               />
               <Card
                 title="Another module"

@@ -15,6 +15,7 @@ import EmailsIndex from 'features/emails/containers/index';
 import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
 import EmailModules from 'features/emails/containers/settings/email_modules';
 import EmailsDetails from 'features/emails/containers/show/details';
+import EmailModuleDetail from 'features/emails/components/settings/module/details';
 import Score from 'features/score/containers/index';
 import {
   ConfigureDestination,
@@ -246,6 +247,25 @@ class Router extends Component {
                 return (
                   user.features.emails && (
                     <EmailModules {...routeProps} {...props} />
+                  )
+                );
+              }}
+            </UserContext.Consumer>
+          )}
+        />
+        <Route
+          path="/emails/settings/modules/:id"
+          exact
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  user.features.emails && (
+                    <EmailModuleDetail
+                      id={props.match.params.id}
+                      {...routeProps}
+                      {...props}
+                    />
                   )
                 );
               }}

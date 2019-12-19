@@ -75,7 +75,7 @@ const findDataEntities = (contentBlock, callback, contentState) => {
   }, callback);
 };
 
-const TextEditor = ({ placeholder, hasData, dataOptions }) => {
+const TextEditor = ({ placeholder, hasData, dataOptions, noTitle }) => {
   const [title, setTitle] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
@@ -251,13 +251,15 @@ const TextEditor = ({ placeholder, hasData, dataOptions }) => {
 
   return (
     <Container>
-      <Header>
-        <Input
-          value={title}
-          placeholder={placeholder}
-          onChange={e => setTitle(e.target.value)}
-        />
-      </Header>
+      {!noTitle && (
+        <Header>
+          <Input
+            value={title}
+            placeholder={placeholder}
+            onChange={e => setTitle(e.target.value)}
+          />
+        </Header>
+      )}
       <Body>
         <Editor
           editorState={editorState}
@@ -292,11 +294,13 @@ TextEditor.propTypes = {
       key: PropTypes.number,
       label: PropTypes.string
     })
-  )
+  ),
+  noTitle: PropTypes.bool
 };
 
 TextEditor.defaultProps = {
-  hasData: false
+  hasData: false,
+  noTitle: false
 };
 
 const Container = props => (
