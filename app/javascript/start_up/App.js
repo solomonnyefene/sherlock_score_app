@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 
 import './FontAwesome';
-import ConnectSegment from 'features/registration/containers/connect_segment';
+import ConnectSegment from 'features/registration/components/connect_segment';
 import Footer from 'components/layout/footer';
 import Header from 'components/layout/header';
 import NewScore from 'features/score/containers/new';
