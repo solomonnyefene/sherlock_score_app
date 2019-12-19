@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import Collapse, { Panel } from 'rc-collapse';
 import 'rc-collapse/assets/index.css';
@@ -10,10 +10,10 @@ import SegmentConnectBox from 'features/registration/components/shared/segment_c
 import SidePanelContainer from 'features/registration/components/shared/side_panel_container';
 
 const CollapseHeader = () => (
-  <Fragment>
+  <>
     <h5>How do I do this? / I don't have access</h5>
     <i className="arrow" />
-  </Fragment>
+  </>
 );
 
 class ConnectSegment extends React.Component {
@@ -61,7 +61,7 @@ class ConnectSegment extends React.Component {
           </p>
           <p className={styles.quote}>
             {
-              <Fragment>
+              <>
                 Dear [amazing product manager],
                 <br />
                 <br />
@@ -79,7 +79,7 @@ class ConnectSegment extends React.Component {
                 The API key is <strong>{`${this.props.apiKey}`}</strong>.<br />
                 <br />
                 Thanks!
-              </Fragment>
+              </>
             }
           </p>
         </div>
