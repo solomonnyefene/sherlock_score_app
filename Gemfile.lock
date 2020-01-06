@@ -208,7 +208,7 @@ GEM
       concurrent-ruby (~> 1.0)
     iso8601 (0.12.1)
     jaro_winkler (1.5.4)
-    jb (0.7.0)
+    jb (0.7.1)
       multi_json
     jquery-rails (4.3.5)
       rails-dom-testing (>= 1, < 3)
