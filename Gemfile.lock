@@ -178,7 +178,7 @@ GEM
     ffi-compiler (1.0.1)
       ffi (>= 1.0.0)
       rake
-    flipper (0.17.1)
+    flipper (0.17.2)
     flipper-api (0.17.1)
       flipper (~> 0.17.1)
       rack (>= 1.4, < 3)
@@ -478,7 +478,7 @@ DEPENDENCIES
   factory_bot_rails
   faraday
   faraday_middleware
-  flipper (~> 0.17.1)
+  flipper (~> 0.17.2)
   flipper-api (~> 0.17.1)
   flipper-redis (~> 0.17.1)
   flipper-ui (~> 0.17.1)
