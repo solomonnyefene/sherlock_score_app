@@ -11,6 +11,8 @@ import ActivityDetails from 'features/activity/containers/show/index';
 import ActivationDetails from 'features/activation/containers/index/activation_details.js';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
+import Workflows from 'features/workflows/containers/index';
+import WorkflowDetails from 'features/workflows/containers/show/details';
 import EmailsIndex from 'features/emails/containers/index';
 import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
 import EmailModules from 'features/emails/containers/settings/email_modules';
@@ -184,6 +186,40 @@ class Router extends Component {
           exact
           path="/scores/:id/activation"
           render={props => <ActivationDetails {...props} {...routeProps} />}
+        />
+        <Route
+          exact
+          path="/workflows"
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  user.features.workflows && (
+                    <Workflows {...routeProps} {...props} />
+                  )
+                );
+              }}
+            </UserContext.Consumer>
+          )}
+        />
+        <Route
+          path="/workflows/:id"
+          render={props => (
+            <UserContext.Consumer>
+              {user => {
+                return (
+                  user.features.workflows && (
+                    <WorkflowDetails
+                      id={props.match.params.id}
+                      updateKey={props.match.params.id}
+                      {...routeProps}
+                      {...props}
+                    />
+                  )
+                );
+              }}
+            </UserContext.Consumer>
+          )}
         />
         <Route exact path="/alerts" render={() => <Alerts {...routeProps} />} />
         <Route

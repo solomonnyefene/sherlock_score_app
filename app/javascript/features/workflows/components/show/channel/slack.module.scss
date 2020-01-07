@@ -1,0 +1,11 @@
+.select {
+  max-width: 500px;
+
+  &> div > div > div:first-child {
+    overflow: visible;
+  }
+}
+
+.addToSlackButton {
+  width: 150px;
+}
