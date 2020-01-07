@@ -206,7 +206,8 @@ module App
         :segmentation_limit,
         :segmentation_trait_id,
         :segmentation_trait_value_id,
-        column: []
+        column: [],
+        traits: []
       )
     end
 

@@ -161,7 +161,7 @@ module Query
     end
 
     def traits
-      params[:traits]
+      @traits ||= params[:traits]
     end
   end
 end
