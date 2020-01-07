@@ -29,7 +29,7 @@ gem 'email_regex', '~> 0.0.1', require: false
 gem 'faraday'
 gem 'faraday_middleware'
 gem 'flipper', '~> 0.17.2'
-gem 'flipper-api', '~> 0.17.1'
+gem 'flipper-api', '~> 0.17.2'
 gem 'flipper-redis', '~> 0.17.1'
 gem 'flipper-ui', '~> 0.17.1'
 gem 'hashie'

@@ -179,8 +179,8 @@ GEM
       ffi (>= 1.0.0)
       rake
     flipper (0.17.2)
-    flipper-api (0.17.1)
-      flipper (~> 0.17.1)
+    flipper-api (0.17.2)
+      flipper (~> 0.17.2)
       rack (>= 1.4, < 3)
     flipper-redis (0.17.1)
       flipper (~> 0.17.1)
@@ -479,7 +479,7 @@ DEPENDENCIES
   faraday
   faraday_middleware
   flipper (~> 0.17.2)
-  flipper-api (~> 0.17.1)
+  flipper-api (~> 0.17.2)
   flipper-redis (~> 0.17.1)
   flipper-ui (~> 0.17.1)
   hashie
