@@ -182,8 +182,8 @@ GEM
     flipper-api (0.17.2)
       flipper (~> 0.17.2)
       rack (>= 1.4, < 3)
-    flipper-redis (0.17.1)
-      flipper (~> 0.17.1)
+    flipper-redis (0.17.2)
+      flipper (~> 0.17.2)
       redis (>= 2.2, < 5)
     flipper-ui (0.17.2)
       erubi (>= 1.0.0, < 2.0.0)
@@ -480,7 +480,7 @@ DEPENDENCIES
   faraday_middleware
   flipper (~> 0.17.2)
   flipper-api (~> 0.17.2)
-  flipper-redis (~> 0.17.1)
+  flipper-redis (~> 0.17.2)
   flipper-ui (~> 0.17.2)
   hashie
   iso8601
