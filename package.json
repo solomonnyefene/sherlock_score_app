@@ -111,7 +111,7 @@
     "stylelint-scss": "^3.13.0",
     "uglify-js": "3.7.4",
     "uglifyjs-webpack-plugin": "^2.2.0",
-    "underscore": "1.9.1",
+    "underscore": "1.9.2",
     "unescape": "^1.0.1",
     "uuid": "^3.3.3",
     "webpack-dev-server": "^3.10.1"
