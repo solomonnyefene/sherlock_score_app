@@ -1,11 +1,13 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import { IconText } from 'components/new_table/cells';
 import {
   Step,
   StepFlowSwitch,
   StepFlow
 } from 'features/alerts/components/show/step';
+import Task from './task';
 import styles from './index.module.scss';
 
 export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
@@ -80,7 +82,9 @@ export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
             flow="create-task"
             title="Create task"
             description="Create a task for owner of the contact or company"
-          />
+          >
+            <Task />
+          </StepFlow>
           <StepFlow
             flow="add-event"
             title="Add event"
