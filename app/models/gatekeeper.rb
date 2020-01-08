@@ -5,6 +5,7 @@ class Gatekeeper
     auth0
     gmail_connection
     emails
+    workflows
     slow_queries
     stories
   ].freeze
