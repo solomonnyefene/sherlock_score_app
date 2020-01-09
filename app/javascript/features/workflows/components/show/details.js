@@ -114,20 +114,23 @@ const Details = ({
   const normalizeConnection = connection => {
     const _connection = {
       connection_authorization_id: connection.connectionAuthorizationId,
-      slack_channel_id: connection.slackChannel.value,
-      channel: connection.key
+      connection: connection.key
     };
 
     const schemaValidate = [
       {
         key: 'connection',
         message: 'Please select a connection'
-      },
-      {
-        key: 'slack_channel_id',
-        message: 'Please select a Slack channel'
       }
     ];
+
+    if (connection.key === 'slack') {
+      _connection.slack_channel_id = connection.slackChannel.value;
+      schemaValidate.push({
+        key: 'slack_channel_id',
+        message: 'Please select a Slack channel'
+      });
+    }
 
     return isValid(schemaValidate, _connection);
   };
@@ -339,31 +342,35 @@ const Details = ({
             stepData={steps.channel}
             stepProgress={stepProgress.connection}
           />
-          <Trigger
-            isEdit={isEdit}
-            stepData={steps.trigger}
-            stepProgress={stepProgress.trigger}
-          />
-          <Action
-            isEdit={isEdit}
-            stepData={steps.frequency}
-            stepProgress={stepProgress.action}
-            selectedConnection={steps.channel.value.key}
-          />
-          <PreviewStatus
-            workflow={workflow}
-            isEdit={isEdit}
-            isLive={isLive}
-            isNewWorkflow={isNewWorkflow}
-            workflowTitle={workflowTitle}
-            stepData={steps}
-            SaveButton={SaveButton}
-            stepProgress={stepProgress}
-            analyticsTrack={analyticsTrack}
-            selectedConnection={steps.channel.value.key}
-            onClickLiveButton={onClickLiveButton}
-            onSaveWorkflow={save}
-          />
+          {steps.channel.value.key && (
+            <>
+              <Trigger
+                isEdit={isEdit}
+                stepData={steps.trigger}
+                stepProgress={stepProgress.trigger}
+              />
+              <Action
+                isEdit={isEdit}
+                stepData={steps.frequency}
+                stepProgress={stepProgress.action}
+                selectedConnection={steps.channel.value.key}
+              />
+              <PreviewStatus
+                workflow={workflow}
+                isEdit={isEdit}
+                isLive={isLive}
+                isNewWorkflow={isNewWorkflow}
+                workflowTitle={workflowTitle}
+                stepData={steps}
+                SaveButton={SaveButton}
+                stepProgress={stepProgress}
+                analyticsTrack={analyticsTrack}
+                selectedConnection={steps.channel.value.key}
+                onClickLiveButton={onClickLiveButton}
+                onSaveWorkflow={save}
+              />
+            </>
+          )}
         </div>
       </div>
     </>

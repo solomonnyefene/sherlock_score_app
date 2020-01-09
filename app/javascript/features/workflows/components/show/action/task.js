@@ -9,10 +9,17 @@ import {
   SectionContent
 } from 'features/workflows/components/show/step';
 
-const Task = () => {
-  const [title, setTitle] = useState(null);
-  const [type, setType] = useState(null);
-  const [notes, setNotes] = useState(null);
+const Task = ({ stepData }) => {
+  const updateProgress = (key, value) => {
+    const newStepData = {
+      ...stepData.value,
+      [key]: value
+    };
+
+    stepData.setValue(newStepData);
+  };
+
+  const { title, notes, type } = stepData.value;
 
   return (
     <div>
@@ -20,8 +27,8 @@ const Task = () => {
         <SectionTitle>Task title</SectionTitle>
         <SectionContent>
           <Input
-            value={title}
-            onChange={event => setTitle(event.target.value)}
+            value={title || ''}
+            onChange={event => updateProgress('title', event.target.value)}
             css={{ width: '50%' }}
           />
         </SectionContent>
@@ -29,7 +36,11 @@ const Task = () => {
       <Section>
         <SectionTitle>Type</SectionTitle>
         <SectionContent>
-          <Select value={type} onChange={setType} css={{ width: '25%' }} />
+          <Select
+            value={type || null}
+            onChange={value => updateProgress('type', value)}
+            css={{ width: '25%' }}
+          />
         </SectionContent>
       </Section>
       <Section>
@@ -37,8 +48,8 @@ const Task = () => {
         <SectionContent>
           <TextArea
             rows={5}
-            value={notes}
-            onChange={event => setNotes(event.target.value)}
+            value={notes || ''}
+            onChange={event => updateProgress('notes', event.target.value)}
             css={{ width: '50%' }}
           />
         </SectionContent>
