@@ -2,14 +2,6 @@ class OauthController < AuthenticatedController
   def authorize
     auth = request.env['omniauth.auth']
 
-    # Route constraints aren't working for our custom Segment
-    # strategy so we have to do a conditional here that redirects
-    # if the provider doesn't exist.
-    if auth.nil?
-      redirect_to '/dashboard' if auth.nil?
-      return
-    end
-
     # Validate the plan.
     # TODO Sessionize account and product
     raise "invalid_plan" unless current_user.accounts.first.subscription.in_good_standing?
@@ -21,7 +13,7 @@ class OauthController < AuthenticatedController
     token = @oauth_provider.request_token # Why?
     @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
-    redirect_to "#{request.env['omniauth.origin']}?success=1" || '/dashboard'
+    redirect_to redirect_url
   rescue StandardError => e
     redirect_to "#{ENV['APP_ROOT']}/destinations?error=#{e.message}&provider=#{auth.provider}"
   end
@@ -38,5 +30,12 @@ class OauthController < AuthenticatedController
     provider = strategy.class.name.demodulize.downcase
 
     redirect_to "#{ENV['APP_ROOT']}/destinations?error=#{error_type}&provider=#{provider}"
+  end
+
+  private
+
+  def redirect_url
+    return "#{request.env['omniauth.origin']}?success=1" if request.env['omniauth.origin']
+    root_url
   end
 end
