@@ -1,7 +1,7 @@
-import React from 'react';
-import PropTypes from 'prop-types';
-import Collapse, { Panel } from 'rc-collapse';
 import 'rc-collapse/assets/index.css';
+import Collapse, { Panel } from 'rc-collapse';
+import PropTypes from 'prop-types';
+import React from 'react';
 
 import SherlockLogo from '../../../../../assets/images/sherlock_horizontal.png';
 import styles from './index.module.scss';
@@ -21,27 +21,12 @@ class ConnectSegment extends React.Component {
     apiKey: PropTypes.string.isRequired
   };
 
-  constructor(props) {
-    super(props);
-
-    this.state = {
-      collapsed: 'api',
-      helperTextOpen: false
-    };
-  }
-
-  setCollapsed = collapsed => this.setState({ collapsed });
-
   renderForm = containerClassName => {
-    const { collapsed } = this.state;
-
     const { apiKey } = this.props;
 
     return (
       <SegmentConnectBox
         apiKey={apiKey}
-        collapsed={collapsed}
-        setCollapsed={this.setCollapsed}
         containerClassName={containerClassName}
       />
     );

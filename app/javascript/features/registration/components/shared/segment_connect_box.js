@@ -1,17 +1,13 @@
-import React, { Fragment } from 'react';
+import React, { useState } from 'react';
 import cx from 'classnames';
 
-import SegmentSherlock from '../../../../../assets/images/segment_sherlock.png';
-import styles from './segment_connect_box.module.scss';
 import ConnectSegmentButton from 'components/connect_segment_button';
 import Progress from 'features/registration/components/shared/progress';
+import SegmentSherlock from '../../../../../assets/images/segment_sherlock.png';
+import styles from './segment_connect_box.module.scss';
 
-export default ({
-  apiKey,
-  collapsed,
-  setCollapsed,
-  containerClassName = ''
-}) => {
+export default ({ apiKey, containerClassName = '' }) => {
+  const [collapsed, setCollapsed] = useState('api');
   const containerClasses = cx(styles.container, containerClassName);
   const firstBoxClasses = cx(styles.box, {
     [styles.collapsed]: collapsed === 'segment'
@@ -28,7 +24,7 @@ export default ({
             <img src={SegmentSherlock} className={styles.vertical} />
           </div>
         ) : (
-          <Fragment>
+          <>
             <div className={styles.headerImage}>
               <img src={SegmentSherlock} />
             </div>
@@ -44,7 +40,7 @@ export default ({
               or integrate via our API
             </div>
             <Progress currentStep={5} stepsLength={5} />
-          </Fragment>
+          </>
         )}
       </div>
       <div className={secondBoxClasses}>
@@ -58,7 +54,7 @@ export default ({
             </p>
           </div>
         ) : (
-          <Fragment>
+          <>
             <p className={styles.info}>
               <h3>Very well, another option!</h3>
               <h1>Connect using an API</h1>
@@ -80,7 +76,7 @@ export default ({
             >
               Need support?
             </a>
-          </Fragment>
+          </>
         )}
       </div>
     </div>
