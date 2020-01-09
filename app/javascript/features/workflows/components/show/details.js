@@ -354,11 +354,15 @@ const Details = ({
             workflow={workflow}
             isEdit={isEdit}
             isLive={isLive}
+            isNewWorkflow={isNewWorkflow}
             workflowTitle={workflowTitle}
             stepData={steps}
             SaveButton={SaveButton}
             stepProgress={stepProgress}
             analyticsTrack={analyticsTrack}
+            selectedConnection={steps.channel.value.key}
+            onClickLiveButton={onClickLiveButton}
+            onSaveWorkflow={save}
           />
         </div>
       </div>
