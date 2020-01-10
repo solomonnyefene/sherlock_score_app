@@ -18,7 +18,8 @@ module Oauth
         credentials: {
           access_token: auth.credentials['token'],
           expires_at: auth.credentials['expires_at']
-        }
+        },
+        metadata: auth.info
       )
       SegmentDestination.create_or_update(
         api_key: product.api_key,
