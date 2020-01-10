@@ -10,7 +10,7 @@
 # Cop supports --auto-correct.
 # Configuration parameters: EnforcedStyle, IndentationWidth.
 # SupportedStyles: with_first_argument, with_fixed_indentation
-Layout/AlignArguments:
+Layout/ArgumentAlignment:
   Enabled: false
 
 # Offense count: 33
@@ -19,7 +19,7 @@ Layout/AlignArguments:
 # SupportedHashRocketStyles: key, separator, table
 # SupportedColonStyles: key, separator, table
 # SupportedLastArgumentHashStyles: always_inspect, always_ignore, ignore_implicit, ignore_explicit
-Layout/AlignHash:
+Layout/HashAlignment:
   Exclude:
     - 'app/views/app/accounts/stats.json.jb'
     - 'app/views/app/users/stats.json.jb'
@@ -90,7 +90,7 @@ Layout/ExtraSpacing:
 # Cop supports --auto-correct.
 # Configuration parameters: EnforcedStyle, IndentationWidth.
 # SupportedStyles: special_inside_parentheses, consistent, align_brackets
-Layout/IndentFirstArrayElement:
+Layout/FirstArrayElementIndentation:
   Exclude:
     - 'app/services/query/debugger.rb'
     - 'spec/requests/app/dashboards_spec.rb'
@@ -108,7 +108,7 @@ Layout/IndentFirstArrayElement:
 # Cop supports --auto-correct.
 # Configuration parameters: IndentationWidth.
 # SupportedStyles: special_inside_parentheses, consistent, align_braces
-Layout/IndentFirstHashElement:
+Layout/FirstHashElementIndentation:
   EnforcedStyle: consistent
 
 # Offense count: 5
@@ -244,7 +244,7 @@ Layout/SpaceInsideStringInterpolation:
 # Cop supports --auto-correct.
 # Configuration parameters: EnforcedStyle.
 # SupportedStyles: final_newline, final_blank_line
-Layout/TrailingBlankLines:
+Layout/TrailingEmptyLines:
   Exclude:
     - 'config/initializers/omniauth.rb'
     - 'spec/requests/app/accounts_spec.rb'
@@ -290,13 +290,13 @@ Lint/ReturnInVoidContext:
 
 # Offense count: 1
 # Cop supports --auto-correct.
-Lint/StringConversionInInterpolation:
+Lint/RedundantStringCoercion:
   Exclude:
     - 'app/services/fixtures/factory.rb'
 
 # Offense count: 11
 # Cop supports --auto-correct.
-Lint/UnneededSplatExpansion:
+Lint/RedundantSplatExpansion:
   Exclude:
     - 'spec/requests/app/dashboards_spec.rb'
     - 'spec/requests/app/globosearches_spec.rb'
@@ -390,7 +390,7 @@ Naming/RescuedExceptionsVariableName:
 # Offense count: 12
 # Configuration parameters: MinNameLength, AllowNamesEndingInNumbers, AllowedNames, ForbiddenNames.
 # AllowedNames: io, id, to, by, on, in, at, ip, db
-Naming/UncommunicativeMethodParamName:
+Naming/MethodParameterName:
   Exclude:
     - 'app/models/concerns/date_range_helpers.rb'
     - 'app/services/query/query.rb'
@@ -919,7 +919,7 @@ Style/TrivialAccessors:
 
 # Offense count: 2
 # Cop supports --auto-correct.
-Style/UnneededInterpolation:
+Style/RedundantInterpolation:
   Exclude:
     - 'app/services/slackbot/controllers/accounts_controller.rb'
     - 'app/services/slackbot/controllers/users_controller.rb'
