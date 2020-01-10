@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import every from 'lodash/every';
 
 import {
@@ -10,6 +10,7 @@ import {
 import styles from './preview_status.module.scss';
 import Status from './status';
 import Slack from './slack';
+import Hubspot from './hubspot';
 
 const PreviewStatus = ({
   stepProgress,
@@ -21,7 +22,7 @@ const PreviewStatus = ({
   onClickLiveButton,
   onSaveWorkflow
 }) => {
-  const [isError, setIsError] = useState();
+  const [isError, setIsError] = useState(false);
 
   const hasPreview =
     every(stepProgress, { value: true }) &&
@@ -31,22 +32,24 @@ const PreviewStatus = ({
     <StepBox>
       <StepBoxHeader title="Preview & Status" number={4} done={hasPreview} />
       <Section>
-        {!hasPreview || isError ? (
-          <SectionTitle>
-            Almost there! Finish configuring your workflow.
-          </SectionTitle>
-        ) : (
-          <div className={styles.sections}>
-            {stepData.channel.value.key === 'slack' ? (
-              <Slack
-                stepData={stepData}
-                workflow={workflow}
-                showPreview={hasPreview}
-                setIsError={setIsError}
-              />
-            ) : (
-              <div />
-            )}
+        <div className={styles.sections}>
+          {stepData.channel.value.key === 'slack' ? (
+            <Slack
+              stepData={stepData}
+              workflow={workflow}
+              showPreview={hasPreview}
+              setIsError={setIsError}
+              isError={isError}
+            />
+          ) : (
+            <Hubspot
+              stepData={stepData.frequency.value}
+              setIsError={setIsError}
+              showPreview={hasPreview}
+              isError={isError}
+            />
+          )}
+          {hasPreview && !isError && (
             <Status
               isNewWorkflow={isNewWorkflow}
               isLive={isLive}
@@ -55,8 +58,8 @@ const PreviewStatus = ({
               onClickLiveButton={onClickLiveButton}
               onSaveWorkflow={onSaveWorkflow}
             />
-          </div>
-        )}
+          )}
+        </div>
       </Section>
     </StepBox>
   );

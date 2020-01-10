@@ -26,10 +26,8 @@ export default ({ stepData, stepProgress, isEdit }) => {
       case 'slack':
         stepProgress.setValue(Boolean(newStepData.slackChannel));
         break;
-      case 'email':
-        stepProgress.setValue(
-          Boolean(newStepData.emails && newStepData.emails.length)
-        );
+      case 'hubspot':
+        stepProgress.setValue(Boolean(newStepData.key));
     }
   };
 

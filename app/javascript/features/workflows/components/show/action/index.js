@@ -25,20 +25,23 @@ export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
     realtime: 'Real-time',
     daily: 'Action',
     edit: 'Choose action',
-    default: 'Action'
+    default: 'Action',
+    create_task: 'Create task',
+    add_event: 'Add event'
   };
 
   const icon = {
     realtime: (
       <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
     ),
-
     daily: (
       <FontAwesomeIcon
         style={{ color: styles.dailyColor }}
         icon="calendar-alt"
       />
-    )
+    ),
+    create_task: null,
+    add_event: null
   };
 
   const preview = (
@@ -79,14 +82,14 @@ export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
       ) : (
         <StepFlowSwitch>
           <StepFlow
-            flow="create-task"
+            flow="create_task"
             title="Create task"
             description="Create a task for owner of the contact or company"
           >
-            <Task />
+            <Task stepData={stepData} />
           </StepFlow>
           <StepFlow
-            flow="add-event"
+            flow="add_event"
             title="Add event"
             description="Add an event to the timeline of a contact or company"
             comingSoon

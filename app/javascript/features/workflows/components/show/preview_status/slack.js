@@ -222,28 +222,36 @@ export default class SlackPreview extends React.Component {
 
   render() {
     const { slackMessage } = this.state;
-    const { analyticsTrack } = this.props;
+    const { analyticsTrack, showPreview, isError } = this.props;
 
     const showEditTraits = this.getShowEditTraits();
     const traits = this.getTraits();
     const displayTraits = this.getDisplayTraits();
 
     return (
-      <div>
-        <SectionTitle>Slack Preview</SectionTitle>
-        <SectionContent>
-          {slackMessage && slackMessage.message && (
-            <SlackMessagePreview
-              message={slackMessage.message}
-              isEdit={showEditTraits}
-              traits={traits}
-              displayTraits={displayTraits}
-              onChangeTraits={traits => this.handleTraitsUpdate(traits)}
-              analyticsTrack={analyticsTrack}
-            />
-          )}
-        </SectionContent>
-      </div>
+      <>
+        {!showPreview || isError ? (
+          <SectionTitle css={{ padding: '32px' }}>
+            Almost there! Finish configuring your workflow.
+          </SectionTitle>
+        ) : (
+          <div>
+            <SectionTitle>Slack Preview</SectionTitle>
+            <SectionContent>
+              {slackMessage && slackMessage.message && (
+                <SlackMessagePreview
+                  message={slackMessage.message}
+                  isEdit={showEditTraits}
+                  traits={traits}
+                  displayTraits={displayTraits}
+                  onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                  analyticsTrack={analyticsTrack}
+                />
+              )}
+            </SectionContent>
+          </div>
+        )}
+      </>
     );
   }
 }
