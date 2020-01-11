@@ -33,6 +33,7 @@ module Intercom
             group_id: true,
             id: true,
             score: true,
+            score_change: true,
             segments: true,
             tracking_id: true
           }
@@ -53,6 +54,7 @@ module Intercom
               frequency: true,
               name: true,
               score: true,
+              score_change: true,
               segments: true,
               total_users: true
             }

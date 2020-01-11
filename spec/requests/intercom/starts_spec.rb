@@ -96,19 +96,19 @@ RSpec.describe 'intercom/start' do
   end
 
   describe 'adoption' do
-    subject { json[:canvas][:content][:components][1][:items][1] }
+    subject { json[:canvas][:content][:components][1][:items][2] }
 
     it { should match(a_hash_including(field: 'Adoption', value: '100%')) }
   end
 
   describe 'frequency' do
-    subject { json[:canvas][:content][:components][1][:items][2] }
+    subject { json[:canvas][:content][:components][1][:items][3] }
 
     it { should match(a_hash_including(value: "1/7 days")) }
   end
 
   describe 'tenure' do
-    subject { json[:canvas][:content][:components][1][:items][4] }
+    subject { json[:canvas][:content][:components][1][:items][5] }
 
     it { should match(a_hash_including(field: 'Tenure', value: 'about 1 month')) }
 
@@ -129,7 +129,7 @@ RSpec.describe 'intercom/start' do
   end
 
   describe 'segments' do
-    subject { json[:canvas][:content][:components][1][:items][5] }
+    subject { json[:canvas][:content][:components][1][:items][6] }
 
     it { should match(a_hash_including(field: 'Segments', value: 'My Custom Segment, Another Segment')) }
   end
@@ -164,28 +164,33 @@ RSpec.describe 'intercom/start' do
         .to match(a_hash_including(field: 'Score', value: '0'))
     end
 
-    it 'displays the adoption' do
+    it 'displays the score change' do
       expect(subject[:items][4])
+        .to match(a_hash_including(field: 'Score Change', value: '0.0'))
+    end
+
+    it 'displays the adoption' do
+      expect(subject[:items][5])
         .to match(a_hash_including(field: 'Adoption', value: '100%'))
     end
 
     it 'displays the frequency' do
-      expect(subject[:items][5])
+      expect(subject[:items][6])
         .to match(a_hash_including(field: 'Frequency', value: '1/7 days'))
     end
 
     it 'displays the activation' do
-      expect(subject[:items][6])
+      expect(subject[:items][7])
         .to match(a_hash_including(field: 'Activation', value: '0%'))
     end
 
     it 'displays the tenure' do
-      expect(subject[:items][7])
+      expect(subject[:items][8])
         .to match(a_hash_including(field: 'Tenure', value: 'about 1 month'))
     end
 
     it 'displays the account segments' do
-      expect(subject[:items][8])
+      expect(subject[:items][9])
         .to match(
           a_hash_including(field: 'Segments', value: 'My Custom Segment')
         )

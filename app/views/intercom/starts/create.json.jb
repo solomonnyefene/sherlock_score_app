@@ -19,6 +19,7 @@ if @user
   user_data = Intercom::DataTable.new(
     [
       { score: ((@user[:score] || 0) * 100).to_i },
+      { score_change: @user[:score_change].to_i },
       { adoption: "#{((@user[:adoption_rate_recent] || 0) * 100).to_i}%" },
       { frequency: "#{@user[:frequency] || 0} days" },
       { activation: "#{((@user[:activation_rate] || 0) * 100).to_i}%" },
@@ -54,6 +55,7 @@ if @user
         { total_users: @group[:total_users] },
         { active_users: @group[:active_users] },
         { score: (@group[:score] * 100).round.to_s },
+        { score_change: (@group[:score_change]).to_s },
         { adoption: "#{((@group[:adoption_rate_recent] || 0) * 100).to_i}%" },
         { frequency: "#{@group[:frequency] || 0} days" },
         { activation: "#{((@group[:activation_rate] || 0) * 100).to_i}%" },
