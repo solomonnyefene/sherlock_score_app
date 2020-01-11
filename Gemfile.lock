@@ -486,6 +486,7 @@ DEPENDENCIES
   iso8601
   jb
   jquery-rails
+  jwt (~> 2.2)
   letter_opener
   listen
   mysql2

@@ -18,6 +18,7 @@ module ScoreAppRails
     config.autoload_paths << Rails.root.join('app/queries/*')
     config.autoload_paths << Rails.root.join('app/services/*')
     config.autoload_paths << Rails.root.join('app/view_models/*')
+    config.autoload_paths << Rails.root.join('lib/**/*')
 
     config.active_job.queue_adapter = :sidekiq
 

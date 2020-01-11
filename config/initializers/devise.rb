@@ -1,3 +1,5 @@
+require_relative '../../lib/devise/strategies/auth0_token_authenticatable'
+
 Devise.setup do |config|
   # ==> Mailer Configuration
   # Configure the e-mail address which will be shown in Devise::Mailer,
@@ -290,6 +292,10 @@ Devise.setup do |config|
   #   manager.intercept_401 = false
   #   manager.default_strategies(scope: :user).unshift :some_external_strategy
   # end
+  config.warden do |manager|
+    manager.strategies.add(:auth0_token_authenticatable, Devise::Strategies::Auth0TokenAuthenticatable)
+    manager.default_strategies(scope: :user).unshift :auth0_token_authenticatable
+  end
 
   # ==> Mountable engine configurations
   # When using Devise inside an engine, let's call it `MyEngine`, and this engine

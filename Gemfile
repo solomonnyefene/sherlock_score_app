@@ -36,6 +36,7 @@ gem 'hashie'
 gem 'iso8601'
 gem 'jb'
 gem 'jquery-rails'
+gem 'jwt', "~> 2.2"
 gem 'oauth2'
 gem 'oj'
 gem 'omniauth'
