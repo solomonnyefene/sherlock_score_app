@@ -17,7 +17,6 @@ class TasksController < ApplicationController
       'received-data' => Tracking::ReceivedDataWorker,
       'refresh-alerts' => RefreshAllAlertsWorker,
       'refresh-connections' => RefreshAllConnectionsWorker,
-      'refresh-connections-high-frequency' => RefreshPacketConnectionsWorker,
       'refresh-scores' => RefreshAllScoresWorker,
       'refresh-user-groups' => RefreshAllUserGroupsWorker,
       'trial-expired' => Tracking::TrialExpiredWorker
