@@ -86,6 +86,7 @@ class App extends Component {
       product,
       scoresStore,
       subscription: { status, paywalled },
+      subscription,
       timezones,
       user
     } = this.props;
@@ -125,7 +126,7 @@ class App extends Component {
           product={product}
         />
         <main>
-          <Router product={product} />
+          <Router product={product} subscription={subscription} />
         </main>
         <Footer />
       </div>

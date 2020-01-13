@@ -50,6 +50,7 @@ class Router extends Component {
   render() {
     const {
       product,
+      subscription,
       scoresStore: {
         currentScoreId: scoreId,
         currentScore: { lookback }
@@ -334,7 +335,9 @@ class Router extends Component {
         <Route
           exact
           path="/my-account"
-          render={() => <MyAccount product={product} />}
+          render={() => (
+            <MyAccount product={product} subscription={subscription} />
+          )}
         />
         <Route
           path="/my-account/profile"

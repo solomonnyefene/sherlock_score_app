@@ -7,11 +7,11 @@ import Team from './views/team_tab';
 import Billing from './views/billing_tab';
 import Plans from './views/plans_tab';
 
-const MyAccount = ({ product }) => {
+const MyAccount = ({ product, subscription }) => {
   return (
     <>
       <Header />
-      <Account product={product} />
+      <Account product={product} subscription={subscription} />
     </>
   );
 };
