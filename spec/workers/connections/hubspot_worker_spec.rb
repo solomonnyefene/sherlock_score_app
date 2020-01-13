@@ -85,6 +85,14 @@ RSpec.describe Connections::HubspotWorker do
               ])
     end
 
+    describe "when the contact doesn't exist on Hubspot" do
+      let(:all_contacts) { [] }
+
+      it 'ignores that user' do
+        expect(connection).not_to have_received(:update_contacts)
+      end
+    end
+
     describe 'with 101 user records to update' do
       let(:users) { Array.new(101) { user } }
 

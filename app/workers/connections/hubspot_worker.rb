@@ -60,6 +60,21 @@ module Connections
         end
     end
 
+    def existing_emails
+      @existing_emails ||= begin
+                             hubspot_emails = {}
+                             users.each_slice(100) do |users_slice|
+                               emails = users_slice.map { |user| user['email'] }
+                               client.find_contacts_by_email(emails).map do |contact|
+                                 properties = contact.last['properties']
+                                 next if properties['email'].nil?
+                                 hubspot_emails[properties['email']['value']] = true
+                               end
+                             end
+                             hubspot_emails.keys
+                           end
+    end
+
     def groups
       result['groups']
     end
@@ -105,11 +120,13 @@ module Connections
 
     def update_users
       contacts = users.map do |user|
+        next unless user['email'] && existing_emails&.include?(user['email'])
+
         Providers::Hubspot::UserToContact.new(
           score_name: score_name,
           user: user
         ).call
-      end
+      end.compact
       contacts.each_slice(100) { |batch| client.update_contacts(batch) }
       log([
         'msg="Hubspot user matching"',
