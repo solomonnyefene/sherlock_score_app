@@ -1,5 +1,6 @@
 import React from 'react';
-import SlackLogo from 'features/alerts/assets/slack';
+import SlackLogo from 'features/workflows/assets/slack';
+import HubspotLogo from 'features/workflows/assets/hubspot';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './get_icon.module.scss';
 import classNames from 'classnames';
@@ -17,6 +18,7 @@ const All = type => {
     case 'email':
       return ['fas', 'envelope'];
     case 'realtime':
+    case 'create_task':
       return ['fas', 'bolt'];
     case 'daily':
       return ['fas', 'calendar-alt'];
@@ -38,6 +40,12 @@ const channel = type => {
       return (
         <div className={styles.image}>
           <SlackLogo />
+        </div>
+      );
+    case 'hubspot':
+      return (
+        <div className={styles.image}>
+          <HubspotLogo />
         </div>
       );
     case 'email':

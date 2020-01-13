@@ -39,7 +39,7 @@ export default ({ stepData, stepProgress, isEdit }) => {
   const channel = slackChannel && slackChannel.label;
   const label = {
     slack: `Slack ${channel ? `to ${channel}` : ''}`,
-    email: 'email to'
+    hubspot: 'Hubspot'
   };
 
   const preview = (
