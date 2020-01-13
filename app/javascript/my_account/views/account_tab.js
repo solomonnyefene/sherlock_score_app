@@ -49,7 +49,7 @@ const AccountTab = ({ product, subscription, account }) => {
   };
 
   const updateProduct = async ({ name }) => {
-    const [err, response] = await to(
+    const [response, err] = await to(
       api.put(`/products/${product.id}`, { name })
     );
 
