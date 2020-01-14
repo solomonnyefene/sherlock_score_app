@@ -40,8 +40,12 @@ export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
         icon="calendar-alt"
       />
     ),
-    create_task: null,
-    add_event: null
+    create_task: (
+      <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
+    ),
+    add_event: (
+      <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
+    )
   };
 
   const preview = (
