@@ -7,10 +7,10 @@ import { observer } from 'mobx-react';
 
 import LoadingTable from 'components/loading/table';
 import PageTitle from 'components/page_title';
-import Table from 'components/new_table';
 import styles from './workflows_table.module.scss';
 import { IconText, Actions } from 'components/new_table/cells';
 import { numeric } from 'util/format';
+import Card from './card';
 
 const getFrequencyText = type => {
   switch (type) {
@@ -22,7 +22,7 @@ const getFrequencyText = type => {
 };
 
 @observer
-class WorkflowsTable extends React.Component {
+class WorkflowsCards extends React.Component {
   static propTypes = {
     loading: PropTypes.bool,
     onClickDeleteItem: PropTypes.func,
@@ -163,16 +163,13 @@ class WorkflowsTable extends React.Component {
     ];
   };
 
-  getCellStyling = () => {
-    return { className: styles.td };
-  };
-
-  getTableStyling = () => {
-    return { className: styles.table };
-  };
-
   render() {
-    const { workflows, loading } = this.props;
+    const {
+      workflows,
+      loading,
+      onClickDeleteItem,
+      onClickToggleLive
+    } = this.props;
 
     const length = workflows.length;
 
@@ -181,21 +178,26 @@ class WorkflowsTable extends React.Component {
     }
 
     return (
-      <>
-        <Table
-          columns={this.getColumns()}
-          data={workflows}
-          getTableProps={this.getTableStyling}
-          getTdProps={this.getCellStyling}
-          pageSize={length}
-          showPagination={false}
-          sortable={false}
-          title={`${numeric(length)} workflows`}
-          total={length}
-        />
-      </>
+      <div>
+        <h1 className={styles.pageTitle}>{numeric(length)} workflows</h1>
+        <div className={styles.cardsContainer}>
+          {workflows.map(({ id, name, channel, trigger, frequency, live }) => (
+            <Card
+              key={id}
+              id={id}
+              name={name}
+              connection={channel.type}
+              trigger={trigger.label}
+              action={frequency.label}
+              live={live}
+              onClickDeleteItem={onClickDeleteItem}
+              onClickToggleLive={onClickToggleLive}
+            />
+          ))}
+        </div>
+      </div>
     );
   }
 }
 
-export default WorkflowsTable;
+export default WorkflowsCards;
