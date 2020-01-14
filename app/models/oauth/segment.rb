@@ -23,6 +23,7 @@ module Oauth
       )
       SegmentDestination.create_or_update(
         api_key: product.api_key,
+        install_name: auth.info['install_name'],
         source_names: auth.info['source_names'],
         token: auth.credentials['token']
       )
