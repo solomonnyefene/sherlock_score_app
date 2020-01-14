@@ -21,22 +21,22 @@ RSpec.describe Alerts::SlackFormatter do
   let(:alert) do
     create(
       :alert,
-      name: 'Best alert',
-      product: product,
-      score: score,
-      type: type,
-      segment: segment,
       activation: activation,
-      scope: scope,
-      frequency: frequency,
-      new_user_action: new_user_action,
+      activation_filter: activation_filter,
       channel: 'slack',
       connection_authorization: connection_authorization,
-      slack_channel_id: '12345',
       custom_filter: custom_filter,
-      activation_filter: activation_filter,
+      display_traits: display_traits,
+      filter_type: type,
+      frequency: frequency,
+      name: 'Best alert',
+      new_user_action: new_user_action,
+      product: product,
+      scope: scope,
+      score: score,
       score_filter: score_filter,
-      display_traits: display_traits
+      segment: segment,
+      slack_channel_id: '12345'
     )
   end
 
@@ -62,7 +62,7 @@ RSpec.describe Alerts::SlackFormatter do
     context 'when the frequency is realtime' do
       let(:frequency) { 'realtime' }
 
-      context 'when the alert is type = segment' do
+      context 'when the alert is filter_type = segment' do
         context 'when messages is empty' do
           let(:messages) { [] }
 
@@ -375,7 +375,7 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = custom' do
+      context 'when the alert is filter_type = custom' do
         let(:type) { 'custom' }
 
         let(:custom_filter) do
@@ -423,15 +423,15 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = activation_rate' do
+      context 'when the alert is filter_type = activation_rate' do
         let(:type) { 'activation_rate' }
 
         let(:activation_filter) do
           {
-            type: 'activation_rate',
-            profile_id: score.id,
             comparison_mode: 'greater_than_or_equal_to',
-            comparison_string: '100'
+            comparison_string: '100',
+            profile_id: score.id,
+            type: 'activation_rate'
           }
         end
 
@@ -506,16 +506,16 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = score' do
+      context 'when the alert is filter_type = score' do
         let(:type) { 'score' }
 
         let(:score_filter) do
           {
-            type: filter_type,
+            comparison_mode: comparison_mode,
+            comparison_string: '20',
             profile_id: score.id,
             score_id: score.id,
-            comparison_mode: comparison_mode,
-            comparison_string: '20'
+            type: filter_type
           }.merge(filter_options)
         end
 
@@ -665,7 +665,7 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = new_account' do
+      context 'when the alert is filter_type = new_account' do
         let(:type) { 'new_account' }
         let(:scope) { 'account' }
 
@@ -728,7 +728,7 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = new_user' do
+      context 'when the alert is filter_type = new_user' do
         let(:type) { 'new_user' }
         let(:scope) { 'user' }
 
@@ -824,7 +824,7 @@ RSpec.describe Alerts::SlackFormatter do
     context 'when the frequency is daily' do
       let(:frequency) { 'daily' }
 
-      context 'when the alert is type = segment' do
+      context 'when the alert is filter_type = segment' do
         context 'when messages is empty' do
           let(:messages) { [] }
 
@@ -920,7 +920,7 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = new_account' do
+      context 'when the alert is filter_type = new_account' do
         let(:type) { 'new_account' }
         let(:scope) { 'account' }
 
@@ -966,7 +966,7 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = new_user' do
+      context 'when the alert is filter_type = new_user' do
         let(:type) { 'new_user' }
         let(:scope) { 'user' }
 
@@ -1038,15 +1038,15 @@ RSpec.describe Alerts::SlackFormatter do
         end
       end
 
-      context 'when the alert is type = activation_rate' do
+      context 'when the alert is filter_type = activation_rate' do
         let(:type) { 'activation_rate' }
 
         let(:activation_filter) do
           {
-            type: 'activation_rate',
-            profile_id: score.id,
             comparison_mode: 'greater_than_or_equal_to',
-            comparison_string: '75'
+            comparison_string: '75',
+            profile_id: score.id,
+            type: 'activation_rate'
           }
         end
 

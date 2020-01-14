@@ -33,6 +33,15 @@ class Alert < ApplicationRecord
 
   VALID_CHANNELS = %w[slack].freeze
 
+  VALID_FILTER_TYPES = %w[
+    activation_rate
+    custom
+    new_account
+    new_user
+    score
+    segment
+  ].freeze
+
   VALID_FREQUENCIES = %w[
     daily
     realtime
@@ -48,21 +57,6 @@ class Alert < ApplicationRecord
     user
   ].freeze
 
-  VALID_TYPES = %w[
-    activation_rate
-    custom
-    new_account
-    new_user
-    score
-    segment
-  ].freeze
-
-  # disable single table inheritance; allow a "type" column.
-  #
-  # This isn't a great idea and if you have a chance to fix this,
-  # go for it.
-  self.inheritance_column = nil
-
   belongs_to :activation, optional: true
   belongs_to :connection_authorization, optional: true
   belongs_to :product
@@ -76,6 +70,11 @@ class Alert < ApplicationRecord
               in: VALID_CHANNELS,
               message: "must be one of: #{VALID_CHANNELS.join(', ')}"
             }
+  validates :filter_type,
+            inclusion: {
+              in: VALID_FILTER_TYPES,
+              message: "must be one of: #{VALID_FILTER_TYPES.join(', ')}"
+            }
   validates :frequency,
             inclusion: {
               in: VALID_FREQUENCIES,
@@ -85,11 +84,6 @@ class Alert < ApplicationRecord
             inclusion: {
               in: VALID_SCOPES,
               message: "must be one of: #{VALID_SCOPES.join(', ')}"
-            }
-  validates :type,
-            inclusion: {
-              in: VALID_TYPES,
-              message: "must be one of: #{VALID_TYPES.join(', ')}"
             }
 
   validate :valid_activation_filter, if: :activation_filter
@@ -121,7 +115,7 @@ class Alert < ApplicationRecord
     @filters ||= begin
       filters = []
 
-      filters << case type
+      filters << case filter_type
                  when 'segment'
                    segment.filter_tree
                  when 'activation_rate'
@@ -135,7 +129,7 @@ class Alert < ApplicationRecord
                  end
 
       # "custom" alerts use the custom_filter, but other
-      # alert types can also populate the custom_filter
+      # filter_types can also populate the custom_filter
       # field as an extra filter
       filters << parse_filter(custom_filter) if custom_filter
 
@@ -160,27 +154,27 @@ class Alert < ApplicationRecord
   end
 
   def segment_alert?
-    type == 'segment'
+    filter_type == 'segment'
   end
 
   def score_alert?
-    type == 'score'
+    filter_type == 'score'
   end
 
   def activation_alert?
-    type == 'activation_rate'
+    filter_type == 'activation_rate'
   end
 
   def new_user_alert?
-    type == 'new_user'
+    filter_type == 'new_user'
   end
 
   def new_account_alert?
-    type == 'new_account'
+    filter_type == 'new_account'
   end
 
   def custom_alert?
-    type == 'custom'
+    filter_type == 'custom'
   end
 
   def slack_channel?
@@ -244,7 +238,7 @@ class Alert < ApplicationRecord
 
   concerning :Validation do
     def requires_score?
-      TYPE_REQUIRES_SCORE.include?(type)
+      TYPE_REQUIRES_SCORE.include?(filter_type)
     end
 
     def check_filter(field, filter_definition)
@@ -311,15 +305,15 @@ class Alert < ApplicationRecord
     end
 
     def valid_scope
-      case type
+      case filter_type
       when 'segment'
         errors.add(:scope, 'does not match segment scope') if segment&.scope != scope
       when 'activation_rate'
         errors.add(:scope, 'does not match activation scope') if activation&.scope != scope
       when 'new_user'
-        errors.add(:scope, 'must be "user" for the new_user alert type') unless scope == 'user'
+        errors.add(:scope, 'must be "user" for the new_user alert filter_type') unless scope == 'user'
       when 'new_account'
-        errors.add(:scope, 'must be "account" for the new_account alert type') unless scope == 'account'
+        errors.add(:scope, 'must be "account" for the new_account alert filter_type') unless scope == 'account'
       end
     end
 

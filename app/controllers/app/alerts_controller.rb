@@ -133,18 +133,18 @@ module App
 
     def update_params
       whitelisted_params = params.permit(
-        :score_id,
-        :connection_authorization_id,
-        :segment_id,
         :activation_id,
-        :name,
-        :live,
-        :type,
         :channel,
-        :slack_channel_id,
+        :connection_authorization_id,
+        :filter_type,
         :frequency,
-        :scope,
+        :live,
+        :name,
         :new_user_action,
+        :scope,
+        :score_id,
+        :segment_id,
+        :slack_channel_id,
         display_traits: []
       )
 

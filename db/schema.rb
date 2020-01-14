@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_10_16_203149) do
+ActiveRecord::Schema.define(version: 2020_01_14_064842) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -52,7 +52,7 @@ ActiveRecord::Schema.define(version: 2019_10_16_203149) do
     t.bigint "activation_id"
     t.string "name", null: false
     t.boolean "live", default: false, null: false
-    t.column "type", "enum('segment','custom','score','activation_rate','new_user','new_account')", null: false
+    t.column "filter_type", "enum('segment','custom','score','activation_rate','new_user','new_account')", null: false
     t.column "channel", "enum('slack')", null: false
     t.column "frequency", "enum('realtime','daily')", null: false
     t.column "scope", "enum('user','account')", null: false

@@ -1,12 +1,12 @@
 FactoryBot.define do
   factory :alert do
-    product
-    name { 'Segment alert' }
-    type { 'segment' }
     channel { 'slack' }
-    slack_channel_id { '12345' }
+    filter_type { 'segment' }
     frequency { 'realtime' }
-    scope { 'user' }
     live { false }
+    name { 'Segment alert' }
+    product
+    scope { 'user' }
+    slack_channel_id { '12345' }
   end
 end

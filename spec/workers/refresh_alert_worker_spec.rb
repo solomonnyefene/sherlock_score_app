@@ -26,20 +26,20 @@ RSpec.describe RefreshAlertWorker do
   let(:alert) do
     create(
       :alert,
+      channel: 'slack',
+      connection_authorization: connection_authorization,
+      created_at: created_at.nil? ? nil : Time.at(created_at),
+      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
+      filter_type: 'segment',
+      frequency: frequency,
+      live: live,
       name: 'Best alert',
       product: product,
-      score: score,
-      type: 'segment',
-      segment: segment,
-      scope: scope,
-      frequency: frequency,
-      channel: 'slack',
-      live: live,
-      connection_authorization: connection_authorization,
-      slack_channel_id: '12345',
       refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
-      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
-      created_at: created_at.nil? ? nil : Time.at(created_at)
+      scope: scope,
+      score: score,
+      segment: segment,
+      slack_channel_id: '12345'
     )
   end
 
@@ -61,7 +61,7 @@ RSpec.describe RefreshAlertWorker do
   let!(:user2) { fixtures.user('456', 2).profiles(score.id).traits(email: 'bar@gmail.com') }
   let!(:user3) { fixtures.user('789', 3).profiles(score.id) }
 
-  let(:success_response) { mock_faraday_response(true, {ok: true})}
+  let(:success_response) { mock_faraday_response(true, {ok: true}) }
 
   describe '#perform' do
     let(:now) { 1_500_000_000 }

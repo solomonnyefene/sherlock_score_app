@@ -42,7 +42,7 @@ class RefreshAlertWorker
         # Segments refresh less often than alerts. This is to avoid a situation where a customer
         # gets an alert saying a user/account has entered a segment, only to login and not see them
         # in the segment
-        RefreshSegmentWorker.perform_async(alert.segment_id) if alert.type == 'segment'
+        RefreshSegmentWorker.perform_async(alert.segment_id) if alert.segment_alert?
       end
     end
   end

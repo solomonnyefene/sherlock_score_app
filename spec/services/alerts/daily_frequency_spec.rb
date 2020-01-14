@@ -8,19 +8,19 @@ RSpec.describe Alerts::DailyFrequency do
   let(:alert) do
     create(
       :alert,
-      name: 'Best alert',
-      product: product,
-      score: score,
-      type: 'custom',
-      scope: 'user',
-      frequency: 'daily',
       channel: 'slack',
       connection_authorization: connection_authorization,
-      slack_channel_id: '12345',
-      custom_filter: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] },
-      refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
-      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
       created_at: created_at.nil? ? nil : Time.at(created_at),
+      custom_filter: { type: 'and', operands: [{ type: 'event', event: 'visited_site' }] },
+      delivered_at: delivered_at.nil? ? nil : Time.at(delivered_at),
+      filter_type: 'custom',
+      frequency: 'daily',
+      name: 'Best alert',
+      product: product,
+      refreshed_at: refreshed_at.nil? ? nil : Time.at(refreshed_at),
+      scope: 'user',
+      score: score,
+      slack_channel_id: '12345'
     )
   end
 
@@ -159,23 +159,19 @@ RSpec.describe Alerts::DailyFrequency do
         {alert_id: other_alert, start_timestamp: 1_553_200_000, end_timestamp: 1_553_210_000, event: :entry, subject_id: 1},
         {alert_id: other_alert, start_timestamp: 1_553_210_000, end_timestamp: 1_553_220_000, event: :entry, subject_id: 2},
         {alert_id: other_alert, start_timestamp: 1_553_220_000, end_timestamp: 1_553_230_000, event: :exit, subject_id: 3},
-
         # excluded (because it's not recent (~24h) history):
         {alert_id: alert.id, start_timestamp: 1_553_270_400, end_timestamp: 1_553_270_500, event: :exit, subject_id: 4},
         {alert_id: alert.id, start_timestamp: 1_553_270_500, end_timestamp: 1_553_270_600, event: :entry, subject_id: 5},
         {alert_id: alert.id, start_timestamp: 1_553_299_199, end_timestamp: 1_553_299_200, event: :entry, subject_id: 6},
-
         # included (single events)
         {alert_id: alert.id, start_timestamp: 1_553_299_200, end_timestamp: 1_553_299_201, event: :entry, subject_id: 7},
         {alert_id: alert.id, start_timestamp: 1_553_371_200, end_timestamp: 1_553_371_300, event: :entry, subject_id: 10},
         {alert_id: alert.id, start_timestamp: 1_553_371_300, end_timestamp: 1_553_371_400, event: :exit, subject_id: 20},
-
         # included (two events):
         {alert_id: alert.id, start_timestamp: 1_553_371_400, end_timestamp: 1_553_371_500, event: :entry, subject_id: 30},
         {alert_id: alert.id, start_timestamp: 1_553_371_500, end_timestamp: 1_553_371_600, event: :exit, subject_id: 30},
         {alert_id: alert.id, start_timestamp: 1_553_371_600, end_timestamp: 1_553_371_700, event: :exit, subject_id: 40},
         {alert_id: alert.id, start_timestamp: 1_553_371_700, end_timestamp: 1_553_371_800, event: :entry, subject_id: 40},
-
         # included (three events):
         {alert_id: alert.id, start_timestamp: 1_553_371_800, end_timestamp: 1_553_371_900, event: :entry, subject_id: 50},
         {alert_id: alert.id, start_timestamp: 1_553_371_900, end_timestamp: 1_553_372_000, event: :exit, subject_id: 50},
@@ -183,18 +179,15 @@ RSpec.describe Alerts::DailyFrequency do
         {alert_id: alert.id, start_timestamp: 1_553_372_100, end_timestamp: 1_553_372_200, event: :exit, subject_id: 60},
         {alert_id: alert.id, start_timestamp: 1_553_372_200, end_timestamp: 1_553_372_300, event: :entry, subject_id: 60},
         {alert_id: alert.id, start_timestamp: 1_553_372_300, end_timestamp: 1_553_372_400, event: :exit, subject_id: 60},
-
         # included (four events):
         {alert_id: alert.id, start_timestamp: 1_553_372_400, end_timestamp: 1_553_372_500, event: :entry, subject_id: 70},
         {alert_id: alert.id, start_timestamp: 1_553_372_500, end_timestamp: 1_553_372_600, event: :exit, subject_id: 70},
         {alert_id: alert.id, start_timestamp: 1_553_372_600, end_timestamp: 1_553_372_700, event: :entry, subject_id: 70},
         {alert_id: alert.id, start_timestamp: 1_553_372_700, end_timestamp: 1_553_372_800, event: :exit, subject_id: 70},
-
         {alert_id: alert.id, start_timestamp: 1_553_372_800, end_timestamp: 1_553_372_900, event: :exit, subject_id: 80},
         {alert_id: alert.id, start_timestamp: 1_553_372_900, end_timestamp: 1_553_373_000, event: :entry, subject_id: 80},
         {alert_id: alert.id, start_timestamp: 1_553_373_000, end_timestamp: 1_553_373_100, event: :exit, subject_id: 80},
-        {alert_id: alert.id, start_timestamp: 1_553_373_100, end_timestamp: 1_553_373_200, event: :entry, subject_id: 80},
-      )
+        {alert_id: alert.id, start_timestamp: 1_553_373_100, end_timestamp: 1_553_373_200, event: :entry, subject_id: 80},)
     end
 
     # it's currently 2019-03-24T04:00:00Z (1_553_400_000) in UTC, so the previous calendar day is

@@ -43,8 +43,8 @@ export default class SlackPreview extends React.Component {
 
   getPayloadTrigger(trigger) {
     const base = {
-      score_id: trigger.scoreProfile.value,
-      type: trigger.key
+      filter_type: trigger.key,
+      score_id: trigger.scoreProfile.value
     };
 
     return {

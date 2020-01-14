@@ -66,11 +66,11 @@ RSpec.describe Alerts::Query do
             operands: [{ type: 'event', event: 'visited_site' }],
             type: 'and'
           },
+          filter_type: 'custom',
           frequency: 'realtime',
           product: product,
           scope: 'account',
-          score: score,
-          type: 'custom'
+          score: score
         }
       end
       let(:subject_ids) { [1] }

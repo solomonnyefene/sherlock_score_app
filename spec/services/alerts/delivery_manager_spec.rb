@@ -65,8 +65,8 @@ RSpec.describe Alerts::DeliveryManager do
             operands: [{ type: 'event', event: 'visited_site' }],
             type: 'and'
           },
-          scope: 'account',
-          type: 'custom'
+          filter_type: 'custom',
+          scope: 'account'
         )
       end
 

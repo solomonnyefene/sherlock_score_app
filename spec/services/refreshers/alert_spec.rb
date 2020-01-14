@@ -32,7 +32,7 @@ RSpec.describe Refreshers::Alert do
   let!(:user4) { fixtures.user('012', 4).profiles(score.id) }
   let!(:user5) { fixtures.user('034', 5).profiles(score.id) }
 
-  context 'when the alert type = segment' do
+  context 'when the alert filter_type = segment' do
     let(:segment) { create(:segment, score: score, product: product, filter_definition: segment_filter, scope: scope) }
 
     let(:scope) { 'user' }
@@ -52,18 +52,18 @@ RSpec.describe Refreshers::Alert do
     let!(:alert) do
       create(
         :alert,
-        name: 'Best alert',
-        product: product,
-        score: score,
-        type: 'segment',
-        segment: segment,
-        scope: scope,
-        frequency: 'realtime',
         channel: 'slack',
         connection_authorization: connection_authorization,
-        slack_channel_id: '12345',
+        custom_filter: custom_filter,
+        filter_type: 'segment',
+        frequency: 'realtime',
+        name: 'Best alert',
+        product: product,
         refreshed_at: refreshed_at,
-        custom_filter: custom_filter
+        scope: scope,
+        score: score,
+        segment: segment,
+        slack_channel_id: '12345'
       )
     end
 
@@ -331,7 +331,7 @@ RSpec.describe Refreshers::Alert do
     end
   end
 
-  context 'when the alert type = custom' do
+  context 'when the alert filter_type = custom' do
     let(:scope) { 'user' }
 
     let(:filter) do
@@ -349,17 +349,17 @@ RSpec.describe Refreshers::Alert do
     let!(:alert) do
       create(
         :alert,
-        name: 'Best alert',
-        product: product,
-        score: score,
-        type: 'custom',
-        scope: scope,
-        frequency: 'realtime',
         channel: 'slack',
         connection_authorization: connection_authorization,
-        slack_channel_id: '12345',
+        custom_filter: filter,
+        filter_type: 'custom',
+        frequency: 'realtime',
+        name: 'Best alert',
+        product: product,
         refreshed_at: refreshed_at,
-        custom_filter: filter
+        scope: scope,
+        score: score,
+        slack_channel_id: '12345'
       )
     end
 
@@ -399,22 +399,22 @@ RSpec.describe Refreshers::Alert do
     end
   end
 
-  context 'when the alert type = new_user' do
+  context 'when the alert filter_type = new_user' do
     let(:scope) { 'user' }
 
     let!(:alert) do
       create(
         :alert,
-        name: 'New user alert',
-        product: product,
-        type: 'new_user',
-        scope: 'user',
-        new_user_action: new_user_action,
-        frequency: 'realtime',
         channel: 'slack',
         connection_authorization: connection_authorization,
-        slack_channel_id: '12345',
-        refreshed_at: refreshed_at
+        filter_type: 'new_user',
+        frequency: 'realtime',
+        name: 'New user alert',
+        new_user_action: new_user_action,
+        product: product,
+        refreshed_at: refreshed_at,
+        scope: 'user',
+        slack_channel_id: '12345'
       )
     end
 
@@ -490,21 +490,21 @@ RSpec.describe Refreshers::Alert do
     end
   end
 
-  context 'when the alert type = new_account' do
+  context 'when the alert filter_type = new_account' do
     let(:scope) { 'user' }
 
     let!(:alert) do
       create(
         :alert,
-        name: 'New account alert',
-        product: product,
-        type: 'new_account',
-        scope: 'account',
-        frequency: 'realtime',
         channel: 'slack',
         connection_authorization: connection_authorization,
-        slack_channel_id: '12345',
-        refreshed_at: refreshed_at
+        filter_type: 'new_account',
+        frequency: 'realtime',
+        name: 'New account alert',
+        product: product,
+        refreshed_at: refreshed_at,
+        scope: 'account',
+        slack_channel_id: '12345'
       )
     end
 

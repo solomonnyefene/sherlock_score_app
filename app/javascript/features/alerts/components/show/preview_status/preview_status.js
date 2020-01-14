@@ -56,14 +56,15 @@ export default class PreviewStatus extends React.Component {
         trigger.value[trigger.value.key] &&
         trigger.value[trigger.value.key].scope &&
         trigger.value[trigger.value.key].scope.value) ||
-      (scope || 'user')
+      scope ||
+      'user'
     );
   }
 
   getPayloadTrigger(trigger) {
     const base = {
-      score_id: trigger.scoreProfile.value,
-      type: trigger.key
+      filter_type: trigger.key,
+      score_id: trigger.scoreProfile.value
     };
 
     return {

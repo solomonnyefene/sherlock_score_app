@@ -41,18 +41,23 @@ module Alerts
     end
 
     def format_daily_message(subjects)
-      qualifier = @alert.type == 'new_user' || @alert.type == 'new_account' ? ' new' : ''
+      @qualifier = 'new' if %w[new_user new_account].include?(@alert.filter_type)
 
       [
         {
-          text: "#{subjects.length}#{qualifier} #{@alert.scope.pluralize(subjects.length)} #{banner(:daily)}",
+          text: [
+            subjects.length,
+            @qualifier,
+            @alert.scope.pluralize(subjects.length),
+            banner(:daily)
+          ].compact.join(' '),
           attachments: [subject_list_attachment(subjects)]
         }
       ]
     end
 
     def banner(frequency)
-      @banner ||= case @alert.type
+      @banner ||= case @alert.filter_type
                   when 'segment'
                     segment_banner
                   when 'activation_rate'
@@ -66,7 +71,7 @@ module Alerts
                   when 'new_user'
                     new_user_banner(frequency)
                   else
-                    raise "unsupported alert type: #{@alert.type.inspect}"
+                    raise "unsupported alert type: #{@alert.filter_type.inspect}"
                   end
     end
 
@@ -215,15 +220,15 @@ module Alerts
 
       def subject_list_attachment(subjects)
         lines = subjects.map do |subject|
-          if @alert.type == 'new_user'
+          if @alert.filter_type == 'new_user'
             if @alert.new_user_action == 'joined_account'
               "#{subject_link(subject)} joined #{subject_group_link(subject)}"
             else
               subject_link(subject)
             end
-          elsif @alert.type == 'new_account'
+          elsif @alert.filter_type == 'new_account'
             subject_link(subject)
-          elsif @alert.type == 'activation_rate'
+          elsif @alert.filter_type == 'activation_rate'
             "#{subject_link(subject)}'s activation: #{percentage(subject[:activation_rate])}"
           else
             "#{subject_link(subject)}'s score: #{score_summary(subject)}"

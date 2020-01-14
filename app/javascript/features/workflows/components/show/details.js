@@ -95,14 +95,14 @@ const Details = ({
         message: 'Please select a score profile'
       },
       {
-        key: 'type',
+        key: 'filter_type',
         message: 'Please select a trigger'
       }
     ];
 
     const base = {
       score_id: trigger.scoreProfile.value,
-      type: trigger.key
+      filter_type: trigger.key
     };
 
     return {

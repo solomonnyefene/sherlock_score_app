@@ -37,7 +37,7 @@ RSpec.describe Alert do
         score
         segment
       ]
-      should validate_inclusion_of(:type)
+      should validate_inclusion_of(:filter_type)
         .in_array(types)
         .with_message("must be one of: #{types.join(', ')}")
     end
@@ -70,7 +70,7 @@ RSpec.describe Alert do
         .with_message("must be one of: #{actions.join(', ')}")
     end
 
-    context 'when type is custom' do
+    context 'when filter_type is custom' do
       subject { Alert.create(params) }
 
       let(:display_traits) { nil }
@@ -82,13 +82,13 @@ RSpec.describe Alert do
           connection_authorization: connection_authorization,
           custom_filter: custom_filter,
           display_traits: display_traits,
+          filter_type: 'custom',
           frequency: 'realtime',
           name: 'Custom alert',
           product: product,
           scope: scope,
           score: score,
-          slack_channel_id: '12345',
-          type: 'custom'
+          slack_channel_id: '12345'
         }
       end
 
@@ -284,22 +284,22 @@ RSpec.describe Alert do
       end
     end
 
-    context 'when type is segment' do
+    context 'when filter_type is segment' do
       subject { Alert.create(params) }
 
       let(:params) { valid_params }
       let(:valid_params) do
         {
+          channel: 'slack',
+          connection_authorization: connection_authorization,
+          filter_type: 'segment',
+          frequency: 'realtime',
+          name: 'Segment alert',
           product: product,
+          scope: 'user',
           score: score,
           segment: segment,
-          connection_authorization: connection_authorization,
-          name: 'Segment alert',
-          type: 'segment',
-          channel: 'slack',
-          slack_channel_id: '12345',
-          frequency: 'realtime',
-          scope: 'user'
+          slack_channel_id: '12345'
         }
       end
 
@@ -346,11 +346,15 @@ RSpec.describe Alert do
       end
     end
 
-    context 'when type is activation' do
+    context 'when filter_type is activation' do
       subject { Alert.create(params) }
 
       let(:activation_filter) do
-        {type: 'activation_rate', comparisonMode: 'greater_than_or_equal_to', comparisonString: '100'}
+        {
+          comparisonMode: 'greater_than_or_equal_to',
+          comparisonString: '100',
+          type: 'activation_rate'
+        }
       end
       let(:params) { valid_params }
       let(:valid_params) do
@@ -359,13 +363,13 @@ RSpec.describe Alert do
           activation_filter: activation_filter,
           channel: 'slack',
           connection_authorization: connection_authorization,
+          filter_type: 'activation_rate',
           frequency: 'realtime',
           name: 'Activation rate alert',
           product: product,
           scope: 'user',
           score: score,
-          slack_channel_id: '12345',
-          type: 'activation_rate'
+          slack_channel_id: '12345'
         }
       end
 
@@ -413,7 +417,7 @@ RSpec.describe Alert do
       end
     end
 
-    context 'when type is score' do
+    context 'when filter_type is score' do
       subject { Alert.create(params) }
 
       let(:comparison_mode) { 'greater_than' }
@@ -423,22 +427,22 @@ RSpec.describe Alert do
         {
           comparisonMode: comparison_mode,
           comparisonString: '10',
-          score_id: score.id,
-          type: filter_type
+          type: filter_type,
+          score_id: score.id
         }
       end
       let(:valid_params) do
         {
           channel: 'slack',
           connection_authorization: connection_authorization,
+          filter_type: 'score',
           frequency: 'realtime',
           name: 'Score alert',
           product: product,
           scope: 'user',
           score: score,
           score_filter: score_filter,
-          slack_channel_id: '12345',
-          type: 'score'
+          slack_channel_id: '12345'
         }
       end
 
@@ -481,7 +485,7 @@ RSpec.describe Alert do
     end
   end
 
-  context 'when type is new_user' do
+  context 'when filter_type is new_user' do
     subject { Alert.create(params) }
 
     let(:params) { valid_params }
@@ -489,13 +493,13 @@ RSpec.describe Alert do
       {
         channel: 'slack',
         connection_authorization: connection_authorization,
+        filter_type: 'new_user',
         frequency: 'realtime',
         name: 'New user alert',
         new_user_action: 'signed_up',
         product: product,
         scope: 'user',
-        slack_channel_id: '12345',
-        type: 'new_user'
+        slack_channel_id: '12345'
       }
     end
 
@@ -509,12 +513,12 @@ RSpec.describe Alert do
 
       it 'adds an error' do
         expect(subject.errors.full_messages)
-          .to eq ['Scope must be "user" for the new_user alert type']
+          .to eq ['Scope must be "user" for the new_user alert filter_type']
       end
     end
   end
 
-  context 'when type is new_account' do
+  context 'when filter_type is new_account' do
     subject { Alert.create(params) }
 
     let(:params) { valid_params }
@@ -522,12 +526,12 @@ RSpec.describe Alert do
       {
         channel: 'slack',
         connection_authorization: connection_authorization,
+        filter_type: 'new_account',
         frequency: 'realtime',
         name: 'New account alert',
         product: product,
         scope: 'account',
-        slack_channel_id: '12345',
-        type: 'new_account'
+        slack_channel_id: '12345'
       }
     end
 
@@ -540,7 +544,7 @@ RSpec.describe Alert do
 
       it 'adds an error' do
         expect(subject.errors.full_messages)
-          .to eq ['Scope must be "account" for the new_account alert type']
+          .to eq ['Scope must be "account" for the new_account alert filter_type']
       end
     end
   end
