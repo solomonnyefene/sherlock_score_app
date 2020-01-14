@@ -30,12 +30,12 @@ class SegmentDestination
   #         returns a status code of 409. We use this to instead trigger
   #         an update request.
   #
-  # Returns null
+  # Returns nil
   def create_or_update
     create_response = create
-    return if create_response.status == 200
+    return nil if create_response.status == 200
     update if create_response.status == 409
-    return
+    nil
   end
 
   private
@@ -73,6 +73,7 @@ class SegmentDestination
           value: api_key
         }
       ],
+      connection_mode: 'CLOUD',
       enabled: true
     }
   end
@@ -90,10 +91,10 @@ class SegmentDestination
     patch(%(#{source_name}/destinations/sherlock), {
       destination: destination_config,
       update_mask: {
-        paths: %w(
+        paths: %w[
           destination.config
           destination.enabled
-        )
+        ]
       }
     })
   end
