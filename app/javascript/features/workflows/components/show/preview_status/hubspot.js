@@ -32,7 +32,7 @@ const Hubspot = ({ stepData, setIsError, showPreview, isError }) => {
               <Row>
                 <TitleInfo
                   secondary
-                  circleColor="#F2E335"
+                  icon={<Circle />}
                   title="Assigned to"
                   info="Owner of account"
                 />
@@ -106,6 +106,20 @@ const Notes = props => (
     css={{
       fontSize: '14px',
       marginTop: '15px'
+    }}
+    {...props}
+  />
+);
+
+const Circle = props => (
+  <div
+    css={{
+      display: 'inline-block',
+      borderRadius: '50%',
+      height: '20px',
+      width: '20px',
+      backgroundColor: '#F2E335',
+      marginRight: '5px'
     }}
     {...props}
   />
