@@ -25,7 +25,7 @@ RSpec.describe Alerts::DeliveryManager do
         score: score
       }
     end
-    let(:formatter) { Alerts::SlackFormatter.new(alert, ENV['APP_ROOT']) }
+    let(:formatter) { Alerts::SlackFormatter.new(alert) }
     let(:frequency) { double :frequency, deliver?: true, subjects: [subject_id] }
     let(:product) { create :product }
     let(:profile) { fixtures.profile(score.id) }

@@ -9,7 +9,7 @@ module Alerts
 
     NO_VALUE = '_no value found_'.freeze
 
-    def initialize(alert, app_root)
+    def initialize(alert, app_root = ENV['APP_ROOT'])
       @alert = alert
       @app_root = app_root
     end

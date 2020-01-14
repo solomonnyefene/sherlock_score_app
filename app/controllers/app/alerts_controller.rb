@@ -98,7 +98,7 @@ module App
       if alert.invalid?
         render_error status: 400, messages: alert.errors.full_messages
       else
-        formatter = Alerts::SlackFormatter.new(alert, ENV['APP_ROOT'])
+        formatter = Alerts::SlackFormatter.new(alert)
 
         subjects = get_subjects(alert)
         messages = formatter.format_messages(subjects)
