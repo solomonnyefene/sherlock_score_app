@@ -53,5 +53,15 @@ services:
     ports:
       - 11211:11211
 
+  storybook:
+    build: .
+    command: yarn run storybook:dev
+    env_file: .env
+    volumes:
+      - .:/myapp:cached
+      - node_modules:/myapp/node_modules
+    ports:
+      - 6006:6006
+
 volumes:
   node_modules:
