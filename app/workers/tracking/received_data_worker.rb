@@ -17,15 +17,15 @@ module Tracking
     sidekiq_options queue: 'background'
 
     def perform
-      Account.where(received_data: false).each do |account|
+      Account.active.no_data.each do |account|
         next unless account.products.to_a.any?(&:has_data?)
 
         InternalSegmentTracker.received_data(account.users.pluck(:email))
 
         account.update(
+          integrated_segment: true,
           received_data: true,
-          received_data_at: Time.now,
-          integrated_segment: true
+          received_data_at: Time.now
         )
       end
     end

@@ -1,18 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe Tracking::ReceivedDataWorker do
-  let(:account) { create(:account, integrated_segment: false) }
-  let(:product_a) { create(:product, account: account) }
-  let(:product_b) { create(:product, account: account) }
-  let(:user_a) { create(:user, email: 'abc@bar.com') }
-  let(:user_b) { create(:user, email: 'xyz@bar.com') }
-
-  before do
-    product_a
-    product_b
+  let!(:account_users) do
     create(:accounts_user, account: account, user: user_a)
     create(:accounts_user, account: account, user: user_b)
   end
+  let!(:product_a) { create(:product, account: account) }
+  let!(:product_b) { create(:product, account: account) }
+  let!(:subscription) { create :subscription, account: account }
+  let(:account) { create(:account, integrated_segment: false) }
+  let(:user_a) { create(:user, email: 'abc@bar.com') }
+  let(:user_b) { create(:user, email: 'xyz@bar.com') }
 
   describe '#perform' do
     before do

@@ -6,7 +6,14 @@ class Account < ApplicationRecord
 
   validates :km_account_id, presence: true
 
-  scope :active, -> { joins(:subscription).where(subscriptions: { status: :active }) }
+  scope :active, lambda {
+    includes(:subscription)
+      .where(subscriptions: { status: :trialing })
+      .where('subscriptions.trial_end > ?', Time.zone.now)
+      .or(includes(:subscription).where(subscriptions: { status: :active }))
+  }
+
+  scope :no_data, -> { where(received_data: false) }
 
   TRACKING_STATUSES = {
     active: :paid,
