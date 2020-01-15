@@ -8,7 +8,7 @@ export const EmailsModulesCard = () => {
     'Text',
     "Include a helpful message to people who haven't met activation conditions"
   );
-  const emoji = text('Emoji', 🚀);
+  const emoji = text('Emoji', '🚀');
   const linkLabel = text('Link label', 'Configure →');
 
   return (
@@ -24,5 +24,5 @@ export const EmailsModulesCard = () => {
 };
 
 export default {
-  title: 'System|Molecules|EmailsModulesCard'
+  title: 'System|Molecules|EmailModulesCard'
 };
