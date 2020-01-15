@@ -1,9 +1,13 @@
 module App
   class AlertsController < KmAuthenticatedController
     load_resource :product, parent: true
-    load_resource :alert
+    load_and_authorize_resource :alert, except: %i[index preview]
 
-    FILTER_FIELDS = %i[custom_filter score_filter activation_filter].freeze
+    FILTER_FIELDS = %i[
+      activation_filter
+      custom_filter
+      score_filter
+    ].freeze
 
     EXAMPLE_USERS = [
       {
@@ -74,13 +78,9 @@ module App
       @alerts = @product.alerts
     end
 
-    def show
-      authorize! :read, @alert
-    end
+    def show; end
 
     def create
-      authorize! :create, @alert
-
       if @alert.invalid?
         render_error status: 400, messages: @alert.errors.full_messages
       else
@@ -108,8 +108,6 @@ module App
     end
 
     def update
-      authorize! :update, @alert
-
       @alert.update(update_params)
 
       if @alert.invalid?
@@ -120,8 +118,6 @@ module App
     end
 
     def destroy
-      authorize! :destroy, @alert
-
       @alert.destroy
     end
 

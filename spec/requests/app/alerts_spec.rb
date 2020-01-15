@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe '/app/products/:product_id/alerts' do
+RSpec.describe 'AlertsController' do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
 
   let(:app_root) { ENV['APP_ROOT'] }
@@ -225,7 +225,7 @@ RSpec.describe '/app/products/:product_id/alerts' do
     end
 
     context 'preview' do
-      let(:params) do
+      let(:default_params) do
         {
           channel: 'slack',
           connection_authorization_id: connection_authorization.id,
@@ -239,14 +239,17 @@ RSpec.describe '/app/products/:product_id/alerts' do
         }
       end
 
+      before { post "#{prefix}/alerts/preview", params: params }
+
       context 'when the alert is user-scoped' do
+        let(:params) { default_params.merge(display_traits: %w[score email group_name segments]) }
         let(:scope) { 'user' }
 
-        it 'renders' do
-          post "#{prefix}/alerts/preview", params: params.merge(display_traits: %w[score email group_name segments])
-
+        it 'renders successfully' do
           expect(response.status).to eq 200
+        end
 
+        it 'renders formatted message' do
           expect(json).to eq(
             message: {
               text: "<#{app_root}/scores/#{score.id}/users/1|Example user 1> entered segment *My Custom Segment* (My score)",
@@ -270,13 +273,14 @@ RSpec.describe '/app/products/:product_id/alerts' do
       end
 
       context 'when the alert is account-scoped' do
+        let(:params) { default_params }
         let(:scope) { 'account' }
 
-        it 'renders' do
-          post "#{prefix}/alerts/preview", params: params
-
+        it 'renders successfully' do
           expect(response.status).to eq 200
+        end
 
+        it 'renders a formatted message' do
           expect(json).to eq(
             message: {
               text: "<#{app_root}/scores/#{score.id}/accounts/1|Example account 1> entered segment *My Custom Segment* (My score)",
