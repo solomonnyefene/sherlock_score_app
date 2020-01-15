@@ -3,8 +3,13 @@
 class SegmentDestination
   API_URL = 'https://platform.segmentapis.com/v1beta/'.freeze
 
-  def self.create_or_update(api_key:, source_names:, token:)
-    new(api_key: api_key, source_names: source_names, token: token).create_or_update
+  def self.create_or_update(api_key:, install_name:, source_names:, token:)
+    new(
+      api_key: api_key,
+      install_name: install_name,
+      source_names: source_names,
+      token: token
+    ).create_or_update
   end
 
   # Public: Initialize the client to allow us to make API requests
