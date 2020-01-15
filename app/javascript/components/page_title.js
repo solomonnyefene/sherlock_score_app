@@ -4,7 +4,7 @@ import classnames from 'classnames';
 import noop from 'lodash/noop';
 import AutosizeInput from 'react-input-autosize';
 
-import Badge from 'components/badge';
+import { Badges } from 'components/badges';
 import Icon from 'components/core/icon';
 import styles from './page_title.module.scss';
 
@@ -99,24 +99,6 @@ class PageTitle extends Component {
     );
   };
 
-  renderBadges = () => {
-    const { badges } = this.props;
-
-    if (!badges.length) {
-      return null;
-    }
-
-    return (
-      <div className={styles.bagdesContainer}>
-        {badges.map((props, index) => (
-          <Badge key={index} {...props}>
-            {props.text}
-          </Badge>
-        ))}
-      </div>
-    );
-  };
-
   render() {
     const { badges, editable } = this.props;
 
@@ -128,7 +110,7 @@ class PageTitle extends Component {
         {(editable || hasBadges) && (
           <div className={styles.extraContainer}>
             {this.renderEdit()}
-            {this.renderBadges()}
+            <Badges data={badges} />
           </div>
         )}
       </div>
