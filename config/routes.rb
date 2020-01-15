@@ -59,7 +59,6 @@ Rails.application.routes.draw do
 
   namespace :app, defaults: { format: :json } do
     mount Flipper::Api.app(FLIPPER) => '/gatekeeper'
-    resources :registrations, only: :create
 
     resources :products, only: :update do
       member do
@@ -77,9 +76,12 @@ Rails.application.routes.draw do
       end
 
       resources :scores, only: :index
+      resources :workflows
     end
 
     resources :plans, only: :index
+
+    resources :registrations, only: :create
 
     resources :scores, except: :index do
       resources :accounts, only: %i[index show] do

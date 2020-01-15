@@ -1,0 +1,21 @@
+{
+  activation_filter: workflow.activation_filter,
+  activation_id: workflow.activation_id,
+  channel: workflow.channel,
+  connection_authorization_id: workflow.connection_authorization_id,
+  custom_filter: workflow.custom_filter,
+  display_traits: workflow.display_traits,
+  filter_type: workflow.filter_type,
+  frequency: workflow.frequency,
+  id: workflow.id,
+  live: workflow.live,
+  name: workflow.name,
+  new_user_action: workflow.new_user_action,
+  product_id: workflow.product_id,
+  scope: workflow.scope,
+  score_filter: workflow.score_filter,
+  score_id: workflow.score_id,
+  segment_id: workflow.segment_id,
+  slack_channel_id: workflow.slack_channel_id
+}
+

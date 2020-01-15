@@ -1,9 +1,9 @@
 import currentProductStore from 'features/current_product/store';
 
 export const workflowsPath = (id = '') =>
-  `/app/products/${currentProductStore.id}/alerts/${id}`;
+  `/app/products/${currentProductStore.id}/workflows/${id}`;
 
-export const activationsCreate = score_id => `/scores/${score_id}/edit`;
+export const activationsCreate = scoreId => `/scores/${scoreId}/edit`;
 
 export const alertsPreviewPath = () =>
   `/app/products/${currentProductStore.id}/alerts/preview`;
@@ -11,8 +11,8 @@ export const alertsPreviewPath = () =>
 export const slackChannelsPath = () =>
   `/app/products/${currentProductStore.id}/slack/channels`;
 
-export const getActivationsByScoreId = score_id =>
-  `/app/scores/${score_id}/activations`;
+export const getActivationsByScoreId = scoreId =>
+  `/app/scores/${scoreId}/activations`;
 
 export const slackOauthPath = () =>
   `/app/products/${currentProductStore.id}/slack/channels`;

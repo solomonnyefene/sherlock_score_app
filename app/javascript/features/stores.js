@@ -7,6 +7,7 @@ import registrationsStore from 'features/registration/stores/stores';
 import scoresStore from 'features/score/stores/stores';
 import segmentsStore from 'features/segments/stores/segments_store';
 import traitsStore from 'features/traits/stores/traits';
+import workflowsStore from 'features/workflows/stores/workflows';
 
 export {
   activationsStore,
@@ -17,5 +18,6 @@ export {
   registrationsStore,
   scoresStore,
   segmentsStore,
-  traitsStore
+  traitsStore,
+  workflowsStore
 };

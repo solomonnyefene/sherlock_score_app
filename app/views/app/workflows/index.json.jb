@@ -1,0 +1,11 @@
+workflows.map do |workflow|
+  {
+    channel: workflow.channel,
+    filter_type: workflow.filter_type,
+    frequency: workflow.frequency,
+    id: workflow.id,
+    live: workflow.live,
+    name: workflow.name,
+    score_id: workflow.score_id
+  }
+end

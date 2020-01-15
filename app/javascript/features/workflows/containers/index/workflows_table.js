@@ -32,12 +32,12 @@ class WorkflowsTableContainer extends React.Component {
 
     return (
       <WorkflowsTable
-        workflows={data}
         loading={loading}
-        onClickItem={this.onClickItem}
-        onClickViewItem={this.onClickItem}
-        onClickToggleLive={toggleLive}
         onClickDeleteItem={deleteWorkflow}
+        onClickItem={this.onClickItem}
+        onClickToggleLive={toggleLive}
+        onClickViewItem={this.onClickItem}
+        workflows={data}
       />
     );
   }

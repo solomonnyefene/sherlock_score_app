@@ -18,10 +18,10 @@ import { track } from 'util/track';
 @observer
 class Index extends React.Component {
   static propTypes = {
-    alerts: PropTypes.array,
     deleteWorkflow: PropTypes.func,
     loading: PropTypes.bool,
-    toggleLive: PropTypes.func
+    toggleLive: PropTypes.func,
+    workflows: PropTypes.array
   };
 
   state = {
@@ -32,9 +32,9 @@ class Index extends React.Component {
   };
 
   mapWorkflows = () => {
-    const { alerts } = this.props;
+    const { workflows } = this.props;
 
-    return map(alerts, alert => {
+    return map(workflows, workflow => {
       const {
         channel,
         frequency,
@@ -43,7 +43,7 @@ class Index extends React.Component {
         name,
         slack_channel_name,
         type
-      } = alert;
+      } = workflow;
 
       return {
         channel: {
@@ -77,7 +77,7 @@ class Index extends React.Component {
   );
 
   render() {
-    const { alerts, deleteWorkflow, loading, toggleLive } = this.props;
+    const { deleteWorkflow, loading, toggleLive, workflows } = this.props;
 
     return (
       <>
@@ -87,7 +87,7 @@ class Index extends React.Component {
         />
         <div className={styles.container}>
           <Card className={styles.tableCard}>
-            {alerts.length ? (
+            {workflows.length ? (
               <WorkflowsTable
                 data={this.mapWorkflows()}
                 deleteWorkflow={deleteWorkflow}

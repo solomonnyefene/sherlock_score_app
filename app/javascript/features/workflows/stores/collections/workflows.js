@@ -3,19 +3,19 @@ import { orderBy } from 'lodash';
 import { Collection } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
-class Alerts extends Collection {
+class Workflows extends Collection {
   constructor(config = {}) {
     const endpoints = {
-      load: `/app/products/${currentProductStore.id}/alerts`
+      load: `/app/products/${currentProductStore.id}/workflows`
     };
 
     super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
-  loadAlerts() {
+  loadWorkflows() {
     return this.load();
   }
 }
 
-export default Alerts;
+export default Workflows;

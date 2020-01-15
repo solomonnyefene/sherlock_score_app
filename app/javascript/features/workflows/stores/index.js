@@ -1,3 +1,1 @@
-import { alertsStore } from './alerts';
-
-export { alertsStore };
+export { workflowsStore } from './workflows';

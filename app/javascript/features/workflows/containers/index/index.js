@@ -8,26 +8,26 @@ import { withRouter } from 'react-router-dom';
 import Index from '../../components/index';
 import api from 'api';
 import lookup from 'decorators/simple_lookup';
-import { alertsPath } from 'features/alerts/routes/helpers';
-import { slackChannelsPath } from 'features/alerts/routes/helpers';
+import {
+  slackChannelsPath,
+  workflowsPath
+} from 'features/workflows/routes/helpers';
 import { track } from 'util/track';
 
-const path = () => {
-  return alertsPath();
-};
+const path = () => workflowsPath();
 
 const shouldUpdate = (prevProps, props) =>
   prevProps.product.id !== props.product.id;
 
 const stores = {
-  alertsStore: 'alertsStore'
+  workflowsStore: 'workflowsStore'
 };
 
 @withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
-class Alerts extends React.Component {
+class Workflows extends React.Component {
   constructor(props) {
     super(props);
 
@@ -39,16 +39,16 @@ class Alerts extends React.Component {
 
   componentDidMount() {
     this.fetchData();
-    track('Alerts list viewed');
+    track('Workflows list viewed');
   }
 
   fetchData = () => {
-    const { alertsStore } = this.props;
+    const { workflowsStore } = this.props;
 
     this.setState({ loading: true });
 
-    return alertsStore.alerts
-      .loadAlerts()
+    return workflowsStore.workflows
+      .loadWorkflows()
       .then(() => fetch(slackChannelsPath()))
       .then(response => response.json())
       .then(({ channels }) => {
@@ -60,46 +60,46 @@ class Alerts extends React.Component {
       .catch();
   };
 
-  toggleLive = alert => (id, live) => {
+  toggleLive = workflow => (id, live) => {
     return api
-      .put(alertsPath(id), { live })
+      .put(workflowsPath(id), { live })
       .then(() => this.props.reload())
       .then(() => {
-        const bodyTrack = this.getBodyTrack(alert);
-        track(live ? 'Alert set live' : 'Alert paused', bodyTrack);
+        const bodyTrack = this.getBodyTrack(workflow);
+        track(live ? 'Workflow set live' : 'Workflow paused', bodyTrack);
       });
   };
 
-  getBodyTrack = alert => ({
-    'Alert name': alert.name,
-    'Delivery type': alert.channel.type,
-    'Alert type': alert.trigger.type,
-    Frequency: alert.frequency.type
+  getBodyTrack = workflow => ({
+    'Workflow name': workflow.name,
+    'Delivery type': workflow.channel.type,
+    'Workflow type': workflow.trigger.type,
+    Frequency: workflow.frequency.type
   });
 
-  deleteAlert = alert => id => {
+  deleteWorkflow = workflow => id => {
     return api
-      .delete(alertsPath(id))
+      .delete(workflowsPath(id))
       .then(() => this.props.reload())
       .then(() => {
-        const bodyTrack = this.getBodyTrack(alert);
-        track('Alert deleted', bodyTrack);
+        const bodyTrack = this.getBodyTrack(workflow);
+        track('Workflow deleted', bodyTrack);
       });
   };
 
-  mapAlerts = () => {
+  mapWorkflows = () => {
     const { slackChannels } = this.state;
 
     const { lookup } = this.props;
 
-    return map(lookup, alert => {
-      const { slack_channel_id: slackId } = alert;
+    return map(lookup, workflow => {
+      const { slack_channel_id: slackId } = workflow;
 
       const channel = find(slackChannels, { id: slackId });
       const channelName = (channel && channel.name) || slackId;
 
       return {
-        ...alert,
+        ...workflow,
         slack_channel_name: channelName
       };
     });
@@ -107,18 +107,17 @@ class Alerts extends React.Component {
 
   render() {
     const { loading } = this.state;
-
-    const alerts = this.mapAlerts();
+    const workflows = this.mapWorkflows();
 
     return (
       <Index
-        alerts={alerts}
-        deleteAlert={this.deleteAlert}
+        deleteWorkflow={this.deleteWorkflow}
         loading={loading}
         toggleLive={this.toggleLive}
+        workflows={workflows}
       />
     );
   }
 }
 
-export default Alerts;
+export default Workflows;
