@@ -344,7 +344,10 @@ class Router extends Component {
           path="/my-account/profile"
           render={() => <MyAccount.Profile />}
         />
-        <Route path="/my-account/team" render={() => <MyAccount.Team />} />
+        <Route
+          path="/my-account/team"
+          render={() => <MyAccount.Team account={account} />}
+        />
         <Route
           path="/my-account/billing"
           render={() => (

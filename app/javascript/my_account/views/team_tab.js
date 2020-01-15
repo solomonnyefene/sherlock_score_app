@@ -1,12 +1,12 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import Table from 'components/table/simple';
-import lookup from 'decorators/lookup';
-import styles from './tabs.module.scss';
-import cx from 'classnames';
+import React, { useState, useContext, useEffect } from 'react';
 import moment from 'moment';
+
+import Header from '../components/header';
+import Table from 'components/table/simple';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
 import api from 'api';
+import to from 'util/to';
+import { UserContext } from '../../index';
 
 const COLUMNS = ({ showActions, update, destroy }) => [
   {
@@ -42,7 +42,7 @@ const COLUMNS = ({ showActions, update, destroy }) => [
           id: 'actions',
           name: 'Actions',
           type: 'actions',
-          render: ({ role, id, type }) => ({
+          render: ({ role, id }) => ({
             actions: [
               {
                 value: 'revoke_team',
@@ -63,125 +63,145 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     : [])
 ];
 
-@lookup({
-  id: 'team',
-  loader: 'Loading...',
-  path: ({ account }) => `/accounts/${account.id}/accounts_users`
-})
-class TeamTab extends Component {
-  static propTypes = {
-    account: PropTypes.object.isRequired,
-    accountsUsers: PropTypes.array.isRequired
-  };
+const TeamTab = ({ account }) => {
+  const [accountsUsers, setAccountsUsers] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const user = useContext(UserContext);
 
-  static contextTypes = {
-    user: PropTypes.object.isRequired
-  };
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await api.get(`/accounts/${account.id}/accounts_users`);
 
-  state = {
-    showModal: false
-  };
+      setAccountsUsers([...response.accounts_users]);
+    };
 
-  _showModal = () => {
-    this.setState({ showModal: true });
-  };
+    fetchData();
+  }, [account.id]);
 
-  _hideModal() {
-    this.setState({ showModal: false });
-  }
+  const deleteMember = async (userId, role) => {
+    const owners = accountsUsers.filter(account => account.role === 'owner');
 
-  _renderModal = () => {
-    return (
-      <InviteTeamMemberModal
-        onClose={() => this._hideModal()}
-        onSubmit={(cardToken, coupon) => this._handleInvite()}
-      />
-    );
-  };
-
-  _updateRole = (user_id, role) => {
-    const {
-      account,
-      team: { refetch, data: teamData }
-    } = this.props;
-    const owners = teamData.accountsUsers.filter(au => au.role === 'Owner');
-
-    // Don't allow the only owner to be dropped.
-    if (role === 'member' && owners.length < 2) {
-      alert('Cannot remove the only owner on this account.');
-      return;
+    if (role === 'owner' && owners.length === 1) {
+      return alert('Cannot remove the only owner on this account.');
     }
 
-    // Send the request.
-    api
-      .put(`/accounts/${account.id}/accounts_users`, {
+    const [, err] = await to(
+      api.delete(`/accounts/${account.id}/accounts_users?user_id=${userId}`)
+    );
+
+    if (err) {
+      console.error(err);
+      return alert("There was an error updating the user's role.");
+    }
+    window.location.reload();
+  };
+
+  const updateRole = async (user_id, role) => {
+    const owners = accountsUsers.filter(({ role }) => role === 'owner');
+
+    if (role === 'member' && owners.length === 1) {
+      return alert('Cannot remove the only owner on this account.');
+    }
+
+    const [, err] = await to(
+      api.put(`/accounts/${account.id}/accounts_users`, {
         role,
         user_id
       })
-      .then(() => window.location.reload())
-      .catch(err => {
-        console.error(err);
-        alert("There was an error updating the user's role.");
-      });
-  };
+    );
 
-  _deleteMember = (userId, role) => {
-    const {
-      account,
-      team: { refetch, data: teamData }
-    } = this.props;
-    const owners = teamData.accountsUsers.filter(au => au.role === 'Owner');
-
-    // Don't allow the only owner to be dropped.
-    if (role === 'Owner' && owners.length < 2) {
-      alert('Cannot remove the only owner on this account.');
-      return;
+    if (err) {
+      console.error(err);
+      return alert("There was an error updating the user's role.");
     }
-
-    // Send the request.
-    api
-      .delete(`/accounts/${account.id}/accounts_users?user_id=${userId}`)
-      .then(() => window.location.reload())
-      .catch(err => {
-        console.error(err);
-        alert("There was an error updating the user's role.");
-      });
+    window.location.reload();
   };
 
-  render() {
-    const { showModal } = this.state;
-    const { accountsUsers = [] } = this.props.team.data;
-    const { user } = this.context;
-    const showActions = user.role === 'owner';
+  const showActions = user.role === 'owner';
 
-    return (
-      <div className={cx(styles.container, styles.noPadding)}>
-        <h2 style={{ marginLeft: '20px' }} className={styles.header}>
+  return (
+    <>
+      <Header />
+      <Container>
+        <Heading>
           Members
-          <span className={styles.inviteContainer}>
-            <a className={styles.inviteButton} onClick={this._showModal}>
+          <InviteContainer>
+            <InviteButton onClick={() => setShowModal(true)}>
               Invite Members
-            </a>
-          </span>
-        </h2>
-        <Table
-          columns={COLUMNS({
-            showActions,
-            update: this._updateRole,
-            destroy: this._deleteMember
-          })}
-          data={accountsUsers}
-        />
+            </InviteButton>
+          </InviteContainer>
+        </Heading>
+        {accountsUsers ? (
+          <Table
+            columns={COLUMNS({
+              showActions,
+              update: updateRole,
+              destroy: deleteMember
+            })}
+            data={accountsUsers}
+          />
+        ) : (
+          'Loading...'
+        )}
         {showModal && (
           <InviteTeamMemberModal
-            accountId={this.props.account.id}
-            refetch={this.props.team.refetch}
-            onClose={() => this._hideModal()}
+            accountId={account.id}
+            refetch={accountsUsers.refetch}
+            onClose={() => setShowModal(false)}
           />
         )}
-      </div>
-    );
-  }
-}
+      </Container>
+    </>
+  );
+};
+
+const Heading = props => (
+  <h2
+    css={{
+      margin: '20px 0',
+      fontSize: '1.2em',
+      marginLeft: '20px'
+    }}
+    {...props}
+  />
+);
+
+const Container = props => (
+  <div
+    css={{
+      background: '#ffffff',
+      border: '1px solid #dddddd',
+      borderRadius: '5px',
+      margin: '25px',
+      padding: 0
+    }}
+    {...props}
+  />
+);
+
+const InviteButton = props => (
+  <a
+    css={{
+      marginRight: '20px',
+      padding: '8px 15px',
+      borderColor: '#39C99C',
+      backgroundColor: '#39C99C',
+      color: '#ffffff',
+      fontSize: '16px',
+      cursor: 'pointer',
+      borderRadius: '5px'
+    }}
+    {...props}
+  />
+);
+
+const InviteContainer = props => (
+  <span
+    css={{
+      float: 'right'
+    }}
+    {...props}
+  />
+);
 
 export default TeamTab;
