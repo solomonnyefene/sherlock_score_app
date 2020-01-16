@@ -1,4 +1,4 @@
-FROM ruby:2.6-alpine3.9
+FROM ruby:2.6.5-alpine3.11
 
 RUN apk add -U --no-cache \
     bash \
