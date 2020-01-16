@@ -1,8 +1,7 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import styles from './tabs.module.scss';
+import React, { useState, useEffect, useRef } from 'react';
 import ButtonGroup from 'components/core/button_group';
 import StripeModal from 'modals/stripe_modal';
+import Header from '../components/header';
 import Notice from 'components/core/notice';
 import { fetchPlans } from '../../lib/plans';
 import api from 'api';
@@ -39,57 +38,51 @@ const mrr = {
   sherlock_annual: 399
 };
 
-class PlansTab extends Component {
-  state = {
-    selected: OPTIONS[0],
-    showModal: false,
-    planId: null,
-    plans: { annual: [], monthly: [] }
-  };
+const planColors = {
+  Watson: '#4a90e1',
+  Mycroft: '#AC59BF',
+  Sherlock: '#E6455A'
+};
 
-  static contextTypes = {
-    account: PropTypes.shape({
-      id: PropTypes.number.isRequired
-    }).isRequired,
-    subscription: PropTypes.shape({
-      status: PropTypes.string.isRequired
-    }).isRequired
-  };
+const PlansTab = props => {
+  const [selected, setSelected] = useState(OPTIONS[0]);
+  const [showModal, setShowModal] = useState(false);
+  const [planId, setPlanId] = useState(null);
+  const [plans, setPlans] = useState({ annual: [], monthly: [] });
+  const noticeRef = useRef(null);
 
-  componentDidMount() {
-    this._fetchPlans();
-  }
+  useEffect(() => {
+    const getPlans = async () => {
+      const plans = await fetchPlans();
+      setPlans({ ...plans });
+    };
+    getPlans();
+  }, []);
 
-  _fetchPlans = async () => {
-    const plans = await fetchPlans();
-    this.setState({ plans });
-  };
-
-  _upgradePlan(planId) {
+  const upgradePlan = planId => {
     const {
       subscription: { status }
-    } = this.context;
+    } = props;
 
     if (status === 'trialing') {
-      this._showModal(planId);
+      openModal(planId);
     } else {
-      this._updateSubscription(planId);
+      updateSubscription(planId);
     }
-  }
+  };
 
-  _createCustomer(cardToken) {
-    const { account } = this.context;
+  const createCustomer = cardToken => {
+    const { account } = props;
     const params = {
       stripe_card_id: cardToken.id,
       last_four: cardToken.card.last4
     };
 
     return api.post(`/accounts/${account.id}/customer`, params);
-  }
+  };
 
-  _createSubscription(coupon) {
-    const { planId } = this.state;
-    const { account } = this.context;
+  const createSubscription = coupon => {
+    const { account } = props;
 
     if (planId) {
       api
@@ -103,18 +96,18 @@ class PlansTab extends Component {
               'Plan name': planId,
               MRR: mrr[planId]
             });
-            this._renderSuccess('Account updated!');
+            renderSuccess('Account updated!');
             setTimeout(() => window.location.reload(), 1000); // :(
           } else {
-            this._renderError();
+            renderError();
           }
-          this._hideModal();
+          closeModal();
         });
     }
-  }
+  };
 
-  _updateSubscription(planId) {
-    const { account } = this.context;
+  const updateSubscription = planId => {
+    const { account } = props;
 
     if (planId) {
       api
@@ -122,100 +115,187 @@ class PlansTab extends Component {
           plan_id: planId
         })
         .then(({ status }) => {
-          status === 200
-            ? this._renderSuccess('Account updated!')
-            : this._renderError();
-          this._hideModal();
+          status === 200 ? renderSuccess('Account updated!') : renderError();
+          closeModal();
         });
     }
-  }
+  };
 
-  _showModal(planId) {
-    this.setState({ showModal: true, planId });
-  }
+  const openModal = planId => {
+    setShowModal(true);
+    setPlanId(planId);
+  };
 
-  _hideModal() {
-    this.setState({ showModal: false, planId: null });
-  }
+  const closeModal = () => {
+    setShowModal(false);
+    setPlanId(null);
+  };
 
-  _handleSubmit(cardToken, coupon) {
+  const handleSubmit = (cardToken, coupon) => {
     if (cardToken.error) {
-      this._renderError();
+      renderError();
     } else {
-      this._createCustomer(cardToken).then(
-        () => this._createSubscription(coupon),
-        () => this._renderError()
+      createCustomer(cardToken).then(
+        () => createSubscription(coupon),
+        () => renderError()
       );
     }
-  }
+  };
 
-  _renderSuccess(message) {
-    this._notice.show(message, 'success');
-  }
+  const renderSuccess = message => {
+    noticeRef.current.show(message, 'success');
+  };
 
-  _renderError(message = DEFAULT_ERROR) {
-    this._notice.show(message, 'error');
-  }
+  const renderError = (message = DEFAULT_ERROR) => {
+    noticeRef.current.show(message, 'error');
+  };
 
-  _renderModal() {
+  const renderModal = () => {
     return (
       <StripeModal
-        onClose={() => this._hideModal()}
-        onSubmit={(cardToken, coupon) => this._handleSubmit(cardToken, coupon)}
+        onClose={() => closeModal()}
+        onSubmit={(cardToken, coupon) => handleSubmit(cardToken, coupon)}
       />
     );
-  }
+  };
 
-  _renderTile({ name, cost, features, period, stripe_plan_id }) {
+  const renderTile = ({ name, cost, features, period, stripe_plan_id }) => {
     return (
-      <li key={name} className={styles.tile}>
-        <p className={styles.planName}>{name}</p>
-        <h2 className={styles.price}>{cost}</h2>
-        <h2 className={styles.tiny}>per {period}</h2>
-        <ul className={styles.features}>
+      <Tile key={name}>
+        <PlanName background={planColors[name]}>{name}</PlanName>
+        <Price>{cost}</Price>
+        <Tiny>per {period}</Tiny>
+        <Features>
           {features.map((feature, index) => (
-            <li key={index} className={styles.feature}>
-              {feature}
-            </li>
+            <Feature key={index}>{feature}</Feature>
           ))}
           <li>
-            <button
-              className={styles.primaryButton}
-              onClick={() => this._upgradePlan(stripe_plan_id)}
-            >
+            <PrimaryButton onClick={() => upgradePlan(stripe_plan_id)}>
               Choose plan
-            </button>
+            </PrimaryButton>
           </li>
-        </ul>
-      </li>
+        </Features>
+      </Tile>
     );
-  }
+  };
 
-  render() {
-    const { plans, selected, showModal } = this.state;
-    const tiles = plans[selected.key];
+  const tiles = plans[selected.key];
 
-    return (
-      <div className={styles.container}>
-        <Notice ref={notice => (this._notice = notice)} />
-        <div className={styles.center}>
-          <div className={styles.buttonGroup}>
+  return (
+    <>
+      <Header />
+      <Container>
+        <Notice ref={noticeRef} />
+        <Center>
+          <ButtonContainer>
             <ButtonGroup
               type="toggle"
               buttonSize="medium"
               options={OPTIONS}
               selected={selected.key}
-              onClick={newValue => this.setState({ selected: newValue })}
+              onClick={newValue => setSelected(newValue)}
             />
-          </div>
-          <ul className={styles.tiles}>
-            {tiles.map(tile => this._renderTile(tile))}
-          </ul>
-        </div>
-        {showModal && this._renderModal()}
-      </div>
-    );
-  }
-}
+          </ButtonContainer>
+          <Tiles>{tiles.map(tile => renderTile(tile))}</Tiles>
+        </Center>
+        {showModal && renderModal()}
+      </Container>
+    </>
+  );
+};
+
+const Container = props => (
+  <div
+    css={{
+      background: '#fff',
+      border: '1px solid #dddddd',
+      borderRadius: '5px',
+      margin: '25px',
+      padding: '20px 50px 50px',
+      '&.noPadding': {
+        padding: '0 !important'
+      }
+    }}
+    {...props}
+  />
+);
+
+const Center = props => <div css={{ textAlign: 'center' }} {...props} />;
+
+const ButtonContainer = props => (
+  <div css={{ paddingTop: '50px' }} {...props} />
+);
+
+const Tiles = props => <ul css={{ marginTop: '20px' }} {...props} />;
+
+const Tile = props => (
+  <div
+    css={{
+      margin: '0 10px',
+      padding: '0 0 20px',
+      display: 'inline-block',
+      width: '250px',
+      border: '1px solid #dddddd',
+      verticalAlign: 'top',
+      borderRadius: '4px'
+    }}
+    {...props}
+  />
+);
+const PlanName = props => (
+  <p
+    css={{
+      padding: '10px',
+      color: '#fff',
+      backgroundColor: props.background || '#fff'
+    }}
+    {...props}
+  />
+);
+const Price = props => (
+  <h2
+    css={{
+      marginTop: '20px',
+      fontWeight: 'bold',
+      fontSize: '2em'
+    }}
+    {...props}
+  />
+);
+const Tiny = props => (
+  <h2
+    css={{
+      fontSize: '0.7em',
+      fontWeight: 'normal',
+      marginBottom: '20px'
+    }}
+    {...props}
+  />
+);
+const Features = props => (
+  <ul
+    css={{
+      borderTop: '1px solid #dddddd',
+      padding: '10px 20px'
+    }}
+    {...props}
+  />
+);
+const Feature = props => <li css={{ lineHeight: '1.7em' }} {...props} />;
+const PrimaryButton = props => (
+  <button
+    css={{
+      padding: '10px 15px',
+      borderRadius: '4px',
+      border: '1px solid #dddddd',
+      marginTop: '10px',
+      cursor: 'pointer',
+      backgroundColor: '#5ec29f',
+      color: '#ffffff',
+      width: '100%'
+    }}
+    {...props}
+  />
+);
 
 export default PlansTab;

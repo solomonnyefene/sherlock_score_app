@@ -354,7 +354,12 @@ class Router extends Component {
             <MyAccount.Billing account={account} subscription={subscription} />
           )}
         />
-        <Route path="/my-account/plans" render={() => <MyAccount.Plans />} />
+        <Route
+          path="/my-account/plans"
+          render={() => (
+            <MyAccount.Plans account={account} subscription={subscription} />
+          )}
+        />
         {/* TODO: Make page */}
         <Route path="*" component={() => <div>Page not found</div>} />
       </Switch>
