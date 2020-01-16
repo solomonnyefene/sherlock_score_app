@@ -1,13 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { useHistory } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import SlackLogo from 'features/alerts/assets/slack';
 import HubspotLogo from 'features/workflows/assets/hubspot';
 import PageTitle from 'components/page_title';
 import Button from 'features/emails/components/index/button';
-import Info from 'features/emails/components/index/info';
-import { css } from 'components/styling';
+import Subheading from 'components/subheading';
 
 const WorkflowCard = ({
   id,
@@ -19,7 +18,6 @@ const WorkflowCard = ({
   onClickDeleteItem,
   onClickToggleLive
 }) => {
-  const history = useHistory();
   const badges = [
     {
       text: live ? 'Live' : 'Paused',
@@ -47,20 +45,26 @@ const WorkflowCard = ({
     <Container>
       <MainContainer>
         <TitleContainer>
-          <span onClick={() => history.push(`/workflows/${id}`)}>
+          <Link to={`/workflows/${id}`}>
             <PageTitle clickable value={name} badges={badges} />
-          </span>
+          </Link>
           <Subtitle>Score Profile: Trial accounts</Subtitle>
         </TitleContainer>
         <InfoContainer>
-          <Info
-            title="Connection"
-            value={connection}
-            icon={<SlackIcon icon={Channel[connection]} />}
-            titleColor="#ACACAC"
-          />
-          <Info title="Trigger" value={trigger} titleColor="#ACACAC" />
-          <Info title="Action" value={action} titleColor="#ACACAC" />
+          <div>
+            <InfoTitle>Connection</InfoTitle>
+            <InfoText>
+              <ConnectionIcon icon={Channel[connection]} /> {connection}
+            </InfoText>
+          </div>
+          <div>
+            <InfoTitle>Trigger</InfoTitle>
+            <InfoText>{trigger}</InfoText>
+          </div>
+          <div>
+            <InfoTitle>Action</InfoTitle>
+            <InfoText>{action}</InfoText>
+          </div>
         </InfoContainer>
       </MainContainer>
       <Button label="More" options={moreActions} />
@@ -101,33 +105,36 @@ const Container = props => (
 
 const MainContainer = props => (
   <div
-    css={css`
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex: 1;
-      max-width: 60%;
-    `}
+    css={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      flex: '1',
+      maxWidth: '60%'
+    }}
     {...props}
   />
 );
 
 const TitleContainer = props => (
   <div
-    css={css`
-      min-width: 380px;
-      margin-right: 60px;
-    `}
+    css={{
+      minWidth: '380px',
+      marginRight: '60px'
+    }}
     {...props}
   />
 );
 
 const InfoContainer = props => (
   <div
-    css={css`
-      display: grid;
-      grid-template-columns: repeat(3, 180px);
-    `}
+    css={{
+      display: 'grid',
+      gridTemplateColumns: 'repeat(3, 180px)',
+      '> div': {
+        padding: '8px'
+      }
+    }}
     {...props}
   />
 );
@@ -143,19 +150,33 @@ const Subtitle = props => (
   />
 );
 
-const SlackIcon = props => (
+const ConnectionIcon = props => (
   <span
-    css={css`
-      > svg {
-        width: 25px;
-        margin-right: 10px;
-        vertical-align: middle;
+    css={{
+      '> svg': {
+        width: '25px',
+        marginRight: '10px',
+        verticalAlign: 'middle'
       }
-    `}
+    }}
     {...props}
   >
     {props.icon}
   </span>
 );
 
+const InfoTitle = props => (
+  <Subheading
+    css={{
+      color: '#ACACAC',
+      fontSize: '14px',
+      marginBottom: '16px',
+      marginTop: '0',
+      fontWeight: 'normal'
+    }}
+    {...props}
+  />
+);
+
+const InfoText = props => <Subheading css={{ margin: '0' }} {...props} />;
 export default WorkflowCard;
