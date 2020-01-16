@@ -1,11 +1,9 @@
 import React from 'react';
 
-const Info = ({ title, value, icon, titleColor }) => (
+const Info = ({ title, value }) => (
   <Container>
-    <Title color={titleColor}>{title}</Title>
-    <Value>
-      {icon} {value}
-    </Value>
+    <Title>{title}</Title>
+    <Value>{value}</Value>
   </Container>
 );
 
@@ -24,8 +22,7 @@ const Title = props => (
   <span
     css={{
       fontSize: '14px',
-      marginBottom: '16px',
-      color: props.color || 'black'
+      marginBottom: '16px'
     }}
     {...props}
   />
