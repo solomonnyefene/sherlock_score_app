@@ -7,7 +7,7 @@ import { observer } from 'mobx-react';
 
 import LoadingTable from 'components/loading/table';
 import PageTitle from 'components/page_title';
-import styles from './workflows_table.module.scss';
+import styles from './workflows_cards.module.scss';
 import { IconText, Actions } from 'components/new_table/cells';
 import { numeric } from 'util/format';
 import Card from './card';
