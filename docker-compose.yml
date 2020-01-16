@@ -35,7 +35,7 @@ services:
     tmpfs:
       - /myapp/tmp/pids
     volumes:
-      - .:/myapp:cached
+      - .:/myapp
       - node_modules:/myapp/node_modules
 
   webpacker:
@@ -43,7 +43,7 @@ services:
     command: bin/webpack-dev-server
     env_file: .env
     volumes:
-      - .:/myapp:cached
+      - .:/myapp
       - node_modules:/myapp/node_modules
     ports:
       - 3035:3035
@@ -58,7 +58,7 @@ services:
     command: yarn run storybook:dev
     env_file: .env
     volumes:
-      - .:/myapp:cached
+      - .:/myapp
       - node_modules:/myapp/node_modules
     ports:
       - 6006:6006
