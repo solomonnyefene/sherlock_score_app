@@ -6,7 +6,6 @@ import { observer } from 'mobx-react';
 import { Link } from 'react-router-dom';
 
 import Button from 'components/button_with_icon';
-import Card from 'components/card';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import WorkflowsTable from 'features/workflows/containers/index/workflows_table';
@@ -74,28 +73,26 @@ class Index extends React.Component {
           title={<PageTitle value="Workflows" />}
         />
         <div className={styles.container}>
-          <Card className={styles.tableCard}>
-            {workflows.length ? (
-              <WorkflowsTable
-                data={this.mapWorkflows()}
-                deleteWorkflow={deleteWorkflow}
-                loading={loading}
-                toggleLive={toggleLive}
-              />
-            ) : (
-              !loading && (
-                <div className={styles.emptyContainer}>
-                  <div className={styles.title}>
-                    You don't have any workflows yet
-                  </div>
-                  <div className={styles.subtitle}>
-                    Get real-time and daily notifications on key events
-                  </div>
-                  <NewButton />
+          {workflows.length ? (
+            <WorkflowsTable
+              data={this.mapWorkflows()}
+              deleteWorkflow={deleteWorkflow}
+              loading={loading}
+              toggleLive={toggleLive}
+            />
+          ) : (
+            !loading && (
+              <div className={styles.emptyContainer}>
+                <div className={styles.title}>
+                  You don't have any workflows yet
                 </div>
-              )
-            )}
-          </Card>
+                <div className={styles.subtitle}>
+                  Get real-time and daily notifications on key events
+                </div>
+                <NewButton />
+              </div>
+            )
+          )}
         </div>
       </>
     );

@@ -4,7 +4,7 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 import noop from 'lodash/noop';
 
-import WorkflowsTable from 'features/workflows/components/index/workflows_table';
+import WorkflowsCards from 'features/workflows/components/index/workflows_cards';
 
 @withRouter
 @observer
@@ -31,7 +31,8 @@ class WorkflowsTableContainer extends React.Component {
     const { data, loading, toggleLive, deleteWorkflow } = this.props;
 
     return (
-      <WorkflowsTable
+      <WorkflowsCards
+        workflows={data}
         loading={loading}
         onClickDeleteItem={deleteWorkflow}
         onClickItem={this.onClickItem}

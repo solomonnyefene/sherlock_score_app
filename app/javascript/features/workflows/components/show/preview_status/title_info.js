@@ -1,10 +1,10 @@
 import React from 'react';
 
-const TitleInfo = ({ title, info, bold, secondary, circleColor }) => (
+const TitleInfo = ({ title, info, bold, secondary, icon }) => (
   <Container>
     <Title bold={bold}>{title}</Title>
     <Info secondary={secondary}>
-      {circleColor && <Circle color={circleColor} />} {info}
+      {icon} {info}
     </Info>
   </Container>
 );
