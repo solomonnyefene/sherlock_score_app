@@ -5,11 +5,11 @@ import noop from 'lodash/noop';
 import { observer } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 
-import WorkflowsTable from 'features/workflows/containers/index/workflows_table';
 import Button from 'components/button_with_icon';
 import Card from 'components/card';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
+import WorkflowsTable from 'features/workflows/containers/index/workflows_table';
 import styles from './index.module.scss';
 import { LABEL_TRIGGER_TYPES } from 'features/workflows/constants';
 import { track } from 'util/track';
@@ -19,16 +19,16 @@ import { track } from 'util/track';
 class Index extends React.Component {
   static propTypes = {
     alerts: PropTypes.array,
+    deleteWorkflow: PropTypes.func,
     loading: PropTypes.bool,
-    toggleLive: PropTypes.func,
-    deleteWorkflow: PropTypes.func
+    toggleLive: PropTypes.func
   };
 
   state = {
-    workflows: [],
+    deleteWorkflow: noop,
     loading: false,
     toggleLive: noop,
-    deleteWorkflow: noop
+    workflows: []
   };
 
   mapWorkflows = () => {
@@ -36,30 +36,30 @@ class Index extends React.Component {
 
     return map(alerts, alert => {
       const {
-        id,
-        name,
-        live,
-        type,
         channel,
         frequency,
-        slack_channel_name
+        id,
+        live,
+        name,
+        slack_channel_name,
+        type
       } = alert;
 
       return {
-        id,
-        name,
-        live,
         channel: {
           type: channel,
           label: channel === 'slack' ? `#${slack_channel_name}` : ''
         },
-        trigger: {
-          type,
-          label: LABEL_TRIGGER_TYPES[type]
-        },
         frequency: {
           type: frequency,
           label: frequency
+        },
+        id,
+        live,
+        name,
+        trigger: {
+          type,
+          label: LABEL_TRIGGER_TYPES[type]
         }
       };
     });
@@ -77,7 +77,7 @@ class Index extends React.Component {
   );
 
   render() {
-    const { alerts, loading, toggleLive, deleteWorkflow } = this.props;
+    const { alerts, deleteWorkflow, loading, toggleLive } = this.props;
 
     return (
       <>
@@ -89,10 +89,10 @@ class Index extends React.Component {
           <Card className={styles.tableCard}>
             {alerts.length ? (
               <WorkflowsTable
-                loading={loading}
                 data={this.mapWorkflows()}
-                toggleLive={toggleLive}
                 deleteWorkflow={deleteWorkflow}
+                loading={loading}
+                toggleLive={toggleLive}
               />
             ) : (
               !loading && (

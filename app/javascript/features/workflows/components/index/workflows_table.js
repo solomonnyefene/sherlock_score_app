@@ -1,16 +1,16 @@
-import React from 'react';
 import PropTypes from 'prop-types';
-import { observer } from 'mobx-react';
+import React from 'react';
 import noop from 'lodash/noop';
 import upperFirst from 'lodash/upperFirst';
 import { getIcon } from '../../util';
+import { observer } from 'mobx-react';
 
-import styles from './workflows_table.module.scss';
-import { numeric } from 'util/format';
-import Table from 'components/new_table';
-import PageTitle from 'components/page_title';
 import LoadingTable from 'components/loading/table';
+import PageTitle from 'components/page_title';
+import Table from 'components/new_table';
+import styles from './workflows_table.module.scss';
 import { IconText, Actions } from 'components/new_table/cells';
+import { numeric } from 'util/format';
 
 const getFrequencyText = type => {
   switch (type) {
@@ -24,38 +24,35 @@ const getFrequencyText = type => {
 @observer
 class WorkflowsTable extends React.Component {
   static propTypes = {
-    workflows: PropTypes.array.isRequired,
     loading: PropTypes.bool,
+    onClickDeleteItem: PropTypes.func,
     onClickItem: PropTypes.func,
-    onClickViewItem: PropTypes.func,
     onClickToggleLive: PropTypes.func,
-    onClickDeleteItem: PropTypes.func
+    onClickViewItem: PropTypes.func,
+    workflows: PropTypes.array.isRequired
   };
 
   static defaultProps = {
     loading: false,
+    onClickDeleteItem: noop,
     onClickItem: noop,
-    onClickViewItem: noop,
     onClickToggleLive: noop,
-    onClickDeleteItem: noop
+    onClickViewItem: noop
   };
 
   getColumns = () => {
     const {
+      onClickDeleteItem,
       onClickItem,
-      onClickViewItem,
       onClickToggleLive,
-      onClickDeleteItem
+      onClickViewItem
     } = this.props;
 
     return [
       {
         id: 'name',
-        name: 'Name',
-        type: 'title',
-        width: 400,
-        show: true,
         accessor: row => row.name,
+        name: 'Name',
         render: ({ row: { _original } }) => {
           const { id, name, live } = _original;
 
@@ -74,30 +71,30 @@ class WorkflowsTable extends React.Component {
               <PageTitle small clickable value={name} badges={badges} />
             </div>
           );
-        }
+        },
+        show: true,
+        type: 'title',
+        width: 400
       },
       {
         id: 'channel',
-        name: 'Channel',
-        type: 'icontext',
-        width: 200,
-        show: true,
         accessor: row => row.name,
+        name: 'Channel',
         render: ({ row: { _original } }) => {
           const {
             channel: { type, label }
           } = _original;
 
           return <IconText text={label} icon={getIcon.channel(type)} />;
-        }
+        },
+        show: true,
+        type: 'icontext',
+        width: 200
       },
       {
         id: 'trigger',
-        name: 'Trigger',
-        type: 'icontext',
-        width: 200,
-        show: true,
         accessor: row => row.trigger.label,
+        name: 'Trigger',
         render: ({ row: { _original } }) => {
           const {
             trigger: { type, label }
@@ -106,15 +103,15 @@ class WorkflowsTable extends React.Component {
           return (
             <IconText text={label} icon={<getIcon.Component type={type} />} />
           );
-        }
+        },
+        show: true,
+        type: 'icontext',
+        width: 200
       },
       {
         id: 'frequency',
-        name: 'Frequency',
-        type: 'icontext',
-        width: 200,
-        show: true,
         accessor: row => row.frequency.label,
+        name: 'Frequency',
         render: ({ row: { _original } }) => {
           const {
             frequency: { type }
@@ -126,16 +123,15 @@ class WorkflowsTable extends React.Component {
               icon={<getIcon.Component type={type} />}
             />
           );
-        }
+        },
+        show: true,
+        type: 'icontext',
+        width: 200
       },
       {
         id: 'actions',
-        name: '',
-        type: 'input',
-        width: '100%',
-        show: true,
-        sortable: false,
         accessor: row => row.id,
+        name: '',
         render: ({ row: { _original } }) => {
           const { id, live } = _original;
 
@@ -158,7 +154,11 @@ class WorkflowsTable extends React.Component {
           ];
 
           return <Actions actions={actions} />;
-        }
+        },
+        show: true,
+        sortable: false,
+        type: 'input',
+        width: '100%'
       }
     ];
   };
@@ -181,19 +181,19 @@ class WorkflowsTable extends React.Component {
     }
 
     return (
-      <div>
+      <>
         <Table
-          data={workflows}
-          total={length}
           columns={this.getColumns()}
-          sortable={false}
-          showPagination={false}
-          pageSize={length}
-          title={`${numeric(length)} workflows`}
-          getTdProps={this.getCellStyling}
+          data={workflows}
           getTableProps={this.getTableStyling}
+          getTdProps={this.getCellStyling}
+          pageSize={length}
+          showPagination={false}
+          sortable={false}
+          title={`${numeric(length)} workflows`}
+          total={length}
         />
-      </div>
+      </>
     );
   }
 }

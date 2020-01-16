@@ -1,12 +1,12 @@
 import React from 'react';
-import { observer } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import { withRouter } from 'react-router-dom';
-import map from 'lodash/map';
 import find from 'lodash/find';
+import map from 'lodash/map';
+import { injectStores } from 'lib/stores';
+import { observer } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
-import api from 'api';
 import Index from '../../components/index';
+import api from 'api';
 import lookup from 'decorators/simple_lookup';
 import { alertsPath } from 'features/alerts/routes/helpers';
 import { slackChannelsPath } from 'features/alerts/routes/helpers';
@@ -113,9 +113,9 @@ class Alerts extends React.Component {
     return (
       <Index
         alerts={alerts}
+        deleteAlert={this.deleteAlert}
         loading={loading}
         toggleLive={this.toggleLive}
-        deleteAlert={this.deleteAlert}
       />
     );
   }
