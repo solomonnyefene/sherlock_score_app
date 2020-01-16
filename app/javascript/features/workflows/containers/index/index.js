@@ -49,8 +49,7 @@ class Workflows extends React.Component {
 
     return workflowsStore.workflows
       .loadWorkflows()
-      .then(() => fetch(slackChannelsPath()))
-      .then(response => response.json())
+      .then(() => api.get(slackChannelsPath()))
       .then(({ channels }) => {
         this.setState({
           loading: false,
