@@ -1,19 +1,20 @@
 import React, { Suspense } from 'react';
 
 import Details from 'features/workflows/components/show/details';
-import { workflowsPath } from 'features/workflows/routes/helpers';
-import useFetch, { method } from 'util/hooks/use_fetch';
-import isEmpty from 'lodash/isEmpty';
-import { track } from 'util/track';
+import Subheading from 'components/subheading';
 import api from 'api';
+import isEmpty from 'lodash/isEmpty';
+import useFetch, { method } from 'util/hooks/use_fetch';
+import { track } from 'util/track';
+import { workflowsPath } from 'features/workflows/routes/helpers';
 
-const WorkflowNotFound = () => <div>Workflow not found</div>;
+const WorkflowNotFound = () => <Subheading>Workflow not found</Subheading>;
 
 export default ({ id, history, location }) => {
   const [workflow, isLoading, isError] = useFetch({
+    condition: () => id !== 'new',
     method: method.GET,
-    url: workflowsPath(id),
-    condition: () => id !== 'new'
+    url: workflowsPath(id)
   });
 
   const deleteWorkflow = async id => {
@@ -46,33 +47,29 @@ export default ({ id, history, location }) => {
   if (id === 'new') {
     return (
       <Details
+        deleteWorkflow={deleteWorkflow}
+        history={history}
         id={id}
         isEdit
         saveWorkflow={saveWorkflow}
-        deleteWorkflow={deleteWorkflow}
-        history={history}
       />
     );
   }
 
-  if (isLoading) {
-    return null;
-  }
+  if (isLoading) return null;
 
-  if (isError) {
-    return <WorkflowNotFound />;
-  }
+  if (isError) return <WorkflowNotFound />;
 
   return (
     !isEmpty(workflow) && (
-      <Suspense fallback="Loading..">
+      <Suspense fallback="Loading...">
         <Details
-          id={id}
-          workflow={workflow}
-          saveWorkflow={saveWorkflow}
           deleteWorkflow={deleteWorkflow}
-          isEdit={location.pathname.match(/edit/)}
           history={history}
+          id={id}
+          isEdit={location.pathname.match(/edit/)}
+          saveWorkflow={saveWorkflow}
+          workflow={workflow}
         />
       </Suspense>
     )
