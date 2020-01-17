@@ -3,33 +3,33 @@ import PropTypes from 'prop-types';
 
 import Subheading from 'components/subheading';
 
-const TitleSubtitle = ({ title, subtitle, link }) => {
-  return (
-    <Container>
-      <Title>{title}</Title>
-      <Subtitle>{subtitle}</Subtitle>
-      {link && <Link href={link}>&nbsp;Learn more</Link>}
-    </Container>
-  );
-};
+const TitleSubtitle = ({ link, subtitle, title }) => (
+  <div>
+    <Title>{title}</Title>
+    <Subtitle>{subtitle}</Subtitle>
+    {link && <Link href={link}>&nbsp;Learn more</Link>}
+  </div>
+);
 
 TitleSubtitle.propTypes = {
-  title: PropTypes.string.isRequired,
+  link: PropTypes.string,
   subtitle: PropTypes.string.isRequired,
-  link: PropTypes.string
+  title: PropTypes.string.isRequired
 };
-
-const Container = props => <div css={{}} {...props} />;
 
 const Title = props => (
   <Subheading css={{ margin: '30px 0 15px' }} {...props} />
 );
 
-const Subtitle = props => <span css={{ fontSize: '14px' }} {...props} />;
+const Subtitle = props => <h5 css={{ fontSize: 14 }} {...props} />;
 
 const Link = props => (
   <a
-    css={{ fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}
+    css={{
+      cursor: 'pointer',
+      fontSize: 14,
+      fontWeight: 'bold'
+    }}
     {...props}
   />
 );
