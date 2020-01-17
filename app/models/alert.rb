@@ -31,8 +31,6 @@ class Alert < ApplicationRecord
     group_name
   ].freeze
 
-  VALID_CHANNELS = %w[slack].freeze
-
   VALID_FILTER_TYPES = %w[
     activation_rate
     custom
@@ -63,13 +61,10 @@ class Alert < ApplicationRecord
   belongs_to :score, optional: true, touch: true
   belongs_to :segment, optional: true
 
+  has_one :target, dependent: :destroy
+
   delegate :account, to: :product
 
-  validates :channel,
-            inclusion: {
-              in: VALID_CHANNELS,
-              message: "must be one of: #{VALID_CHANNELS.join(', ')}"
-            }
   validates :filter_type,
             inclusion: {
               in: VALID_FILTER_TYPES,
@@ -92,7 +87,6 @@ class Alert < ApplicationRecord
   validate :valid_parent_references
   validate :valid_scope
   validate :valid_score_filter, if: :score_filter?
-  validate :valid_slack_authorization, if: :slack_channel?
   validates :new_user_action,
             inclusion: {
               in: VALID_NEW_USER_ACTIONS,
@@ -107,7 +101,6 @@ class Alert < ApplicationRecord
   validates_presence_of :score, if: :requires_score?
   validates_presence_of :score_filter, if: :score_alert?
   validates_presence_of :segment, if: :segment_alert?
-  validates_presence_of :slack_channel_id, if: :slack_channel?
 
   scope :live, -> { where(live: true) }
 
@@ -178,7 +171,7 @@ class Alert < ApplicationRecord
   end
 
   def slack_channel?
-    channel == 'slack'
+    target.slack?
   end
 
   def default_display_traits
@@ -298,12 +291,6 @@ class Alert < ApplicationRecord
       end
     end
 
-    def valid_slack_authorization
-      if connection_authorization&.integration != "slack"
-        errors.add(:connection_authorization_id, "is not a valid Slack authorization")
-      end
-    end
-
     def valid_scope
       case filter_type
       when 'segment'
@@ -340,7 +327,6 @@ class Alert < ApplicationRecord
       errors.add(:score, "is invalid") if score && score.product.id != product_id
       errors.add(:segment, "is invalid") if segment && (segment.product.id != product_id || segment.score.id != score_id)
       errors.add(:activation, "is invalid") if activation && (activation.product.id != product_id || activation.score.id != score_id)
-      errors.add(:connection_authorization, "is invalid") if connection_authorization && connection_authorization.product.id != product_id
     end
   end
 end

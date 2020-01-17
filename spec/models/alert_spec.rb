@@ -42,13 +42,6 @@ RSpec.describe Alert do
         .with_message("must be one of: #{types.join(', ')}")
     end
 
-    it 'validates the channel' do
-      channels = %w[slack]
-      should validate_inclusion_of(:channel)
-        .in_array(channels)
-        .with_message("must be one of: #{channels.join(', ')}")
-    end
-
     it 'validates the frequency' do
       frequencies = %w[daily realtime]
       should validate_inclusion_of(:frequency)
@@ -136,47 +129,6 @@ RSpec.describe Alert do
           it 'adds an error' do
             expect(subject.errors.full_messages).to eq ['Custom filter is not a JSON object']
           end
-        end
-      end
-
-      context 'when the connection authorization is missing' do
-        let(:params) { valid_params.merge(connection_authorization: nil) }
-
-        it { should be_invalid }
-
-        it 'adds an error' do
-          expect(subject.errors.full_messages)
-            .to eq ['Connection authorization is not a valid Slack authorization']
-        end
-      end
-
-      context 'when the connection authorization points to a non-existent row' do
-        let(:params) do
-          valid_params
-            .merge(
-              connection_authorization: nil,
-              connection_authorization_id: 99999
-            )
-        end
-
-        it { should be_invalid }
-
-        it 'adds an error' do
-          expect(subject.errors.full_messages)
-            .to eq ['Connection authorization is not a valid Slack authorization']
-        end
-      end
-
-      context 'when the connection authorization has incorrect type' do
-        let(:intercom_auth) do
-          create(:connection_authorization, product: product, integration: 'intercom')
-        end
-        let(:params) { valid_params.merge(connection_authorization: intercom_auth) }
-
-        it { should be_invalid }
-
-        it 'adds an error' do
-          expect(subject.errors.full_messages).to eq ['Connection authorization is not a valid Slack authorization']
         end
       end
 
@@ -328,8 +280,7 @@ RSpec.describe Alert do
         it { should be_invalid }
 
         it 'adds error messages' do
-          expect(subject.errors.full_messages)
-            .to eq ["Score is invalid", "Segment is invalid", "Connection authorization is invalid"]
+          expect(subject.errors.full_messages).to include("Segment is invalid")
         end
       end
 
@@ -412,7 +363,7 @@ RSpec.describe Alert do
 
         it 'adds an error' do
           expect(subject.errors.full_messages)
-            .to eq ["Score is invalid", "Activation is invalid", "Connection authorization is invalid"]
+            .to include("Activation is invalid")
         end
       end
     end
