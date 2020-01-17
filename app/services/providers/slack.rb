@@ -12,18 +12,6 @@ module Providers
       post("#{API_URL}/api/chat.postMessage", message.merge(post_params), form_headers)
     end
 
-    def send_ephemeral_message(message)
-      post("#{API_URL}/api/chat.postEphemeral", message.merge(post_params), form_headers)
-    end
-
-    def update_message(message)
-      post("#{API_URL}/api/chat.update", message.merge(post_params), form_headers)
-    end
-
-    def delete_message(**kwargs)
-      post("#{API_URL}/api/chat.delete", kwargs.merge(post_params), form_headers)
-    end
-
     def respond_with_url(url, message)
       # TODO: Be responsible for stripping `http:` or `https:`
       # instead of the caller.
@@ -34,16 +22,16 @@ module Providers
 
     def fetch_channels
       post("#{API_URL}/api/channels.list", {
-        exclude_members: true,
-        exclude_archived: true,
-        token: credentials['access_token']
-      }, form_headers)
+             exclude_members: true,
+             exclude_archived: true,
+             token: credentials['access_token']
+           }, form_headers)
     end
 
     def fetch_users
       post("#{API_URL}/api/users.list", {
-        token: credentials['access_token']
-      }, form_headers)
+             token: credentials['access_token']
+           }, form_headers)
     end
 
     def marketing_im(user:, message:)
@@ -61,9 +49,9 @@ module Providers
 
     def open_im(user_id)
       post("#{API_URL}/api/im.open", {
-        user: user_id,
-        token: credentials['access_token']
-      }, form_headers)
+             user: user_id,
+             token: credentials['access_token']
+           }, form_headers)
     end
 
     def post_params

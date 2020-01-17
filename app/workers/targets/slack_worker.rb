@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+module Targets
+  # Public: Manage the process of sending a message to Slack.
+  #
+  #         This worker is responsible for connecting the different objects
+  #         required to send a message.
+  #
+  #         Firstly, the API has to be initialized with the credentials
+  #         associated with the `Alert` that triggered the message.
+  #
+  #         Next we need to take the message to be sent and pass it to
+  #         the Slack API object to send.
+  class SlackWorker
+    include Sidekiq::Worker
+
+    sidekiq_options queue: :alert, lock: :until_executed
+
+    # Public: Trigger an alert on Slack.
+    #
+    # alert_id - A String of the ID of the Alert that triggered the message.
+    # message  - A Hash containing the message to be sent via the Slack API.
+    #            It should be in the following format:
+    #
+    #            :attachments - A Hash of the options that handle the display
+    #                           of the message on Slack.
+    #            :text        - A String of the text to display in the Slack
+    #                           message.
+    #
+    # Returns nil
+    def perform(alert_id, message)
+      self.alert = Alert.find(alert_id)
+      api.send_message(
+        {
+          attachments: message[:attachments]&.to_json,
+          channel: channel,
+          text: message[:text]
+        }.compact
+      )
+      track
+    end
+
+    private
+
+    attr_accessor :alert
+
+    def api
+      @api ||= Providers::Slack.new(api_credentials)
+    end
+
+    def api_credentials
+      alert.connection_authorization.credentials
+    end
+
+    def channel
+      alert.slack_channel_id
+    end
+
+    def track
+      InternalSegmentTracker.alert_triggered(
+        user_ids: alert.product&.account&.users&.pluck('email').to_a
+      )
+    end
+  end
+end

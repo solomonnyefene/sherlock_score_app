@@ -1,13 +1,12 @@
 class RefreshAlertWorker
   include Sidekiq::Worker
-  include Sidekiq::Benchmark::Worker
 
   sidekiq_options queue: 'alert', lock: :until_executed
 
   def perform(id)
-    alert = Alert.find_by(id: id)
+    self.alert = Alert.find(id)
 
-    return unless alert.live && alert&.account&.subscription&.in_good_standing?
+    return unless alert_live?
 
     raise "unsupported channel: #{alert.channel.inspect}" unless alert.channel == 'slack'
 
@@ -18,11 +17,6 @@ class RefreshAlertWorker
         Refreshers::Alert.new(alert, connection, now).refresh
       end
 
-      formatter = Alerts::SlackFormatter.new(alert)
-
-      slack_api = Providers::Slack.new(alert.connection_authorization.credentials)
-      sender = Alerts::SlackSender.new(slack_api, alert.slack_channel_id)
-
       frequency = case alert.frequency
                   when 'realtime'
                     Alerts::RealtimeFrequency.new(alert, connection, now)
@@ -32,7 +26,15 @@ class RefreshAlertWorker
                     raise "unsupported frequency: #{alert.frequency.inspect}"
                   end
 
-      manager = Alerts::DeliveryManager.new(alert, connection, frequency, formatter, sender)
+      break unless frequency.deliver?
+
+      manager ||= Alerts::DeliveryManager.new(
+        alert: alert,
+        connection: connection,
+        formatter: Alerts::SlackFormatter,
+        ids: frequency.subjects,
+        worker: Targets::SlackWorker
+      )
 
       messages_delivered = manager.deliver
 
@@ -45,5 +47,13 @@ class RefreshAlertWorker
         RefreshSegmentWorker.perform_async(alert.segment_id) if alert.segment_alert?
       end
     end
+  end
+
+  private
+
+  attr_accessor :alert
+
+  def alert_live?
+    alert.live && alert&.account&.subscription&.in_good_standing?
   end
 end
