@@ -1,17 +1,17 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
+import Email from './email.js';
+import Slack from './slack.js';
+import SlackLogo from 'features/alerts/assets/slack';
+import channelService from './channel_service';
+import { IconText } from 'components/new_table/cells';
 import { getIcon } from '../../../util';
 import {
   Step,
-  StepFlowSwitch,
-  StepFlow
+  StepFlow,
+  StepFlowSwitch
 } from 'features/alerts/components/show/step';
-import Slack from './slack.js';
-import Email from './email.js';
-import SlackLogo from 'features/alerts/assets/slack';
-import styles from './index.module.scss';
-import { IconText } from 'components/new_table/cells';
-import channelService from './channel_service';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {

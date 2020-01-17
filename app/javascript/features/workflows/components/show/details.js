@@ -1,29 +1,31 @@
 import React from 'react';
-import { useBoolean, useInput } from 'react-hanger';
-import map from 'lodash/map';
 import isNil from 'lodash/isNil';
-import Notification from 'components/notification';
+import map from 'lodash/map';
+import some from 'lodash/some';
+import { Link } from 'react-router-dom';
 import {
   faPlayCircle,
   faPauseCircle,
   faChevronDown
 } from 'start_up/FontAwesome';
-import some from 'lodash/some';
-import { injectStores } from 'lib/stores';
-import Sidebar from 'features/workflows/components/show/sidebar';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import Dropdown from 'components/menu_dropdown';
-import Button from 'components/button_with_icon';
-import Channel from 'features/workflows/components/show/channel';
-import Trigger from 'features/workflows/components/show/trigger/trigger.view';
+import { inject } from 'mobx-react';
+import { useBoolean, useInput } from 'react-hanger';
+
 import * as Triggers from 'features/workflows/components/show/trigger/index';
 import Action from 'features/workflows/components/show/action';
-import styles from './details.module.scss';
+import Button from 'components/button_with_icon';
+import Channel from 'features/workflows/components/show/channel';
+import Dropdown from 'components/menu_dropdown';
+import Notification from 'components/notification';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
 import PreviewStatus from './preview_status/preview_status';
+import Sidebar from 'features/workflows/components/show/sidebar';
+import Trigger from 'features/workflows/components/show/trigger/trigger.view';
 import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
 import loadSteps from './helpers/load_steps';
+import styles from './details.module.scss';
 import { track } from 'util/track';
 
 const STEPS = [
@@ -42,13 +44,13 @@ const STEPS = [
 ];
 
 const Details = ({
-  id,
-  workflow = { scope: 'user' },
-  scoresStore,
-  saveWorkflow,
   deleteWorkflow,
+  history,
+  id,
   isEdit = false,
-  history
+  saveWorkflow,
+  scoresStore,
+  workflow = { scope: 'user' }
 }) => {
   const notification = Notification.useNotification();
   const isNewWorkflow = id === 'new';
@@ -88,112 +90,25 @@ const Details = ({
     saveError = 'Give your workflow a name';
   }
 
-  const normalizeTrigger = trigger => {
-    const baseSchemaValidate = [
-      {
-        key: 'score_id',
-        message: 'Please select a score profile'
-      },
-      {
-        key: 'filter_type',
-        message: 'Please select a trigger'
-      }
-    ];
-
-    const base = {
-      score_id: trigger.scoreProfile.value,
-      filter_type: trigger.key
-    };
-
-    return {
-      ...isValid(baseSchemaValidate, base),
-      ...Triggers[trigger.key].mapToRequest(trigger)
-    };
-  };
-
-  const normalizeConnection = connection => {
-    const _connection = {
-      connection_authorization_id: connection.connectionAuthorizationId,
-      connection: connection.key
-    };
-
-    const schemaValidate = [
-      {
-        key: 'connection',
-        message: 'Please select a connection'
-      }
-    ];
-
-    if (connection.key === 'slack') {
-      _connection.slack_channel_id = connection.slackChannel.value;
-      schemaValidate.push({
-        key: 'slack_channel_id',
-        message: 'Please select a Slack channel'
-      });
-    }
-
-    return isValid(schemaValidate, _connection);
-  };
-
-  const normalizeAction = action => {
-    const _action = {
-      action: action.key
-    };
-
-    const schemaValidate = [
-      {
-        key: 'action',
-        message: 'Please select a action'
-      }
-    ];
-
-    return isValid(schemaValidate, _action);
-  };
-
-  const normalizeTraits = (trigger, traits) => {
-    let scope = trigger[trigger.key].scope.value || workflow.scope || 'user';
-    scope = scope === 'account' ? 'group' : scope;
-
-    const display_traits = traits.display[scope]
-      ? map(traits.display[scope], 'value')
-      : null;
-
-    return {
-      display_traits
-    };
-  };
-
-  const normalizeDefault = toggleLive => {
-    const _workflow = {
-      name: workflowTitle.value,
-      live: toggleLive ? !isLive.value : isLive.value
-    };
-
-    if (!isNewWorkflow) {
-      _workflow.id = id;
-    }
-
-    const schemaValidate = [
-      {
-        key: 'name',
-        message: 'Please name your workflow'
-      }
-    ];
-
-    return isValid(schemaValidate, _workflow);
-  };
-
-  const save = toggleLive => {
+  const save = toggle => {
     try {
       const workflowToSave = {
-        ...normalizeDefault(toggleLive),
+        ...normalizeDefault({
+          isNewWorkflow,
+          live: toggle ? !isLive.value : isLive.value,
+          title: workflowTitle.value
+        }),
         ...normalizeConnection(steps.channel.value),
         ...normalizeTrigger(steps.trigger.value),
         ...normalizeAction(steps.frequency.value),
-        ...normalizeTraits(steps.trigger.value, steps.traits.value)
+        ...normalizeTraits({
+          traits: steps.traits.value,
+          trigger: steps.trigger.value,
+          workflow
+        })
       };
 
-      return saveWorkflow(workflowToSave, isNewWorkflow || isNil(toggleLive))
+      return saveWorkflow(workflowToSave, isNewWorkflow || isNil(toggle))
         .then(genericNotification.success(notification))
         .then(res => {
           if (isNewWorkflow) {
@@ -207,34 +122,11 @@ const Details = ({
     }
   };
 
-  const onClickLiveButton = async () => {
+  const toggleLive = async () => {
     await save(true);
 
     isLive.setValue(!isLive.value);
   };
-
-  const onClickEditButton = () => {
-    history.push(`/workflows/${id}/edit`);
-  };
-
-  const ReturnButton = () =>
-    isEdit ? (
-      <Button
-        key="cancel"
-        text="Cancel"
-        varienty="normal"
-        onClick={() =>
-          history.push(isNewWorkflow ? `/workflows/` : `/workflows/${id}`)
-        }
-      />
-    ) : (
-      <Button
-        key="back"
-        varienty="normal"
-        text="Back"
-        onClick={() => history.push('/workflows/')}
-      />
-    );
 
   const MoreActionsButton = () => {
     const moreActions = [
@@ -246,45 +138,29 @@ const Details = ({
       }
     ];
 
-    const renderButton = () => (
+    const MoreButton = () => (
       <Button key="more" varienty="outline" icon={faChevronDown} text="More" />
     );
 
     return (
       <Dropdown
-        openLeft
+        buttonComponent={<MoreButton />}
         key="dropdown"
         leftOffset="-120px"
+        openLeft
         options={moreActions}
-        buttonComponent={renderButton()}
       />
     );
   };
 
-  const LiveButton = () =>
-    !isLive.value ? (
-      <Button
-        key="live"
-        varienty="second"
-        icon={faPlayCircle}
-        text="Set Live"
-        onClick={() => {
-          onClickLiveButton();
-          analyticsTrack('Workflow set live');
-        }}
-      />
-    ) : (
-      <Button
-        key="pause"
-        varienty="outline"
-        icon={faPauseCircle}
-        text="Pause"
-        onClick={() => {
-          onClickLiveButton();
-          analyticsTrack('Workflow paused');
-        }}
-      />
-    );
+  const pageTitleBadge = () => {
+    if (isNewWorkflow) {
+      return { text: 'Draft', type: 'inverted' };
+    }
+    return isLive.value
+      ? { text: 'Live', type: 'active' }
+      : { text: 'Paused', type: 'inactive' };
+  };
 
   const SaveButton = () =>
     isEdit ? (
@@ -297,37 +173,31 @@ const Details = ({
         tooltip={saveError}
       />
     ) : (
-      <Button
-        key="edit"
-        varienty="outline"
-        text="Edit workflow"
-        onClick={onClickEditButton}
-      />
+      <Link to={`/workflows/${id}/edit`}>
+        <Button key="edit" varienty="outline" text="Edit workflow" />
+      </Link>
     );
-
-  const pageTitleBadge = () => {
-    if (isNewWorkflow) {
-      return { text: 'Draft', type: 'inverted' };
-    }
-    return isLive.value
-      ? { text: 'Live', type: 'active' }
-      : { text: 'Paused', type: 'inactive' };
-  };
 
   return (
     <>
       <PageHeader
         actions={[
-          <ReturnButton key="return-button" />,
+          <ReturnButton id={id} isEdit={isEdit} key="return-button" />,
           !isNewWorkflow && <MoreActionsButton key="more-actions-button" />,
-          !isNewWorkflow && !isEdit && <LiveButton key="live-button" />,
+          !isNewWorkflow && !isEdit && (
+            <LiveButton
+              analyticsTrack={analyticsTrack}
+              isLive={isLive.value}
+              onClick={toggleLive}
+            />
+          ),
           <SaveButton key="save-button" />
         ]}
         title={
           <PageTitle
-            placeholder="Name your workflow"
             badges={[pageTitleBadge()]}
             editable
+            placeholder="Name your workflow"
             {...workflowTitle.valueBind}
           />
         }
@@ -351,23 +221,23 @@ const Details = ({
               />
               <Action
                 isEdit={isEdit}
+                selectedConnection={steps.channel.value.key}
                 stepData={steps.frequency}
                 stepProgress={stepProgress.action}
-                selectedConnection={steps.channel.value.key}
               />
               <PreviewStatus
-                workflow={workflow}
+                SaveButton={SaveButton}
+                analyticsTrack={analyticsTrack}
                 isEdit={isEdit}
                 isLive={isLive}
                 isNewWorkflow={isNewWorkflow}
-                workflowTitle={workflowTitle}
-                stepData={steps}
-                SaveButton={SaveButton}
-                stepProgress={stepProgress}
-                analyticsTrack={analyticsTrack}
-                selectedConnection={steps.channel.value.key}
-                onClickLiveButton={onClickLiveButton}
+                onClickLiveButton={toggleLive}
                 onSaveWorkflow={save}
+                selectedConnection={steps.channel.value.key}
+                stepData={steps}
+                stepProgress={stepProgress}
+                workflow={workflow}
+                workflowTitle={workflowTitle}
               />
             </>
           )}
@@ -377,8 +247,123 @@ const Details = ({
   );
 };
 
-const stores = {
-  scoresStore: 'scoresStore'
+const ReturnButton = ({ id = null, isEdit, isNewWorkflow }) => (
+  <Link to={`/workflows${isNewWorkflow && id && '/' + id}`}>
+    <Button key="return" text={isEdit ? 'Cancel' : 'Back'} varienty="normal" />
+  </Link>
+);
+
+const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
+  const props = {
+    text: isLive ? 'Set Live' : 'Pause',
+    varienty: isLive ? 'second' : 'outline'
+  };
+  return (
+    <Button
+      icon={faPlayCircle}
+      key="live"
+      onClick={() => {
+        onClick();
+        analyticsTrack('Workflow set live');
+      }}
+      {...props}
+    />
+  );
 };
 
-export default injectStores(stores)(Details);
+const normalizeAction = action => {
+  const _action = {
+    action: action.key
+  };
+
+  const schemaValidate = [
+    {
+      key: 'action',
+      message: 'Please select a action'
+    }
+  ];
+
+  return isValid(schemaValidate, _action);
+};
+
+const normalizeTrigger = trigger => {
+  const baseSchemaValidate = [
+    {
+      key: 'score_id',
+      message: 'Please select a score profile'
+    },
+    {
+      key: 'filter_type',
+      message: 'Please select a trigger'
+    }
+  ];
+
+  const base = {
+    score_id: trigger.scoreProfile.value,
+    filter_type: trigger.key
+  };
+
+  return {
+    ...isValid(baseSchemaValidate, base),
+    ...Triggers[trigger.key].mapToRequest(trigger)
+  };
+};
+
+const normalizeConnection = connection => {
+  const _connection = {
+    connection_authorization_id: connection.connectionAuthorizationId,
+    connection: connection.key
+  };
+
+  const schemaValidate = [
+    {
+      key: 'connection',
+      message: 'Please select a connection'
+    }
+  ];
+
+  if (connection.key === 'slack') {
+    _connection.slack_channel_id = connection.slackChannel.value;
+    schemaValidate.push({
+      key: 'slack_channel_id',
+      message: 'Please select a Slack channel'
+    });
+  }
+
+  return isValid(schemaValidate, _connection);
+};
+
+const normalizeTraits = ({ traits, trigger, workflow }) => {
+  let scope = trigger[trigger.key].scope.value || workflow.scope || 'user';
+  scope = scope === 'account' ? 'group' : scope;
+
+  const display_traits = traits.display[scope]
+    ? map(traits.display[scope], 'value')
+    : null;
+
+  return {
+    display_traits
+  };
+};
+
+const normalizeDefault = ({ isNewWorkflow, live, title }) => {
+  const _workflow = {
+    live,
+    name: title
+  };
+
+  if (!isNewWorkflow) {
+    _workflow.id = id;
+  }
+
+  const schemaValidate = [
+    {
+      key: 'name',
+      message: 'Please name your workflow'
+    }
+  ];
+
+  return isValid(schemaValidate, _workflow);
+};
+
+export default inject('scoresStore')(Details);
