@@ -1,18 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Workflows' do
-  let!(:alert) do
-    create :alert,
-      connection_authorization: connection_authorization,
-      product: product,
-      score: score,
-      scope: scope,
-      segment: segment
-  end
   let!(:score) { create(:score, name: 'My score', product: product) }
-  let(:connection_authorization) do
-    create(:connection_authorization, product: product)
-  end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let(:segment) { create(:segment, product: product, score: score, scope: scope) }
@@ -22,7 +11,14 @@ RSpec.describe 'Workflows' do
   describe 'when signed in' do
     before { sign_in(user) }
 
-    describe 'app/products/{productId}/workflows' do
+    describe 'GET app/products/{productId}/workflows' do
+      let!(:alert) do
+        create :alert,
+               product: product,
+               score: score,
+               scope: scope,
+               segment: segment
+      end
       let(:url) { "/app/products/#{product.id}/workflows" }
 
       before { get url }
@@ -44,7 +40,14 @@ RSpec.describe 'Workflows' do
       end
     end
 
-    describe 'app/products/{productId}/workflows/{workflowId}' do
+    describe 'GET app/products/{productId}/workflows/{workflowId}' do
+      let(:alert) do
+        create :alert,
+               product: product,
+               score: score,
+               scope: scope,
+               segment: segment
+      end
       let(:url) { "/app/products/#{product.id}/workflows/#{alert.id}" }
 
       before { get url }
@@ -74,6 +77,48 @@ RSpec.describe 'Workflows' do
         it { should include :score_id }
         it { should include :segment_id }
         it { should include :slack_channel_id }
+      end
+    end
+
+    describe 'POST app/products/{productId}/workflows' do
+      let(:connection_authorization) do
+        create(:connection_authorization, product: product)
+      end
+      let(:params) do
+        {
+          workflow: {
+            alert: {
+              filter_type: 'segment',
+              frequency: 'realtime',
+              name: 'Best alert',
+              scope: 'user',
+              score_id: score.id,
+              segment_id: segment.id
+            },
+            target: {
+              connection_authorization_id: connection_authorization.id,
+              detail: {
+                channel_id: '12345',
+              },
+              name: 'slack'
+            }
+          }
+        }
+      end
+      let(:url) { "/app/products/#{product.id}/workflows" }
+
+      before { post url, params: params }
+
+      it 'renders a 201' do
+        expect(response.status).to eq(201)
+      end
+
+      it 'creates an Alert' do
+        expect(Alert.count).to eq 1
+      end
+
+      it 'creates a Target' do
+        expect(Target.count).to eq 1
       end
     end
   end

@@ -1,0 +1,7 @@
+Rails.cache.fetch [target] do
+  {
+    connection_authorization_id: target.connection_authorization_id,
+    detail: target.detail,
+    name: target.name
+  }
+end

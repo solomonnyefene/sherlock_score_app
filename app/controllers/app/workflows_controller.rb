@@ -1,17 +1,26 @@
 module App
   class WorkflowsController < KmAuthenticatedController
-    load_and_authorize_resource :product, parent: true, only: %i[index show]
+    load_and_authorize_resource :product, parent: true, only: %i[create index show]
+
+    respond_to :json
 
     def index; end
 
     def show; end
+
+    def create
+      @workflow = Workflow.create(
+        workflow_params.merge(product_id: product.id)
+      )
+      respond_with @workflow, status: 201
+    end
 
     private
 
     attr_accessor :product
 
     def workflow
-      @workflow = product.alerts.find(params[:id])
+      @workflow ||= product.alerts.find(params[:id])
     end
     helper_method :workflow
 
@@ -19,5 +28,30 @@ module App
       @workflows ||= product.alerts
     end
     helper_method :workflows
+
+    def workflow_params
+      params.require(:workflow).permit(
+        activation_filter: [],
+        alert: %i[
+          activation_id
+          filter_type
+          frequency
+          live
+          name
+          new_user_action
+          scope
+          score_id
+          segment_id
+        ],
+        custom_filter: [],
+        display_traits: [],
+        score_filter: [],
+        target: [
+          :connection_authorization_id,
+          :name,
+          detail: []
+        ]
+      )
+    end
   end
 end

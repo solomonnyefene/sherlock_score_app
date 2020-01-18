@@ -1,0 +1,19 @@
+Rails.cache.fetch [alert] do
+  {
+    activation_filter: alert.activation_filter,
+    activation_id: alert.activation_id,
+    custom_filter: alert.custom_filter,
+    display_traits: alert.display_traits,
+    filter_type: alert.filter_type,
+    frequency: alert.frequency,
+    id: alert.id,
+    live: alert.live,
+    name: alert.name,
+    new_user_action: alert.new_user_action,
+    product_id: alert.product_id,
+    scope: alert.scope,
+    score_filter: alert.score_filter,
+    score_id: alert.score_id,
+    segment_id: alert.segment_id,
+  }
+end
