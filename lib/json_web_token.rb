@@ -7,8 +7,8 @@ class JsonWebToken
                nil,
                true,
                algorithm: 'RS256',
-               aud: ENV['AUTH0_CLIENT_ID'],
-               iss: %(https://#{ENV['AUTH0_DOMAIN']}/),
+               aud: ENV['AUTH0_API_CLIENT_ID'],
+               iss: %(https://#{ENV['AUTH0_API_DOMAIN']}/),
                verify_aud: true,
                verify_iss: true) do |header|
       jwks_hash[header['kid']]
