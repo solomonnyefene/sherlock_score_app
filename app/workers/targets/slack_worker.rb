@@ -13,8 +13,16 @@ module Targets
   #         the Slack API object to send.
   class SlackWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
 
     sidekiq_options queue: :alert, lock: :until_executed
+
+    # Slack has rate limiting on their `chat.postMessage` endpoints.
+    # It is a soft limit that allows for bursts over short periods but
+    # persistent abuse of the limit could lead to our app being disabled.
+    #
+    # See https://api.slack.com/docs/rate-limits#web for more details.
+    sidekiq_throttle threshold: { limit: 1, period: 1.second }
 
     # Public: Trigger an alert on Slack.
     #
