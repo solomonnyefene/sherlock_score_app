@@ -2,6 +2,9 @@ require 'rails_helper'
 
 RSpec.describe 'Workflows' do
   let!(:score) { create(:score, name: 'My score', product: product) }
+  let(:connection_authorization) do
+    create(:connection_authorization, product: product)
+  end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let(:segment) { create(:segment, product: product, score: score, scope: scope) }
@@ -41,6 +44,13 @@ RSpec.describe 'Workflows' do
     end
 
     describe 'GET app/products/{productId}/workflows/{workflowId}' do
+      let!(:target) do
+        create(
+          :target,
+          alert: alert,
+          connection_authorization: connection_authorization
+        )
+      end
       let(:alert) do
         create :alert,
                product: product,
@@ -57,12 +67,10 @@ RSpec.describe 'Workflows' do
       end
 
       describe 'the returned keys' do
-        subject { json.keys }
+        subject { json[:alert].keys }
 
         it { should include :activation_filter }
         it { should include :activation_id }
-        it { should include :channel }
-        it { should include :connection_authorization_id }
         it { should include :custom_filter }
         it { should include :display_traits }
         it { should include :filter_type }
@@ -76,14 +84,10 @@ RSpec.describe 'Workflows' do
         it { should include :score_filter }
         it { should include :score_id }
         it { should include :segment_id }
-        it { should include :slack_channel_id }
       end
     end
 
     describe 'POST app/products/{productId}/workflows' do
-      let(:connection_authorization) do
-        create(:connection_authorization, product: product)
-      end
       let(:params) do
         {
           workflow: {
@@ -119,6 +123,56 @@ RSpec.describe 'Workflows' do
 
       it 'creates a Target' do
         expect(Target.count).to eq 1
+      end
+    end
+
+    describe 'PATCH app/products/{productId}/workflows/{workflowId}' do
+      let!(:target) do
+        create :target, alert: alert, connection_authorization: connection_authorization
+      end
+      let(:alert) do
+        create :alert,
+               product: product,
+               score: score,
+               scope: scope,
+               segment: segment
+      end
+      let(:connection_authorization) do
+        create(:connection_authorization, product: product)
+      end
+      let(:params) do
+        {
+          workflow: {
+            alert: {
+              filter_type: 'segment',
+              frequency: 'realtime',
+              name: 'Updated Name',
+              scope: 'user',
+              score_id: score.id,
+              segment_id: segment.id
+            },
+            target: {
+              detail: {
+                task_name: 'Do this',
+              }
+            }
+          }
+        }
+      end
+      let(:url) { "/app/products/#{product.id}/workflows/#{alert.id}" }
+
+      before { patch url, params: params }
+
+      it 'renders a 200' do
+        expect(response.status).to eq(200)
+      end
+
+      it 'updates the Alert' do
+        expect(alert.reload.name).to eq 'Updated Name'
+      end
+
+      it 'updates the Target' do
+        expect(target.reload.detail['task_name']).to eq 'Do this'
       end
     end
   end

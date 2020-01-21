@@ -1,8 +1,17 @@
 # Public: Model a Workflow and the CRUD operations we perform on it, including
 #         side-effects.
 class Workflow
+  include ActiveModel::Conversion
+
   def self.create(params)
     new(params).save
+  end
+
+  def self.from_alert(alert)
+    workflow = new
+    workflow.alert = alert
+    workflow.target = alert.target
+    workflow
   end
 
   # Public: Instantiate a new instance of Workflow.
@@ -15,21 +24,34 @@ class Workflow
   #                    workflow.
   #
   # Returns Workflow
-  def initialize(params)
+  def initialize(params = {})
     self.params = params
   end
 
-  def save
-    create_alert
-    create_target
+  def persisted?
+    alert.persisted? && target.persisted?
   end
 
-  attr_reader :alert, :target
+  def save
+    Alert.transaction do
+      create_alert
+      create_target
+    end
+  end
+
+  def update(params)
+    alert.transaction do
+      alert.update(params[:alert])
+      target.update(params[:target])
+    end
+    self
+  end
+
+  attr_accessor :alert, :target
 
   private
 
   attr_accessor :params
-  attr_writer :alert, :target
 
   def create_alert
     self.alert = product.alerts.create(params[:alert])

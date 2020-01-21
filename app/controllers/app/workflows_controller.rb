@@ -1,6 +1,6 @@
 module App
   class WorkflowsController < KmAuthenticatedController
-    load_and_authorize_resource :product, parent: true, only: %i[create index show]
+    load_and_authorize_resource :product, parent: true, only: %i[create index show update]
 
     respond_to :json
 
@@ -15,12 +15,21 @@ module App
       respond_with @workflow, status: 201
     end
 
+    def update
+      workflow.update(workflow_params)
+      respond_with workflow
+    end
+
     private
 
     attr_accessor :product
 
+    def alert
+      product.alerts.find(params[:id])
+    end
+
     def workflow
-      @workflow ||= product.alerts.find(params[:id])
+      @workflow ||= Workflow.from_alert(alert)
     end
     helper_method :workflow
 
@@ -49,7 +58,7 @@ module App
         target: [
           :connection_authorization_id,
           :name,
-          detail: []
+          detail: {}
         ]
       )
     end
