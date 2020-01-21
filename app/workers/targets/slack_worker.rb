@@ -64,15 +64,16 @@ module Targets
         track
       else
         Rails.logger.error("Slack error: #{result.body.error}")
+        Rails.logger.error("Message was: #{message}")
         Rails.logger.error("Payload sent was: #{payload}")
       end
     end
 
     def payload
       @payload ||= {
-        attachments: message[:attachments]&.to_json,
+        attachments: message['attachments']&.to_json,
         channel: channel,
-        text: message[:text]
+        text: message['text']
       }.compact
     end
 
