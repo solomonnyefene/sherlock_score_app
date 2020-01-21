@@ -94,6 +94,7 @@ const Details = ({
     try {
       const workflowToSave = {
         ...normalizeDefault({
+          id: id,
           isNewWorkflow,
           live: toggle ? !isLive.value : isLive.value,
           title: workflowTitle.value
@@ -346,7 +347,7 @@ const normalizeTraits = ({ traits, trigger, workflow }) => {
   };
 };
 
-const normalizeDefault = ({ isNewWorkflow, live, title }) => {
+const normalizeDefault = ({ id, isNewWorkflow, live, title }) => {
   const _workflow = {
     live,
     name: title

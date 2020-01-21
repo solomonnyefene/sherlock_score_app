@@ -1,25 +1,26 @@
-import { useStateful } from 'react-hanger';
-
-import {
-  DISPLAY_TRAITS,
-  DEFAULT_USER_TRAITS,
-  DEFAULT_GROUP_TRAITS
-} from '../../../constants';
-import traitsStore from '../../../../traits/stores/traits';
-import { COMPARE_TO_OPTIONS } from 'features/filters/components/edit/trend_editor';
-import keyBy from 'lodash/keyBy';
 import filter from 'lodash/filter';
 import includes from 'lodash/includes';
+import keyBy from 'lodash/keyBy';
+import { useStateful } from 'react-hanger';
 
-export default (alert, scoresStore) => {
+import traitsStore from '../../../../traits/stores/traits';
+import { COMPARE_TO_OPTIONS } from 'features/filters/components/edit/trend_editor';
+import {
+  DEFAULT_GROUP_TRAITS,
+  DEFAULT_USER_TRAITS,
+  DISPLAY_TRAITS
+} from '../../../constants';
+
+export default (workflow, scoresStore) => {
   const initialScoreProfile =
-    scoresStore.scores.items.find(({ id }) => id === alert.score_id) || {};
+    scoresStore.scores.items.find(({ id }) => id === workflow.score_id) || {};
 
-  const scope = alert.scope || 'user';
-  const filterType = (alert.custom_filter && alert.custom_filter.type) || 'and';
-  const operands = alert.custom_filter && alert.custom_filter.operands;
-  const scoreOperands = (alert.score_filter && operands) || null;
-  const innerScoreType = alert.score_filter && alert.score_filter.type;
+  const scope = workflow.scope || 'user';
+  const filterType =
+    (workflow.custom_filter && workflow.custom_filter.type) || 'and';
+  const operands = workflow.custom_filter && workflow.custom_filter.operands;
+  const scoreOperands = (workflow.score_filter && operands) || null;
+  const innerScoreType = workflow.score_filter && workflow.score_filter.type;
   const optionsByValue = keyBy(COMPARE_TO_OPTIONS, 'value');
 
   const defaultScoreType = {
@@ -31,12 +32,12 @@ export default (alert, scoresStore) => {
   const defaultScoreCompare = optionsByValue[null];
   let compareOption = { ...defaultScoreCompare };
   const scoreAmount =
-    alert.score_filter && alert.score_filter.comparison_string;
+    workflow.score_filter && workflow.score_filter.comparison_string;
   const ActivationAmount =
-    alert.activation_filter && alert.activation_filter.comparison_string;
+    workflow.activation_filter && workflow.activation_filter.comparison_string;
 
   const getTraits = (scope, isActivation) => {
-    const { display_traits } = alert;
+    const { display_traits } = workflow;
 
     const {
       traits: { items = [] }
@@ -84,7 +85,7 @@ export default (alert, scoresStore) => {
 
   switch (innerScoreType) {
     case 'score_trend':
-      scoreType = alert.score_filter.negate
+      scoreType = workflow.score_filter.negate
         ? {
             value: 'decrease',
             label: 'decreases by'
@@ -94,12 +95,12 @@ export default (alert, scoresStore) => {
             label: 'increases by'
           };
 
-      compareOption = optionsByValue[alert.score_filter.compare_to || null];
+      compareOption = optionsByValue[workflow.score_filter.compare_to || null];
       break;
 
     case 'score':
       scoreType =
-        alert.score_filter.comparison_mode === 'greater_than'
+        workflow.score_filter.comparison_mode === 'greater_than'
           ? {
               value: 'rise',
               label: 'rises above'
@@ -117,23 +118,23 @@ export default (alert, scoresStore) => {
       };
   }
 
-  const isCustom = alert.type === 'custom';
-  const isNewUser = alert.type === 'new_user';
-  const isNewAccount = alert.type === 'new_account';
+  const isCustom = workflow.filter_type === 'custom';
+  const isNewUser = workflow.filter_type === 'new_user';
+  const isNewAccount = workflow.filter_type === 'new_account';
 
   return {
     channel: useStateful({
-      key: alert.channel,
-      connectionAuthorizationId: alert.connection_authorization_id,
+      key: workflow.channel,
+      connectionAuthorizationId: workflow.connection_authorization_id,
       slackChannel: {
-        value: alert.slack_channel_id
+        value: workflow.slack_channel_id
       }
     }),
     trigger: useStateful({
-      key: isNewAccount || isNewUser ? 'new_user' : alert.type,
+      key: isNewAccount || isNewUser ? 'new_user' : workflow.filter_type,
       segment: {
         ...getScore(scope),
-        value: alert.segment_id,
+        value: workflow.segment_id,
         user: {
           operands: (scope === 'user' && operands) || null,
           filterType: {
@@ -150,13 +151,13 @@ export default (alert, scoresStore) => {
         }
       },
       scoreProfile: {
-        value: alert.score_id,
+        value: workflow.score_id,
         label: initialScoreProfile.name
       },
       activation_rate: {
         ...getScore(scope),
         user: {
-          id: alert.activation_id || 0,
+          id: workflow.activation_id || 0,
           amount: (scope === 'user' && ActivationAmount) || 0,
           operands: (scope === 'user' && scoreOperands) || null,
           filterType: {
@@ -165,7 +166,7 @@ export default (alert, scoresStore) => {
           }
         },
         group: {
-          id: alert.activation_id || 0,
+          id: workflow.activation_id || 0,
           amount: (scope !== 'user' && ActivationAmount) || 0,
           operands: (scope !== 'user' && scoreOperands) || null,
           filterType: {
@@ -196,7 +197,7 @@ export default (alert, scoresStore) => {
       },
       new_user: {
         scope: 'user',
-        type: alert.new_user_action || 'signed_up',
+        type: workflow.new_user_action || 'signed_up',
         operands: (scope === 'user' && scoreOperands) || null,
         new_user_action: 'signed_up',
         filterType: {
@@ -229,13 +230,13 @@ export default (alert, scoresStore) => {
       }
     }),
     frequency: useStateful({
-      key: alert.frequency
+      key: workflow.frequency
     }),
     traits: useStateful({
       key: 'display_traits',
       display: {
-        user: getTraits('user', Boolean(alert.activation_id)),
-        group: getTraits('group', Boolean(alert.activation_id))
+        user: getTraits('user', Boolean(workflow.activation_id)),
+        group: getTraits('group', Boolean(workflow.activation_id))
       }
     })
   };
