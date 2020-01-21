@@ -38,21 +38,13 @@ module Targets
     # Returns nil
     def perform(alert_id, message)
       self.alert = Alert.find(alert_id)
-      result = api.send_message(
-        {
-          attachments: message[:attachments]&.to_json,
-          channel: channel,
-          text: message[:text]
-        }.compact
-      )
-      Rails.logger.info(result.status)
-      Rails.logger.info(result.body)
-      track if result.status == 200
+      self.message = message
+      send_message
     end
 
     private
 
-    attr_accessor :alert
+    attr_accessor :alert, :message
 
     def api
       @api ||= Providers::Slack.new(api_credentials)
@@ -64,6 +56,24 @@ module Targets
 
     def channel
       alert.slack_channel_id
+    end
+
+    def send_message
+      result = api.send_message(payload)
+      if result.body.ok
+        track
+      else
+        Rails.logger.error('Slack error:', result.body.error)
+        Rails.logger.error('Payload sent was:', payload)
+      end
+    end
+
+    def payload
+      @payload ||= {
+        attachments: message[:attachments]&.to_json,
+        channel: channel,
+        text: message[:text]
+      }.compact
     end
 
     def track
