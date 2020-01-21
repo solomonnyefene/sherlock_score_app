@@ -38,14 +38,16 @@ module Targets
     # Returns nil
     def perform(alert_id, message)
       self.alert = Alert.find(alert_id)
-      api.send_message(
+      result = api.send_message(
         {
           attachments: message[:attachments]&.to_json,
           channel: channel,
           text: message[:text]
         }.compact
       )
-      track
+      Rails.logger.info(result.status)
+      Rails.logger.info(result.body)
+      track if result.status == 200
     end
 
     private
