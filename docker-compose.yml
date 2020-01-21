@@ -37,6 +37,7 @@ services:
     volumes:
       - .:/myapp
       - node_modules:/myapp/node_modules
+      - vendor_bundle:/myapp/vendor/bundle
 
   webpacker:
     build: .
@@ -45,6 +46,7 @@ services:
     volumes:
       - .:/myapp
       - node_modules:/myapp/node_modules
+      - vendor_bundle:/myapp/vendor/bundle
     ports:
       - 3035:3035
 
@@ -60,8 +62,10 @@ services:
     volumes:
       - .:/myapp
       - node_modules:/myapp/node_modules
+      - vendor_bundle:/myapp/vendor/bundle
     ports:
       - 6006:6006
 
 volumes:
   node_modules:
+  vendor_bundle:

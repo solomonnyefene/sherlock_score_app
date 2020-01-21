@@ -14,7 +14,7 @@ WORKDIR $APP_HOME
 
 ADD Gemfile* $APP_HOME/
 RUN gem install bundler
-RUN bundle install --jobs 4
+RUN bundle install --jobs 4 --path vendor/bundle
 
 ADD package.json $APP_HOME/
 ADD yarn.lock $APP_HOME/
