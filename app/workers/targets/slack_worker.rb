@@ -63,8 +63,8 @@ module Targets
       if result.body.ok
         track
       else
-        Rails.logger.error('Slack error:', result.body.error)
-        Rails.logger.error('Payload sent was:', payload)
+        Rails.logger.error("Slack error: #{result.body.error}")
+        Rails.logger.error("Payload sent was: #{payload}")
       end
     end
 
