@@ -39,7 +39,7 @@ class Index extends React.Component {
         id,
         name,
         live,
-        type,
+        filter_type,
         channel,
         frequency,
         slack_channel_name
@@ -54,8 +54,8 @@ class Index extends React.Component {
           label: channel === 'slack' ? `#${slack_channel_name}` : ''
         },
         trigger: {
-          type,
-          label: LABEL_TRIGGER_TYPES[type]
+          filter_type,
+          label: LABEL_TRIGGER_TYPES[filter_type]
         },
         frequency: {
           type: frequency,
