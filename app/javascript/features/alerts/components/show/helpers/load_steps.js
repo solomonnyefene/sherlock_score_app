@@ -117,9 +117,9 @@ export default (alert, scoresStore) => {
       };
   }
 
-  const isCustom = alert.type === 'custom';
-  const isNewUser = alert.type === 'new_user';
-  const isNewAccount = alert.type === 'new_account';
+  const isCustom = alert.filter_type === 'custom';
+  const isNewUser = alert.filter_type === 'new_user';
+  const isNewAccount = alert.filter_type === 'new_account';
 
   return {
     channel: useStateful({
@@ -130,7 +130,7 @@ export default (alert, scoresStore) => {
       }
     }),
     trigger: useStateful({
-      key: isNewAccount || isNewUser ? 'new_user' : alert.type,
+      key: isNewAccount || isNewUser ? 'new_user' : alert.filter_type,
       segment: {
         ...getScore(scope),
         value: alert.segment_id,
