@@ -54,9 +54,9 @@ const Details = ({
 }) => {
   const notification = Notification.useNotification();
   const isNewWorkflow = id === 'new';
-  const workflowTitle = useInput(workflow.alert.name);
+  const workflowTitle = useInput(workflow ? workflow.alert.name : '');
 
-  const isLive = useBoolean(workflow.alert.live || isNewWorkflow);
+  const isLive = useBoolean((workflow && workflow.alert.live) || isNewWorkflow);
 
   const steps = loadSteps(workflow, scoresStore);
 
@@ -241,7 +241,7 @@ const Details = ({
                 selectedConnection={steps.channel.value.key}
                 stepData={steps}
                 stepProgress={stepProgress}
-                workflow={workflow.alert}
+                workflow={workflow ? workflow.alert : {}}
                 workflowTitle={workflowTitle}
               />
             </>

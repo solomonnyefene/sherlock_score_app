@@ -12,6 +12,8 @@ import {
 } from '../../../constants';
 
 export default (workflow, scoresStore) => {
+  workflow = workflow || { alert: {}, target: { detail: {} } };
+
   const initialScoreProfile =
     scoresStore.scores.items.find(({ id }) => id === workflow.alert.score_id) ||
     {};
