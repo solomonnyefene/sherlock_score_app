@@ -28,13 +28,13 @@ module Providers
       # Returns a Hash of the API response
       def create_company_property(display_name: nil, name:, type: :number)
         post('properties/v1/companies/properties', {
-          formField: false,
-          fieldType: :number,
-          groupName: 'sherlock',
-          label: display_name || name.titleize,
-          name: "sherlock_#{name.downcase}",
-          type: type
-        }).body
+               formField: false,
+               fieldType: :number,
+               groupName: 'sherlock',
+               label: display_name || name.titleize,
+               name: "sherlock_#{name.downcase}",
+               type: type
+             }).body
       end
 
       # Public: Create a property in Hubspot
@@ -49,13 +49,13 @@ module Providers
       # Returns a Hash of the API response
       def create_property(display_name: nil, name:, type: :number)
         post('properties/v1/contacts/properties', {
-          formField: false,
-          fieldType: :number,
-          groupName: 'sherlock',
-          label: display_name || name.titleize,
-          name: "sherlock_#{name.downcase}",
-          type: type
-        }).body
+               formField: false,
+               fieldType: :number,
+               groupName: 'sherlock',
+               label: display_name || name.titleize,
+               name: "sherlock_#{name.downcase}",
+               type: type
+             }).body
       end
 
       # Public: Create a company property group in Hubspot.
@@ -69,9 +69,41 @@ module Providers
       # Returns a Hash of the API response
       def create_company_property_group(name: 'sherlock')
         post('properties/v1/companies/groups', {
-          displayName: name.titleize,
-          name: name
-        }).body
+               displayName: name.titleize,
+               name: name
+             }).body
+      end
+
+      # Public: Create an engagement object associated to a Contact or
+      #         Company in Hubspot.
+      #
+      #         We are using the engagement API to create a task and
+      #         associate it with either a Contact or a Company.
+      #
+      #         The owner of the task gets assigned to the record owner
+      #         by default so we don't need to pass that information.
+      #
+      # company_id  - An Integer for the ID of the company to associate
+      #               the task with. Optional.
+      # contact_id  - An Integer for the ID of the contact to associate
+      #               the task with. Optional.
+      # description - A String used for the body of the task. Optional.
+      # title       - A String for the title of the task
+      #
+      # Returns a Hash of the API response
+      def create_engagement_note(company_id: nil, contact_id: nil, description: nil, title:)
+        post('engagements/v1/engagements', {
+               associations: {
+                 companyIds: [company_id].compact,
+                 contactIds: [contact_id].compact
+               },
+               metadata: {
+                 body: description,
+                 status: 'NOT_STARTED',
+                 subject: title,
+                 type: 'TASK'
+               }
+             }).body
       end
 
       # Public: Create a property group in Hubspot.
@@ -85,9 +117,9 @@ module Providers
       # Returns a Hash of the API response
       def create_property_group(name: 'sherlock')
         post('properties/v1/contacts/groups', {
-          displayName: name.titleize,
-          name: name
-        }).body
+               displayName: name.titleize,
+               name: name
+             }).body
       end
 
       # Public: Request all the companies in an account.
@@ -317,11 +349,11 @@ module Providers
 
       def fetch_new_tokens
         refresh_client.post('/oauth/v1/token', {
-          client_id: ENV['HUBSPOT_KEY'],
-          client_secret: ENV['HUBSPOT_SECRET'],
-          grant_type: :refresh_token,
-          refresh_token: refresh_token
-        }).body.symbolize_keys.tap do |result|
+                              client_id: ENV['HUBSPOT_KEY'],
+                              client_secret: ENV['HUBSPOT_SECRET'],
+                              grant_type: :refresh_token,
+                              refresh_token: refresh_token
+                            }).body.symbolize_keys.tap do |result|
           raise StandardError, result[:message] unless result[:access_token]
         end
       end
