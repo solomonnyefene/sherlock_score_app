@@ -66,7 +66,7 @@ RSpec.describe 'Workflows' do
         expect(response.status).to eq(200)
       end
 
-      describe 'the returned keys' do
+      describe 'the :alert keys' do
         subject { json[:alert].keys }
 
         it { should include :activation_filter }
@@ -84,6 +84,14 @@ RSpec.describe 'Workflows' do
         it { should include :score_filter }
         it { should include :score_id }
         it { should include :segment_id }
+      end
+
+      describe 'the :target keys' do
+        subject { json[:target].keys }
+
+        it { should include :connection_authorization_id }
+        it { should include :detail }
+        it { should include :name }
       end
     end
 
