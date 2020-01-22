@@ -6,15 +6,19 @@ RSpec.describe Target, type: :model do
 
   it { should validate_presence_of :alert }
   it { should validate_presence_of :name }
-  it { should validate_inclusion_of(:name).in?(%w[slack]) }
+  it { should validate_inclusion_of(:name).in?(%w[hubspot slack]) }
 
   describe 'when the connection authorization has incorrect type' do
     let(:alert) { build_stubbed(:alert) }
-    let(:intercom) do
-      build_stubbed(:connection_authorization, integration: 'intercom')
+    let(:unsupported) do
+      build_stubbed(:connection_authorization, integration: 'unsupported')
     end
 
-    subject { build(:target, alert: alert, connection_authorization: intercom).tap(&:valid?) }
+    subject do
+      build(:target,
+            alert: alert,
+            connection_authorization: unsupported).tap(&:valid?)
+    end
 
     it { should be_invalid }
 
