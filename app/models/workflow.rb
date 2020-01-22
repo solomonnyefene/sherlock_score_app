@@ -28,6 +28,10 @@ class Workflow
     self.params = params
   end
 
+  def cache_key
+    %(workflow/#{[alert.id, target.id].hash})
+  end
+
   def persisted?
     alert.persisted? && target.persisted?
   end
@@ -58,7 +62,7 @@ class Workflow
   end
 
   def create_target
-    self.target = Target.create({ alert: alert }.merge(params[:target]))
+    self.target = alert.create_target(params[:target])
   end
 
   def product

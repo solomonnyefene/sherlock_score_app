@@ -51,10 +51,11 @@ module App
           scope
           score_id
           segment_id
-        ],
-        custom_filter: [],
-        display_traits: [],
-        score_filter: [],
+        ].push(
+          custom_filter: {},
+          display_traits: {},
+          score_filter: {}
+        ),
         target: [
           :connection_authorization_id,
           :name,

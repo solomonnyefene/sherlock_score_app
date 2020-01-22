@@ -13,14 +13,18 @@ import {
 
 export default (workflow, scoresStore) => {
   const initialScoreProfile =
-    scoresStore.scores.items.find(({ id }) => id === workflow.score_id) || {};
+    scoresStore.scores.items.find(({ id }) => id === workflow.alert.score_id) ||
+    {};
 
-  const scope = workflow.scope || 'user';
+  const scope = workflow.alert.scope || 'user';
   const filterType =
-    (workflow.custom_filter && workflow.custom_filter.type) || 'and';
-  const operands = workflow.custom_filter && workflow.custom_filter.operands;
-  const scoreOperands = (workflow.score_filter && operands) || null;
-  const innerScoreType = workflow.score_filter && workflow.score_filter.type;
+    (workflow.alert.custom_filter && workflow.alert.custom_filter.type) ||
+    'and';
+  const operands =
+    workflow.alert.custom_filter && workflow.alert.custom_filter.operands;
+  const scoreOperands = (workflow.alert.score_filter && operands) || null;
+  const innerScoreType =
+    workflow.alert.score_filter && workflow.alert.score_filter.type;
   const optionsByValue = keyBy(COMPARE_TO_OPTIONS, 'value');
 
   const defaultScoreType = {
@@ -32,9 +36,11 @@ export default (workflow, scoresStore) => {
   const defaultScoreCompare = optionsByValue[null];
   let compareOption = { ...defaultScoreCompare };
   const scoreAmount =
-    workflow.score_filter && workflow.score_filter.comparison_string;
+    workflow.alert.score_filter &&
+    workflow.alert.score_filter.comparison_string;
   const ActivationAmount =
-    workflow.activation_filter && workflow.activation_filter.comparison_string;
+    workflow.alert.activation_filter &&
+    workflow.alert.activation_filter.comparison_string;
 
   const getTraits = (scope, isActivation) => {
     const { display_traits } = workflow;
@@ -85,7 +91,7 @@ export default (workflow, scoresStore) => {
 
   switch (innerScoreType) {
     case 'score_trend':
-      scoreType = workflow.score_filter.negate
+      scoreType = workflow.alert.score_filter.negate
         ? {
             value: 'decrease',
             label: 'decreases by'
@@ -95,12 +101,13 @@ export default (workflow, scoresStore) => {
             label: 'increases by'
           };
 
-      compareOption = optionsByValue[workflow.score_filter.compare_to || null];
+      compareOption =
+        optionsByValue[workflow.alert.score_filter.compare_to || null];
       break;
 
     case 'score':
       scoreType =
-        workflow.score_filter.comparison_mode === 'greater_than'
+        workflow.alert.score_filter.comparison_mode === 'greater_than'
           ? {
               value: 'rise',
               label: 'rises above'
@@ -118,23 +125,23 @@ export default (workflow, scoresStore) => {
       };
   }
 
-  const isCustom = workflow.filter_type === 'custom';
-  const isNewUser = workflow.filter_type === 'new_user';
-  const isNewAccount = workflow.filter_type === 'new_account';
+  const isCustom = workflow.alert.filter_type === 'custom';
+  const isNewUser = workflow.alert.filter_type === 'new_user';
+  const isNewAccount = workflow.alert.filter_type === 'new_account';
 
   return {
     channel: useStateful({
-      key: workflow.channel,
-      connectionAuthorizationId: workflow.connection_authorization_id,
+      key: workflow.target.name,
+      connectionAuthorizationId: workflow.target.connection_authorization_id,
       slackChannel: {
-        value: workflow.slack_channel_id
+        value: workflow.target.detail.channel_id
       }
     }),
     trigger: useStateful({
-      key: isNewAccount || isNewUser ? 'new_user' : workflow.filter_type,
+      key: isNewAccount || isNewUser ? 'new_user' : workflow.alert.filter_type,
       segment: {
         ...getScore(scope),
-        value: workflow.segment_id,
+        value: workflow.alert.segment_id,
         user: {
           operands: (scope === 'user' && operands) || null,
           filterType: {
@@ -151,13 +158,13 @@ export default (workflow, scoresStore) => {
         }
       },
       scoreProfile: {
-        value: workflow.score_id,
+        value: workflow.alert.score_id,
         label: initialScoreProfile.name
       },
       activation_rate: {
         ...getScore(scope),
         user: {
-          id: workflow.activation_id || 0,
+          id: workflow.alert.activation_id || 0,
           amount: (scope === 'user' && ActivationAmount) || 0,
           operands: (scope === 'user' && scoreOperands) || null,
           filterType: {
@@ -166,7 +173,7 @@ export default (workflow, scoresStore) => {
           }
         },
         group: {
-          id: workflow.activation_id || 0,
+          id: workflow.alert.activation_id || 0,
           amount: (scope !== 'user' && ActivationAmount) || 0,
           operands: (scope !== 'user' && scoreOperands) || null,
           filterType: {
@@ -197,7 +204,7 @@ export default (workflow, scoresStore) => {
       },
       new_user: {
         scope: 'user',
-        type: workflow.new_user_action || 'signed_up',
+        type: workflow.alert.new_user_action || 'signed_up',
         operands: (scope === 'user' && scoreOperands) || null,
         new_user_action: 'signed_up',
         filterType: {
@@ -230,13 +237,13 @@ export default (workflow, scoresStore) => {
       }
     }),
     frequency: useStateful({
-      key: workflow.frequency
+      key: workflow.alert.frequency
     }),
     traits: useStateful({
       key: 'display_traits',
       display: {
-        user: getTraits('user', Boolean(workflow.activation_id)),
-        group: getTraits('group', Boolean(workflow.activation_id))
+        user: getTraits('user', Boolean(workflow.alert.activation_id)),
+        group: getTraits('group', Boolean(workflow.alert.activation_id))
       }
     })
   };

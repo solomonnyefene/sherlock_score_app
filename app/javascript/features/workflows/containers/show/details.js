@@ -31,8 +31,8 @@ export default ({ id, history, location }) => {
   };
 
   const saveWorkflow = async (newWorkflow, redirect = true) => {
-    const method = newWorkflow.id ? api.put : api.post;
-    const promise = method(workflowsPath(newWorkflow.id), newWorkflow);
+    const method = newWorkflow.alert.id ? api.put : api.post;
+    const promise = method(workflowsPath(newWorkflow.alert.id), newWorkflow);
 
     return promise.then(res => {
       if ((res || {}).status && res.status !== 200) {

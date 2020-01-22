@@ -50,13 +50,13 @@ const Details = ({
   isEdit = false,
   saveWorkflow,
   scoresStore,
-  workflow = { scope: 'user' }
+  workflow
 }) => {
   const notification = Notification.useNotification();
   const isNewWorkflow = id === 'new';
-  const workflowTitle = useInput(workflow.name);
+  const workflowTitle = useInput(workflow.alert.name);
 
-  const isLive = useBoolean(workflow.live || isNewWorkflow);
+  const isLive = useBoolean(workflow.alert.live || isNewWorkflow);
 
   const steps = loadSteps(workflow, scoresStore);
 
@@ -91,22 +91,26 @@ const Details = ({
   }
 
   const save = toggle => {
+    const trigger = steps.trigger.value;
     try {
       const workflowToSave = {
-        ...normalizeDefault({
-          id: id,
-          isNewWorkflow,
-          live: toggle ? !isLive.value : isLive.value,
-          title: workflowTitle.value
-        }),
-        ...normalizeConnection(steps.channel.value),
-        ...normalizeTrigger(steps.trigger.value),
-        ...normalizeAction(steps.frequency.value),
-        ...normalizeTraits({
-          traits: steps.traits.value,
-          trigger: steps.trigger.value,
-          workflow
-        })
+        alert: {
+          ...normalizeDefault({
+            id: id,
+            isNewWorkflow,
+            live: toggle ? !isLive.value : isLive.value,
+            title: workflowTitle.value
+          }),
+          ...normalizeTrigger(steps.trigger.value),
+          ...normalizeFrequency(steps.frequency.value.key),
+          ...normalizeTraits({
+            scope: trigger[trigger.key].scope.value || workflow.alert.scope,
+            traits: steps.traits.value
+          })
+        },
+        target: {
+          ...normalizeConnection(steps.channel.value)
+        }
       };
 
       return saveWorkflow(workflowToSave, isNewWorkflow || isNil(toggle))
@@ -237,7 +241,7 @@ const Details = ({
                 selectedConnection={steps.channel.value.key}
                 stepData={steps}
                 stepProgress={stepProgress}
-                workflow={workflow}
+                workflow={workflow.alert}
                 workflowTitle={workflowTitle}
               />
             </>
@@ -256,12 +260,12 @@ const ReturnButton = ({ id = null, isEdit, isNewWorkflow }) => (
 
 const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
   const props = {
-    text: isLive ? 'Set Live' : 'Pause',
+    text: isLive ? 'Pause' : 'Set Live',
     varienty: isLive ? 'second' : 'outline'
   };
   return (
     <Button
-      icon={faPlayCircle}
+      icon={isLive ? faPauseCircle : faPlayCircle}
       key="live"
       onClick={() => {
         onClick();
@@ -272,19 +276,19 @@ const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
   );
 };
 
-const normalizeAction = action => {
-  const _action = {
-    action: action.key
+const normalizeFrequency = (frequency = 'realtime') => {
+  const _frequency = {
+    frequency
   };
 
   const schemaValidate = [
     {
-      key: 'action',
-      message: 'Please select a action'
+      key: 'frequency',
+      message: 'Please select a frequency'
     }
   ];
 
-  return isValid(schemaValidate, _action);
+  return isValid(schemaValidate, _frequency);
 };
 
 const normalizeTrigger = trigger => {
@@ -313,20 +317,22 @@ const normalizeTrigger = trigger => {
 const normalizeConnection = connection => {
   const _connection = {
     connection_authorization_id: connection.connectionAuthorizationId,
-    connection: connection.key
+    detail: {},
+    name: connection.key
   };
 
   const schemaValidate = [
     {
-      key: 'connection',
+      key: 'connection_authorization_id',
       message: 'Please select a connection'
     }
   ];
 
   if (connection.key === 'slack') {
-    _connection.slack_channel_id = connection.slackChannel.value;
+    _connection.channel_id = _connection.detail.channel_id =
+      connection.slackChannel.value;
     schemaValidate.push({
-      key: 'slack_channel_id',
+      key: 'channel_id',
       message: 'Please select a Slack channel'
     });
   }
@@ -334,8 +340,7 @@ const normalizeConnection = connection => {
   return isValid(schemaValidate, _connection);
 };
 
-const normalizeTraits = ({ traits, trigger, workflow }) => {
-  let scope = trigger[trigger.key].scope.value || workflow.scope || 'user';
+const normalizeTraits = ({ scope = 'user', traits }) => {
   scope = scope === 'account' ? 'group' : scope;
 
   const display_traits = traits.display[scope]
