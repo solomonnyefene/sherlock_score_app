@@ -167,7 +167,7 @@ class UsersTable extends React.Component {
         show: cols && cols.indexOf('frequency') !== -1,
         group: 'sherlock',
         accessor: row => row.frequency,
-        render: ({ row }) => row.frequency
+        render: ({ row }) => row.frequency || ''
       }
     ];
   };
