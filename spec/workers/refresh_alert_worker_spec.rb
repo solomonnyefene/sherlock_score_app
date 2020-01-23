@@ -41,6 +41,12 @@ RSpec.describe RefreshAlertWorker do
       slack_channel_id: '12345'
     )
   end
+  let!(:target) do
+    create :target,
+           alert: alert,
+           connection_authorization: connection_authorization,
+           name: 'slack'
+  end
 
   let(:frequency) { 'realtime' }
 
@@ -60,6 +66,7 @@ RSpec.describe RefreshAlertWorker do
     stub_const('Alerts::RealtimeFrequency', double(new: realtime))
   end
   let!(:formatter_class) do
+    stub_const('Alerts::HubspotTaskFormatter', double)
     stub_const('Alerts::SlackFormatter', double)
   end
   let(:alerts_refresher) { double(:alerts_refresher, refresh: true) }

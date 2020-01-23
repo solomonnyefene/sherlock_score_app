@@ -31,9 +31,9 @@ class RefreshAlertWorker
       manager ||= Alerts::DeliveryManager.new(
         alert: alert,
         connection: connection,
-        formatter: Alerts::SlackFormatter,
+        formatter: formatter_class[target.name],
         ids: frequency.subjects,
-        worker: Targets::SlackWorker
+        worker: worker_class[target.name]
       )
 
       messages_delivered = manager.deliver
@@ -55,5 +55,23 @@ class RefreshAlertWorker
 
   def alert_live?
     alert.live && alert&.account&.subscription&.in_good_standing?
+  end
+
+  def formatter_class
+    {
+      hubspot: Alerts::HubspotTaskFormatter,
+      slack: Alerts::SlackFormatter
+    }
+  end
+
+  def target
+    alert.target
+  end
+
+  def worker_class
+    {
+      hubspot: Targets::HubspotWorker,
+      slack: Targets::SlackWorker
+    }
   end
 end

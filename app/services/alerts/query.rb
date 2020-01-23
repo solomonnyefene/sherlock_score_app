@@ -11,7 +11,7 @@ module Alerts
       @ids = ids
       @new_user_alert = alert.new_user_alert?
       @product = alert.product
-      @scope = alert.scope
+      @scope = alert.scope == 'account' ? 'group' : alert.scope
       @score = alert.score
     end
 
@@ -20,11 +20,17 @@ module Alerts
 
       product.query_connection do |connection|
         @connection ||= connection
+        hubspot_id = %(#{scope}_trait_#{hubspot_trait_id(scope)}).to_sym
         if scope == 'user'
           enriched_users
         else
           enriched_groups
-        end.map(&:symbolize_keys)
+        end
+          .map(&:symbolize_keys)
+          .map do |record|
+            record[:hubspot_id] = record[hubspot_id]
+            record
+          end
       end
     end
 
@@ -88,7 +94,18 @@ module Alerts
 
     def customer_traits(scope)
       prefix = "#{scope}_trait_"
-      display_traits.select { |t| t.start_with?(prefix) }.map { |t| t[prefix.length..-1].to_i }.sort
+      traits = display_traits
+               .select { |t| t.start_with?(prefix) }
+               .map { |t| t[prefix.length..-1].to_i }
+               .sort
+      hubspot_id = hubspot_trait_id(scope)
+      traits.push(hubspot_id) if hubspot_id
+      traits
+    end
+
+    def hubspot_trait_id(scope)
+      result = query.traits(name: 'hubspot_id', scope: scope).first
+      result['id'] if result
     end
 
     def query

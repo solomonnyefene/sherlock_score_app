@@ -1,0 +1,63 @@
+# frozen_string_literal: true
+
+module Targets
+  # Public: Manage the process of sending a message to Slack.
+  #
+  #         This worker is responsible for connecting the different objects
+  #         required to send a message.
+  #
+  #         Firstly, the API has to be initialized with the credentials
+  #         associated with the `Alert` that triggered the message.
+  #
+  #         Next we need to take the message to be sent and pass it to
+  #         the Slack API object to send.
+  class HubspotWorker
+    include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
+
+    sidekiq_options queue: :alert, lock: :until_executed
+
+    sidekiq_throttle threshold: { limit: 100, period: 10.seconds }
+
+    # Public: Create a task in Hubspot.
+    #
+    # alert_id - A String of the ID of the Alert that triggered the message.
+    # message  - A Hash containing the task to be sent via the Hubspot API.
+    #            It should be in the following format:
+    #
+    #            :description - A String for the body text of the task.
+    #            :title       - A String for the title of the task.
+    #
+    # Returns nil
+    def perform(alert_id, message)
+      self.target = Target.where(alert_id: alert_id).first
+      self.message = message
+      create_task
+    end
+
+    private
+
+    attr_accessor :target, :message
+
+    def api
+      @api ||= Providers::Hubspot::Connection.new(api_credentials)
+    end
+
+    def api_credentials
+      target.connection_authorization.credentials.symbolize_keys
+    end
+
+    def create_task
+      result = api.create_engagement_note(**message.symbolize_keys)
+      return unless result['status'] == 'error'
+      error = Raven::Event.from_message(result['message'])
+      Raven.send_event(error)
+    end
+
+    def track
+      InternalSegmentTracker.task_created(
+        user_ids: alert.product&.account&.users&.pluck('email').to_a
+      )
+    end
+  end
+end

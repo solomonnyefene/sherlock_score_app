@@ -97,11 +97,14 @@ module Providers
                  companyIds: [company_id].compact,
                  contactIds: [contact_id].compact
                },
+               engagement: {
+                 timestamp: (24.hours.from_now.to_i * 1000),
+                 type: 'TASK'
+               },
                metadata: {
                  body: description,
                  status: 'NOT_STARTED',
                  subject: title,
-                 type: 'TASK'
                }
              }).body
       end

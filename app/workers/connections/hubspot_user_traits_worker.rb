@@ -16,9 +16,7 @@ module Connections
 
     sidekiq_options queue: :background
 
-    sidekiq_throttle({
-      threshold: { limit: 100, period: 10.seconds }
-    })
+    sidekiq_throttle threshold: { limit: 100, period: 10.seconds }
 
     # Public: Fetch the user from Hubspot by their email address
     #         and track their Hubspot ID and profile URL as a custom
