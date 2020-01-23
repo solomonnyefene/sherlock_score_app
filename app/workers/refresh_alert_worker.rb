@@ -31,9 +31,9 @@ class RefreshAlertWorker
       manager ||= Alerts::DeliveryManager.new(
         alert: alert,
         connection: connection,
-        formatter: formatter_class[target.name],
+        formatter: formatter_class[target_name],
         ids: frequency.subjects,
-        worker: worker_class[target.name]
+        worker: worker_class[target_name]
       )
 
       messages_delivered = manager.deliver
@@ -66,6 +66,10 @@ class RefreshAlertWorker
 
   def target
     alert.target
+  end
+
+  def target_name
+    target.name.to_sym
   end
 
   def worker_class
