@@ -83,22 +83,34 @@ module Providers
       #         The owner of the task gets assigned to the record owner
       #         by default so we don't need to pass that information.
       #
-      # company_id  - An Integer for the ID of the company to associate
-      #               the task with. Optional.
-      # contact_id  - An Integer for the ID of the contact to associate
-      #               the task with. Optional.
-      # description - A String used for the body of the task. Optional.
-      # title       - A String for the title of the task
+      # company_id       - An Integer for the ID of the company to associate
+      #                    the task with. Optional.
+      # contact_id       - An Integer for the ID of the contact to associate
+      #                    the task with. Optional.
+      # description      - A String used for the body of the task. Optional.
+      # due_at           - An Integer for the timestamp in ms for the due
+      #                    date of the task. Defaults to 24 hours from task
+      #                    creation.
+      # hubspot_owner_id - A String of the ID for the record owner.
+      # title            - A String for the title of the task
       #
       # Returns a Hash of the API response
-      def create_engagement_note(company_id: nil, contact_id: nil, description: nil, title:)
+      def create_engagement_note(
+        company_id: nil,
+        contact_id: nil,
+        description: nil,
+        due_at: (24.hours.from_now.to_i * 1000),
+        hubspot_owner_id: nil,
+        title:
+      )
         post('engagements/v1/engagements', {
                associations: {
                  companyIds: [company_id].compact,
                  contactIds: [contact_id].compact
                },
                engagement: {
-                 timestamp: (24.hours.from_now.to_i * 1000),
+                 ownerId: hubspot_owner_id,
+                 timestamp: due_at,
                  type: 'TASK'
                },
                metadata: {

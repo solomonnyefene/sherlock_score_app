@@ -14,14 +14,17 @@ module Alerts
     #
     #            :hubspot_id - A String representing the ID value of this
     #                          record in Hubspot.
+    #            :hubspot_owner_id - A String of the ID for the Hubspot
+    #                                record owner.
     #
-    # Returns Array of Hashes with keys { :company_id, :contact_id, :description, :title }
+    # Returns Array of Hashes with keys { :company_id, :contact_id, :description, :hubspot_owner_id, :title }
     def format_messages(subjects)
       return [] if subjects.empty?
 
       subjects.map do |subject|
         {
           description: description,
+          hubspot_owner_id: subject[:hubspot_owner_id],
           title: title
         }.merge(hubspot_id(subject[:hubspot_id]))
       end
