@@ -86,6 +86,15 @@ module App
       else
         @alert.save
 
+        Target.create(
+          alert: @alert,
+          connection_authorization: @alert.connection_authorization,
+          detail: {
+            channel_id: @alert.slack_channel_id
+          },
+          name: 'slack'
+        )
+
         RefreshAlertWorker.perform_async(@alert.id)
       end
     end
