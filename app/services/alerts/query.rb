@@ -21,6 +21,7 @@ module Alerts
       product.query_connection do |connection|
         @connection ||= connection
         hubspot_id = %(#{scope}_trait_#{hubspot_trait_id(scope)}).to_sym
+        hubspot_owner = %(#{scope}_trait_#{hubspot_owner_id(scope)}).to_sym
         if scope == 'user'
           enriched_users
         else
@@ -29,6 +30,7 @@ module Alerts
           .map(&:symbolize_keys)
           .map do |record|
             record[:hubspot_id] = record[hubspot_id]
+            record[:hubspot_owner_id] = record[hubspot_owner]
             record
           end
       end
@@ -105,6 +107,11 @@ module Alerts
 
     def hubspot_trait_id(scope)
       result = query.traits(name: 'hubspot_id', scope: scope).first
+      result['id'] if result
+    end
+
+    def hubspot_owner_id(scope)
+      result = query.traits(name: 'hubspot_owner_id', scope: scope).first
       result['id'] if result
     end
 
