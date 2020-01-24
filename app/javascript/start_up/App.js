@@ -25,7 +25,6 @@ const stores = {
 @observer
 class App extends Component {
   static propTypes = {
-    account: PropTypes.object,
     hasData: PropTypes.bool,
     history: PropTypes.object.isRequired,
     lastExport: PropTypes.string,
@@ -36,7 +35,6 @@ class App extends Component {
   };
 
   static childContextTypes = {
-    account: PropTypes.object, // used on segment overview, TODO: remove
     lastExport: PropTypes.string,
     product: PropTypes.object,
     subscription: PropTypes.object // used on segment overview, TODO: remove
@@ -51,7 +49,7 @@ class App extends Component {
     return { lastExport, product };
   }
 
-  componentWillMount() {
+  componentDidMount() {
     const {
       currentProductStore,
       history,

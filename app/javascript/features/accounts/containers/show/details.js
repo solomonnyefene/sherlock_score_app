@@ -20,6 +20,7 @@ import Traits from './traits';
 import UsersTable from 'features/users/containers/index/users_table';
 import lookup from 'decorators/simple_lookup';
 import StoriesAccountSummary from 'components/stories_summary_data_fetch';
+import { AccountContext } from '../../../../lib/context';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const path = ({ id, scoresStore }) => {
@@ -39,6 +40,8 @@ export default class AccountDetails extends Component {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired
   };
+
+  static contextType = AccountContext;
 
   static defaultProps = {
     lookup: {}
@@ -92,6 +95,8 @@ export default class AccountDetails extends Component {
         currentScoreId: scoreId
       }
     } = this.props;
+
+    const { received_data_at: receivedDataAt } = this.context;
 
     const scoreOverTime = excluded ? [] : score_over_time;
 
@@ -155,7 +160,7 @@ export default class AccountDetails extends Component {
               minWidth: 0
             }}
           >
-            {moreThanSevenDays(first_seen) && (
+            {moreThanSevenDays(receivedDataAt) && (
               <StoriesAccountSummary accountId={id} scoreId={scoreId} />
             )}
             <Card

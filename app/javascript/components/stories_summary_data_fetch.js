@@ -2,7 +2,7 @@ import API from '../api';
 import React, { useEffect, useState } from 'react';
 import isEmpty from 'lodash/isEmpty';
 import { StoriesAccountSummary } from './stories_account_summary';
-import { UserContext } from '../index';
+import { UserContext } from '../lib/context';
 
 // Public: A wrapper to handle fetching the data that the StoriesAccountSummary
 //         relies on.
@@ -40,9 +40,9 @@ const StoriesSummary = ({
   const [data, setData] = useState({});
   useEffect(() => {
     if (!stories) return;
-    API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
-      response => setData(response)
-    );
+    API.get(
+      `/app/scores/${scoreId}/account_stories/${accountId}`
+    ).then(response => setData(response));
   }, [accountId, scoreId, stories]);
   if (!stories || isEmpty(data)) return null;
   return (

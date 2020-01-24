@@ -11,16 +11,15 @@ class AppProvider extends Component {
   };
 
   static childContextTypes = {
-    account: PropTypes.object,
     product: PropTypes.object,
     subscription: PropTypes.object,
     user: PropTypes.object
   };
 
   getChildContext() {
-    const { account, product, subscription, user } = this.props;
+    const { product, subscription, user } = this.props;
 
-    return { account, product, subscription, user };
+    return { product, subscription, user };
   }
 
   render() {

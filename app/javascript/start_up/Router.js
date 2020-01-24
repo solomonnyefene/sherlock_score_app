@@ -32,7 +32,7 @@ import Settings from 'settings';
 import UserDetails from 'features/users/containers/show/details';
 import Users from 'features/users/containers/index';
 import { injectStores } from 'lib/stores';
-import { UserContext } from '..';
+import { UserContext } from '../lib/context';
 
 const stores = {
   scoresStore: 'scoresStore'

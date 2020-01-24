@@ -22,7 +22,8 @@
     monthly_active_users_allowed: <%= @account.monthly_active_users_allowed %>,
     scoring_profiles_allowed: <%= @account.scoring_profiles_allowed %>,
     seats_allowed: <%= @account.seats_allowed %>,
-    custom_segments_allowed: <%= @account.custom_segments_allowed %>
+    custom_segments_allowed: <%= @account.custom_segments_allowed %>,
+    received_data_at: <%= @account.received_data_at.to_i * 1000 %>,
   };
   window.Score.subscription = {
     status: "<%= @subscription&.status %>",
