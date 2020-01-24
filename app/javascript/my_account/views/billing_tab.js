@@ -1,14 +1,14 @@
+import React, { useState, useEffect, useRef } from 'react';
+import moment from 'moment';
+
+import Header from '../components/header';
 import Body from 'components/body';
 import Dialog from 'components/dialog';
-import Field from './field';
 import Notice from 'components/core/notice';
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
 import StripeModal from 'modals/stripe_modal';
 import Table from 'components/table/simple';
-import moment from 'moment';
-import styles from './tabs.module.scss';
 import { humanize, numeric, titleize } from 'util/format';
+import to from 'util/to';
 import api from 'api';
 
 const CANCELLATION_ERROR =
@@ -33,159 +33,155 @@ const COLUMNS = [
   }
 ];
 
-class BillingTab extends Component {
-  state = {
-    hasConfirmationToRemove: false,
-    showModal: false
-  };
+const BillingTab = ({ subscription, account }) => {
+  const [hasConfirmationToRemove, setHasConfirmationToRemove] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [invoices, setInvoices] = useState([]);
+  const notice = useRef(null);
 
-  static propTypes = {
-    invoices: PropTypes.array.isRequired
-  };
-
-  static contextTypes = {
-    account: PropTypes.shape({
-      id: PropTypes.number.isRequired
-    }).isRequired,
-    subscription: PropTypes.shape({
-      status: PropTypes.string.isRequired,
-      last_four: PropTypes.string,
-      stripe_plan_id: PropTypes.string
-    }).isRequired
-  };
-
-  _showModal() {
-    this.setState({ showModal: true });
-  }
-
-  _hideModal() {
-    this.setState({ showModal: false });
-  }
-
-  _handleSubmit(cardToken, coupon) {
-    if (cardToken.error) {
-      this._renderError(cardToken.error);
-      this._hideModal();
-    } else {
-      this._updateCard(cardToken, coupon);
-    }
-  }
-
-  _updateCard(cardToken, coupon) {
-    const { account } = this.context;
-    const params = {
-      coupon: coupon,
-      last_four: cardToken.card.last4,
-      stripe_card_id: cardToken.id
+  useEffect(() => {
+    const fetchData = async () => {
+      const [res, err] = await to(api.get(`/accounts/${account.id}/invoices`));
+      if (!err) {
+        setInvoices(res);
+      }
     };
 
-    return api.put(`/accounts/${account.id}/customer`, params).then(resp => {
-      resp.status === 200
-        ? this._renderSuccess(SUCCESS_MESSAGE)
-        : this._renderError();
-      this._hideModal();
-    });
-  }
+    fetchData();
+  }, [account.id]);
 
-  _cancelAccount() {
-    const { account } = this.context;
-    const { hasConfirmationToRemove } = this.state;
+  const renderSuccess = message => notice.show(message, 'success');
 
+  const renderError = (message = DEFAULT_ERROR) =>
+    notice.show(message, 'error');
+
+  const cancelAccount = async () => {
     if (hasConfirmationToRemove) {
       analytics.track('Cancelled');
 
-      api.delete(`/accounts/${account.id}/subscription`).catch(() => {
-        this._renderError(CANCELLATION_ERROR);
-      });
+      const [, err] = await to(
+        api.delete(`/accounts/${account.id}/subscription`)
+      );
+
+      if (err) {
+        renderError(CANCELLATION_ERROR);
+      }
     }
-  }
+  };
 
-  _renderSuccess(message) {
-    this._notice.show(message, 'success');
-  }
-
-  _renderError(message = DEFAULT_ERROR) {
-    this._notice.show(message, 'error');
-  }
-
-  _renderModal() {
-    return (
-      <StripeModal
-        onClose={() => this._hideModal()}
-        onSubmit={(cardToken, coupon) => this._handleSubmit(cardToken, coupon)}
-      />
-    );
-  }
-
-  _renderPlanName() {
-    const { status, stripe_plan_id } = this.context.subscription;
+  const renderPlanName = () => {
+    const { status, stripe_plan_id } = subscription;
 
     return status === 'trialing' ? 'Trial' : titleize(humanize(stripe_plan_id));
-  }
+  };
 
-  render() {
-    const { showModal, hasConfirmationToRemove } = this.state;
-    const { last_four, status } = this.context.subscription;
-    const { invoices } = this.props;
-    const data = (invoices.status ? [] : invoices).map(
-      ({ amount, date, status }) => [
-        moment(date).format('ll'),
-        `$${numeric(amount / 100)}`,
-        status
-      ]
+  const updateCard = async (cardToken, coupon) => {
+    const [res] = await to(
+      api.put(`/accounts/${account.id}/customer`, {
+        coupon: coupon,
+        last_four: cardToken.card.last4,
+        stripe_card_id: cardToken.id
+      })
     );
+    setShowModal(false);
 
+    if (res.status === 200) {
+      return renderSuccess(SUCCESS_MESSAGE);
+    }
+    renderError();
+  };
+
+  const handleSubmit = (cardToken, coupon) => {
+    if (cardToken.error) {
+      renderError(cardToken.error);
+      return setShowModal(false);
+    }
+
+    updateCard(cardToken, coupon);
+  };
+
+  const renderModal = () => {
     return (
-      <>
-        <Dialog
-          message={YOU_SURE}
-          onConfirm={() => this._cancelAccount()}
-          onClose={() =>
-            this.setState({
-              hasConfirmationToRemove: false
-            })
-          }
-          opened={hasConfirmationToRemove}
-          title="Confirm"
-        />
-        <Container>
-          <Notice ref={notice => (this._notice = notice)} />
-          <Row>
-            <div css={{ flexBasis: '50%' }}>
-              <Header>Current plan</Header>
-              <Body>{this._renderPlanName()}</Body>
-              {status === 'active' && (
-                <Link
-                  onClick={event =>
-                    this.setState({ hasConfirmationToRemove: true })
-                  }
-                >
-                  Cancel my account
-                </Link>
-              )}
-            </div>
-            <div>
-              <Header>Credit card</Header>
-              <Body>{last_four || ''}</Body>
-              {last_four && (
-                <Link onClick={() => this._showModal()}>change</Link>
-              )}
-            </div>
-          </Row>
-          <div>
-            <Header>Invoices</Header>
-            <Table columns={COLUMNS} data={data} />
-            {showModal && this._renderModal()}
-          </div>
-        </Container>
-      </>
+      <StripeModal
+        onClose={() => setShowModal(false)}
+        onSubmit={handleSubmit}
+      />
     );
-  }
-}
+  };
 
-const Container = props => <div className={styles.container} {...props} />;
+  const { last_four, status } = subscription;
 
-const Header = props => <h2 className={styles.header} {...props} />;
+  const data = (invoices.status
+    ? []
+    : invoices
+  ).map(({ amount, date, status }) => [
+    moment(date).format('ll'),
+    `$${numeric(amount / 100)}`,
+    status
+  ]);
+
+  return (
+    <>
+      <Header />
+      <Dialog
+        message={YOU_SURE}
+        onConfirm={cancelAccount}
+        onClose={() => setHasConfirmationToRemove(false)}
+        opened={hasConfirmationToRemove}
+        title="Confirm"
+      />
+      <Container>
+        <Notice ref={notice} />
+        <Row>
+          <div css={{ flexBasis: '50%' }}>
+            <Heading>Current plan</Heading>
+            <Body>{renderPlanName()}</Body>
+            {status === 'active' && (
+              <Link onClick={() => setHasConfirmationToRemove(true)}>
+                Cancel my account
+              </Link>
+            )}
+          </div>
+          <div>
+            <Heading>Credit card</Heading>
+            <Body>{last_four || ''}</Body>
+            {last_four && (
+              <Link onClick={() => setShowModal(true)}>change</Link>
+            )}
+          </div>
+        </Row>
+        <div>
+          <Heading>Invoices</Heading>
+          <Table columns={COLUMNS} data={data} />
+          {showModal && renderModal()}
+        </div>
+      </Container>
+    </>
+  );
+};
+
+const Container = props => (
+  <div
+    css={{
+      background: '#ffffff',
+      border: '1px solid #dddddd',
+      borderRadius: '5px',
+      margin: '25px',
+      padding: '20px 50px 50px'
+    }}
+    {...props}
+  />
+);
+
+const Heading = props => (
+  <h2
+    css={{
+      margin: '20px 0',
+      fontSize: '1.2em'
+    }}
+    {...props}
+  />
+);
 
 const Row = props => (
   <div

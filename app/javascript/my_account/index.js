@@ -1,84 +1,24 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import classNames from 'classnames';
-import styles from './index.module.scss';
-import Tabs from 'users/components/tabs';
+import React from 'react';
 
-import AccountTab from './views/account_tab';
-import ProfileTab from './views/profile_tab';
-import TeamTab from './views/team_tab';
-import BillingTab from './views/billing_tab';
-import PlansTab from './views/plans_tab';
+import Header from './components/header';
+import Account from './views/account_tab';
+import Profile from './views/profile_tab';
+import Team from './views/team_tab';
+import Billing from './views/billing_tab';
+import Plans from './views/plans_tab';
 
-import api from 'api';
-import Heading from 'components/layout/heading';
+const MyAccount = ({ product, subscription }) => {
+  return (
+    <>
+      <Header />
+      <Account product={product} subscription={subscription} />
+    </>
+  );
+};
 
-class MyAccount extends Component {
-  state = {
-    invoices: []
-  };
-
-  static propTypes = {
-    product: PropTypes.object.isRequired
-  };
-
-  static contextTypes = {
-    account: PropTypes.object.isRequired,
-    user: PropTypes.object.isRequired
-  };
-
-  componentDidMount() {
-    const { account } = this.context;
-
-    api.get(`/accounts/${account.id}/invoices`).then(invoices => {
-      this.setState({ invoices });
-    });
-  }
-
-  render() {
-    const { product } = this.props;
-    const { account, user } = this.context;
-    const { invoices } = this.state;
-    const containerClasses = classNames(styles.cell, styles.container);
-    const tabs = [
-      {
-        key: 'account',
-        name: 'Account',
-        render: () => <AccountTab product={product} />
-      },
-      {
-        key: 'profile',
-        name: 'Profile',
-        render: () => <ProfileTab />
-      },
-      {
-        key: 'team',
-        name: 'Team',
-        render: () => <TeamTab account={account} />
-      },
-      ...(user.role === 'owner'
-        ? [
-            {
-              key: 'billing',
-              name: 'Billing',
-              render: () => <BillingTab invoices={invoices} />
-            },
-            {
-              key: 'plans',
-              name: 'Plans',
-              render: () => <PlansTab />
-            }
-          ]
-        : [])
-    ];
-
-    return (
-      <div>
-        <Heading size="large">My account</Heading>
-        <Tabs tabs={tabs} />
-      </div>
-    );
-  }
-}
+MyAccount.Profile = Profile;
+MyAccount.Team = Team;
+MyAccount.Billing = Billing;
+MyAccount.Plans = Plans;
 
 export default MyAccount;

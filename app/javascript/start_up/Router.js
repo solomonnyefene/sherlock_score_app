@@ -50,6 +50,8 @@ class Router extends Component {
   render() {
     const {
       product,
+      subscription,
+      account,
       scoresStore: {
         currentScoreId: scoreId,
         currentScore: { lookback }
@@ -332,8 +334,31 @@ class Router extends Component {
           component={() => <Settings product={product} />}
         />
         <Route
+          exact
           path="/my-account"
-          component={() => <MyAccount product={product} />}
+          render={() => (
+            <MyAccount product={product} subscription={subscription} />
+          )}
+        />
+        <Route
+          path="/my-account/profile"
+          render={() => <MyAccount.Profile />}
+        />
+        <Route
+          path="/my-account/team"
+          render={() => <MyAccount.Team account={account} />}
+        />
+        <Route
+          path="/my-account/billing"
+          render={() => (
+            <MyAccount.Billing account={account} subscription={subscription} />
+          )}
+        />
+        <Route
+          path="/my-account/plans"
+          render={() => (
+            <MyAccount.Plans account={account} subscription={subscription} />
+          )}
         />
         {/* TODO: Make page */}
         <Route path="*" component={() => <div>Page not found</div>} />
