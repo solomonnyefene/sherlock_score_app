@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_17_205138) do
+ActiveRecord::Schema.define(version: 2020_01_24_045818) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -235,7 +235,7 @@ ActiveRecord::Schema.define(version: 2020_01_17_205138) do
     t.string "name", null: false
     t.json "detail"
     t.bigint "alert_id", null: false
-    t.bigint "connection_authorization_id", null: false
+    t.bigint "connection_authorization_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["alert_id"], name: "index_targets_on_alert_id"

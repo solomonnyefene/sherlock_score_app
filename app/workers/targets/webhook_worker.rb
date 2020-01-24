@@ -1,0 +1,39 @@
+module Targets
+  # Public: Manage the process of sending a message to a webhook.
+  #
+  #         We don't provide a signed payload yet but that would be a
+  #         good improvement we could make in the future.
+  class WebhookWorker
+    include Sidekiq::Worker
+
+    sidekiq_options queue: :alert, lock: :until_executed
+
+    # Public: Send the message to a webhook
+    #
+    # alert_id - A String of the ID of the Alert that triggered the message.
+    # message  - A Hash containing the data to be sent to the webhook.
+    #
+    # Returns nil
+    def perform(alert_id, message)
+      self.target = Target.where(alert_id: alert_id).first
+      self.message = message
+      send_message
+    end
+
+    private
+
+    attr_accessor :message, :target
+
+    def send_message
+      result = Faraday.post(url, message.to_json)
+      return unless result.status == 200
+      raise WebhookError.new(message: result.body)
+    end
+
+    def url
+      target.detail['url']
+    end
+  end
+
+  class WebhookError < StandardError; end
+end

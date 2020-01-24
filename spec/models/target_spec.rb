@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Target, type: :model do
   it { should belong_to :alert }
-  it { should belong_to :connection_authorization }
+  it { should belong_to(:connection_authorization).optional(true) }
 
   it { should validate_presence_of :alert }
   it { should validate_presence_of :name }

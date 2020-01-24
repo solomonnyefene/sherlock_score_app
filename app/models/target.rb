@@ -2,11 +2,15 @@
 #         want to send an Alert to, eg. Slack, Hubspot.
 class Target < ApplicationRecord
   belongs_to :alert
-  belongs_to :connection_authorization
+  belongs_to :connection_authorization, optional: true
 
-  validate :valid_authorization, if: :name
+  validate :valid_authorization, if: :requires_connection_authorization?
   validates :alert, presence: true
-  validates :name, presence: true, inclusion: { in: %w[hubspot slack] }
+  validates :name, presence: true, inclusion: { in: %w[hubspot slack webhook] }
+
+  def requires_connection_authorization?
+    name && %w[hubspot slack].include?(name)
+  end
 
   def slack?
     name&.to_sym == :slack

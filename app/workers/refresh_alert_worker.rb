@@ -60,7 +60,8 @@ class RefreshAlertWorker
   def formatter_class
     {
       hubspot: Alerts::HubspotTaskFormatter,
-      slack: Alerts::SlackFormatter
+      slack: Alerts::SlackFormatter,
+      webhook: Alerts::WebhookFormatter
     }
   end
 
@@ -75,7 +76,8 @@ class RefreshAlertWorker
   def worker_class
     {
       hubspot: Targets::HubspotWorker,
-      slack: Targets::SlackWorker
+      slack: Targets::SlackWorker,
+      webhook: Targets::WebhookWorker
     }
   end
 end
