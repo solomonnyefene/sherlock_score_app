@@ -2,7 +2,7 @@ import API from '../api';
 import React, { useEffect, useState } from 'react';
 import isEmpty from 'lodash/isEmpty';
 import { StoriesAccountSummary } from './stories_account_summary';
-import { UserContext } from '../lib/context';
+import { UserContext } from 'lib/context';
 
 // Public: A wrapper to handle fetching the data that the StoriesAccountSummary
 //         relies on.
