@@ -4,16 +4,16 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 
 import './FontAwesome';
-import ConnectSegment from 'features/registration/components/connect_segment';
-import Footer from 'components/layout/footer';
-import Header from 'components/layout/header';
-import NewScore from 'features/score/containers/new';
-import NoDataYet from 'components/blank';
-import Paywall from 'views/paywall';
-import Registration from 'features/registration/containers/index';
+import ConnectSegment from '../features/registration/components/connect_segment';
+import Footer from '../components/layout/footer';
+import Header from '../components/layout/header';
+import NewScore from '../features/score/containers/new';
+import NoDataYet from '../components/blank';
+import Paywall from '../views/paywall';
+import Registration from '../features/registration/containers/index';
 import Router from './Router';
-import LoadingBar from 'features/score/containers/loading_bar';
-import { injectStores } from 'lib/stores';
+import LoadingBar from '../features/score/containers/loading_bar';
+import { injectStores } from '../lib/stores';
 
 const stores = {
   currentProductStore: 'currentProductStore',

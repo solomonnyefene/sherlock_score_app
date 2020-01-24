@@ -1,0 +1,62 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`App renders the app 1`] = `
+<div>
+  <LoadingBar />
+  <Header
+    product={
+      Object {
+        "attributes": Object {
+          "integrated_segment": true,
+        },
+      }
+    }
+  />
+  <main>
+    <Router
+      product={
+        Object {
+          "attributes": Object {
+            "integrated_segment": true,
+          },
+        }
+      }
+      subscription={
+        Object {
+          "status": "active",
+        }
+      }
+    />
+  </main>
+  <Footer />
+</div>
+`;
+
+exports[`App when paywalled only renders the Paywall component 1`] = `<Paywall />`;
+
+exports[`App when the account hasn't received data and has integrated Segment only renders the NoDataYet component 1`] = `<NoDataYet />`;
+
+exports[`App when the account hasn't received data and hasn't integrated Segment only renders the ConnectSegment component 1`] = `<ConnectSegment />`;
+
+exports[`App when there are no scores renders the NewScore component 1`] = `
+<NewScore
+  firstScore={true}
+  product={
+    Object {
+      "attributes": Object {
+        "integrated_segment": true,
+      },
+    }
+  }
+/>
+`;
+
+exports[`App when there is no status prop only renders the Registration component 1`] = `
+<Registration
+  user={
+    Object {
+      "features": Object {},
+    }
+  }
+/>
+`;
