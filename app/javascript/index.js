@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <UserContext.Provider value={userJSON}>
             <AccountContext.Provider value={accountJSON}>
               <App
+                account={accountJSON}
                 hasData={hasData}
                 lastExport={lastExport}
                 product={product}
