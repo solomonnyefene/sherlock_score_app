@@ -28,7 +28,6 @@ import Dashboard from 'features/dashboard/containers/dashboard';
 import EditScore from 'features/score/containers/edit';
 import MyAccount from 'my_account';
 import NewScore from 'features/score/containers/new';
-import Settings from 'settings';
 import UserDetails from 'features/users/containers/show/details';
 import Users from 'features/users/containers/index';
 import { injectStores } from 'lib/stores';
@@ -328,10 +327,6 @@ class Router extends Component {
               }}
             </UserContext.Consumer>
           )}
-        />
-        <Route
-          path="/settings"
-          component={() => <Settings product={product} />}
         />
         <Route
           exact

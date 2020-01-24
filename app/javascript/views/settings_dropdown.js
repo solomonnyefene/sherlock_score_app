@@ -50,10 +50,6 @@ class SettingsDropdown extends Component {
         href: 'https://support.sherlockscore.com'
       },
       {
-        children: 'Settings',
-        to: '/settings'
-      },
-      {
         children: 'Log out',
         href: `https://${
           process.env.AUTH0_DOMAIN

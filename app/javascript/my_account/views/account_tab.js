@@ -103,6 +103,11 @@ const AccountTab = ({ product, subscription, account }) => {
       value: `${numeric(account.data.usage.monthly_active_users)} of ${numeric(
         account.data.usage.monthly_active_users_allowed
       )}`
+    },
+    {
+      key: 'apiKey',
+      field: 'API Key',
+      value: product.get('km_key') || 'none'
     }
   ];
 
