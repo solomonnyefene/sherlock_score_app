@@ -11,6 +11,7 @@ class AppProvider extends Component {
   };
 
   static childContextTypes = {
+    account: PropTypes.object,
     product: PropTypes.object,
     subscription: PropTypes.object,
     user: PropTypes.object
