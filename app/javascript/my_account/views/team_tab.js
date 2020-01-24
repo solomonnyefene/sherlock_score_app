@@ -6,7 +6,7 @@ import Table from 'components/table/simple';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
 import api from 'api';
 import to from 'util/to';
-import { UserContext } from '../../index';
+import { UserContext } from 'lib/context';
 
 const COLUMNS = ({ showActions, update, destroy }) => [
   {

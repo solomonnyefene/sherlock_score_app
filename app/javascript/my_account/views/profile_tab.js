@@ -3,7 +3,7 @@ import React, { useContext, useRef } from 'react';
 import Header from '../components/header';
 import Field from './field';
 import Notice from 'components/core/notice';
-import { UserContext } from '../../index';
+import { UserContext } from 'lib/context';
 
 const ProfileTab = () => {
   const user = useContext(UserContext);
