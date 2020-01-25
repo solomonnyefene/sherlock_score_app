@@ -1,6 +1,6 @@
 module App
   class WorkflowsController < KmAuthenticatedController
-    load_and_authorize_resource :product, parent: true, only: %i[create index show update]
+    load_and_authorize_resource :product, parent: true, only: %i[create index update]
 
     respond_to :json
 
@@ -25,7 +25,12 @@ module App
     attr_accessor :product
 
     def alert
-      product.alerts.find(params[:id])
+      @alert ||= begin
+                   return product.alerts.find(params[:id]) if product
+                   Alert.find(params[:id]).tap do |record|
+                     authorize! :read, record
+                   end
+                 end
     end
 
     def workflow
