@@ -45,7 +45,6 @@ module App
 
     def workflow_params
       params.require(:workflow).permit(
-        activation_filter: [],
         alert: %i[
           activation_id
           filter_type
@@ -57,6 +56,7 @@ module App
           score_id
           segment_id
         ].push(
+          activation_filter: [],
           custom_filter: {},
           display_traits: {},
           score_filter: {}
