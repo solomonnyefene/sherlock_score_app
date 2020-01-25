@@ -14,6 +14,8 @@ class Workflow
     workflow
   end
 
+  delegate :format_messages, to: :formatter
+
   # Public: Instantiate a new instance of Workflow.
   #
   # params - A Hash of options that includes:
@@ -26,10 +28,19 @@ class Workflow
   # Returns Workflow
   def initialize(params = {})
     self.params = params
+    initialize_alert_and_target
   end
 
   def cache_key
     %(workflow/#{[alert.id, target.id].hash})
+  end
+
+  def formatter
+    @formatter ||= formatter_class.new(alert)
+  end
+
+  def invalid?
+    alert.invalid? || target.invalid?
   end
 
   def persisted?
@@ -65,7 +76,23 @@ class Workflow
     self.target = alert.create_target(params[:target])
   end
 
+  def formatter_class
+    return unless target&.name
+
+    {
+      hubspot: Alerts::HubspotTaskFormatter,
+      slack: Alerts::SlackFormatter,
+      webhook: Alerts::WebhookFormatter
+    }[target.name.to_sym]
+  end
+
+  def initialize_alert_and_target
+    self.alert = Alert.new(params[:alert])
+    alert.product = product
+    self.target = alert.build_target(params[:target])
+  end
+
   def product
-    @product ||= Product.find(params[:product_id])
+    @product ||= Product.find_by(id: params[:product_id])
   end
 end

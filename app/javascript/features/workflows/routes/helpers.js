@@ -6,7 +6,7 @@ export const workflowsPath = (id = '') =>
 export const activationsCreate = scoreId => `/scores/${scoreId}/edit`;
 
 export const alertsPreviewPath = () =>
-  `/app/products/${currentProductStore.id}/alerts/preview`;
+  `/app/products/${currentProductStore.id}/workflow_preview`;
 
 export const slackChannelsPath = () =>
   `/app/products/${currentProductStore.id}/slack/channels`;

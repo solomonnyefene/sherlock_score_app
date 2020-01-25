@@ -77,6 +77,7 @@ Rails.application.routes.draw do
 
       resources :scores, only: :index
       resources :workflows
+      resource :workflow_preview
     end
 
     resources :plans, only: :index
