@@ -7,10 +7,11 @@
 #
 module Alerts
   class RealtimeFrequency
-    def initialize(alert, connection, now)
+    def initialize(alert, connection, end_time, start_time = nil)
       @alert = alert
       @connection = connection
-      @now = now
+      self.end_time = end_time || Time.zone.now
+      self.start_time = start_time || alert.delivered_at || 0
     end
 
     def deliver?
@@ -18,8 +19,6 @@ module Alerts
     end
 
     def subjects
-      start_time, end_time = bounding_timestamps
-
       results = @connection.query(%(
         SELECT DISTINCT subject_id
         FROM alert_history
@@ -35,11 +34,6 @@ module Alerts
 
     protected
 
-    def bounding_timestamps
-      [
-        @alert.delivered_at || 0,
-        @now
-      ]
-    end
+    attr_accessor :end_time, :start_time
   end
 end

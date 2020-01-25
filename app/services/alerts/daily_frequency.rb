@@ -19,24 +19,16 @@ module Alerts
     # daily range to account for this
     LEEWAY = 5.minutes
 
-    def initialize(alert, connection, now)
+    def initialize(alert, connection, end_time, start_time = nil)
       super
 
       @timezone = ActiveSupport::TimeZone.new(@alert.product.timezone)
-      @now = in_timezone(@now)
+      self.end_time = in_timezone(end_time).beginning_of_day + LEEWAY
+      self.start_time = start_time || end_time.yesterday.beginning_of_day
     end
 
     def deliver?
       @now.hour >= DELIVER_AFTER_HOUR && !delivered_today? && !created_today?
-    end
-
-    protected
-
-    def bounding_timestamps
-      [
-        @now.yesterday.beginning_of_day,
-        @now.beginning_of_day + LEEWAY
-      ]
     end
 
     private

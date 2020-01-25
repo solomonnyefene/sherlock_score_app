@@ -9,69 +9,6 @@ module App
       score_filter
     ].freeze
 
-    EXAMPLE_USERS = [
-      {
-        id: 1,
-        name: 'Example user 1',
-        score: 0.235,
-        score_change: 0.111,
-        email: 'abc@example.com',
-        group_name: 'Example account',
-        group_id: 2,
-        activation_rate: 1.0
-      },
-      {
-        id: 2,
-        name: 'Example user 2',
-        score: 0.375,
-        score_change: 0.03,
-        email: 'def@example.com',
-        group_name: 'Example account',
-        group_id: 2,
-        activation_rate: 1.0
-      },
-      {
-        id: 3,
-        name: 'Example user 3',
-        score: 0.45,
-        score_change: -0.5,
-        email: 'xyz@example.com',
-        group_name: 'Example account',
-        group_id: 2,
-        activation_rate: 1.0
-      },
-    ].freeze
-
-    EXAMPLE_ACCOUNTS = [
-      {
-        id: 1,
-        name: 'Example account 1',
-        score: 0.235,
-        score_change: 0.111,
-        total_users: 5,
-        active_users: 3,
-        activation_rate: 1.0
-      },
-      {
-        id: 2,
-        name: 'Example account 2',
-        score: 0.375,
-        score_change: 0.03,
-        total_users: 18,
-        active_users: 12,
-        activation_rate: 1.0
-      },
-      {
-        id: 3,
-        name: 'Example account 3',
-        score: 0.45,
-        score_change: -0.5,
-        total_users: 1,
-        active_users: 1,
-        activation_rate: 1.0
-      },
-    ].freeze
-
     def index
       authorize! :read, @product
 
@@ -109,7 +46,7 @@ module App
       else
         formatter = Alerts::SlackFormatter.new(alert)
 
-        subjects = get_subjects(alert)
+        subjects = AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
         messages = formatter.format_messages(subjects)
 
         render json: { message: messages.first }, status: :ok
@@ -169,44 +106,6 @@ module App
         # the first (with this particular configuration)
         refreshed_at: nil
       )
-    end
-
-    def get_subjects(alert)
-      subjects = nil
-      alert.id = params[:id]
-      alert.product.query_connection do |connection|
-        klasses = {
-          daily: Alerts::DailyFrequency,
-          realtime: Alerts::RealtimeFrequency
-        }
-
-        begin
-          ids = klasses[alert.frequency.intern].new(alert, connection, 7.days.ago).subjects
-        rescue NoMethodError
-          raise "unsupported frequency: #{alert.frequency.inspect}"
-        end
-
-        return example_subjects(alert) if ids.empty?
-
-        subjects = Alerts::Query.new(
-          alert: alert,
-          connection: connection,
-          ids: ids
-        ).run
-      end
-      subjects
-    end
-
-    def example_subjects(alert)
-      if alert.scope == 'user'
-        segments = alert.score.segments.user.last(2).map(&:id).join(',')
-        EXAMPLE_USERS.map do |user|
-          user[:segments] = segments
-          user
-        end
-      else
-        EXAMPLE_ACCOUNTS
-      end
     end
   end
 end
