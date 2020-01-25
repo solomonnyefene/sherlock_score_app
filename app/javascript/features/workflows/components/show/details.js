@@ -253,7 +253,7 @@ const Details = ({
 };
 
 const ReturnButton = ({ id = null, isEdit, isNewWorkflow }) => (
-  <Link to={`/workflows${isNewWorkflow && id && '/' + id}`}>
+  <Link to={`/workflows${isNewWorkflow && id ? '/' + id : ''}`}>
     <Button key="return" text={isEdit ? 'Cancel' : 'Back'} varienty="normal" />
   </Link>
 );
