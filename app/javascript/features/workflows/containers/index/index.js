@@ -1,6 +1,4 @@
 import React from 'react';
-import find from 'lodash/find';
-import map from 'lodash/map';
 import { injectStores } from 'lib/stores';
 import { observer } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
@@ -8,10 +6,7 @@ import { withRouter } from 'react-router-dom';
 import Index from '../../components/index';
 import api from 'api';
 import lookup from 'decorators/simple_lookup';
-import {
-  slackChannelsPath,
-  workflowsPath
-} from 'features/workflows/routes/helpers';
+import { workflowsPath } from 'features/workflows/routes/helpers';
 import { track } from 'util/track';
 
 const path = () => workflowsPath();
@@ -32,8 +27,7 @@ class Workflows extends React.Component {
     super(props);
 
     this.state = {
-      loading: false,
-      slackChannels: []
+      loading: false
     };
   }
 
@@ -49,12 +43,8 @@ class Workflows extends React.Component {
 
     return workflowsStore.workflows
       .loadWorkflows()
-      .then(() => api.get(slackChannelsPath()))
-      .then(({ channels }) => {
-        this.setState({
-          loading: false,
-          slackChannels: channels
-        });
+      .then(() => {
+        this.setState({ loading: false });
       })
       .catch();
   };
