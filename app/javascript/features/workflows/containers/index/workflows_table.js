@@ -13,13 +13,11 @@ class WorkflowsTableContainer extends React.Component {
     history: PropTypes.object.isRequired,
     data: PropTypes.array.isRequired,
     loading: PropTypes.bool,
-    toggleLive: PropTypes.func,
     deleteWorkflow: PropTypes.func
   };
 
   static defaultProps = {
     loading: false,
-    toggleLive: noop,
     deleteWorkflow: noop
   };
 
@@ -28,7 +26,7 @@ class WorkflowsTableContainer extends React.Component {
   };
 
   render() {
-    const { data, loading, toggleLive, deleteWorkflow } = this.props;
+    const { data, loading, deleteWorkflow } = this.props;
 
     return (
       <WorkflowsCards
@@ -36,7 +34,6 @@ class WorkflowsTableContainer extends React.Component {
         loading={loading}
         onClickDeleteItem={deleteWorkflow}
         onClickItem={this.onClickItem}
-        onClickToggleLive={toggleLive}
         onClickViewItem={this.onClickItem}
         workflows={data}
       />

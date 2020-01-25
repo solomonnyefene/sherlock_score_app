@@ -20,14 +20,12 @@ class Index extends React.Component {
   static propTypes = {
     deleteWorkflow: PropTypes.func,
     loading: PropTypes.bool,
-    toggleLive: PropTypes.func,
     workflows: PropTypes.array
   };
 
   state = {
     deleteWorkflow: noop,
     loading: false,
-    toggleLive: noop,
     workflows: []
   };
 
@@ -58,7 +56,7 @@ class Index extends React.Component {
   };
 
   render() {
-    const { deleteWorkflow, loading, toggleLive, workflows } = this.props;
+    const { deleteWorkflow, loading, workflows } = this.props;
 
     return (
       <>
@@ -77,7 +75,6 @@ class Index extends React.Component {
               data={this.mapWorkflows()}
               deleteWorkflow={deleteWorkflow}
               loading={loading}
-              toggleLive={toggleLive}
             />
           ) : (
             !loading && (

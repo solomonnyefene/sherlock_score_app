@@ -59,16 +59,6 @@ class Workflows extends React.Component {
       .catch();
   };
 
-  toggleLive = workflow => (id, live) => {
-    return api
-      .put(workflowsPath(id), { live })
-      .then(() => this.props.reload())
-      .then(() => {
-        const bodyTrack = this.getBodyTrack(workflow);
-        track(live ? 'Workflow set live' : 'Workflow paused', bodyTrack);
-      });
-  };
-
   getBodyTrack = workflow => ({
     'Workflow name': workflow.name,
     'Delivery type': workflow.channel.type,
@@ -94,7 +84,6 @@ class Workflows extends React.Component {
       <Index
         deleteWorkflow={this.deleteWorkflow}
         loading={loading}
-        toggleLive={this.toggleLive}
         workflows={workflows}
       />
     );

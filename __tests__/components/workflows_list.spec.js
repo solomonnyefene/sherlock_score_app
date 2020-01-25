@@ -23,7 +23,6 @@ const workflow = {
 const defaultProps = {
   deleteWorkflow: jest.fn(),
   loading: false,
-  toggleLive: jest.fn(),
   workflows: [workflow]
 };
 

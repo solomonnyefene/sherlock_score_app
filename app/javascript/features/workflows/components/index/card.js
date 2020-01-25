@@ -15,8 +15,7 @@ const WorkflowCard = ({
   trigger,
   action,
   live,
-  onClickDeleteItem,
-  onClickToggleLive
+  onClickDeleteItem
 }) => {
   const badges = [
     {
@@ -79,13 +78,11 @@ WorkflowCard.propTypes = {
   trigger: PropTypes.string.isRequired,
   action: PropTypes.string.isRequired,
   live: PropTypes.bool.isRequired,
-  onClickDeleteItem: PropTypes.func,
-  onClickToggleLive: PropTypes.func
+  onClickDeleteItem: PropTypes.func
 };
 
 WorkflowCard.defaultProps = {
-  onClickDeleteItem: () => {},
-  onClickToggleLive: () => {}
+  onClickDeleteItem: () => {}
 };
 
 const Container = props => (
