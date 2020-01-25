@@ -86,27 +86,9 @@ class Workflows extends React.Component {
       });
   };
 
-  mapWorkflows = () => {
-    const { slackChannels } = this.state;
-
-    const { lookup } = this.props;
-
-    return map(lookup, workflow => {
-      const { slack_channel_id: slackId } = workflow;
-
-      const channel = find(slackChannels, { id: slackId });
-      const channelName = (channel && channel.name) || slackId;
-
-      return {
-        ...workflow,
-        slack_channel_name: channelName
-      };
-    });
-  };
-
   render() {
     const { loading } = this.state;
-    const workflows = this.mapWorkflows();
+    const workflows = this.props.lookup || [];
 
     return (
       <Index

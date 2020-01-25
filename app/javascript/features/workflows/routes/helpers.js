@@ -1,7 +1,7 @@
 import currentProductStore from 'features/current_product/store';
 
 export const workflowsPath = (id = '') =>
-  `/app/products/${currentProductStore.id}/workflows/${id}`;
+  `/app/products/${currentProductStore.id}/workflows${id && '/' + id}`;
 
 export const activationsCreate = scoreId => `/scores/${scoreId}/edit`;
 
