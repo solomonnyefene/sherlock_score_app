@@ -10,7 +10,7 @@ import PageHeader from '../../../../components/page_header';
 import PageTitle from '../../../../components/page_title';
 import Subheading from '../../../../components/subheading';
 import Title from '../../../../components/title';
-import WorkflowsTable from '../../containers/index/workflows_table';
+import WorkflowsCards from './workflows_cards';
 import { css } from '../../../../components/styling';
 import { LABEL_TRIGGER_TYPES } from '../..//constants';
 import { track } from '../../../../util/track';
@@ -66,15 +66,15 @@ class Index extends React.Component {
         />
         <Container>
           {workflows.length ? (
-            <WorkflowsTable
+            <WorkflowsCards
               css={css`
                 .tableCard {
                   margin: 0;
                 }
               `}
-              data={this.mapWorkflows()}
-              deleteWorkflow={deleteWorkflow}
+              onClickDeleteItem={deleteWorkflow}
               loading={loading}
+              workflows={this.mapWorkflows()}
             />
           ) : (
             !loading && (

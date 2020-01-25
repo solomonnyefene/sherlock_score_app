@@ -26,16 +26,12 @@ class WorkflowsCards extends React.Component {
   static propTypes = {
     loading: PropTypes.bool,
     onClickDeleteItem: PropTypes.func,
-    onClickItem: PropTypes.func,
-    onClickViewItem: PropTypes.func,
     workflows: PropTypes.array.isRequired
   };
 
   static defaultProps = {
     loading: false,
-    onClickDeleteItem: noop,
-    onClickItem: noop,
-    onClickViewItem: noop
+    onClickDeleteItem: noop
   };
 
   render() {

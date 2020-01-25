@@ -33,9 +33,11 @@ Array [
       }
       data-emotion-css="vjkf8y"
     />
-    <Table
+    <Cards
       className="css-vjkf8y"
-      data={
+      loading={false}
+      onClickDeleteItem={[MockFunction]}
+      workflows={
         Array [
           Object {
             "channel": Object {
@@ -56,8 +58,6 @@ Array [
           },
         ]
       }
-      deleteWorkflow={[MockFunction]}
-      loading={false}
     />
   </div>,
 ]
@@ -96,9 +96,11 @@ Array [
       }
       data-emotion-css="vjkf8y"
     />
-    <Table
+    <Cards
       className="css-vjkf8y"
-      data={
+      loading={true}
+      onClickDeleteItem={[MockFunction]}
+      workflows={
         Array [
           Object {
             "channel": Object {
@@ -119,8 +121,6 @@ Array [
           },
         ]
       }
-      deleteWorkflow={[MockFunction]}
-      loading={true}
     />
   </div>,
 ]

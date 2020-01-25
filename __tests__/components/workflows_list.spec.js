@@ -6,8 +6,8 @@ jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
 jest.mock('../../app/javascript/components/page_title', () => 'pagetitle');
 jest.mock(
-  '../../app/javascript/features/workflows/containers/index/workflows_table',
-  () => 'Table'
+  '../../app/javascript/features/workflows/components/index/workflows_cards',
+  () => 'Cards'
 );
 jest.mock('react-router-dom', () => ({ Link: () => 'Link' }));
 
