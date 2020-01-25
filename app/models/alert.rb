@@ -81,12 +81,12 @@ class Alert < ApplicationRecord
               message: "must be one of: #{VALID_SCOPES.join(', ')}"
             }
 
-  validate :valid_activation_filter, if: :activation_filter
-  validate :valid_custom_filter, if: :custom_filter
-  validate :valid_display_traits, if: :display_traits
+  validate :valid_activation_filter, if: [:product, :activation_filter]
+  validate :valid_custom_filter, if: [:product, :custom_filter]
+  validate :valid_display_traits, if: [:product, :display_traits]
   validate :valid_parent_references
   validate :valid_scope
-  validate :valid_score_filter, if: :score_filter?
+  validate :valid_score_filter, if: [:product, :score_filter?]
   validates :new_user_action,
             inclusion: {
               in: VALID_NEW_USER_ACTIONS,
