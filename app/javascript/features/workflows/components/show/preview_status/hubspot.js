@@ -2,11 +2,12 @@ import React, { useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBookAlt } from '@fortawesome/pro-solid-svg-icons';
 
-import { SectionTitle } from 'features/workflows/components/show/step';
+import Body from 'components/body';
 import TitleInfo from './title_info';
+import { SectionTitle } from 'features/workflows/components/show/step';
 import { css } from 'components/styling';
 
-const Hubspot = ({ stepData, setIsError, showPreview, isError }) => {
+const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
   useEffect(() => {
     setIsError(!stepData.title);
   }, [stepData, setIsError]);
@@ -14,7 +15,7 @@ const Hubspot = ({ stepData, setIsError, showPreview, isError }) => {
   return (
     <>
       {!showPreview || isError ? (
-        <SectionTitle css={{ padding: '32px' }}>
+        <SectionTitle css={{ padding: 32 }}>
           Almost there! Finish configuring your workflow.
         </SectionTitle>
       ) : (
@@ -25,20 +26,25 @@ const Hubspot = ({ stepData, setIsError, showPreview, isError }) => {
               <FontAwesomeIcon icon={faBookAlt} />
             </Icon>
             <Content>
-              <Row>
+              <Row
+                css={{
+                  borderBottom: '2px solid #dcdcdc',
+                  marginBottom: 10,
+                  paddingBottom: 10
+                }}
+              >
                 <TitleInfo bold title="Task" info={stepData.title} />
-                <TitleInfo title="Type" info={stepData.type} />
               </Row>
               <Row>
                 <TitleInfo
-                  secondary
                   icon={<Circle />}
-                  title="Assigned to"
                   info="Owner of account"
+                  secondary
+                  title="Assigned to"
                 />
                 <TitleInfo secondary title="Due date" info="24 hours later" />
               </Row>
-              <Notes>{stepData.notes}</Notes>
+              <Body css={{ marginTop: '1rem' }}>{stepData.notes}</Body>
             </Content>
           </Container>
         </div>
@@ -54,7 +60,7 @@ const Container = props => (
       boxShadow: '0 4px 3px -3px #acacac',
       border: '1px solid #DCDCDC',
       backgroundColor: '#ffffff',
-      padding: '32px',
+      padding: 32,
       width: '100%',
       boxSizing: 'border-box'
     }}
@@ -64,16 +70,10 @@ const Container = props => (
 
 const Content = props => (
   <div
-    css={css`
-      display: flex;
-      flex-direction: column;
-
-      > div:first-child {
-        margin-bottom: 10px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #dcdcdc;
-      }
-    `}
+    css={{
+      display: 'flex',
+      flexDirection: 'column'
+    }}
     {...props}
   />
 );
@@ -83,7 +83,7 @@ const Row = props => (
     css={{
       display: 'grid',
       gridTemplateColumns: '150px 150px',
-      gridColumnGap: '20px'
+      gridColumnGap: 20
     }}
     {...props}
   />
@@ -95,17 +95,7 @@ const Icon = props => (
       display: 'flex',
       height: '100%',
       alignItems: 'flex-start',
-      marginRight: '10px'
-    }}
-    {...props}
-  />
-);
-
-const Notes = props => (
-  <p
-    css={{
-      fontSize: '14px',
-      marginTop: '15px'
+      marginRight: 10
     }}
     {...props}
   />

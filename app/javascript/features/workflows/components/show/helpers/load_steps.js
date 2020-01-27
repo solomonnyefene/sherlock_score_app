@@ -34,6 +34,15 @@ export default (workflow, scoresStore) => {
     label: 'increases by'
   };
 
+  const action = useStateful({
+    key: true,
+    channel: workflow.target.name,
+    detail: {
+      key: workflow.alert.frequency,
+      ...workflow.target.detail
+    }
+  });
+
   let scoreType = { ...defaultScoreType };
   const defaultScoreCompare = optionsByValue[null];
   let compareOption = { ...defaultScoreCompare };
@@ -132,6 +141,7 @@ export default (workflow, scoresStore) => {
   const isNewAccount = workflow.alert.filter_type === 'new_account';
 
   return {
+    action,
     channel: useStateful({
       key: workflow.target.name,
       connectionAuthorizationId: workflow.target.connection_authorization_id,

@@ -43,18 +43,4 @@ const Info = props => (
   />
 );
 
-const Circle = props => (
-  <div
-    css={{
-      display: 'inline-block',
-      borderRadius: '50%',
-      height: '20px',
-      width: '20px',
-      backgroundColor: props.color,
-      marginRight: '5px'
-    }}
-    {...props}
-  />
-);
-
 export default TitleInfo;

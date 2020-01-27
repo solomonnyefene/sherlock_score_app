@@ -102,14 +102,17 @@ const Details = ({
             title: workflowTitle.value
           }),
           ...normalizeTrigger(steps.trigger.value),
-          ...normalizeFrequency(steps.frequency.value.key),
+          ...normalizeFrequency(steps.frequency.value),
           ...normalizeTraits({
-            scope: trigger[trigger.key].scope.value || workflow.alert.scope,
+            scope:
+              trigger[trigger.key].scope.value ||
+              trigger[trigger.key].scope ||
+              workflow.alert.scope,
             traits: steps.traits.value
           })
         },
         target: {
-          ...normalizeConnection(steps.channel.value)
+          ...normalizeConnection(steps.channel.value, steps.frequency.value)
         }
       };
 
@@ -227,22 +230,18 @@ const Details = ({
               <Action
                 isEdit={isEdit}
                 selectedConnection={steps.channel.value.key}
-                stepData={steps.frequency}
+                stepData={steps.action}
                 stepProgress={stepProgress.action}
               />
               <PreviewStatus
                 SaveButton={SaveButton}
-                analyticsTrack={analyticsTrack}
-                isEdit={isEdit}
                 isLive={isLive}
                 isNewWorkflow={isNewWorkflow}
                 onClickLiveButton={toggleLive}
                 onSaveWorkflow={save}
-                selectedConnection={steps.channel.value.key}
                 stepData={steps}
                 stepProgress={stepProgress}
                 workflow={workflow ? workflow.alert : {}}
-                workflowTitle={workflowTitle}
               />
             </>
           )}
@@ -276,9 +275,9 @@ const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
   );
 };
 
-const normalizeFrequency = (frequency = 'realtime') => {
+const normalizeFrequency = ({ key = 'realtime' }) => {
   const _frequency = {
-    frequency
+    frequency: key
   };
 
   const schemaValidate = [
@@ -287,6 +286,10 @@ const normalizeFrequency = (frequency = 'realtime') => {
       message: 'Please select a frequency'
     }
   ];
+
+  if (key === 'create_task') {
+    _frequency.frequency = 'realtime';
+  }
 
   return isValid(schemaValidate, _frequency);
 };
@@ -314,7 +317,7 @@ const normalizeTrigger = trigger => {
   };
 };
 
-const normalizeConnection = connection => {
+const normalizeConnection = (connection, action) => {
   const _connection = {
     connection_authorization_id: connection.connectionAuthorizationId,
     detail: {},
@@ -335,6 +338,10 @@ const normalizeConnection = connection => {
       key: 'channel_id',
       message: 'Please select a Slack channel'
     });
+  }
+
+  if (connection.key === 'hubspot') {
+    _connection.detail = { ...action };
   }
 
   return isValid(schemaValidate, _connection);

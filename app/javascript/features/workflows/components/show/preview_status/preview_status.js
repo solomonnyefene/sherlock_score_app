@@ -34,28 +34,28 @@ const PreviewStatus = ({
         <div className={styles.sections}>
           {stepData.channel.value.key === 'slack' ? (
             <Slack
+              isError={isError}
+              setIsError={setIsError}
+              showPreview={hasPreview}
               stepData={stepData}
               workflow={workflow}
-              showPreview={hasPreview}
-              setIsError={setIsError}
-              isError={isError}
             />
           ) : (
             <Hubspot
-              stepData={stepData.frequency.value}
+              isError={isError}
               setIsError={setIsError}
               showPreview={hasPreview}
-              isError={isError}
+              stepData={stepData.action.value.detail}
             />
           )}
           {hasPreview && !isError && (
             <Status
-              isNewWorkflow={isNewWorkflow}
               isLive={isLive}
-              workflow={workflow}
-              saveButton={SaveButton}
+              isNewWorkflow={isNewWorkflow}
               onClickLiveButton={onClickLiveButton}
               onSaveWorkflow={onSaveWorkflow}
+              saveButton={SaveButton}
+              workflow={workflow}
             />
           )}
         </div>

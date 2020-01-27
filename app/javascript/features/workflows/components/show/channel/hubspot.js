@@ -1,12 +1,12 @@
 import React from 'react';
 
 import Button from 'components/button_with_icon';
+import channelService from './channel_service';
 import {
   Section,
   SectionTitle,
   SectionContent
 } from 'features/workflows/components/show/step';
-import channelService from './channel_service';
 
 const Loading = () => (
   <Section>
