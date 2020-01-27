@@ -22,6 +22,13 @@ RSpec.describe 'Workflows' do
                scope: scope,
                segment: segment
       end
+      let!(:target) do
+        create(
+          :target,
+          alert: alert,
+          connection_authorization: connection_authorization
+        )
+      end
       let(:url) { "/app/products/#{product.id}/workflows" }
 
       before { get url }
@@ -181,6 +188,38 @@ RSpec.describe 'Workflows' do
 
       it 'updates the Target' do
         expect(target.reload.detail['task_name']).to eq 'Do this'
+      end
+    end
+
+    describe 'DELETE app/products/{productId}/workflows/{workflowId}' do
+      let!(:target) do
+        create(
+          :target,
+          alert: alert,
+          connection_authorization: connection_authorization
+        )
+      end
+      let(:alert) do
+        create :alert,
+               product: product,
+               score: score,
+               scope: scope,
+               segment: segment
+      end
+      let(:url) { "/app/products/#{product.id}/workflows/#{alert.id}" }
+
+      before { delete url }
+
+      it 'renders a 204' do
+        expect(response.status).to eq(204)
+      end
+
+      it 'deletes the target' do
+        expect(Target.exists?(target.id)).to be false
+      end
+
+      it 'deletes the alert' do
+        expect(Alert.exists?(alert.id)).to be false
       end
     end
   end

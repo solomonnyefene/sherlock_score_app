@@ -20,6 +20,11 @@ module App
       respond_with workflow
     end
 
+    def destroy
+      authorize! :destroy, alert
+      alert.destroy
+    end
+
     private
 
     attr_accessor :product
