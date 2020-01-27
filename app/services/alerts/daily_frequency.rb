@@ -23,22 +23,25 @@ module Alerts
       super
 
       @timezone = ActiveSupport::TimeZone.new(@alert.product.timezone)
-      self.end_time = in_timezone(end_time).beginning_of_day + LEEWAY
-      self.start_time = start_time || end_time.yesterday.beginning_of_day
+      self.end_time_in_zone = in_timezone(end_time)
+      self.end_time = end_time_in_zone.beginning_of_day + LEEWAY
+      self.start_time = start_time || end_time_in_zone.yesterday.beginning_of_day
     end
 
     def deliver?
-      end_time.hour >= DELIVER_AFTER_HOUR && !delivered_today? && !created_today?
+      end_time_in_zone.hour >= DELIVER_AFTER_HOUR && !delivered_today? && !created_today?
     end
 
     private
 
+    attr_accessor :end_time_in_zone
+
     def delivered_today?
-      in_timezone(@alert.delivered_at) >= end_time.beginning_of_day
+      in_timezone(@alert.delivered_at) >= end_time_in_zone.beginning_of_day
     end
 
     def created_today?
-      in_timezone(@alert.created_at) >= end_time.beginning_of_day
+      in_timezone(@alert.created_at) >= end_time_in_zone.beginning_of_day
     end
 
     def in_timezone(datetime)
