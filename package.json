@@ -45,7 +45,7 @@
     "@storybook/addon-knobs": "^5.3.8",
     "@storybook/addon-links": "^5.3.8",
     "@storybook/addon-viewport": "^5.3.8",
-    "@storybook/addons": "^5.3.5",
+    "@storybook/addons": "^5.3.9",
     "@storybook/react": "^5.3.8",
     "@storybook/storybook-deployer": "^2.8.1",
     "axios": "^0.19.2",
