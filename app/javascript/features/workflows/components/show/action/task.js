@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import Select from 'react-select';
 
 import Input from 'components/input';
 import TextArea from 'components/text_area';
@@ -30,16 +29,6 @@ const Task = ({ stepData }) => {
             value={title || ''}
             onChange={event => updateProgress('title', event.target.value)}
             css={{ width: '50%' }}
-          />
-        </SectionContent>
-      </Section>
-      <Section>
-        <SectionTitle>Type</SectionTitle>
-        <SectionContent>
-          <Select
-            value={type || null}
-            onChange={value => updateProgress('type', value)}
-            css={{ width: '25%' }}
           />
         </SectionContent>
       </Section>
