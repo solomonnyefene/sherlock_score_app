@@ -9,7 +9,7 @@ module App
       subjects = AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
 
       message = workflow.format_messages(subjects).first
-      Faraday.post(
+      result = Faraday.post(
         workflow.target.detail['url'],
         {
           data: message,
@@ -17,6 +17,8 @@ module App
           occurred_at: Time.zone.now.to_i * 1000
         }
       )
+
+      render_error(status: 400, messages: result.body) if result.status != 200
     end
 
     private

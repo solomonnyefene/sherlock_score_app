@@ -15,7 +15,10 @@ RSpec.describe 'WebhookPreviews' do
     before { sign_in(user) }
 
     describe 'POST app/products/{productId}/webhook_preview' do
-      let!(:http_client) { allow(Faraday).to receive(:post) }
+      let!(:http_client) do
+        allow(Faraday)
+          .to receive(:post).and_return(double(body: {}, status: 200))
+      end
       let(:params) do
         {
           workflow: {
@@ -70,6 +73,18 @@ RSpec.describe 'WebhookPreviews' do
               occurred_at: Time.zone.now.to_i * 1000
             }
           )
+      end
+
+      describe 'when the POST fails' do
+        let!(:http_client) do
+          allow(Faraday)
+            .to receive(:post)
+            .and_return(double(body: 'URL not found', status: 404))
+        end
+
+        it 'renders a 400 status code' do
+          expect(response.status).to eq(400)
+        end
       end
     end
   end
