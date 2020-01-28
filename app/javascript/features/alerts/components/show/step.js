@@ -22,7 +22,10 @@ export const Step = ({
     node => node.type === StepFlowSwitch
   );
 
-  const switchNode = directChildren[switchNodeIndex].props.children;
+  const switchChildren = directChildren[switchNodeIndex]
+    ? directChildren[switchNodeIndex].props.children
+    : null;
+  const switchNode = isArray(switchChildren) ? switchChildren : [];
   const nodesBeforeSwitch = directChildren.slice(0, switchNodeIndex);
   const nodesAfterSwitch = directChildren.slice(switchNodeIndex + 1);
 
@@ -57,7 +60,7 @@ export const Step = ({
       {isEdit && (
         <>
           <Section>
-            <SectionTitle>{description}</SectionTitle>
+            {description && <SectionTitle>{description}</SectionTitle>}
             <SectionContent>
               <BigButtonList
                 buttons={buttons}

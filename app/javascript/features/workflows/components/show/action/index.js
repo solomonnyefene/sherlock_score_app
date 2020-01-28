@@ -2,6 +2,7 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import Task from './task';
+import Request from './request';
 import styles from './index.module.scss';
 import { IconText } from 'components/new_table/cells';
 import {
@@ -43,9 +44,51 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
     </>
   );
 
+  const stepFlows = {
+    slack: (
+      <StepFlowSwitch>
+        <StepFlow
+          flow="realtime"
+          title={label.realtime}
+          description="Immediate individual alerts"
+          icon={icon.realtime}
+        />
+        <StepFlow
+          flow="daily"
+          title="Daily summary"
+          description="Rolled up into a summary"
+          icon={icon.daily}
+        />
+      </StepFlowSwitch>
+    ),
+    hubspot: (
+      <StepFlowSwitch>
+        <StepFlow
+          flow="create_task"
+          title="Create task"
+          description="Create a task for owner of the contact or company"
+        >
+          <Task stepData={stepData} />
+        </StepFlow>
+        <StepFlow
+          flow="add_event"
+          title="Add event"
+          description="Add an event to the timeline of a contact or company"
+          comingSoon
+        />
+      </StepFlowSwitch>
+    ),
+    webhooks: <Request stepData={stepData} stepProgress={stepProgress} />
+  };
+
   return (
     <Step
-      description="What action should be triggered?"
+      number={3}
+      title={isEdit ? label.edit : label.default}
+      description={
+        selectedConnection !== 'webhooks' && 'What action should be triggered?'
+      }
+      onFlowChange={updateProgress}
       done={stepProgress.value}
       initialFlow={stepData.value.detail.key}
       isEdit={isEdit}
@@ -54,40 +97,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
       preview={preview}
       title={isEdit ? label.edit : label.default}
     >
-      {selectedConnection === 'slack' ? (
-        <StepFlowSwitch>
-          <StepFlow
-            description="Immediate individual alerts"
-            flow="realtime"
-            icon={icon('realtime')}
-            title={label.realtime}
-          />
-          <StepFlow
-            description="Rolled up into a summary"
-            flow="daily"
-            icon={icon('daily')}
-            title="Daily summary"
-          />
-        </StepFlowSwitch>
-      ) : (
-        <StepFlowSwitch>
-          <StepFlow
-            description="Create a task for owner of the contact or company"
-            flow="create_task"
-            icon={icon('realtime')}
-            title={label.create_task}
-          >
-            <Task stepData={stepData} />
-          </StepFlow>
-          <StepFlow
-            comingSoon
-            description="Add an event to the timeline of a contact or company"
-            flow="add_event"
-            icon={icon('realtime')}
-            title={label.add_event}
-          />
-        </StepFlowSwitch>
-      )}
+      {stepFlows[selectedConnection]}
     </Step>
   );
 };
