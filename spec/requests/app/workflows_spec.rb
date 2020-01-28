@@ -103,7 +103,7 @@ RSpec.describe 'Workflows' do
     end
 
     describe 'POST app/products/{productId}/workflows' do
-      let(:params) do
+      let(:default_params) do
         {
           workflow: {
             alert: {
@@ -124,6 +124,7 @@ RSpec.describe 'Workflows' do
           }
         }
       end
+      let(:params) { default_params }
       let(:url) { "/app/products/#{product.id}/workflows" }
 
       before { post url, params: params }
@@ -138,6 +139,21 @@ RSpec.describe 'Workflows' do
 
       it 'creates a Target' do
         expect(Target.count).to eq 1
+      end
+
+      describe 'with an invalid `alert` payload' do
+        let(:params) do
+          default_params.deep_merge({ workflow: { alert: { name: '' } } })
+        end
+
+        it 'renders a 400 status code' do
+          expect(response.status).to eq(400)
+        end
+
+        it 'renders the error message' do
+          expect(json)
+            .to match(hash_including(messages: ["Name can't be blank"]))
+        end
       end
     end
 
@@ -155,7 +171,7 @@ RSpec.describe 'Workflows' do
       let(:connection_authorization) do
         create(:connection_authorization, product: product)
       end
-      let(:params) do
+      let(:default_params) do
         {
           workflow: {
             alert: {
@@ -174,6 +190,7 @@ RSpec.describe 'Workflows' do
           }
         }
       end
+      let(:params) { default_params }
       let(:url) { "/app/products/#{product.id}/workflows/#{alert.id}" }
 
       before { patch url, params: params }
@@ -188,6 +205,21 @@ RSpec.describe 'Workflows' do
 
       it 'updates the Target' do
         expect(target.reload.detail['task_name']).to eq 'Do this'
+      end
+
+      describe 'with an invalid `alert` payload' do
+        let(:params) do
+          default_params.deep_merge({ workflow: { alert: { name: '' } } })
+        end
+
+        it 'renders a 400 status code' do
+          expect(response.status).to eq(400)
+        end
+
+        it 'renders the error message' do
+          expect(json)
+            .to match(hash_including(messages: ["Name can't be blank"]))
+        end
       end
     end
 

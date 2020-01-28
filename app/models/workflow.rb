@@ -35,6 +35,10 @@ class Workflow
     %(workflow/#{[alert.id, target.id].hash})
   end
 
+  def full_error_messages
+    alert.errors.full_messages + target.errors.full_messages
+  end
+
   def formatter
     @formatter ||= formatter_class.new(alert)
   end
@@ -48,10 +52,12 @@ class Workflow
   end
 
   def save
+    return self if invalid?
     Alert.transaction do
-      create_alert
-      create_target
+      alert.save
+      target.save
     end
+    self
   end
 
   def update(params)
@@ -62,19 +68,15 @@ class Workflow
     self
   end
 
+  def valid?
+    alert.valid? && target.valid?
+  end
+
   attr_accessor :alert, :target
 
   private
 
   attr_accessor :params
-
-  def create_alert
-    self.alert = product.alerts.create(params[:alert])
-  end
-
-  def create_target
-    self.target = alert.create_target(params[:target])
-  end
 
   def formatter_class
     return unless target&.name

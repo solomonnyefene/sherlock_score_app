@@ -12,12 +12,20 @@ module App
       @workflow = Workflow.create(
         workflow_params.merge(product_id: product.id)
       )
-      respond_with @workflow, status: 201
+      if @workflow.valid?
+        respond_with @workflow, status: 201
+      else
+        render_error messages: @workflow.full_error_messages, status: 400
+      end
     end
 
     def update
       workflow.update(workflow_params)
-      respond_with workflow
+      if workflow.valid?
+        respond_with workflow
+      else
+        render_error messages: workflow.full_error_messages, status: 400
+      end
     end
 
     def destroy
