@@ -15,7 +15,7 @@ class Paywall extends Component {
             <p>Here are some plans to get you back in the game:</p>
           </div>
         </div>
-        <PlansTab />
+        <PlansTab headerless />
       </div>
     );
   }

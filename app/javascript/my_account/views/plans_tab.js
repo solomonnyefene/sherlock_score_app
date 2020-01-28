@@ -183,7 +183,7 @@ const PlansTab = props => {
 
   return (
     <>
-      <Header />
+      {!props.headerless && <Header />}
       <Container>
         <Notice ref={noticeRef} />
         <Center>
