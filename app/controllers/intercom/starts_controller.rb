@@ -4,7 +4,7 @@ module Intercom
 
     def create
       @current_user = User.find_by_email(params[:admin][:email])
-      return unless @current_user && params[:customer][:user_id]
+      return unless @current_user && params[:customer][:user_id] && product
 
       product.query do |query|
         ids = query.users(
