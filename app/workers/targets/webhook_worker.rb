@@ -15,17 +15,21 @@ module Targets
     #
     # Returns nil
     def perform(alert_id, message)
-      self.target = Target.where(alert_id: alert_id).first
+      self.alert = Alert.find(alert_id)
+      self.target = alert.target
       self.message = message
       send_message
     end
 
     private
 
-    attr_accessor :message, :target
+    attr_accessor :alert, :message, :target
 
     def send_message
-      result = Faraday.post(url, message.to_json)
+      result = Faraday.post(
+        url,
+        { data: message, name: alert.name, occurred_at: Time.zone.now }
+      )
       return unless result.status == 200
       raise WebhookError.new(message: result.body)
     end

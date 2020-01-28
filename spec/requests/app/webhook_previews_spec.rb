@@ -1,0 +1,76 @@
+require 'rails_helper'
+
+RSpec.describe 'WebhookPreviews' do
+  let!(:score) { create(:score, name: 'My score', product: product) }
+  let(:connection_authorization) do
+    create(:connection_authorization, product: product)
+  end
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:product) { user.products.first }
+  let(:segment) { create(:segment, product: product, score: score, scope: scope) }
+  let(:scope) { 'user' }
+  let(:user) { create(:user, :registered) }
+
+  describe 'when signed in' do
+    before { sign_in(user) }
+
+    describe 'POST app/products/{productId}/webhook_preview' do
+      let!(:http_client) { allow(Faraday).to receive(:post) }
+      let(:params) do
+        {
+          workflow: {
+            alert: {
+              filter_type: 'segment',
+              frequency: 'realtime',
+              name: 'Best alert',
+              scope: 'user',
+              score_id: score.id,
+              segment_id: segment.id
+            },
+            target: {
+              detail: {
+                url: 'https://localhost/example_url',
+              },
+              name: 'webhook'
+            }
+          }
+        }
+      end
+      let(:url) { "/app/products/#{product.id}/webhook_preview" }
+
+      before do
+        Timecop.freeze
+        post url, params: params
+      end
+
+      after { Timecop.return }
+
+      it 'renders a 204' do
+        expect(response.status).to eq(204)
+      end
+
+      it 'posts to the provided URL' do
+        expect(Faraday)
+          .to have_received(:post)
+          .with(
+            'https://localhost/example_url',
+            {
+              data: {
+                activation_rate: 1.0,
+                email: 'abc@example.com',
+                group_id: 2,
+                group_name: 'Example account',
+                id: 1,
+                name: 'Example user 1',
+                score: 0.235,
+                score_change: 0.111,
+                segments: segment.id.to_s
+              },
+              name: 'Best alert',
+              occurred_at: Time.zone.now.to_i * 1000
+            }
+          )
+      end
+    end
+  end
+end

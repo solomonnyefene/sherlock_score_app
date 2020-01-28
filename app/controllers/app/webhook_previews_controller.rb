@@ -1,0 +1,60 @@
+module App
+  class WebhookPreviewsController < KmAuthenticatedController
+    load_and_authorize_resource :product, parent: true
+
+    def create
+      render_error(status: 400, messages: alert.errors.full_messages) &&
+        return if workflow.invalid?
+
+      subjects = AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
+
+      message = workflow.format_messages(subjects).first
+      Faraday.post(
+        workflow.target.detail['url'],
+        {
+          data: message,
+          name: alert.name,
+          occurred_at: Time.zone.now.to_i * 1000
+        }
+      )
+    end
+
+    private
+
+    attr_reader :product
+
+    def alert
+      workflow.alert
+    end
+
+    def workflow
+      @workflow ||= Workflow.new(workflow_params.merge(product_id: params[:product_id]))
+    end
+
+    def workflow_params
+      params.require(:workflow).permit(
+        alert: %i[
+          activation_id
+          filter_type
+          frequency
+          live
+          name
+          new_user_action
+          scope
+          score_id
+          segment_id
+        ].push(
+          activation_filter: [],
+          custom_filter: {},
+          display_traits: {},
+          score_filter: {}
+        ),
+        target: [
+          :connection_authorization_id,
+          :name,
+          detail: {}
+        ]
+      )
+    end
+  end
+end
