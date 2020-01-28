@@ -20,3 +20,39 @@ Flipper.register :large_accounts do |actor|
   id = actor.flipper_id.split(':').last
   %w(127, 471, 517).include?(id)
 end
+
+Flipper.register :plan_mycroft do |actor|
+  type, id = actor.flipper_id.split(':')
+  account = if type == 'Account'
+    Account.find(id)
+  else
+    User.find(id).account
+  end
+  account &&
+    account.subscription.in_good_standing? &&
+    account.subscription.stripe_plan_id.starts_with?('mycroft')
+end
+
+Flipper.register :plan_sherlock do |actor|
+  type, id = actor.flipper_id.split(':')
+  account = if type == 'Account'
+    Account.find(id)
+  else
+    User.find(id).account
+  end
+  account &&
+    account.subscription.in_good_standing? &&
+    account.subscription.stripe_plan_id.starts_with?('sherlock')
+end
+
+Flipper.register :plan_watson do |actor|
+  type, id = actor.flipper_id.split(':')
+  account = if type == 'Account'
+    Account.find(id)
+  else
+    User.find(id).account
+  end
+  account &&
+    account.subscription.in_good_standing? &&
+    account.subscription.stripe_plan_id.starts_with?('watson')
+end
