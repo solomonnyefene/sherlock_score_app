@@ -22,8 +22,8 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   };
 
   const label = {
-    add_event: 'Add event',
-    create_task: 'Create task',
+    add_event: 'Add Event',
+    create_task: 'Create Task',
     daily: 'Action',
     default: 'Action',
     edit: 'Choose action',
