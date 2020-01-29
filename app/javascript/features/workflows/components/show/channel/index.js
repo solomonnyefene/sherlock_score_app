@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Hubspot from './hubspot';
 import HubspotLogo from 'features/workflows/assets/hubspot';
 import IntercomLogo from 'features/workflows/assets/intercom';
 import Slack from './slack';
@@ -8,20 +9,20 @@ import channelService from './channel_service';
 import { IconText } from 'components/new_table/cells';
 import {
   Step,
-  StepFlowSwitch,
-  StepFlow
+  StepFlow,
+  StepFlowSwitch
 } from 'features/workflows/components/show/step';
 import { getIcon } from '../../../util';
 
-export default ({ stepData, stepProgress, isEdit }) => {
-  const updateProgress = newFlow => {
+export default ({ isEdit, stepData, stepProgress }) => {
+  const updateProgress = channelName => {
     const newStepData = {
       ...stepData.value,
-      key: newFlow
+      key: channelName
     };
     stepData.setValue(newStepData);
 
-    switch (newFlow) {
+    switch (channelName) {
       case 'slack':
         stepProgress.setValue(Boolean(newStepData.slackChannel));
         break;
@@ -37,40 +38,42 @@ export default ({ stepData, stepProgress, isEdit }) => {
   const { slackChannel } = stepData.value;
   const channel = slackChannel && slackChannel.label;
   const label = {
-    slack: `Slack ${channel ? `to ${channel}` : ''}`,
-    hubspot: 'Hubspot'
+    hubspot: 'Hubspot',
+    slack: `Slack ${channel ? `to ${channel}` : ''}`
   };
 
   const preview = (
-    <div>
+    <>
       <IconText
-        text={label[stepData.value.key]}
         icon={getIcon.channel(stepData.value.key)}
+        text={label[stepData.value.key]}
       />
-    </div>
+    </>
   );
 
   return (
     <Step
-      number={1}
-      title="Select connection"
       description="Where would you like your workflow?"
-      onFlowChange={updateProgress}
       done={stepProgress.value}
-      isEdit={isEdit}
       initialFlow={stepData.value.key}
+      isEdit={isEdit}
+      number={1}
+      onFlowChange={updateProgress}
       preview={preview}
+      title="Select connection"
     >
       <StepFlowSwitch>
         <StepFlow flow="slack" title="Slack" icon={<SlackLogo />}>
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
-        <StepFlow flow="hubspot" title="Hubspot" icon={<HubspotLogo />} />
+        <StepFlow flow="hubspot" title="Hubspot" icon={<HubspotLogo />}>
+          <Hubspot stepData={stepData} stepProgress={stepProgress} />
+        </StepFlow>
         <StepFlow
-          flow="intercom"
-          title="Intercom"
-          icon={<IntercomLogo />}
           comingSoon
+          flow="intercom"
+          icon={<IntercomLogo />}
+          title="Intercom"
         />
       </StepFlowSwitch>
     </Step>
