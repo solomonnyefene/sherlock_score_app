@@ -27,7 +27,7 @@ export default ({ isEdit, stepData, stepProgress }) => {
       case 'slack':
         stepProgress.setValue(Boolean(newStepData.slackChannel));
         break;
-      case 'hubspot':
+      default:
         stepProgress.setValue(Boolean(newStepData.key));
     }
   };
@@ -70,7 +70,7 @@ export default ({ isEdit, stepData, stepProgress }) => {
         <StepFlow flow="hubspot" title="Hubspot" icon={<HubspotLogo />}>
           <Hubspot stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
-        <StepFlow flow="webhooks" title="Webhooks" icon={<WebhookLogo />} />
+        <StepFlow flow="webhook" title="Webhooks" icon={<WebhookLogo />} />
         <StepFlow
           comingSoon
           flow="intercom"

@@ -24,7 +24,10 @@ export const Step = ({
     node => node.type === StepFlowSwitch
   );
 
-  const switchNode = directChildren[switchNodeIndex].props.children;
+  const switchChildren = directChildren[switchNodeIndex]
+    ? directChildren[switchNodeIndex].props.children
+    : null;
+  const switchNode = isArray(switchChildren) ? switchChildren : [];
   const nodesBeforeSwitch = directChildren.slice(0, switchNodeIndex);
   const nodesAfterSwitch = directChildren.slice(switchNodeIndex + 1);
 
@@ -89,13 +92,7 @@ export const StepBox = props => <div className={styles.container} {...props} />;
 
 export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   <div className={styles.titleSection}>
-    <div
-      css={{
-        alignItems: 'center',
-        display: 'flex',
-        flex: '0 1 40%'
-      }}
-    >
+    <div css={{ flex: '0 1 40%', padding: '0 10px', display: 'flex' }}>
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
         {number}
       </div>

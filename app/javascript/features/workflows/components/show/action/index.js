@@ -2,7 +2,7 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import Task from './task';
-import Request from './request';
+import Request from './postRequest';
 import styles from './index.module.scss';
 import { IconText } from 'components/new_table/cells';
 import {
@@ -51,13 +51,13 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
           flow="realtime"
           title={label.realtime}
           description="Immediate individual alerts"
-          icon={icon.realtime}
+          icon={icon('realtime')}
         />
         <StepFlow
           flow="daily"
           title="Daily summary"
           description="Rolled up into a summary"
-          icon={icon.daily}
+          icon={icon('daily')}
         />
       </StepFlowSwitch>
     ),
@@ -78,7 +78,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
         />
       </StepFlowSwitch>
     ),
-    webhooks: <Request stepData={stepData} stepProgress={stepProgress} />
+    webhook: <Request stepData={stepData} stepProgress={stepProgress} />
   };
 
   return (
@@ -86,7 +86,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
       number={3}
       title={isEdit ? label.edit : label.default}
       description={
-        selectedConnection !== 'webhooks' && 'What action should be triggered?'
+        selectedConnection !== 'webhook' && 'What action should be triggered?'
       }
       onFlowChange={updateProgress}
       done={stepProgress.value}
