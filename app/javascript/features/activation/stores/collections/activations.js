@@ -67,7 +67,6 @@ class Activations extends Collection {
   @action
   setDetailsFilterSegment = (segment, scope) => {
     this.detailsFilterSegment[scope] = segment;
-    console.log('segment', scope, this.detailsFilterSegment);
   };
 
   @action

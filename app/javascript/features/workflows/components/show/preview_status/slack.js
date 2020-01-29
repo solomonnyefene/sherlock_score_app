@@ -100,7 +100,6 @@ export default class SlackPreview extends React.Component {
   fetchPreview(newTraits) {
     try {
       const payload = this.getPayload(newTraits);
-      console.log(payload);
       return api.post(alertsPreviewPath(), payload);
     } catch (error) {
       return new Promise(() => {
