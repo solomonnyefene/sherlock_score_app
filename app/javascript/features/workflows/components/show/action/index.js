@@ -10,7 +10,7 @@ import {
   StepFlowSwitch
 } from 'features/workflows/components/show/step';
 
-export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
+export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   const updateProgress = newFlow => {
     const newStepData = {
       ...stepData.value,
@@ -22,84 +22,82 @@ export default ({ stepData, stepProgress, isEdit, selectedConnection }) => {
   };
 
   const label = {
-    realtime: 'Real-time',
-    daily: 'Action',
-    edit: 'Choose action',
-    default: 'Action',
+    add_event: 'Add event',
     create_task: 'Create task',
-    add_event: 'Add event'
-  };
-
-  const icon = {
-    realtime: (
-      <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
-    ),
-    daily: (
-      <FontAwesomeIcon
-        style={{ color: styles.dailyColor }}
-        icon="calendar-alt"
-      />
-    ),
-    create_task: (
-      <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
-    ),
-    add_event: (
-      <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
-    )
+    daily: 'Action',
+    default: 'Action',
+    edit: 'Choose action',
+    realtime: 'Real-time'
   };
 
   const preview = (
-    <div>
+    <>
       <IconText
-        text={label[stepData.value.key]}
-        icon={icon[stepData.value.key]}
+        text={label[stepData.value.detail.key]}
+        icon={icon(stepData.value.detail.key)}
       />
-    </div>
+    </>
   );
 
   return (
     <Step
-      number={3}
-      title={isEdit ? label.edit : label.default}
       description="What action should be triggered?"
-      onFlowChange={updateProgress}
       done={stepProgress.value}
       initialFlow={stepData.value.key}
       isEdit={isEdit}
+      number={3}
+      onFlowChange={updateProgress}
       preview={preview}
+      title={isEdit ? label.edit : label.default}
     >
       {selectedConnection === 'slack' ? (
         <StepFlowSwitch>
           <StepFlow
-            flow="realtime"
-            title={label.realtime}
             description="Immediate individual alerts"
-            icon={icon.realtime}
+            flow="realtime"
+            icon={icon('realtime')}
+            title={label.realtime}
           />
           <StepFlow
-            flow="daily"
-            title="Daily summary"
             description="Rolled up into a summary"
-            icon={icon.daily}
+            flow="daily"
+            icon={icon('daily')}
+            title="Daily summary"
           />
         </StepFlowSwitch>
       ) : (
         <StepFlowSwitch>
           <StepFlow
-            flow="create_task"
-            title="Create task"
             description="Create a task for owner of the contact or company"
+            flow="create_task"
+            icon={icon('realtime')}
+            title={label.create_task}
           >
             <Task stepData={stepData} />
           </StepFlow>
           <StepFlow
-            flow="add_event"
-            title="Add event"
-            description="Add an event to the timeline of a contact or company"
             comingSoon
+            description="Add an event to the timeline of a contact or company"
+            flow="add_event"
+            icon={icon('realtime')}
+            title={label.add_event}
           />
         </StepFlowSwitch>
       )}
     </Step>
+  );
+};
+
+const icon = task => {
+  if (task === 'daily') {
+    return (
+      <FontAwesomeIcon
+        style={{ color: styles.dailyColor }}
+        icon="calendar-alt"
+      />
+    );
+  }
+  return (
+    <FontAwesomeIcon style={{ color: styles.realtimeColor }} icon="bolt" />
   );
 };
