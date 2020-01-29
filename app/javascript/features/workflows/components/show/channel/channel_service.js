@@ -1,5 +1,8 @@
-import { slackChannelsPath } from 'features/alerts/routes/helpers';
 import useFetch, { method } from 'util/hooks/use_fetch';
+import {
+  hubspotConnections,
+  slackChannelsPath
+} from 'features/workflows/routes/helpers';
 import { noop } from 'lodash/noop';
 
 const slack = (stepData, stepProgress) => {
@@ -11,9 +14,9 @@ const slack = (stepData, stepProgress) => {
 
   if (isError || isLoading || !response) {
     return {
+      isEmpty: true,
       isError,
-      isLoading,
-      isEmpty: true
+      isLoading
     };
   }
 
@@ -31,9 +34,9 @@ const slack = (stepData, stepProgress) => {
   const setSlackChannel = newSlackChannel => {
     const newStepProgress = {
       ...stepData.value,
+      connectionAuthorizationId: response.connection_authorization_id,
       key: 'slack',
-      slackChannel: newSlackChannel,
-      connectionAuthorizationId: response.connection_authorization_id
+      slackChannel: newSlackChannel
     };
 
     stepData.setValue(newStepProgress);
@@ -57,7 +60,36 @@ const slack = (stepData, stepProgress) => {
   };
 };
 
+const hubspot = (stepData, stepProgress) => {
+  const [response, isLoading, isError] = useFetch({
+    method: method.GET,
+    url: hubspotConnections()
+  });
+
+  if (isError || isLoading || !response) {
+    return {
+      isEmpty: true,
+      isError,
+      isLoading
+    };
+  }
+
+  if (!!stepData.value.connectionAuthorizationId) return;
+
+  const newStepProgress = {
+    ...stepData.value,
+    connectionAuthorizationId:
+      response.connections[0].connection_authorization_id,
+    key: 'hubspot'
+  };
+
+  stepData.setValue(newStepProgress);
+  stepProgress.setValue(true);
+  return newStepProgress;
+};
+
 export default {
-  slack,
-  email: noop
+  email: noop,
+  hubspot,
+  slack
 };
