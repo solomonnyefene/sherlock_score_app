@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import Input from 'components/input';
 import TextArea from 'components/text_area';
@@ -12,13 +12,16 @@ const Task = ({ stepData }) => {
   const updateProgress = (key, value) => {
     const newStepData = {
       ...stepData.value,
-      [key]: value
+      detail: {
+        ...stepData.value.detail,
+        [key]: value
+      }
     };
 
     stepData.setValue(newStepData);
   };
 
-  const { title, notes, type } = stepData.value;
+  const { notes, title } = stepData.value.detail;
 
   return (
     <div>
@@ -28,7 +31,7 @@ const Task = ({ stepData }) => {
           <Input
             value={title || ''}
             onChange={event => updateProgress('title', event.target.value)}
-            css={{ width: '50%' }}
+            css={{ fontSize: 16, width: '50%' }}
           />
         </SectionContent>
       </Section>
@@ -36,10 +39,15 @@ const Task = ({ stepData }) => {
         <SectionTitle>Notes</SectionTitle>
         <SectionContent>
           <TextArea
-            rows={5}
-            value={notes || ''}
+            css={{
+              fontSize: 16,
+              lineHeight: '1.2',
+              padding: '0.5rem',
+              width: '50%'
+            }}
             onChange={event => updateProgress('notes', event.target.value)}
-            css={{ width: '50%' }}
+            rows={4}
+            value={notes || ''}
           />
         </SectionContent>
       </Section>
