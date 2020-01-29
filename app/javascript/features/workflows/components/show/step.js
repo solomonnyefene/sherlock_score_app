@@ -1,21 +1,23 @@
-import React, { Fragment } from 'react';
+import React from 'react';
+import classnames from 'classnames';
 import isArray from 'lodash/isArray';
 import { useStateful } from 'react-hanger';
-import classnames from 'classnames';
 
 import BigButtonList from 'components/big_button_list';
+import Subheading from 'components/subheading';
+import Title from 'components/title';
 import styles from './step.module.scss';
 
 export const Step = ({
   children,
   description,
-  title,
-  number,
-  onFlowChange,
   done,
   initialFlow,
   isEdit,
-  preview
+  number,
+  onFlowChange,
+  preview,
+  title
 }) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren.findIndex(
@@ -28,10 +30,10 @@ export const Step = ({
 
   const buttons = switchNode.map(
     ({ props: { title, description, icon, comingSoon } }) => ({
-      title,
       description,
+      disabled: comingSoon,
       icon,
-      disabled: comingSoon
+      title
     })
   );
 
@@ -45,38 +47,39 @@ export const Step = ({
   const selectedFlow = useStateful(flowToIndex[initialFlow]);
   const flow = switchNode[selectedFlow.value];
 
+  const onSelect = newFlowIndex => {
+    const { comingSoon, flow } = switchNode[newFlowIndex].props;
+    if (comingSoon) return;
+
+    selectedFlow.setValue(newFlowIndex);
+    onFlowChange(flow || newFlowIndex);
+  };
+
   return (
     <StepBox>
       <StepBoxHeader
-        title={title}
-        number={number}
         done={done}
         isEdit={isEdit}
+        number={number}
         preview={preview}
+        title={title}
       />
       {isEdit && (
-        <Fragment>
+        <>
           <Section>
             <SectionTitle>{description}</SectionTitle>
             <SectionContent>
               <BigButtonList
                 buttons={buttons}
-                onSelect={newFlowIndex => {
-                  const { flow, comingSoon } = switchNode[newFlowIndex].props;
-                  if (comingSoon) {
-                    return;
-                  }
-                  selectedFlow.setValue(newFlowIndex);
-                  onFlowChange(flow || newFlowIndex);
-                }}
                 initialIndex={flowToIndex[initialFlow]}
+                onSelect={onSelect}
               />
             </SectionContent>
           </Section>
           {nodesBeforeSwitch}
           {flow}
           {nodesAfterSwitch}
-        </Fragment>
+        </>
       )}
     </StepBox>
   );
@@ -86,11 +89,13 @@ export const StepBox = props => <div className={styles.container} {...props} />;
 
 export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   <div className={styles.titleSection}>
-    <div className={styles.stepNumber}>
+    <div
+      css={{ alignItems: 'center', display: 'flex', justifyContent: 'center' }}
+    >
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
         {number}
       </div>
-      <div className={styles.title}>{title}</div>
+      <Title css={{ paddingLeft: '1rem' }}>{title}</Title>
     </div>
     {!isEdit && preview}
   </div>
@@ -105,7 +110,7 @@ export const Section = props => (
 );
 
 export const SectionTitle = props => (
-  <h3 className={styles.sectionTitle} {...props} />
+  <Subheading css={{ marginTop: 0, marginBottom: '2rem' }} {...props} />
 );
 
 export const SectionContent = props => (

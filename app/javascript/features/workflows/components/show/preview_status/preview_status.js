@@ -1,26 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import every from 'lodash/every';
 
-import {
-  StepBox,
-  StepBoxHeader,
-  Section,
-  SectionTitle
-} from 'features/workflows/components/show/step';
-import styles from './preview_status.module.scss';
-import Status from './status';
-import Slack from './slack';
 import Hubspot from './hubspot';
+import Slack from './slack';
+import Status from './status';
+import styles from './preview_status.module.scss';
+import {
+  Section,
+  StepBox,
+  StepBoxHeader
+} from 'features/workflows/components/show/step';
 
 const PreviewStatus = ({
-  stepProgress,
-  stepData,
-  workflow,
+  SaveButton,
   isLive,
   isNewWorkflow,
-  SaveButton,
   onClickLiveButton,
-  onSaveWorkflow
+  onSaveWorkflow,
+  stepData,
+  stepProgress,
+  workflow
 }) => {
   const [isError, setIsError] = useState(false);
 

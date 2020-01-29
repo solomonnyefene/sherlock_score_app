@@ -1,18 +1,17 @@
 import React from 'react';
 
-import { getIcon } from '../../../util';
+import HubspotLogo from 'features/workflows/assets/hubspot';
+import IntercomLogo from 'features/workflows/assets/intercom';
+import Slack from './slack';
+import SlackLogo from 'features/workflows/assets/slack';
+import channelService from './channel_service';
+import { IconText } from 'components/new_table/cells';
 import {
   Step,
   StepFlowSwitch,
   StepFlow
-} from 'features/alerts/components/show/step';
-import Slack from './slack.js';
-import SlackLogo from 'features/workflows/assets/slack';
-import HubspotLogo from 'features/workflows/assets/hubspot';
-import IntercomLogo from 'features/workflows/assets/intercom';
-import styles from './index.module.scss';
-import { IconText } from 'components/new_table/cells';
-import channelService from './channel_service';
+} from 'features/workflows/components/show/step';
+import { getIcon } from '../../../util';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {

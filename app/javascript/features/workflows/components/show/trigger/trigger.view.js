@@ -1,8 +1,14 @@
 import React from 'react';
 import Select from 'react-select';
-import { getIcon } from '../../../util';
-import { injectStores } from 'lib/stores';
+import * as Triggers from './';
+import Activation from './activation';
+import Custom from './custom';
+import NewUsers from './new_user';
+import Score from './score';
+import Segment from './segment';
+import styles from './trigger.view.module.scss';
 import { IconText } from 'components/new_table/cells';
+import { LABEL_TRIGGER_TYPES } from 'features/workflows/constants';
 import {
   Step,
   StepFlowSwitch,
@@ -10,15 +16,9 @@ import {
   Section,
   SectionTitle,
   SectionContent
-} from 'features/alerts/components/show/step';
-import Segment from './segment';
-import * as Triggers from './';
-import Custom from './custom';
-import Score from './score';
-import NewUsers from './new_user';
-import styles from './trigger.view.module.scss';
-import Activation from './activation';
-import { LABEL_TRIGGER_TYPES } from 'features/workflows/constants';
+} from 'features/workflows/components/show/step';
+import { getIcon } from '../../../util';
+import { injectStores } from 'lib/stores';
 
 const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   const isFlowDone = (flow = stepData.value.key) => {

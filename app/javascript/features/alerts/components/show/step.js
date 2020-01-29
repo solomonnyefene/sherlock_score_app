@@ -1,8 +1,5 @@
-import React, { Fragment } from 'react';
-import PropTypes from 'prop-types';
-import pick from 'lodash/pick';
+import React from 'react';
 import isArray from 'lodash/isArray';
-import isNil from 'lodash/isNil';
 import { useStateful } from 'react-hanger';
 import classnames from 'classnames';
 
@@ -12,13 +9,13 @@ import styles from './step.module.scss';
 export const Step = ({
   children,
   description,
-  title,
-  number,
-  onFlowChange,
   done,
   initialFlow,
   isEdit,
-  preview
+  number,
+  onFlowChange,
+  preview,
+  title
 }) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren.findIndex(
@@ -58,7 +55,7 @@ export const Step = ({
         preview={preview}
       />
       {isEdit && (
-        <Fragment>
+        <>
           <Section>
             <SectionTitle>{description}</SectionTitle>
             <SectionContent>
@@ -79,7 +76,7 @@ export const Step = ({
           {nodesBeforeSwitch}
           {flow}
           {nodesAfterSwitch}
-        </Fragment>
+        </>
       )}
     </StepBox>
   );
