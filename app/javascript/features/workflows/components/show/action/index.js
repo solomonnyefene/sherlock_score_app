@@ -43,7 +43,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
     <Step
       description="What action should be triggered?"
       done={stepProgress.value}
-      initialFlow={stepData.value.key}
+      initialFlow={stepData.value.detail.key}
       isEdit={isEdit}
       number={3}
       onFlowChange={updateProgress}
