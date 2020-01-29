@@ -55,7 +55,12 @@ class WorkflowsCards extends React.Component {
               key={id}
               live={live}
               name={name}
-              onClickDeleteItem={onClickDeleteItem}
+              onClickDeleteItem={onClickDeleteItem({
+                channel,
+                frequency,
+                name,
+                trigger
+              })}
               trigger={trigger.label}
             />
           ))}
