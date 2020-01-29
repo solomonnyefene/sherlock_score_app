@@ -35,7 +35,7 @@ export default (workflow, scoresStore) => {
   };
 
   const action = useStateful({
-    key: true,
+    key: workflow.alert.frequency,
     channel: workflow.target.name,
     detail: {
       key: workflow.alert.frequency,
@@ -249,7 +249,7 @@ export default (workflow, scoresStore) => {
       }
     }),
     frequency: useStateful({
-      key: workflow.alert.frequency
+      key: workflow.alert.frequency || 'realtime'
     }),
     traits: useStateful({
       key: 'display_traits',

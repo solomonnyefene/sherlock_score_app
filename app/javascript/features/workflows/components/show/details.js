@@ -64,7 +64,7 @@ const Details = ({
     'Workflow name': workflowTitle.value,
     'Delivery type': steps.channel.value.key,
     'Workflow type': steps.trigger.value.key,
-    Action: steps.frequency.value.key
+    Action: steps.action.value.key
   });
 
   const analyticsTrack = name => track(name, getBodyTrack());
@@ -102,7 +102,7 @@ const Details = ({
             title: workflowTitle.value
           }),
           ...normalizeTrigger(steps.trigger.value),
-          ...normalizeFrequency(steps.frequency.value),
+          ...normalizeFrequency(steps.action.value),
           ...normalizeTraits({
             scope:
               trigger[trigger.key].scope.value ||
@@ -112,7 +112,7 @@ const Details = ({
           })
         },
         target: {
-          ...normalizeConnection(steps.channel.value, steps.frequency.value)
+          ...normalizeConnection(steps.channel.value, steps.action.value.detail)
         }
       };
 
