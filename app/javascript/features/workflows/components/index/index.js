@@ -32,7 +32,10 @@ class Index extends React.Component {
   mapWorkflows = () => {
     const { workflows } = this.props;
 
-    return map(workflows, workflow => {
+    const newWorkflows = [...workflows];
+    newWorkflows.sort((a, b) => b.id - a.id);
+
+    return map(newWorkflows, workflow => {
       const {
         action,
         channel,
