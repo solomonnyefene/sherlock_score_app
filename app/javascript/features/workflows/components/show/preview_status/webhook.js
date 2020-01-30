@@ -1,34 +1,30 @@
-import React from 'react';
-import * as Triggers from 'features/workflows/components/show/trigger/index';
-import to from 'util/to';
+import React, { useState, useEffect } from 'react';
 import map from 'lodash/map';
-import every from 'lodash/every';
 import filter from 'lodash/filter';
 import extend from 'lodash/extend';
 
 import {
-  SectionTitle,
-  SectionContent
+  SectionContent,
+  SectionTitle
 } from 'features/workflows/components/show/step';
-import SlackMessagePreview from './slack_preview';
 import { DISPLAY_TRAITS } from '../../../constants';
+import Button from 'components/button_with_icon';
+import TraitsPreviewEdit from './traits_preview_edit';
 import traitsStore from '../../../../traits/stores/traits';
-import { alertsPreviewPath } from './../../../routes/helpers';
-import equal from 'deep-equal';
-import api from 'api';
+import WebhookPreview from './webhook_preview';
 
-export default class SlackPreview extends React.Component {
-  state = {
-    slackMessage: {},
-    nonFirstLoad: undefined,
-    isLoading: false
-  };
+export default ({ setIsError, workflow, stepData, showPreview }) => {
+  const [state, setState] = useState({
+    edit: false
+  });
 
-  getScope() {
-    const {
-      workflow: { scope },
-      stepData: { trigger }
-    } = this.props;
+  useEffect(() => {
+    setIsError(false);
+  }, [setIsError]);
+
+  const getScope = () => {
+    const { scope } = workflow;
+    const { trigger } = stepData;
 
     return (
       (trigger &&
@@ -40,170 +36,50 @@ export default class SlackPreview extends React.Component {
       scope ||
       'user'
     );
-  }
+  };
 
-  getPayloadTrigger(trigger) {
-    const base = {
-      filter_type: trigger.key,
-      score_id: trigger.scoreProfile.value
-    };
-
-    return {
-      ...base,
-      ...Triggers[trigger.key].mapToRequest(trigger)
-    };
-  }
-
-  getPayload(newTraits) {
-    const { workflow = {}, stepData, workflowTitle = {} } = this.props;
-
-    let {
-      channel: {
-        value: {
-          key: channel,
-          slackChannel: { value: slack_channel_id },
-          connectionAuthorizationId: connection_authorization_id
-        }
-      },
-      frequency: {
-        value: { key: frequency }
-      },
-      traits: {
-        value: { display }
-      }
-    } = stepData;
-
-    if (newTraits) {
-      display = newTraits;
-    }
-
-    const scope = this.getScope();
-    const display_traits = display[scope] ? map(display[scope], 'value') : null;
-
-    return {
-      alert: {
-        ...workflow,
-        display_traits,
-        frequency,
-        name: workflowTitle.value || 'Preview Workflow',
-        ...this.getPayloadTrigger(stepData.trigger.value)
-      },
-      target: {
-        connection_authorization_id,
-        detail: {
-          channel_id: slack_channel_id
-        },
-        name: channel
-      }
-    };
-  }
-
-  fetchPreview(newTraits) {
-    try {
-      const payload = this.getPayload(newTraits);
-      console.log(payload);
-      return api.post(alertsPreviewPath(), payload);
-    } catch (error) {
-      return new Promise(() => {
-        throw new Error(error.message);
-      });
-    }
-  }
-
-  async loadPreview(newTraits) {
-    const { showPreview, setIsError } = this.props;
-    this.setNonFirstLoad();
-
-    if (showPreview) {
-      setIsError(false);
-      this.setState(state => ({ ...state, isLoading: true }));
-
-      const [slackMessage = {}, err] = await to(this.fetchPreview(newTraits));
-      const hasError =
-        !!err || (slackMessage.status && slackMessage.status === 400);
-      if (hasError) {
-        setIsError(true);
-        return;
-      }
-
-      setIsError(false);
-      this.setState(state => ({
-        ...state,
-        slackMessage,
-        isLoading: false
-      }));
-    }
-  }
-
-  fetchTraits() {
-    try {
-      traitsStore.traits.loadTraits();
-    } catch (error) {
-      return new Promise(() => {
-        throw new Error(error.message);
-      });
-    }
-  }
-
-  getCustomTraits() {
+  const getCustomTraits = () => {
     const {
       traits: { items = [] }
     } = traitsStore;
 
-    const scope = this.getScope();
+    const scope = getScope();
     const scoppedTraits = filter(items, { scope });
 
     return map(scoppedTraits, trait => ({
       value: `${scope}_trait_${trait.id}`,
       label: trait.name
     }));
-  }
+  };
 
-  getDefaultTraits() {
-    const scope = this.getScope();
+  const getDefaultTraits = () => {
+    const scope = getScope();
     return DISPLAY_TRAITS[scope];
-  }
+  };
 
-  getTraits() {
-    return [...this.getDefaultTraits(), ...this.getCustomTraits()];
-  }
+  const getTraits = () => {
+    return [...getDefaultTraits(), ...getCustomTraits()];
+  };
 
-  getDisplayTraits() {
-    const { stepData } = this.props;
+  const traits = getTraits();
 
+  const displayTraits = () => {
     const {
       traits: {
         value: { display }
       }
     } = stepData;
 
-    const scope = this.getScope();
+    const scope = getScope();
     return display[scope];
-  }
+  };
 
-  getShowEditTraits() {
-    const { isEdit, stepData } = this.props;
-
-    const isRealTime =
-      stepData.frequency && stepData.frequency.value.key === 'realtime';
-
-    return isEdit && isRealTime;
-  }
-
-  setNonFirstLoad() {
-    setTimeout(() => {
-      this.setState(state => ({ ...state, nonFirstLoad: true }));
-    }, 400);
-  }
-
-  handleTraitsUpdate(traits) {
+  const onChangeTraits = traits => {
     const {
-      stepData: {
-        traits: { value, setValue }
-      }
-    } = this.props;
+      traits: { value, setValue }
+    } = stepData;
 
-    const scope = this.getScope();
+    const scope = getScope();
     const newTraits = extend({}, value.display);
     newTraits[scope] = traits;
 
@@ -211,56 +87,62 @@ export default class SlackPreview extends React.Component {
       ...value,
       display: newTraits
     });
-    this.loadPreview(newTraits);
-  }
+  };
 
-  componentDidMount() {
-    this.loadPreview();
-    this.fetchTraits();
-  }
+  const handleButtonClick = () => {
+    setState(prev => ({ ...prev, edit: !prev.edit }));
+  };
 
-  componentDidUpdate(nextProps) {
-    const { nonFirstLoad } = this.state;
-    const { stepData } = this.props;
-    const nonEqual = !equal(nextProps.stepData, stepData);
-
-    if (nonFirstLoad && nonEqual) {
-      this.loadPreview();
-    }
-  }
-
-  render() {
-    const { slackMessage, isLoading } = this.state;
-    const { analyticsTrack, showPreview, isError } = this.props;
-
-    const showEditTraits = this.getShowEditTraits();
-    const traits = this.getTraits();
-    const displayTraits = this.getDisplayTraits();
-
-    return (
-      <>
-        {!showPreview || isError || isLoading ? (
-          <SectionTitle css={{ padding: '32px' }}>
-            Almost there! Finish configuring your workflow.
-          </SectionTitle>
-        ) : (
-          <div>
-            <SectionTitle>Slack Preview</SectionTitle>
-            <SectionContent>
-              {slackMessage && slackMessage.message && (
-                <SlackMessagePreview
-                  message={slackMessage.message}
-                  isEdit={showEditTraits}
+  return (
+    <>
+      {!showPreview ? (
+        <SectionTitle css={{ padding: '32px' }}>
+          Almost there! Finish configuring your workflow.
+        </SectionTitle>
+      ) : (
+        <div>
+          {state.edit ? (
+            <>
+              <SectionTitle>
+                Webhook payload will include data from these traits:
+              </SectionTitle>
+              <SectionContent>
+                <TraitsPreviewEdit
+                  edit={false}
                   traits={traits}
-                  displayTraits={displayTraits}
-                  onChangeTraits={traits => this.handleTraitsUpdate(traits)}
-                  analyticsTrack={analyticsTrack}
+                  displayTraits={displayTraits()}
+                  onChangeTraits={onChangeTraits}
                 />
-              )}
-            </SectionContent>
-          </div>
-        )}
-      </>
-    );
-  }
-}
+              </SectionContent>
+            </>
+          ) : (
+            <>
+              <SectionTitle>Webhook payload preview:</SectionTitle>
+              <SectionContent>
+                <WebhookPreview content={displayTraits()} />
+              </SectionContent>
+            </>
+          )}
+          <EditButton
+            varienty={state.edit ? 'primary' : 'grey'}
+            onClick={handleButtonClick}
+          >
+            {`${state.edit ? 'Save' : 'Edit'} fields`}
+          </EditButton>
+        </div>
+      )}
+    </>
+  );
+};
+
+const EditButton = props => (
+  <Button
+    css={{
+      fontSize: '12px',
+      padding: '5px 10px',
+      minWidth: 'initial',
+      minHeight: 'initial'
+    }}
+    {...props}
+  />
+);

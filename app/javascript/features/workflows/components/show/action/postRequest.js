@@ -24,7 +24,9 @@ const PostInput = ({ stepData, stepProgress }) => {
   return (
     <div>
       <Section>
-        <SectionTitle>Post to URL:</SectionTitle>
+        <SectionTitle css={{ marginTop: '2rem' }}>
+          Send Webflow payload to url:
+        </SectionTitle>
         <SectionContent>
           <Input
             value={postUrl || ''}

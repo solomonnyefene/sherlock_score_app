@@ -69,16 +69,18 @@ export const Step = ({
       />
       {isEdit && (
         <>
-          <Section>
-            {description && <SectionTitle>{description}</SectionTitle>}
-            <SectionContent>
-              <BigButtonList
-                buttons={buttons}
-                initialIndex={flowToIndex[initialFlow]}
-                onSelect={onSelect}
-              />
-            </SectionContent>
-          </Section>
+          {Boolean(buttons.length) && (
+            <Section>
+              {description && <SectionTitle>{description}</SectionTitle>}
+              <SectionContent>
+                <BigButtonList
+                  buttons={buttons}
+                  initialIndex={flowToIndex[initialFlow]}
+                  onSelect={onSelect}
+                />
+              </SectionContent>
+            </Section>
+          )}
           {nodesBeforeSwitch}
           {flow}
           {nodesAfterSwitch}
