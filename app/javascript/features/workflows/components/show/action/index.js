@@ -14,7 +14,11 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   const updateProgress = newFlow => {
     const newStepData = {
       ...stepData.value,
-      key: newFlow
+      key: newFlow,
+      detail: {
+        ...stepData.detail,
+        key: newFlow
+      }
     };
 
     stepData.setValue(newStepData);

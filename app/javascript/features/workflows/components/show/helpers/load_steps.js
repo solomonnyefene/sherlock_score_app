@@ -35,10 +35,10 @@ export default (workflow, scoresStore) => {
   };
 
   const action = useStateful({
-    key: workflow.alert.frequency,
+    key: workflow.target.detail.key || workflow.alert.frequency,
     channel: workflow.target.name,
     detail: {
-      key: workflow.alert.frequency,
+      key: workflow.target.key || workflow.alert.frequency,
       ...workflow.target.detail
     }
   });
