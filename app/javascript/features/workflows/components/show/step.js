@@ -21,7 +21,7 @@ export const Step = ({
 }) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren.findIndex(
-    node => node.type === StepFlowSwitch
+    node => node && node.type === StepFlowSwitch
   );
 
   const switchChildren = directChildren[switchNodeIndex]
@@ -70,7 +70,7 @@ export const Step = ({
       {isEdit && (
         <>
           <Section>
-            <SectionTitle>{description}</SectionTitle>
+            {description && <SectionTitle>{description}</SectionTitle>}
             <SectionContent>
               <BigButtonList
                 buttons={buttons}
