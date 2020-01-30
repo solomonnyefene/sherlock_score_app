@@ -74,12 +74,15 @@ const hubspot = (stepData, stepProgress) => {
     };
   }
 
-  if (!!stepData.value.connectionAuthorizationId) return;
+  const connectionAuthorizationId =
+    response.connections[0].connection_authorization_id;
+
+  if (stepData.value.connectionAuthorizationId === connectionAuthorizationId)
+    return;
 
   const newStepProgress = {
     ...stepData.value,
-    connectionAuthorizationId:
-      response.connections[0].connection_authorization_id,
+    connectionAuthorizationId,
     key: 'hubspot'
   };
 
