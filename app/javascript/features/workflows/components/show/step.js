@@ -92,7 +92,14 @@ export const StepBox = props => <div className={styles.container} {...props} />;
 
 export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   <div className={styles.titleSection}>
-    <div css={{ flex: '0 1 40%', padding: '0 10px', display: 'flex' }}>
+    <div
+      css={{
+        flex: '0 1 40%',
+        padding: '0 10px',
+        display: 'flex',
+        alignItems: 'center'
+      }}
+    >
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
         {number}
       </div>

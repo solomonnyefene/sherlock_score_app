@@ -44,7 +44,7 @@ const PreviewStatus = ({
     ),
     hubspot: (
       <Hubspot
-        stepData={stepData.frequency.value}
+        stepData={stepData}
         setIsError={setIsError}
         showPreview={hasPreview}
         isError={isError}
