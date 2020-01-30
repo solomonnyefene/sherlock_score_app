@@ -5,7 +5,7 @@ import last from 'lodash/last';
 import styles from './slack_preview.module.scss';
 import Logo from '../../../../../../assets/images/yellowbug.png';
 import Button from 'components/button_with_icon';
-import SlackPreviewText from './slack_preview_text';
+import TraitsPreviewEdit from './traits_preview_edit';
 
 // https://api.slack.com/docs/message-formatting
 
@@ -56,7 +56,7 @@ export default ({
       setState({ edit: false });
     }
   }, [isEdit]);
-  
+
   const handleButtonClick = () => {
     const { edit } = state;
 
@@ -169,6 +169,15 @@ export default ({
     );
   };
 
+  const renderTextFields = attachment => (
+    <div
+      className={styles.text}
+      dangerouslySetInnerHTML={{
+        __html: renderMd(attachment.text || '')
+      }}
+    />
+  );
+
   const renderAttachments = () => {
     if (!message.attachments) {
       return;
@@ -205,13 +214,15 @@ export default ({
               <div className={styles.title}>
                 {renderAttachmentTitle(attachment)}
               </div>
-              <SlackPreviewText
-                edit={state.edit}
-                traits={traits}
-                displayTraits={displayTraits}
-                text={renderMd(attachment.text || '')}
-                onChangeTraits={onChangeTraits}
-              />
+              {state.edit ? (
+                <TraitsPreviewEdit
+                  traits={traits}
+                  displayTraits={displayTraits}
+                  onChangeTraits={onChangeTraits}
+                />
+              ) : (
+                renderTextFields(attachment)
+              )}
               {renderFields(attachment)}
               {renderAttachmentImage(attachment)}
             </div>
