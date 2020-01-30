@@ -8,9 +8,11 @@ import { SectionTitle } from 'features/workflows/components/show/step';
 import { css } from 'components/styling';
 
 const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
+  const { action } = stepData;
+
   useEffect(() => {
-    setIsError(!stepData.title);
-  }, [stepData, setIsError]);
+    setIsError(!action.value.detail.title);
+  }, [stepData, setIsError, action.value.detail.title]);
 
   return (
     <>
@@ -33,7 +35,11 @@ const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
                   paddingBottom: 10
                 }}
               >
-                <TitleInfo bold title="Task" info={stepData.title} />
+                <TitleInfo
+                  bold
+                  title="Task"
+                  info={action.value.detail.title || ''}
+                />
               </Row>
               <Row>
                 <TitleInfo
@@ -44,7 +50,9 @@ const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
                 />
                 <TitleInfo secondary title="Due date" info="24 hours later" />
               </Row>
-              <Body css={{ marginTop: '1rem' }}>{stepData.notes}</Body>
+              <Body css={{ marginTop: '1rem' }}>
+                {action.value.detail.description || ''}
+              </Body>
             </Content>
           </Container>
         </div>

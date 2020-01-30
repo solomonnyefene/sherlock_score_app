@@ -7,7 +7,7 @@ import pullAt from 'lodash/pullAt';
 
 import styles from './slack_preview.module.scss';
 
-export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
+export default ({ traits = [], displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
     selectedTraits: displayTraits || []
   });
@@ -96,14 +96,5 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     );
   };
 
-  const renderFields = () => (
-    <div
-      className={styles.text}
-      dangerouslySetInnerHTML={{
-        __html: text
-      }}
-    />
-  );
-
-  return <Fragment>{edit ? renderTraits() : renderFields()}</Fragment>;
+  return <Fragment>{renderTraits()}</Fragment>;
 };

@@ -20,7 +20,8 @@ import api from 'api';
 export default class SlackPreview extends React.Component {
   state = {
     slackMessage: {},
-    nonFirstLoad: undefined
+    nonFirstLoad: undefined,
+    isLoading: false
   };
 
   getScope() {
@@ -114,6 +115,8 @@ export default class SlackPreview extends React.Component {
 
     if (showPreview) {
       setIsError(false);
+      this.setState(state => ({ ...state, isLoading: true }));
+
       const [slackMessage = {}, err] = await to(this.fetchPreview(newTraits));
       const hasError =
         !!err || (slackMessage.status && slackMessage.status === 400);
@@ -125,7 +128,8 @@ export default class SlackPreview extends React.Component {
       setIsError(false);
       this.setState(state => ({
         ...state,
-        slackMessage
+        slackMessage,
+        isLoading: false
       }));
     }
   }
@@ -225,7 +229,7 @@ export default class SlackPreview extends React.Component {
   }
 
   render() {
-    const { slackMessage } = this.state;
+    const { slackMessage, isLoading } = this.state;
     const { analyticsTrack, showPreview, isError } = this.props;
 
     const showEditTraits = this.getShowEditTraits();
@@ -234,7 +238,7 @@ export default class SlackPreview extends React.Component {
 
     return (
       <>
-        {!showPreview || isError ? (
+        {!showPreview || isError || isLoading ? (
           <SectionTitle css={{ padding: '32px' }}>
             Almost there! Finish configuring your workflow.
           </SectionTitle>

@@ -2,11 +2,12 @@ import React from 'react';
 
 import Hubspot from './hubspot';
 import HubspotLogo from 'features/workflows/assets/hubspot';
+import WebhookLogo from 'features/workflows/assets/webhook';
 import IntercomLogo from 'features/workflows/assets/intercom';
 import Slack from './slack';
 import SlackLogo from 'features/workflows/assets/slack';
-import channelService from './channel_service';
 import { IconText } from 'components/new_table/cells';
+import channelService from './channel_service';
 import {
   Step,
   StepFlow,
@@ -26,7 +27,7 @@ export default ({ isEdit, stepData, stepProgress }) => {
       case 'slack':
         stepProgress.setValue(Boolean(newStepData.slackChannel));
         break;
-      case 'hubspot':
+      default:
         stepProgress.setValue(Boolean(newStepData.key));
     }
   };
@@ -69,6 +70,7 @@ export default ({ isEdit, stepData, stepProgress }) => {
         <StepFlow flow="hubspot" title="Hubspot" icon={<HubspotLogo />}>
           <Hubspot stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
+        <StepFlow flow="webhook" title="Webhooks" icon={<WebhookLogo />} />
         <StepFlow
           comingSoon
           flow="intercom"

@@ -21,10 +21,13 @@ export const Step = ({
 }) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren.findIndex(
-    node => node.type === StepFlowSwitch
+    node => node && node.type === StepFlowSwitch
   );
 
-  const switchNode = directChildren[switchNodeIndex].props.children;
+  const switchChildren = directChildren[switchNodeIndex]
+    ? directChildren[switchNodeIndex].props.children
+    : null;
+  const switchNode = isArray(switchChildren) ? switchChildren : [];
   const nodesBeforeSwitch = directChildren.slice(0, switchNodeIndex);
   const nodesAfterSwitch = directChildren.slice(switchNodeIndex + 1);
 
@@ -66,16 +69,18 @@ export const Step = ({
       />
       {isEdit && (
         <>
-          <Section>
-            <SectionTitle>{description}</SectionTitle>
-            <SectionContent>
-              <BigButtonList
-                buttons={buttons}
-                initialIndex={flowToIndex[initialFlow]}
-                onSelect={onSelect}
-              />
-            </SectionContent>
-          </Section>
+          {Boolean(buttons.length) && (
+            <Section>
+              {description && <SectionTitle>{description}</SectionTitle>}
+              <SectionContent>
+                <BigButtonList
+                  buttons={buttons}
+                  initialIndex={flowToIndex[initialFlow]}
+                  onSelect={onSelect}
+                />
+              </SectionContent>
+            </Section>
+          )}
           {nodesBeforeSwitch}
           {flow}
           {nodesAfterSwitch}
@@ -91,9 +96,10 @@ export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   <div className={styles.titleSection}>
     <div
       css={{
-        alignItems: 'center',
+        flex: '0 1 40%',
+        padding: '0 10px',
         display: 'flex',
-        flex: '0 1 40%'
+        alignItems: 'center'
       }}
     >
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
