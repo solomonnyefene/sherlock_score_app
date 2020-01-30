@@ -35,8 +35,8 @@ Array [
     />
     <Cards
       className="css-vjkf8y"
-      loading={false}
       onClickDeleteItem={[MockFunction]}
+      state="data-ready"
       workflows={
         Array [
           Object {
@@ -100,8 +100,8 @@ Array [
     />
     <Cards
       className="css-vjkf8y"
-      loading={true}
       onClickDeleteItem={[MockFunction]}
+      state="data-ready"
       workflows={
         Array [
           Object {

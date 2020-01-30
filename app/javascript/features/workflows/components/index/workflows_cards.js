@@ -16,20 +16,19 @@ import { numeric } from 'util/format';
 @observer
 class WorkflowsCards extends React.Component {
   static propTypes = {
-    loading: PropTypes.bool,
+    state: PropTypes.string,
     onClickDeleteItem: PropTypes.func,
     workflows: PropTypes.array.isRequired
   };
 
   static defaultProps = {
-    loading: false,
     onClickDeleteItem: noop
   };
 
   render() {
-    const { loading, onClickDeleteItem, workflows } = this.props;
+    const { onClickDeleteItem, state, workflows } = this.props;
 
-    if (loading) {
+    if (state === 'loading') {
       return <LoadingTable columns={5} styles={styles} />;
     }
 

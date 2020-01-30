@@ -68,6 +68,17 @@ class Index extends React.Component {
 
   render() {
     const { deleteWorkflow, loading, workflows } = this.props;
+    let state = 'loading';
+    switch (true) {
+      case workflows.length > 0:
+        state = 'data-ready';
+        break;
+      case loading && workflows.length === 0:
+        state = 'loading';
+        break;
+      default:
+        state = 'empty';
+    }
 
     return (
       <>
@@ -76,27 +87,25 @@ class Index extends React.Component {
           title={<PageTitle value="Workflows" />}
         />
         <Container>
-          {workflows.length ? (
+          {state === 'empty' ? (
+            <EmptyContainer>
+              <Title>You don't have any workflows yet</Title>
+              <Subheading css={{ marginBottom: '2rem', opacity: '70%' }}>
+                Get real-time and daily notifications on key events
+              </Subheading>
+              <NewButton />
+            </EmptyContainer>
+          ) : (
             <WorkflowsCards
               css={css`
                 .tableCard {
                   margin: 0;
                 }
               `}
-              loading={loading}
               onClickDeleteItem={deleteWorkflow}
+              state={state}
               workflows={this.mapWorkflows()}
             />
-          ) : (
-            !loading && (
-              <EmptyContainer>
-                <Title>You don't have any workflows yet</Title>
-                <Subheading css={{ marginBottom: '2rem', opacity: '70%' }}>
-                  Get real-time and daily notifications on key events
-                </Subheading>
-                <NewButton />
-              </EmptyContainer>
-            )
           )}
         </Container>
       </>
