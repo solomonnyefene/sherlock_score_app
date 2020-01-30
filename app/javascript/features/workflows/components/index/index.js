@@ -40,7 +40,8 @@ class Index extends React.Component {
         frequency,
         id,
         live,
-        name
+        name,
+        score_name
       } = workflow;
 
       return {
@@ -56,6 +57,7 @@ class Index extends React.Component {
         id,
         live,
         name,
+        scoreName: score_name,
         trigger: {
           type: filter_type,
           label: LABEL_TRIGGER_TYPES[filter_type]

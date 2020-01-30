@@ -52,6 +52,7 @@ Array [
             "id": 1,
             "live": true,
             "name": "Test",
+            "scoreName": undefined,
             "trigger": Object {
               "label": "Score changes",
               "type": "score",
@@ -116,6 +117,7 @@ Array [
             "id": 1,
             "live": true,
             "name": "Test",
+            "scoreName": undefined,
             "trigger": Object {
               "label": "Score changes",
               "type": "score",

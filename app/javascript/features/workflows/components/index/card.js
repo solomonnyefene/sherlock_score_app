@@ -15,6 +15,7 @@ const WorkflowCard = ({
   live,
   name,
   onClickDeleteItem,
+  scoreName,
   trigger
 }) => {
   const badges = [
@@ -47,7 +48,7 @@ const WorkflowCard = ({
           <Link to={`/workflows/${id}`}>
             <PageTitle clickable value={name} badges={badges} />
           </Link>
-          <Subtitle>Score Profile: Trial accounts</Subtitle>
+          <Subtitle>Score Profile: {scoreName}</Subtitle>
         </TitleContainer>
         <InfoContainer>
           <Column>

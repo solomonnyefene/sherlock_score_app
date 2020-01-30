@@ -47,7 +47,7 @@ RSpec.describe 'Workflows' do
         it { should include :id }
         it { should include :live }
         it { should include :name }
-        it { should include :score_id }
+        it { should include :score_name }
       end
     end
 

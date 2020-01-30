@@ -42,7 +42,16 @@ class WorkflowsCards extends React.Component {
         </Title>
         <>
           {workflows.map(
-            ({ action, channel, frequency, id, live, name, trigger }) => (
+            ({
+              action,
+              channel,
+              frequency,
+              id,
+              live,
+              name,
+              scoreName,
+              trigger
+            }) => (
               <Card
                 action={action}
                 connection={channel.type}
@@ -56,6 +65,7 @@ class WorkflowsCards extends React.Component {
                   name,
                   trigger
                 })}
+                scoreName={scoreName}
                 trigger={trigger.label}
               />
             )

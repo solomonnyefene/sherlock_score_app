@@ -7,6 +7,6 @@ workflows.map do |workflow|
     id: workflow.id,
     live: workflow.live,
     name: workflow.name,
-    score_id: workflow.score_id
+    score_name: workflow.score.name
   }
 end
