@@ -63,14 +63,3 @@ $tableHorizontalPadding: 20px;
     padding-left: $tableHorizontalPadding;
   }
 }
-
-.pageTitle {
-  font-size: 20px;
-  margin-bottom: 20px;
-}
-
-.cardsContainer {
-  > div:not(:first-child) {
-    margin-top: 20px;
-  }
-}

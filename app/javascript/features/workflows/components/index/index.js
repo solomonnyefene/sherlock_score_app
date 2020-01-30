@@ -12,7 +12,7 @@ import Subheading from '../../../../components/subheading';
 import Title from '../../../../components/title';
 import WorkflowsCards from './workflows_cards';
 import { css } from '../../../../components/styling';
-import { LABEL_TRIGGER_TYPES } from '../..//constants';
+import { LABEL_TRIGGER_TYPES } from '../../constants';
 import { track } from '../../../../util/track';
 
 @observer
@@ -33,9 +33,18 @@ class Index extends React.Component {
     const { workflows } = this.props;
 
     return map(workflows, workflow => {
-      const { channel, filter_type, frequency, id, live, name } = workflow;
+      const {
+        action,
+        channel,
+        filter_type,
+        frequency,
+        id,
+        live,
+        name
+      } = workflow;
 
       return {
+        action,
         channel: {
           type: channel,
           label: ''
@@ -72,8 +81,8 @@ class Index extends React.Component {
                   margin: 0;
                 }
               `}
-              onClickDeleteItem={deleteWorkflow}
               loading={loading}
+              onClickDeleteItem={deleteWorkflow}
               workflows={this.mapWorkflows()}
             />
           ) : (

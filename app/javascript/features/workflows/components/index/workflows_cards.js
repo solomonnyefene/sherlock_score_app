@@ -8,18 +8,10 @@ import { observer } from 'mobx-react';
 import Card from './card';
 import LoadingTable from 'components/loading/table';
 import PageTitle from 'components/page_title';
+import Title from 'components/title';
 import styles from './workflows_cards.module.scss';
 import { IconText, Actions } from 'components/new_table/cells';
 import { numeric } from 'util/format';
-
-const getFrequencyText = type => {
-  switch (type) {
-    case 'realtime':
-      return 'Real-time';
-    default:
-      return upperFirst(type);
-  }
-};
 
 @observer
 class WorkflowsCards extends React.Component {
@@ -45,26 +37,30 @@ class WorkflowsCards extends React.Component {
 
     return (
       <>
-        <h1 className={styles.pageTitle}>{numeric(length)} workflows</h1>
-        <div className={styles.cardsContainer}>
-          {workflows.map(({ id, name, channel, trigger, frequency, live }) => (
-            <Card
-              action={frequency.label}
-              connection={channel.type}
-              id={id}
-              key={id}
-              live={live}
-              name={name}
-              onClickDeleteItem={onClickDeleteItem({
-                channel,
-                frequency,
-                name,
-                trigger
-              })}
-              trigger={trigger.label}
-            />
-          ))}
-        </div>
+        <Title css={{ marginBottom: '1rem' }}>
+          {numeric(length)} workflows
+        </Title>
+        <>
+          {workflows.map(
+            ({ action, channel, frequency, id, live, name, trigger }) => (
+              <Card
+                action={action}
+                connection={channel.type}
+                id={id}
+                key={id}
+                live={live}
+                name={name}
+                onClickDeleteItem={onClickDeleteItem({
+                  channel,
+                  frequency,
+                  name,
+                  trigger
+                })}
+                trigger={trigger.label}
+              />
+            )
+          )}
+        </>
       </>
     );
   }

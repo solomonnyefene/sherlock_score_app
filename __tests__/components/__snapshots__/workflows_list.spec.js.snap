@@ -40,6 +40,7 @@ Array [
       workflows={
         Array [
           Object {
+            "action": undefined,
             "channel": Object {
               "label": "",
               "type": "test",
@@ -103,6 +104,7 @@ Array [
       workflows={
         Array [
           Object {
+            "action": undefined,
             "channel": Object {
               "label": "",
               "type": "test",

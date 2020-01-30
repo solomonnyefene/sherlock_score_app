@@ -1,21 +1,21 @@
-import React from 'react';
 import PropTypes from 'prop-types';
+import React from 'react';
 import { Link } from 'react-router-dom';
 
-import SlackLogo from 'features/alerts/assets/slack';
+import Button from 'features/emails/components/index/button';
 import HubspotLogo from 'features/workflows/assets/hubspot';
 import PageTitle from 'components/page_title';
-import Button from 'features/emails/components/index/button';
+import SlackLogo from 'features/alerts/assets/slack';
 import Subheading from 'components/subheading';
 
 const WorkflowCard = ({
-  id,
-  name,
-  connection,
-  trigger,
   action,
+  connection,
+  id,
   live,
-  onClickDeleteItem
+  name,
+  onClickDeleteItem,
+  trigger
 }) => {
   const badges = [
     {
@@ -36,8 +36,8 @@ const WorkflowCard = ({
   ];
 
   const Channel = {
-    slack: <SlackLogo />,
-    hubspot: <HubspotLogo />
+    Slack: <SlackLogo />,
+    Hubspot: <HubspotLogo />
   };
 
   return (
@@ -50,20 +50,20 @@ const WorkflowCard = ({
           <Subtitle>Score Profile: Trial accounts</Subtitle>
         </TitleContainer>
         <InfoContainer>
-          <div>
+          <Column>
             <InfoTitle>Connection</InfoTitle>
             <InfoText>
               <ConnectionIcon icon={Channel[connection]} /> {connection}
             </InfoText>
-          </div>
-          <div>
+          </Column>
+          <Column>
             <InfoTitle>Trigger</InfoTitle>
             <InfoText>{trigger}</InfoText>
-          </div>
-          <div>
+          </Column>
+          <Column>
             <InfoTitle>Action</InfoTitle>
             <InfoText>{action}</InfoText>
-          </div>
+          </Column>
         </InfoContainer>
       </MainContainer>
       <Button label="More" options={moreActions} />
@@ -72,29 +72,34 @@ const WorkflowCard = ({
 };
 
 WorkflowCard.propTypes = {
-  id: PropTypes.number.isRequired,
-  name: PropTypes.string.isRequired,
-  connection: PropTypes.string.isRequired,
-  trigger: PropTypes.string.isRequired,
   action: PropTypes.string.isRequired,
+  connection: PropTypes.string.isRequired,
+  id: PropTypes.number.isRequired,
   live: PropTypes.bool.isRequired,
-  onClickDeleteItem: PropTypes.func
+  name: PropTypes.string.isRequired,
+  onClickDeleteItem: PropTypes.func,
+  trigger: PropTypes.string.isRequired
 };
 
 WorkflowCard.defaultProps = {
   onClickDeleteItem: () => {}
 };
 
+const Column = props => (
+  <div css={{ flex: '1 1 30%', margin: '0 2rem' }} {...props} />
+);
+
 const Container = props => (
   <div
     css={{
-      display: 'flex',
-      boxShadow: '0 4px 3px -3px #acacac',
-      border: '1px solid #DCDCDC',
-      backgroundColor: '#ffffff',
-      padding: '1.3rem 1.5rem',
       alignItems: 'center',
-      justifyContent: 'space-between'
+      backgroundColor: '#ffffff',
+      border: '1px solid #DCDCDC',
+      boxShadow: '0 4px 3px -3px #acacac',
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginTop: '1rem',
+      padding: '1.3rem 1.5rem'
     }}
     {...props}
   />
@@ -103,11 +108,10 @@ const Container = props => (
 const MainContainer = props => (
   <div
     css={{
-      display: 'flex',
       alignItems: 'center',
-      justifyContent: 'space-between',
+      display: 'flex',
       flex: '1',
-      maxWidth: '60%'
+      justifyContent: 'space-between'
     }}
     {...props}
   />
@@ -116,8 +120,8 @@ const MainContainer = props => (
 const TitleContainer = props => (
   <div
     css={{
-      minWidth: '380px',
-      marginRight: '60px'
+      marginRight: 60,
+      minWidth: 380
     }}
     {...props}
   />
@@ -126,11 +130,9 @@ const TitleContainer = props => (
 const InfoContainer = props => (
   <div
     css={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(3, 180px)',
-      '> div': {
-        padding: '8px'
-      }
+      display: 'flex',
+      flexBasis: '60%',
+      justifyContent: 'flex-start'
     }}
     {...props}
   />
@@ -139,9 +141,9 @@ const InfoContainer = props => (
 const Subtitle = props => (
   <span
     css={{
-      fontSize: '14px',
-      padding: '8px',
-      color: '#ACACAC'
+      color: '#ACACAC',
+      fontSize: 14,
+      padding: 8
     }}
     {...props}
   />
@@ -166,14 +168,15 @@ const InfoTitle = props => (
   <Subheading
     css={{
       color: '#ACACAC',
-      fontSize: '14px',
-      marginBottom: '16px',
-      marginTop: '0',
-      fontWeight: 'normal'
+      fontSize: 14,
+      fontWeight: 'normal',
+      marginBottom: 16,
+      marginTop: 0
     }}
     {...props}
   />
 );
 
-const InfoText = props => <Subheading css={{ margin: '0' }} {...props} />;
+const InfoText = props => <Subheading css={{ margin: 0 }} {...props} />;
+
 export default WorkflowCard;
