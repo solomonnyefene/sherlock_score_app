@@ -116,14 +116,14 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
 
   return (
     <Step
-      number={2}
-      title="Configure trigger"
       description="What would you like to be alerted about?"
-      onFlowChange={updateProgress}
       done={stepProgress.value}
       initialFlow={stepData.value.key}
       isEdit={isEdit}
+      number={1}
+      onFlowChange={updateProgress}
       preview={preview}
+      title="Configure trigger"
     >
       <Section>
         <SectionTitle>In which score profile?</SectionTitle>

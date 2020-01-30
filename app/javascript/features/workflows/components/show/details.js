@@ -30,12 +30,12 @@ import { track } from 'util/track';
 
 const STEPS = [
   {
-    key: 'connection',
-    name: 'Connection'
-  },
-  {
     key: 'trigger',
     name: 'Trigger'
+  },
+  {
+    key: 'connection',
+    name: 'Connection'
   },
   {
     key: 'action',
@@ -70,8 +70,8 @@ const Details = ({
   const analyticsTrack = name => track(name, getBodyTrack());
 
   const stepProgress = {
-    connection: useBoolean(!isNewWorkflow),
     trigger: useBoolean(!isNewWorkflow),
+    connection: useBoolean(!isNewWorkflow),
     action: useBoolean(!isNewWorkflow)
   };
 
@@ -215,17 +215,17 @@ const Details = ({
           <Sidebar showHelp items={sidebarItems} />
         </div>
         <div className={styles.steps}>
-          <Channel
+          <Trigger
             isEdit={isEdit}
-            stepData={steps.channel}
-            stepProgress={stepProgress.connection}
+            stepData={steps.trigger}
+            stepProgress={stepProgress.trigger}
           />
-          {steps.channel.value.key && (
+          {steps.trigger.value.key && (
             <>
-              <Trigger
+              <Channel
                 isEdit={isEdit}
-                stepData={steps.trigger}
-                stepProgress={stepProgress.trigger}
+                stepData={steps.channel}
+                stepProgress={stepProgress.connection}
               />
               <Action
                 isEdit={isEdit}
