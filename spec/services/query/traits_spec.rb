@@ -114,8 +114,8 @@ RSpec.describe Query::Traits do
 
           it 'is an array of traits' do
             expect(subject).to eq [
-              {name: 'email', value: 'foo@bar.com'},
-              {name: 'foo', value: 'bar'}
+              {name: 'email', scope: 'user', value: 'foo@bar.com'},
+              {name: 'foo', scope: 'user', value: 'bar'}
             ]
           end
         end
@@ -234,8 +234,8 @@ RSpec.describe Query::Traits do
 
           it 'is a list of trait values by group' do
             expect(subject).to eq [
-              {name: 'active', value: 'true'},
-              {name: 'name', value: 'foo'}
+              {name: 'active', scope: 'group', value: 'true'},
+              {name: 'name', scope: 'group', value: 'foo'}
             ]
           end
         end

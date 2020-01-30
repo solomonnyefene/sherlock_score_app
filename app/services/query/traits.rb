@@ -51,6 +51,7 @@ module Query
 
       select << 'name' if include?(:name)
       select << 'value' if include?(:value)
+      select << "'#{scope}' as scope" if scope
 
       select
     end
