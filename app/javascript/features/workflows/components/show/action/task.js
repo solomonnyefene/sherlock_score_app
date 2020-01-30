@@ -21,7 +21,7 @@ const Task = ({ stepData }) => {
     stepData.setValue(newStepData);
   };
 
-  const { notes, title } = stepData.value.detail;
+  const { description, title } = stepData.value.detail;
 
   return (
     <div>
@@ -45,9 +45,11 @@ const Task = ({ stepData }) => {
               padding: '0.5rem',
               width: '50%'
             }}
-            onChange={event => updateProgress('notes', event.target.value)}
+            onChange={event =>
+              updateProgress('description', event.target.value)
+            }
             rows={4}
-            value={notes || ''}
+            value={description || ''}
           />
         </SectionContent>
       </Section>
