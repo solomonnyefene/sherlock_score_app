@@ -1,5 +1,6 @@
 workflows.map do |workflow|
   {
+    action: workflow.target.detail['key'] || workflow.frequency,
     channel: workflow.target.name,
     filter_type: workflow.filter_type,
     frequency: workflow.frequency,

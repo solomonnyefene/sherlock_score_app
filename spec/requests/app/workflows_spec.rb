@@ -40,6 +40,7 @@ RSpec.describe 'Workflows' do
       describe 'the returned keys' do
         subject { json[0].keys }
 
+        it { should include :action }
         it { should include :channel }
         it { should include :filter_type }
         it { should include :frequency }
