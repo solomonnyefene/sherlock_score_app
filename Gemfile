@@ -23,7 +23,7 @@ gem 'devise-argon2'
 gem 'devise-doorkeeper', '~> 1.1.2'
 gem 'devise-encryptable'
 gem 'devise_invitable'
-gem 'doorkeeper', '~> 5.2.3'
+gem 'doorkeeper', '~> 5.3.0'
 gem 'dotenv-rails'
 gem 'email_regex', '~> 0.0.1', require: false
 gem 'faraday'
