@@ -56,7 +56,9 @@ const Details = ({
   const isNewWorkflow = id === 'new';
   const workflowTitle = useInput(workflow ? workflow.alert.name : '');
 
-  const isLive = useBoolean((workflow && workflow.alert.live) || isNewWorkflow);
+  const isLive = useBoolean(
+    (workflow && workflow.alert.live) || !isNewWorkflow
+  );
 
   const steps = loadSteps(workflow, scoresStore);
 
@@ -120,6 +122,8 @@ const Details = ({
         .then(genericNotification.success(notification))
         .then(res => {
           if (isNewWorkflow) {
+            analyticsTrack('Workflow created');
+          } else {
             analyticsTrack('Workflow saved');
           }
           return res;
@@ -175,7 +179,7 @@ const Details = ({
       <Button
         key="save"
         children={isNewWorkflow ? 'Save and exit' : 'Save changes'}
-        varienty="primary"
+        varienty="outline"
         disabled={saveDisabled}
         onClick={() => save()}
         tooltip={saveError}
@@ -260,7 +264,7 @@ const ReturnButton = ({ id = null, isEdit, isNewWorkflow }) => (
 const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
   const props = {
     text: isLive ? 'Pause' : 'Set Live',
-    varienty: isLive ? 'second' : 'outline'
+    varienty: isLive ? 'outline' : 'second'
   };
   return (
     <Button
@@ -359,10 +363,10 @@ const normalizeTraits = ({ scope = 'user', traits }) => {
   };
 };
 
-const normalizeDefault = ({ id, isNewWorkflow, live, title }) => {
+const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
   const _workflow = {
     live,
-    name: title
+    name: name || 'Unnamed workflow'
   };
 
   if (!isNewWorkflow) {

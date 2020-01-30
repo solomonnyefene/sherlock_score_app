@@ -32,9 +32,7 @@ const Status = ({
 }) => {
   const SaveButton = saveButton;
 
-  const handleSetLive = async () => {
-    await onClickLiveButton();
-  };
+  const handleSetLive = () => onClickLiveButton();
 
   const handleSaveLink = async e => {
     e.preventDefault();
