@@ -1,4 +1,5 @@
 import React from 'react';
+import Select from 'react-select';
 import { inject } from 'mobx-react';
 
 import * as Triggers from './';
@@ -7,8 +8,6 @@ import Custom from './custom';
 import NewUsers from './new_user';
 import Score from './score';
 import Segment from './segment';
-import Select from 'react-select';
-import styles from './trigger.view.module.scss';
 import { IconText } from 'components/new_table/cells';
 import {
   Section,
@@ -19,6 +18,7 @@ import {
   StepFlowSwitch
 } from 'features/workflows/components/show/step';
 import { LABEL_TRIGGER_TYPES } from 'features/workflows/constants';
+import { css } from '../../../../../components/styling';
 import { getIcon } from '../../../util';
 
 const Trigger = ({ isEdit, scoresStore, stepData, stepProgress }) => {
@@ -130,10 +130,16 @@ const Trigger = ({ isEdit, scoresStore, stepData, stepProgress }) => {
         <SectionTitle>In which score profile?</SectionTitle>
         <SectionContent>
           <Select
-            options={mappedScoreProfiles}
+            css={css`
+              max-width: 500px;
+
+              & > div > div > div:first-child {
+                overflow: visible;
+              }
+            `}
             onChange={updateScoreProfile}
+            options={mappedScoreProfiles}
             value={stepData.value.scoreProfile}
-            className={styles.select}
           />
         </SectionContent>
       </Section>
