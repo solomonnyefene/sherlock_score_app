@@ -18,7 +18,7 @@ module App
       authorize! :read, @product
 
       @events = @product.query do |query|
-        query.events(include: { id: true, name: true, count: true }).all
+        query.events(include: { id: true, name: true, count: true }, limit: 200).all
       end
     end
   end
