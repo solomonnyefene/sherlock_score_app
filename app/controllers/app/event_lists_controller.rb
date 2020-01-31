@@ -18,7 +18,7 @@ module App
               name: true,
               weighted: true
             },
-            limit: 30,
+            limit: 100,
             matches: params[:q],
             order_by: 'count',
             desc: true,
