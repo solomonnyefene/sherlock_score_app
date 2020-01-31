@@ -30,14 +30,14 @@ export default class MenuDropdown extends React.Component {
     this.setState({ expanded: false });
   };
 
-  renderOption = option => {
+  renderOption = ({ onPress, ...option }) => {
     if (option.href) {
       return (
         <a
-          target="_blank"
-          key={option.key}
-          href={option.href}
           className={styles.option}
+          href={option.href}
+          key={option.key}
+          target="_blank"
           {...option}
         >
           {option.label}
@@ -47,9 +47,9 @@ export default class MenuDropdown extends React.Component {
 
     return (
       <li
-        key={option.key}
         className={styles.option}
-        onClick={() => option.onPress()}
+        key={option.key}
+        onClick={() => onPress()}
         {...option}
       >
         {option.label}
@@ -79,10 +79,10 @@ export default class MenuDropdown extends React.Component {
     return (
       <div
         className={containerClasses}
+        onClick={() => this.setState({ expanded: !expanded })}
         ref={ref => {
           this.ref = ref;
         }}
-        onClick={() => this.setState({ expanded: !expanded })}
       >
         <div className={valueClasses}>{buttonComponent}</div>
         <div style={dropdownStyle} className={dropdownClasses}>
