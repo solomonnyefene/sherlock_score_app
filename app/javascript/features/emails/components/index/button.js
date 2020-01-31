@@ -6,13 +6,9 @@ import { _css, css, cx } from 'components/styling';
 const Button = ({ label, options }) => {
   const [expanded, setExpanded] = useState(false);
 
-  const renderOption = option => {
+  const renderOption = ({ onPress, ...option }) => {
     return (
-      <DropdownOptions
-        key={option.key}
-        onClick={() => option.onPress()}
-        {...option}
-      >
+      <DropdownOptions key={option.key} onClick={() => onPress()} {...option}>
         {option.label}
       </DropdownOptions>
     );
@@ -43,27 +39,27 @@ const Button = ({ label, options }) => {
 };
 
 const button = _css`
-  display: flex;
-  position: relative;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border: 1px solid #dddddd;
   border-radius: 1px;
+  border: 1px solid #dddddd;
+  cursor: pointer;
+  display: flex;
   height: 40px;
+  justify-content: center;
+  position: relative;
   width: 100px;
 
   span {
-    vertical-align: middle;
-    text-overflow: ellipsis;
     overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
     white-space: nowrap;
   }
 
   i {
     position: relative;
-    vertical-align: middle;
     transition: all 200ms ease-in-out;
+    vertical-align: middle;
   }
 `;
 
@@ -74,48 +70,47 @@ const button_active = _css`
 `;
 
 const dropdown = _css`
-  position: absolute;
-  bottom: -5px;
   background: #fff;
-  width: 150px;
-  padding: 0 20px;
   border: 1px solid #dcdcdc;
+  bottom: -5px;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-  transition: opacity 200ms ease-in-out;
-  transition-property: opacity, transform;
+  display: none;
   opacity: 0;
+  overflow: hidden;
+  padding: 0 20px;
+  position: absolute;
+  text-decoration: none;
+  text-overflow: ellipsis;
   transform: translate(0, 100%);
   transform: translate(0, calc(100% + 20px)) scale(0.9);
+  transition-property: opacity, transform;
+  transition: opacity 200ms ease-in-out;
+  width: 150px;
   z-index: -1;
-  text-overflow: ellipsis;
-  text-decoration: none;
-  overflow: hidden;
-  display: none; 
 `;
 
 const dropdown_active = _css`
   display: inline-block;
+  max-height: 300px;
   opacity: 1;
   transform: translate(0, 100%) scale(1);
   z-index: 999;
-  max-height: 300px;
 `;
 
 const DropdownOptions = props => (
   <li
     css={css`
+      align-items: center;
       color: #767c8c;
+      display: flex;
       font-size: 16px;
       line-height: 14px;
-      padding: 0 10px;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      text-decoration: none;
-      overflow: hidden;
       margin: 12px 0;
+      overflow: hidden;
       padding: 4px 0;
-      display: flex;
-      align-items: center;
+      text-decoration: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     `}
     {...props}
   />
