@@ -1,12 +1,5 @@
 @import '../../lib/ui_common/score_theme.module.scss';
 
-.container {
-  background: $contentBackground;
-  border-radius: 5px;
-  border: 1px solid $borderColor;
-  min-height: 300px;
-}
-
 .exportButton {
   background: $white;
   border-radius: 1px;

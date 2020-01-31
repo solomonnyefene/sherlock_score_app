@@ -8,7 +8,7 @@ $tableHorizontalPadding: 20px;
   padding: 22px 0 22px 34px;
   h5 {
     flex: 1;
-    
+
     i {
       font-weight: normal;
       font-style: normal;
@@ -18,13 +18,6 @@ $tableHorizontalPadding: 20px;
       margin-left: 10px;
     }
   }
-}
-
-.container {
-  background: $contentBackground;
-  border: 1px solid $borderColor;
-  border-radius: 5px;
-  min-height: 300px;
 }
 
 .titleContainer {

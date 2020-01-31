@@ -130,11 +130,7 @@ class Results extends Component {
     const columns = [SCOPED_COLUMN[scope], ...SHARED_COLUMNS, ...eventColumns];
 
     if (isLoading) {
-      return (
-        <div className={styles.container}>
-          <LoadingTable rows={1} columns={3} styles={styles} />
-        </div>
-      );
+      return <LoadingTable rows={1} columns={3} />;
     }
 
     if (errors.length) {

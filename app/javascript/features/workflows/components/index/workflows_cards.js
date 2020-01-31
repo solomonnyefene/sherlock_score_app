@@ -9,8 +9,6 @@ import Card from './card';
 import LoadingTable from 'components/loading/table';
 import PageTitle from 'components/page_title';
 import Title from 'components/title';
-import styles from './workflows_cards.module.scss';
-import { IconText, Actions } from 'components/new_table/cells';
 import { numeric } from 'util/format';
 
 @observer
@@ -29,7 +27,7 @@ class WorkflowsCards extends React.Component {
     const { onClickDeleteItem, state, workflows } = this.props;
 
     if (state === 'loading') {
-      return <LoadingTable columns={5} styles={styles} />;
+      return <LoadingTable columns={5} rows={5} />;
     }
 
     const length = workflows.length;

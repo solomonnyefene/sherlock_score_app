@@ -44,7 +44,7 @@ export const BreakdownTable = ({ scope = 'user', scoreId, segmentId }) => {
   if (segmentId) url += `&segment_id=${segmentId}`;
   const { data, loading } = useFetch(url);
 
-  if (loading) return <LoadingTable columns={10} rows={5} styles={styles} />;
+  if (loading) return <LoadingTable columns={10} rows={5} />;
 
   const columns = getColumns({ data: data.columns, scope });
   return (

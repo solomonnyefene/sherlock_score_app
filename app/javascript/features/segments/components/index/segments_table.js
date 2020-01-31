@@ -83,9 +83,7 @@ class SegmentsTable extends Component {
     const { segments, isLoading } = this.props;
 
     if (isLoading) {
-      return (
-        <LoadingTable rows={segments.length} columns={4} styles={styles} />
-      );
+      return <LoadingTable rows={segments.length} columns={4} />;
     }
 
     return (

@@ -78,7 +78,7 @@ const ActivationTable = props => {
   if (isLoading) {
     return (
       <div style={{ width: '553px' }}>
-        <LoadingTable rows={accounts.length} columns={5} styles={styles} />
+        <LoadingTable rows={accounts.length} columns={5} />
       </div>
     );
   }

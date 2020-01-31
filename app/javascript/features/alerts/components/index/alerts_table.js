@@ -177,7 +177,7 @@ class AlertsTable extends React.Component {
     const length = alerts.length;
 
     if (loading) {
-      return <LoadingTable columns={5} rows={length} styles={styles} />;
+      return <LoadingTable columns={5} rows={length} />;
     }
 
     return (
