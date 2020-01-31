@@ -1,7 +1,6 @@
-import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import EventList from 'features/score/containers/event_list';
+import EventList from 'features/score/components/event_list';
 import WeightList from 'features/score/containers/weight_list';
 
 import styles from 'features/score/components/events_and_weights.module.scss';

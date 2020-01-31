@@ -7,17 +7,13 @@ jest.mock(
   '../../app/javascript/features/score/components/event',
   () => 'Event'
 );
-jest.mock('../../app/javascript/util/search_controller', () => {
-  return jest.fn().mockImplementation(events => ({
-    getArrangedItems: () => events,
-    setSearch: jest.fn()
-  }));
-});
+jest.mock('../../app/javascript/api', () => ({ get: () => [] }));
 jest.mock('../../app/javascript/components/core/text_input', () => 'TextInput');
 
 const defaultProps = {
-  events: [],
-  onClick: jest.fn
+  score: {
+    hasCapacity: false
+  }
 };
 
 describe('EventList', () => {
@@ -33,7 +29,14 @@ describe('EventList', () => {
   describe('with 1 event', () => {
     it('renders the event and weight lists correctly', () => {
       const component = renderer
-        .create(<EventList {...{ ...defaultProps, events: [{ id: 1 }] }} />)
+        .create(
+          <EventList
+            {...{
+              ...defaultProps,
+              events: [{ id: 1, count: 1, name: 'Event Name', weighted: true }]
+            }}
+          />
+        )
         .toJSON();
       expect(component).toMatchSnapshot();
     });

@@ -1,18 +1,29 @@
 module App
   class EventListsController < KmAuthenticatedController
-    load_and_authorize_resource :product, parent: true
+    load_and_authorize_resource :score, parent: true
 
     def show; end
 
     private
 
-    attr_accessor :product
-    helper_method :product
+    attr_accessor :score
 
     def events
-      @events ||= cache [product, params[:q]] do
-          product.query do |query|
-          query.events(include: { id: true, name: true, count: true }, limit: 200).all
+      @events ||= cache [score, params[:q]] do
+        score.product.query do |query|
+          query.events(
+            include: {
+              count: true,
+              id: true,
+              name: true,
+              weighted: true
+            },
+            limit: 30,
+            matches: params[:q],
+            order_by: 'count',
+            desc: true,
+            profile_id: score.id
+          ).all
         end
       end
     end

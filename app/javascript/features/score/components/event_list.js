@@ -1,72 +1,107 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import { observer } from 'mobx-react';
+import React from 'react';
+import { debounce } from 'lodash';
 
+import Api from '../../../api';
 import Body from '../../../components/body';
 import Event from './event';
-import SearchController from '../../../util/search_controller';
 import TextInput from '../../../components/core/text_input';
+import currentProductStore from '../../current_product/store';
 import { css } from '../../../components/styling';
 
-@observer
-class EventList extends Component {
-  static propTypes = {
-    atCapacity: PropTypes.bool,
-    events: PropTypes.array.isRequired,
-    onClick: PropTypes.func.isRequired
-  };
+// Public: Fetch a list of events that match a given search term.
+//
+//         We don't need get enough benefit from MobX here as this
+//         list of events is unique to this component.
+//
+//         As a result we can simply make the API call and update
+//         the state of this component with the response.
+//
+// Return Array of Events
+const fetchEvents = (scoreId, q) => {
+  let url = `/app/scores/${scoreId}/event_list`;
+  if (q) url += `?q=${q}`;
+  return Api.get(url);
+};
 
-  static defaultProps = {
-    atCapacity: false
-  };
-
+// Public: A component that renders a list of events to be used when
+//         creating or editing a scoring profile.
+//
+//         It handles its own state and data fetching in order to be
+//         easier to maintain.
+//
+// events - An Array of events to be displayed. The event is expected
+//          to be an object with the following keys:
+//
+//          :id       - A Number representing the unique identifier for the
+//                      event. We use it to add/remove the event from as
+//                      a weighting factor for a score.
+//          :count    - A Number representing the number of times the
+//                      event has been triggered.
+//          :name     - A String for the event name.
+//          :weighted - A Number representing a boolean of whether this
+//                      event has been weighted or not.
+//
+// score  - A Score object representing the current scoring profile we are
+//          viewing the events for.
+//
+// Return <React.Node>
+class EventList extends React.Component {
   state = {
-    displayedEvents: [],
-    query: ''
+    events: this.props.events || [],
+    uiState: 'loading',
+    q: undefined
   };
 
-  constructor(props) {
-    super(props);
-
-    this.searchController = new SearchController(props.events);
-  }
-
-  componentDidMount() {
-    this.updateItems();
-  }
-
-  componentDidUpdate(prevProps) {
-    const { events } = this.props;
-    const { query } = this.state;
-
-    this.searchController.items = events;
-    this.searchController.setSearch(query);
-
-    if (prevProps.events !== events) {
-      this.updateItems();
+  async componentDidMount() {
+    if (!this.state.events.length) {
+      const events = await fetchEvents(this.props.score.id, this.state.q);
+      this.setState({ events, uiState: 'data-ready' });
+    } else {
+      this.setState({ uiState: 'data-ready' });
     }
   }
 
-  updateItems = () => {
-    this.setState({
-      displayedEvents: this.searchController.getArrangedItems()
+  // Private: A function to peform the filtering of events based on
+  //          the query supplied.
+  //
+  //          This function is triggered in response to user input. Given
+  //          that it comes from a `TextInput` component, we don't want to
+  //          make an API request for every key press. This would quickly
+  //          overload the server and degrade performance.
+  //
+  //          Instead we are using the `debounce` function from lodash to
+  //          only send API requests after the user has finished typing.
+  //
+  // q - A String to filter the events with.
+  //
+  // Returns null
+  _handleSearch = debounce(q => {
+    fetchEvents(this.props.score.id, q).then(events => {
+      this.setState({ events });
     });
+  }, 400);
+
+  onClick = event => () => {
+    const { score } = this.props;
+
+    if (score.events.includes(event.name)) {
+      score.removeWeightedEvent(event.name);
+    } else if (score.hasCapacity) {
+      analytics.track('Event added to Score', {
+        eventName: event.name
+      });
+
+      score.addWeightedEvent({ event: event.name, weight: 1 });
+    }
   };
 
-  _handleSearch(query) {
-    this.searchController.setSearch(query);
-
-    this.setState({
-      displayedEvents: this.searchController.getArrangedItems(),
-      query
-    });
-  }
-
   render() {
-    const { atCapacity, events, onClick } = this.props;
-    const { displayedEvents, query } = this.state;
+    const {
+      score: { hasCapacity }
+    } = this.props;
+    const { events, q, uiState } = this.state;
 
-    if (!events.length) {
+    if (uiState === 'loading') {
       return (
         <Body>Still waiting for your events. It won't be long now...</Body>
       );
@@ -97,19 +132,21 @@ class EventList extends Component {
               color: $lightTextColor;
             }
           `}
-          onChange={newQuery => this._handleSearch(newQuery)}
+          onChange={q => {
+            this.setState({ q }, this._handleSearch(q));
+          }}
           placeholder="Search events"
-          value={query}
+          value={q}
         />
         <ul css={{ margin: 0, padding: 0 }}>
-          {displayedEvents.map(event => (
+          {events.map(event => (
             <Event
               count={event.count}
-              disabled={atCapacity}
-              key={`${event.id}-${event.isWeighted}`}
+              disabled={!hasCapacity}
+              key={`${event.id}-${event.weighted}`}
               name={event.name}
-              onClick={() => onClick(event)}
-              weighted={event.isWeighted}
+              onClick={this.onClick(event)}
+              weighted={event.weighted}
             />
           ))}
         </ul>

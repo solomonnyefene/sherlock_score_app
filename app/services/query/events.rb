@@ -135,6 +135,7 @@ module Query
       select << 'IFNULL(user_event_metrics.user_count, 0) AS user_count' if include?(:user_count)
       select << 'IFNULL(user_event_metrics.group_count, 0) AS group_count' if include?(:group_count)
       select << 'IFNULL(event_weights.weight * user_event_metrics.count, 0.0) AS score' if include?(:score)
+      select << 'IF(IFNULL(event_weights.weight, 0) > 0, TRUE, FALSE) AS weighted' if include?(:weighted)
 
       if include?(:avg_times_per_user)
         select << 'IFNULL(user_event_metrics.count / user_event_metrics.user_count, 0.0) AS avg_times_per_user'
@@ -200,7 +201,7 @@ module Query
     def joins
       joins = []
 
-      if include?(:weight, :score) || options?(:profile_only, :non_profile_only)
+      if include?(:weight, :score, :weighted) || options?(:profile_only, :non_profile_only)
         @args << @options[:profile_id]
         joins << 'LEFT JOIN event_weights ON event_weights.event_id = events.id AND event_weights.profile_id = ?'
       end

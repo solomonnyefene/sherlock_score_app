@@ -9,33 +9,10 @@ RSpec.describe '/app/products/' do
     create(:score, product: product)
   end
 
-  context 'when signed in' do
-    before do
-      sign_in(user)
-    end
-
-    context ':id/events' do
-      it 'renders events' do
-        get "/app/products/#{product.id}/events"
-
-        expect(response.status).to eq(200)
-        expect(json[0].keys).to include(*%i[id name])
-      end
-    end
-  end
-
   context 'when not signed in' do
     context ':id/scores' do
       it 'renders an error' do
         get "/app/products/#{product.id}/scores"
-
-        expect(response.status).to eq(401)
-      end
-    end
-
-    context ':id/events' do
-      it 'renders an error' do
-        get "/app/products/#{product.id}/events"
 
         expect(response.status).to eq(401)
       end

@@ -1,24 +1,52 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`EventList with 1 event renders the event and weight lists correctly 1`] = `
-<div
-  className="css-1av8qru-EventList"
->
-  <TextInput
-    className="css-50g47p"
-    onChange={[Function]}
-    placeholder="Search events"
-    value=""
-  />
-  <ul
-    className="css-1to14ye-EventList"
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1av8qru-EventList{-webkit-flex:1;-ms-flex:1;flex:1;padding:10px 0;-webkit-transition:-webkit-transform 100ms ease-in-out;-webkit-transition:transform 100ms ease-in-out;transition:transform 100ms ease-in-out;}",
+      }
+    }
+    data-emotion-css="1av8qru-EventList"
+  />,
+  <div
+    className="css-1av8qru-EventList"
   >
-    <Event
-      disabled={false}
-      onClick={[Function]}
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-50g47p{position:relative;top:-1px;width:90%;padding:10px;font-size:14px;margin-bottom:20px;border:1px solid $borderColor;border-radius:2px;-webkit-transition:all 200ms ease-in-out;transition:all 200ms ease-in-out;-webkit-transition:all 200ms ease-in-out;}.css-50g47p::-webkit-input-placeholder{color:$lightTextColor;}.css-50g47p::-moz-placeholder{color:$lightTextColor;}.css-50g47p:-ms-input-placeholder{color:$lightTextColor;}.css-50g47p::placeholder{color:$lightTextColor;}",
+        }
+      }
+      data-emotion-css="50g47p"
     />
-  </ul>
-</div>
+    <TextInput
+      className="css-50g47p"
+      onChange={[Function]}
+      placeholder="Search events"
+    />
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-1to14ye-EventList{margin:0;padding:0;}",
+        }
+      }
+      data-emotion-css="1to14ye-EventList"
+    />
+    <ul
+      className="css-1to14ye-EventList"
+    >
+      <Event
+        count={1}
+        disabled={true}
+        name="Event Name"
+        onClick={[Function]}
+        weighted={true}
+      />
+    </ul>
+  </div>,
+]
 `;
 
 exports[`EventList with no events renders the loading state correctly 1`] = `

@@ -61,7 +61,6 @@ Rails.application.routes.draw do
     mount Flipper::Api.app(FLIPPER) => '/gatekeeper'
 
     resources :products, only: :update do
-      get 'events', to: 'event_lists#show'
 
       resources :traits, only: :index
 
@@ -94,6 +93,7 @@ Rails.application.routes.draw do
 
       resource :activation_detail, only: :create
       resource :adoptions, only: :show
+      resource :event_list, only: :show
       resource :segmentation, only: :show
 
       resources :users, only: %i[index show] do

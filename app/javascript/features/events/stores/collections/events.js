@@ -1,12 +1,12 @@
 import { action, computed } from 'mobx';
 import { orderBy } from 'lodash';
 import { Collection } from 'lib/stores';
-import currentProductStore from 'features/current_product/store';
+import { scoresStore } from 'features/stores';
 
 class Events extends Collection {
   constructor(config = {}) {
     const endpoints = {
-      load: `/app/products/${currentProductStore.id}/events`
+      load: `/app/scores/${scoresStore.currentScoreId}/event_list`
     };
 
     super(Object.assign(config, { endpoints }));
