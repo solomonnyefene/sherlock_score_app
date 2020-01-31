@@ -13,13 +13,5 @@ module App
 
       @product.update(params.permit(:timezone))
     end
-
-    def events
-      authorize! :read, @product
-
-      @events = @product.query do |query|
-        query.events(include: { id: true, name: true, count: true }, limit: 200).all
-      end
-    end
   end
 end
