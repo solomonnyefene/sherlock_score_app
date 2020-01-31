@@ -4,7 +4,7 @@ import api from 'api';
 import { currentProductStore } from 'features/stores';
 
 const ENDPOINTS = {
-  load: 'users/current'
+  load: '/me'
 };
 
 /**
@@ -55,26 +55,28 @@ class UserStore {
   }
 
   @action
-  userSuccess = data => {
-    api.defaults.headers.common['X-User-Email'] = data.email;
-    api.defaults.headers.common['X-User-Token'] = data.authentication_token;
+  userSuccess = ({ data: { currentUser, currentPlan } }) => {
+    api.defaults.headers.common['X-User-Email'] = currentUser.email;
+    api.defaults.headers.common['X-User-Token'] =
+      currentUser.authentication_token;
 
-    this.id = data.id;
-    this.email = data.email;
-    this.name = data.name;
-    this.role = data.role;
+    this.id = currentUser.id;
+    this.email = currentUser.email;
+    this.name = currentUser.name;
+    this.role = currentUser.role;
     this.syncing = false;
-    this.paywalled = data.paywalled;
-    this.stripeCustomerId = data.stripe_customer_id;
-    this.stripeProductId = data.stripe_product_id;
-    this.accountId = data.account_id;
-    currentProductStore.setId(data.product_id);
+    this.paywalled = currentUser.paywalled;
+    this.stripeCustomerId = currentUser.stripe_customer_id;
+    this.stripeProductId = currentUser.stripe_product_id;
+    this.accountId = currentUser.account_id;
+    this.currentPlan = currentPlan;
+    currentProductStore.setId(currentUser.product_id);
 
-    if (data.paywalled) {
+    if (currentUser.paywalled) {
       return Promise.reject(new Error('paywalled'));
     }
 
-    return Promise.resolve();
+    return Promise.resolve(this);
   };
 
   @action

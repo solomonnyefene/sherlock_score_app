@@ -8,6 +8,7 @@ import {
 import { faPlayCircle } from 'start_up/FontAwesome';
 import Badge from 'components/badge';
 import ButtonWithIcon from 'components/button_with_icon';
+import PayBanner from './pay_banner';
 
 const renderBadge = (alert, isLive) => {
   const type =
@@ -28,7 +29,8 @@ const Status = ({
   workflow,
   saveButton,
   onClickLiveButton,
-  onSaveWorkflow
+  onSaveWorkflow,
+  premiumChannel
 }) => {
   const SaveButton = saveButton;
 
@@ -52,11 +54,14 @@ const Status = ({
             icon={faPlayCircle}
             iconColor="#FFF"
             varienty="second"
-            onClick={handleSetLive}
+            onClick={!premiumChannel && handleSetLive}
+            disabled={premiumChannel}
           >
             Set Live
           </ButtonWithIcon>
-          <SaveLink onClick={handleSaveLink}>Or Save and exit</SaveLink>
+          <SaveLink onClick={!premiumChannel && handleSaveLink}>
+            Or Save and exit
+          </SaveLink>
         </>
       ) : (
         <>
@@ -74,6 +79,7 @@ const Status = ({
           </SectionContent>
         </>
       )}
+      {premiumChannel && <PayBanner feature={premiumChannel} />}
     </Container>
   );
 };

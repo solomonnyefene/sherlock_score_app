@@ -7,7 +7,8 @@ class MeController < AuthenticatedController
     render json: {
       success: true,
       data: {
-        currentUser: current_user
+        currentUser: current_user,
+        currentPlan: current_user.accounts.first.subscription[:stripe_plan_id]
       }
     }, status: 200
   end

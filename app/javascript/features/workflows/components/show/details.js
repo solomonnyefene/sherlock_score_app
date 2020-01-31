@@ -8,7 +8,6 @@ import {
   faPauseCircle,
   faChevronDown
 } from 'start_up/FontAwesome';
-import { inject } from 'mobx-react';
 import { useBoolean, useInput } from 'react-hanger';
 
 import * as Triggers from 'features/workflows/components/show/trigger/index';
@@ -27,6 +26,7 @@ import isValid from 'lib/is_valid';
 import loadSteps from './helpers/load_steps';
 import styles from './details.module.scss';
 import { track } from 'util/track';
+import { injectStores } from 'lib/stores';
 
 const STEPS = [
   {
@@ -43,7 +43,14 @@ const STEPS = [
   }
 ];
 
+const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom'];
+
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
 const Details = ({
+  currentUserStore,
   deleteWorkflow,
   history,
   id,
@@ -52,13 +59,20 @@ const Details = ({
   scoresStore,
   workflow
 }) => {
+  const [user, setUser] = React.useState({ currentPlan: null });
   const notification = Notification.useNotification();
   const isNewWorkflow = id === 'new';
   const workflowTitle = useInput(workflow ? workflow.alert.name : '');
 
-  const isLive = useBoolean(
-    (workflow && workflow.alert.live) || !isNewWorkflow
-  );
+  React.useEffect(() => {
+    const startUser = async () => {
+      await currentUserStore.load();
+      setUser(userData);
+    };
+    startUser();
+  }, [currentUserStore]);
+
+  const isLive = useBoolean(workflow && workflow.alert.live && !isNewWorkflow);
 
   const steps = loadSteps(workflow, scoresStore);
 
@@ -82,8 +96,19 @@ const Details = ({
     done: stepProgress[step.key].value
   }));
 
+  const isUserPlanAble =
+    user.currentPlan &&
+    (user.currentPlan.includes('mycroft') ||
+      user.currentPlan.includes('sherlock'));
+
+  const premiumChannel =
+    PAID_CONNECTIONS.includes(steps.channel.value.key) &&
+    steps.channel.value.key &&
+    isUserPlanAble;
+
   const anyStepIncomplete = some(stepProgress, step => !step.value);
-  const saveDisabled = anyStepIncomplete || !workflowTitle.value;
+  const saveDisabled =
+    anyStepIncomplete || !workflowTitle.value || Boolean(premiumChannel);
 
   let saveError;
   if (anyStepIncomplete) {
@@ -181,7 +206,7 @@ const Details = ({
         children={isNewWorkflow ? 'Save and exit' : 'Save changes'}
         varienty="outline"
         disabled={saveDisabled}
-        onClick={() => save()}
+        onClick={() => !saveDisabled && save()}
         tooltip={saveError}
       />
     ) : (
@@ -230,6 +255,7 @@ const Details = ({
                 isEdit={isEdit}
                 stepData={steps.channel}
                 stepProgress={stepProgress.connection}
+                premiumChannel={premiumChannel}
               />
               <Action
                 isEdit={isEdit}
@@ -245,6 +271,7 @@ const Details = ({
                 isNewWorkflow={isNewWorkflow}
                 onClickLiveButton={toggleLive}
                 onSaveWorkflow={save}
+                premiumChannel={premiumChannel}
                 stepData={steps}
                 stepProgress={stepProgress}
                 workflow={workflow ? workflow.alert : {}}
@@ -385,4 +412,4 @@ const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
   return isValid(schemaValidate, _workflow);
 };
 
-export default inject('scoresStore')(Details);
+export default injectStores(stores)(Details);

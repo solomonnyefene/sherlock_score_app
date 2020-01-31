@@ -94,5 +94,6 @@ const hubspot = (stepData, stepProgress) => {
 export default {
   email: noop,
   hubspot,
-  slack
+  slack,
+  webhook: null
 };

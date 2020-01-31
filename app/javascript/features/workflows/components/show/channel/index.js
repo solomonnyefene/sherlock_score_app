@@ -4,6 +4,7 @@ import Hubspot from './hubspot';
 import HubspotLogo from 'features/workflows/assets/hubspot';
 import WebhookLogo from 'features/workflows/assets/webhook';
 import IntercomLogo from 'features/workflows/assets/intercom';
+import PayInvite from './pay_invite';
 import Slack from './slack';
 import SlackLogo from 'features/workflows/assets/slack';
 import { IconText } from 'components/new_table/cells';
@@ -88,6 +89,7 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
           title="Intercom"
         />
       </StepFlowSwitch>
+      {premiumChannel && <PayInvite />}
     </Step>
   );
 };

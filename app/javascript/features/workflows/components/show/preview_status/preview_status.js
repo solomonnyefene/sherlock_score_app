@@ -22,6 +22,7 @@ const PreviewStatus = ({
   onSaveWorkflow,
   stepData,
   stepProgress,
+  premiumChannel,
   workflow
 }) => {
   const [isError, setIsError] = useState(false);
@@ -75,6 +76,7 @@ const PreviewStatus = ({
               onSaveWorkflow={onSaveWorkflow}
               saveButton={SaveButton}
               workflow={workflow}
+              premiumChannel={premiumChannel}
             />
           )}
         </div>
