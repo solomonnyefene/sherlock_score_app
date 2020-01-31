@@ -1,5 +1,6 @@
 const namedColors = {
   black15: '#ddd',
+  silverChalice: '#acacac',
   white: '#fff'
 };
 
@@ -10,6 +11,7 @@ const namedColors = {
 export default {
   colors: {
     borderColor: namedColors.black15,
-    contentBackground: namedColors.white
+    contentBackground: namedColors.white,
+    lightText: namedColors.silverChalice
   }
 };

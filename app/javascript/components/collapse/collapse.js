@@ -1,44 +1,65 @@
-import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import classNames from 'classnames';
-import { faChevronRight } from '@fortawesome/pro-solid-svg-icons';
+import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronRight } from '@fortawesome/pro-solid-svg-icons';
 
-import styles from './collapse.module.scss';
+import Body from '../body';
+import theme from '../../theme';
 
-const Collapse = ({ opened, onClickOpen, title, icon, children }) => (
-  <div className={styles.container}>
+const Collapse = ({ children, icon, onClickOpen, opened, title }) => (
+  <Container>
     <section
-      className={classNames(styles.header, {
-        [styles['header-opened']]: opened
-      })}
+      css={[
+        { padding: '1.5rem' },
+        opened && { borderBottom: `2px solid ${theme.colors.borderColor}` }
+      ]}
     >
-      <span className={styles.title} onClick={onClickOpen}>
+      <div
+        css={{
+          alignItems: 'center',
+          color: theme.colors.lightText,
+          cursor: 'pointer',
+          display: 'flex',
+          fontSize: '0.9rem'
+        }}
+        onClick={onClickOpen}
+      >
         <span
-          className={classNames(
-            { [styles['icon-clicked']]: opened },
-            { [styles.icon]: !opened }
-          )}
+          css={{
+            transform: `rotate(${opened ? '90' : '0'}deg)`,
+            transition: '0.5s'
+          }}
         >
           {icon}
         </span>
-        {title}
-      </span>
+        <Body css={{ margin: 0, paddingLeft: '.5rem' }}>{title}</Body>
+      </div>
     </section>
     {opened && children}
-  </div>
+  </Container>
 );
 
 Collapse.propTypes = {
-  title: PropTypes.node.isRequired,
   children: PropTypes.node.isRequired,
-  opened: PropTypes.bool.isRequired,
+  icon: PropTypes.node,
   onClickOpen: PropTypes.func.isRequired,
-  icon: PropTypes.node
+  opened: PropTypes.bool.isRequired,
+  title: PropTypes.node.isRequired
 };
 
 Collapse.defaultProps = {
-  icon: <FontAwesomeIcon icon={faChevronRight} size="fa-sm" />
+  icon: <FontAwesomeIcon icon={faChevronRight} size="sm" />
 };
+
+const Container = props => (
+  <div
+    css={{
+      backgroundColor: theme.colors.contentBackground,
+      border: `2px solid ${theme.colors.borderColor}`,
+      width: '100%'
+    }}
+    {...props}
+  />
+);
 
 export default Collapse;
