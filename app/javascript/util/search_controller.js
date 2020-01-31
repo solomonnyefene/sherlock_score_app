@@ -1,43 +1,29 @@
 import _ from 'underscore';
-import { escape } from 'util/regexp';
 import { createClass } from 'util/classify';
+import { escape } from 'util/regexp';
 
 const SearchController = createClass({
-  constructor(items, options) {
-    this.setItems(items || []);
+  constructor(items = [], options) {
+    this.items = items;
     this._searchText = '';
+    this.setSearch(this._searchText);
     this._options = _.defaults(options || {}, {
       textField: 'name'
     });
   },
 
-  setItems(items = []) {
-    this._items = items.slice();
-    this.setSearch(this._searchText);
-  },
-
   setSearch(search) {
-    let items = this._items;
-
-    if (search) {
-      if (this._previousItems && this._searchIsContinuous(search)) {
-        items = this._previousItems;
-      }
-
-      this._arrangedItems = this._filterAndSortItems(search, items);
-    } else {
-      this._arrangedItems = this._items;
+    if (!search || search === '') {
+      this._arrangedItems = this.items;
+      return;
     }
 
+    this._arrangedItems = this._filterAndSortItems(search, this.items);
     this._searchText = search;
   },
 
   getArrangedItems() {
-    return this._arrangedItems.slice();
-  },
-
-  _searchIsContinuous(search) {
-    return search.length > 0 && search.indexOf(this._searchText) === 0;
+    return this._arrangedItems;
   },
 
   _filterAndSortItems(search, items) {

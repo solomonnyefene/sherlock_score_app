@@ -21,21 +21,21 @@ const CONFIRMATION_MESSAGE =
 @observer
 class Edit extends Component {
   static propTypes = {
-    name: PropTypes.string,
-    onChange: PropTypes.func.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func,
-    onDelete: PropTypes.func,
-    onChangeDefault: PropTypes.func,
-    loading: PropTypes.bool,
-    score: MobxTypes.observableObject.isRequired,
     error: PropTypes.string,
-    product: PropTypes.object.isRequired
+    loading: PropTypes.bool,
+    name: PropTypes.string,
+    onCancel: PropTypes.func,
+    onChange: PropTypes.func.isRequired,
+    onChangeDefault: PropTypes.func,
+    onDelete: PropTypes.func,
+    onSave: PropTypes.func.isRequired,
+    product: PropTypes.object.isRequired,
+    score: MobxTypes.observableObject.isRequired
   };
 
   static defaultPropTypes = {
     loading: false,
-    error: ''
+    error: null
   };
 
   state = {

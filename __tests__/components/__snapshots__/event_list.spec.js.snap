@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`EventList with 1 event renders the event and weight lists correctly 1`] = `
+<div
+  className="css-1av8qru-EventList"
+>
+  <TextInput
+    className="css-50g47p"
+    onChange={[Function]}
+    placeholder="Search events"
+    value=""
+  />
+  <ul
+    className="css-1to14ye-EventList"
+  >
+    <Event
+      disabled={false}
+      onClick={[Function]}
+    />
+  </ul>
+</div>
+`;
+
+exports[`EventList with no events renders the loading state correctly 1`] = `
+<Body>
+  Still waiting for your events. It won't be long now...
+</Body>
+`;

@@ -1,18 +1,19 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer } from 'mobx-react';
-import TextInput from 'components/core/text_input';
-import Event from 'features/score/components/event';
-import SearchController from 'util/search_controller';
 
-import styles from './event_list.module.scss';
+import Body from '../../../components/body';
+import Event from './event';
+import SearchController from '../../../util/search_controller';
+import TextInput from '../../../components/core/text_input';
+import { css } from '../../../components/styling';
 
 @observer
 class EventList extends Component {
   static propTypes = {
+    atCapacity: PropTypes.bool,
     events: PropTypes.array.isRequired,
-    onClick: PropTypes.func.isRequired,
-    atCapacity: PropTypes.bool
+    onClick: PropTypes.func.isRequired
   };
 
   static defaultProps = {
@@ -20,8 +21,8 @@ class EventList extends Component {
   };
 
   state = {
-    query: '',
-    displayedEvents: []
+    displayedEvents: [],
+    query: ''
   };
 
   constructor(props) {
@@ -35,10 +36,10 @@ class EventList extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    const { query } = this.state;
     const { events } = this.props;
+    const { query } = this.state;
 
-    this.searchController.setItems(events);
+    this.searchController.items = events;
     this.searchController.setSearch(query);
 
     if (prevProps.events !== events) {
@@ -56,36 +57,59 @@ class EventList extends Component {
     this.searchController.setSearch(query);
 
     this.setState({
-      query,
-      displayedEvents: this.searchController.getArrangedItems()
+      displayedEvents: this.searchController.getArrangedItems(),
+      query
     });
   }
 
   render() {
-    const { events, onClick, atCapacity } = this.props;
-    const { query, displayedEvents } = this.state;
+    const { atCapacity, events, onClick } = this.props;
+    const { displayedEvents, query } = this.state;
 
     if (!events.length) {
-      return <p>Still waiting for your events. It won't be long now...</p>;
+      return (
+        <Body>Still waiting for your events. It won't be long now...</Body>
+      );
     }
 
     return (
-      <div className={styles.container}>
+      <div
+        css={{
+          flex: '1',
+          padding: '10px 0',
+          transition: 'transform 100ms ease-in-out'
+        }}
+      >
         <TextInput
-          className={styles.searchbox}
-          placeholder="Search events"
+          css={css`
+            position: relative;
+            top: -1px;
+            width: 90%;
+            padding: 10px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            border: 1px solid $borderColor;
+            border-radius: 2px;
+            transition: all 200ms ease-in-out;
+            -webkit-transition: all 200ms ease-in-out;
+
+            &::placeholder {
+              color: $lightTextColor;
+            }
+          `}
           onChange={newQuery => this._handleSearch(newQuery)}
+          placeholder="Search events"
           value={query}
         />
-        <ul className={styles.list}>
+        <ul css={{ margin: 0, padding: 0 }}>
           {displayedEvents.map(event => (
             <Event
+              count={event.count}
+              disabled={atCapacity}
               key={`${event.id}-${event.isWeighted}`}
               name={event.name}
-              count={event.count}
               onClick={() => onClick(event)}
               weighted={event.isWeighted}
-              disabled={atCapacity}
             />
           ))}
         </ul>

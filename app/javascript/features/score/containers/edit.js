@@ -1,26 +1,26 @@
-import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
-import { injectStores } from 'lib/stores';
+import React, { Component } from 'react';
 import each from 'lodash/each';
 import find from 'lodash/find';
-import noop from 'lodash/noop';
 import forOwn from 'lodash/forOwn';
 import isFunction from 'lodash/isFunction';
+import noop from 'lodash/noop';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
-import api from 'api';
-import { track } from 'util/track';
-import { scoresPath } from 'features/score/routes/helpers';
-import Edit from 'features/score/components/edit';
 import ActivationsStore from 'features/activation/stores/activations';
+import Edit from 'features/score/components/edit';
+import api from 'api';
+import { scoresPath } from 'features/score/routes/helpers';
+import { track } from 'util/track';
 
 const GENERAL_ERROR = 'There was a problem updating your score.';
 
 const stores = {
+  eventsStore: 'eventsStore',
   scoresStore: 'scoresStore',
-  traitsStore: 'traitsStore',
-  eventsStore: 'eventsStore'
+  traitsStore: 'traitsStore'
 };
 
 @withRouter
@@ -28,18 +28,18 @@ const stores = {
 @observer
 class EditContainer extends Component {
   static propTypes = {
+    eventsStore: MobxTypes.observableObject.isRequired,
+    history: PropTypes.object.isRequired,
     id: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    traitsStore: MobxTypes.observableObject.isRequired,
-    eventsStore: MobxTypes.observableObject.isRequired,
-    history: PropTypes.object.isRequired
+    traitsStore: MobxTypes.observableObject.isRequired
   };
 
   state = {
-    loading: false,
+    activationPersistance: {},
     error: null,
-    activationPersistance: {}
+    loading: false
   };
 
   componentDidMount() {
@@ -191,18 +191,18 @@ class EditContainer extends Component {
 
     return (
       <Edit
-        name={score.name}
-        onChange={attrs => score.set(attrs)}
-        onSave={this._handleSave}
-        onCancel={this._handleCancel}
-        onDelete={this._handleDelete}
-        onChangeDefault={this._handleSetDefault}
-        loading={loading}
         error={error}
-        score={score}
-        product={product}
+        loading={loading}
+        name={score.name}
+        onCancel={this._handleCancel}
+        onChange={attrs => score.set(attrs)}
+        onChangeDefault={this._handleSetDefault}
+        onDelete={this._handleDelete}
+        onSave={this._handleSave}
         openActivationTab={openActivationTab}
+        product={product}
         registerActivationPersist={this.registerActivationPersist}
+        score={score}
       />
     );
   }
