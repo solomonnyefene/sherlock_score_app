@@ -1,25 +1,27 @@
 import React from 'react';
 import classnames from 'classnames';
+
+import Body from './body';
+import theme from '../theme';
 import styles from './big_button.module.scss';
 
 const ComingSoonBadge = () => (
   <div
     css={{
+      backgroundColor: theme.colors.accent,
+      borderRadius: 3,
+      padding: 3,
       position: 'absolute',
-      backgroundColor: '#f2e335',
-      borderRadius: '3px',
-      zIndex: 10,
-      padding: '3px',
-      fontSize: '14px',
       right: '10%',
-      top: '5%'
+      top: '5%',
+      zIndex: 10
     }}
   >
-    Coming Soon
+    <Body css={{ fontSize: 14, margin: 0 }}>Coming Soon</Body>
   </div>
 );
 
-export default ({ selected, onSelect, title, description, icon, disabled }) => (
+export default ({ description, disabled, icon, onSelect, selected, title }) => (
   <div css={{ position: 'relative' }}>
     {disabled && <ComingSoonBadge />}
     <a
@@ -30,8 +32,12 @@ export default ({ selected, onSelect, title, description, icon, disabled }) => (
       onClick={e => !disabled && onSelect(e)}
     >
       {icon && <div className={styles.icon}>{icon}</div>}
-      <p className={styles.title}>{title}</p>
-      {description && <p className={styles.subtitle}>{description}</p>}
+      <Body css={{ color: theme.colors.darkText }}>{title}</Body>
+      {description && (
+        <Body css={{ color: theme.colors.lightText, fontSize: 14 }}>
+          {description}
+        </Body>
+      )}
     </a>
   </div>
 );
