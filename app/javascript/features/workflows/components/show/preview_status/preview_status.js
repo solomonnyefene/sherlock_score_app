@@ -14,15 +14,15 @@ import {
 
 const PreviewStatus = ({
   SaveButton,
+  analyticsTrack,
+  isEdit,
   isLive,
   isNewWorkflow,
   onClickLiveButton,
   onSaveWorkflow,
   stepData,
   stepProgress,
-  workflow,
-  isEdit,
-  analyticsTrack
+  workflow
 }) => {
   const [isError, setIsError] = useState(false);
 
@@ -33,30 +33,30 @@ const PreviewStatus = ({
   const renderPreview = {
     slack: (
       <Slack
+        analyticsTrack={analyticsTrack}
+        isEdit={isEdit}
+        isError={isError}
+        setIsError={setIsError}
+        showPreview={hasPreview}
         stepData={stepData}
         workflow={workflow}
-        showPreview={hasPreview}
-        setIsError={setIsError}
-        isError={isError}
-        isEdit={isEdit}
-        analyticsTrack={analyticsTrack}
       />
     ),
     hubspot: (
       <Hubspot
-        stepData={stepData}
+        isError={isError}
         setIsError={setIsError}
         showPreview={hasPreview}
-        isError={isError}
+        stepData={stepData}
       />
     ),
     webhook: (
       <Webhook
+        isError={isError}
+        setIsError={setIsError}
+        showPreview={hasPreview}
         stepData={stepData}
         workflow={workflow}
-        showPreview={hasPreview}
-        setIsError={setIsError}
-        isError={isError}
       />
     )
   };

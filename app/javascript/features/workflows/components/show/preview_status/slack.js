@@ -13,7 +13,7 @@ import {
 import SlackMessagePreview from './slack_preview';
 import { DISPLAY_TRAITS } from '../../../constants';
 import traitsStore from '../../../../traits/stores/traits';
-import { alertsPreviewPath } from './../../../routes/helpers';
+import { previewPath } from './../../../routes/helpers';
 import equal from 'deep-equal';
 import api from 'api';
 
@@ -101,7 +101,7 @@ export default class SlackPreview extends React.Component {
   fetchPreview(newTraits) {
     try {
       const payload = this.getPayload(newTraits);
-      return api.post(alertsPreviewPath(), payload);
+      return api.post(previewPath(), payload);
     } catch (error) {
       return new Promise(() => {
         throw new Error(error.message);
@@ -248,12 +248,12 @@ export default class SlackPreview extends React.Component {
             <SectionContent>
               {slackMessage && slackMessage.message && (
                 <SlackMessagePreview
-                  message={slackMessage.message}
-                  isEdit={showEditTraits}
-                  traits={traits}
-                  displayTraits={displayTraits}
-                  onChangeTraits={traits => this.handleTraitsUpdate(traits)}
                   analyticsTrack={analyticsTrack}
+                  displayTraits={displayTraits}
+                  isEdit={showEditTraits}
+                  message={slackMessage.message}
+                  onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                  traits={traits}
                 />
               )}
             </SectionContent>

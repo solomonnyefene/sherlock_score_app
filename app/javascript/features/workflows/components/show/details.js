@@ -238,8 +238,9 @@ const Details = ({
                 stepProgress={stepProgress.action}
               />
               <PreviewStatus
-                isEdit={isEdit}
                 SaveButton={SaveButton}
+                analyticsTrack={analyticsTrack}
+                isEdit={isEdit}
                 isLive={isLive}
                 isNewWorkflow={isNewWorkflow}
                 onClickLiveButton={toggleLive}
@@ -247,7 +248,6 @@ const Details = ({
                 stepData={steps}
                 stepProgress={stepProgress}
                 workflow={workflow ? workflow.alert : {}}
-                analyticsTrack={analyticsTrack}
               />
             </>
           )}

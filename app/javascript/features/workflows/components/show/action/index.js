@@ -45,7 +45,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   );
 
   const stepFlows = {
-    slack: (
+    slack: () => (
       <StepFlowSwitch>
         <StepFlow
           flow="realtime"
@@ -61,7 +61,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
         />
       </StepFlowSwitch>
     ),
-    hubspot: (
+    hubspot: () => (
       <StepFlowSwitch>
         <StepFlow
           flow="create_task"
@@ -78,17 +78,14 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
         />
       </StepFlowSwitch>
     ),
-    webhook: <Request stepData={stepData} stepProgress={stepProgress} />
+    webhook: () => <Request stepData={stepData} stepProgress={stepProgress} />
   };
 
   return (
     <Step
-      number={3}
-      title={isEdit ? label.edit : label.default}
       description={
         selectedConnection !== 'webhook' && 'What action should be triggered?'
       }
-      onFlowChange={updateProgress}
       done={stepProgress.value}
       initialFlow={stepData.value.detail.key}
       isEdit={isEdit}
@@ -97,7 +94,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
       preview={preview}
       title={isEdit ? label.edit : label.default}
     >
-      {stepFlows[selectedConnection]}
+      {selectedConnection && stepFlows[selectedConnection]()}
     </Step>
   );
 };
