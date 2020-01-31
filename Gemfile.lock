@@ -129,7 +129,7 @@ GEM
     danger-rubocop (0.7.1)
       danger
       rubocop
-    database_cleaner (1.8.0)
+    database_cleaner (1.8.1)
     datetime_picker_rails (0.0.7)
       momentjs-rails (>= 2.8.1)
     devise (4.7.1)
