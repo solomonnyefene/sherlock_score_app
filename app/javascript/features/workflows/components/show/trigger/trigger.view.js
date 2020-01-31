@@ -1,26 +1,27 @@
 import React from 'react';
-import Select from 'react-select';
+import { inject } from 'mobx-react';
+
 import * as Triggers from './';
 import Activation from './activation';
 import Custom from './custom';
 import NewUsers from './new_user';
 import Score from './score';
 import Segment from './segment';
+import Select from 'react-select';
 import styles from './trigger.view.module.scss';
 import { IconText } from 'components/new_table/cells';
-import { LABEL_TRIGGER_TYPES } from 'features/workflows/constants';
 import {
-  Step,
-  StepFlowSwitch,
-  StepFlow,
   Section,
+  SectionContent,
   SectionTitle,
-  SectionContent
+  Step,
+  StepFlow,
+  StepFlowSwitch
 } from 'features/workflows/components/show/step';
+import { LABEL_TRIGGER_TYPES } from 'features/workflows/constants';
 import { getIcon } from '../../../util';
-import { injectStores } from 'lib/stores';
 
-const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
+const Trigger = ({ isEdit, scoresStore, stepData, stepProgress }) => {
   const isFlowDone = (flow = stepData.value.key) => {
     return (
       Triggers[flow] &&
@@ -67,12 +68,12 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   }));
 
   const preview = (
-    <div>
+    <>
       <IconText
-        text={LABEL_TRIGGER_TYPES[stepData.value.key]}
         icon={<getIcon.Component type={stepData.value.key} />}
+        text={LABEL_TRIGGER_TYPES[stepData.value.key]}
       />
-    </div>
+    </>
   );
 
   const stepFlowSwitch = [
@@ -116,7 +117,7 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
 
   return (
     <Step
-      description="What would you like to be alerted about?"
+      description="What should trigger the workflow?"
       done={stepProgress.value}
       initialFlow={stepData.value.key}
       isEdit={isEdit}
@@ -145,8 +146,4 @@ const Trigger = ({ stepData, stepProgress, scoresStore, isEdit }) => {
   );
 };
 
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
-export default injectStores(stores)(Trigger);
+export default inject('scoresStore')(Trigger);
