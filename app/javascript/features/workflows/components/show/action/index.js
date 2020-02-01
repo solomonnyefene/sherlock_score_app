@@ -64,17 +64,17 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
     hubspot: () => (
       <StepFlowSwitch>
         <StepFlow
+          description="Create a task for owner of the contact or company"
           flow="create_task"
           title="Create task"
-          description="Create a task for owner of the contact or company"
         >
           <Task stepData={stepData} />
         </StepFlow>
         <StepFlow
+          badge="coming-soon"
+          description="Add an event to the timeline of a contact or company"
           flow="add_event"
           title="Add event"
-          description="Add an event to the timeline of a contact or company"
-          comingSoon
         />
       </StepFlowSwitch>
     ),

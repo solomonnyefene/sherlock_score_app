@@ -1,0 +1,213 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`BigButton renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-79elbk{position:relative;}",
+      }
+    }
+    data-emotion-css="79elbk"
+  />,
+  <div
+    className="css-79elbk"
+  >
+    <a
+      className=""
+      onClick={[Function]}
+    >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1v2z52c{color:#4d556a;}",
+          }
+        }
+        data-emotion-css="1v2z52c"
+      />
+      <Body
+        className="css-1v2z52c"
+      >
+        Example
+      </Body>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-l15dp6{color:#acacac;font-size:14px;}",
+          }
+        }
+        data-emotion-css="l15dp6"
+      />
+      <Body
+        className="css-l15dp6"
+      >
+        This is a description
+      </Body>
+    </a>
+  </div>,
+]
+`;
+
+exports[`BigButton with a coming soon badge renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-79elbk{position:relative;}",
+      }
+    }
+    data-emotion-css="79elbk"
+  />,
+  <div
+    className="css-79elbk"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-z9ohcr-ComingSoonBadge{background-color:#4d556a;color:#fff;}",
+        }
+      }
+      data-emotion-css="z9ohcr-ComingSoonBadge"
+    />
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-1f3l7s0-Badge-ComingSoonBadge{border-radius:3px;padding:4px 10px;position:absolute;right:10%;top:5%;z-index:10;background-color:#4d556a;color:#fff;}",
+        }
+      }
+      data-emotion-css="1f3l7s0-Badge-ComingSoonBadge"
+    />
+    <div
+      className="css-1f3l7s0-Badge-ComingSoonBadge"
+    >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-aj4s9j-Badge{font-size:14px;margin:0;}",
+          }
+        }
+        data-emotion-css="aj4s9j-Badge"
+      />
+      <Body
+        className="css-aj4s9j-Badge"
+        strong={true}
+      >
+        Coming Soon
+      </Body>
+    </div>
+    <a
+      className="undefined"
+      onClick={[Function]}
+    >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1v2z52c{color:#4d556a;}",
+          }
+        }
+        data-emotion-css="1v2z52c"
+      />
+      <Body
+        className="css-1v2z52c"
+      >
+        Example
+      </Body>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-l15dp6{color:#acacac;font-size:14px;}",
+          }
+        }
+        data-emotion-css="l15dp6"
+      />
+      <Body
+        className="css-l15dp6"
+      >
+        This is a description
+      </Body>
+    </a>
+  </div>,
+]
+`;
+
+exports[`BigButton with a premium badge renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-79elbk{position:relative;}",
+      }
+    }
+    data-emotion-css="79elbk"
+  />,
+  <div
+    className="css-79elbk"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-115k3gd-PremiumBadge{background-color:#f2e335;}",
+        }
+      }
+      data-emotion-css="115k3gd-PremiumBadge"
+    />
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-3itolt-Badge-PremiumBadge{border-radius:3px;padding:4px 10px;position:absolute;right:10%;top:5%;z-index:10;background-color:#f2e335;}",
+        }
+      }
+      data-emotion-css="3itolt-Badge-PremiumBadge"
+    />
+    <div
+      className="css-3itolt-Badge-PremiumBadge"
+    >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-aj4s9j-Badge{font-size:14px;margin:0;}",
+          }
+        }
+        data-emotion-css="aj4s9j-Badge"
+      />
+      <Body
+        className="css-aj4s9j-Badge"
+        strong={true}
+      >
+        Premium
+      </Body>
+    </div>
+    <a
+      className=""
+      onClick={[Function]}
+    >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1v2z52c{color:#4d556a;}",
+          }
+        }
+        data-emotion-css="1v2z52c"
+      />
+      <Body
+        className="css-1v2z52c"
+      >
+        Example
+      </Body>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-l15dp6{color:#acacac;font-size:14px;}",
+          }
+        }
+        data-emotion-css="l15dp6"
+      />
+      <Body
+        className="css-l15dp6"
+      >
+        This is a description
+      </Body>
+    </a>
+  </div>,
+]
+`;

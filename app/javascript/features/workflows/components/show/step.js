@@ -30,16 +30,14 @@ export const Step = ({
   const switchNode = isArray(switchChildren) ? switchChildren : [];
   const nodesBeforeSwitch = directChildren.slice(0, switchNodeIndex);
   const nodesAfterSwitch = directChildren.slice(switchNodeIndex + 1);
-
   const buttons = switchNode.map(
-    ({ props: { title, description, icon, comingSoon } }) => ({
+    ({ props: { badge, description, icon, title } }) => ({
+      badge,
       description,
-      disabled: comingSoon,
       icon,
       title
     })
   );
-
   const flowToIndex = switchNode.reduce(
     (finalObj, currentSwitch, index) => ({
       ...finalObj,
@@ -51,8 +49,8 @@ export const Step = ({
   const flow = switchNode[selectedFlow.value];
 
   const onSelect = newFlowIndex => {
-    const { comingSoon, flow } = switchNode[newFlowIndex].props;
-    if (comingSoon) return;
+    const { badge, flow } = switchNode[newFlowIndex].props;
+    if (badge === 'coming-soon') return;
 
     selectedFlow.setValue(newFlowIndex);
     onFlowChange(flow || newFlowIndex);

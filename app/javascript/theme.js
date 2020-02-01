@@ -3,6 +3,7 @@ const namedColors = {
   grayMidnight: '#4d556a',
   lemon: '#f2e335',
   silverChalice: '#acacac',
+  whisper: '#f9f9fc',
   white: '#fff'
 };
 
@@ -16,6 +17,8 @@ export default {
     borderColor: namedColors.black15,
     contentBackground: namedColors.white,
     darkText: namedColors.grayMidnight,
+    inactiveBackground: namedColors.whisper,
+    invertedText: namedColors.white,
     lightText: namedColors.silverChalice
   }
 };
