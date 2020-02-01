@@ -46,12 +46,7 @@ export default class MenuDropdown extends React.Component {
     }
 
     return (
-      <li
-        className={styles.option}
-        key={option.key}
-        onClick={() => onPress()}
-        {...option}
-      >
+      <li className={styles.option} onClick={() => onPress()} {...option}>
         {option.label}
       </li>
     );

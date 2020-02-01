@@ -1,13 +1,10 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import noop from 'lodash/noop';
-import upperFirst from 'lodash/upperFirst';
-import { getIcon } from '../../util';
 import { observer } from 'mobx-react';
 
 import Card from './card';
 import LoadingTable from 'components/loading/table';
-import PageTitle from 'components/page_title';
 import Title from 'components/title';
 import { numeric } from 'util/format';
 
