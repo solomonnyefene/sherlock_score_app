@@ -9,36 +9,36 @@ import styles from './page_header.module.scss';
 const PageHeader = ({
   actions,
   className,
+  links,
   scoreId,
   showNavigation,
-  title,
-  links
+  title
 }) => {
   const getLinks = () => {
-    return links
-      ? links
-      : [
-          {
-            label: 'Dashboard',
-            to: `/scores/${scoreId}/dashboard`
-          },
-          {
-            label: 'Users',
-            to: `/scores/${scoreId}/users`
-          },
-          {
-            label: 'Accounts',
-            to: `/scores/${scoreId}/accounts`
-          },
-          {
-            label: 'Activation',
-            to: `/scores/${scoreId}/activation`
-          },
-          {
-            label: 'Events',
-            to: `/scores/${scoreId}/events`
-          }
-        ];
+    return (
+      links || [
+        {
+          label: 'Dashboard',
+          to: `/scores/${scoreId}/dashboard`
+        },
+        {
+          label: 'Users',
+          to: `/scores/${scoreId}/users`
+        },
+        {
+          label: 'Accounts',
+          to: `/scores/${scoreId}/accounts`
+        },
+        {
+          label: 'Activation',
+          to: `/scores/${scoreId}/activation`
+        },
+        {
+          label: 'Events',
+          to: `/scores/${scoreId}/events`
+        }
+      ]
+    );
   };
 
   const containerClasses = classnames(styles.container, className);
@@ -47,7 +47,11 @@ const PageHeader = ({
     <div className={containerClasses}>
       <div className={styles.title}>
         <div>{title}</div>
-        <div className={styles.actions}>{actions}</div>
+        <div className={styles.actions}>
+          {actions.map((action, index) => (
+            <React.Fragment key={`action-${index}`}>{action}</React.Fragment>
+          ))}
+        </div>
       </div>
       {showNavigation && (
         <div className={styles.navigation}>
@@ -65,11 +69,9 @@ const PageHeader = ({
 };
 
 PageHeader.propTypes = {
-  title: PropTypes.oneOfType([PropTypes.string, PropTypes.element]).isRequired,
-  box: PropTypes.bool,
   actions: PropTypes.arrayOf(PropTypes.node),
+  box: PropTypes.bool,
   className: PropTypes.string,
-  showNavigation: PropTypes.bool,
   scoreId: (props, propName, componentName) => {
     const { scoreId, showNavigation } = props;
 
@@ -84,12 +86,14 @@ PageHeader.propTypes = {
         `Invalid \`${propName}\` prop provided to \`${componentName}\` component. Expected \`number\` got \`${typeof scoreId}\`.`
       );
     }
-  }
+  },
+  showNavigation: PropTypes.bool,
+  title: PropTypes.oneOfType([PropTypes.string, PropTypes.element]).isRequired
 };
 
 PageHeader.defaultProps = {
-  box: false,
   actions: [],
+  box: false,
   className: '',
   showNavigation: false
 };
