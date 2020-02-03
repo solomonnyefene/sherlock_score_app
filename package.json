@@ -46,7 +46,7 @@
     "@storybook/addon-links": "^5.3.9",
     "@storybook/addon-viewport": "^5.3.9",
     "@storybook/addons": "^5.3.9",
-    "@storybook/react": "^5.3.9",
+    "@storybook/react": "^5.3.10",
     "@storybook/storybook-deployer": "^2.8.1",
     "axios": "^0.19.2",
     "babel-eslint": "^10.0.3",
