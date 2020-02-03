@@ -61,12 +61,10 @@ export default class AccountDetails extends Component {
   getHeaderActions = () => {
     const { product } = this.props;
 
-    return (
-      <>
-        <GlobalSearch product={product} />
-        <ConfigureProfileButton />
-      </>
-    );
+    return [
+      <GlobalSearch product={product} />,
+      <ConfigureProfileButton />
+    ];
   };
 
   render() {
