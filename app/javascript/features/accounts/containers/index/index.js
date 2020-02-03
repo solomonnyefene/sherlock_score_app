@@ -232,12 +232,10 @@ class Accounts extends React.Component {
   getHeaderActions = () => {
     const { product } = this.props;
 
-    return (
-      <>
-        <GlobalSearch product={product} />
-        <ConfigureProfileButton onClick={this.handleEditClick} />
-      </>
-    );
+    return [
+      <GlobalSearch product={product} />,
+      <ConfigureProfileButton onClick={this.handleEditClick} />
+    ];
   };
 
   handleEditClick = () => {
@@ -412,11 +410,9 @@ class Accounts extends React.Component {
 
     const displaySettings = showSettings || needsMapping;
 
-    const headerActions = displaySettings ? (
-      <CloseButton onClick={this.closeSettings} />
-    ) : (
-      this.getHeaderActions()
-    );
+    const headerActions = displaySettings
+      ? [<CloseButton onClick={this.closeSettings} />]
+      : this.getHeaderActions();
 
     return (
       <>

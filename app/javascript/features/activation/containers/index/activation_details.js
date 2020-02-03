@@ -210,12 +210,7 @@ class ActivationDetails extends React.Component {
   getHeaderActions = () => {
     const { product } = this.props;
 
-    return (
-      <>
-        <GlobalSearch product={product} />
-        <ConfigureProfileButton />
-      </>
-    );
+    return [<GlobalSearch product={product} />, <ConfigureProfileButton />];
   };
 
   renderHeader = () => {
@@ -265,11 +260,9 @@ class ActivationDetails extends React.Component {
       spreadsheetLoading
     } = this.state;
 
-    const headerActions = displaySettings ? (
-      <CloseButton onClick={this.closeSettings} />
-    ) : (
-      this.getHeaderActions()
-    );
+    const headerActions = displaySettings
+      ? [<CloseButton onClick={this.closeSettings} />]
+      : this.getHeaderActions();
 
     const handleMetricsData = () => {
       const { detailsData } = this.state;
