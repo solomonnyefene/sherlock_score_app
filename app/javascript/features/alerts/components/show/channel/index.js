@@ -11,7 +11,7 @@ import {
   Step,
   StepFlow,
   StepFlowSwitch
-} from 'features/alerts/components/show/step';
+} from 'features/workflows/components/show/step';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {
@@ -54,30 +54,30 @@ export default ({ stepData, stepProgress, isEdit }) => {
 
   return (
     <Step
-      number={1}
-      title="Select channel"
       description="Where would you like to receive the alert?"
-      onFlowChange={updateProgress}
       done={stepProgress.value}
-      isEdit={isEdit}
       initialFlow={stepData.value.key}
+      isEdit={isEdit}
+      number={1}
+      onFlowChange={updateProgress}
       preview={preview}
+      title="Select channel"
     >
       <StepFlowSwitch>
         <StepFlow
-          flow="slack"
-          title="Slack"
           description="Sent to a Slack channel"
+          flow="slack"
           icon={<SlackLogo />}
+          title="Slack"
         >
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          flow="email"
-          title="Email"
+          badge="coming-soon"
           description="Sent to email addresses"
+          flow="email"
           icon={<FontAwesomeIcon icon="envelope" />}
-          comingSoon
+          title="Email"
         >
           <Email stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
