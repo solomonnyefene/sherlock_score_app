@@ -62,7 +62,7 @@ const Details = ({
 
   React.useEffect(() => {
     const startUser = async () => {
-      let userData = await currentUserStore.load();
+      const userData = await currentUserStore.load();
       setUser(userData);
     };
     startUser();
@@ -100,7 +100,7 @@ const Details = ({
   const premiumChannel =
     PAID_CONNECTIONS.includes(steps.channel.value.key) &&
     steps.channel.value.key &&
-    isUserPlanAble;
+    !isUserPlanAble;
 
   const anyStepIncomplete = some(stepProgress, step => !step.value);
   const saveDisabled =
