@@ -60,9 +60,7 @@ const PlansTab = props => {
   }, []);
 
   const upgradePlan = planId => {
-    const {
-      subscription: { status }
-    } = props;
+    const { subscription: { status = 'trialing' } = {} } = props;
 
     if (status === 'trialing') {
       openModal(planId);
