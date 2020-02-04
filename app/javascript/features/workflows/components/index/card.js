@@ -7,6 +7,7 @@ import HubspotLogo from 'features/workflows/assets/hubspot';
 import PageTitle from 'components/page_title';
 import SlackLogo from 'features/alerts/assets/slack';
 import Subheading from 'components/subheading';
+import WebhookLogo from 'features/workflows/assets/webhook';
 
 const WorkflowCard = ({
   action,
@@ -37,8 +38,9 @@ const WorkflowCard = ({
   ];
 
   const Channel = {
+    Hubspot: <HubspotLogo />,
     Slack: <SlackLogo />,
-    Hubspot: <HubspotLogo />
+    Webhook: <WebhookLogo />
   };
 
   return (
@@ -154,9 +156,9 @@ const ConnectionIcon = props => (
   <span
     css={{
       '> svg': {
-        width: '25px',
-        marginRight: '10px',
-        verticalAlign: 'middle'
+        marginRight: 10,
+        verticalAlign: 'middle',
+        width: 25
       }
     }}
     {...props}
