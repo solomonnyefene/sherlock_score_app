@@ -33,7 +33,7 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
     }
   };
 
-  if (!isEdit) {
+  if (!isEdit && typeof channelService[stepData.value.key] === 'function') {
     channelService[stepData.value.key](stepData, stepProgress);
   }
 
@@ -41,7 +41,8 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
   const channel = slackChannel && slackChannel.label;
   const label = {
     hubspot: 'Hubspot',
-    slack: `Slack ${channel ? `to ${channel}` : ''}`
+    slack: `Slack ${channel ? `to ${channel}` : ''}`,
+    webhook: 'Webhooks'
   };
 
   const preview = (
