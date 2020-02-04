@@ -1,6 +1,7 @@
 import React from 'react';
 import SlackLogo from 'features/workflows/assets/slack';
 import HubspotLogo from 'features/workflows/assets/hubspot';
+import WebhookLogo from 'features/workflows/assets/webhook';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './get_icon.module.scss';
 import classNames from 'classnames';
@@ -57,6 +58,12 @@ const channel = type => {
             marginTop: '2px'
           }}
         />
+      );
+    case 'webhook':
+      return (
+        <div className={styles.image}>
+          <WebhookLogo />
+        </div>
       );
   }
 };
