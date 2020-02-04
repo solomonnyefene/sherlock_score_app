@@ -320,7 +320,7 @@ const normalizeFrequency = ({ key = 'realtime' }) => {
     }
   ];
 
-  if (key === 'create_task') {
+  if (key === 'create_task' || key === 'postUrl') {
     _frequency.frequency = 'realtime';
   }
 
@@ -356,6 +356,11 @@ const normalizeConnection = (connection, action) => {
     detail: {},
     name: connection.key
   };
+
+  if (connection.key === 'webhook') {
+    _connection.detail = { ...action };
+    return isValid([], _connection);
+  }
 
   const schemaValidate = [
     {

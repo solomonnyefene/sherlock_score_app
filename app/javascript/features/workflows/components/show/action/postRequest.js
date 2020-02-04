@@ -3,8 +3,8 @@ import React from 'react';
 import Input from 'components/input';
 import {
   Section,
-  SectionTitle,
-  SectionContent
+  SectionContent,
+  SectionTitle
 } from 'features/workflows/components/show/step';
 
 const PostInput = ({ stepData, stepProgress }) => {
@@ -12,31 +12,30 @@ const PostInput = ({ stepData, stepProgress }) => {
     const newStepData = {
       ...stepData.value,
       key,
-      [key]: value
+      detail: {
+        ...stepData.value.detail,
+        [key]: value
+      }
     };
 
     stepData.setValue(newStepData);
     value.length ? stepProgress.setTrue() : stepProgress.setFalse();
   };
 
-  const { postUrl } = stepData.value;
+  const { postUrl } = stepData.value.detail;
 
   return (
-    <div>
-      <Section>
-        <SectionTitle css={{ marginTop: '2rem' }}>
-          Send Webflow payload to url:
-        </SectionTitle>
-        <SectionContent>
-          <Input
-            value={postUrl || ''}
-            onChange={event => updateProgress('postUrl', event.target.value)}
-            css={{ width: '50%', fontSize: '100%' }}
-            placeholder="http://"
-          />
-        </SectionContent>
-      </Section>
-    </div>
+    <Section>
+      <SectionTitle>Send webhook payload to URL:</SectionTitle>
+      <SectionContent>
+        <Input
+          css={{ fontSize: '1rem', width: '50%' }}
+          onChange={event => updateProgress('postUrl', event.target.value)}
+          placeholder="https://"
+          value={postUrl || ''}
+        />
+      </SectionContent>
+    </Section>
   );
 };
 
