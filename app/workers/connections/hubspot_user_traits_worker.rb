@@ -71,8 +71,9 @@ module Connections
       }
       unless owner.empty?
         @traits.merge!(
-          hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' '),
-          hubspot_owner_email: owner['email']
+          hubspot_owner_email: owner['email'],
+          hubspot_owner_id: user['properties']['hubspot_owner_id']['value'],
+          hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' ')
         )
       end
       @traits.merge!(lifecycle) unless lifecycle.empty?
