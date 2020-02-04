@@ -53,6 +53,7 @@ const PreviewStatus = ({
     ),
     webhook: (
       <Webhook
+        isEdit={isEdit}
         isError={isError}
         setIsError={setIsError}
         showPreview={hasPreview}
