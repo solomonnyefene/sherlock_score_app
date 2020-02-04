@@ -9,7 +9,7 @@ module App
     attr_accessor :score
 
     def events
-      @events ||= cache [score, params[:q]] do
+      @events ||= cache [score.product, score, params[:q]] do
         score.product.query do |query|
           query.events(
             include: {
