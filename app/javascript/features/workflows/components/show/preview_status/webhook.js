@@ -110,7 +110,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     }
   };
 
-  const _loadPreview = useCallback(loadPreview, []);
+  const _loadPreview = useCallback(loadPreview, [showPreview]);
 
   useEffect(() => {
     _loadPreview();
