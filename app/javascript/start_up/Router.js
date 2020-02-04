@@ -149,10 +149,10 @@ class Router extends Component {
           path="/scores/:id/destinations"
           render={props => (
             <UserContext.Consumer>
-              {user => {
+              {({ features }) => {
                 return (
                   <Destinations
-                    hasGmailConnection={user.features.gmail_connection}
+                    hasGmailConnection={features.gmail_connection}
                     {...props}
                     {...routeProps}
                   />
@@ -171,10 +171,10 @@ class Router extends Component {
           path="/scores/:id/destinations/:provider"
           render={props => (
             <UserContext.Consumer>
-              {user => {
+              {({ features }) => {
                 return (
                   <ConfigureDestination
-                    hasGmailConnection={user.features.gmail_connection}
+                    hasGmailConnection={features.gmail_connection}
                     {...props}
                     {...routeProps}
                   />
@@ -188,146 +188,96 @@ class Router extends Component {
           path="/scores/:id/activation"
           render={props => <ActivationDetails {...props} {...routeProps} />}
         />
-        <UserContext.Consumer>
-          {({ features }) =>
-            features.workflows && (
-              <>
-                <Route
-                  exact
-                  path="/workflows"
-                  render={props => <Workflows {...routeProps} {...props} />}
-                />
-                <Route
-                  path="/workflows/:id"
-                  render={props => (
-                    <WorkflowDetails
-                      id={props.match.params.id}
-                      updateKey={props.match.params.id}
-                      {...routeProps}
-                      {...props}
-                    />
-                  )}
-                />
-              </>
-            )
-          }
-        </UserContext.Consumer>
-        <UserContext.Consumer>
-          {({ features }) =>
-            !features.workflows && (
-              <>
-                <Route
-                  exact
-                  path="/alerts"
-                  render={() => <Alerts {...routeProps} />}
-                />
-                <Route
-                  path="/alerts/:id"
-                  render={props => (
-                    <AlertDetails
-                      id={props.match.params.id}
-                      updateKey={props.match.params.id}
-                      {...props}
-                      {...routeProps}
-                    />
-                  )}
-                />
-                <Route
-                  path="/alerts/:id/edit"
-                  render={props => (
-                    <AlertDetails
-                      id={props.match.params.id}
-                      updateKey={props.match.params.id}
-                      {...props}
-                      {...routeProps}
-                    />
-                  )}
-                />
-              </>
-            )
-          }
-        </UserContext.Consumer>
-        <Route
+        <GatekeeperRoute
+          condition="workflows"
+          exact
+          path="/workflows"
+          redirect="/alerts"
+          render={props => <Workflows {...routeProps} {...props} />}
+        />
+        <GatekeeperRoute
+          condition="workflows"
+          path="/workflows/:id"
+          render={props => (
+            <WorkflowDetails
+              id={props.match.params.id}
+              updateKey={props.match.params.id}
+              {...routeProps}
+              {...props}
+            />
+          )}
+        />
+        <GatekeeperRoute
+          component={Alerts}
+          condition={features => !features.workflows}
+          exact
+          path="/alerts"
+          redirect="/workflows"
+        />
+        <GatekeeperRoute
+          condition={features => !features.workflows}
+          path="/alerts/:id"
+          render={props => (
+            <AlertDetails
+              id={props.match.params.id}
+              updateKey={props.match.params.id}
+              {...props}
+              {...routeProps}
+            />
+          )}
+        />
+        <GatekeeperRoute
+          condition={features => features.workflows}
+          path="/alerts/:id/edit"
+          render={props => (
+            <AlertDetails
+              id={props.match.params.id}
+              updateKey={props.match.params.id}
+              {...props}
+              {...routeProps}
+            />
+          )}
+        />
+        <GatekeeperRoute
+          component={EmailsIndex}
+          condition="emails"
           exact
           path="/emails"
-          render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.emails && (
-                    <EmailsIndex {...props} {...routeProps} />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
-          )}
         />
-        <Route
+        <GatekeeperRoute
+          component={EmailAssignments}
+          condition="emails"
+          exact
           path="/emails/settings/assignment"
-          exact
-          render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.emails && (
-                    <EmailAssignments {...routeProps} {...props} />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
-          )}
         />
-        <Route
+        <GatekeeperRoute
+          component={EmailModules}
+          condition="emails"
+          exact
           path="/emails/settings/modules"
-          exact
-          render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.emails && (
-                    <EmailModules {...routeProps} {...props} />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
-          )}
         />
-        <Route
+        <GatekeeperRoute
+          condition="emails"
+          exact
           path="/emails/settings/modules/:id"
-          exact
           render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.emails && (
-                    <EmailModuleDetail
-                      id={props.match.params.id}
-                      {...routeProps}
-                      {...props}
-                    />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
+            <EmailModuleDetail
+              id={props.match.params.id}
+              {...routeProps}
+              {...props}
+            />
           )}
         />
-        <Route
+        <GatekeeperRoute
+          condition="emails"
           path="/emails/:id"
           render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.emails && (
-                    <EmailsDetails
-                      id={props.match.params.id}
-                      updateKey={props.match.params.id}
-                      {...props}
-                      {...routeProps}
-                    />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
+            <EmailsDetails
+              id={props.match.params.id}
+              updateKey={props.match.params.id}
+              {...props}
+              {...routeProps}
+            />
           )}
         />
         <Route
@@ -363,5 +313,17 @@ class Router extends Component {
     );
   }
 }
+
+const GatekeeperRoute = ({ condition, redirect = '/', ...props }) => {
+  const user = React.useContext(UserContext);
+  let result;
+  if (typeof condition === 'function') {
+    result = condition(user.features);
+  } else {
+    result = user.features[condition];
+  }
+  if (!result) return <Redirect to={redirect} />;
+  return <Route {...props} />;
+};
 
 export default Router;
