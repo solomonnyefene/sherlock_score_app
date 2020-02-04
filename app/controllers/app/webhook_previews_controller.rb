@@ -46,7 +46,7 @@ module App
           score_id
           segment_id
         ].push(
-          activation_filter: [],
+          activation_filter: {},
           custom_filter: {},
           display_traits: {},
           score_filter: {}
