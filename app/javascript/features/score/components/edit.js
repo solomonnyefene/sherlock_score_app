@@ -34,8 +34,8 @@ class Edit extends Component {
   };
 
   static defaultPropTypes = {
-    loading: false,
-    error: null
+    error: null,
+    loading: false
   };
 
   state = {
@@ -136,20 +136,20 @@ class Edit extends Component {
 
     if (score.default) {
       badges.push({
-        text: 'Default',
         className: style.badge,
-        tooltipPlace: 'right',
+        text: 'Default',
         tooltipContent:
-          'This profile is shown by default when you first log in.'
+          'This profile is shown by default when you first log in.',
+        tooltipPlace: 'right'
       });
     } else {
       badges.push({
-        text: 'Set as default profile',
         className: style.button,
         onClick: this.handleChangeDefault,
-        tooltipPlace: 'right',
+        text: 'Set as default profile',
         tooltipContent:
-          'Set this profile to be shown by default when you log in. Only applies to your account (each teammate will have their own default).'
+          'Set this profile to be shown by default when you log in. Only applies to your account (each teammate will have their own default).',
+        tooltipPlace: 'right'
       });
     }
 
@@ -159,11 +159,11 @@ class Edit extends Component {
         className={style.pageHeader}
         title={
           <PageTitle
-            editable
-            value={name}
             badges={badges}
-            placeholder="New score profile"
+            editable
             onChange={this.onChangeName}
+            placeholder="New score profile"
+            value={name}
           />
         }
       />
@@ -203,9 +203,9 @@ class Edit extends Component {
       },
       {
         key: 'filter',
-        side: 'right',
         name: 'Filter',
-        render: () => <GlobalFilter score={score} />
+        render: () => <GlobalFilter score={score} />,
+        side: 'right'
       }
     ];
 

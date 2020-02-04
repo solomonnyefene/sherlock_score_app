@@ -1,14 +1,14 @@
-import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
-import { injectStores } from 'lib/stores';
+import React, { Component } from 'react';
 import forOwn from 'lodash/forOwn';
 import isFunction from 'lodash/isFunction';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { withRouter } from 'react-router-dom';
 
 import Edit from 'features/score/components/edit';
-import Score from 'features/score/stores/models/score';
 import FirstScorePlaceholder from 'features/score/components/first_score_placeholder';
+import Score from 'features/score/stores/models/score';
 import { NEW_SCORE_ATTRIBUTES } from 'features/score/constants';
 
 const GENERAL_ERROR = 'There was a problem creating your score.';
@@ -22,10 +22,10 @@ const stores = {
 @observer
 class NewContainer extends Component {
   static propTypes = {
-    product: PropTypes.object.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired,
+    firstScore: PropTypes.bool,
     history: PropTypes.object.isRequired,
-    firstScore: PropTypes.bool
+    product: PropTypes.object.isRequired,
+    scoresStore: MobxTypes.observableObject.isRequired
   };
 
   static defaultProps = {
@@ -36,11 +36,11 @@ class NewContainer extends Component {
     super(props);
 
     this.state = {
-      loading: false,
+      activationPersistance: {},
       error: null,
-      score: new Score(null, NEW_SCORE_ATTRIBUTES),
       firstScore: props.firstScore,
-      activationPersistance: {}
+      loading: false,
+      score: new Score(null, NEW_SCORE_ATTRIBUTES)
     };
   }
 
@@ -96,9 +96,9 @@ class NewContainer extends Component {
 
     if (score.isValid) {
       return scoresStore.scores.createScore({
-        name: score.name,
         config: score.config,
-        filter: score.globalFilter ? score.globalFilter.toObject : score.filter
+        filter: score.globalFilter ? score.globalFilter.toObject : score.filter,
+        name: score.name
       });
     } else {
       return Promise.reject(score.errorMessage);
@@ -115,14 +115,14 @@ class NewContainer extends Component {
 
     return (
       <Edit
+        error={error}
+        loading={loading}
         name={score.name}
         onChange={attrs => score.set(attrs)}
         onSave={this._handleSave}
-        loading={loading}
-        error={error}
-        score={score}
         product={product}
         registerActivationPersist={this.registerActivationPersist}
+        score={score}
       />
     );
   }
