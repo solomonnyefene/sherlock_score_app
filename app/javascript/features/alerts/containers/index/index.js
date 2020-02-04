@@ -16,8 +16,10 @@ const path = () => {
   return alertsPath();
 };
 
-const shouldUpdate = (prevProps, props) =>
-  prevProps.product.id !== props.product.id;
+const shouldUpdate = (
+  { product: { id: prevId } = {} },
+  { product: { id } = {} }
+) => prevId !== id;
 
 const stores = {
   alertsStore: 'alertsStore'
