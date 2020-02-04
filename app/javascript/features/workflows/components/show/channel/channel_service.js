@@ -95,5 +95,5 @@ export default {
   email: noop,
   hubspot,
   slack,
-  webhook: null
+  webhook: noop
 };
