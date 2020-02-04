@@ -16,9 +16,18 @@ import { css } from '../../../components/styling';
 //         As a result we can simply make the API call and update
 //         the state of this component with the response.
 //
+// scoreId - An Integer for the score identifier.
+// q       - A String for the query to filter the events by.
+//
 // Return Array of Events
-const fetchEvents = (scoreId, q) => {
-  let url = `/app/scores/${scoreId}/event_list`;
+const fetchEvents = ({ productId = '', scoreId, q }) => {
+  let url = `/app`;
+  if (scoreId) {
+    url += `/scores/${scoreId}`;
+  } else {
+    url += `/products/${productId}`;
+  }
+  url += '/event_list';
   if (q) url += `?q=${q}`;
   return Api.get(url);
 };
@@ -54,7 +63,11 @@ class EventList extends React.Component {
 
   async componentDidMount() {
     if (!this.state.events.length) {
-      const events = await fetchEvents(this.props.score.id, this.state.q);
+      const events = await fetchEvents({
+        productId: currentProductStore.id,
+        scoreId: this.props.score.id,
+        q: this.state.q
+      });
       this.setState({ events, uiState: 'data-ready' });
     } else {
       this.setState({ uiState: 'data-ready' });

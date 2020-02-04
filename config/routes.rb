@@ -62,6 +62,8 @@ Rails.application.routes.draw do
 
     resources :products, only: :update do
 
+      resource :event_list, only: :show
+
       resources :traits, only: :index
 
       get '/slack/channels', to: 'slack#channels'
