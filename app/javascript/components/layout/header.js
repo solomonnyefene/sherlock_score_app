@@ -40,17 +40,20 @@ class Header extends Component {
 
     const links = [
       {
-        name: 'Alerts',
-        to: '/alerts'
-      },
-      {
         name: 'Connections',
         to: `/scores/${id}/destinations`
       }
     ];
 
+    if (!hasWorkflows) {
+      links.unshift({
+        name: 'Alerts',
+        to: '/alerts'
+      });
+    }
+
     if (hasWorkflows) {
-      links.push({
+      links.unshift({
         name: 'Workflows',
         to: '/workflows'
       });

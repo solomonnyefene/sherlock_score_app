@@ -188,63 +188,65 @@ class Router extends Component {
           path="/scores/:id/activation"
           render={props => <ActivationDetails {...props} {...routeProps} />}
         />
-        <Route
-          exact
-          path="/workflows"
-          render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.workflows && (
-                    <Workflows {...routeProps} {...props} />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
-          )}
-        />
-        <Route
-          path="/workflows/:id"
-          render={props => (
-            <UserContext.Consumer>
-              {user => {
-                return (
-                  user.features.workflows && (
+        <UserContext.Consumer>
+          {({ features }) =>
+            features.workflows && (
+              <>
+                <Route
+                  exact
+                  path="/workflows"
+                  render={props => <Workflows {...routeProps} {...props} />}
+                />
+                <Route
+                  path="/workflows/:id"
+                  render={props => (
                     <WorkflowDetails
                       id={props.match.params.id}
                       updateKey={props.match.params.id}
                       {...routeProps}
                       {...props}
                     />
-                  )
-                );
-              }}
-            </UserContext.Consumer>
-          )}
-        />
-        <Route exact path="/alerts" render={() => <Alerts {...routeProps} />} />
-        <Route
-          path="/alerts/:id"
-          render={props => (
-            <AlertDetails
-              id={props.match.params.id}
-              updateKey={props.match.params.id}
-              {...props}
-              {...routeProps}
-            />
-          )}
-        />
-        <Route
-          path="/alerts/:id/edit"
-          render={props => (
-            <AlertDetails
-              id={props.match.params.id}
-              updateKey={props.match.params.id}
-              {...props}
-              {...routeProps}
-            />
-          )}
-        />
+                  )}
+                />
+              </>
+            )
+          }
+        </UserContext.Consumer>
+        <UserContext.Consumer>
+          {({ features }) =>
+            !features.workflows && (
+              <>
+                <Route
+                  exact
+                  path="/alerts"
+                  render={() => <Alerts {...routeProps} />}
+                />
+                <Route
+                  path="/alerts/:id"
+                  render={props => (
+                    <AlertDetails
+                      id={props.match.params.id}
+                      updateKey={props.match.params.id}
+                      {...props}
+                      {...routeProps}
+                    />
+                  )}
+                />
+                <Route
+                  path="/alerts/:id/edit"
+                  render={props => (
+                    <AlertDetails
+                      id={props.match.params.id}
+                      updateKey={props.match.params.id}
+                      {...props}
+                      {...routeProps}
+                    />
+                  )}
+                />
+              </>
+            )
+          }
+        </UserContext.Consumer>
         <Route
           exact
           path="/emails"
