@@ -6,13 +6,14 @@ import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react';
 
 import Button from '../../../../components/button_with_icon';
+import Dialog from '../../../../components/dialog';
 import PageHeader from '../../../../components/page_header';
 import PageTitle from '../../../../components/page_title';
 import Subheading from '../../../../components/subheading';
 import Title from '../../../../components/title';
 import WorkflowsCards from './workflows_cards';
-import { css } from '../../../../components/styling';
 import { LABEL_TRIGGER_TYPES } from '../../constants';
+import { css } from '../../../../components/styling';
 import { track } from '../../../../util/track';
 
 @observer
@@ -26,6 +27,7 @@ class Index extends React.Component {
   state = {
     deleteWorkflow: noop,
     loading: false,
+    showDialog: false,
     workflows: []
   };
 
@@ -69,8 +71,27 @@ class Index extends React.Component {
     });
   };
 
+  openDeleteDialog = workflow => id => {
+    this.setState({
+      id,
+      showDialog: true,
+      workflow
+    });
+  };
+
+  confirmDeleteDialog = () => {
+    const { id, workflow } = this.state;
+    this.props.deleteWorkflow(workflow)(id);
+    this.setState({
+      id: null,
+      showDialog: false,
+      workflow: null
+    });
+  };
+
   render() {
-    const { deleteWorkflow, loading, workflows } = this.props;
+    const { loading, workflows } = this.props;
+    const { showDialog } = this.state;
     let state = 'loading';
     switch (true) {
       case workflows.length > 0:
@@ -85,6 +106,13 @@ class Index extends React.Component {
 
     return (
       <>
+        <Dialog
+          message="Are you sure you want to delete workflow?"
+          onConfirm={this.confirmDeleteDialog}
+          onClose={() => this.setState({ showDialog: false })}
+          opened={showDialog}
+          title="Confirm"
+        />
         <PageHeader
           actions={[<NewButton />]}
           title={<PageTitle value="Workflows" />}
@@ -105,7 +133,7 @@ class Index extends React.Component {
                   margin: 0;
                 }
               `}
-              onClickDeleteItem={deleteWorkflow}
+              onClickDeleteItem={this.openDeleteDialog}
               state={state}
               workflows={this.mapWorkflows()}
             />

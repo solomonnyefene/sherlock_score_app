@@ -3,6 +3,7 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
+jest.mock('../../app/javascript/components/dialog', () => 'Dialog');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
 jest.mock('../../app/javascript/components/page_title', () => 'pagetitle');
 jest.mock(

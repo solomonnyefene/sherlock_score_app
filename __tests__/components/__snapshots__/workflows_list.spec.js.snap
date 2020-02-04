@@ -2,6 +2,13 @@
 
 exports[`WorkflowsList renders the table with data and loading state equal to false 1`] = `
 Array [
+  <Dialog
+    message="Are you sure you want to delete workflow?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
   <PageHeader
     actions={
       Array [
@@ -35,7 +42,7 @@ Array [
     />
     <Cards
       className="css-vjkf8y"
-      onClickDeleteItem={[MockFunction]}
+      onClickDeleteItem={[Function]}
       state="data-ready"
       workflows={
         Array [
@@ -67,6 +74,13 @@ Array [
 
 exports[`WorkflowsList when loading is true renders the table a loading state 1`] = `
 Array [
+  <Dialog
+    message="Are you sure you want to delete workflow?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
   <PageHeader
     actions={
       Array [
@@ -100,7 +114,7 @@ Array [
     />
     <Cards
       className="css-vjkf8y"
-      onClickDeleteItem={[MockFunction]}
+      onClickDeleteItem={[Function]}
       state="data-ready"
       workflows={
         Array [
@@ -132,6 +146,13 @@ Array [
 
 exports[`WorkflowsList when there are no workflows renders the empty state 1`] = `
 Array [
+  <Dialog
+    message="Are you sure you want to delete workflow?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
   <PageHeader
     actions={
       Array [
