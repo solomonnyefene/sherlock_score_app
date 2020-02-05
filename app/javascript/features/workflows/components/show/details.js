@@ -14,6 +14,7 @@ import * as Triggers from 'features/workflows/components/show/trigger/index';
 import Action from 'features/workflows/components/show/action';
 import Button from 'components/button_with_icon';
 import Channel from 'features/workflows/components/show/channel';
+import Dialog from 'components/dialog';
 import Dropdown from 'components/menu_dropdown';
 import Notification from 'components/notification';
 import PageHeader from 'components/page_header';
@@ -56,6 +57,7 @@ const Details = ({
   workflow
 }) => {
   const [user, setUser] = React.useState({ currentPlan: null });
+  const [showDialog, setShowDialog] = React.useState(false);
   const notification = Notification.useNotification();
   const isNewWorkflow = id === 'new';
   const workflowTitle = useInput(workflow ? workflow.alert.name : '');
@@ -167,7 +169,7 @@ const Details = ({
         id: 'act_1',
         label: 'Delete',
         key: 'delete-action',
-        onPress: () => deleteWorkflow(id)
+        onPress: () => setShowDialog(true)
       }
     ];
 
@@ -211,8 +213,19 @@ const Details = ({
       </Link>
     );
 
+  const confirmDeleteDialog = () => {
+    deleteWorkflow(id);
+  };
+
   return (
     <>
+      <Dialog
+        message="Are you sure you want to delete workflow?"
+        onConfirm={confirmDeleteDialog}
+        onClose={() => setShowDialog(false)}
+        opened={showDialog}
+        title="Confirm"
+      />
       <PageHeader
         actions={[
           <ReturnButton id={id} isEdit={isEdit} key="return-button" />,
