@@ -95,7 +95,11 @@ class IndexContainer extends React.Component {
       name: 'Null segment'
     };
 
-    const activation = await fetchActivation({ id, scopeName });
+    const activation = await fetchActivation({
+      activationsStore,
+      id,
+      scopeName
+    });
     const isCreate = isEmpty(activation) || isNil(id);
 
     const persistedOperands = activationsStore.activations.scopeOperands(
@@ -218,7 +222,7 @@ class IndexContainer extends React.Component {
   }
 }
 
-const fetchActivation = async ({ id, scope }) => {
+const fetchActivation = async ({ activationsStore, id, scope }) => {
   let activation = {};
 
   if (id) {
