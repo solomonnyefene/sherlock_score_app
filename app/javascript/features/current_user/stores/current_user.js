@@ -70,7 +70,6 @@ class UserStore {
     this.stripeProductId = currentUser.stripe_product_id;
     this.accountId = currentUser.account_id;
     this.currentPlan = currentPlan;
-    currentProductStore.setId(currentUser.product_id);
 
     if (currentUser.paywalled) {
       return Promise.reject(new Error('paywalled'));
