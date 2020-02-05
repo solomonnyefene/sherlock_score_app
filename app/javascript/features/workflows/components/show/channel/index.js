@@ -70,7 +70,7 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge="premium"
+          badge={premiumChannel && 'premium'}
           flow="hubspot"
           icon={<HubspotLogo />}
           title="Hubspot"
@@ -78,7 +78,7 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
           <Hubspot stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge="premium"
+          badge={premiumChannel && 'premium'}
           flow="webhook"
           icon={<WebhookLogo />}
           title="Webhooks"
