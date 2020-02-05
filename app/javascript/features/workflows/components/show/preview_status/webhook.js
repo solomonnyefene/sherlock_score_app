@@ -9,19 +9,21 @@ import {
 } from 'features/workflows/components/show/step';
 import * as Triggers from 'features/workflows/components/show/trigger/index';
 import { DISPLAY_TRAITS } from '../../../constants';
+import { previewPath } from './../../../routes/helpers';
+import api from 'api';
 import Button from 'components/button_with_icon';
+import Notification from 'components/notification';
 import TraitsPreviewEdit from './traits_preview_edit';
 import traitsStore from '../../../../traits/stores/traits';
 import WebhookPreview from './webhook_preview';
-import { previewPath } from './../../../routes/helpers';
-import to from 'util/to';
-import api from 'api';
 
 export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
+  const notification = Notification.useNotification();
   const [state, setState] = useState({
     edit: false,
     jsonPreview: {},
-    isLoading: false
+    isLoading: false,
+    loadingRequest: false
   });
 
   const getPayloadTrigger = trigger => {
@@ -39,11 +41,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   const getPayload = newTraits => {
     let {
       channel: {
-        value: {
-          key: channel,
-          slackChannel: { value: slack_channel_id },
-          connectionAuthorizationId: connection_authorization_id
-        }
+        value: { key: channel }
       },
       frequency: {
         value: { key: frequency }
@@ -69,10 +67,6 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
         ...getPayloadTrigger(stepData.trigger.value)
       },
       target: {
-        connection_authorization_id,
-        detail: {
-          channel_id: slack_channel_id
-        },
         name: channel
       }
     };
@@ -94,19 +88,21 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
       setIsError(false);
       setState(state => ({ ...state, isLoading: true }));
 
-      const [data = {}, err] = await to(fetchPreview(newTraits));
-      const hasError = !!err || (data.status && data.status === 400);
-      if (hasError) {
+      try {
+        const data = await fetchPreview(newTraits);
+        setIsError(false);
+        setState(state => ({
+          ...state,
+          jsonPreview: { ...data.message },
+          isLoading: false
+        }));
+      } catch (error) {
         setIsError(true);
-        return;
+        setState(state => ({
+          ...state,
+          isLoading: false
+        }));
       }
-
-      setIsError(false);
-      setState(state => ({
-        ...state,
-        jsonPreview: { ...data.message },
-        isLoading: false
-      }));
     }
   };
 
@@ -188,6 +184,30 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     setState(prev => ({ ...prev, edit: !prev.edit }));
   };
 
+  const testRequest = async () => {
+    if (state.loadingRequest) return;
+
+    const {
+      action: {
+        value: {
+          detail: { postUrl }
+        }
+      }
+    } = stepData;
+    const payload = { ...state.jsonPreview };
+
+    setState(prev => ({ ...prev, loadingRequest: true }));
+
+    try {
+      await api.post(postUrl, payload);
+      notification.success('Request success!');
+    } catch (err) {
+      notification.error(err.message || 'Request error!');
+    } finally {
+      setState(prev => ({ ...prev, loadingRequest: false }));
+    }
+  };
+
   return (
     <>
       {!showPreview ? (
@@ -212,7 +232,12 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
             </>
           ) : (
             <>
-              <SectionTitle>Webhook payload preview:</SectionTitle>
+              <TitleWrapper>
+                <SectionTitle>Webhook payload preview:</SectionTitle>
+                <SendTest onClick={testRequest}>
+                  {state.loadingRequest ? 'Loading...' : 'Send a test'}
+                </SendTest>
+              </TitleWrapper>
               <SectionContent>
                 <WebhookPreview content={state.jsonPreview} />
               </SectionContent>
@@ -239,6 +264,29 @@ const EditButton = props => (
       padding: '5px 10px',
       minWidth: 'initial',
       minHeight: 'initial'
+    }}
+    {...props}
+  />
+);
+
+const TitleWrapper = props => (
+  <div
+    css={{
+      display: 'flex',
+      alignItems: 'flex-start'
+    }}
+    {...props}
+  />
+);
+
+const SendTest = props => (
+  <span
+    css={{
+      lineHeight: 1.7,
+      marginLeft: 20,
+      color: '#3A0E9B',
+      fontSize: 14,
+      cursor: 'pointer'
     }}
     {...props}
   />

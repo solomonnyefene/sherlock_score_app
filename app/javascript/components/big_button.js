@@ -27,14 +27,18 @@ const ComingSoonBadge = () => (
   <Badge
     css={{
       backgroundColor: theme.colors.darkText,
-      color: theme.colors.invertedText
+      color: theme.colors.invertedText,
+      pointerEvents: 'none'
     }}
     title="Coming Soon"
   />
 );
 
 const PremiumBadge = () => (
-  <Badge css={{ backgroundColor: theme.colors.accent }} title="Premium" />
+  <Badge
+    css={{ backgroundColor: theme.colors.accent, pointerEvents: 'none' }}
+    title="Premium"
+  />
 );
 
 export default ({ badge, description, icon, onSelect, selected, title }) => (
