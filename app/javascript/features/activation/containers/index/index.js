@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import extend from 'lodash/extend';
-import find from 'lodash/find';
+import isEmpty from 'lodash/isEmpty';
 import isNil from 'lodash/isNil';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { toJS } from 'mobx';
