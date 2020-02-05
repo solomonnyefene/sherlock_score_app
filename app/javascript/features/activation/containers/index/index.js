@@ -1,42 +1,43 @@
-import React from 'react';
-import { withRouter } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { toJS } from 'mobx';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import React from 'react';
+import extend from 'lodash/extend';
 import find from 'lodash/find';
 import isNil from 'lodash/isNil';
-import extend from 'lodash/extend';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { toJS } from 'mobx';
+import { withRouter } from 'react-router-dom';
 
-import { injectStores } from 'lib/stores';
-import Loading from 'components/loading_dots';
 import Index from 'features/activation/components/index';
+import Loading from 'components/loading_dots';
 import Segment from 'features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { SCOPES } from 'features/filters/constants';
+import { injectStores } from 'lib/stores';
 import { track } from 'util/track';
 
 const stores = {
   activationsStore: 'activationsStore'
 };
 
+export default
 @withRouter
 @injectStores(stores)
 @observer
-export default class IndexContainer extends React.Component {
+class IndexContainer extends React.Component {
   static propTypes = {
+    activationsStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
-    scope: PropTypes.oneOf(SCOPES).isRequired,
-    activationsStore: MobxTypes.observableObject.isRequired
+    scope: PropTypes.oneOf(SCOPES).isRequired
   };
 
   constructor(props) {
     super(props);
 
     this.state = {
-      loading: true,
+      activationId: null,
       isCreate: false,
-      scopeName: '',
-      activationId: null
+      loading: true,
+      scopeName: ''
     };
   }
 
@@ -135,11 +136,11 @@ export default class IndexContainer extends React.Component {
   };
 
   persistActivation = () => {
-    const { scopeName, isCreate, activationId } = this.state;
+    const { activationId, isCreate, scopeName } = this.state;
 
     const {
-      score: { id: scoreId },
-      activationsStore: { activations }
+      activationsStore: { activations },
+      score: { id: scoreId }
     } = this.props;
 
     const segment = this._segment;
@@ -198,14 +199,13 @@ export default class IndexContainer extends React.Component {
 
   render() {
     const { loading, isCreate } = this.state;
-
     const { scope } = this.props;
 
     const segment = this._segment || null;
 
     if (loading) {
       return (
-        <div style={{ marginTop: '30px' }}>
+        <div css={{ marginTop: 30 }}>
           <Loading small />
         </div>
       );
@@ -213,12 +213,12 @@ export default class IndexContainer extends React.Component {
 
     return (
       <Index
+        isCreate={isCreate}
+        onDelete={this.handleDelete}
+        onSave={this.handlePersist}
+        onUpdate={this.updateOperands}
         scope={scope}
         segment={segment}
-        isCreate={isCreate}
-        onSave={this.handlePersist}
-        onDelete={this.handleDelete}
-        onUpdate={this.updateOperands}
       />
     );
   }

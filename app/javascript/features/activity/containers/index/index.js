@@ -53,10 +53,11 @@ const path = ({ scoresStore, lookback = DEFAULT_LOOKBACK }) => {
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id;
 
+export default
 @withRouter
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
-export default class EventsIndexContainer extends React.Component {
+class EventsIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
     scope: GROUP,

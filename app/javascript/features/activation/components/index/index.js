@@ -1,14 +1,14 @@
-import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import noop from 'lodash/noop';
+import React from 'react';
 import capitalize from 'lodash/capitalize';
 import cx from 'classnames';
+import noop from 'lodash/noop';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
-import styles from './index.module.scss';
-import Heading from 'components/layout/heading';
 import ExpressionTree from 'features/filters/containers/expression_tree';
+import Heading from 'components/layout/heading';
 import Help from 'features/activation/components/index/help';
+import styles from './index.module.scss';
 import { SCOPES } from 'features/filters/constants';
 import { track } from 'util/track';
 
@@ -16,24 +16,25 @@ const FILTER_TYPES = ['event', 'property', 'signed_up_at', 'last_active'];
 
 const ACTIVATION_STEPS_LIMIT = 8;
 
+export default
 @observer
-export default class Activation extends React.Component {
+class Activation extends React.Component {
   static propTypes = {
-    segment: MobxTypes.observableObject.isRequired,
     disableFilterTypes: PropTypes.array,
-    scope: PropTypes.oneOf(SCOPES).isRequired,
     isCreate: PropTypes.bool,
-    onSave: PropTypes.func,
     onDelete: PropTypes.func,
-    onUpdate: PropTypes.func
+    onSave: PropTypes.func,
+    onUpdate: PropTypes.func,
+    scope: PropTypes.oneOf(SCOPES).isRequired,
+    segment: MobxTypes.observableObject.isRequired
   };
 
   static defaultProps = {
+    disableFilterTypes: [],
     isCreate: false,
-    onSave: noop,
     onDelete: noop,
-    onUpdate: noop,
-    disableFilterTypes: []
+    onSave: noop,
+    onUpdate: noop
   };
 
   constructor(props) {
@@ -101,19 +102,15 @@ export default class Activation extends React.Component {
 
   renderConditions = () => {
     const {
-      scope,
-      segment,
+      disableFilterTypes,
       filtersToAdd = [],
-      disableFilterTypes
+      scope,
+      segment
     } = this.props;
 
     const filterTypes = [...FILTER_TYPES, ...filtersToAdd];
 
-    if (scope === 'group') {
-      filterTypes.push('count');
-    } else {
-      filterTypes.push('group_trait');
-    }
+    filterTypes.push(scope === 'group' ? 'count' : 'group_trait');
 
     const filterTypesFiltred = filterTypes.filter(
       filter => !disableFilterTypes.find(_filter => _filter === filter)
@@ -123,17 +120,17 @@ export default class Activation extends React.Component {
       <div className={styles.conditions}>
         <ExpressionTree
           editable
-          scope={scope}
-          operandsLimit={ACTIVATION_STEPS_LIMIT}
-          onUpdate={this.handleUpdate}
           expressionTree={segment.filter}
+          onUpdate={this.handleUpdate}
+          operandsLimit={ACTIVATION_STEPS_LIMIT}
           options={{
-            scope,
-            filterTypes: filterTypesFiltred,
             allowDelete: true,
+            filterTypes: filterTypesFiltred,
+            listHeader: this.renderHeader,
             operandSteps: true,
-            listHeader: this.renderHeader
+            scope
           }}
+          scope={scope}
         />
       </div>
     );
