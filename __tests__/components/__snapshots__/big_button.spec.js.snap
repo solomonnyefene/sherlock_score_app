@@ -64,21 +64,21 @@ Array [
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-z9ohcr-ComingSoonBadge{background-color:#4d556a;color:#fff;}",
+          "__html": ".css-1ygpi8l-ComingSoonBadge{background-color:#4d556a;color:#fff;pointer-events:none;}",
         }
       }
-      data-emotion-css="z9ohcr-ComingSoonBadge"
+      data-emotion-css="1ygpi8l-ComingSoonBadge"
     />
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-1f3l7s0-Badge-ComingSoonBadge{border-radius:3px;padding:4px 10px;position:absolute;right:10%;top:5%;z-index:10;background-color:#4d556a;color:#fff;}",
+          "__html": ".css-171zvyf-Badge-ComingSoonBadge{border-radius:3px;padding:4px 10px;position:absolute;right:10%;top:5%;z-index:10;background-color:#4d556a;color:#fff;pointer-events:none;}",
         }
       }
-      data-emotion-css="1f3l7s0-Badge-ComingSoonBadge"
+      data-emotion-css="171zvyf-Badge-ComingSoonBadge"
     />
     <div
-      className="css-1f3l7s0-Badge-ComingSoonBadge"
+      className="css-171zvyf-Badge-ComingSoonBadge"
     >
       <style
         dangerouslySetInnerHTML={
@@ -146,21 +146,21 @@ Array [
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-115k3gd-PremiumBadge{background-color:#f2e335;}",
+          "__html": ".css-1dr9f3g-PremiumBadge{background-color:#f2e335;pointer-events:none;}",
         }
       }
-      data-emotion-css="115k3gd-PremiumBadge"
+      data-emotion-css="1dr9f3g-PremiumBadge"
     />
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-3itolt-Badge-PremiumBadge{border-radius:3px;padding:4px 10px;position:absolute;right:10%;top:5%;z-index:10;background-color:#f2e335;}",
+          "__html": ".css-17ak3v8-Badge-PremiumBadge{border-radius:3px;padding:4px 10px;position:absolute;right:10%;top:5%;z-index:10;background-color:#f2e335;pointer-events:none;}",
         }
       }
-      data-emotion-css="3itolt-Badge-PremiumBadge"
+      data-emotion-css="17ak3v8-Badge-PremiumBadge"
     />
     <div
-      className="css-3itolt-Badge-PremiumBadge"
+      className="css-17ak3v8-Badge-PremiumBadge"
     >
       <style
         dangerouslySetInnerHTML={
