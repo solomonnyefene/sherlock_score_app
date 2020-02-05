@@ -129,7 +129,7 @@ const PlansTab = props => {
     setPlanId(null);
   };
 
-  const handleSubmit = (cardToken, coupon) => {
+  const handleSubmit = (cardToken = {}, coupon) => {
     if (cardToken.error) {
       renderError();
     } else {

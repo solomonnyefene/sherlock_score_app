@@ -80,12 +80,12 @@ class App extends Component {
 
   render() {
     const {
+      account,
       hasData,
       product,
       scoresStore,
-      account,
-      subscription: { status, paywalled },
       subscription,
+      subscription: { status, paywalled },
       timezones,
       user
     } = this.props;
@@ -97,7 +97,7 @@ class App extends Component {
     } = product;
 
     if (paywalled) {
-      return <Paywall />;
+      return <Paywall account={account} subscription={subscription} />;
     }
 
     if (!status) {
