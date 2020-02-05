@@ -83,55 +83,49 @@ class IndexContainer extends React.Component {
     this.loadActivations(scopeName);
   };
 
-  loadActivations = scopeName => {
-    const { score, activationsStore } = this.props;
+  loadActivations = async scopeName => {
+    const {
+      activationsStore,
+      scope,
+      score: { id }
+    } = this.props;
 
-    activationsStore.activations.loadActivations(score.id).then(response => {
-      const { scope } = this.props;
+    const segment = {
+      scope,
+      name: 'Null segment'
+    };
 
-      const segment = {
-        scope,
-        name: 'Null segment'
+    const activation = await fetchActivation({ id, scopeName });
+    const isCreate = isEmpty(activation) || isNil(id);
+
+    const persistedOperands = activationsStore.activations.scopeOperands(
+      scopeName
+    );
+
+    if (!isCreate && !isEmpty(activation)) {
+      const operands = isNil(persistedOperands)
+        ? toJS(activations.steps)
+        : persistedOperands;
+
+      segment.filter_definition = {
+        operands,
+        type: 'and'
       };
 
-      const activation = find(response, activation => {
-        return activation.scope === scopeName;
-      });
+      activationsStore.activations.setOperands(operands, scopeName);
+    } else {
+      segment.filter_definition = {
+        operands: persistedOperands,
+        type: 'and'
+      };
+    }
 
-      const isCreate = isNil(activation) || isNil(score.id);
+    this._segment = new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
 
-      if (!isCreate && activation) {
-        const persistedOperands = activationsStore.activations.scopeOperands(
-          scopeName
-        );
-        const operands = isNil(persistedOperands)
-          ? toJS(activation.steps)
-          : persistedOperands;
-
-        segment.filter_definition = {
-          operands,
-          type: 'and'
-        };
-
-        activationsStore.activations.setOperands(operands, scopeName);
-      } else {
-        const persistedOperands = activationsStore.activations.scopeOperands(
-          scopeName
-        );
-
-        segment.filter_definition = {
-          operands: persistedOperands,
-          type: 'and'
-        };
-      }
-
-      this._segment = new Segment(null, extend({}, DEFAULT_SEGMENT, segment));
-
-      this.setState({
-        isCreate,
-        loading: false,
-        activationId: activation ? activation.id : null
-      });
+    this.setState({
+      activationId: activation ? activation.id : null,
+      isCreate,
+      loading: false
     });
   };
 
@@ -223,3 +217,17 @@ class IndexContainer extends React.Component {
     );
   }
 }
+
+const fetchActivation = async ({ id, scope }) => {
+  let activation = {};
+
+  if (id) {
+    const existingActivations = await activationsStore.activations.loadActivations(
+      id
+    );
+    activation = existingActivations.filter(
+      existing => existing.scope === scope
+    );
+  }
+  return activation;
+};
