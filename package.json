@@ -114,7 +114,7 @@
     "underscore": "1.9.2",
     "unescape": "^1.0.1",
     "uuid": "^3.4.0",
-    "webpack-dev-server": "^3.10.2"
+    "webpack-dev-server": "^3.10.3"
   },
   "jest": {
     "moduleDirectories": [
