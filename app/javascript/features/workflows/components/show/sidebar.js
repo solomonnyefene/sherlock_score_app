@@ -34,7 +34,7 @@ export default class Sidebar extends React.Component {
               target="_blank"
               className={styles.help}
             >
-              Questions about alerts?
+              Questions about workflows?
             </a>
           </div>
         )}
