@@ -11,7 +11,6 @@ import * as Triggers from 'features/workflows/components/show/trigger/index';
 import { DISPLAY_TRAITS } from '../../../constants';
 import { previewPath } from './../../../routes/helpers';
 import api from 'api';
-import axios from 'axios';
 import Button from 'components/button_with_icon';
 import Notification from 'components/notification';
 import to from 'util/to';
@@ -43,11 +42,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   const getPayload = newTraits => {
     let {
       channel: {
-        value: {
-          key: channel,
-          slackChannel: { value: slack_channel_id },
-          connectionAuthorizationId: connection_authorization_id
-        }
+        value: { key: channel }
       },
       frequency: {
         value: { key: frequency }
@@ -73,10 +68,6 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
         ...getPayloadTrigger(stepData.trigger.value)
       },
       target: {
-        connection_authorization_id,
-        detail: {
-          channel_id: slack_channel_id
-        },
         name: channel
       }
     };
@@ -98,19 +89,21 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
       setIsError(false);
       setState(state => ({ ...state, isLoading: true }));
 
-      const [data = {}, err] = await to(fetchPreview(newTraits));
-      const hasError = !!err || (data.status && data.status === 400);
-      if (hasError) {
+      try {
+        const data = await fetchPreview(newTraits);
+        setIsError(false);
+        setState(state => ({
+          ...state,
+          jsonPreview: { ...data.message },
+          isLoading: false
+        }));
+      } catch (error) {
         setIsError(true);
-        return;
+        setState(state => ({
+          ...state,
+          isLoading: false
+        }));
       }
-
-      setIsError(false);
-      setState(state => ({
-        ...state,
-        jsonPreview: { ...data.message },
-        isLoading: false
-      }));
     }
   };
 
@@ -205,16 +198,15 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     const payload = { ...state.jsonPreview };
 
     setState(prev => ({ ...prev, loadingRequest: true }));
-    const [data = {}, err] = await to(axios.post(postUrl, payload));
 
-    setState(prev => ({ ...prev, loadingRequest: false }));
-
-    if (err) {
+    try {
+      await api.post(postUrl, payload);
+      notification.success('Request success!');
+    } catch (err) {
       notification.error(err.message || 'Request error!');
-      return;
+    } finally {
+      setState(prev => ({ ...prev, loadingRequest: false }));
     }
-
-    notification.success('Request success!');
   };
 
   return (
