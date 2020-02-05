@@ -45,10 +45,6 @@ const STEPS = [
 
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom'];
 
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
 const Details = ({
   currentUserStore,
   deleteWorkflow,
@@ -66,7 +62,7 @@ const Details = ({
 
   React.useEffect(() => {
     const startUser = async () => {
-      await currentUserStore.load();
+      let userData = await currentUserStore.load();
       setUser(userData);
     };
     startUser();
@@ -415,6 +411,11 @@ const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
   ];
 
   return isValid(schemaValidate, _workflow);
+};
+
+const stores = {
+  currentUserStore: 'currentUserStore',
+  scoresStore: 'scoresStore'
 };
 
 export default injectStores(stores)(Details);
