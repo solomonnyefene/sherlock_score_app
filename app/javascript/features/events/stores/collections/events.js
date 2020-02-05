@@ -22,7 +22,7 @@ class Events extends Collection {
   }
 
   @action.bound
-  loadEvents(cached = true) {
+  loadEvents(cached = false) {
     return cached ? this.items || this.load() : this.load();
   }
 
