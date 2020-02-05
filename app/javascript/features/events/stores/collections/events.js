@@ -2,19 +2,28 @@ import { action, computed } from 'mobx';
 import { orderBy } from 'lodash';
 import { Collection } from 'lib/stores';
 import { scoresStore } from 'features/stores';
+import currentProductStore from '../../../current_product/store';
 
 class Events extends Collection {
   constructor(config = {}) {
+    let load = '/app';
+    if (scoresStore.currentScoreId) {
+      load += `/scores/${scoresStore.currentScoreId}`;
+    } else {
+      load += `/products/${currentProductStore.id}`;
+    }
+    load += '/event_list';
+
     const endpoints = {
-      load: `/app/scores/${scoresStore.currentScoreId}/event_list`
+      load
     };
 
     super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
-  loadEvents() {
-    return this.load();
+  loadEvents(cached = true) {
+    return cached ? this.items || this.load() : this.load();
   }
 
   findByName(name) {
