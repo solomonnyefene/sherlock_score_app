@@ -13,7 +13,6 @@ import { previewPath } from './../../../routes/helpers';
 import api from 'api';
 import Button from 'components/button_with_icon';
 import Notification from 'components/notification';
-import to from 'util/to';
 import TraitsPreviewEdit from './traits_preview_edit';
 import traitsStore from '../../../../traits/stores/traits';
 import WebhookPreview from './webhook_preview';
