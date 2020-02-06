@@ -3,8 +3,11 @@ module App
     load_and_authorize_resource :product, parent: true
 
     def create
-      render_error(status: 400, messages: alert.errors.full_messages) &&
+      render_error(status: 400, messages: workflow.full_error_messages) &&
         return if workflow.invalid?
+
+      render_error(status: 400, messages: 'URL is missing') &&
+        return unless workflow.target.detail.key?('url')
 
       subjects = AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
 
