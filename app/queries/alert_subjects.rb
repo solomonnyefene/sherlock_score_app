@@ -49,7 +49,7 @@ class AlertSubjects
       EXAMPLE_USERS.map do |example|
         traits = [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
         user = example.slice(*traits)
-        user[:segments] = segments
+        user[:segments] = segments if traits.include?(:segments)
         user
       end
     else

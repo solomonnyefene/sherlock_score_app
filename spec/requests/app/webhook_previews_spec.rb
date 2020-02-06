@@ -65,8 +65,7 @@ RSpec.describe 'WebhookPreviews' do
                 id: 1,
                 name: 'Example user 1',
                 score: 0.235,
-                score_change: 0.111,
-                segments: segment.id.to_s
+                score_change: 0.111
               },
               name: 'Best alert',
               occurred_at: Time.zone.now.to_i * 1000
