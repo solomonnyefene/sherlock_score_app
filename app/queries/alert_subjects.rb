@@ -47,8 +47,11 @@ class AlertSubjects
     if alert.scope == 'user'
       segments = alert.score.segments&.user&.last&.id&.to_s
       EXAMPLE_USERS.map do |example|
-        traits = [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
-        user = example.slice(*traits)
+        user = {}
+        example.default = 'Unknown'
+        traits.each do |trait|
+          user[trait] = example[trait]
+        end
         user[:segments] = segments if traits.include?(:segments)
         user
       end
@@ -66,6 +69,10 @@ class AlertSubjects
       daily: Alerts::DailyFrequency,
       realtime: Alerts::RealtimeFrequency
     }
+  end
+
+  def traits
+    @traits ||= [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
   end
 
   EXAMPLE_USERS = [

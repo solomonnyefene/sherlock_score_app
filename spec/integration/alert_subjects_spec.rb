@@ -1,0 +1,61 @@
+require 'rails_helper'
+
+RSpec.describe AlertSubjects do
+  let(:alert) do
+    create :alert,
+           display_traits: display_traits,
+           filter_type: 'score',
+           product: score.product,
+           score: score,
+           score_filter: score_filter
+  end
+  let(:display_traits) { nil }
+  let(:score) { create :score }
+  let(:score_filter) do
+    {
+      comparisonMode: 'greater_than',
+      comparisonString: '10',
+      type: 'score',
+      score_id: score.id
+    }
+  end
+  let(:instance) { described_class.new(alert: alert) }
+
+  describe '#all' do
+    subject { instance.all }
+
+    it 'returns a list of users that match the alert' do
+      expect(subject.count).to eq 3
+    end
+
+    it 'includes the default display traits' do
+      expect(subject.first).to eq(
+        {
+          id: 1,
+          email: 'abc@example.com',
+          group_id: 2,
+          group_name: 'Example account',
+          name: 'Example user 1',
+          score: 0.235,
+          score_change: 0.111,
+        }
+      )
+    end
+
+    describe 'with custom display traits' do
+      let(:display_traits) { %i(user_trait_1) }
+
+      it 'includes the default display traits' do
+        expect(subject.first).to eq(
+          {
+            id: 1,
+            group_id: 2,
+            name: 'Example user 1',
+            score_change: 0.111,
+            user_trait_1: 'Unknown'
+          }
+        )
+      end
+    end
+  end
+end

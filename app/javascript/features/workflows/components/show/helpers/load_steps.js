@@ -54,7 +54,9 @@ export default (workflow, scoresStore) => {
     workflow.alert.activation_filter.comparison_string;
 
   const getTraits = (scope, isActivation) => {
-    const { display_traits } = workflow;
+    const {
+      alert: { display_traits }
+    } = workflow;
 
     const {
       traits: { items = [] }
