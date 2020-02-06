@@ -81,19 +81,21 @@ export default class SlackPreview extends React.Component {
     const display_traits = display[scope] ? map(display[scope], 'value') : null;
 
     return {
-      alert: {
-        ...workflow,
-        display_traits,
-        frequency,
-        name: workflowTitle.value || 'Preview Workflow',
-        ...this.getPayloadTrigger(stepData.trigger.value)
-      },
-      target: {
-        connection_authorization_id,
-        detail: {
-          channel_id: slack_channel_id
+      workflow: {
+        alert: {
+          ...workflow,
+          display_traits,
+          frequency,
+          name: workflowTitle.value || 'Preview Workflow',
+          ...this.getPayloadTrigger(stepData.trigger.value)
         },
-        name: channel
+        target: {
+          connection_authorization_id,
+          detail: {
+            channel_id: slack_channel_id
+          },
+          name: channel
+        }
       }
     };
   }
