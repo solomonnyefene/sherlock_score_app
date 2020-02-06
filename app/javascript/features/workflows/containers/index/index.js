@@ -5,7 +5,6 @@ import { withRouter } from 'react-router-dom';
 
 import Index from '../../components/index';
 import api from 'api';
-import lookup from 'decorators/simple_lookup';
 import { workflowsPath } from 'features/workflows/routes/helpers';
 import { track } from 'util/track';
 
@@ -20,7 +19,6 @@ const stores = {
 
 @withRouter
 @injectStores(stores)
-@lookup({ path, shouldUpdate })
 @observer
 class Workflows extends React.Component {
   constructor(props) {
@@ -57,9 +55,11 @@ class Workflows extends React.Component {
   });
 
   deleteWorkflow = workflow => id => {
+    const { workflowsStore } = this.props;
+
     return api
       .delete(workflowsPath(id))
-      .then(() => this.props.reload())
+      .then(() => workflowsStore.workflows.loadWorkflows())
       .then(() => {
         const bodyTrack = this.getBodyTrack(workflow);
         track('Workflow deleted', bodyTrack);
@@ -67,14 +67,14 @@ class Workflows extends React.Component {
   };
 
   render() {
-    const { loading } = this.state;
-    const workflows = this.props.lookup || [];
+    const { workflowsStore } = this.props;
+    const { syncing: loading, items: workflows } = workflowsStore.workflows;
 
     return (
       <Index
         deleteWorkflow={this.deleteWorkflow}
         loading={loading}
-        workflows={workflows}
+        workflows={workflows || []}
       />
     );
   }

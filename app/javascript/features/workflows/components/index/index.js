@@ -97,7 +97,7 @@ class Index extends React.Component {
       case workflows.length > 0:
         state = 'data-ready';
         break;
-      case loading && workflows.length === 0:
+      case loading:
         state = 'loading';
         break;
       default:
