@@ -115,7 +115,7 @@ Array [
     <Cards
       className="css-vjkf8y"
       onClickDeleteItem={[Function]}
-      state="data-ready"
+      state="loading"
       workflows={
         Array [
           Object {
