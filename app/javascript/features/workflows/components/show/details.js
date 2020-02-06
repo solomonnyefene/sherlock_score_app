@@ -265,6 +265,7 @@ const Details = ({
                 stepData={steps.channel}
                 stepProgress={stepProgress.connection}
                 premiumChannel={premiumChannel}
+                showPremium={!isUserPlanAble}
               />
               <Action
                 isEdit={isEdit}

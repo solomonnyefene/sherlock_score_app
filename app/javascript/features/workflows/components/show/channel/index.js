@@ -16,7 +16,13 @@ import {
 } from 'features/workflows/components/show/step';
 import { getIcon } from '../../../util';
 
-export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
+export default ({
+  isEdit,
+  premiumChannel,
+  stepData,
+  stepProgress,
+  showPremium
+}) => {
   const updateProgress = channelName => {
     const newStepData = {
       ...stepData.value,
@@ -70,7 +76,7 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge={premiumChannel && 'premium'}
+          badge={showPremium && 'premium'}
           flow="hubspot"
           icon={<HubspotLogo />}
           title="Hubspot"
@@ -78,7 +84,7 @@ export default ({ isEdit, premiumChannel, stepData, stepProgress }) => {
           <Hubspot stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge={premiumChannel && 'premium'}
+          badge={showPremium && 'premium'}
           flow="webhook"
           icon={<WebhookLogo />}
           title="Webhooks"
