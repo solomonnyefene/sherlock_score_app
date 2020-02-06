@@ -8,11 +8,6 @@ import api from 'api';
 import { workflowsPath } from 'features/workflows/routes/helpers';
 import { track } from 'util/track';
 
-const path = () => workflowsPath();
-
-const shouldUpdate = (prevProps, props) =>
-  prevProps.product.id !== props.product.id;
-
 const stores = {
   workflowsStore: 'workflowsStore'
 };
@@ -23,10 +18,6 @@ const stores = {
 class Workflows extends React.Component {
   constructor(props) {
     super(props);
-
-    this.state = {
-      loading: false
-    };
   }
 
   componentDidMount() {
@@ -37,13 +28,9 @@ class Workflows extends React.Component {
   fetchData = () => {
     const { workflowsStore } = this.props;
 
-    this.setState({ loading: true });
-
     return workflowsStore.workflows
       .loadWorkflows()
-      .then(() => {
-        this.setState({ loading: false });
-      })
+      .then()
       .catch();
   };
 

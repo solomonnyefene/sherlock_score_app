@@ -94,11 +94,11 @@ class Index extends React.Component {
     const { showDialog } = this.state;
     let state = 'loading';
     switch (true) {
-      case workflows.length > 0:
-        state = 'data-ready';
-        break;
       case loading:
         state = 'loading';
+        break;
+      case workflows.length > 0:
+        state = 'data-ready';
         break;
       default:
         state = 'empty';
