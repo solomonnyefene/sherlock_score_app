@@ -45,7 +45,7 @@ class AlertSubjects
 
   def example_subjects
     if alert.scope == 'user'
-      segments = alert.score.segments.user.last.id.to_s
+      segments = alert.score.segments&.user&.last&.id&.to_s
       EXAMPLE_USERS.map do |example|
         traits = [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
         user = example.slice(*traits)
