@@ -22,7 +22,7 @@ module App
     end
 
     def workflow_params
-      params.require(:workflow_preview).permit(
+      params.require(:workflow).permit(
         alert: %i[
           activation_id
           filter_type

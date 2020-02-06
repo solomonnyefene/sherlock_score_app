@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import map from 'lodash/map';
+import React, { useCallback, useEffect, useState } from 'react';
 import filter from 'lodash/filter';
-import extend from 'lodash/extend';
+import map from 'lodash/map';
 
 import {
   SectionContent,
@@ -18,10 +17,9 @@ import traitsStore from '../../../../traits/stores/traits';
 import WebhookPreview from './webhook_preview';
 
 export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
-  const notification = Notification.useNotification();
   const [edit, setEdit] = useState(false);
-  const [jsonPreview, setJsonPreview] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [jsonPreview, setJsonPreview] = useState({});
   const [loadingRequest, setLoadingRequest] = useState(false);
 
   const getPayloadTrigger = trigger => {
@@ -79,7 +77,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
       return api.post(previewPath(), payload);
     } catch (error) {
       return new Promise(() => {
-        throw new Error(error.message);
+        throw new Error(error.response.data.messages);
       });
     }
   };
@@ -164,7 +162,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     } = stepData;
 
     const scope = getScope();
-    const newTraits = extend({}, value.display);
+    const newTraits = { ...value.display };
     newTraits[scope] = traits;
 
     setValue({
@@ -176,9 +174,10 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
 
   const handleButtonClick = () => setEdit(!edit);
 
+  const notification = Notification.useNotification();
+
   const testRequest = async () => {
     if (loadingRequest) return;
-    console.log(stepData);
     const payload = getPayload();
     setLoadingRequest(true);
 
@@ -186,7 +185,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
       await api.post(webhookTestPath(), payload);
       notification.success('Request success!');
     } catch (err) {
-      notification.error(err.message || 'Request error!');
+      notification.error(err.response.data.messages || 'Request error!');
     } finally {
       setLoadingRequest(false);
     }
