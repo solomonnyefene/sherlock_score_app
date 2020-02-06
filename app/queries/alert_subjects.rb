@@ -39,10 +39,16 @@ class AlertSubjects
   delegate :product, to: :alert
   delegate :query_connection, to: :product
 
+  def display_traits
+    alert.display_traits || alert.default_display_traits
+  end
+
   def example_subjects
     if alert.scope == 'user'
-      segments = alert.score.segments.user.last(2).map(&:id).join(',')
-      EXAMPLE_USERS.map do |user|
+      segments = alert.score.segments.user.last.id.to_s
+      EXAMPLE_USERS.map do |example|
+        traits = [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
+        user = example.slice(*traits)
         user[:segments] = segments
         user
       end
@@ -65,13 +71,17 @@ class AlertSubjects
   EXAMPLE_USERS = [
     {
       id: 1,
+      activation_rate: 1.0,
+      adoption_rate_overall: 0.5,
+      adoption_rate_recent: 0.3,
+      email: 'abc@example.com',
+      first_seen: 7.days.ago.to_i * 1000,
+      group_id: 2,
+      group_name: 'Example account',
+      last_seen: 1,
       name: 'Example user 1',
       score: 0.235,
       score_change: 0.111,
-      email: 'abc@example.com',
-      group_name: 'Example account',
-      group_id: 2,
-      activation_rate: 1.0
     },
     {
       id: 2,

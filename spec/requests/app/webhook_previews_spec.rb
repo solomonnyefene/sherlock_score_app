@@ -23,6 +23,7 @@ RSpec.describe 'WebhookPreviews' do
         {
           workflow: {
             alert: {
+              display_traits: ['score', 'email'],
               filter_type: 'segment',
               frequency: 'realtime',
               name: 'Best alert',
@@ -59,10 +60,8 @@ RSpec.describe 'WebhookPreviews' do
             'https://localhost/example_url',
             {
               data: {
-                activation_rate: 1.0,
                 email: 'abc@example.com',
                 group_id: 2,
-                group_name: 'Example account',
                 id: 1,
                 name: 'Example user 1',
                 score: 0.235,

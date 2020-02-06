@@ -58,7 +58,7 @@ module App
         ].push(
           activation_filter: {},
           custom_filter: {},
-          display_traits: {},
+          display_traits: [],
           score_filter: {}
         ),
         target: [
