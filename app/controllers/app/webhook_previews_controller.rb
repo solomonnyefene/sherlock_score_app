@@ -12,6 +12,7 @@ module App
       subjects = AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
 
       message = workflow.format_messages(subjects).first
+      begin
       result = Faraday.post(
         workflow.target.detail['url'],
         {
@@ -20,6 +21,12 @@ module App
           occurred_at: Time.zone.now.to_i * 1000
         }
       )
+      rescue Faraday::ConnectionFailed
+        render_error(
+          messages: "Could not connect to URL: #{workflow.target.detail['url']}",
+          status: 400
+        ) && return
+      end
 
       render_error(status: 400, messages: result.body) if result.status != 200
     end
