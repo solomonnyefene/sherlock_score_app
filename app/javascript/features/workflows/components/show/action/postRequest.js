@@ -22,7 +22,7 @@ const PostInput = ({ stepData, stepProgress }) => {
     value.length ? stepProgress.setTrue() : stepProgress.setFalse();
   };
 
-  const { postUrl } = stepData.value.detail;
+  const { url } = stepData.value.detail;
 
   return (
     <Section>
@@ -30,9 +30,9 @@ const PostInput = ({ stepData, stepProgress }) => {
       <SectionContent>
         <Input
           css={{ fontSize: '1rem', width: '50%' }}
-          onChange={event => updateProgress('postUrl', event.target.value)}
+          onChange={event => updateProgress('url', event.target.value)}
           placeholder="https://"
-          value={postUrl || ''}
+          value={url || ''}
         />
       </SectionContent>
     </Section>

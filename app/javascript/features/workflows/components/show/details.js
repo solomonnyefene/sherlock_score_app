@@ -329,7 +329,7 @@ const normalizeFrequency = ({ key = 'realtime' }) => {
     }
   ];
 
-  if (key === 'create_task' || key === 'postUrl') {
+  if (key === 'create_task' || key === 'url') {
     _frequency.frequency = 'realtime';
   }
 

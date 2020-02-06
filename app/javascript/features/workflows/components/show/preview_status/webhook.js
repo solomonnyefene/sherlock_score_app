@@ -9,7 +9,7 @@ import {
 } from 'features/workflows/components/show/step';
 import * as Triggers from 'features/workflows/components/show/trigger/index';
 import { DISPLAY_TRAITS } from '../../../constants';
-import { previewPath } from './../../../routes/helpers';
+import { previewPath, webhookTestPath } from './../../../routes/helpers';
 import api from 'api';
 import Button from 'components/button_with_icon';
 import Notification from 'components/notification';
@@ -19,12 +19,10 @@ import WebhookPreview from './webhook_preview';
 
 export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   const notification = Notification.useNotification();
-  const [state, setState] = useState({
-    edit: false,
-    jsonPreview: {},
-    isLoading: false,
-    loadingRequest: false
-  });
+  const [edit, setEdit] = useState(false);
+  const [jsonPreview, setJsonPreview] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingRequest, setLoadingRequest] = useState(false);
 
   const getPayloadTrigger = trigger => {
     const base = {
@@ -40,11 +38,11 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
 
   const getPayload = newTraits => {
     let {
+      action: {
+        value: { detail }
+      },
       channel: {
         value: { key: channel }
-      },
-      frequency: {
-        value: { key: frequency }
       },
       traits: {
         value: { display }
@@ -59,15 +57,18 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     const display_traits = display[scope] ? map(display[scope], 'value') : null;
 
     return {
-      alert: {
-        ...workflow,
-        display_traits,
-        frequency,
-        name: 'Preview Workflow',
-        ...getPayloadTrigger(stepData.trigger.value)
-      },
-      target: {
-        name: channel
+      workflow: {
+        alert: {
+          ...workflow,
+          display_traits,
+          frequency: 'realtime',
+          name: 'Preview Workflow',
+          ...getPayloadTrigger(stepData.trigger.value)
+        },
+        target: {
+          detail,
+          name: channel
+        }
       }
     };
   };
@@ -86,23 +87,16 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   const loadPreview = async newTraits => {
     if (showPreview) {
       setIsError(false);
-      setState(state => ({ ...state, isLoading: true }));
+      setIsLoading(true);
 
       try {
-        const data = await fetchPreview(newTraits);
+        const { message } = await fetchPreview(newTraits);
         setIsError(false);
-        setState(state => ({
-          ...state,
-          jsonPreview: { ...data.message },
-          isLoading: false
-        }));
+        setJsonPreview(message);
       } catch (error) {
         setIsError(true);
-        setState(state => ({
-          ...state,
-          isLoading: false
-        }));
       }
+      setIsLoading(false);
     }
   };
 
@@ -180,31 +174,21 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     loadPreview(newTraits);
   };
 
-  const handleButtonClick = () => {
-    setState(prev => ({ ...prev, edit: !prev.edit }));
-  };
+  const handleButtonClick = () => setEdit(!edit);
 
   const testRequest = async () => {
-    if (state.loadingRequest) return;
-
-    const {
-      action: {
-        value: {
-          detail: { postUrl }
-        }
-      }
-    } = stepData;
-    const payload = { ...state.jsonPreview };
-
-    setState(prev => ({ ...prev, loadingRequest: true }));
+    if (loadingRequest) return;
+    console.log(stepData);
+    const payload = getPayload();
+    setLoadingRequest(true);
 
     try {
-      await api.post(postUrl, payload);
+      await api.post(webhookTestPath(), payload);
       notification.success('Request success!');
     } catch (err) {
       notification.error(err.message || 'Request error!');
     } finally {
-      setState(prev => ({ ...prev, loadingRequest: false }));
+      setLoadingRequest(false);
     }
   };
 
@@ -216,7 +200,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
         </SectionTitle>
       ) : (
         <div>
-          {state.edit ? (
+          {edit ? (
             <>
               <SectionTitle>
                 Webhook payload will include data from these traits:
@@ -235,20 +219,20 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
               <TitleWrapper>
                 <SectionTitle>Webhook payload preview:</SectionTitle>
                 <SendTest onClick={testRequest}>
-                  {state.loadingRequest ? 'Loading...' : 'Send a test'}
+                  {loadingRequest ? 'Loading...' : 'Send a test'}
                 </SendTest>
               </TitleWrapper>
               <SectionContent>
-                <WebhookPreview content={state.jsonPreview} />
+                <WebhookPreview content={jsonPreview} />
               </SectionContent>
             </>
           )}
           {isEdit && (
             <EditButton
-              varienty={state.edit ? 'primary' : 'grey'}
+              varienty={edit ? 'primary' : 'grey'}
               onClick={handleButtonClick}
             >
-              {`${state.edit ? 'Save' : 'Edit'} fields`}
+              {`${edit ? 'Save' : 'Edit'} fields`}
             </EditButton>
           )}
         </div>

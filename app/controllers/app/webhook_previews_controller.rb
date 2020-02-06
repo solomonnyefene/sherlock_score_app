@@ -52,7 +52,6 @@ module App
           score_filter: {}
         ),
         target: [
-          :connection_authorization_id,
           :name,
           detail: {}
         ]
