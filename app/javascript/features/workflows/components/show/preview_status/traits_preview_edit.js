@@ -1,13 +1,16 @@
-import React, { Fragment, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactSelect from 'react-select';
-import map from 'lodash/map';
-import find from 'lodash/find';
 import differenceBy from 'lodash/differenceBy';
+import filter from 'lodash/filter';
+import find from 'lodash/find';
+import map from 'lodash/map';
 import pullAt from 'lodash/pullAt';
 
 import styles from './slack_preview.module.scss';
+import traitsStore from '../../../../traits/stores/traits';
+import { DISPLAY_TRAITS } from '../../../constants';
 
-export default ({ traits = [], displayTraits, onChangeTraits }) => {
+export default ({ displayTraits, onChangeTraits, scope }) => {
   const [state, setState] = useState({
     selectedTraits: displayTraits || []
   });
@@ -17,6 +20,21 @@ export default ({ traits = [], displayTraits, onChangeTraits }) => {
       selectedTraits: displayTraits || []
     });
   }, [displayTraits]);
+
+  const getCustomTraits = () => {
+    const {
+      traits: { items = [] }
+    } = traitsStore;
+
+    const scopedTraits = filter(items, { scope });
+
+    return map(scopedTraits, trait => ({
+      label: trait.name,
+      value: `${scope}_trait_${trait.id}`
+    }));
+  };
+
+  const traits = [...DISPLAY_TRAITS[scope], ...getCustomTraits()];
 
   const addTrait = () => {
     const { selectedTraits } = state;
@@ -96,5 +114,5 @@ export default ({ traits = [], displayTraits, onChangeTraits }) => {
     );
   };
 
-  return <Fragment>{renderTraits()}</Fragment>;
+  return <>{renderTraits()}</>;
 };

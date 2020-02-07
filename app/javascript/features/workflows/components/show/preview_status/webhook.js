@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import filter from 'lodash/filter';
 import map from 'lodash/map';
 
 import {
@@ -7,7 +6,6 @@ import {
   SectionTitle
 } from 'features/workflows/components/show/step';
 import * as Triggers from 'features/workflows/components/show/trigger/index';
-import { DISPLAY_TRAITS } from '../../../constants';
 import { previewPath, webhookTestPath } from './../../../routes/helpers';
 import api from 'api';
 import Button from 'components/button_with_icon';
@@ -129,31 +127,6 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     );
   };
 
-  const getCustomTraits = () => {
-    const {
-      traits: { items = [] }
-    } = traitsStore;
-
-    const scope = getScope();
-    const scoppedTraits = filter(items, { scope });
-
-    return map(scoppedTraits, trait => ({
-      value: `${scope}_trait_${trait.id}`,
-      label: trait.name
-    }));
-  };
-
-  const getDefaultTraits = () => {
-    const scope = getScope();
-    return DISPLAY_TRAITS[scope];
-  };
-
-  const getTraits = () => {
-    return [...getDefaultTraits(), ...getCustomTraits()];
-  };
-
-  const traits = getTraits();
-
   const displayTraits = () => {
     const {
       traits: {
@@ -200,10 +173,12 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     }
   };
 
+  const scope = getScope();
+
   return (
     <>
       {!showPreview ? (
-        <SectionTitle css={{ padding: '32px' }}>
+        <SectionTitle css={{ padding: 32 }}>
           Almost there! Finish configuring your action.
         </SectionTitle>
       ) : (
@@ -215,10 +190,9 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
               </SectionTitle>
               <SectionContent>
                 <TraitsPreviewEdit
-                  edit={false}
-                  traits={traits}
                   displayTraits={displayTraits()}
                   onChangeTraits={onChangeTraits}
+                  scope={scope}
                 />
               </SectionContent>
             </>

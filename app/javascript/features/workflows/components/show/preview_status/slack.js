@@ -1,33 +1,30 @@
-import React from 'react';
 import * as Triggers from 'features/workflows/components/show/trigger/index';
-import to from 'util/to';
+import React from 'react';
 import map from 'lodash/map';
-import every from 'lodash/every';
-import filter from 'lodash/filter';
-import extend from 'lodash/extend';
+import to from 'util/to';
 
-import {
-  SectionTitle,
-  SectionContent
-} from 'features/workflows/components/show/step';
 import SlackMessagePreview from './slack_preview';
-import { DISPLAY_TRAITS } from '../../../constants';
-import traitsStore from '../../../../traits/stores/traits';
-import { previewPath } from './../../../routes/helpers';
-import equal from 'deep-equal';
 import api from 'api';
+import equal from 'deep-equal';
+import traitsStore from '../../../../traits/stores/traits';
+import { DISPLAY_TRAITS } from '../../../constants';
+import {
+  SectionContent,
+  SectionTitle
+} from 'features/workflows/components/show/step';
+import { previewPath } from './../../../routes/helpers';
 
 export default class SlackPreview extends React.Component {
   state = {
-    slackMessage: {},
+    isLoading: false,
     nonFirstLoad: undefined,
-    isLoading: false
+    slackMessage: {}
   };
 
   getScope() {
     const {
-      workflow: { scope },
-      stepData: { trigger }
+      stepData: { trigger },
+      workflow: { scope }
     } = this.props;
 
     return (
@@ -60,9 +57,9 @@ export default class SlackPreview extends React.Component {
     let {
       channel: {
         value: {
+          connectionAuthorizationId: connection_authorization_id,
           key: channel,
-          slackChannel: { value: slack_channel_id },
-          connectionAuthorizationId: connection_authorization_id
+          slackChannel: { value: slack_channel_id }
         }
       },
       frequency: {
@@ -146,29 +143,6 @@ export default class SlackPreview extends React.Component {
     }
   }
 
-  getCustomTraits() {
-    const {
-      traits: { items = [] }
-    } = traitsStore;
-
-    const scope = this.getScope();
-    const scoppedTraits = filter(items, { scope });
-
-    return map(scoppedTraits, trait => ({
-      value: `${scope}_trait_${trait.id}`,
-      label: trait.name
-    }));
-  }
-
-  getDefaultTraits() {
-    const scope = this.getScope();
-    return DISPLAY_TRAITS[scope];
-  }
-
-  getTraits() {
-    return [...this.getDefaultTraits(), ...this.getCustomTraits()];
-  }
-
   getDisplayTraits() {
     const { stepData } = this.props;
 
@@ -205,7 +179,7 @@ export default class SlackPreview extends React.Component {
     } = this.props;
 
     const scope = this.getScope();
-    const newTraits = extend({}, value.display);
+    const newTraits = { ...value.display };
     newTraits[scope] = traits;
 
     setValue({
@@ -234,14 +208,14 @@ export default class SlackPreview extends React.Component {
     const { slackMessage, isLoading } = this.state;
     const { analyticsTrack, showPreview, isError } = this.props;
 
-    const showEditTraits = this.getShowEditTraits();
-    const traits = this.getTraits();
     const displayTraits = this.getDisplayTraits();
+    const scope = this.getScope();
+    const showEditTraits = this.getShowEditTraits();
 
     return (
       <>
         {!showPreview || isError || isLoading ? (
-          <SectionTitle css={{ padding: '32px' }}>
+          <SectionTitle css={{ padding: 32 }}>
             Almost there! Finish configuring your action.
           </SectionTitle>
         ) : (
@@ -255,7 +229,7 @@ export default class SlackPreview extends React.Component {
                   isEdit={showEditTraits}
                   message={slackMessage.message}
                   onChangeTraits={traits => this.handleTraitsUpdate(traits)}
-                  traits={traits}
+                  scope={scope}
                 />
               )}
             </SectionContent>

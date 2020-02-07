@@ -38,13 +38,13 @@ const user = {
 };
 
 export default ({
-  message,
+  analyticsTrack,
   className,
-  traits,
-  isEdit,
   displayTraits,
+  isEdit,
+  message,
   onChangeTraits,
-  analyticsTrack
+  scope
 }) => {
   const [state, setState] = useState({
     edit: false,
@@ -216,9 +216,9 @@ export default ({
               </div>
               {state.edit ? (
                 <TraitsPreviewEdit
-                  traits={traits}
                   displayTraits={displayTraits}
                   onChangeTraits={onChangeTraits}
+                  scope={scope}
                 />
               ) : (
                 renderTextFields(attachment)
