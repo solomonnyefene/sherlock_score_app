@@ -3,7 +3,7 @@
 exports[`WorkflowsList renders the table with data and loading state equal to false 1`] = `
 Array [
   <Dialog
-    message="Are you sure you want to delete workflow?"
+    message="Are you sure you want to delete action?"
     onClose={[Function]}
     onConfirm={[Function]}
     opened={false}
@@ -17,7 +17,7 @@ Array [
     }
     title={
       <pagetitle
-        value="Workflows"
+        value="Actions"
       />
     }
   />,
@@ -75,7 +75,7 @@ Array [
 exports[`WorkflowsList when loading is true renders the table a loading state 1`] = `
 Array [
   <Dialog
-    message="Are you sure you want to delete workflow?"
+    message="Are you sure you want to delete action?"
     onClose={[Function]}
     onConfirm={[Function]}
     opened={false}
@@ -89,7 +89,7 @@ Array [
     }
     title={
       <pagetitle
-        value="Workflows"
+        value="Actions"
       />
     }
   />,
@@ -147,7 +147,7 @@ Array [
 exports[`WorkflowsList when there are no workflows renders the empty state 1`] = `
 Array [
   <Dialog
-    message="Are you sure you want to delete workflow?"
+    message="Are you sure you want to delete action?"
     onClose={[Function]}
     onConfirm={[Function]}
     opened={false}
@@ -161,7 +161,7 @@ Array [
     }
     title={
       <pagetitle
-        value="Workflows"
+        value="Actions"
       />
     }
   />,
@@ -198,7 +198,7 @@ Array [
       <h1
         className="css-18w7tr5-Title"
       >
-        You don't have any workflows yet
+        You don't have any actions yet
       </h1>
       <style
         dangerouslySetInnerHTML={
