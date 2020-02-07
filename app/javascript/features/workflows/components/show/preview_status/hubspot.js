@@ -18,7 +18,7 @@ const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
     <>
       {!showPreview || isError ? (
         <SectionTitle css={{ padding: 32 }}>
-          Almost there! Finish configuring your workflow.
+          Almost there! Finish configuring your action.
         </SectionTitle>
       ) : (
         <div>

@@ -54,7 +54,7 @@ class Header extends Component {
 
     if (hasWorkflows) {
       links.unshift({
-        name: 'Workflows',
+        name: 'Actions',
         to: '/workflows'
       });
     }

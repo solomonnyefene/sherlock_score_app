@@ -107,7 +107,7 @@ class Index extends React.Component {
     return (
       <>
         <Dialog
-          message="Are you sure you want to delete workflow?"
+          message="Are you sure you want to delete action?"
           onConfirm={this.confirmDeleteDialog}
           onClose={() => this.setState({ showDialog: false })}
           opened={showDialog}
@@ -115,12 +115,12 @@ class Index extends React.Component {
         />
         <PageHeader
           actions={[<NewButton />]}
-          title={<PageTitle value="Workflows" />}
+          title={<PageTitle value="Actions" />}
         />
         <Container>
           {state === 'empty' ? (
             <EmptyContainer>
-              <Title>You don't have any workflows yet</Title>
+              <Title>You don't have any actions yet</Title>
               <Subheading css={{ marginBottom: '2rem', opacity: '70%' }}>
                 Get real-time and daily notifications on key events
               </Subheading>
@@ -159,10 +159,10 @@ const EmptyContainer = props => (
 );
 const NewButton = () => (
   <Link to="/workflows/new" onClick={trackNew}>
-    <Button varienty="primary">+ New workflow</Button>
+    <Button varienty="primary">+ New Action</Button>
   </Link>
 );
 
-const trackNew = () => track('Workflow created');
+const trackNew = () => track('Action created');
 
 export default Index;

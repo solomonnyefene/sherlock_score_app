@@ -8,7 +8,7 @@ import useFetch, { method } from 'util/hooks/use_fetch';
 import { track } from 'util/track';
 import { workflowsPath } from 'features/workflows/routes/helpers';
 
-const WorkflowNotFound = () => <Subheading>Workflow not found</Subheading>;
+const WorkflowNotFound = () => <Subheading>Action not found</Subheading>;
 
 export default ({ id, history, location }) => {
   const [workflow, isLoading, isError] = useFetch({
@@ -20,13 +20,13 @@ export default ({ id, history, location }) => {
   const deleteWorkflow = async id => {
     await api.delete(workflowsPath(id));
     const bodyTrack = {
-      'Workflow name': workflow.name,
+      'Action name': workflow.name,
       'Delivery type': workflow.channel,
-      'Workflow type': workflow.type,
+      'Action type': workflow.type,
       Frequency: workflow.frequency
     };
 
-    track('Workflow deleted', bodyTrack);
+    track('Action deleted', bodyTrack);
     history.push('/workflows');
   };
 

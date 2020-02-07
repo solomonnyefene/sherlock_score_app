@@ -22,7 +22,7 @@ class Workflows extends React.Component {
 
   componentDidMount() {
     this.fetchData();
-    track('Workflows list viewed');
+    track('Actions list viewed');
   }
 
   fetchData = () => {
@@ -35,9 +35,9 @@ class Workflows extends React.Component {
   };
 
   getBodyTrack = workflow => ({
-    'Workflow name': workflow.name,
+    'Action name': workflow.name,
     'Delivery type': workflow.channel.type,
-    'Workflow type': workflow.trigger.type,
+    'Action type': workflow.trigger.type,
     Frequency: workflow.frequency.type
   });
 
@@ -49,7 +49,7 @@ class Workflows extends React.Component {
       .then(() => workflowsStore.workflows.loadWorkflows())
       .then(() => {
         const bodyTrack = this.getBodyTrack(workflow);
-        track('Workflow deleted', bodyTrack);
+        track('Action deleted', bodyTrack);
       });
   };
 

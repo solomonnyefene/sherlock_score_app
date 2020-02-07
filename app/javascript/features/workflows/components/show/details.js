@@ -75,9 +75,9 @@ const Details = ({
   const steps = loadSteps(workflow, scoresStore);
 
   const getBodyTrack = () => ({
-    'Workflow name': workflowTitle.value,
+    'Action name': workflowTitle.value,
     'Delivery type': steps.channel.value.key,
-    'Workflow type': steps.trigger.value.key,
+    'Action type': steps.trigger.value.key,
     Action: steps.action.value.key
   });
 
@@ -112,7 +112,7 @@ const Details = ({
   if (anyStepIncomplete) {
     saveError = 'Finish all steps';
   } else if (!workflowTitle.value) {
-    saveError = 'Give your workflow a name';
+    saveError = 'Give your action a name';
   }
 
   const save = toggle => {
@@ -145,9 +145,9 @@ const Details = ({
         .then(genericNotification.success(notification))
         .then(res => {
           if (isNewWorkflow) {
-            analyticsTrack('Workflow created');
+            analyticsTrack('Action created');
           } else {
-            analyticsTrack('Workflow saved');
+            analyticsTrack('Action saved');
           }
           return res;
         })
@@ -209,7 +209,7 @@ const Details = ({
       />
     ) : (
       <Link to={`/workflows/${id}/edit`}>
-        <Button key="edit" varienty="outline" text="Edit workflow" />
+        <Button key="edit" varienty="outline" text="Edit action" />
       </Link>
     );
 
@@ -220,7 +220,7 @@ const Details = ({
   return (
     <>
       <Dialog
-        message="Are you sure you want to delete workflow?"
+        message="Are you sure you want to delete action?"
         onConfirm={confirmDeleteDialog}
         onClose={() => setShowDialog(false)}
         opened={showDialog}
@@ -243,7 +243,7 @@ const Details = ({
           <PageTitle
             badges={[pageTitleBadge()]}
             editable
-            placeholder="Name your workflow"
+            placeholder="Name your action"
             {...workflowTitle.valueBind}
           />
         }
@@ -311,7 +311,7 @@ const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
       key="live"
       onClick={() => {
         onClick();
-        analyticsTrack('Workflow set live');
+        analyticsTrack('Action set live');
       }}
       {...props}
     />
@@ -410,7 +410,7 @@ const normalizeTraits = ({ scope = 'user', traits }) => {
 const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
   const _workflow = {
     live,
-    name: name || 'Unnamed workflow'
+    name: name || 'Unnamed action'
   };
 
   if (!isNewWorkflow) {
@@ -420,7 +420,7 @@ const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
   const schemaValidate = [
     {
       key: 'name',
-      message: 'Please name your workflow'
+      message: 'Please name your action'
     }
   ];
 

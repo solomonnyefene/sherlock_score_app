@@ -47,7 +47,7 @@ const Status = ({
         <>
           <SectionTitle>Status</SectionTitle>
           <Text>
-            When you save it, the workflow will be updated to reflect your
+            When you save it, the action will be updated to reflect your
             changes.
           </Text>
           <ButtonWithIcon
@@ -68,11 +68,11 @@ const Status = ({
           <SectionTitle>Status</SectionTitle>
           <SectionContent>
             <small>
-              <strong>This workflow is currently</strong>
+              <strong>This action is currently</strong>
               {renderBadge(workflow, isLive)}
             </small>
             <Text>
-              When you save it, the workflow will be updated to reflect your
+              When you save it, the action will be updated to reflect your
               changes.
             </Text>
             <SaveButton />

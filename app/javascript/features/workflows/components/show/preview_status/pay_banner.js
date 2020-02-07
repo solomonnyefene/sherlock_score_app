@@ -9,7 +9,7 @@ import { ExternalLink } from '../../../../../components/external_link';
 export default () => (
   <Container>
     <Subheading css={{ textAlign: 'center' }}>
-      Premium workflows are only available in Mycroft or higher plans
+      Premium actions are only available in Mycroft or higher plans
     </Subheading>
     <Link to="/my-account/plans">
       <Button css={{ margin: '1rem 0' }} varienty="primary">

@@ -117,7 +117,7 @@ const Trigger = ({ isEdit, scoresStore, stepData, stepProgress }) => {
 
   return (
     <Step
-      description="What should trigger the workflow?"
+      description="What should trigger the action?"
       done={stepProgress.value}
       initialFlow={stepData.value.key}
       isEdit={isEdit}

@@ -86,7 +86,7 @@ export default class SlackPreview extends React.Component {
           ...workflow,
           display_traits,
           frequency,
-          name: workflowTitle.value || 'Preview Workflow',
+          name: workflowTitle.value || 'Preview Action',
           ...this.getPayloadTrigger(stepData.trigger.value)
         },
         target: {
@@ -242,7 +242,7 @@ export default class SlackPreview extends React.Component {
       <>
         {!showPreview || isError || isLoading ? (
           <SectionTitle css={{ padding: '32px' }}>
-            Almost there! Finish configuring your workflow.
+            Almost there! Finish configuring your action.
           </SectionTitle>
         ) : (
           <div>

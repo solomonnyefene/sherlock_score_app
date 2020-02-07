@@ -62,7 +62,7 @@ export default ({
 
   return (
     <Step
-      description="Where would you like your workflow?"
+      description="Where would you like your action?"
       done={stepProgress.value}
       initialFlow={stepData.value.key}
       isEdit={isEdit}

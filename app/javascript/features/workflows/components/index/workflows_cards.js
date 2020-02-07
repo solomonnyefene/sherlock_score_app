@@ -31,9 +31,7 @@ class WorkflowsCards extends React.Component {
 
     return (
       <>
-        <Title css={{ marginBottom: '1rem' }}>
-          {numeric(length)} workflows
-        </Title>
+        <Title css={{ marginBottom: '1rem' }}>{numeric(length)} actions</Title>
         <>
           {workflows.map(
             ({

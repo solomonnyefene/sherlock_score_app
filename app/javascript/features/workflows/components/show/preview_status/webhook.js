@@ -59,7 +59,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
           ...workflow,
           display_traits,
           frequency: 'realtime',
-          name: 'Preview Workflow',
+          name: 'Preview Action',
           ...getPayloadTrigger(stepData.trigger.value)
         },
         target: {
@@ -204,7 +204,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     <>
       {!showPreview ? (
         <SectionTitle css={{ padding: '32px' }}>
-          Almost there! Finish configuring your workflow.
+          Almost there! Finish configuring your action.
         </SectionTitle>
       ) : (
         <div>
