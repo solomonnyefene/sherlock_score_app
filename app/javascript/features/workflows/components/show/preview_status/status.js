@@ -17,7 +17,7 @@ const renderBadge = (alert, isLive) => {
   const text = size(alert) > 0 ? (isLive.value ? 'Live' : 'Paused') : 'Draft';
 
   return (
-    <Badge type={type} style={{ marginLeft: 10 }}>
+    <Badge style={{ marginBottom: '10px' }} type={type}>
       {text}
     </Badge>
   );
@@ -67,10 +67,10 @@ const Status = ({
         <>
           <SectionTitle>Status</SectionTitle>
           <SectionContent>
-            <small>
-              <strong>This action is currently</strong>
+            <StatusWrapper>
+              <StatusTitle>This action is currently</StatusTitle>
               {renderBadge(workflow, isLive)}
-            </small>
+            </StatusWrapper>
             <Text>
               When you save it, the action will be updated to reflect your
               changes.
@@ -106,6 +106,28 @@ const Container = props => (
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'flex-start'
+    }}
+    {...props}
+  />
+);
+
+const StatusWrapper = props => (
+  <div
+    css={{
+      display: 'flex',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      padding: '5px 0px'
+    }}
+    {...props}
+  />
+);
+
+const StatusTitle = props => (
+  <strong
+    css={{
+      marginRight: '10px',
+      marginBottom: '10px'
     }}
     {...props}
   />
