@@ -95,7 +95,7 @@ export default (workflow, scoresStore) => {
     return [...activation, ...traits];
   };
 
-  const getScore = _scope => ({
+  const getScope = _scope => ({
     scope: {
       value: _scope === 'user' ? 'user' : 'group',
       label: _scope === 'user' ? 'user' : 'account'
@@ -154,7 +154,7 @@ export default (workflow, scoresStore) => {
     trigger: useStateful({
       key: isNewAccount || isNewUser ? 'new_user' : workflow.alert.filter_type,
       segment: {
-        ...getScore(scope),
+        ...getScope(scope),
         value: workflow.alert.segment_id,
         user: {
           operands: (scope === 'user' && operands) || null,
@@ -176,7 +176,7 @@ export default (workflow, scoresStore) => {
         label: initialScoreProfile.name
       },
       activation_rate: {
-        ...getScore(scope),
+        ...getScope(scope),
         user: {
           id: workflow.alert.activation_id || 0,
           amount: (scope === 'user' && ActivationAmount) || 0,
@@ -227,7 +227,7 @@ export default (workflow, scoresStore) => {
         }
       },
       score: {
-        ...getScore(scope),
+        ...getScope(scope),
         user: {
           type: (scope === 'user' && scoreType) || defaultScoreType,
           amount: (scope === 'user' && scoreAmount) || 0,
