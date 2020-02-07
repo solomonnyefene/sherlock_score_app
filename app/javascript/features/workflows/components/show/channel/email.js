@@ -1,6 +1,6 @@
 import React from 'react';
 import { useStateful } from 'react-hanger';
-import CreatableSelect from 'react-select/lib/Creatable';
+import CreatableSelect from 'react-select/creatable';
 
 import {
   Section,

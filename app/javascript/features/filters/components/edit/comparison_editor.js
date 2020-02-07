@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
-import AsyncCreatableSelect from 'react-select/lib/AsyncCreatable';
+import AsyncCreatableSelect from 'react-select/async-creatable';
 import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
 
 import styles from 'features/filters/components/edit/comparison_editor.module.scss';

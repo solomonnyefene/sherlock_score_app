@@ -1,21 +1,19 @@
 import React, { useEffect } from 'react';
-import { useStateful, useArray, usePrevious } from 'react-hanger';
-import CreatableSelect from 'react-select/lib/Creatable';
+import { useArray, usePrevious } from 'react-hanger';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import Segment from 'features/segments/stores/models/segment';
-import { observer } from 'mobx-react';
 import { faTimes } from 'start_up/FontAwesome';
 import ConditionActivate from 'features/activation/components/index';
 import Select from 'react-select';
 import pick from 'lodash/pick';
 import capitalize from 'lodash/capitalize';
-import { SCOPES, LIST_TYPES } from 'features/filters/constants';
+import { LIST_TYPES } from 'features/filters/constants';
 import { injectStores } from 'lib/stores';
 import isValid from 'lib/is_valid';
 import {
   Section,
-  SectionTitle,
-  SectionContent
+  SectionContent,
+  SectionTitle
 } from 'features/alerts/components/show/step';
 import styles from './segment.module.scss';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
