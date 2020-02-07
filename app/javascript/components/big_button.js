@@ -2,8 +2,9 @@ import React from 'react';
 import classnames from 'classnames';
 
 import Body from './body';
-import theme from '../theme';
 import styles from './big_button.module.scss';
+import theme from '../theme';
+import { track } from '../util/track';
 
 const Badge = ({ title, ...props }) => (
   <div
@@ -52,6 +53,19 @@ const componentFor = badge => {
   }
 };
 
+const handleClick = ({ badge, onSelect }) => e => {
+  let badgeName;
+  if (badge && badge === 'coming-soon') {
+    badgeName = 'Coming soon';
+  }
+  if (badge && badge === 'premium') {
+    badgeName = 'Premium';
+  }
+
+  track(`${badgeName} workflow clicked`);
+  onSelect(e);
+};
+
 export default ({ badge, description, icon, onSelect, selected, title }) => (
   <div css={{ position: 'relative' }}>
     {componentFor(badge)}
@@ -60,9 +74,7 @@ export default ({ badge, description, icon, onSelect, selected, title }) => (
         [styles.selected]: selected,
         [styles.disabled]: badge && badge === 'coming-soon'
       })}
-      onClick={e => {
-        (!badge || badge !== 'coming-soon') && onSelect(e);
-      }}
+      onClick={handleClick({ badge, onSelect })}
     >
       {icon && <div className={styles.icon}>{icon}</div>}
       <Body css={{ color: theme.colors.darkText }}>{title}</Body>

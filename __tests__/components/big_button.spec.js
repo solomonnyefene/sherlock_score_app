@@ -4,6 +4,9 @@ import renderer from 'react-test-renderer';
 
 jest.mock('../../app/javascript/components/body', () => 'Body');
 jest.mock('../../app/javascript/components/big_button.module.scss', () => ({}));
+jest.mock('../../app/javascript/util/track', () => ({
+  track: () => jest.fn()
+}));
 
 const defaultProps = {
   description: 'This is a description',
