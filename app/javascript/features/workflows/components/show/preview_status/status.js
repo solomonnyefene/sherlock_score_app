@@ -1,14 +1,14 @@
 import React from 'react';
 import size from 'lodash/size';
 
-import {
-  SectionTitle,
-  SectionContent
-} from 'features/workflows/components/show/step';
-import { faPlayCircle } from 'start_up/FontAwesome';
 import Badge from 'components/badge';
 import ButtonWithIcon from 'components/button_with_icon';
 import PayBanner from './pay_banner';
+import {
+  SectionContent,
+  SectionTitle
+} from 'features/workflows/components/show/step';
+import { faPlayCircle } from 'start_up/FontAwesome';
 
 const renderBadge = (alert, isLive) => {
   const type =
@@ -24,13 +24,13 @@ const renderBadge = (alert, isLive) => {
 };
 
 const Status = ({
-  isNewWorkflow,
   isLive,
-  workflow,
-  saveButton,
+  isNewWorkflow,
   onClickLiveButton,
   onSaveWorkflow,
-  premiumChannel
+  premiumChannel,
+  saveButton,
+  workflow
 }) => {
   const SaveButton = saveButton;
 

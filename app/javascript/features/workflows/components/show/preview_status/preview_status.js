@@ -75,9 +75,9 @@ const PreviewStatus = ({
               isNewWorkflow={isNewWorkflow}
               onClickLiveButton={onClickLiveButton}
               onSaveWorkflow={onSaveWorkflow}
+              premiumChannel={premiumChannel}
               saveButton={SaveButton}
               workflow={workflow}
-              premiumChannel={premiumChannel}
             />
           )}
         </div>

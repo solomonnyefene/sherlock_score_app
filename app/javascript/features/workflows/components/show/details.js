@@ -3,11 +3,6 @@ import isNil from 'lodash/isNil';
 import map from 'lodash/map';
 import some from 'lodash/some';
 import { Link } from 'react-router-dom';
-import {
-  faPlayCircle,
-  faPauseCircle,
-  faChevronDown
-} from 'start_up/FontAwesome';
 import { useBoolean, useInput } from 'react-hanger';
 
 import * as Triggers from 'features/workflows/components/show/trigger/index';
@@ -26,8 +21,13 @@ import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
 import loadSteps from './helpers/load_steps';
 import styles from './details.module.scss';
-import { track } from 'util/track';
+import {
+  faPlayCircle,
+  faPauseCircle,
+  faChevronDown
+} from 'start_up/FontAwesome';
 import { injectStores } from 'lib/stores';
+import { track } from 'util/track';
 
 const STEPS = [
   {
