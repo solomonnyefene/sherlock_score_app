@@ -19,6 +19,7 @@ RSpec.describe AlertSubjects do
       score_id: score.id
     }
   end
+  let(:trait) { fixtures.user_trait('foo') }
   let(:instance) { described_class.new(alert: alert) }
 
   describe '#all' do
@@ -43,16 +44,16 @@ RSpec.describe AlertSubjects do
     end
 
     describe 'with custom display traits' do
-      let(:display_traits) { %i(user_trait_1) }
+      let(:display_traits) { ["user_trait_#{trait.id}"] }
 
       it 'includes the default display traits' do
         expect(subject.first).to eq(
           {
-            id: 1,
+            foo: 'Unknown',
             group_id: 2,
+            id: 1,
             name: 'Example user 1',
             score_change: 0.111,
-            user_trait_1: 'Unknown'
           }
         )
       end

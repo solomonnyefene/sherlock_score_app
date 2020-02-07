@@ -3,31 +3,38 @@
 require 'rails_helper'
 
 RSpec.describe Alerts::Query do
+  let(:alert) { create :alert, alert_params }
+  let(:alert_params) { default_alert_params }
+  let(:connection_authorization) do
+    create :connection_authorization, product: product, integration: 'slack'
+  end
+  let(:default_alert_params) do
+    {
+      channel: 'slack',
+      connection_authorization: connection_authorization,
+      custom_filter: {
+        operands: [{ type: 'event', event: 'visited_site' }],
+        type: 'and'
+      },
+      filter_type: 'custom',
+      frequency: 'realtime',
+      product: product,
+      scope: scope,
+      score: score
+    }
+  end
+  let(:product) { create :product }
+  let(:profile) { fixtures.profile(score.id) }
   let(:query) { described_class.new(alert: alert, ids: subject_ids) }
+  let(:score) { create :score, product: product }
+  let(:segment) { create :segment, product: product, score: score }
+  let(:subject_ids) { [1] }
 
   describe '#run' do
-    let(:connection_authorization) do
-      create :connection_authorization, product: product, integration: 'slack'
-    end
-    let(:product) { create :product }
-    let(:profile) { fixtures.profile(score.id) }
-    let(:score) { create :score, product: product }
-
     subject { query.run }
 
-    describe 'with a Segment alert' do
-      let(:subject_ids) { [1] }
-      let(:alert) do
-        create :alert,
-               channel: 'slack',
-               connection_authorization: connection_authorization,
-               frequency: 'realtime',
-               product: product,
-               scope: 'user',
-               score: score,
-               segment: segment
-      end
-      let(:segment) { create :segment, product: product, score: score }
+    describe 'with a user scoped alert' do
+      let(:scope) { 'user' }
 
       describe 'when there are no users matching' do
         let(:subject_ids) { [] }
@@ -36,6 +43,7 @@ RSpec.describe Alerts::Query do
       end
 
       describe 'when a user matches the alert' do
+        let!(:custom_trait) { user.traits(hubspot_id: 1, hubspot_owner_id: 1) }
         let!(:user) { fixtures.user('1', 1).profiles(profile) }
 
         it 'sends 1 alert' do
@@ -43,8 +51,8 @@ RSpec.describe Alerts::Query do
             email: nil,
             group_id: nil,
             group_name: nil,
-            hubspot_id: nil,
-            hubspot_owner_id: nil,
+            hubspot_id: "1",
+            hubspot_owner_id: "1",
             id: 1,
             name: nil,
             score: nil,
@@ -52,36 +60,29 @@ RSpec.describe Alerts::Query do
             tracking_id: '1'
           }]
         end
+
+        describe 'and has a custom trait' do
+          let!(:custom_trait) { user.traits(foo: 1) }
+          let!(:trait) { fixtures.user_trait('foo') }
+          let(:alert_params) do
+            default_alert_params.merge(display_traits: ["user_trait_#{trait.id}"])
+          end
+
+          it 'includes the custom trait in the response' do
+            expect(subject.first).to match(hash_including(foo: '1'))
+          end
+        end
       end
     end
 
     describe 'when a group matches the alert' do
       let!(:group) { fixtures.group('1', 1) }
       let!(:user) { fixtures.user('1', 1).profiles(profile).group(group) }
-      let(:alert) { create :alert, alert_params }
-      let(:alert_params) { default_alert_params }
-      let(:default_alert_params) do
-        {
-          channel: 'slack',
-          connection_authorization: connection_authorization,
-          custom_filter: {
-            operands: [{ type: 'event', event: 'visited_site' }],
-            type: 'and'
-          },
-          filter_type: 'custom',
-          frequency: 'realtime',
-          product: product,
-          scope: 'account',
-          score: score
-        }
-      end
-      let(:subject_ids) { [1] }
+      let(:scope) { 'account' }
 
       it 'sends 1 alert' do
         should eq [{
           active_users: 0,
-          hubspot_id: nil,
-          hubspot_owner_id: nil,
           id: 1,
           name: nil,
           score: 0.0,
@@ -99,8 +100,6 @@ RSpec.describe Alerts::Query do
         it 'sends 1 alert' do
           should eq [{
             adoption_rate_recent: 0.0,
-            hubspot_id: nil,
-            hubspot_owner_id: nil,
             id: 1,
             name: nil,
             score: 0.0,

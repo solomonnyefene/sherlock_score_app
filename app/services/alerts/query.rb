@@ -5,9 +5,9 @@ module Alerts
   #           displayed in alerts.
   class Query
     def initialize(alert:, connection: nil, ids:)
+      self.alert = alert
       @activation_alert = alert.activation_alert?
       @connection = connection
-      @display_traits = alert.display_traits || alert.default_display_traits
       @ids = ids
       @new_user_alert = alert.new_user_alert?
       @product = alert.product
@@ -20,17 +20,12 @@ module Alerts
 
       product.query_connection do |connection|
         @connection ||= connection
-        hubspot_id = %(#{scope}_trait_#{hubspot_trait_id(scope)}).to_sym
-        hubspot_owner = %(#{scope}_trait_#{hubspot_owner_id(scope)}).to_sym
-        if scope == 'user'
-          enriched_users
-        else
-          enriched_groups
-        end
-          .map(&:symbolize_keys)
+        enriched_objects
           .map do |record|
-            record[:hubspot_id] = record[hubspot_id]
-            record[:hubspot_owner_id] = record[hubspot_owner]
+            record.keys.select {|r| traits.key?(r.to_sym) }.each do |key|
+              record[traits[key].to_sym] = record[key]
+              record.delete(key)
+            end
             record
           end
       end
@@ -38,22 +33,20 @@ module Alerts
 
     private
 
-    attr_reader :activation_alert, :display_traits, :ids, :new_user_alert,
-                :product, :scope, :score
+    attr_accessor :alert
+    attr_reader :activation_alert, :ids, :new_user_alert, :product, :scope,
+                :score
 
-    def enriched_users
-      query.users(
-        common_attributes.merge(
-          user_id: ids,
-          traits: customer_traits(:user),
-          include: common_include.merge(
-            email: true,
-            # the include is not a typo; it's so we can build a link
-            group_id: display_traits_mask.include?(:group_name) || new_user_alert,
-            group_name: display_traits_mask.include?(:group_name) || new_user_alert
-          )
-        )
-      )
+    def display_traits
+      @display_traits ||= alert.display_traits || alert.default_display_traits
+    end
+
+    def enriched_objects
+      if scope == 'user'
+        enriched_users
+      else
+        enriched_groups
+      end.map(&:symbolize_keys)
     end
 
     def enriched_groups
@@ -65,6 +58,21 @@ module Alerts
             active_user_percentage: display_traits_mask.include?(:active_user_percentage),
             active_users: display_traits_mask.include?(:active_users),
             total_users: display_traits_mask.include?(:total_users)
+          )
+        )
+      )
+    end
+
+    def enriched_users
+      query.users(
+        common_attributes.merge(
+          user_id: ids,
+          traits: customer_traits(:user),
+          include: common_include.merge(
+            email: true,
+            # the include is not a typo; it's so we can build a link
+            group_id: display_traits_mask.include?(:group_name) || new_user_alert,
+            group_name: display_traits_mask.include?(:group_name) || new_user_alert
           )
         )
       )
@@ -107,6 +115,10 @@ module Alerts
       traits
     end
 
+    def display_traits_mask
+      @display_traits_mask ||= display_traits.map { |trait| [trait.to_sym, true] }.to_h
+    end
+
     def hubspot_trait_id(scope)
       result = query.traits(name: 'hubspot_id', scope: scope).first
       result['id'] if result
@@ -127,8 +139,14 @@ module Alerts
       )
     end
 
-    def display_traits_mask
-      @display_traits_mask ||= display_traits.map { |trait| [trait.to_sym, true] }.to_h
+    def traits
+      @traits ||= begin
+                    traits = {}
+                    query.traits(include: { id: true, name: true }, scope: scope).all.each do |trait|
+                      traits["user_trait_#{trait['id']}".to_sym] = trait['name']
+                    end
+                    traits
+                  end
     end
   end
 end

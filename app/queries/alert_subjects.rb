@@ -37,10 +37,17 @@ class AlertSubjects
   attr_accessor :alert, :end_time, :start_time
 
   delegate :product, to: :alert
+  delegate :query, to: :product
   delegate :query_connection, to: :product
+  delegate :scope, to: :alert
 
   def display_traits
-    alert.display_traits || alert.default_display_traits
+    @display_traits ||= begin
+                          alert_traits = alert.display_traits || alert.default_display_traits
+                          default_traits = alert_traits.select { |t| !t.starts_with?("#{scope}_trait") }
+                          scoped_traits = alert_traits.select { |t| t.starts_with?("#{scope}_trait") }
+                          [default_traits, scoped_traits.map { |t| traits_by_id[t.to_sym] }].flatten
+                        end
   end
 
   def example_subjects
@@ -75,6 +82,18 @@ class AlertSubjects
     @traits ||= [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
   end
 
+  def traits_by_id
+    @traits ||= begin
+                  traits = {}
+                  query do |q|
+                    q.traits(include: { id: true, name: true }, scope: scope).all.each do |trait|
+                      next unless trait
+                      traits["#{scope}_trait_#{trait['id']}".to_sym] = trait['name']
+                    end
+                  end
+                  traits
+                end
+  end
   EXAMPLE_USERS = [
     {
       id: 1,

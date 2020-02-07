@@ -18,7 +18,6 @@ import WebhookPreview from './webhook_preview';
 
 export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   const [edit, setEdit] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [jsonPreview, setJsonPreview] = useState({});
   const [loadingRequest, setLoadingRequest] = useState(false);
 
@@ -85,7 +84,6 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   const loadPreview = async newTraits => {
     if (showPreview) {
       setIsError(false);
-      setIsLoading(true);
 
       try {
         const { message } = await fetchPreview(newTraits);
@@ -94,7 +92,6 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
       } catch (error) {
         setIsError(true);
       }
-      setIsLoading(false);
     }
   };
 
@@ -103,6 +100,18 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   useEffect(() => {
     _loadPreview();
   }, [_loadPreview]);
+
+  const fetchTraits = () => {
+    try {
+      traitsStore.traits.loadTraits();
+    } catch (error) {
+      return new Promise(() => {
+        throw new Error(error.message);
+      });
+    }
+  };
+
+  useEffect(() => fetchTraits(), [workflow]);
 
   const getScope = () => {
     const { scope } = workflow;
