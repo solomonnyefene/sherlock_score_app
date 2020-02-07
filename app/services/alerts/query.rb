@@ -102,6 +102,8 @@ module Alerts
                .sort
       hubspot_id = hubspot_trait_id(scope)
       traits.push(hubspot_id) if hubspot_id
+      hubspot_owner_id = hubspot_owner_id(scope)
+      traits.push(hubspot_owner_id) if hubspot_owner_id
       traits
     end
 
