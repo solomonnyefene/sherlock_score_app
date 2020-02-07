@@ -175,51 +175,51 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
 
   const scope = getScope();
 
+  if (!showPreview) {
+    return (
+      <SectionTitle css={{ padding: 32 }}>
+        Almost there! Finish configuring your action.
+      </SectionTitle>
+    );
+  }
+
   return (
-    <>
-      {!showPreview ? (
-        <SectionTitle css={{ padding: 32 }}>
-          Almost there! Finish configuring your action.
-        </SectionTitle>
+    <div>
+      {edit ? (
+        <>
+          <SectionTitle>
+            Webhook payload will include data from these traits:
+          </SectionTitle>
+          <SectionContent>
+            <TraitsPreviewEdit
+              displayTraits={displayTraits()}
+              onChangeTraits={onChangeTraits}
+              scope={scope}
+            />
+          </SectionContent>
+        </>
       ) : (
-        <div>
-          {edit ? (
-            <>
-              <SectionTitle>
-                Webhook payload will include data from these traits:
-              </SectionTitle>
-              <SectionContent>
-                <TraitsPreviewEdit
-                  displayTraits={displayTraits()}
-                  onChangeTraits={onChangeTraits}
-                  scope={scope}
-                />
-              </SectionContent>
-            </>
-          ) : (
-            <>
-              <TitleWrapper>
-                <SectionTitle>Webhook payload preview:</SectionTitle>
-                <SendTest onClick={testRequest}>
-                  {loadingRequest ? 'Loading...' : 'Send a test'}
-                </SendTest>
-              </TitleWrapper>
-              <SectionContent>
-                <WebhookPreview content={jsonPreview} />
-              </SectionContent>
-            </>
-          )}
-          {isEdit && (
-            <EditButton
-              varienty={edit ? 'primary' : 'grey'}
-              onClick={handleButtonClick}
-            >
-              {`${edit ? 'Save' : 'Edit'} fields`}
-            </EditButton>
-          )}
-        </div>
+        <>
+          <TitleWrapper>
+            <SectionTitle>Webhook payload preview:</SectionTitle>
+            <SendTest onClick={testRequest}>
+              {loadingRequest ? 'Loading...' : 'Send a test'}
+            </SendTest>
+          </TitleWrapper>
+          <SectionContent>
+            <WebhookPreview content={jsonPreview} />
+          </SectionContent>
+        </>
       )}
-    </>
+      {isEdit && (
+        <EditButton
+          varienty={edit ? 'primary' : 'grey'}
+          onClick={handleButtonClick}
+        >
+          {`${edit ? 'Save' : 'Edit'} fields`}
+        </EditButton>
+      )}
+    </div>
   );
 };
 
