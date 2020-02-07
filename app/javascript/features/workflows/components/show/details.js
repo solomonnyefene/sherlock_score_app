@@ -82,7 +82,19 @@ const Details = ({
     Action: steps.action.value.key
   });
 
-  const analyticsTrack = name => track(name, getBodyTrack());
+  const trackSpecificSaved = connection => {
+    const specificTitle = 'Workflow saved';
+    const specificPayload = { Type: titleize(connection) };
+
+    track(specificTitle, specificPayload);
+  };
+
+  const trackAnySaved = connection => {
+    const title = `Workflow saved - ${titleize(connection)}`;
+    const payload = connection === 'slack' ? getBodyTrack() : {};
+
+    track(title, payload);
+  };
 
   const stepProgress = {
     trigger: useBoolean(!isNewWorkflow),
@@ -145,11 +157,9 @@ const Details = ({
       return saveWorkflow(workflowToSave, isNewWorkflow || isNil(toggle))
         .then(genericNotification.success(notification))
         .then(res => {
-          if (isNewWorkflow) {
-            analyticsTrack('Action created');
-          } else {
-            analyticsTrack('Action saved');
-          }
+          trackSpecificSaved(steps.channel.value.key);
+          trackAnySaved(steps.channel.value.key);
+
           return res;
         })
         .catch(genericNotification.error(notification));
@@ -233,7 +243,7 @@ const Details = ({
           !isNewWorkflow && <MoreActionsButton key="more-actions-button" />,
           !isNewWorkflow && !isEdit && (
             <LiveButton
-              analyticsTrack={analyticsTrack}
+              analyticsTrack={track}
               isLive={isLive.value}
               onClick={toggleLive}
             />
@@ -267,7 +277,7 @@ const Details = ({
                 stepProgress={stepProgress.connection}
                 premiumChannel={premiumChannel}
                 showPremium={!isUserPlanAble}
-                analyticsTrack={analyticsTrack}
+                analyticsTrack={track}
               />
               <Action
                 isEdit={isEdit}
@@ -277,7 +287,6 @@ const Details = ({
               />
               <PreviewStatus
                 SaveButton={SaveButton}
-                analyticsTrack={analyticsTrack}
                 isEdit={isEdit}
                 isLive={isLive}
                 isNewWorkflow={isNewWorkflow}
@@ -302,7 +311,7 @@ const ReturnButton = ({ id = null, isEdit, isNewWorkflow }) => (
   </Link>
 );
 
-const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
+const LiveButton = ({ isLive, onClick }) => {
   const props = {
     text: isLive ? 'Pause' : 'Set Live',
     varienty: isLive ? 'outline' : 'second'
@@ -311,10 +320,7 @@ const LiveButton = ({ analyticsTrack, isLive, onClick }) => {
     <Button
       icon={isLive ? faPauseCircle : faPlayCircle}
       key="live"
-      onClick={() => {
-        onClick();
-        analyticsTrack('Action set live');
-      }}
+      onClick={onClick}
       {...props}
     />
   );

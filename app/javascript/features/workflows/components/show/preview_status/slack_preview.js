@@ -60,7 +60,6 @@ export default ({
   const handleButtonClick = () => {
     const { edit } = state;
 
-    analyticsTrack(edit ? 'Alert traits saved' : 'Alert traits edited');
     setState({ edit: !edit });
   };
 

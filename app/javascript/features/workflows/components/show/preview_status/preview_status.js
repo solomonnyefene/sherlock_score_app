@@ -14,7 +14,6 @@ import {
 
 const PreviewStatus = ({
   SaveButton,
-  analyticsTrack,
   isEdit,
   isLive,
   isNewWorkflow,
@@ -34,7 +33,6 @@ const PreviewStatus = ({
   const renderPreview = {
     slack: (
       <Slack
-        analyticsTrack={analyticsTrack}
         isEdit={isEdit}
         isError={isError}
         setIsError={setIsError}
