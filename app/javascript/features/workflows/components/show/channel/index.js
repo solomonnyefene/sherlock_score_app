@@ -76,7 +76,7 @@ export default ({
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge={showPremium && 'premium'}
+          badge={showPremium ? 'premium' : 'none'}
           flow="hubspot"
           icon={<HubspotLogo />}
           title="Hubspot"
@@ -84,7 +84,7 @@ export default ({
           <Hubspot stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge={showPremium && 'premium'}
+          badge={showPremium ? 'premium' : 'none'}
           flow="webhook"
           icon={<WebhookLogo />}
           title="Webhooks"
