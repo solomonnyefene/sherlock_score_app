@@ -98,7 +98,7 @@ class IndexContainer extends React.Component {
     const activation = await fetchActivation({
       activationsStore,
       id,
-      scopeName
+      scope: scopeName
     });
     const isCreate = isEmpty(activation) || isNil(id);
 
@@ -108,7 +108,7 @@ class IndexContainer extends React.Component {
 
     if (!isCreate && !isEmpty(activation)) {
       const operands = isNil(persistedOperands)
-        ? toJS(activations.steps)
+        ? toJS(activation.steps)
         : persistedOperands;
 
       segment.filter_definition = {
@@ -229,9 +229,7 @@ const fetchActivation = async ({ activationsStore, id, scope }) => {
     const existingActivations = await activationsStore.activations.loadActivations(
       id
     );
-    activation = existingActivations.filter(
-      existing => existing.scope === scope
-    );
+    activation = existingActivations.find(existing => existing.scope === scope);
   }
   return activation;
 };
