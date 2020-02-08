@@ -41,9 +41,20 @@ const PremiumBadge = () => (
   />
 );
 
+const componentFor = badge => {
+  switch (badge) {
+    case 'premium':
+      return <PremiumBadge />;
+    case 'coming-soon':
+      return <ComingSoonBadge />;
+    default:
+      return null;
+  }
+};
+
 export default ({ badge, description, icon, onSelect, selected, title }) => (
   <div css={{ position: 'relative' }}>
-    {badge && (badge === 'premium' ? <PremiumBadge /> : <ComingSoonBadge />)}
+    {componentFor(badge)}
     <a
       className={classnames(styles.container, {
         [styles.selected]: selected,
