@@ -54,6 +54,7 @@ const Details = ({
   isEdit = false,
   saveWorkflow,
   scoresStore,
+  traitsStore,
   workflow
 }) => {
   const [user, setUser] = React.useState({ currentPlan: null });
@@ -72,7 +73,7 @@ const Details = ({
 
   const isLive = useBoolean(workflow && workflow.alert.live && !isNewWorkflow);
 
-  const steps = loadSteps(workflow, scoresStore);
+  const steps = loadSteps(workflow, scoresStore, traitsStore);
 
   const getBodyTrack = () => ({
     'Action name': workflowTitle.value,
@@ -429,7 +430,8 @@ const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
 
 const stores = {
   currentUserStore: 'currentUserStore',
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
+  traitsStore: 'traitsStore'
 };
 
 export default injectStores(stores)(Details);

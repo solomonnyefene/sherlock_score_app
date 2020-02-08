@@ -3,7 +3,6 @@ import includes from 'lodash/includes';
 import keyBy from 'lodash/keyBy';
 import { useStateful } from 'react-hanger';
 
-import traitsStore from '../../../../traits/stores/traits';
 import { COMPARE_TO_OPTIONS } from 'features/filters/components/edit/trend_editor';
 import {
   DEFAULT_GROUP_TRAITS,
@@ -11,7 +10,7 @@ import {
   DISPLAY_TRAITS
 } from '../../../constants';
 
-export default (workflow, scoresStore) => {
+export default (workflow, scoresStore, traitsStore) => {
   workflow = workflow || { alert: {}, target: { detail: {} } };
 
   const initialScoreProfile =
@@ -79,15 +78,26 @@ export default (workflow, scoresStore) => {
       const defaultTraits = filter(allTraits, ({ value }) =>
         includes(display_traits, value)
       );
-      const customTraits = filter(
-        items,
-        ({ id, scope: itemScope }) =>
-          itemScope === scope &&
-          includes(display_traits, `${scope}_trait_${id}`)
-      ).map(({ id, name }) => ({
-        value: `${scope}_trait_${id}`,
-        label: name
-      }));
+      let customTraits;
+      if (items.length > 0) {
+        customTraits = filter(
+          items,
+          ({ id, scope: itemScope }) =>
+            itemScope === scope &&
+            includes(display_traits, `${scope}_trait_${id}`)
+        ).map(({ id, name }) => ({
+          value: `${scope}_trait_${id}`,
+          label: name
+        }));
+      } else {
+        const allTraitValues = allTraits.map(t => t.value);
+        customTraits = display_traits
+          .filter(trait => !allTraitValues.includes(trait))
+          .map(trait => ({
+            label: trait,
+            value: trait
+          }));
+      }
 
       return [...customTraits, ...defaultTraits];
     }
