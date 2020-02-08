@@ -4,6 +4,7 @@ import Details from 'features/workflows/components/show/details';
 import Subheading from 'components/subheading';
 import api from 'api';
 import isEmpty from 'lodash/isEmpty';
+import traitsStore from '../../../traits/stores/traits';
 import useFetch, { method } from 'util/hooks/use_fetch';
 import { track } from 'util/track';
 import { workflowsPath } from 'features/workflows/routes/helpers';
@@ -16,6 +17,14 @@ export default ({ id, history, location }) => {
     method: method.GET,
     url: workflowsPath(id)
   });
+
+  const [traitsLoaded, setTraitsLoaded] = React.useState(false);
+  React.useEffect(() => {
+    (async () => {
+      await traitsStore.traits.loadTraits();
+      setTraitsLoaded(true);
+    })();
+  }, [id]);
 
   const deleteWorkflow = async id => {
     await api.delete(workflowsPath(id));
@@ -56,7 +65,7 @@ export default ({ id, history, location }) => {
     );
   }
 
-  if (isLoading) return null;
+  if (isLoading && !traitsLoaded) return null;
 
   if (isError) return <WorkflowNotFound />;
 

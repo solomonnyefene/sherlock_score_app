@@ -11,7 +11,6 @@ import api from 'api';
 import Button from 'components/button_with_icon';
 import Notification from 'components/notification';
 import TraitsPreviewEdit from './traits_preview_edit';
-import traitsStore from '../../../../traits/stores/traits';
 import WebhookPreview from './webhook_preview';
 
 export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
@@ -98,18 +97,6 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
   useEffect(() => {
     _loadPreview();
   }, [_loadPreview]);
-
-  const fetchTraits = () => {
-    try {
-      traitsStore.traits.loadTraits();
-    } catch (error) {
-      return new Promise(() => {
-        throw new Error(error.message);
-      });
-    }
-  };
-
-  useEffect(() => fetchTraits(), [workflow]);
 
   const getScope = () => {
     const { scope } = workflow;

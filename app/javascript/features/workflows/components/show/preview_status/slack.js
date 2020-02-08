@@ -6,7 +6,6 @@ import to from 'util/to';
 import SlackMessagePreview from './slack_preview';
 import api from 'api';
 import equal from 'deep-equal';
-import traitsStore from '../../../../traits/stores/traits';
 import { DISPLAY_TRAITS } from '../../../constants';
 import {
   SectionContent,
@@ -133,16 +132,6 @@ export default class SlackPreview extends React.Component {
     }
   }
 
-  fetchTraits() {
-    try {
-      traitsStore.traits.loadTraits();
-    } catch (error) {
-      return new Promise(() => {
-        throw new Error(error.message);
-      });
-    }
-  }
-
   getDisplayTraits() {
     const { stepData } = this.props;
 
@@ -191,7 +180,6 @@ export default class SlackPreview extends React.Component {
 
   componentDidMount() {
     this.loadPreview();
-    this.fetchTraits();
   }
 
   componentDidUpdate(nextProps) {
