@@ -89,7 +89,7 @@ class EventList extends React.Component {
   //
   // Returns null
   _handleSearch = debounce(q => {
-    fetchEvents(this.props.score.id, q).then(events => {
+    fetchEvents({ scoreId: this.props.score.id, q }).then(events => {
       this.setState({ events });
     });
   }, 400);
