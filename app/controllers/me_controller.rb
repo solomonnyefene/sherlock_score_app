@@ -8,7 +8,8 @@ class MeController < AuthenticatedController
       success: true,
       data: {
         currentUser: current_user,
-        currentPlan: current_user.accounts.first.subscription[:stripe_plan_id]
+        currentPlan: current_user.accounts.first.subscription[:stripe_plan_id],
+        productIds: current_user.products.map(&:id)
       }
     }, status: 200
   end
