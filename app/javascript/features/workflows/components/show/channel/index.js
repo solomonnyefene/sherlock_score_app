@@ -32,7 +32,7 @@ export default ({
     };
     stepData.setValue(newStepData);
 
-    analyticsTrack(`Workflow selected - ${titleize(channelName)}`);
+    analyticsTrack(`Action selected - ${titleize(channelName)}`);
 
     switch (channelName) {
       case 'slack':

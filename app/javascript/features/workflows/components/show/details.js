@@ -27,6 +27,7 @@ import {
   faChevronDown
 } from 'start_up/FontAwesome';
 import { injectStores } from 'lib/stores';
+import { titleize } from 'util/format';
 import { track } from 'util/track';
 
 const STEPS = [
@@ -83,14 +84,14 @@ const Details = ({
   });
 
   const trackSpecificSaved = connection => {
-    const specificTitle = 'Workflow saved';
+    const specificTitle = 'Action saved';
     const specificPayload = { Type: titleize(connection) };
 
     track(specificTitle, specificPayload);
   };
 
   const trackAnySaved = connection => {
-    const title = `Workflow saved - ${titleize(connection)}`;
+    const title = `Action saved - ${titleize(connection)}`;
     const payload = connection === 'slack' ? getBodyTrack() : {};
 
     track(title, payload);
