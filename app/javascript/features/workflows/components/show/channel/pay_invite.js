@@ -11,9 +11,9 @@ import { ExternalLink } from '../../../../../components/external_link';
 export default () => (
   <Container>
     <Content>
-      <Title>Automate your work and achieve more with premium workflows</Title>
+      <Title>Automate your work and achieve more with premium actions</Title>
       <Body css={{ marginBottom: 30 }}>
-        Premium workflows available in <strong>Mycroft</strong> and higher plans
+        Premium actions available in <strong>Mycroft</strong> and higher plans
       </Body>
       <Link to="/my-account/plans">
         <Button

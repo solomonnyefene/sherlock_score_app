@@ -9,7 +9,7 @@ import SlackLogo from 'features/alerts/assets/slack';
 import Subheading from 'components/subheading';
 import WebhookLogo from 'features/workflows/assets/webhook';
 
-const WorkflowCard = ({
+const ActionCard = ({
   action,
   connection,
   id,
@@ -74,7 +74,7 @@ const WorkflowCard = ({
   );
 };
 
-WorkflowCard.propTypes = {
+ActionCard.propTypes = {
   action: PropTypes.string.isRequired,
   connection: PropTypes.string.isRequired,
   id: PropTypes.number.isRequired,
@@ -84,7 +84,7 @@ WorkflowCard.propTypes = {
   trigger: PropTypes.string.isRequired
 };
 
-WorkflowCard.defaultProps = {
+ActionCard.defaultProps = {
   onClickDeleteItem: () => {}
 };
 
@@ -182,4 +182,4 @@ const InfoTitle = props => (
 
 const InfoText = props => <Subheading css={{ margin: 0 }} {...props} />;
 
-export default WorkflowCard;
+export default ActionCard;

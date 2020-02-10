@@ -13,7 +13,7 @@ import Notification from 'components/notification';
 import TraitsPreviewEdit from './traits_preview_edit';
 import WebhookPreview from './webhook_preview';
 
-export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
+export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
   const [edit, setEdit] = useState(false);
   const [jsonPreview, setJsonPreview] = useState({});
   const [loadingRequest, setLoadingRequest] = useState(false);
@@ -53,7 +53,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     return {
       workflow: {
         alert: {
-          ...workflow,
+          ...action,
           display_traits,
           frequency: 'realtime',
           name: 'Preview Action',
@@ -98,8 +98,20 @@ export default ({ isEdit, setIsError, stepData, showPreview, workflow }) => {
     _loadPreview();
   }, [_loadPreview]);
 
+  const fetchTraits = () => {
+    try {
+      traitsStore.traits.loadTraits();
+    } catch (error) {
+      return new Promise(() => {
+        throw new Error(error.message);
+      });
+    }
+  };
+
+  useEffect(() => fetchTraits(), [action]);
+
   const getScope = () => {
-    const { scope } = workflow;
+    const { scope } = action;
     const { trigger } = stepData;
 
     return (

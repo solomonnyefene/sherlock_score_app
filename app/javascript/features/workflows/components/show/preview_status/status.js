@@ -24,13 +24,13 @@ const renderBadge = (alert, isLive) => {
 };
 
 const Status = ({
+  action,
   isLive,
-  isNewWorkflow,
+  isNewAction,
   onClickLiveButton,
-  onSaveWorkflow,
+  onSaveAction,
   premiumChannel,
-  saveButton,
-  workflow
+  saveButton
 }) => {
   const SaveButton = saveButton;
 
@@ -38,12 +38,12 @@ const Status = ({
 
   const handleSaveLink = async e => {
     e.preventDefault();
-    await onSaveWorkflow(false);
+    await onSaveAction(false);
   };
 
   return (
     <Container>
-      {isNewWorkflow ? (
+      {isNewAction ? (
         <>
           <SectionTitle>Status</SectionTitle>
           <Text>
@@ -69,7 +69,7 @@ const Status = ({
           <SectionContent>
             <StatusWrapper>
               <StatusTitle>This action is currently</StatusTitle>
-              {renderBadge(workflow, isLive)}
+              {renderBadge(action, isLive)}
             </StatusWrapper>
             <Text>
               When you save it, the action will be updated to reflect your

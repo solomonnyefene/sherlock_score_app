@@ -5,17 +5,17 @@ import { withRouter } from 'react-router-dom';
 
 import Index from '../../components/index';
 import api from 'api';
-import { workflowsPath } from 'features/workflows/routes/helpers';
+import { actionsPath } from 'features/workflows/routes/helpers';
 import { track } from 'util/track';
 
 const stores = {
-  workflowsStore: 'workflowsStore'
+  actionsStore: 'actionsStore'
 };
 
 @withRouter
 @injectStores(stores)
 @observer
-class Workflows extends React.Component {
+class Actions extends React.Component {
   constructor(props) {
     super(props);
   }
@@ -26,45 +26,45 @@ class Workflows extends React.Component {
   }
 
   fetchData = () => {
-    const { workflowsStore } = this.props;
+    const { actionsStore } = this.props;
 
-    return workflowsStore.workflows
-      .loadWorkflows()
+    return actionsStore.actions
+      .loadActions()
       .then()
       .catch();
   };
 
-  getBodyTrack = workflow => ({
-    'Action name': workflow.name,
-    'Delivery type': workflow.channel.type,
-    'Action type': workflow.trigger.type,
-    Frequency: workflow.frequency.type
+  getBodyTrack = action => ({
+    'Action name': action.name,
+    'Delivery type': action.channel.type,
+    'Action type': action.trigger.type,
+    Frequency: action.frequency.type
   });
 
-  deleteWorkflow = workflow => id => {
-    const { workflowsStore } = this.props;
+  deleteAction = action => id => {
+    const { actionsStore } = this.props;
 
     return api
-      .delete(workflowsPath(id))
-      .then(() => workflowsStore.workflows.loadWorkflows())
+      .delete(actionsPath(id))
+      .then(() => actionsStore.actions.loadActions())
       .then(() => {
-        const bodyTrack = this.getBodyTrack(workflow);
+        const bodyTrack = this.getBodyTrack(action);
         track('Action deleted', bodyTrack);
       });
   };
 
   render() {
-    const { workflowsStore } = this.props;
-    const { syncing: loading, items: workflows } = workflowsStore.workflows;
+    const { actionsStore } = this.props;
+    const { syncing: loading, items: actions } = actionsStore.actions;
 
     return (
       <Index
-        deleteWorkflow={this.deleteWorkflow}
+        deleteAction={this.deleteAction}
         loading={loading}
-        workflows={workflows || []}
+        actions={actions || []}
       />
     );
   }
 }
 
-export default Workflows;
+export default Actions;

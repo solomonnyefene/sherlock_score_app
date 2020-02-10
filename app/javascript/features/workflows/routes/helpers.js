@@ -13,5 +13,5 @@ export const slackOauthPath = () =>
   `/app/products/${currentProductStore.id}/slack/channels`;
 export const webhookTestPath = () =>
   `/app/products/${currentProductStore.id}/webhook_preview`;
-export const workflowsPath = (id = '') =>
+export const actionsPath = (id = '') =>
   `/app/products/${currentProductStore.id}/workflows${id && '/' + id}`;

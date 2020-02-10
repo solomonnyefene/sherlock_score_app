@@ -16,13 +16,13 @@ const PreviewStatus = ({
   SaveButton,
   isEdit,
   isLive,
-  isNewWorkflow,
+  isNewAction,
   onClickLiveButton,
-  onSaveWorkflow,
+  onSaveAction,
   stepData,
   stepProgress,
   premiumChannel,
-  workflow
+  action
 }) => {
   const [isError, setIsError] = useState(false);
 
@@ -38,7 +38,7 @@ const PreviewStatus = ({
         setIsError={setIsError}
         showPreview={hasPreview}
         stepData={stepData}
-        workflow={workflow}
+        action={action}
       />
     ),
     hubspot: (
@@ -56,7 +56,7 @@ const PreviewStatus = ({
         setIsError={setIsError}
         showPreview={hasPreview}
         stepData={stepData}
-        workflow={workflow}
+        action={action}
       />
     )
   };
@@ -66,16 +66,20 @@ const PreviewStatus = ({
       <StepBoxHeader title="Preview & Status" number={4} done={hasPreview} />
       <Section>
         <div className={styles.sections}>
+          {console.log(
+            '~: stepData.channel.value.key',
+            stepData.channel.value.key
+          )}
           {renderPreview[stepData.channel.value.key]}
           {hasPreview && !isError && (
             <Status
               isLive={isLive}
-              isNewWorkflow={isNewWorkflow}
+              isNewAction={isNewAction}
               onClickLiveButton={onClickLiveButton}
-              onSaveWorkflow={onSaveWorkflow}
+              onSaveAction={onSaveAction}
               premiumChannel={premiumChannel}
               saveButton={SaveButton}
-              workflow={workflow}
+              action={action}
             />
           )}
         </div>

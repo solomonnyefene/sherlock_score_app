@@ -22,8 +22,8 @@ export default class SlackPreview extends React.Component {
 
   getScope() {
     const {
-      stepData: { trigger },
-      workflow: { scope }
+      action: { scope },
+      stepData: { trigger }
     } = this.props;
 
     return (
@@ -51,7 +51,7 @@ export default class SlackPreview extends React.Component {
   }
 
   getPayload(newTraits) {
-    const { workflow = {}, stepData, workflowTitle = {} } = this.props;
+    const { action = {}, stepData, actionTitle = {} } = this.props;
 
     let {
       channel: {
@@ -79,10 +79,10 @@ export default class SlackPreview extends React.Component {
     return {
       workflow: {
         alert: {
-          ...workflow,
+          ...action,
           display_traits,
           frequency,
-          name: workflowTitle.value || 'Preview Action',
+          name: actionTitle.value || 'Preview Action',
           ...this.getPayloadTrigger(stepData.trigger.value)
         },
         target: {

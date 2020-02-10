@@ -9,11 +9,11 @@ import Title from 'components/title';
 import { numeric } from 'util/format';
 
 @observer
-class WorkflowsCards extends React.Component {
+class ActionsCards extends React.Component {
   static propTypes = {
     state: PropTypes.string,
     onClickDeleteItem: PropTypes.func,
-    workflows: PropTypes.array.isRequired
+    actions: PropTypes.array.isRequired
   };
 
   static defaultProps = {
@@ -21,19 +21,19 @@ class WorkflowsCards extends React.Component {
   };
 
   render() {
-    const { onClickDeleteItem, state, workflows } = this.props;
+    const { onClickDeleteItem, state, actions } = this.props;
 
     if (state === 'loading') {
       return <LoadingTable columns={5} rows={5} />;
     }
 
-    const length = workflows.length;
+    const length = actions.length;
 
     return (
       <>
         <Title css={{ marginBottom: '1rem' }}>{numeric(length)} actions</Title>
         <>
-          {workflows.map(
+          {actions.map(
             ({
               action,
               channel,
@@ -68,4 +68,4 @@ class WorkflowsCards extends React.Component {
   }
 }
 
-export default WorkflowsCards;
+export default ActionsCards;

@@ -7,15 +7,15 @@ import isEmpty from 'lodash/isEmpty';
 import traitsStore from '../../../traits/stores/traits';
 import useFetch, { method } from 'util/hooks/use_fetch';
 import { track } from 'util/track';
-import { workflowsPath } from 'features/workflows/routes/helpers';
+import { actionsPath } from 'features/workflows/routes/helpers';
 
-const WorkflowNotFound = () => <Subheading>Action not found</Subheading>;
+const ActionNotFound = () => <Subheading>Action not found</Subheading>;
 
 export default ({ id, history, location }) => {
-  const [workflow, isLoading, isError] = useFetch({
+  const [action, isLoading, isError] = useFetch({
     condition: () => id !== 'new',
     method: method.GET,
-    url: workflowsPath(id)
+    url: actionsPath(id)
   });
 
   const [traitsLoaded, setTraitsLoaded] = React.useState(false);
@@ -26,22 +26,22 @@ export default ({ id, history, location }) => {
     })();
   }, [id]);
 
-  const deleteWorkflow = async id => {
-    await api.delete(workflowsPath(id));
+  const deleteAction = async id => {
+    await api.delete(actionsPath(id));
     const bodyTrack = {
-      'Action name': workflow.name,
-      'Delivery type': workflow.channel,
-      'Action type': workflow.type,
-      Frequency: workflow.frequency
+      'Action name': action.name,
+      'Delivery type': action.channel,
+      'Action type': action.type,
+      Frequency: action.frequency
     };
 
     track('Action deleted', bodyTrack);
     history.push('/workflows');
   };
 
-  const saveWorkflow = async (newWorkflow, redirect = true) => {
-    const method = newWorkflow.alert.id ? api.put : api.post;
-    const promise = method(workflowsPath(newWorkflow.alert.id), newWorkflow);
+  const saveAction = async (newAction, redirect = true) => {
+    const method = newAction.alert.id ? api.put : api.post;
+    const promise = method(actionsPath(newAction.alert.id), newAction);
 
     return promise.then(res => {
       if ((res || {}).status && res.status !== 200) {
@@ -56,29 +56,29 @@ export default ({ id, history, location }) => {
   if (id === 'new') {
     return (
       <Details
-        deleteWorkflow={deleteWorkflow}
+        deleteAction={deleteAction}
         history={history}
         id={id}
         isEdit
-        saveWorkflow={saveWorkflow}
+        saveAction={saveAction}
       />
     );
   }
 
   if (isLoading && !traitsLoaded) return null;
 
-  if (isError) return <WorkflowNotFound />;
+  if (isError) return <ActionNotFound />;
 
   return (
-    !isEmpty(workflow) && (
+    !isEmpty(action) && (
       <Suspense fallback="Loading...">
         <Details
-          deleteWorkflow={deleteWorkflow}
+          deleteAction={deleteAction}
           history={history}
           id={id}
           isEdit={location.pathname.match(/edit/)}
-          saveWorkflow={saveWorkflow}
-          workflow={workflow}
+          saveAction={saveAction}
+          action={action}
         />
       </Suspense>
     )

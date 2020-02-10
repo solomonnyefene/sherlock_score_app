@@ -1,9 +1,8 @@
 import { action, computed } from 'mobx';
-import { orderBy } from 'lodash';
 import { Collection } from 'lib/stores';
 import currentProductStore from 'features/current_product/store';
 
-class Workflows extends Collection {
+class Actions extends Collection {
   constructor(config = {}) {
     const endpoints = {
       load: `/app/products/${currentProductStore.id}/workflows`
@@ -13,9 +12,9 @@ class Workflows extends Collection {
   }
 
   @action.bound
-  loadWorkflows() {
+  loadActions() {
     return this.load();
   }
 }
 
-export default Workflows;
+export default Actions;

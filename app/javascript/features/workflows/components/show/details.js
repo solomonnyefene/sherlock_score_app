@@ -49,20 +49,20 @@ const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom'];
 
 const Details = ({
   currentUserStore,
-  deleteWorkflow,
+  deleteAction,
   history,
   id,
   isEdit = false,
-  saveWorkflow,
+  saveAction,
   scoresStore,
   traitsStore,
-  workflow
+  action
 }) => {
   const [user, setUser] = React.useState({ currentPlan: null });
   const [showDialog, setShowDialog] = React.useState(false);
   const notification = Notification.useNotification();
-  const isNewWorkflow = id === 'new';
-  const workflowTitle = useInput(workflow ? workflow.alert.name : '');
+  const isNewAction = id === 'new';
+  const actionTitle = useInput(action ? action.alert.name : '');
 
   React.useEffect(() => {
     const startUser = async () => {
@@ -72,12 +72,12 @@ const Details = ({
     startUser();
   }, [currentUserStore]);
 
-  const isLive = useBoolean(workflow && workflow.alert.live && !isNewWorkflow);
+  const isLive = useBoolean(action && action.alert.live && !isNewAction);
 
-  const steps = loadSteps(workflow, scoresStore, traitsStore);
+  const steps = loadSteps(action, scoresStore, traitsStore);
 
   const getBodyTrack = () => ({
-    'Action name': workflowTitle.value,
+    'Action name': actionTitle.value,
     'Delivery type': steps.channel.value.key,
     'Action type': steps.trigger.value.key,
     Action: steps.action.value.key
@@ -98,9 +98,9 @@ const Details = ({
   };
 
   const stepProgress = {
-    trigger: useBoolean(!isNewWorkflow),
-    connection: useBoolean(!isNewWorkflow),
-    action: useBoolean(!isNewWorkflow)
+    trigger: useBoolean(!isNewAction),
+    connection: useBoolean(!isNewAction),
+    action: useBoolean(!isNewAction)
   };
 
   const sidebarItems = STEPS.map(step => ({
@@ -120,25 +120,25 @@ const Details = ({
 
   const anyStepIncomplete = some(stepProgress, step => !step.value);
   const saveDisabled =
-    anyStepIncomplete || !workflowTitle.value || Boolean(premiumChannel);
+    anyStepIncomplete || !actionTitle.value || Boolean(premiumChannel);
 
   let saveError;
   if (anyStepIncomplete) {
     saveError = 'Finish all steps';
-  } else if (!workflowTitle.value) {
+  } else if (!actionTitle.value) {
     saveError = 'Give your action a name';
   }
 
   const save = toggle => {
     const trigger = steps.trigger.value;
     try {
-      const workflowToSave = {
+      const actionToSave = {
         alert: {
           ...normalizeDefault({
             id: id,
-            isNewWorkflow,
+            isNewAction,
             live: toggle ? !isLive.value : isLive.value,
-            title: workflowTitle.value
+            title: actionTitle.value
           }),
           ...normalizeTrigger(steps.trigger.value),
           ...normalizeFrequency(steps.action.value),
@@ -146,7 +146,7 @@ const Details = ({
             scope:
               trigger[trigger.key].scope.value ||
               trigger[trigger.key].scope ||
-              workflow.alert.scope,
+              action.alert.scope,
             traits: steps.traits.value
           })
         },
@@ -155,7 +155,7 @@ const Details = ({
         }
       };
 
-      return saveWorkflow(workflowToSave, isNewWorkflow || isNil(toggle))
+      return saveAction(actionToSave, isNewAction || isNil(toggle))
         .then(genericNotification.success(notification))
         .then(res => {
           trackSpecificSaved(steps.channel.value.key);
@@ -201,7 +201,7 @@ const Details = ({
   };
 
   const pageTitleBadge = () => {
-    if (isNewWorkflow) {
+    if (isNewAction) {
       return { text: 'Draft', type: 'inverted' };
     }
     return isLive.value
@@ -213,7 +213,7 @@ const Details = ({
     isEdit ? (
       <Button
         key="save"
-        children={isNewWorkflow ? 'Save and exit' : 'Save changes'}
+        children={isNewAction ? 'Save and exit' : 'Save changes'}
         varienty="outline"
         disabled={saveDisabled}
         onClick={() => !saveDisabled && save()}
@@ -226,7 +226,7 @@ const Details = ({
     );
 
   const confirmDeleteDialog = () => {
-    deleteWorkflow(id);
+    deleteAction(id);
   };
 
   return (
@@ -241,8 +241,8 @@ const Details = ({
       <PageHeader
         actions={[
           <ReturnButton id={id} isEdit={isEdit} key="return-button" />,
-          !isNewWorkflow && <MoreActionsButton key="more-actions-button" />,
-          !isNewWorkflow && !isEdit && (
+          !isNewAction && <MoreActionsButton key="more-actions-button" />,
+          !isNewAction && !isEdit && (
             <LiveButton
               analyticsTrack={track}
               isLive={isLive.value}
@@ -256,7 +256,7 @@ const Details = ({
             badges={[pageTitleBadge()]}
             editable
             placeholder="Name your action"
-            {...workflowTitle.valueBind}
+            {...actionTitle.valueBind}
           />
         }
       />
@@ -290,13 +290,13 @@ const Details = ({
                 SaveButton={SaveButton}
                 isEdit={isEdit}
                 isLive={isLive}
-                isNewWorkflow={isNewWorkflow}
+                isNewAction={isNewAction}
                 onClickLiveButton={toggleLive}
-                onSaveWorkflow={save}
+                onSaveAction={save}
                 premiumChannel={premiumChannel}
                 stepData={steps}
                 stepProgress={stepProgress}
-                workflow={workflow ? workflow.alert : {}}
+                action={action ? action.alert : {}}
               />
             </>
           )}
@@ -306,8 +306,8 @@ const Details = ({
   );
 };
 
-const ReturnButton = ({ id = null, isEdit, isNewWorkflow }) => (
-  <Link to={`/workflows${isNewWorkflow && id ? '/' + id : ''}`}>
+const ReturnButton = ({ id = null, isEdit, isNewAction }) => (
+  <Link to={`/workflows${isNewAction && id ? '/' + id : ''}`}>
     <Button key="return" text={isEdit ? 'Cancel' : 'Back'} varienty="normal" />
   </Link>
 );
@@ -416,14 +416,14 @@ const normalizeTraits = ({ scope = 'user', traits }) => {
   };
 };
 
-const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
-  const _workflow = {
+const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
+  const _action = {
     live,
     name: name || 'Unnamed action'
   };
 
-  if (!isNewWorkflow) {
-    _workflow.id = id;
+  if (!isNewAction) {
+    _action.id = id;
   }
 
   const schemaValidate = [
@@ -433,7 +433,7 @@ const normalizeDefault = ({ id, isNewWorkflow, live, title: name }) => {
     }
   ];
 
-  return isValid(schemaValidate, _workflow);
+  return isValid(schemaValidate, _action);
 };
 
 const stores = {

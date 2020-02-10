@@ -5,7 +5,6 @@ import { faBookAlt } from '@fortawesome/pro-solid-svg-icons';
 import Body from 'components/body';
 import TitleInfo from './title_info';
 import { SectionTitle } from 'features/workflows/components/show/step';
-import { css } from 'components/styling';
 
 const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
   const { action } = stepData;

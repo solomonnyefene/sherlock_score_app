@@ -11,7 +11,7 @@ import PageHeader from '../../../../components/page_header';
 import PageTitle from '../../../../components/page_title';
 import Subheading from '../../../../components/subheading';
 import Title from '../../../../components/title';
-import WorkflowsCards from './workflows_cards';
+import ActionsCards from './actions_cards';
 import { LABEL_TRIGGER_TYPES } from '../../constants';
 import { css } from '../../../../components/styling';
 import { track } from '../../../../util/track';
@@ -19,25 +19,25 @@ import { track } from '../../../../util/track';
 @observer
 class Index extends React.Component {
   static propTypes = {
-    deleteWorkflow: PropTypes.func,
+    deleteAction: PropTypes.func,
     loading: PropTypes.bool,
-    workflows: PropTypes.array
+    actions: PropTypes.array
   };
 
   state = {
-    deleteWorkflow: noop,
+    deleteAction: noop,
     loading: false,
     showDialog: false,
-    workflows: []
+    actions: []
   };
 
-  mapWorkflows = () => {
-    const { workflows } = this.props;
+  mapActions = () => {
+    const { actions } = this.props;
 
-    const newWorkflows = [...workflows];
-    newWorkflows.sort((a, b) => b.id - a.id);
+    const newActions = [...actions];
+    newActions.sort((a, b) => b.id - a.id);
 
-    return map(newWorkflows, workflow => {
+    return map(newActions, eachAction => {
       const {
         action,
         channel,
@@ -47,7 +47,7 @@ class Index extends React.Component {
         live,
         name,
         score_name
-      } = workflow;
+      } = eachAction;
 
       return {
         action,
@@ -71,33 +71,33 @@ class Index extends React.Component {
     });
   };
 
-  openDeleteDialog = workflow => id => {
+  openDeleteDialog = action => id => {
     this.setState({
       id,
       showDialog: true,
-      workflow
+      action
     });
   };
 
   confirmDeleteDialog = () => {
-    const { id, workflow } = this.state;
-    this.props.deleteWorkflow(workflow)(id);
+    const { id, actions } = this.state;
+    this.props.deleteAction(actions)(id);
     this.setState({
       id: null,
       showDialog: false,
-      workflow: null
+      actions: null
     });
   };
 
   render() {
-    const { loading, workflows } = this.props;
+    const { loading, actions } = this.props;
     const { showDialog } = this.state;
     let state = 'loading';
     switch (true) {
       case loading:
         state = 'loading';
         break;
-      case workflows.length > 0:
+      case actions.length > 0:
         state = 'data-ready';
         break;
       default:
@@ -127,7 +127,7 @@ class Index extends React.Component {
               <NewButton />
             </EmptyContainer>
           ) : (
-            <WorkflowsCards
+            <ActionsCards
               css={css`
                 .tableCard {
                   margin: 0;
@@ -135,7 +135,7 @@ class Index extends React.Component {
               `}
               onClickDeleteItem={this.openDeleteDialog}
               state={state}
-              workflows={this.mapWorkflows()}
+              actions={this.mapActions()}
             />
           )}
         </Container>
