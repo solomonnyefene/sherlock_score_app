@@ -45,13 +45,14 @@ module Targets
     private
 
     attr_accessor :alert, :message
+    delegate :target, to: :alert
 
     def api
       @api ||= Providers::Slack.new(api_credentials)
     end
 
     def api_credentials
-      alert.connection_authorization.credentials
+      target.connection_authorization.credentials
     end
 
     def channel
