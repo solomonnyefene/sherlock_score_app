@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe 'Hubspot::CompanyCards' do
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+
   describe 'GET /hubspot/company_card' do
     let(:url) { '/hubspot/company_card' }
 
@@ -28,6 +30,29 @@ RSpec.describe 'Hubspot::CompanyCards' do
       end
     end
 
+    describe 'when the account doesn\'t match any profile' do
+      let!(:tracked_user) do
+        fixtures
+          .user('test@example.com', 1)
+          .group(group)
+      end
+      let(:group) { fixtures.group('acme') }
+      let(:product) { registered_user.products.first }
+      let(:registered_user) { create :user, :registered }
+      let(:score) { create(:score, name: 'Trial', product: product) }
+
+      before do
+        get url, params: {
+          domain: 'example.com',
+          userEmail: registered_user.email
+        }
+      end
+
+      subject { json[:results] }
+
+      it { should be_empty }
+    end
+
     describe 'with a registered user and a valid email address' do
       let!(:slack_connection) do
         create :connection, active: true, product: product, score: score
@@ -43,7 +68,6 @@ RSpec.describe 'Hubspot::CompanyCards' do
           .events_by_day("visited site" => [0])
       end
       let(:group) { fixtures.group('acme').segment(score.id, segment.id).calculations(profile.id, score: 1) }
-      let(:json) { Oj.load(response.body, symbol_keys: true) }
       let(:product) { registered_user.products.first }
       let(:profile) { fixtures.profile(score.id).weights('visited site' => 1) }
       let(:registered_user) { create :user, :registered }

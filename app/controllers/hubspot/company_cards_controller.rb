@@ -33,7 +33,7 @@ module Hubspot
               .groups(group_id: group_id['group_id'], include: { profile_list: true })
               .first
         return [] unless ids
-        profile_ids = ids['profile_ids'].split(',').map(&:to_i) & active_score_ids
+        profile_ids = ids['profile_ids']&.split(',')&.map(&:to_i) & active_score_ids
         return [] unless profile_ids
         product.scores.where(id: profile_ids).map do |score|
           result = query.groups(
