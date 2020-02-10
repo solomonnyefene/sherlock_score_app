@@ -27,7 +27,7 @@ export default (
         Trigger emails based on engagement, activation, or segments created in
         Sherlock
       </li>
-      <li>Build workflows off key Sherlock metrics</li>
+      <li>Build actions off key Sherlock metrics</li>
     </ul>
     <figure>
       <img src={Hubspot2} />

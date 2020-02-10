@@ -1,0 +1,228 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ActionsList renders the table with data and loading state equal to false 1`] = `
+Array [
+  <Dialog
+    message="Are you sure you want to delete action?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
+  <PageHeader
+    actions={
+      Array [
+        <NewButton />,
+      ]
+    }
+    title={
+      <pagetitle
+        value="Actions"
+      />
+    }
+  />,
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-14i9atc-Container{margin:30px;}",
+      }
+    }
+    data-emotion-css="14i9atc-Container"
+  />,
+  <div
+    className="css-14i9atc-Container"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-vjkf8y .tableCard{margin:0;}",
+        }
+      }
+      data-emotion-css="vjkf8y"
+    />
+    <Cards
+      actions={
+        Array [
+          Object {
+            "action": undefined,
+            "channel": Object {
+              "label": "",
+              "type": "test",
+            },
+            "frequency": Object {
+              "label": "realtime",
+              "type": "realtime",
+            },
+            "id": 1,
+            "live": true,
+            "name": "Test",
+            "scoreName": undefined,
+            "trigger": Object {
+              "label": "Score changes",
+              "type": "score",
+            },
+          },
+        ]
+      }
+      className="css-vjkf8y"
+      onClickDeleteItem={[Function]}
+      state="data-ready"
+    />
+  </div>,
+]
+`;
+
+exports[`ActionsList when loading is true renders the table a loading state 1`] = `
+Array [
+  <Dialog
+    message="Are you sure you want to delete action?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
+  <PageHeader
+    actions={
+      Array [
+        <NewButton />,
+      ]
+    }
+    title={
+      <pagetitle
+        value="Actions"
+      />
+    }
+  />,
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-14i9atc-Container{margin:30px;}",
+      }
+    }
+    data-emotion-css="14i9atc-Container"
+  />,
+  <div
+    className="css-14i9atc-Container"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-vjkf8y .tableCard{margin:0;}",
+        }
+      }
+      data-emotion-css="vjkf8y"
+    />
+    <Cards
+      actions={
+        Array [
+          Object {
+            "action": undefined,
+            "channel": Object {
+              "label": "",
+              "type": "test",
+            },
+            "frequency": Object {
+              "label": "realtime",
+              "type": "realtime",
+            },
+            "id": 1,
+            "live": true,
+            "name": "Test",
+            "scoreName": undefined,
+            "trigger": Object {
+              "label": "Score changes",
+              "type": "score",
+            },
+          },
+        ]
+      }
+      className="css-vjkf8y"
+      onClickDeleteItem={[Function]}
+      state="loading"
+    />
+  </div>,
+]
+`;
+
+exports[`ActionsList when there are no actions renders the empty state 1`] = `
+Array [
+  <Dialog
+    message="Are you sure you want to delete action?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
+  <PageHeader
+    actions={
+      Array [
+        <NewButton />,
+      ]
+    }
+    title={
+      <pagetitle
+        value="Actions"
+      />
+    }
+  />,
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-14i9atc-Container{margin:30px;}",
+      }
+    }
+    data-emotion-css="14i9atc-Container"
+  />,
+  <div
+    className="css-14i9atc-Container"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-18o64jo-EmptyContainer{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;-ms-flex-pack:center;justify-content:center;}",
+        }
+      }
+      data-emotion-css="18o64jo-EmptyContainer"
+    />
+    <div
+      className="css-18o64jo-EmptyContainer"
+    >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-18w7tr5-Title{font-size:20px;line-height:1.2;margin-bottom:8px;margin-top:10px;}",
+          }
+        }
+        data-emotion-css="18w7tr5-Title"
+      />
+      <h1
+        className="css-18w7tr5-Title"
+      >
+        You don't have any actions yet
+      </h1>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-b2jnxf-Index{margin-bottom:2rem;opacity:70%;}",
+          }
+        }
+        data-emotion-css="b2jnxf-Index"
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1ybu8wx-Subheading-Index{font-size:18px;line-height:1.2;margin-bottom:10px;margin-top:15px;margin-bottom:2rem;opacity:70%;}",
+          }
+        }
+        data-emotion-css="1ybu8wx-Subheading-Index"
+      />
+      <h3
+        className="css-1ybu8wx-Subheading-Index"
+      >
+        Get real-time and daily notifications on key events
+      </h3>
+      Link
+    </div>
+  </div>,
+]
+`;

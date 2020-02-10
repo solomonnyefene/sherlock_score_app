@@ -11,7 +11,7 @@ import {
   Step,
   StepFlow,
   StepFlowSwitch
-} from 'features/workflows/components/show/step';
+} from 'features/actions/components/show/step';
 
 export default ({ stepData, stepProgress, isEdit }) => {
   const updateProgress = newFlow => {

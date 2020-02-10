@@ -11,8 +11,8 @@ import ActivityDetails from 'features/activity/containers/show/index';
 import ActivationDetails from 'features/activation/containers/index/activation_details.js';
 import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
-import Workflows from 'features/workflows/containers/index';
-import WorkflowDetails from 'features/workflows/containers/show/details';
+import Actions from 'features/actions/containers/index';
+import ActionDetails from 'features/actions/containers/show/details';
 import EmailsIndex from 'features/emails/containers/index';
 import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
 import EmailModules from 'features/emails/containers/settings/email_modules';
@@ -191,15 +191,15 @@ class Router extends Component {
         <GatekeeperRoute
           condition="workflows"
           exact
-          path="/workflows"
+          path="/actions"
           redirect="/alerts"
-          render={props => <Workflows {...routeProps} {...props} />}
+          render={props => <Actions {...routeProps} {...props} />}
         />
         <GatekeeperRoute
           condition="workflows"
-          path="/workflows/:id"
+          path="/actions/:id"
           render={props => (
-            <WorkflowDetails
+            <ActionDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
               {...routeProps}
@@ -212,7 +212,7 @@ class Router extends Component {
           condition={features => !features.workflows}
           exact
           path="/alerts"
-          redirect="/workflows"
+          redirect="/actions"
         />
         <GatekeeperRoute
           condition={features => !features.workflows}
