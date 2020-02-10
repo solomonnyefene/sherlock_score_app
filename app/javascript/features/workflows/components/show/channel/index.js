@@ -15,13 +15,15 @@ import {
   StepFlowSwitch
 } from 'features/workflows/components/show/step';
 import { getIcon } from '../../../util';
+import { titleize } from 'util/format';
 
 export default ({
   isEdit,
   premiumChannel,
   stepData,
   stepProgress,
-  showPremium
+  showPremium,
+  analyticsTrack
 }) => {
   const updateProgress = channelName => {
     const newStepData = {
@@ -29,6 +31,8 @@ export default ({
       key: channelName
     };
     stepData.setValue(newStepData);
+
+    analyticsTrack(`Action selected - ${titleize(channelName)}`);
 
     switch (channelName) {
       case 'slack':

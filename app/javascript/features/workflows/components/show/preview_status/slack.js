@@ -194,7 +194,7 @@ export default class SlackPreview extends React.Component {
 
   render() {
     const { slackMessage, isLoading } = this.state;
-    const { analyticsTrack, showPreview, isError } = this.props;
+    const { showPreview, isError } = this.props;
 
     const displayTraits = this.getDisplayTraits();
     const scope = this.getScope();
@@ -212,7 +212,6 @@ export default class SlackPreview extends React.Component {
             <SectionContent>
               {slackMessage && slackMessage.message && (
                 <SlackMessagePreview
-                  analyticsTrack={analyticsTrack}
                   displayTraits={displayTraits}
                   isEdit={showEditTraits}
                   message={slackMessage.message}
