@@ -37,7 +37,7 @@ module Connections
       return unless params['email']
       self.api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
       return unless params['email'] =~ EmailRegex::EMAIL_ADDRESS_REGEX
-      self.user = api.find_by_email(params['email'])
+      self.user = api.find_by_email(URI.escape(params['email']))
       return unless user
       tracker = Providers::Sherlock.new(params['api_key'])
       tracker.update_user(params['tracking_id'], traits)
