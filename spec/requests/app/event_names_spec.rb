@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'scores/event_names' do
   let!(:profile) do
-    fixtures.profile(score.id).weights(visited_site: 1)
+    fixtures.profile(score.id).weights(signed_up: 1)
   end
   let!(:score) do
     create(:score, product: product)

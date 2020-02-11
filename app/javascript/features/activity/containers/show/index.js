@@ -220,14 +220,14 @@ export default compose(withRouter)(props => {
     <div className={styles.header}>
       <div className={styles.left}>
         <Selector
-          valueClass={styles.selectorValue}
-          searchable={true}
           onChange={id => {
             setActivityId(id);
             history.push(`/scores/${currentScoreId}/events/${id}`);
           }}
-          value={activityId}
           options={options}
+          searchable
+          value={activityId}
+          valueClass={styles.selectorValue}
         />
       </div>
       <div className={styles.right}>
