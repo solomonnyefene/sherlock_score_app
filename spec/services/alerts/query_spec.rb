@@ -72,6 +72,18 @@ RSpec.describe Alerts::Query do
             expect(subject.first).to match(hash_including(foo: '1'))
           end
         end
+
+        describe 'and defines a Hubspot trait in display traits' do
+          let!(:trait) { fixtures.user_trait('hubspot_owner_id') }
+
+          let(:alert_params) do
+            default_alert_params.merge(display_traits: ["user_trait_#{trait.id}"])
+          end
+
+          it 'removes the duplicate trait in the response' do
+            expect(subject.first).to match(hash_including(hubspot_owner_id: '1'))
+          end
+        end
       end
     end
 

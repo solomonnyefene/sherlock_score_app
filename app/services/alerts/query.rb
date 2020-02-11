@@ -112,7 +112,7 @@ module Alerts
       traits.push(hubspot_id) if hubspot_id
       hubspot_owner_id = hubspot_owner_id(scope)
       traits.push(hubspot_owner_id) if hubspot_owner_id
-      traits
+      traits.uniq
     end
 
     def display_traits_mask
