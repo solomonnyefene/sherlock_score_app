@@ -66,10 +66,6 @@ const PreviewStatus = ({
       <StepBoxHeader title="Preview & Status" number={4} done={hasPreview} />
       <Section>
         <div className={styles.sections}>
-          {console.log(
-            '~: stepData.channel.value.key',
-            stepData.channel.value.key
-          )}
           {renderPreview[stepData.channel.value.key]}
           {hasPreview && !isError && (
             <Status
