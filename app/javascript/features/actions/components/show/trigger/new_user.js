@@ -116,7 +116,7 @@ const NewUsers = ({ stepData }) => {
 
   return (
     <Section>
-      <SectionTitle>Get an alert when:</SectionTitle>
+      <SectionTitle>Trigger an action when:</SectionTitle>
       <SectionContent>
         <BigButtonList
           className={styles.secondRow}

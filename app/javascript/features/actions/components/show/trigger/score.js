@@ -252,7 +252,7 @@ const Score = ({ stepData }) => {
 
   return (
     <Section>
-      <SectionTitle>Get an alert when...</SectionTitle>
+      <SectionTitle>Trigger an action when...</SectionTitle>
       <SectionContent>
         <div className={styles.line}>
           <span>Any </span>
