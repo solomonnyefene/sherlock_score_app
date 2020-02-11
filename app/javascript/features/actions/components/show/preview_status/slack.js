@@ -53,15 +53,15 @@ export default class SlackPreview extends React.Component {
     const { action = {}, stepData, actionTitle = {} } = this.props;
 
     let {
+      action: {
+        value: { key: frequency }
+      },
       channel: {
         value: {
           connectionAuthorizationId: connection_authorization_id,
           key: channel,
           slackChannel: { value: slack_channel_id }
         }
-      },
-      frequency: {
-        value: { key: frequency }
       },
       traits: {
         value: { display }
@@ -71,6 +71,7 @@ export default class SlackPreview extends React.Component {
     if (newTraits) {
       display = newTraits;
     }
+    if (!['daily', 'realtime'].includes(frequency)) frequency = 'realtime';
 
     const scope = this.getScope();
     const display_traits = display[scope] ? map(display[scope], 'value') : null;
