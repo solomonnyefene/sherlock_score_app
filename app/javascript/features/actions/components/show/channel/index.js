@@ -76,11 +76,17 @@ export default ({
       title="Select connection"
     >
       <StepFlowSwitch>
-        <StepFlow flow="slack" title="Slack" icon={<SlackLogo />}>
+        <StepFlow
+          description="Get Slack alerts for key events"
+          flow="slack"
+          icon={<SlackLogo />}
+          title="Slack"
+        >
           <Slack stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
           badge={showPremium ? 'premium' : 'none'}
+          description="Create tasks and update Hubspot"
           flow="hubspot"
           icon={<HubspotLogo />}
           title="Hubspot"
@@ -89,12 +95,14 @@ export default ({
         </StepFlow>
         <StepFlow
           badge={showPremium ? 'premium' : 'none'}
+          description="Unleash your imagination"
           flow="webhook"
           icon={<WebhookLogo />}
           title="Webhooks"
         />
         <StepFlow
           badge="coming-soon"
+          description="Tag users &amp; accounts"
           flow="intercom"
           icon={<IntercomLogo />}
           title="Intercom"
