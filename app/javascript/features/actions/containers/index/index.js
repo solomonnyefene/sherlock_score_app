@@ -22,7 +22,7 @@ class Actions extends React.Component {
 
   componentDidMount() {
     this.fetchData();
-    track('Actions list viewed');
+    track('Actions viewed');
   }
 
   fetchData = () => {
