@@ -10,36 +10,40 @@ module App
       @id = params.require(:id)
 
       product.query do |query|
-        @event = query.events(
-          profile_id: @score.id,
-          event_id: @id,
-          lookback: lookback,
-          include: {
-            id: true,
-            name: true,
-            score: true,
-            weight: true,
-            count: true,
-            user_count: true,
-            group_count: true,
-            avg_times_per_user: true,
-            avg_times_per_group: true,
-            avg_user_score: true,
-            avg_group_score: true
-          }
-        ).first&.symbolize_keys
+        @event = cache(['activity', @score, @id, lookback]) do
+          query.events(
+            profile_id: @score.id,
+            event_id: @id,
+            lookback: lookback,
+            include: {
+              id: true,
+              name: true,
+              score: true,
+              weight: true,
+              count: true,
+              user_count: true,
+              group_count: true,
+              avg_times_per_user: true,
+              avg_times_per_group: true,
+              avg_user_score: true,
+              avg_group_score: true
+            }
+          ).first&.symbolize_keys
+        end
 
-        over_time = query.events_over_time(
-          profile_id: @score.id,
-          event_id: @id,
-          lookback: lookback,
-          include: {
-            days_ago: true,
-            count: true,
-            user_count: true,
-            group_count: true,
-          }
-        ).map(&:symbolize_keys)
+        over_time = cache(['activty_over_time', @score, @id, lookback]) do
+          query.events_over_time(
+            profile_id: @score.id,
+            event_id: @id,
+            lookback: lookback,
+            include: {
+              days_ago: true,
+              count: true,
+              user_count: true,
+              group_count: true,
+            }
+          ).map(&:symbolize_keys)
+        end
 
         @events_over_time = fill_over_time_zeroes(over_time, :count)
         @users_over_time = fill_over_time_zeroes(over_time, :user_count)
@@ -59,12 +63,14 @@ module App
       @id = params.require(:id)
 
       product.query do |query|
-        @adoption_rate_over_time = query.misc.event_adoption_rate_over_time(
-          @score.id,
-          @id,
-          lookback,
-          @score.lookback
-        )
+        @adoption_rate_over_time = cache(['activity/adoption', @score, @id, lookback]) do
+          query.misc.event_adoption_rate_over_time(
+            @score.id,
+            @id,
+            lookback,
+            @score.lookback
+          )
+        end
       end
     end
 
