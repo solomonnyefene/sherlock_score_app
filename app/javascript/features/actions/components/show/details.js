@@ -270,16 +270,16 @@ const Details = ({
             stepData={steps.trigger}
             stepProgress={stepProgress.trigger}
           />
+          <Channel
+            isEdit={isEdit}
+            stepData={steps.channel}
+            stepProgress={stepProgress.connection}
+            premiumChannel={premiumChannel}
+            showPremium={!isUserPlanAble}
+            analyticsTrack={track}
+          />
           {steps.trigger.value.key && (
             <>
-              <Channel
-                isEdit={isEdit}
-                stepData={steps.channel}
-                stepProgress={stepProgress.connection}
-                premiumChannel={premiumChannel}
-                showPremium={!isUserPlanAble}
-                analyticsTrack={track}
-              />
               <Action
                 isEdit={isEdit}
                 selectedConnection={steps.channel.value.key}
