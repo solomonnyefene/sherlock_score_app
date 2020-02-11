@@ -6,6 +6,7 @@ module Connections
 
     def perform(result)
       connection_authorization = ConnectionAuthorization.find(result['connection_authorization_id'])
+      return unless connection_authorization
 
       api = Providers::Appcues.new(connection_authorization.credentials['access_token'])
 
