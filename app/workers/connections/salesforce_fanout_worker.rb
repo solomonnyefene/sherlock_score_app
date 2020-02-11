@@ -8,6 +8,7 @@ module Connections
       result.symbolize_keys!
 
       @connection_authorization = ConnectionAuthorization.find(result[:connection_authorization_id])
+      return unless @connection_authorization
 
       @score = Score.find(result[:score_id])
 
