@@ -26,9 +26,10 @@
     received_data_at: <%= @account.received_data_at.to_i * 1000 %>,
   };
   window.Score.subscription = {
-    status: "<%= @subscription&.status %>",
     last_four: "<%= raw @subscription&.last_four %>",
     paywalled: <%= @subscription&.paywalled? ? "true" : "false" %>,
+    pricingPlanId: <%= raw @subscription&.pricing_plan_id || 'undefined' %>,
+    status: "<%= @subscription&.status %>",
     stripe_plan_id: "<%= raw @subscription&.stripe_plan_id %>",
     trial_end: "<%= raw @subscription&.trial_end&.iso8601 %>"
   };

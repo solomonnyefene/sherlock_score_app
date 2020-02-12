@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+
 import ButtonGroup from 'components/core/button_group';
-import StripeModal from 'modals/stripe_modal';
 import Header from '../components/header';
 import Notice from 'components/core/notice';
-import { fetchPlans } from '../../lib/plans';
+import StripeModal from 'modals/stripe_modal';
 import api from 'api';
+import { fetchPlans } from '../../lib/plans';
 
 /**
  * For new accounts that don't have card information on file, selecting a plan
@@ -13,12 +14,9 @@ import api from 'api';
  * We can then send this card token to our server, where we will create a
  * customer with Stripe. Stripe, in turn, returns a customer ID
  * (`stripe_customer_id`) that we can use to create a subscription with Stripe.
- * Once created, we also store the subscription ID (`stripe_subscription_id`)
- * as well as the subscription item id (`stripe_subscription_item_id`), which
- * refers to the plan (`stripe_plan_id`).
  *
  * For existing accounts, we only need update the subscription item to the new
- * plan ID (`stripe_plan_id`).
+ * plan ID.
  **/
 
 const DEFAULT_ERROR =
@@ -30,12 +28,16 @@ const OPTIONS = [
 ];
 
 const planColors = {
-  Watson: '#4a90e1',
   Mycroft: '#AC59BF',
-  Sherlock: '#E6455A'
+  Sherlock: '#E6455A',
+  Watson: '#4a90e1'
 };
 
-const PlansTab = props => {
+const PlansTab = ({
+  account,
+  headerless,
+  subscription: { pricingPlanId, status = 'trialing' } = {}
+}) => {
   const [selected, setSelected] = useState(OPTIONS[0]);
   const [showModal, setShowModal] = useState(false);
   const [planId, setPlanId] = useState(null);
@@ -51,8 +53,6 @@ const PlansTab = props => {
   }, []);
 
   const upgradePlan = planId => {
-    const { subscription: { status = 'trialing' } = {} } = props;
-
     if (status === 'trialing') {
       openModal(planId);
     } else {
@@ -61,7 +61,6 @@ const PlansTab = props => {
   };
 
   const createCustomer = cardToken => {
-    const { account } = props;
     const params = {
       stripe_card_id: cardToken.id,
       last_four: cardToken.card.last4
@@ -71,19 +70,15 @@ const PlansTab = props => {
   };
 
   const createSubscription = coupon => {
-    const { account } = props;
-
     if (planId) {
       api
         .post(`/accounts/${account.id}/subscription`, {
-          plan_id: planId,
-          coupon: coupon
+          coupon: coupon,
+          plan_id: planId
         })
         .then(({ status }) => {
           if (status === 200) {
-            const plan = plans[selected.key].find(
-              plan => plan.stripe_plan_id === planId
-            );
+            const plan = plans[selected.key].find(plan => plan.id === planId);
             analytics.track('Upgraded to paid', {
               'Plan name': plan.name,
               Interval: plan.period,
@@ -100,8 +95,6 @@ const PlansTab = props => {
   };
 
   const updateSubscription = planId => {
-    const { account } = props;
-
     if (planId) {
       api
         .put(`/accounts/${account.id}/subscription`, {
@@ -152,14 +145,7 @@ const PlansTab = props => {
     );
   };
 
-  const renderTile = ({
-    cost,
-    currentPlanId,
-    features,
-    name,
-    period,
-    stripe_plan_id
-  }) => {
+  const renderTile = ({ cost, currentPlanId, features, id, name, period }) => {
     return (
       <Tile key={name}>
         <PlanName background={planColors[name]}>{name}</PlanName>
@@ -170,12 +156,12 @@ const PlansTab = props => {
             <Feature key={index}>{feature}</Feature>
           ))}
           <li>
-            {currentPlanId === stripe_plan_id ? (
+            {currentPlanId === id ? (
               <PrimaryButton css={{ backgroundColor: '#aaa' }}>
                 Current Plan
               </PrimaryButton>
             ) : (
-              <PrimaryButton onClick={() => upgradePlan(stripe_plan_id)}>
+              <PrimaryButton onClick={() => upgradePlan(id)}>
                 Choose plan
               </PrimaryButton>
             )}
@@ -189,7 +175,7 @@ const PlansTab = props => {
 
   return (
     <>
-      {!props.headerless && <Header />}
+      {!headerless && <Header />}
       <Container>
         <Notice ref={noticeRef} />
         <Center>
@@ -205,7 +191,7 @@ const PlansTab = props => {
           <Tiles>
             {availablePlans.map(plan =>
               renderTile({
-                currentPlanId: props.subscription.stripe_plan_id,
+                currentPlanId: pricingPlanId,
                 ...plan
               })
             )}

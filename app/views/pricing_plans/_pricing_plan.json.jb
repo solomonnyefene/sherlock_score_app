@@ -6,7 +6,7 @@ plan_limits = pricing.plan.plan_limits.map do |limit|
 end
 
 {
-  id: pricing.plan.id,
+  id: pricing.id,
   cost: number_to_currency(pricing.amount, precision: 0),
   features: plan_limits,
   name: pricing.plan.name,
