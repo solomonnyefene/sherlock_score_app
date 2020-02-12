@@ -40,7 +40,7 @@
     "@rails/webpacker": "^4.2.2",
     "@sentry/browser": "^5.12.1",
     "@storybook/addon-a11y": "^5.3.12",
-    "@storybook/addon-actions": "^5.3.12",
+    "@storybook/addon-actions": "^5.3.13",
     "@storybook/addon-info": "^5.3.12",
     "@storybook/addon-knobs": "^5.3.12",
     "@storybook/addon-links": "^5.3.12",
