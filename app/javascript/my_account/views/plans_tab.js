@@ -157,7 +157,14 @@ const PlansTab = props => {
     );
   };
 
-  const renderTile = ({ name, cost, features, period, stripe_plan_id }) => {
+  const renderTile = ({
+    cost,
+    currentPlanId,
+    features,
+    name,
+    period,
+    stripe_plan_id
+  }) => {
     return (
       <Tile key={name}>
         <PlanName background={planColors[name]}>{name}</PlanName>
@@ -168,9 +175,15 @@ const PlansTab = props => {
             <Feature key={index}>{feature}</Feature>
           ))}
           <li>
-            <PrimaryButton onClick={() => upgradePlan(stripe_plan_id)}>
-              Choose plan
-            </PrimaryButton>
+            {currentPlanId === stripe_plan_id ? (
+              <PrimaryButton css={{ backgroundColor: '#aaa' }}>
+                Current Plan
+              </PrimaryButton>
+            ) : (
+              <PrimaryButton onClick={() => upgradePlan(stripe_plan_id)}>
+                Choose plan
+              </PrimaryButton>
+            )}
           </li>
         </Features>
       </Tile>
@@ -194,7 +207,14 @@ const PlansTab = props => {
               onClick={newValue => setSelected(newValue)}
             />
           </ButtonContainer>
-          <Tiles>{tiles.map(tile => renderTile(tile))}</Tiles>
+          <Tiles>
+            {tiles.map(tile =>
+              renderTile({
+                currentPlanId: props.subscription.stripe_plan_id,
+                ...tile
+              })
+            )}
+          </Tiles>
         </Center>
         {showModal && renderModal()}
       </Container>
