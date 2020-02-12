@@ -158,6 +158,7 @@ Rails.application.routes.draw do
     resources :connections, except: %i[new create]
     resources :connection_authorizations, except: %i[new create]
     resources :plans
+    resources :pricing_plans
     resources :segments, except: %i[new create]
     resources :users, except: %i[new create] do
       member do
