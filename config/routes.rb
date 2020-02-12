@@ -153,13 +153,14 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :accounts, except: %i[new create]
-    resources :scores
-    resources :subscriptions, except: %i[new create]
-    resources :connections, except: %i[new create]
     resources :connection_authorizations, except: %i[new create]
+    resources :connections, except: %i[new create]
+    resources :plan_licenses
     resources :plans
     resources :pricing_plans
+    resources :scores
     resources :segments, except: %i[new create]
+    resources :subscriptions, except: %i[new create]
     resources :users, except: %i[new create] do
       member do
         get 'impersonate'

@@ -6,6 +6,7 @@
 #         structures, eg. annual or monthly.
 class PricingPlan < ApplicationRecord
   belongs_to :plan
+  has_many :plan_licenses, dependent: :destroy
 
   validates :amount_in_cents,
             presence: true,

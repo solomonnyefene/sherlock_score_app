@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_24_045818) do
+ActiveRecord::Schema.define(version: 2020_02_12_022755) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -146,6 +146,17 @@ ActiveRecord::Schema.define(version: 2020_01_24_045818) do
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
+  create_table "plan_licenses", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+    t.bigint "pricing_plan_id", null: false
+    t.integer "threshold"
+    t.string "name"
+    t.string "stripe_plan_id"
+    t.string "unit_price_in_cents"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["pricing_plan_id"], name: "index_plan_licenses_on_pricing_plan_id"
+  end
+
   create_table "plan_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "name", default: 0, null: false
     t.integer "value"
@@ -231,7 +242,7 @@ ActiveRecord::Schema.define(version: 2020_01_24_045818) do
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
   end
 
-  create_table "targets", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "targets", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.string "name", null: false
     t.json "detail"
     t.bigint "alert_id", null: false
@@ -288,6 +299,7 @@ ActiveRecord::Schema.define(version: 2020_01_24_045818) do
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id"
+  add_foreign_key "plan_licenses", "pricing_plans"
   add_foreign_key "pricing_plans", "plans"
   add_foreign_key "targets", "alerts"
   add_foreign_key "targets", "connection_authorizations"
