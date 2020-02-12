@@ -7,4 +7,8 @@ class Plan < ApplicationRecord
   has_many :plan_limits, dependent: :destroy
 
   validates :name, presence: true, uniqueness: { case_sensitive: true }
+
+  def live?
+    live_at.present?
+  end
 end

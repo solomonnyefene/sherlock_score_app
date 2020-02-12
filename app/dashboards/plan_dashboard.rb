@@ -10,6 +10,7 @@ class PlanDashboard < Administrate::BaseDashboard
   ATTRIBUTE_TYPES = {
     id: Field::Number,
     name: Field::String,
+    live_at: Field::DateTime,
     created_at: Field::DateTime,
     updated_at: Field::DateTime,
   }.freeze
@@ -22,6 +23,7 @@ class PlanDashboard < Administrate::BaseDashboard
   COLLECTION_ATTRIBUTES = [
     :id,
     :name,
+    :live_at,
     :created_at,
     :updated_at,
   ].freeze
@@ -31,6 +33,7 @@ class PlanDashboard < Administrate::BaseDashboard
   SHOW_PAGE_ATTRIBUTES = [
     :id,
     :name,
+    :live_at,
     :created_at,
     :updated_at,
   ].freeze
@@ -40,6 +43,7 @@ class PlanDashboard < Administrate::BaseDashboard
   # on the model's form (`new` and `edit`) pages.
   FORM_ATTRIBUTES = [
     :name,
+    :live_at
   ].freeze
 
   # Overwrite this method to customize how plans are displayed

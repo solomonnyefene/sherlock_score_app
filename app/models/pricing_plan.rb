@@ -21,6 +21,7 @@ class PricingPlan < ApplicationRecord
 
   validates :stripe_plan_id, presence: true, uniqueness: { case_sensitive: true }
 
+  scope :live, -> { includes(:plan).where.not(plans: { live_at: nil }) }
   scope :annual, -> { where(interval: 'year').includes(plan: :plan_limits) }
   scope :monthly, -> { where(interval: 'month').includes(plan: :plan_limits) }
 
