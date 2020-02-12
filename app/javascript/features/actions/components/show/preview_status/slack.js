@@ -149,7 +149,7 @@ export default class SlackPreview extends React.Component {
     const { isEdit, stepData } = this.props;
 
     const isRealTime =
-      stepData.frequency && stepData.frequency.value.key === 'realtime';
+      stepData.action && stepData.action.value.key === 'realtime';
 
     return isEdit && isRealTime;
   }
