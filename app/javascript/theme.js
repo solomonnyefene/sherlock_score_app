@@ -1,10 +1,13 @@
 const namedColors = {
   black15: '#ddd',
+  congressBlue: '#043a93',
   grayMidnight: '#4d556a',
   lemon: '#f2e335',
   orangeWhite: '#fefeef',
+  rangoonGreen: '#1c1b16',
   sherlockYellow: '#fce000',
   silverChalice: '#acacac',
+  thunderbird: '#b12f17',
   whisper: '#f9f9fc',
   white: '#fff'
 };
@@ -23,6 +26,11 @@ export default {
     darkText: namedColors.grayMidnight,
     inactiveBackground: namedColors.whisper,
     invertedText: namedColors.white,
-    lightText: namedColors.silverChalice
+    lightText: namedColors.silverChalice,
+    planBackgrounds: [
+      namedColors.congressBlue,
+      namedColors.thunderbird,
+      namedColors.rangoonGreen
+    ]
   }
 };
