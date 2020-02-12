@@ -90,6 +90,21 @@ RSpec.describe Providers::Hubspot::CheckSetup do
           )
         subject
       end
+
+      describe 'and a score_name containing invalid characters' do
+        let(:score_name) { 'Example+-' }
+
+        it 'removes the invalid characters' do
+          expect(client)
+            .to receive(:create_company_property)
+            .with(
+              display_name: 'Activation Rate (Example+-)',
+              name: "example_activation",
+              type: :number
+            )
+          subject
+        end
+      end
     end
   end
 end

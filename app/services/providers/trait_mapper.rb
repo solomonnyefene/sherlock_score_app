@@ -52,7 +52,7 @@ module Providers
           }
         ].map do |trait|
           trait[:display_name] = "#{trait[:display_name]} (#{score_name})"
-          trait[:name] = [prefix, trait[:name]].join('_')
+          trait[:name] = [prefix.downcase.gsub(/[^a-z0-9_]+/, ''), trait[:name]].join('_')
           trait
         end
       end
