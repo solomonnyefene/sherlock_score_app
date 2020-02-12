@@ -29,15 +29,6 @@ const OPTIONS = [
   { key: 'annual', name: 'Annually' }
 ];
 
-const mrr = {
-  watson_monthly: 129,
-  mycroft_monthly: 199,
-  sherlock_monthly: 599,
-  watson_annual: 99,
-  mycroft_annual: 149,
-  sherlock_annual: 399
-};
-
 const planColors = {
   Watson: '#4a90e1',
   Mycroft: '#AC59BF',
@@ -90,9 +81,13 @@ const PlansTab = props => {
         })
         .then(({ status }) => {
           if (status === 200) {
+            const plan = plans[selected.key].find(
+              plan => plan.stripe_plan_id === planId
+            );
             analytics.track('Upgraded to paid', {
-              'Plan name': planId,
-              MRR: mrr[planId]
+              'Plan name': plan.name,
+              Interval: plan.period,
+              MRR: plan.cost
             });
             renderSuccess('Account updated!');
             setTimeout(() => window.location.reload(), 1000); // :(
@@ -190,7 +185,7 @@ const PlansTab = props => {
     );
   };
 
-  const tiles = plans[selected.key];
+  const availablePlans = plans[selected.key];
 
   return (
     <>
@@ -208,10 +203,10 @@ const PlansTab = props => {
             />
           </ButtonContainer>
           <Tiles>
-            {tiles.map(tile =>
+            {availablePlans.map(plan =>
               renderTile({
                 currentPlanId: props.subscription.stripe_plan_id,
-                ...tile
+                ...plan
               })
             )}
           </Tiles>
