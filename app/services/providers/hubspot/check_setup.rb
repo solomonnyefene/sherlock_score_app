@@ -48,11 +48,14 @@ module Providers
 
       def create_missing_properties
         missing_properties.each do |missing_property|
-          client.create_property(
+          result = client.create_property(
             display_name: required_properties[missing_property][:display_name],
             name: missing_property.sub('sherlock_', ''),
             type: required_properties[missing_property][:type]
           )
+          if (result && result['status'] == 'error')
+            Raven.capture_message(result['message'], level: :error)
+          end
         end
       end
 
