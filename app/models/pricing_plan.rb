@@ -7,6 +7,7 @@
 class PricingPlan < ApplicationRecord
   belongs_to :plan
   has_many :plan_licenses, dependent: :destroy
+  has_many :subscriptions, dependent: :nullify
 
   validates :amount_in_cents,
             presence: true,

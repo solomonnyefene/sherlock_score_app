@@ -2,6 +2,7 @@ class Subscription < ApplicationRecord
   VALID_STATUSES = %w[trialing active past_due canceled unpaid].freeze
 
   belongs_to :account
+  belongs_to :pricing_plan, optional: true
 
   validates :account_id, presence: true
   validates :status, inclusion: { in: VALID_STATUSES }
