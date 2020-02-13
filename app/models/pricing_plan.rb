@@ -9,18 +9,17 @@ class PricingPlan < ApplicationRecord
   has_many :plan_licenses, dependent: :destroy
   has_many :subscriptions, dependent: :nullify
 
-  validates :amount_in_cents,
-            presence: true,
-            uniqueness: { scope: :interval }
+  validates :amount_in_cents, presence: true
 
   validates :interval,
             inclusion: {
               in: %w[year month overage],
               message: 'must be one of year, month or overage'
             },
-            presence: true
+            presence: true,
+            uniqueness: { scope: :plan_id }
 
-  validates :stripe_plan_id, presence: true, uniqueness: { case_sensitive: true }
+  validates :stripe_plan_id, presence: true, uniqueness: { case_sensitive: false }
 
   scope :live, -> { includes(:plan).where.not(plans: { live_at: nil }) }
   scope :annual, -> { where(interval: 'year').includes(plan: :plan_limits) }

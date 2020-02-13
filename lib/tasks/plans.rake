@@ -32,4 +32,28 @@ namespace :plans do
       plan.plan_limits.create(name: :segments, value: 0)
     end
   end
+
+  desc "Seed the new plans"
+  task new_plans: :environment do
+    plan = Plan.find_or_create_by(name: 'Basic')
+    pricing_plan = plan.pricing_plans.where(
+      amount_in_cents: 199_00,
+      interval: 'month',
+      stripe_plan_id: 'basic_monthly'
+    ).first_or_create!
+
+    pricing_plan.plan_licenses.where(
+      name: 'Seats',
+      stripe_plan_id: 'basic_seats_monthly',
+      threshold: 3,
+      unit_price_in_cents: 45_00
+    ).first_or_create
+
+    pricing_plan.plan_licenses.where(
+      name: 'MAUs',
+      stripe_plan_id: 'basic_mau_monthly',
+      threshold: 5,
+      unit_price_in_cents: 5_00
+    ).first_or_create
+  end
 end

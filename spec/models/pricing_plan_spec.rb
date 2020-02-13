@@ -18,7 +18,6 @@ RSpec.describe PricingPlan, type: :model do
       expect(pricing_plan.errors[:amount_in_cents]).to include("can't be blank")
     end
 
-    it { should validate_uniqueness_of(:amount_in_cents).scoped_to(:interval) }
   end
 
   describe '#amount' do
@@ -48,6 +47,7 @@ RSpec.describe PricingPlan, type: :model do
     end
   end
 
+  it { should validate_uniqueness_of(:interval).scoped_to(:plan_id) }
   it { should validate_presence_of :stripe_plan_id }
-  it { should validate_uniqueness_of :stripe_plan_id }
+  it { should validate_uniqueness_of(:stripe_plan_id).case_insensitive }
 end
