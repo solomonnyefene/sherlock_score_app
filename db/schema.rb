@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_12_040405) do
+ActiveRecord::Schema.define(version: 2020_02_13_020432) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -146,7 +146,7 @@ ActiveRecord::Schema.define(version: 2020_02_12_040405) do
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
-  create_table "plan_licenses", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "plan_licenses", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "pricing_plan_id", null: false
     t.integer "threshold"
     t.string "name"
@@ -230,6 +230,19 @@ ActiveRecord::Schema.define(version: 2020_02_12_040405) do
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 
+  create_table "subscription_items", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+    t.string "stripe_id"
+    t.string "stripe_plan_id"
+    t.bigint "subscription_id", null: false
+    t.bigint "pricing_plan_id"
+    t.bigint "plan_license_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["plan_license_id"], name: "index_subscription_items_on_plan_license_id"
+    t.index ["pricing_plan_id"], name: "index_subscription_items_on_pricing_plan_id"
+    t.index ["subscription_id"], name: "index_subscription_items_on_subscription_id"
+  end
+
   create_table "subscriptions", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "status", null: false
@@ -245,7 +258,7 @@ ActiveRecord::Schema.define(version: 2020_02_12_040405) do
     t.index ["pricing_plan_id"], name: "index_subscriptions_on_pricing_plan_id"
   end
 
-  create_table "targets", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", force: :cascade do |t|
+  create_table "targets", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.string "name", null: false
     t.json "detail"
     t.bigint "alert_id", null: false
@@ -304,6 +317,9 @@ ActiveRecord::Schema.define(version: 2020_02_12_040405) do
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id"
   add_foreign_key "plan_licenses", "pricing_plans"
   add_foreign_key "pricing_plans", "plans"
+  add_foreign_key "subscription_items", "plan_licenses"
+  add_foreign_key "subscription_items", "pricing_plans"
+  add_foreign_key "subscription_items", "subscriptions"
   add_foreign_key "subscriptions", "pricing_plans"
   add_foreign_key "targets", "alerts"
   add_foreign_key "targets", "connection_authorizations"

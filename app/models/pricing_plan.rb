@@ -7,7 +7,8 @@
 class PricingPlan < ApplicationRecord
   belongs_to :plan
   has_many :plan_licenses, dependent: :destroy
-  has_many :subscriptions, dependent: :nullify
+  has_many :subscription_items, dependent: :nullify
+  has_many :subscriptions, through: :subscription_items
 
   validates :amount_in_cents, presence: true
 
@@ -17,7 +18,7 @@ class PricingPlan < ApplicationRecord
               message: 'must be one of year, month or overage'
             },
             presence: true,
-            uniqueness: { scope: :plan_id }
+            uniqueness: { case_sensitive: false, scope: :plan_id }
 
   validates :stripe_plan_id, presence: true, uniqueness: { case_sensitive: false }
 

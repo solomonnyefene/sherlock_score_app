@@ -14,10 +14,11 @@
 #         store the unique ID for that.
 class PlanLicense < ApplicationRecord
   belongs_to :pricing_plan
+  has_many :subscription_items, dependent: :nullify
 
   validates :name, presence: true
   validates :pricing_plan, presence: true
-  validates :stripe_plan_id, presence: true, uniqueness: true
+  validates :stripe_plan_id, presence: true, uniqueness: { case_sensitive: false }
   validates :threshold, presence: true
   validates :unit_price_in_cents, presence: true
 

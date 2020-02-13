@@ -47,7 +47,7 @@ RSpec.describe PricingPlan, type: :model do
     end
   end
 
-  it { should validate_uniqueness_of(:interval).scoped_to(:plan_id) }
+  it { should validate_uniqueness_of(:interval).scoped_to(:plan_id).case_insensitive }
   it { should validate_presence_of :stripe_plan_id }
   it { should validate_uniqueness_of(:stripe_plan_id).case_insensitive }
 end

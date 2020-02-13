@@ -3,6 +3,7 @@ class Subscription < ApplicationRecord
 
   belongs_to :account
   belongs_to :pricing_plan, optional: true
+  has_many :subscription_items, dependent: :destroy
 
   validates :account_id, presence: true
   validates :status, inclusion: { in: VALID_STATUSES }
