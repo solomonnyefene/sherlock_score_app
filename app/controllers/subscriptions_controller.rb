@@ -11,8 +11,13 @@ class SubscriptionsController < KmAuthenticatedController
       pricing_plan: pricing_plan,
       status: 'active',
       stripe_subscription_id: stripe_subscription.id,
-      stripe_subscription_item_id: stripe_subscription.items.data.first.id
     )
+    stripe_subscription.items.data.each do |item|
+      subscription.subscription_items.create(
+        stripe_id: item.id,
+        stripe_plan_id: item.plan.id
+      )
+    end
 
     if subscription.errors.any?
       render_error status: 400, message: subscription.errors.full_messages
@@ -20,10 +25,17 @@ class SubscriptionsController < KmAuthenticatedController
   end
 
   def update
-    Stripe::Subscription.update(
+    stripe_subscription = Stripe::Subscription.update(
       subscription.stripe_subscription_id,
-      items: subscription_items
+      SubscriptionParams.update(pricing_plan: pricing_plan, subscription: subscription)
     )
+    subscription.subscription_items.destroy
+    stripe_subscription.items.data.each do |item|
+      subscription.subscription_items.create(
+        stripe_id: item.id,
+        stripe_plan_id: item.plan.id
+      )
+    end
 
     unless subscription.update(pricing_plan_id: params[:plan_id])
       render_error status: 400, messages: subscription.errors.full_messages
@@ -57,11 +69,12 @@ class SubscriptionsController < KmAuthenticatedController
   attr_reader :account
 
   def create_params
-    {
-      items: subscription_items,
-      customer: account.subscription.stripe_customer_id,
-      coupon: params[:coupon]
-    }.compact
+    SubscriptionParams
+      .update(pricing_plan: pricing_plan, subscription: subscription)
+      .merge({
+        customer: account.subscription.stripe_customer_id,
+        coupon: params[:coupon]
+      }.compact)
   end
 
   def log_stripe_errors
@@ -83,14 +96,5 @@ class SubscriptionsController < KmAuthenticatedController
 
   def subscription
     @subscription ||= account.subscription
-  end
-
-  def subscription_items
-    [
-      {
-        id: subscription.stripe_subscription_item_id,
-        plan: pricing_plan.stripe_plan_id
-      }
-    ]
   end
 end

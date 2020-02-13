@@ -246,7 +246,7 @@ const PlanName = props => (
     css={{
       padding: '10px',
       color: '#fff',
-      backgroundColor: props.background || '#fff'
+      backgroundColor: props.background || '#000'
     }}
     {...props}
   />
