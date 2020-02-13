@@ -16,18 +16,18 @@ export default ({ results, closeResults }) => {
       accessor: row => row.company
     },
     {
-      id: 'activeUsers',
-      name: 'Active users',
-      width: 125,
-      render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
-      accessor: row => row.active_users
-    },
-    {
       id: 'score',
       name: 'Score',
       width: 125,
       render: ({ value }) => <Donut value={round(value * 100, 1)} />,
       accessor: row => row.score
+    },
+    {
+      id: 'activeUsers',
+      name: 'Active users',
+      width: 125,
+      render: ({ value }) => <NumberCell value={numeric(round(value, 0))} />,
+      accessor: row => row.active_users
     }
   ];
 
