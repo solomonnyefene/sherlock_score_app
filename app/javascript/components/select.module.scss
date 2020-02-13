@@ -58,7 +58,7 @@
     > ul {
       max-height: 230px;
       overflow: auto;
-      margin: 0 20px;
+      margin: 0 0 0 20px;
     }
 
     &.active {
@@ -117,8 +117,7 @@
 }
 
 .searchBox {
-  margin: 0 0 10px 20px;
-  width: 185px;
+  margin: 0 30px 10px 20px;
 }
 
 .dropdownHeader {
