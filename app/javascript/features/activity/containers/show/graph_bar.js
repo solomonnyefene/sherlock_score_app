@@ -21,7 +21,8 @@ export default ({
   data,
   labelCondition,
   condition = () => true,
-  scope
+  scope,
+  allowDecimals = false
 }) => {
   const chartMargins = modal ? { top: 5, right: 50, left: 20, bottom: 5 } : {};
   const scopeLabel = {
@@ -101,6 +102,7 @@ export default ({
                   />
                   <XAxis dataKey="days_ago" axisLine={false} tickLine={false} />
                   <YAxis
+                    allowDecimals={allowDecimals}
                     dataKey="count"
                     axisLine={false}
                     tickLine={false}
