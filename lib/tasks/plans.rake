@@ -35,7 +35,15 @@ namespace :plans do
 
   desc "Seed the new plans"
   task new_plans: :environment do
+    create_basic_plan
+    create_pro_plan
+    create_enterprise_plan
+  end
+
+  def create_basic_plan
     plan = Plan.find_or_create_by(name: 'Basic')
+    plan.update!(description: 'Ideal for startups just getting started with product engagement scoring.')
+
     pricing_plan = plan.pricing_plans.where(
       amount_in_cents: 199_00,
       interval: 'month',
@@ -57,10 +65,10 @@ namespace :plans do
     ).first_or_create
 
     pricing_plan = plan.pricing_plans.where(
-      amount_in_cents: 2388_00,
+      amount_in_cents: 1910_40,
       interval: 'year',
       stripe_plan_id: 'basic_annual'
-    ).first_or_create!
+    ).first_or_create
 
     pricing_plan.plan_licenses.where(
       name: 'Basic Seats Annual',
@@ -76,45 +84,87 @@ namespace :plans do
       unit_price_in_cents: 60_00
     ).first_or_create
 
-    plan = Plan.find_or_create_by(name: 'Growth')
+    plan.plan_limits.where(name: :alerts, value: 5).first_or_create
+    plan.plan_limits.where(name: :mtu, value: 500).first_or_create
+    plan.plan_limits.where(name: :scores, value: 2).first_or_create
+    plan.plan_limits.where(name: :segments, value: 5).first_or_create
+  end
+
+  def create_pro_plan
+    plan = Plan
+      .where(
+         description: 'For growing companies looking to use product engagement to find PQLs and reduce churn.',
+         name: 'Pro'
+    ).first_or_create
+
     pricing_plan = plan.pricing_plans.where(
       amount_in_cents: 499_00,
       interval: 'month',
-      stripe_plan_id: 'growth_monthly'
+      stripe_plan_id: 'pro_monthly'
     ).first_or_create!
 
     pricing_plan.plan_licenses.where(
-      name: 'Growth Seats Monthly',
-      stripe_plan_id: 'growth_seats_monthly',
+      name: 'Pro Seats Monthly',
+      stripe_plan_id: 'pro_seats_monthly',
       threshold: 7,
       unit_price_in_cents: 45_00
     ).first_or_create
 
     pricing_plan.plan_licenses.where(
-      name: 'Growth MAUs Monthly',
-      stripe_plan_id: 'growth_mau_monthly',
+      name: 'Pro MAUs Monthly',
+      stripe_plan_id: 'pro_mau_monthly',
       threshold: 100,
       unit_price_in_cents: 5_00
     ).first_or_create
 
     pricing_plan = plan.pricing_plans.where(
-      amount_in_cents: 5998_00,
+      amount_in_cents: 4798_40,
       interval: 'year',
-      stripe_plan_id: 'growth_annual'
-    ).first_or_create!
+      stripe_plan_id: 'pro_annual'
+    ).first_or_create
 
     pricing_plan.plan_licenses.where(
-      name: 'Growth Seats Annual',
-      stripe_plan_id: 'growth_seats_annual',
+      name: 'Pro Seats Annual',
+      stripe_plan_id: 'pro_seats_annual',
       threshold: 7,
       unit_price_in_cents: 540_00
     ).first_or_create
 
     pricing_plan.plan_licenses.where(
-      name: 'Growth MAUs Annual',
-      stripe_plan_id: 'growth_mau_annual',
+      name: 'Pro MAUs Annual',
+      stripe_plan_id: 'pro_mau_annual',
       threshold: 100,
       unit_price_in_cents: 60_00
     ).first_or_create
+
+    plan.plan_limits.where(name: :alerts, value: 10).first_or_create
+    plan.plan_limits.where(name: :mtu, value: 10_000).first_or_create
+    plan.plan_limits.where(name: :scores, value: 5).first_or_create
+    plan.plan_limits.where(name: :segments, value: 10).first_or_create
+  end
+
+  def create_enterprise_plan
+    plan = Plan
+      .where(
+        description: 'Take your product engagement scoring to the next level.',
+        name: 'Enterprise'
+      ).first_or_create
+
+    pricing_plan = plan.pricing_plans.where(
+      amount_in_cents: 0,
+      interval: 'month',
+      stripe_plan_id: 'enterprise_monthly'
+    ).first_or_create
+
+    pricing_plan = plan.pricing_plans.where(
+      amount_in_cents: 0,
+      interval: 'year',
+      stripe_plan_id: 'enterprise_annual'
+    ).first_or_create!
+
+    plan.plan_limits.where(name: :alerts, value: 0).first_or_create
+    plan.plan_limits.where(name: :mtu, value: 0).first_or_create
+    plan.plan_limits.where(name: :scores, value: 0).first_or_create
+    plan.plan_limits.where(name: :segments, value: 0).first_or_create
   end
 end

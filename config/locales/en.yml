@@ -4,10 +4,13 @@ en:
       one: "1 Active Alert"
       other: "%{count} Active Alerts"
       zero: "Unlimited Active Alerts"
-    mtu: "%{delimited_count} Monthly Tracked Users"
+    mtu:
+      other: "%{delimited_count} Monthly Tracked Users"
+      zero: "Unlimited Monthly Tracked Users"
     scores:
       one: "1 Scoring Profile"
       other: "%{count} Scoring Profiles"
+      zero: "Unlimited Scoring Profiles"
     segments:
       one: "1 Active Segment"
       other: "%{count} Active Segments"
