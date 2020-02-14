@@ -41,7 +41,6 @@ const PlansTab = ({
   }, []);
 
   const upgradePlan = planId => {
-    console.log('Pressed', planId);
     if (status === 'trialing') {
       openModal(planId);
     } else {
@@ -67,10 +66,12 @@ const PlansTab = ({
         })
         .then(({ status }) => {
           if (status === 200) {
-            const plan = plans[selected.key].find(plan => plan.id === planId);
+            const plan = Object.values(plans)
+              .flat()
+              .find(plan => plan.id === planId);
             analytics.track('Upgraded to paid', {
               'Plan name': plan.name,
-              Interval: plan.period,
+              Interval: plan.interval,
               MRR: plan.cost
             });
             renderSuccess('Account updated!');

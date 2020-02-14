@@ -28,22 +28,27 @@ class SubscriptionParams
 
   attr_accessor :pricing_plan, :subscription
 
-  delegate :subscription_items, to: :subscription
+  delegate :account, :subscription_items, to: :subscription
 
   def license_items
     return new_license_items if subscription_items.empty?
 
     previous_license_ids.each_with_index.map do |old_id, index|
+      license = pricing_plan.plan_licenses[index]
       {
         id: subscription_items.find_by(stripe_plan_id: old_id)&.stripe_id,
-        plan: pricing_plan.plan_licenses[index]&.stripe_plan_id
+        plan: license&.stripe_plan_id,
+        quantity: license&.quantity_for(account),
       }
     end
   end
 
   def new_license_items
     pricing_plan.plan_licenses.map do |license|
-      { plan: license.stripe_plan_id }
+      {
+        plan: license.stripe_plan_id,
+        quantity: license.quantity_for(account)
+      }
     end
   end
 

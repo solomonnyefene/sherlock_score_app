@@ -14,6 +14,8 @@ class SubscriptionsController < KmAuthenticatedController
     )
     stripe_subscription.items.data.each do |item|
       subscription.subscription_items.create(
+        plan_license: PlanLicense.where(stripe_plan_id: item.plan.id).first,
+        pricing_plan: PricingPlan.where(stripe_plan_id: item.plan.id).first,
         stripe_id: item.id,
         stripe_plan_id: item.plan.id
       )
@@ -32,6 +34,8 @@ class SubscriptionsController < KmAuthenticatedController
     subscription.subscription_items.destroy
     stripe_subscription.items.data.each do |item|
       subscription.subscription_items.create(
+        plan_license: PlanLicense.where(stripe_plan_id: item.plan.id).first,
+        pricing_plan: PricingPlan.where(stripe_plan_id: item.plan.id).first,
         stripe_id: item.id,
         stripe_plan_id: item.plan.id
       )

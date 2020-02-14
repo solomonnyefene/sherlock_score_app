@@ -27,4 +27,19 @@ class PlanLicense < ApplicationRecord
   def unit_price
     @unit_price ||= unit_price_in_cents / 100
   end
+
+  def quantity_for(account)
+    plan = stripe_plan_id.match(/mau|seats/)
+    return 1 unless plan
+    case plan[0]
+    when 'mau'
+      account.products.first.query do |query|
+        query.misc.count_all_users_within_lookback(lookback: 30) / 100
+      end
+    when 'seats'
+      account.users.count
+    else
+      1
+    end
+  end
 end

@@ -39,7 +39,7 @@ RSpec.describe SubscriptionParams do
           is_expected.to eq({
             items: [
               { id: 'pricing_plan_stripe_item_id', plan: 'growth_monthly' },
-              { plan: 'growth_license' }
+              { plan: 'growth_license', quantity: 1 }
             ]
           })
         end
@@ -64,7 +64,7 @@ RSpec.describe SubscriptionParams do
           is_expected.to eq({
             items: [
               { id: 'pricing_plan_stripe_item_id', plan: 'growth_monthly' },
-              { id: 'plan_license_stripe_item_id', plan: 'growth_license' }
+              { id: 'plan_license_stripe_item_id', plan: 'growth_license', quantity: 1 }
             ]
           })
         end
@@ -82,7 +82,7 @@ RSpec.describe SubscriptionParams do
         is_expected.to eq({
           items: [
             { plan: 'growth_monthly' },
-            { plan: 'growth_license' }
+            { plan: 'growth_license', quantity: 1 }
           ]
         })
       end
