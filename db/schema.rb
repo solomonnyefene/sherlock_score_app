@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_14_035903) do
+ActiveRecord::Schema.define(version: 2020_02_14_214333) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -34,6 +34,15 @@ ActiveRecord::Schema.define(version: 2020_02_14_035903) do
     t.integer "role", default: 0
     t.index ["account_id"], name: "index_accounts_users_on_account_id"
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
+  end
+
+  create_table "action_histories", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+    t.bigint "alert_id", null: false
+    t.json "subject_ids"
+    t.json "payload"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["alert_id"], name: "index_action_histories_on_alert_id"
   end
 
   create_table "activations", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
@@ -312,6 +321,7 @@ ActiveRecord::Schema.define(version: 2020_02_14_035903) do
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
+  add_foreign_key "action_histories", "alerts"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"

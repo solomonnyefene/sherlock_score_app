@@ -153,6 +153,8 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :accounts, except: %i[new create]
+    resources :action_histories, only: %i(index show)
+    resources :alerts
     resources :connection_authorizations, except: %i[new create]
     resources :connections, except: %i[new create]
     resources :plan_licenses
@@ -161,6 +163,7 @@ Rails.application.routes.draw do
     resources :scores
     resources :segments, except: %i[new create]
     resources :subscriptions, except: %i[new create]
+    resources :targets
     resources :users, except: %i[new create] do
       member do
         get 'impersonate'

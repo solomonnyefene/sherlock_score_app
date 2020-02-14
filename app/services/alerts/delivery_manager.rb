@@ -34,6 +34,7 @@ module Alerts
     #
     # Returns Integer
     def deliver
+      alert.action_histories.create(payload: messages, subject_ids: ids)
       messages.each do |message|
         worker.perform_async(alert.id, message)
       end.length

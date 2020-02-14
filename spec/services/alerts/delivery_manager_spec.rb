@@ -3,7 +3,9 @@
 require 'rails_helper'
 
 RSpec.describe Alerts::DeliveryManager do
-  let(:alert) { double :alert, id: 1 }
+  let(:alert) do
+    double :alert, action_histories: double(create: true), id: 1
+  end
   let(:formatter) { double(new: double(format_messages: messages)) }
   let(:manager) do
     described_class.new(

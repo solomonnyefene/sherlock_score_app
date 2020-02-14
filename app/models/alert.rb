@@ -63,6 +63,8 @@ class Alert < ApplicationRecord
 
   has_one :target, dependent: :destroy
 
+  has_many :action_histories
+
   delegate :account, to: :product
 
   validates :filter_type,
