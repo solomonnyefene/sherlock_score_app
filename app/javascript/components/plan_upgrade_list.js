@@ -21,6 +21,7 @@ import theme from '../theme';
 //
 // description - A String to help give context about why the user needs
 //               to upgrade their plan.
+// onPress     - A function to run when an upgrade button is pressed.
 // plans       - A Map containing a list of plans grouped by their interval,
 //               ie. annual or monthly. Each plan should be a Map with the
 //               following structure:
@@ -36,7 +37,12 @@ import theme from '../theme';
 //               :name        - A String for the name of the plan.
 //
 // Returns React.Node
-export const PlanUpgradeList = ({ description, plans = new Map(), title }) => {
+export const PlanUpgradeList = ({
+  description,
+  onPress = () => {},
+  plans = new Map(),
+  title
+}) => {
   const [interval, setInterval] = React.useState({
     key: 'monthly',
     name: 'Monthly'
@@ -54,19 +60,31 @@ export const PlanUpgradeList = ({ description, plans = new Map(), title }) => {
           plans[
             interval.key
           ].map(
-            ({ cost, currentPlan, description, features, id, name }, index) => (
+            (
+              {
+                cost,
+                current_plan: currentPlan,
+                description,
+                features,
+                id,
+                name
+              },
+              index
+            ) => (
               <Plan
                 color={
                   theme.colors.planBackgrounds[index] ||
                   theme.colors.borderColor
                 }
+                cost={cost}
                 current={currentPlan}
                 description={description}
                 features={features}
+                id={id}
                 interval={interval}
                 key={index}
                 name={name}
-                price={cost}
+                onPress={onPress}
               />
             )
           )}
@@ -86,7 +104,7 @@ const IntervalSelector = ({ interval, setInterval }) => {
       buttonSize="medium"
       onClick={value => setInterval(value)}
       options={options}
-      selected={interval}
+      selected={interval.key}
       type="toggle"
     />
   );
@@ -94,25 +112,32 @@ const IntervalSelector = ({ interval, setInterval }) => {
 
 const Plan = ({
   color,
+  cost,
   current,
   description,
   features = [],
+  id,
   interval,
   name,
-  price
+  onPress
 }) => (
   <PlanContainer color={color}>
     <PlanHeader>
       <Subheading>{name}</Subheading>
-      {interval.key === 'annual' && <Body center>Billed annually</Body>}
       <Pricing>
-        {price}
-        {price.startsWith('$') && <small css={{ fontSize: '1rem' }}>/mo</small>}
+        {cost}
+        {cost.startsWith('$') && <small css={{ fontSize: '1rem' }}>/mo</small>}
       </Pricing>
+      {interval.key === 'annual' && (
+        <Body center css={{ fontSize: '0.9rem', paddingBottom: '0.5rem' }}>
+          Billed annually
+        </Body>
+      )}
       <Body center>{description}</Body>
       <Button
         css={{ marginTop: 'auto' }}
         disabled={current}
+        onClick={() => onPress(id)}
         varienty={current ? 'grey' : 'primary'}
       >
         {current ? 'Current plan' : 'Upgrade'}

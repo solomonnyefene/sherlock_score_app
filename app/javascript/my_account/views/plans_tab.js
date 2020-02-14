@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-import ButtonGroup from 'components/core/button_group';
 import Header from '../components/header';
 import Notice from 'components/core/notice';
+import PlanUpgradeList from '../../components/plan_upgrade_list';
 import StripeModal from 'modals/stripe_modal';
 import api from 'api';
 import { fetchPlans } from '../../lib/plans';
@@ -22,23 +22,11 @@ import { fetchPlans } from '../../lib/plans';
 const DEFAULT_ERROR =
   'There was an error processing your payment information. Please try again or contact customer support.';
 
-const OPTIONS = [
-  { key: 'monthly', name: 'Monthly' },
-  { key: 'annual', name: 'Annually' }
-];
-
-const planColors = {
-  Mycroft: '#AC59BF',
-  Sherlock: '#E6455A',
-  Watson: '#4a90e1'
-};
-
 const PlansTab = ({
   account,
   headerless,
-  subscription: { pricingPlanId, status = 'trialing' } = {}
+  subscription: { status = 'trialing' } = {}
 }) => {
-  const [selected, setSelected] = useState(OPTIONS[0]);
   const [showModal, setShowModal] = useState(false);
   const [planId, setPlanId] = useState(null);
   const [plans, setPlans] = useState({ annual: [], monthly: [] });
@@ -53,6 +41,7 @@ const PlansTab = ({
   }, []);
 
   const upgradePlan = planId => {
+    console.log('Pressed', planId);
     if (status === 'trialing') {
       openModal(planId);
     } else {
@@ -145,58 +134,12 @@ const PlansTab = ({
     );
   };
 
-  const renderTile = ({ cost, currentPlanId, features, id, name, period }) => {
-    return (
-      <Tile key={name}>
-        <PlanName background={planColors[name]}>{name}</PlanName>
-        <Price>{cost}</Price>
-        <Tiny>per {period}</Tiny>
-        <Features>
-          {features.map((feature, index) => (
-            <Feature key={index}>{feature}</Feature>
-          ))}
-          <li>
-            {currentPlanId === id ? (
-              <PrimaryButton css={{ backgroundColor: '#aaa' }}>
-                Current Plan
-              </PrimaryButton>
-            ) : (
-              <PrimaryButton onClick={() => upgradePlan(id)}>
-                Choose plan
-              </PrimaryButton>
-            )}
-          </li>
-        </Features>
-      </Tile>
-    );
-  };
-
-  const availablePlans = plans[selected.key];
-
   return (
     <>
       {!headerless && <Header />}
       <Container>
         <Notice ref={noticeRef} />
-        <Center>
-          <ButtonContainer>
-            <ButtonGroup
-              type="toggle"
-              buttonSize="medium"
-              options={OPTIONS}
-              selected={selected.key}
-              onClick={newValue => setSelected(newValue)}
-            />
-          </ButtonContainer>
-          <Tiles>
-            {availablePlans.map(plan =>
-              renderTile({
-                currentPlanId: pricingPlanId,
-                ...plan
-              })
-            )}
-          </Tiles>
-        </Center>
+        <PlanUpgradeList plans={plans} onPress={id => upgradePlan(id)} />
         {showModal && renderModal()}
       </Container>
     </>
@@ -214,84 +157,6 @@ const Container = props => (
       '&.noPadding': {
         padding: '0 !important'
       }
-    }}
-    {...props}
-  />
-);
-
-const Center = props => <div css={{ textAlign: 'center' }} {...props} />;
-
-const ButtonContainer = props => (
-  <div css={{ paddingTop: '50px' }} {...props} />
-);
-
-const Tiles = props => <ul css={{ marginTop: '20px' }} {...props} />;
-
-const Tile = props => (
-  <div
-    css={{
-      margin: '0 10px',
-      padding: '0 0 20px',
-      display: 'inline-block',
-      width: '250px',
-      border: '1px solid #dddddd',
-      verticalAlign: 'top',
-      borderRadius: '4px'
-    }}
-    {...props}
-  />
-);
-const PlanName = props => (
-  <p
-    css={{
-      padding: '10px',
-      color: '#fff',
-      backgroundColor: props.background || '#000'
-    }}
-    {...props}
-  />
-);
-const Price = props => (
-  <h2
-    css={{
-      marginTop: '20px',
-      fontWeight: 'bold',
-      fontSize: '2em'
-    }}
-    {...props}
-  />
-);
-const Tiny = props => (
-  <h2
-    css={{
-      fontSize: '0.7em',
-      fontWeight: 'normal',
-      marginBottom: '20px'
-    }}
-    {...props}
-  />
-);
-const Features = props => (
-  <ul
-    css={{
-      borderTop: '1px solid #dddddd',
-      padding: '10px 20px'
-    }}
-    {...props}
-  />
-);
-const Feature = props => <li css={{ lineHeight: '1.7em' }} {...props} />;
-const PrimaryButton = props => (
-  <button
-    css={{
-      padding: '10px 15px',
-      borderRadius: '4px',
-      border: '1px solid #dddddd',
-      marginTop: '10px',
-      cursor: 'pointer',
-      backgroundColor: '#5ec29f',
-      color: '#ffffff',
-      width: '100%'
     }}
     {...props}
   />

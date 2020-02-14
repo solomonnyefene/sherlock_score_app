@@ -1,9 +1,9 @@
 en:
   plan_limits:
     alerts:
-      one: "1 Active Alert"
-      other: "%{count} Active Alerts"
-      zero: "Unlimited Active Alerts"
+      one: "1 Active Action"
+      other: "%{count} Active Actions"
+      zero: "Unlimited Active Actions"
     mtu:
       other: "%{delimited_count} Monthly Tracked Users"
       zero: "Unlimited Monthly Tracked Users"

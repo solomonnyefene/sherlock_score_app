@@ -38,12 +38,7 @@ Array [
           },
         ]
       }
-      selected={
-        Object {
-          "key": "monthly",
-          "name": "Monthly",
-        }
-      }
+      selected="monthly"
       type="toggle"
     />
   </div>,
@@ -99,12 +94,7 @@ Array [
           },
         ]
       }
-      selected={
-        Object {
-          "key": "monthly",
-          "name": "Monthly",
-        }
-      }
+      selected="monthly"
       type="toggle"
     />
   </div>,
@@ -186,10 +176,10 @@ Array [
         />
         <Button
           className="css-klb48g-Plan"
-          disabled={true}
-          varienty="grey"
+          onClick={[Function]}
+          varienty="primary"
         >
-          Current plan
+          Upgrade
         </Button>
       </div>
       <style
@@ -268,7 +258,7 @@ Array [
         </Body>
         <Button
           className="css-klb48g-Plan"
-          disabled={false}
+          onClick={[Function]}
           varienty="primary"
         >
           Upgrade
@@ -321,7 +311,7 @@ Array [
         </Body>
         <Button
           className="css-klb48g-Plan"
-          disabled={false}
+          onClick={[Function]}
           varienty="primary"
         >
           Upgrade

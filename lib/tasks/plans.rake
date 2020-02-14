@@ -54,7 +54,7 @@ namespace :plans do
       name: 'Basic Seats Monthly',
       stripe_plan_id: 'basic_seats_monthly',
       threshold: 3,
-      unit_price_in_cents: 45_00
+      unit_price_in_cents: 35_00
     ).first_or_create
 
     pricing_plan.plan_licenses.where(
@@ -74,7 +74,7 @@ namespace :plans do
       name: 'Basic Seats Annual',
       stripe_plan_id: 'basic_seats_annual',
       threshold: 3,
-      unit_price_in_cents: 540_00
+      unit_price_in_cents: 420_00
     ).first_or_create
 
     pricing_plan.plan_licenses.where(
@@ -107,7 +107,7 @@ namespace :plans do
       name: 'Pro Seats Monthly',
       stripe_plan_id: 'pro_seats_monthly',
       threshold: 7,
-      unit_price_in_cents: 45_00
+      unit_price_in_cents: 35_00
     ).first_or_create
 
     pricing_plan.plan_licenses.where(
@@ -127,7 +127,7 @@ namespace :plans do
       name: 'Pro Seats Annual',
       stripe_plan_id: 'pro_seats_annual',
       threshold: 7,
-      unit_price_in_cents: 540_00
+      unit_price_in_cents: 420_00
     ).first_or_create
 
     pricing_plan.plan_licenses.where(
@@ -150,13 +150,13 @@ namespace :plans do
         name: 'Enterprise'
       ).first_or_create
 
-    pricing_plan = plan.pricing_plans.where(
+    plan.pricing_plans.where(
       amount_in_cents: 0,
       interval: 'month',
       stripe_plan_id: 'enterprise_monthly'
     ).first_or_create
 
-    pricing_plan = plan.pricing_plans.where(
+    plan.pricing_plans.where(
       amount_in_cents: 0,
       interval: 'year',
       stripe_plan_id: 'enterprise_annual'

@@ -12,12 +12,13 @@ RSpec.describe 'GET /app/plans' do
   end
 
   context 'when authenticated' do
-    let!(:pricing_plan) { create :pricing_plan }
     let!(:limits) { create :plan_limit, plan: pricing_plan.plan }
+    let!(:pricing_plan) { create :pricing_plan }
     let(:user) { create(:user, :registered) }
 
     before do
       sign_in(user)
+      user.accounts.first.subscription.update(pricing_plan: pricing_plan)
       get "/app/plans"
     end
 
@@ -34,11 +35,15 @@ RSpec.describe 'GET /app/plans' do
     end
 
     it 'returns the period for each plan' do
-      expect(json[:monthly][0][:period]).to eq(pricing_plan.interval)
+      expect(json[:monthly][0][:interval]).to eq(pricing_plan.interval)
     end
 
-    it 'returns the stripe plan ID for each plan' do
-      expect(json[:monthly][0][:stripe_plan_id]).to eq(pricing_plan.stripe_plan_id)
+    it 'returns the ID for each plan' do
+      expect(json[:monthly][0][:id]).to eq(pricing_plan.id)
+    end
+
+    it 'returns the current plan boolean' do
+      expect(json[:monthly][0][:current_plan]).to eq(true)
     end
 
     it 'returns the limits of the plan' do

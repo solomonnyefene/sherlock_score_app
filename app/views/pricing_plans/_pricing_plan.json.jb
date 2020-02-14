@@ -5,11 +5,19 @@ plan_limits = pricing.plan.plan_limits.map do |limit|
   })
 end
 
+cost = if pricing.interval == 'year' && pricing.amount
+  pricing.amount / 12
+else
+  pricing.amount
+end
+cost = cost > 0 ? number_to_currency(cost, precision: 0) : 'Contact Us'
+
 {
   id: pricing.id,
-  cost: number_to_currency(pricing.amount, precision: 0),
+  cost: cost,
+  current_plan: pricing.id == @current_plan_id,
+  description: pricing.description,
   features: plan_limits,
-  name: pricing.plan.name,
-  period: pricing.interval,
-  stripe_plan_id: pricing.stripe_plan_id
+  name: pricing.name,
+  interval: pricing.interval
 }

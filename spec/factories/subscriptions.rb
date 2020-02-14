@@ -1,6 +1,7 @@
 FactoryBot.define do
   factory :subscription do
     account
+    pricing_plan { nil }
     status { 'active' }
     trial_end { 30.days.ago }
     stripe_card_id { '123abc' }
