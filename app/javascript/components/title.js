@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Title = props => (
+const Title = ({ center = false, ...props }) => (
   <h1
     css={[
       {
@@ -9,7 +9,7 @@ const Title = props => (
         marginBottom: 8,
         marginTop: 10
       },
-      props.center && { textAlign: 'center' }
+      center && { textAlign: 'center' }
     ]}
     {...props}
   />

@@ -5,13 +5,13 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-ub5t1y-Header{padding:1rem;}",
+        "__html": ".css-pl3vl1-Header{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:1rem;}",
       }
     }
-    data-emotion-css="ub5t1y-Header"
+    data-emotion-css="pl3vl1-Header"
   />,
   <div
-    className="css-ub5t1y-Header"
+    className="css-pl3vl1-Header"
   >
     <Title
       center={true}
@@ -23,6 +23,29 @@ Array [
     >
       Upgrade to get this feature
     </Body>
+    <ButtonGroup
+      buttonSize="medium"
+      onClick={[Function]}
+      options={
+        Array [
+          Object {
+            "key": "monthly",
+            "name": "Monthly",
+          },
+          Object {
+            "key": "annual",
+            "name": "Annual",
+          },
+        ]
+      }
+      selected={
+        Object {
+          "key": "monthly",
+          "name": "Monthly",
+        }
+      }
+      type="toggle"
+    />
   </div>,
   <style
     dangerouslySetInnerHTML={
@@ -43,13 +66,13 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-ub5t1y-Header{padding:1rem;}",
+        "__html": ".css-pl3vl1-Header{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:1rem;}",
       }
     }
-    data-emotion-css="ub5t1y-Header"
+    data-emotion-css="pl3vl1-Header"
   />,
   <div
-    className="css-ub5t1y-Header"
+    className="css-pl3vl1-Header"
   >
     <Title
       center={true}
@@ -61,6 +84,29 @@ Array [
     >
       Upgrade to get this feature
     </Body>
+    <ButtonGroup
+      buttonSize="medium"
+      onClick={[Function]}
+      options={
+        Array [
+          Object {
+            "key": "monthly",
+            "name": "Monthly",
+          },
+          Object {
+            "key": "annual",
+            "name": "Annual",
+          },
+        ]
+      }
+      selected={
+        Object {
+          "key": "monthly",
+          "name": "Monthly",
+        }
+      }
+      type="toggle"
+    />
   </div>,
   <style
     dangerouslySetInnerHTML={
@@ -88,13 +134,13 @@ Array [
       <style
         dangerouslySetInnerHTML={
           Object {
-            "__html": ".css-1oonp5y-PlanHeader{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;border-bottom:1px solid #ddd;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-basis:15rem;-ms-flex-preferred-size:15rem;flex-basis:15rem;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;margin-bottom:1rem;padding:0 0.7rem 1rem;}",
+            "__html": ".css-1e2whcp-PlanHeader{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;border-bottom:1px solid #ddd;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-basis:17rem;-ms-flex-preferred-size:17rem;flex-basis:17rem;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;margin-bottom:1rem;padding:0 0.7rem 1rem;}",
           }
         }
-        data-emotion-css="1oonp5y-PlanHeader"
+        data-emotion-css="1e2whcp-PlanHeader"
       />
       <div
-        className="css-1oonp5y-PlanHeader"
+        className="css-1e2whcp-PlanHeader"
       >
         <Subheading>
           Basic
@@ -200,7 +246,7 @@ Array [
       color="#b12f17"
     >
       <div
-        className="css-1oonp5y-PlanHeader"
+        className="css-1e2whcp-PlanHeader"
       >
         <Subheading>
           Pro
@@ -258,7 +304,7 @@ Array [
       color="#1c1b16"
     >
       <div
-        className="css-1oonp5y-PlanHeader"
+        className="css-1e2whcp-PlanHeader"
       >
         <Subheading>
           Enterprise
