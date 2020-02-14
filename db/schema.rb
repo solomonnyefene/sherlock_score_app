@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_13_020432) do
+ActiveRecord::Schema.define(version: 2020_02_14_035903) do
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -171,6 +171,7 @@ ActiveRecord::Schema.define(version: 2020_02_13_020432) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "live_at"
+    t.text "description"
   end
 
   create_table "pricing_plans", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
@@ -230,7 +231,7 @@ ActiveRecord::Schema.define(version: 2020_02_13_020432) do
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 
-  create_table "subscription_items", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+  create_table "subscription_items", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.string "stripe_id"
     t.string "stripe_plan_id"
     t.bigint "subscription_id", null: false
