@@ -21,30 +21,30 @@ class ActivationDashboard < Administrate::BaseDashboard
   # By default, it's limited to four items to reduce clutter on index pages.
   # Feel free to add, remove, or rearrange items.
   COLLECTION_ATTRIBUTES = %i[
-  score
-  alerts
-  id
-  scope
+    score
+    alerts
+    id
+    scope
   ].freeze
 
   # SHOW_PAGE_ATTRIBUTES
   # an array of attributes that will be displayed on the model's show page.
   SHOW_PAGE_ATTRIBUTES = %i[
-  score
-  alerts
-  id
-  scope
-  steps
+    score
+    alerts
+    id
+    scope
+    steps
   ].freeze
 
   # FORM_ATTRIBUTES
   # an array of attributes that will be displayed
   # on the model's form (`new` and `edit`) pages.
   FORM_ATTRIBUTES = %i[
-  score
-  alerts
-  scope
-  steps
+    score
+    alerts
+    scope
+    steps
   ].freeze
 
   # COLLECTION_FILTERS

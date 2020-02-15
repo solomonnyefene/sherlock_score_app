@@ -68,7 +68,7 @@ class PricingPlanDashboard < Administrate::BaseDashboard
   # Overwrite this method to customize how pricing plans are displayed
   # across all pages of the admin dashboard.
   #
-  # def display_resource(pricing_plan)
-  #   "PricingPlan ##{pricing_plan.id}"
-  # end
+  def display_resource(pricing_plan)
+    "#{pricing_plan.plan.name}: #{pricing_plan.interval.titleize}"
+  end
 end
