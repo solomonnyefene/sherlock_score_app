@@ -153,6 +153,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :accounts, except: %i[new create]
+    resources :activations
     resources :action_histories, only: %i(index show)
     resources :alerts
     resources :connection_authorizations, except: %i[new create]

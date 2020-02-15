@@ -40,66 +40,66 @@ class AlertDashboard < Administrate::BaseDashboard
   # By default, it's limited to four items to reduce clutter on index pages.
   # Feel free to add, remove, or rearrange items.
   COLLECTION_ATTRIBUTES = %i[
-  activation
-  connection_authorization
-  product
-  score
+    activation
+    connection_authorization
+    product
+    score
   ].freeze
 
   # SHOW_PAGE_ATTRIBUTES
   # an array of attributes that will be displayed on the model's show page.
   SHOW_PAGE_ATTRIBUTES = %i[
-  activation
-  connection_authorization
-  product
-  score
-  segment
-  target
-  action_histories
-  id
-  name
-  live
-  filter_type
-  channel
-  frequency
-  scope
-  activation_filter
-  score_filter
-  custom_filter
-  new_user_action
-  slack_channel_id
-  display_traits
-  created_at
-  updated_at
-  refreshed_at
-  delivered_at
+    activation
+    connection_authorization
+    product
+    score
+    segment
+    target
+    action_histories
+    id
+    name
+    live
+    filter_type
+    channel
+    frequency
+    scope
+    activation_filter
+    score_filter
+    custom_filter
+    new_user_action
+    slack_channel_id
+    display_traits
+    created_at
+    updated_at
+    refreshed_at
+    delivered_at
   ].freeze
 
   # FORM_ATTRIBUTES
   # an array of attributes that will be displayed
   # on the model's form (`new` and `edit`) pages.
   FORM_ATTRIBUTES = %i[
-  activation
-  connection_authorization
-  product
-  score
-  segment
-  target
-  action_histories
-  name
-  live
-  filter_type
-  channel
-  frequency
-  scope
-  activation_filter
-  score_filter
-  custom_filter
-  new_user_action
-  slack_channel_id
-  display_traits
-  refreshed_at
-  delivered_at
+    activation
+    connection_authorization
+    product
+    score
+    segment
+    target
+    action_histories
+    name
+    live
+    filter_type
+    channel
+    frequency
+    scope
+    activation_filter
+    score_filter
+    custom_filter
+    new_user_action
+    slack_channel_id
+    display_traits
+    refreshed_at
+    delivered_at
   ].freeze
 
   # COLLECTION_FILTERS
