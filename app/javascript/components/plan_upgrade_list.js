@@ -140,7 +140,11 @@ const Plan = ({
         onClick={() => onPress(id)}
         varienty={current ? 'grey' : 'primary'}
       >
-        {current ? 'Current plan' : 'Upgrade'}
+        {current
+          ? 'Current plan'
+          : name === 'Enterprise'
+          ? 'Request quote'
+          : 'Upgrade'}
       </Button>
     </PlanHeader>
     <FeatureHeader>FEATURING</FeatureHeader>

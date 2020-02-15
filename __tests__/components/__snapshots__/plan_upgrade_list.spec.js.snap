@@ -314,7 +314,7 @@ Array [
           onClick={[Function]}
           varienty="primary"
         >
-          Upgrade
+          Request quote
         </Button>
       </div>
       <Body

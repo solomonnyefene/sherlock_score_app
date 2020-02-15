@@ -41,10 +41,25 @@ const PlansTab = ({
   }, []);
 
   const upgradePlan = planId => {
-    if (status === 'trialing') {
-      openModal(planId);
+    const plan = Object.values(plans)
+      .flat()
+      .find(plan => plan.id === planId);
+    if (plan.name === 'Enterprise') {
+      analytics.track('Upgrade requested', {
+        'Plan name': plan.name,
+        Interval: plan.interval
+      });
+      window.Intercom &&
+        window.Intercom(
+          'showNewMessage',
+          "Hi, I'm interested in upgrading to the Enterprise plan"
+        );
     } else {
-      updateSubscription(planId);
+      if (status === 'trialing') {
+        openModal(planId);
+      } else {
+        updateSubscription(planId);
+      }
     }
   };
 
