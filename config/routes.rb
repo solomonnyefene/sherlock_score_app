@@ -152,6 +152,7 @@ Rails.application.routes.draw do
     as: :impersonate_admin_user
 
   namespace :admin do
+    resources :account_limits
     resources :accounts, except: %i[new create]
     resources :activations
     resources :action_histories, only: %i(index show)

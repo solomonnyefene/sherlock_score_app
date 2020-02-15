@@ -21,6 +21,7 @@ class AccountDashboard < Administrate::BaseDashboard
     seats_allowed: Field::Number,
     custom_segments_allowed: Field::Number,
     integrated_segment: Field::Boolean,
+    account_limit: Field::HasOne
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -49,6 +50,7 @@ class AccountDashboard < Administrate::BaseDashboard
     :seats_allowed,
     :custom_segments_allowed,
     :integrated_segment,
+    :account_limit
   ].freeze
 
   # FORM_ATTRIBUTES

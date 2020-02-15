@@ -10,7 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_14_214333) do
+ActiveRecord::Schema.define(version: 2020_02_15_035859) do
+
+  create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.integer "mtu"
+    t.integer "seats"
+    t.integer "actions"
+    t.integer "segments"
+    t.integer "scores"
+    t.boolean "premium_actions"
+    t.boolean "stories"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_account_limits_on_account_id"
+  end
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "km_account_id", null: false
@@ -321,6 +335,7 @@ ActiveRecord::Schema.define(version: 2020_02_14_214333) do
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
+  add_foreign_key "account_limits", "accounts"
   add_foreign_key "action_histories", "alerts"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"

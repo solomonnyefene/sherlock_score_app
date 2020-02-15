@@ -21,12 +21,23 @@ class SubscriptionsController < KmAuthenticatedController
       )
     end
 
+    account.create_account_limit!(
+      actions: subscription.pricing_plan.plan.plan_limits.where(name: :actions).first&.value || 5,
+      mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 3,
+      premium_actions: subscription.pricing_plan.plan.plan_limits.where(name: :premium_actions).first&.value || 0,
+      scores: subscription.pricing_plan.plan.plan_limits.where(name: :scores).first&.value || 2,
+      seats: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%seats%'").first&.threshold || 5,
+      segments: subscription.pricing_plan.plan.plan_limits.where(name: :segments).first&.value || 5,
+      stories: subscription.pricing_plan.plan.plan_limits.where(name: :stories).first&.value || 0
+    )
+
     if subscription.errors.any?
       render_error status: 400, message: subscription.errors.full_messages
     end
   end
 
   def update
+    subscription.pricing_plan_id = params[:plan_id]
     stripe_subscription = Stripe::Subscription.update(
       subscription.stripe_subscription_id,
       SubscriptionParams.update(pricing_plan: pricing_plan, subscription: subscription)
@@ -41,9 +52,20 @@ class SubscriptionsController < KmAuthenticatedController
       )
     end
 
-    unless subscription.update(pricing_plan_id: params[:plan_id])
+    unless subscription.save
       render_error status: 400, messages: subscription.errors.full_messages
     end
+
+    account_limit = account.account_limit || account.build_account_limit
+    account_limit.update!(
+      actions: subscription.pricing_plan.plan.plan_limits.where(name: :actions).first&.value || 5,
+      mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 3,
+      premium_actions: subscription.pricing_plan.plan.plan_limits.where(name: :premium_actions).first&.value || false,
+      scores: subscription.pricing_plan.plan.plan_limits.where(name: :scores).first&.value || 2,
+      seats: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%seats%'").first&.threshold || 5,
+      segments: subscription.pricing_plan.plan.plan_limits.where(name: :segments).first&.value || 5,
+      stories: subscription.pricing_plan.plan.plan_limits.where(name: :stories).first&.value || false
+    )
   end
 
   def destroy
