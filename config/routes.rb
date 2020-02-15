@@ -158,6 +158,7 @@ Rails.application.routes.draw do
     resources :connection_authorizations, except: %i[new create]
     resources :connections, except: %i[new create]
     resources :plan_licenses
+    resources :plan_limits
     resources :plans
     resources :pricing_plans
     resources :scores

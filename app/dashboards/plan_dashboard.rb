@@ -12,6 +12,8 @@ class PlanDashboard < Administrate::BaseDashboard
     name: Field::String,
     description: Field::String,
     live_at: Field::DateTime,
+    plan_limits: Field::HasMany,
+    pricing_plans: Field::HasMany,
     created_at: Field::DateTime,
     updated_at: Field::DateTime,
   }.freeze
@@ -36,6 +38,8 @@ class PlanDashboard < Administrate::BaseDashboard
     :name,
     :description,
     :live_at,
+    :plan_limits,
+    :pricing_plans,
     :created_at,
     :updated_at,
   ].freeze

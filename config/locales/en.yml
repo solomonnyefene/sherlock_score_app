@@ -1,12 +1,18 @@
 en:
   plan_limits:
-    alerts:
+    actions:
       one: "1 Active Action"
       other: "%{count} Active Actions"
       zero: "Unlimited Active Actions"
+    alerts:
+      one: "1 Active Alert"
+      other: "%{count} Active Alerts"
+      zero: "Unlimited Active Alerts"
+    manager: "Dedicated Customer Success Manager"
     mtu:
       other: "%{delimited_count} Monthly Tracked Users"
       zero: "Unlimited Monthly Tracked Users"
+    premium_actions: "Premium Actions"
     scores:
       one: "1 Scoring Profile"
       other: "%{count} Scoring Profiles"
@@ -15,4 +21,4 @@ en:
       one: "1 Active Segment"
       other: "%{count} Active Segments"
       zero: "Unlimited Active Segments"
-
+    stories: "Stories for Accounts"

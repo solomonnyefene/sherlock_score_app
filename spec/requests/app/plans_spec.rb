@@ -47,7 +47,7 @@ RSpec.describe 'GET /app/plans' do
     end
 
     it 'returns the limits of the plan' do
-      expect(json[:monthly][0][:features]).to include('1 Active Action')
+      expect(json[:monthly][0][:features]).to include('1 Active Alert')
     end
 
     describe 'with an unlimited limit' do

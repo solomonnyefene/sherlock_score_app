@@ -3,7 +3,6 @@ require 'rails_helper'
 RSpec.describe PlanLimit, type: :model do
   it { should belong_to(:plan) }
   it { should validate_presence_of :plan }
-  it { should define_enum_for(:name).with_values(%i[alerts mtu scores segments]) }
   it { should validate_presence_of :name }
 
   it 'validates the name scoped by plan' do
