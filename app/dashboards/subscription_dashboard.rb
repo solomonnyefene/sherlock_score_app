@@ -18,6 +18,8 @@ class SubscriptionDashboard < Administrate::BaseDashboard
     stripe_subscription_id: Field::String,
     stripe_subscription_item_id: Field::String,
     stripe_plan_id: Field::String,
+    subscription_items: Field::HasMany,
+    pricing_plan: Field::BelongsTo
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -45,6 +47,8 @@ class SubscriptionDashboard < Administrate::BaseDashboard
     :stripe_subscription_id,
     :stripe_subscription_item_id,
     :stripe_plan_id,
+    :subscription_items,
+    :pricing_plan
   ].freeze
 
   # FORM_ATTRIBUTES

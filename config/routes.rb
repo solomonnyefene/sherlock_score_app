@@ -165,6 +165,7 @@ Rails.application.routes.draw do
     resources :pricing_plans
     resources :scores
     resources :segments, except: %i[new create]
+    resources :subscription_items
     resources :subscriptions, except: %i[new create]
     resources :targets
     resources :users, except: %i[new create] do
