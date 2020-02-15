@@ -83,6 +83,19 @@ class UserDashboard < Administrate::BaseDashboard
     :admin,
   ].freeze
 
+  COLLECTION_FILTERS = {
+    paid: ->(resources) {
+      resources
+        .includes(accounts: :subscription).where(subscriptions: { status: :active })
+    },
+    trial: ->(resources) {
+      resources
+        .includes(accounts: :subscription)
+        .where(subscriptions: { status: :trialing })
+        .where('subscriptions.trial_end > ?', Time.zone.now)
+    }
+  }.freeze
+
   # Overwrite this method to customize how users are displayed
   # across all pages of the admin dashboard.
   #
