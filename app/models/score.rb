@@ -64,7 +64,7 @@ class Score < ApplicationRecord
 
   def account_limit?
     errors.add(:limit, 'has been reached. Please upgrade your plan') if
-      product && account_limit && product.scores.count >= account_limit.scores
+      product && account_limit&.scores && product.scores.count >= account_limit.scores
   end
 
   def config_conforms_to_spec

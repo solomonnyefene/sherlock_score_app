@@ -499,4 +499,23 @@ RSpec.describe Alert do
       end
     end
   end
+
+  describe 'when the Account Limit is reached' do
+    let!(:target) { create :target, alert: existing, connection_authorization: connection_authorization }
+    let(:account) do
+      create(:account).tap do |a|
+        a.build_account_limit(actions: 1)
+      end
+    end
+    let(:existing) { create :alert, product: product, score: score, scope: 'user', segment: segment }
+    let(:product) { create :product, account: account, timezone: 'UTC' }
+
+    it 'raises an error on create' do
+      alert = build(:alert, product: product)
+      build(:target, alert: alert)
+      alert.valid?
+      expect(alert.errors[:limit])
+        .to eq(['has been reached. Please upgrade your plan'])
+    end
+  end
 end

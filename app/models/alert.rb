@@ -67,6 +67,14 @@ class Alert < ApplicationRecord
 
   delegate :account, to: :product
 
+  validate :account_limit?
+  validate :valid_activation_filter, if: [:product, :activation_filter]
+  validate :valid_custom_filter, if: [:product, :custom_filter]
+  validate :valid_display_traits, if: [:product, :display_traits]
+  validate :valid_parent_references
+  validate :valid_scope
+  validate :valid_score_filter, if: [:product, :score_filter?]
+
   validates :filter_type,
             inclusion: {
               in: VALID_FILTER_TYPES,
@@ -82,13 +90,6 @@ class Alert < ApplicationRecord
               in: VALID_SCOPES,
               message: "must be one of: #{VALID_SCOPES.join(', ')}"
             }
-
-  validate :valid_activation_filter, if: [:product, :activation_filter]
-  validate :valid_custom_filter, if: [:product, :custom_filter]
-  validate :valid_display_traits, if: [:product, :display_traits]
-  validate :valid_parent_references
-  validate :valid_scope
-  validate :valid_score_filter, if: [:product, :score_filter?]
   validates :new_user_action,
             inclusion: {
               in: VALID_NEW_USER_ACTIONS,
@@ -191,6 +192,13 @@ class Alert < ApplicationRecord
   end
 
   private
+
+  delegate :account_limit, to: :account
+
+  def account_limit?
+    errors.add(:limit, 'has been reached. Please upgrade your plan') if
+      product && account_limit&.actions && product.alerts.count >= account_limit&.actions
+  end
 
   def parse_filter(filter_definition)
     return if filter_definition.nil?
