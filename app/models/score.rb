@@ -11,6 +11,7 @@ class Score < ApplicationRecord
 
   delegate :account, to: :product
 
+  validate :account_limit?
   validate :config_conforms_to_spec, if: :config?
   validates :lookback,
             inclusion: {
@@ -58,6 +59,13 @@ class Score < ApplicationRecord
   end
 
   private
+
+  delegate :account_limit, to: :account
+
+  def account_limit?
+    errors.add(:limit, 'has been reached. Please upgrade your plan') if
+      product && account_limit && product.scores.count >= account_limit.scores
+  end
 
   def config_conforms_to_spec
     filter_tree = FilterTree::ScoreConfig.new(

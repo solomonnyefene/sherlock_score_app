@@ -44,4 +44,21 @@ RSpec.describe Score do
 
     it { should eq true }
   end
+
+  describe 'when the Account Limit is reached' do
+    let(:account) do
+      create(:account).tap do |a|
+        a.build_account_limit(scores: 1)
+      end
+    end
+    let(:product) { create :product, account: account, timezone: 'UTC' }
+    let!(:existing) { create :score, product: product }
+
+    it 'raises an error on create' do
+      score = build(:score, product: product)
+      score.valid?
+      expect(score.errors[:limit])
+        .to eq(['has been reached. Please upgrade your plan'])
+    end
+  end
 end
