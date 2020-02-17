@@ -5,13 +5,14 @@ import noop from 'lodash/noop';
 import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react';
 
+import ActionsCards from './actions_cards';
+import Body from '../../../../components/body';
 import Button from '../../../../components/button_with_icon';
 import Dialog from '../../../../components/dialog';
 import PageHeader from '../../../../components/page_header';
 import PageTitle from '../../../../components/page_title';
-import Subheading from '../../../../components/subheading';
 import Title from '../../../../components/title';
-import ActionsCards from './actions_cards';
+import theme from '../../../../theme';
 import { LABEL_TRIGGER_TYPES } from '../../constants';
 import { css } from '../../../../components/styling';
 import { track } from '../../../../util/track';
@@ -120,10 +121,16 @@ class Index extends React.Component {
         <Container>
           {state === 'empty' ? (
             <EmptyContainer>
-              <Title>You don't have any actions yet</Title>
-              <Subheading css={{ marginBottom: '2rem', opacity: '70%' }}>
-                Get real-time and daily notifications on key events
-              </Subheading>
+              <Title>
+                Trigger and automate actions in other apps with Sherlock data
+              </Title>
+              <Body
+                css={{
+                  margin: '.5rem 0 1.5rem'
+                }}
+              >
+                Get started by creating your first action!
+              </Body>
               <NewButton />
             </EmptyContainer>
           ) : (
@@ -152,7 +159,12 @@ const EmptyContainer = props => (
       alignItems: 'center',
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      backgroundColor: `${theme.colors.contentBackground}`,
+      border: `1px solid ${theme.colors.borderColor}`,
+      boxShadow: `0 4px 3px -3px ${theme.colors.lightText}`,
+      marginTop: '1rem',
+      padding: '3.3rem 1.5rem'
     }}
     {...props}
   />
