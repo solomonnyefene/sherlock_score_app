@@ -565,9 +565,11 @@ class Segment < ApplicationRecord
 
   private
 
+  delegate :account_limit, to: :account
+
   def account_limit?
     errors.add(:limit, 'has been reached. Please upgrade your plan') if
-      product && account&.account_limit && product.segments.count >= account.account_limit.segments
+      product && account_limit && product.segments.count >= account_limit.segments
   end
 
   def default_status_changed_at
