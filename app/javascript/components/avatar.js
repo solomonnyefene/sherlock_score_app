@@ -34,7 +34,7 @@ class Avatar extends Component {
     const clearbitImage = `https://logo.clearbit.com/${path}`;
 
     if (path && email) {
-      fetch(clearbitImage)
+      fetch(clearbitImage, { mode: 'no-cors' })
         .then(() => {
           this.setState({ defaultImage: clearbitImage });
         })
