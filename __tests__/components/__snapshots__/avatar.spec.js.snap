@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Avatar renders correctly 1`] = `
+<div
+  className=""
+  style={
+    Object {
+      "height": 35,
+      "width": 35,
+    }
+  }
+>
+  <Gravatar
+    default="https://cdn.sherlockscore.com/images/yello_circle_bug.png"
+    email="derek@sherlockscore.com"
+    size={35}
+  />
+</div>
+`;
