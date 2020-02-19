@@ -311,13 +311,11 @@ export class Index extends React.Component {
             {this.renderContent()}
           </div>
         </div>
-        {segmentLimit && (
-          <PlanUpgradeModal
-            open={showUpgradeModal}
-            onClose={() => this.setState({ showUpgradeModal: false })}
-            title={`Your plan is limited to ${segmentLimit} custom segments`}
-          />
-        )}
+        <PlanUpgradeModal
+          open={showUpgradeModal}
+          onClose={() => this.setState({ showUpgradeModal: false })}
+          title={`Your plan is limited to ${segmentLimit} custom segments`}
+        />
       </>
     );
   }
