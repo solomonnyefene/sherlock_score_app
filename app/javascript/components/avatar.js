@@ -1,63 +1,31 @@
-import PropTypes from 'prop-types';
-import React, { Component } from 'react';
-import classNames from 'classnames';
 import Gravatar from 'react-gravatar';
-import { noop } from 'lodash';
-
-import styles from './avatar.module.scss';
+import React from 'react';
 
 const DEFAULT_URL = 'https://cdn.sherlockscore.com/images/yello_circle_bug.png';
 
-class Avatar extends Component {
-  static propTypes = {
-    email: PropTypes.string,
-    className: PropTypes.string
-  };
+const Avatar = ({ className, email, size = 35 }) => {
+  const domain = `${email}`.split('@')[1];
+  const [defaultUrl, setDefaultUrl] = React.useState(
+    domain ? `https://logo.clearbit.com/${domain}` : DEFAULT_URL
+  );
+  const onError = () => setDefaultUrl(DEFAULT_URL);
 
-  state = {
-    defaultImage: DEFAULT_URL
-  };
+  React.useEffect(() => {
+    setDefaultUrl(`https://logo.clearbit.com/${domain}`);
+  }, [domain]);
 
-  componentDidMount() {
-    this._fetch();
-  }
-
-  componentWillReceiveProps(nextProps) {
-    if (nextProps.email !== this.props.email) {
-      this.setState({ defaultImage: DEFAULT_URL }, () => this._fetch());
-    }
-  }
-
-  _fetch() {
-    const { email } = this.props;
-    const path = `${email}`.split('@')[1];
-    const clearbitImage = `https://logo.clearbit.com/${path}`;
-
-    if (path && email) {
-      fetch(clearbitImage, { mode: 'no-cors' })
-        .then(() => {
-          this.setState({ defaultImage: clearbitImage });
-        })
-        .catch(noop);
-    }
-  }
-
-  render() {
-    const { email, className, size = 35 } = this.props;
-    const { defaultImage } = this.state;
-    const classes = classNames(className, styles.container);
-
-    return (
-      <div className={classes} style={{ width: size, height: size }}>
-        <Gravatar
-          size={size}
-          email={email}
-          default={defaultImage}
-          className={styles.avatar}
-        />
-      </div>
-    );
-  }
-}
+  return (
+    <Gravatar
+      className={className}
+      css={{ borderRadius: '100%' }}
+      default={defaultUrl}
+      email={email}
+      height={size}
+      onError={onError}
+      size={size}
+      width={size}
+    />
+  );
+};
 
 export default Avatar;

@@ -1,19 +1,45 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Avatar renders correctly 1`] = `
-<div
-  className=""
-  style={
-    Object {
-      "height": 35,
-      "width": 35,
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1cknv9y-Avatar{border-radius:100%;}",
+      }
     }
-  }
->
+    data-emotion-css="1cknv9y-Avatar"
+  />,
   <Gravatar
-    default="https://cdn.sherlockscore.com/images/yello_circle_bug.png"
+    className="css-1cknv9y-Avatar"
+    default="https://logo.clearbit.com/sherlockscore.com"
     email="derek@sherlockscore.com"
+    height={35}
+    onError={[Function]}
     size={35}
-  />
-</div>
+    width={35}
+  />,
+]
+`;
+
+exports[`Avatar without an email renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1cknv9y-Avatar{border-radius:100%;}",
+      }
+    }
+    data-emotion-css="1cknv9y-Avatar"
+  />,
+  <Gravatar
+    className="css-1cknv9y-Avatar"
+    default="https://cdn.sherlockscore.com/images/yello_circle_bug.png"
+    email={null}
+    height={35}
+    onError={[Function]}
+    size={35}
+    width={35}
+  />,
+]
 `;

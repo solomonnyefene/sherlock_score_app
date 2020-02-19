@@ -4,7 +4,6 @@ import renderer from 'react-test-renderer';
 require('jest-fetch-mock').enableMocks();
 
 jest.mock('react-gravatar', () => 'Gravatar');
-jest.mock('../../app/javascript/components/avatar.module.scss', () => ({}));
 
 fetch.mockResponse({ ok: false });
 
@@ -16,5 +15,14 @@ describe('Avatar', () => {
   it('renders correctly', () => {
     const component = renderer.create(<Avatar {...defaultProps} />).toJSON();
     expect(component).toMatchSnapshot();
+  });
+
+  describe('without an email', () => {
+    it('renders correctly', () => {
+      const component = renderer
+        .create(<Avatar {...{ ...defaultProps, email: null }} />)
+        .toJSON();
+      expect(component).toMatchSnapshot();
+    });
   });
 });
