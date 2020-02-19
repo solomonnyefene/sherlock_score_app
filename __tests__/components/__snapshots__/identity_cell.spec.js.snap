@@ -1,0 +1,238 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`IdentityCell renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-9b9iae-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;}.css-9b9iae-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+      }
+    }
+    data-emotion-css="9b9iae-Identity"
+  />,
+  <div
+    className="css-9b9iae-Identity"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
+        }
+      }
+      data-emotion-css="7x9mht-Identity"
+    />
+    <a
+      className="css-7x9mht-Identity"
+      href="/scores/1/users/1"
+      onClick={[Function]}
+    >
+      <Avatar
+        email="derek@sherlockscore.com"
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
+          }
+        }
+        data-emotion-css="1r21guj-Identity"
+      />
+      <Body
+        className="css-1r21guj-Identity"
+      >
+        derek@sherlockscore.com
+      </Body>
+    </a>
+  </div>,
+]
+`;
+
+exports[`IdentityCell with a display name containing the account name renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-9b9iae-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;}.css-9b9iae-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+      }
+    }
+    data-emotion-css="9b9iae-Identity"
+  />,
+  <div
+    className="css-9b9iae-Identity"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
+        }
+      }
+      data-emotion-css="7x9mht-Identity"
+    />
+    <a
+      className="css-7x9mht-Identity"
+      href="/scores/1/users/1"
+      onClick={[Function]}
+    >
+      <Avatar
+        email="derek@sherlockscore.com"
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
+          }
+        }
+        data-emotion-css="1r21guj-Identity"
+      />
+      <Body
+        className="css-1r21guj-Identity"
+      >
+        Display (Account)
+      </Body>
+    </a>
+  </div>,
+]
+`;
+
+exports[`IdentityCell with a display name renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-9b9iae-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;}.css-9b9iae-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+      }
+    }
+    data-emotion-css="9b9iae-Identity"
+  />,
+  <div
+    className="css-9b9iae-Identity"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
+        }
+      }
+      data-emotion-css="7x9mht-Identity"
+    />
+    <a
+      className="css-7x9mht-Identity"
+      href="/scores/1/users/1"
+      onClick={[Function]}
+    >
+      <Avatar
+        email="derek@sherlockscore.com"
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
+          }
+        }
+        data-emotion-css="1r21guj-Identity"
+      />
+      <Body
+        className="css-1r21guj-Identity"
+      >
+        Display
+      </Body>
+    </a>
+  </div>,
+]
+`;
+
+exports[`IdentityCell with a tracking ID renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-9b9iae-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;}.css-9b9iae-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+      }
+    }
+    data-emotion-css="9b9iae-Identity"
+  />,
+  <div
+    className="css-9b9iae-Identity"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
+        }
+      }
+      data-emotion-css="7x9mht-Identity"
+    />
+    <a
+      className="css-7x9mht-Identity"
+      href="/scores/1/users/1"
+      onClick={[Function]}
+    >
+      <Avatar
+        email={null}
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
+          }
+        }
+        data-emotion-css="1r21guj-Identity"
+      />
+      <Body
+        className="css-1r21guj-Identity"
+      >
+        tracking_id
+      </Body>
+    </a>
+  </div>,
+]
+`;
+
+exports[`IdentityCell with none of the name traits renders correctly 1`] = `
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-9b9iae-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;}.css-9b9iae-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+      }
+    }
+    data-emotion-css="9b9iae-Identity"
+  />,
+  <div
+    className="css-9b9iae-Identity"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
+        }
+      }
+      data-emotion-css="7x9mht-Identity"
+    />
+    <a
+      className="css-7x9mht-Identity"
+      href="/scores/1/users/1"
+      onClick={[Function]}
+    >
+      <Avatar
+        email={null}
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
+          }
+        }
+        data-emotion-css="1r21guj-Identity"
+      />
+      <Body
+        className="css-1r21guj-Identity"
+      >
+        <em>
+          No email trait
+        </em>
+      </Body>
+    </a>
+  </div>,
+]
+`;

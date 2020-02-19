@@ -7,6 +7,7 @@ const namedColors = {
   rangoonGreen: '#1c1b16',
   sherlockYellow: '#fce000',
   silverChalice: '#acacac',
+  stormGray: '#707687',
   thunderbird: '#b12f17',
   whisper: '#f9f9fc',
   white: '#fff'
@@ -27,6 +28,7 @@ export default {
     inactiveBackground: namedColors.whisper,
     invertedText: namedColors.white,
     lightText: namedColors.silverChalice,
+    mutedText: namedColors.stormGray,
     planBackgrounds: [
       namedColors.congressBlue,
       namedColors.thunderbird,

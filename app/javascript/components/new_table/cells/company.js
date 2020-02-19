@@ -1,10 +1,12 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
-import Avatar from 'components/avatar';
 import { observer } from 'mobx-react';
-import { injectStores } from 'lib/stores';
 
+import Avatar from '../../avatar';
+import Body from '../../body';
 import styles from './identity.module.scss';
+import theme from '../../../theme';
+import { injectStores } from 'lib/stores';
 
 const stores = {
   scoresStore: 'scoresStore'
@@ -18,27 +20,33 @@ class Company extends Component {
   };
 
   render() {
-    const { value, scoresStore, onClick } = this.props;
-    let id;
-    let name = value;
-
-    if (typeof value === 'object') {
-      id = value.id;
-      name = value.name;
-    }
+    const { value: { id, name } = {}, scoresStore, onClick } = this.props;
 
     return (
       <div className={styles.wrapper}>
         <Link
-          to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}
+          css={{
+            alignItems: 'center',
+            display: 'flex',
+            flex: 1,
+            width: '100%'
+          }}
           onClick={onClick}
-          style={{ width: '100%' }}
+          to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}
         >
           <Avatar
-            className={styles.avatar}
             email={name ? `@${name.toLowerCase().replace(/ /g, '')}.com` : null}
           />
-          <div className={styles.email}>{name || ''}</div>
+
+          <Body
+            css={{
+              color: theme.colors.mutedText,
+              fontSize: '.9rem',
+              margin: 0
+            }}
+          >
+            {name || ''}
+          </Body>
         </Link>
       </div>
     );

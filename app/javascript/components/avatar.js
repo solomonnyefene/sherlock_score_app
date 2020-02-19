@@ -17,7 +17,7 @@ const Avatar = ({ className, email, size = 35 }) => {
   return (
     <Gravatar
       className={className}
-      css={{ borderRadius: '100%' }}
+      css={{ borderRadius: '100%', marginRight: '1rem' }}
       default={defaultUrl}
       email={email}
       height={size}

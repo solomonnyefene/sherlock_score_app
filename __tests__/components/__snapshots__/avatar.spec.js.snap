@@ -5,13 +5,13 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1cknv9y-Avatar{border-radius:100%;}",
+        "__html": ".css-178hlh4-Avatar{border-radius:100%;margin-right:1rem;}",
       }
     }
-    data-emotion-css="1cknv9y-Avatar"
+    data-emotion-css="178hlh4-Avatar"
   />,
   <Gravatar
-    className="css-1cknv9y-Avatar"
+    className="css-178hlh4-Avatar"
     default="https://logo.clearbit.com/sherlockscore.com"
     email="derek@sherlockscore.com"
     height={35}
@@ -27,13 +27,13 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1cknv9y-Avatar{border-radius:100%;}",
+        "__html": ".css-178hlh4-Avatar{border-radius:100%;margin-right:1rem;}",
       }
     }
-    data-emotion-css="1cknv9y-Avatar"
+    data-emotion-css="178hlh4-Avatar"
   />,
   <Gravatar
-    className="css-1cknv9y-Avatar"
+    className="css-178hlh4-Avatar"
     default="https://cdn.sherlockscore.com/images/yello_circle_bug.png"
     email={null}
     height={35}
