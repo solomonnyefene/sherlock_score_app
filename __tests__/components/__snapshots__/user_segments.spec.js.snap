@@ -43,5 +43,10 @@ Array [
       </div>
     </div>
   </div>,
+  <PlanUpgradeModal
+    onClose={[Function]}
+    open={false}
+    title="Your plan is limited to 1 custom segments"
+  />,
 ]
 `;

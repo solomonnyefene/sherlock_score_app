@@ -1,6 +1,7 @@
 import { Index as UserSegments } from '../../app/javascript/features/users/components/index/index';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { AccountContext } from '../../app/javascript/lib/context';
 
 jest.mock(
   '../../app/javascript/components/activity_table/containers/activity_table',
@@ -17,6 +18,10 @@ jest.mock(
 );
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
+jest.mock(
+  '../../app/javascript/components/plan_upgrade_modal',
+  () => 'PlanUpgradeModal'
+);
 jest.mock(
   '../../app/javascript/components/segment_title',
   () => 'SegmentTitle'
@@ -83,7 +88,9 @@ describe('UserSegments', () => {
     it('renders the loading component', () => {
       const component = renderer
         .create(
-          <UserSegments {...{ ...defaultProps, totalCount: undefined }} />
+          <AccountContext.Provider value={{ limits: { segments: 1 } }}>
+            <UserSegments {...{ ...defaultProps, totalCount: undefined }} />
+          </AccountContext.Provider>
         )
         .toJSON();
       expect(component).toMatchSnapshot();
