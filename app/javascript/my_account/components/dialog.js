@@ -1,5 +1,5 @@
 import BaseModal from '../../modals/base_modal';
-import Button from 'components/button_with_icon';
+import Button from '../../components/button_with_icon';
 import PropTypes from 'prop-types';
 import React from 'react';
 
