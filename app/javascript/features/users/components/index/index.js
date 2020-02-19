@@ -277,9 +277,8 @@ export class Index extends React.Component {
       totalCount
     } = this.props;
     const { showUpgradeModal } = this.state;
-    const {
-      limits: { segments: segmentLimit }
-    } = this.context;
+    const { limits } = this.context;
+    const segmentLimit = limits && limits.segments;
 
     return (
       <>
@@ -312,11 +311,13 @@ export class Index extends React.Component {
             {this.renderContent()}
           </div>
         </div>
-        <PlanUpgradeModal
-          open={showUpgradeModal}
-          onClose={() => this.setState({ showUpgradeModal: false })}
-          title={`Your plan is limited to ${segmentLimit} custom segments`}
-        />
+        {segmentLimit && (
+          <PlanUpgradeModal
+            open={showUpgradeModal}
+            onClose={() => this.setState({ showUpgradeModal: false })}
+            title={`Your plan is limited to ${segmentLimit} custom segments`}
+          />
+        )}
       </>
     );
   }
