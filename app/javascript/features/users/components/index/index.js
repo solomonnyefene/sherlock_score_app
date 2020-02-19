@@ -21,10 +21,10 @@ import Stats from '../../../users/containers/index/stats';
 import TabbedView from '../../../../components/tabbed_view';
 import ToggleMenu from '../../../../components/toggle_menu';
 import UsersTable from '../../../users/containers/index/users_table';
+import { AccountContext } from '../../../../lib/context';
 import { BreakdownTable } from '../../../breakdown_table';
 import { ConfigureProfileButton } from '../../../../components/configure_profile_button';
 import { track } from '../../../../util/track';
-import { AccountContext } from '../../../../lib/context';
 
 import styles from './index.module.scss';
 
@@ -130,10 +130,9 @@ export class Index extends React.Component {
 
   onAddSegment = () => {
     const { onSelectSegment, segments } = this.props;
-    const { limits: { segments: segmentLimit } = {} } = this.context;
+    const { limits: { segments: { limited } = {} } = {} } = this.context;
 
-    const customSegments = segments.filter(segment => !segment.default);
-    if (customSegments.length >= segmentLimit) {
+    if (limited) {
       this.setState({ showUpgradeModal: true });
     } else {
       this.setState({
@@ -277,8 +276,9 @@ export class Index extends React.Component {
       totalCount
     } = this.props;
     const { showUpgradeModal } = this.state;
-    const { limits } = this.context;
-    const segmentLimit = limits && limits.segments;
+    const {
+      limits: { segments: { count: segmentLimit } = {} } = {}
+    } = this.context;
 
     return (
       <>

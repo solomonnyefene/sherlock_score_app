@@ -88,7 +88,9 @@ describe('UserSegments', () => {
     it('renders the loading component', () => {
       const component = renderer
         .create(
-          <AccountContext.Provider value={{ limits: { segments: 1 } }}>
+          <AccountContext.Provider
+            value={{ limits: { segments: { count: 1, limited: false } } }}
+          >
             <UserSegments {...{ ...defaultProps, totalCount: undefined }} />
           </AccountContext.Provider>
         )

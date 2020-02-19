@@ -7,7 +7,11 @@ import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
 import ScrollToTop from 'start_up/ScrollToTop';
 import Product from 'models/product';
-import { AccountContext, UserContext } from './lib/context';
+import {
+  AccountContext,
+  SubscriptionContext,
+  UserContext
+} from './lib/context';
 
 Sentry.init({ dsn: `${process.env.SENTRY_FRONTEND_KEY || ''}` });
 
@@ -32,16 +36,18 @@ document.addEventListener('DOMContentLoaded', () => {
         <ScrollToTop>
           <UserContext.Provider value={userJSON}>
             <AccountContext.Provider value={accountJSON}>
-              <App
-                account={accountJSON}
-                hasData={hasData}
-                lastExport={lastExport}
-                product={product}
-                scores={scoresJSON}
-                subscription={subscriptionJSON}
-                timezones={timezonesJSON}
-                user={userJSON}
-              />
+              <SubscriptionContext.Provider value={subscriptionJSON}>
+                <App
+                  account={accountJSON}
+                  hasData={hasData}
+                  lastExport={lastExport}
+                  product={product}
+                  scores={scoresJSON}
+                  subscription={subscriptionJSON}
+                  timezones={timezonesJSON}
+                  user={userJSON}
+                />
+              </SubscriptionContext.Provider>
             </AccountContext.Provider>
           </UserContext.Provider>
         </ScrollToTop>

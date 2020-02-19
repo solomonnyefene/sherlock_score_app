@@ -19,6 +19,7 @@ import Loading from 'components/loading';
 import NewContainer from 'features/segments/containers/new/new';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
+import PlanUpgradeModal from '../../../../components/plan_upgrade_modal';
 import SegmentTitle from 'components/segment_title';
 import Segmentation from 'features/segmentation/containers';
 import SegmentsMenu from 'components/segments_menu';
@@ -28,6 +29,7 @@ import TabbedView from 'components/tabbed_view';
 import ToggleMenu from 'components/toggle_menu';
 import lookup from 'decorators/simple_lookup';
 import styles from './index.module.scss';
+import { AccountContext } from '../../../../lib/context';
 import { BreakdownTable } from 'features/breakdown_table';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { track } from 'util/track';
@@ -55,13 +57,7 @@ class Accounts extends React.Component {
     segmentsStore: MobxTypes.observableObject.isRequired
   };
 
-  static contextTypes = {
-    subscription: PropTypes.shape({
-      status: PropTypes.string,
-      stripe_plan_id: PropTypes.string,
-      trial_end: PropTypes.string
-    }).isRequired
-  };
+  static contextType = AccountContext;
 
   constructor(props) {
     super(props);
@@ -73,7 +69,8 @@ class Accounts extends React.Component {
       menuOpen: true,
       showCreateSegment: false,
       showFilters: false,
-      showSettings
+      showSettings,
+      showUpgradeModal: false
     };
 
     if (
@@ -261,13 +258,19 @@ class Accounts extends React.Component {
   };
 
   onAddSegment = () => {
-    this.setState({
-      showCreateSegment: true
-    });
+    const { limits: { segments: { limited } = {} } = {} } = this.context;
 
-    this.props.history.push({
-      pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`
-    });
+    if (limited) {
+      this.setState({ showUpgradeModal: true });
+    } else {
+      this.setState({
+        showCreateSegment: true
+      });
+
+      this.props.history.push({
+        pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`
+      });
+    }
   };
 
   get selectedSegmentId() {
@@ -402,7 +405,11 @@ class Accounts extends React.Component {
       }
     } = this.props;
 
-    const { menuOpen, showSettings } = this.state;
+    const { menuOpen, showSettings, showUpgradeModal } = this.state;
+
+    const {
+      limits: { segments: { count: segmentLimit } = {} } = {}
+    } = this.context;
 
     const needsMapping =
       !product.get('account_id_mapping') ||
@@ -436,6 +443,11 @@ class Accounts extends React.Component {
             totalCount={total_groups}
           />
         )}
+        <PlanUpgradeModal
+          open={showUpgradeModal}
+          onClose={() => this.setState({ showUpgradeModal: false })}
+          title={`Your plan is limited to ${segmentLimit} custom segments`}
+        />
       </>
     );
   }

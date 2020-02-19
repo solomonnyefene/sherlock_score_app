@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 
+import CheckoutForm from '../../views/stripe/checkout_form';
 import Header from '../components/header';
 import Notice from 'components/core/notice';
 import PlanUpgradeList from '../../components/plan_upgrade_list';
-import StripeModal from 'modals/stripe_modal';
 import api from 'api';
+import { Elements, StripeProvider } from 'react-stripe-elements';
 import { fetchPlans } from '../../lib/plans';
 
 /**
@@ -24,8 +25,12 @@ const DEFAULT_ERROR =
 
 const PlansTab = ({
   account,
+  borderless = false,
+  description,
   headerless,
-  subscription: { status = 'trialing' } = {}
+  onClose = () => {},
+  subscription: { status = 'trialing' } = {},
+  title
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [planId, setPlanId] = useState(null);
@@ -108,6 +113,7 @@ const PlansTab = ({
         .then(({ status }) => {
           status === 200 ? renderSuccess('Account updated!') : renderError();
           closeModal();
+          setTimeout(() => window.location.reload(), 1000); // :(
         });
     }
   };
@@ -141,22 +147,29 @@ const PlansTab = ({
     noticeRef.current.show(message, 'error');
   };
 
-  const renderModal = () => {
-    return (
-      <StripeModal
-        onClose={() => closeModal()}
-        onSubmit={(cardToken, coupon) => handleSubmit(cardToken, coupon)}
-      />
-    );
-  };
-
   return (
     <>
       {!headerless && <Header />}
-      <Container>
+      <Container borderless={borderless}>
         <Notice ref={noticeRef} />
-        <PlanUpgradeList plans={plans} onPress={id => upgradePlan(id)} />
-        {showModal && renderModal()}
+        {showModal ? (
+          <StripeProvider apiKey={process.env.STRIPE_PUBLISHABLE_API_KEY}>
+            <Elements>
+              <CheckoutForm
+                onSubmit={(cardToken, coupon) =>
+                  handleSubmit(cardToken, coupon)
+                }
+              />
+            </Elements>
+          </StripeProvider>
+        ) : (
+          <PlanUpgradeList
+            description={description}
+            onPress={id => upgradePlan(id)}
+            plans={plans}
+            title={title}
+          />
+        )}
       </Container>
     </>
   );
@@ -164,16 +177,19 @@ const PlansTab = ({
 
 const Container = props => (
   <div
-    css={{
-      background: '#fff',
-      border: '1px solid #dddddd',
-      borderRadius: '5px',
-      margin: '25px',
-      padding: '20px 50px 50px',
-      '&.noPadding': {
-        padding: '0 !important'
+    css={[
+      !props.borderless && {
+        background: '#fff',
+        border: '1px solid #dddddd',
+        borderRadius: '5px',
+        margin: '25px',
+        padding: '20px 50px 50px',
+
+        '&.noPadding': {
+          padding: '0 !important'
+        }
       }
-    }}
+    ]}
     {...props}
   />
 );

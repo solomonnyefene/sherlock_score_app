@@ -47,7 +47,7 @@ class HomeController < KmAuthenticatedController
   end
 
   def account_limits
-    @account_limits ||= @account.account_limit.limits
+    @account_limits ||= @account.account_limit&.limits
   end
   helper_method :account_limits
 end
