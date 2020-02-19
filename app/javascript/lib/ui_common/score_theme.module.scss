@@ -4,24 +4,24 @@ $black15: #dddddd;
 $blueDeFrance: #4a90e1;
 $ligthBlue: #538fd8;
 $carribbeanGreen: #5ec29f;
-$deepLilac: #AC59BF;
+$deepLilac: #ac59bf;
 $grayMidnight: #4d556a;
 $lemon: #f2e335;
-$mandy: #E6455A;
+$mandy: #e6455a;
 $silverChalice: #acacac;
 $white: #ffffff;
 $whiteLilac: #f7f9fc;
 $yellowSea: #f4aa33;
-$blueSherlock: #4E566B;
+$blueSherlock: #4e566b;
 $newBlue: #033793;
-$transparent: rgba(0,0,0,.08);
+$transparent: rgba(0, 0, 0, 0.08);
 
 // Rebrand - 2019/04
 $black: #111100;
 $darkBlue: #053170;
 $darkerBlue: #033793;
-$midnightBlue: #262B3F;
-$actionYellow: #FFCE00;
+$midnightBlue: #262b3f;
+$actionYellow: #ffce00;
 $inactiveGrey1: #858585;
 $inactiveGrey2: rgba(255, 255, 255, 0.5);
 
@@ -34,7 +34,7 @@ $percent20: $mandy;
 $percent0: $whiteLilac;
 
 // theme
-$blueMidnight: #51596D;
+$blueMidnight: #51596d;
 $appBackground: $whiteLilac;
 $borderColor: $black15;
 $contentBackground: $white;
@@ -60,6 +60,7 @@ $apprentice: $mandy;
 $success: #b7eb8f;
 $danger: #ffa39e;
 $info: #91d5ff;
+$error: #d42528;
 
 :export {
   black05: $black05;
@@ -96,7 +97,7 @@ $info: #91d5ff;
   linkColor: $blueDeFrance;
   primaryButton: $carribbeanGreen;
   secondaryButton: $black05;
-  
+
   leastEngaged: $yellowSea;
   passive: $lemon;
   engaged: $blueDeFrance;
