@@ -1,7 +1,7 @@
 import React from 'react';
-import map from 'lodash/map';
-import find from 'lodash/find';
 import classNames from 'classnames';
+import find from 'lodash/find';
+import map from 'lodash/map';
 
 import styles from './tabbed_view.module.scss';
 
@@ -32,7 +32,7 @@ export default class TabbedView extends React.Component {
     const activeTab = find(views, view => view.tab === activeTabName);
 
     return (
-      <React.Fragment>
+      <>
         <div className={styles.tabs}>
           {views.map(
             view =>
@@ -49,7 +49,7 @@ export default class TabbedView extends React.Component {
           )}
         </div>
         {activeTab.children}
-      </React.Fragment>
+      </>
     );
   }
 }

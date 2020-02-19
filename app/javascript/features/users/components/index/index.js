@@ -1,59 +1,45 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import find from 'lodash/find';
 import isFunction from 'lodash/isFunction';
 import { observer } from 'mobx-react';
 
-import Loading from 'components/loading';
-import SegmentsMenu from 'components/segments_menu';
-import SegmentTitle from 'components/segment_title';
-import Card from 'components/card';
-import TabbedView from 'components/tabbed_view';
-import Dropdown from 'components/menu_dropdown';
-import ShowFiltersButton from 'components/show_filters_button';
-import Stats from 'features/users/containers/index/stats';
-import UsersTable from 'features/users/containers/index/users_table';
-import ActivityTable from 'components/activity_table/containers/activity_table';
-import Segmentation from 'features/segmentation/containers';
-import NewContainer from 'features/segments/containers/new/new';
-import Edit from 'features/segments/containers/edit/edit';
-import GlobalSearch from 'features/global_search/containers/index';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import ToggleMenu from 'components/toggle_menu';
-import { BreakdownTable } from 'features/breakdown_table';
-import { ConfigureProfileButton } from 'components/configure_profile_button';
-import { track } from 'util/track';
+import ActivityTable from '../../../../components/activity_table/containers/activity_table';
+import Card from '../../../../components/card';
+import Dropdown from '../../../../components/menu_dropdown';
+import Edit from '../../../segments/containers/edit/edit';
+import GlobalSearch from '../../../global_search/containers/index';
+import Loading from '../../../../components/loading';
+import NewContainer from '../../../segments/containers/new/new';
+import PageHeader from '../../../../components/page_header';
+import PageTitle from '../../../../components/page_title';
+import SegmentTitle from '../../../../components/segment_title';
+import Segmentation from '../../../segmentation/containers';
+import SegmentsMenu from '../../../../components/segments_menu';
+import ShowFiltersButton from '../../../../components/show_filters_button';
+import Stats from '../../../users/containers/index/stats';
+import TabbedView from '../../../../components/tabbed_view';
+import ToggleMenu from '../../../../components/toggle_menu';
+import UsersTable from '../../../users/containers/index/users_table';
+import { BreakdownTable } from '../../../breakdown_table';
+import { ConfigureProfileButton } from '../../../../components/configure_profile_button';
+import { track } from '../../../../util/track';
 
 import styles from './index.module.scss';
 
-@observer
-class Index extends React.Component {
-  static propTypes = {
-    segments: PropTypes.array,
-    selectedSegmentId: PropTypes.number,
-    total: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    loading: PropTypes.bool,
-    onSelectSegment: PropTypes.func,
-    onCreateSegment: PropTypes.func,
-    onDeleteSegment: PropTypes.func,
-    onClickActivationSettings: PropTypes.func,
-    hasActivation: PropTypes.bool
-  };
-
+export class Index extends React.Component {
   state = {
-    showFilters: false,
-    showCreateSegment: false,
     hasActivation: false,
     menuOpen: true,
-    nameSegment: undefined
+    nameSegment: undefined,
+    showCreateSegment: false,
+    showFilters: false
   };
 
   resetState() {
     this.setState({
-      showFilters: false,
+      nameSegment: undefined,
       showCreateSegment: false,
-      nameSegment: undefined
+      showFilters: false
     });
   }
 
@@ -65,10 +51,8 @@ class Index extends React.Component {
 
   getActions = () => {
     const { showFilters } = this.state;
+    const { segments, selectedSegmentId } = this.props;
 
-    const { selectedSegmentId } = this.props;
-
-    const { segments } = this.props;
     const segment = find(segments, { id: selectedSegmentId });
     const isRegularSegment = segment && !segment.default;
 
@@ -76,20 +60,12 @@ class Index extends React.Component {
 
     if (segment) {
       actions.push(
-        // showFilters && (
-        //   <Button
-        //     children="Save Segment"
-        //     varienty="primary"
-        //     key="save-segment"
-        //     onClick={}
-        //   />
-        // ),
         <ShowFiltersButton
-          standalone
+          active={showFilters}
           key="show-filters"
           label={showFilters ? 'Close filters' : 'Show filters'}
-          active={showFilters}
           onClick={this.onShowFiltersClick}
+          standalone
         />
       );
     }
@@ -120,7 +96,6 @@ class Index extends React.Component {
 
   getSelectedSegmentName = () => {
     const { segments, selectedSegmentId } = this.props;
-
     const { nameSegment } = this.state;
 
     if (selectedSegmentId === null) {
@@ -194,20 +169,12 @@ class Index extends React.Component {
 
     return (
       <Edit
-        simplified
         id={`${selectedSegmentId}`}
-        product={this.props.product}
-        onSave={this.onCreateSegment}
         nameSegment={nameSegment}
         onCancel={this.onCancelCreateSegment}
-        // titleComponent={
-        //   <SegmentTitle
-        //     title={this.getSelectedSegmentName()}
-        //     isEditable={showFilters}
-        //     actions={this.getActions()}
-        //     onChangeName={this.onChangeName}
-        //   />
-        // }
+        onSave={this.onCreateSegment}
+        product={this.props.product}
+        simplified
       />
     );
   }
@@ -215,10 +182,10 @@ class Index extends React.Component {
   renderCreateSegment() {
     return (
       <NewContainer
-        scope="user"
-        product={this.props.product}
-        onSave={this.onCreateSegment}
         onCancel={this.onCancelCreateSegment}
+        onSave={this.onCreateSegment}
+        product={this.props.product}
+        scope="user"
       />
     );
   }
@@ -250,8 +217,8 @@ class Index extends React.Component {
     return (
       <>
         <ToggleMenu
-          toggleMenu={this.toggleMenu}
           menuOpen={this.state.menuOpen}
+          toggleMenu={this.toggleMenu}
         />
         <SegmentTitle
           title={this.getSelectedSegmentName()}
@@ -335,4 +302,4 @@ class Index extends React.Component {
   }
 }
 
-export default Index;
+export default observer(Index);

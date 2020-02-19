@@ -1,0 +1,47 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`UserSegments when the totalCount is missing renders the loading component 1`] = `
+Array [
+  <PageHeader
+    actions={
+      Array [
+        <GlobalSearch />,
+        <ConfigureProfileButton />,
+      ]
+    }
+    scoreId={1}
+    showNavigation={true}
+    title={
+      <PageTitle
+        value="Score profile"
+      />
+    }
+  />,
+  <div>
+    <div>
+      <SegmentsMenu
+        hasActivation={false}
+        onAdd={[Function]}
+        onSelectSegment={[Function]}
+        scope="users"
+        segments={
+          Array [
+            Object {
+              "id": 1,
+            },
+          ]
+        }
+        selectedSegmentId={1}
+        totalActiveCount={1}
+      />
+    </div>
+    <div
+      className="undefined undefined"
+    >
+      <div>
+        <Loading />
+      </div>
+    </div>
+  </div>,
+]
+`;
