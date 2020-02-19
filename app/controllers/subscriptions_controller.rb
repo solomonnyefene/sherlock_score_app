@@ -21,7 +21,8 @@ class SubscriptionsController < KmAuthenticatedController
       )
     end
 
-    account.create_account_limit!(
+    account_limit = account.account_limit || account.build_account_limit
+    account_limit.update!(
       actions: subscription.pricing_plan.plan.plan_limits.where(name: :actions).first&.value || 5,
       mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 3,
       premium_actions: subscription.pricing_plan.plan.plan_limits.where(name: :premium_actions).first&.value || 0,
