@@ -84,8 +84,9 @@ namespace :plans do
       unit_price_in_cents: 60_00
     ).first_or_create
 
+    plan.plan_limits.where(name: :actions, value: 5).first_or_create
     plan.plan_limits.where(name: :alerts, value: 5).first_or_create
-    plan.plan_limits.where(name: :mtu, value: 500).first_or_create
+    plan.plan_limits.where(name: :mtu, value: 5).first_or_create
     plan.plan_limits.where(name: :scores, value: 2).first_or_create
     plan.plan_limits.where(name: :segments, value: 5).first_or_create
   end
@@ -137,8 +138,9 @@ namespace :plans do
       unit_price_in_cents: 60_00
     ).first_or_create
 
+    plan.plan_limits.where(name: :actions, value: 10).first_or_create
     plan.plan_limits.where(name: :alerts, value: 10).first_or_create
-    plan.plan_limits.where(name: :mtu, value: 10_000).first_or_create
+    plan.plan_limits.where(name: :mtu, value: 100).first_or_create
     plan.plan_limits.where(name: :scores, value: 5).first_or_create
     plan.plan_limits.where(name: :segments, value: 10).first_or_create
   end
@@ -162,6 +164,7 @@ namespace :plans do
       stripe_plan_id: 'enterprise_annual'
     ).first_or_create!
 
+    plan.plan_limits.where(name: :actions, value: 0).first_or_create
     plan.plan_limits.where(name: :alerts, value: 0).first_or_create
     plan.plan_limits.where(name: :mtu, value: 0).first_or_create
     plan.plan_limits.where(name: :scores, value: 0).first_or_create
