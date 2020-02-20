@@ -38,11 +38,11 @@ class SubscriptionsController < KmAuthenticatedController
   end
 
   def update
-    subscription.pricing_plan_id = params[:plan_id]
     stripe_subscription = Stripe::Subscription.update(
       subscription.stripe_subscription_id,
       SubscriptionParams.update(pricing_plan: pricing_plan, subscription: subscription)
     )
+    subscription.pricing_plan_id = params[:plan_id]
     subscription.subscription_items.destroy
     stripe_subscription.items.data.each do |item|
       subscription.subscription_items.create(
