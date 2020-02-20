@@ -54,7 +54,7 @@ class AccountLimit < ApplicationRecord
       segments: -> { product.segments.custom.count }
     }
 
-    limit_count[limit].call > self[limit]
+    limit_count[limit].call >= self[limit]
   end
 
   private
