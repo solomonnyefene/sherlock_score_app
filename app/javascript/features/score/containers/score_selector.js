@@ -41,7 +41,6 @@ class ScoreSelectorContainer extends Component {
       this.setState({ showUpgradeModal: true });
     } else {
       const { history } = this.props;
-
       track('Score profile created');
       history.push('/scores/new');
     }

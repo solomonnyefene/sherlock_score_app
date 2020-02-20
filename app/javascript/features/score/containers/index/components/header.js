@@ -20,12 +20,12 @@ export default withRouter(({ history }) => {
           <Button
             key="new"
             onClick={() => {
-              // if (limited) {
-              //   setShowUpgradeModal(true);
-              // } else {
-              track('Score created');
-              history.push('/scores/new');
-              // }
+              if (limited) {
+                setShowUpgradeModal(true);
+              } else {
+                track('Score created');
+                history.push('/scores/new');
+              }
             }}
             varienty="primary"
           >
