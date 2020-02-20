@@ -36,7 +36,9 @@ class ScoreSelectorContainer extends Component {
   }
 
   _handleNew = () => {
-    const { limits: { scores: { limited } = {} } = {} } = this.context;
+    const { limits } = this.context;
+    const limited = limits && limits.scores;
+
     if (limited) {
       this.setState({ showUpgradeModal: true });
     } else {
@@ -55,9 +57,8 @@ class ScoreSelectorContainer extends Component {
   render() {
     const { active, scoresStore } = this.props;
     const { showUpgradeModal } = this.state;
-    const {
-      limits: { scores: { count: scoresCount } = {} } = {}
-    } = this.context;
+    const { limits } = this.context;
+    const scoresCount = limits && limits.scores.count;
 
     const scores = scoresStore.scores.items;
     const score = scoresStore.currentScore;

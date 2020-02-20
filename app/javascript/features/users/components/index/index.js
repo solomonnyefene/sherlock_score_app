@@ -130,7 +130,8 @@ export class Index extends React.Component {
 
   onAddSegment = () => {
     const { onSelectSegment, segments } = this.props;
-    const { limits: { segments: { limited } = {} } = {} } = this.context;
+    const { limits } = this.context;
+    const limited = limits && limits.segments;
 
     if (limited) {
       this.setState({ showUpgradeModal: true });
@@ -276,9 +277,8 @@ export class Index extends React.Component {
       totalCount
     } = this.props;
     const { showUpgradeModal } = this.state;
-    const {
-      limits: { segments: { count: segmentLimit } = {} } = {}
-    } = this.context;
+    const { limits } = this.context;
+    const segmentLimit = limits && limits.segments.count;
 
     return (
       <>

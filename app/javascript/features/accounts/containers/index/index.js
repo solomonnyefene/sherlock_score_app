@@ -258,7 +258,8 @@ class Accounts extends React.Component {
   };
 
   onAddSegment = () => {
-    const { limits: { segments: { limited } = {} } = {} } = this.context;
+    const { limits } = this.context;
+    const limited = limits && limits.segments;
 
     if (limited) {
       this.setState({ showUpgradeModal: true });
@@ -407,9 +408,8 @@ class Accounts extends React.Component {
 
     const { menuOpen, showSettings, showUpgradeModal } = this.state;
 
-    const {
-      limits: { segments: { count: segmentLimit } = {} } = {}
-    } = this.context;
+    const { limits } = this.context;
+    const segmentLimit = limits && limits.segments.count;
 
     const needsMapping =
       !product.get('account_id_mapping') ||
