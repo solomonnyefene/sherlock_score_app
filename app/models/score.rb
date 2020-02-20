@@ -11,7 +11,7 @@ class Score < ApplicationRecord
 
   delegate :account, to: :product
 
-  validate :account_limit?
+  validate :account_limit?, on: :create
   validate :config_conforms_to_spec, if: :config?
   validates :lookback,
             inclusion: {
