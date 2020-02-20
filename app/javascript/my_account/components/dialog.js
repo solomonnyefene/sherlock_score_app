@@ -12,7 +12,7 @@ const ConfirmDialog = ({ email, onClose, onConfirm }) => {
           <Content>
             <Title>Remove member from team</Title>
             <Question>
-              Are you shure you want to remove {email} from your team?
+              Are you sure you want to remove {email} from your team?
               <br />
               This action cannot be undone.
             </Question>

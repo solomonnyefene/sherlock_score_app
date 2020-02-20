@@ -109,6 +109,7 @@ const TeamTab = ({ account }) => {
   const deleteMember = async () => {
     const { userId, role, userEmail } = userToRemove;
     const owners = accountsUsers.filter(account => account.role === 'owner');
+    handleCloseConfirmModal();
 
     if (role === 'owner' && owners.length === 1) {
       return alert('Cannot remove the only owner on this account.');

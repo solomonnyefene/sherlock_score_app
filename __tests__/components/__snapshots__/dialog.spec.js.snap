@@ -61,7 +61,7 @@ exports[`Dialog renders correctly 1`] = `
         <p
           className="css-11059q6-Question"
         >
-          Are you shure you want to remove 
+          Are you sure you want to remove 
           example@email.com
            from your team?
           <br />
