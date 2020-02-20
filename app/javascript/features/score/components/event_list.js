@@ -94,17 +94,25 @@ class EventList extends React.Component {
     });
   }, 400);
 
+  updateEvent = ({ event, status }) => {
+    const events = [...this.state.events];
+    const index = events.findIndex(({ id }) => id === event.id);
+    events[index] = { ...event, weighted: status };
+    this.setState({ events });
+  };
+
   onClick = event => () => {
     const { score } = this.props;
 
     if (score.events.includes(event.name)) {
       score.removeWeightedEvent(event.name);
+      this.updateEvent({ event, status: false });
     } else if (score.hasCapacity) {
       analytics.track('Event added to Score', {
         eventName: event.name
       });
-
       score.addWeightedEvent({ event: event.name, weight: 1 });
+      this.updateEvent({ event, status: true });
     }
   };
 
@@ -159,7 +167,7 @@ class EventList extends React.Component {
               key={`${event.id}-${event.weighted}`}
               name={event.name}
               onClick={this.onClick(event)}
-              weighted={event.weighted}
+              weighted={Boolean(event.weighted)}
             />
           ))}
         </ul>
