@@ -14,6 +14,7 @@ import Dropdown from 'components/menu_dropdown';
 import Notification from 'components/notification';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
+import PlanUpgradeModal from '../../../../components/plan_upgrade_modal';
 import PreviewStatus from './preview_status/preview_status';
 import Sidebar from 'features/actions/components/show/sidebar';
 import Trigger from 'features/actions/components/show/trigger/trigger.view';
@@ -21,6 +22,7 @@ import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
 import loadSteps from './helpers/load_steps';
 import styles from './details.module.scss';
+import { AccountContext } from '../../../../lib/context';
 import {
   faPlayCircle,
   faPauseCircle,
@@ -29,7 +31,6 @@ import {
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import { track } from 'util/track';
-
 const STEPS = [
   {
     key: 'trigger',
@@ -60,6 +61,10 @@ const Details = ({
 }) => {
   const [user, setUser] = React.useState({ currentPlan: null });
   const [showDialog, setShowDialog] = React.useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
+  const {
+    limits: { actions: { count, limited } = {} } = {}
+  } = React.useContext(AccountContext);
   const notification = Notification.useNotification();
   const isNewAction = id === 'new';
   const actionTitle = useInput(action ? action.alert.name : '');
@@ -170,9 +175,12 @@ const Details = ({
   };
 
   const toggleLive = async () => {
-    await save(true);
-
-    isLive.setValue(!isLive.value);
+    if (limited) {
+      setShowUpgradeModal(true);
+    } else {
+      await save(true);
+      isLive.setValue(!isLive.value);
+    }
   };
 
   const MoreActionsButton = () => {
@@ -302,6 +310,11 @@ const Details = ({
           )}
         </div>
       </div>
+      <PlanUpgradeModal
+        open={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        title={`Your plan is limited to ${count} live actions`}
+      />
     </>
   );
 };

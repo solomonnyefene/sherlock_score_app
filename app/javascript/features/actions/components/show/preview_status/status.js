@@ -4,6 +4,8 @@ import size from 'lodash/size';
 import Badge from 'components/badge';
 import ButtonWithIcon from 'components/button_with_icon';
 import PayBanner from './pay_banner';
+import PlanUpgradeModal from '../../../../../components/plan_upgrade_modal';
+import { AccountContext } from '../../../../../lib/context';
 import {
   SectionContent,
   SectionTitle
@@ -30,11 +32,20 @@ const Status = ({
   onClickLiveButton,
   onSaveAction,
   premiumChannel,
-  saveButton
+  saveButton: SaveButton
 }) => {
-  const SaveButton = saveButton;
+  const {
+    limits: { actions: { count, limited } = {} } = {}
+  } = React.useContext(AccountContext);
+  const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
 
-  const handleSetLive = () => onClickLiveButton();
+  const handleSetLive = () => {
+    if (limited) {
+      setShowUpgradeModal(true);
+    } else {
+      !premiumChannel && onClickLiveButton();
+    }
+  };
 
   const handleSaveLink = async e => {
     e.preventDefault();
@@ -54,8 +65,8 @@ const Status = ({
             icon={faPlayCircle}
             iconColor="#FFF"
             varienty="second"
-            onClick={!premiumChannel && handleSetLive}
-            disabled={premiumChannel}
+            onClick={handleSetLive}
+            disabled={premiumChannel || limited}
           >
             Set Live
           </ButtonWithIcon>
@@ -80,6 +91,11 @@ const Status = ({
         </>
       )}
       {premiumChannel && <PayBanner feature={premiumChannel} />}
+      <PlanUpgradeModal
+        open={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        title={`Your plan is limited to ${count} live actions`}
+      />
     </Container>
   );
 };
