@@ -175,12 +175,12 @@ const Details = ({
   };
 
   const toggleLive = async () => {
-    if (limited) {
-      setShowUpgradeModal(true);
-    } else {
-      await save(true);
-      isLive.setValue(!isLive.value);
-    }
+    // if (limited) {
+    // setShowUpgradeModal(true);
+    // } else {
+    await save(true);
+    isLive.setValue(!isLive.value);
+    // }
   };
 
   const MoreActionsButton = () => {

@@ -261,17 +261,17 @@ class Accounts extends React.Component {
     const { limits } = this.context;
     const limited = limits && limits.segments;
 
-    if (limited) {
-      this.setState({ showUpgradeModal: true });
-    } else {
-      this.setState({
-        showCreateSegment: true
-      });
+    // if (limited) {
+    //   this.setState({ showUpgradeModal: true });
+    // } else {
+    this.setState({
+      showCreateSegment: true
+    });
 
-      this.props.history.push({
-        pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`
-      });
-    }
+    this.props.history.push({
+      pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`
+    });
+    // }
   };
 
   get selectedSegmentId() {

@@ -40,11 +40,11 @@ const Status = ({
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
 
   const handleSetLive = () => {
-    if (limited) {
-      setShowUpgradeModal(true);
-    } else {
-      !premiumChannel && onClickLiveButton();
-    }
+    // if (limited) {
+    //   setShowUpgradeModal(true);
+    // } else {
+    !premiumChannel && onClickLiveButton();
+    // }
   };
 
   const handleSaveLink = async e => {
