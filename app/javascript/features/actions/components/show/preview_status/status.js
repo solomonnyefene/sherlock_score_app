@@ -35,7 +35,7 @@ const Status = ({
   saveButton: SaveButton
 }) => {
   const {
-    limits: { actions: { count, limited } = {} } = {}
+    limits: { actions: { count, limited } = {} } = { actions: {} }
   } = React.useContext(AccountContext);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
 

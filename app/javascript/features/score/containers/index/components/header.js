@@ -9,9 +9,9 @@ import { withRouter } from 'react-router-dom';
 
 export default withRouter(({ history }) => {
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
-  const { limits: { scores: { count, limited } = {} } = {} } = React.useContext(
-    AccountContext
-  );
+  const {
+    limits: { scores: { count, limited } = {} } = { scores: {} }
+  } = React.useContext(AccountContext);
 
   return (
     <>

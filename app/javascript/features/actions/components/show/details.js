@@ -63,7 +63,7 @@ const Details = ({
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
   const {
-    limits: { actions: { count, limited } = {} } = {}
+    limits: { actions: { count, limited } = {} } = { actions: {} }
   } = React.useContext(AccountContext);
   const notification = Notification.useNotification();
   const isNewAction = id === 'new';
