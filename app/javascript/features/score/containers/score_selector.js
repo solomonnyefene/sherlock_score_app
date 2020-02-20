@@ -1,9 +1,11 @@
+import PlanUpgradeModal from '../../../components/plan_upgrade_modal';
 import React, { Component } from 'react';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
-import { injectStores } from 'lib/stores';
 import ScoreSelector from 'features/score/components/score_selector';
+import { AccountContext } from '../../../lib/context';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { track } from 'util/track';
+import { withRouter } from 'react-router-dom';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -18,6 +20,12 @@ class ScoreSelectorContainer extends Component {
     scoresStore: MobxTypes.observableObject.isRequired
   };
 
+  static contextType = AccountContext;
+
+  state = {
+    showUpgradeModal: false
+  };
+
   _handleChange(newId) {
     const { activationsStore, scoresStore, history } = this.props;
 
@@ -28,10 +36,15 @@ class ScoreSelectorContainer extends Component {
   }
 
   _handleNew = () => {
-    const { history } = this.props;
+    const { limits: { scores: { limited } = {} } = {} } = this.context;
+    if (limited) {
+      this.setState({ showUpgradeModal: true });
+    } else {
+      const { history } = this.props;
 
-    track('Score profile created');
-    history.push('/scores/new');
+      track('Score profile created');
+      history.push('/scores/new');
+    }
   };
 
   handleLabelClick = () => {
@@ -41,6 +54,10 @@ class ScoreSelectorContainer extends Component {
 
   render() {
     const { active, scoresStore } = this.props;
+    const { showUpgradeModal } = this.state;
+    const {
+      limits: { scores: { count: scoresCount } = {} } = {}
+    } = this.context;
 
     const scores = scoresStore.scores.items;
     const score = scoresStore.currentScore;
@@ -54,16 +71,23 @@ class ScoreSelectorContainer extends Component {
     }
 
     return (
-      <ScoreSelector
-        active={active}
-        options={options}
-        onChange={newId => this._handleChange(newId)}
-        onClickLabel={this.handleLabelClick}
-        value={score.id}
-        currentName={score.name}
-        editLink={link}
-        onNew={this._handleNew}
-      />
+      <>
+        <ScoreSelector
+          active={active}
+          options={options}
+          onChange={newId => this._handleChange(newId)}
+          onClickLabel={this.handleLabelClick}
+          value={score.id}
+          currentName={score.name}
+          editLink={link}
+          onNew={this._handleNew}
+        />
+        <PlanUpgradeModal
+          open={showUpgradeModal}
+          onClose={() => this.setState({ showUpgradeModal: false })}
+          title={`Your plan is limited to ${scoresCount} scoring profiles`}
+        />
+      </>
     );
   }
 }
