@@ -507,11 +507,11 @@ RSpec.describe Alert do
         a.build_account_limit(actions: 1)
       end
     end
-    let(:existing) { create :alert, product: product, score: score, scope: 'user', segment: segment }
+    let(:existing) { create :alert, live: true, product: product, score: score, scope: 'user', segment: segment }
     let(:product) { create :product, account: account, timezone: 'UTC' }
 
     it 'raises an error on create' do
-      alert = build(:alert, product: product)
+      alert = build(:alert, live: true, product: product)
       build(:target, alert: alert)
       alert.valid?
       expect(alert.errors[:limit])

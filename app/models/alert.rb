@@ -197,7 +197,7 @@ class Alert < ApplicationRecord
 
   def account_limit?
     errors.add(:limit, 'has been reached. Please upgrade your plan') if
-      product && account_limit&.actions && product.alerts.count >= account_limit&.actions
+      product && account_limit&.actions && product.alerts.live.count >= account_limit&.actions && live
   end
 
   def parse_filter(filter_definition)
