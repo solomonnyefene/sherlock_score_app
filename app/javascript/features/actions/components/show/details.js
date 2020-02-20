@@ -49,7 +49,6 @@ const STEPS = [
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom'];
 
 const Details = ({
-  currentUserStore,
   deleteAction,
   history,
   id,
@@ -59,23 +58,18 @@ const Details = ({
   traitsStore,
   action
 }) => {
-  const [user, setUser] = React.useState({ currentPlan: null });
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
   const {
-    limits: { actions: { count, limited } = {} } = { actions: {} }
+    limits: {
+      actions: { count, limited } = {},
+      premium_actions: { limited: premiumLimited } = {}
+    } = { actions: {} }
   } = React.useContext(AccountContext);
+
   const notification = Notification.useNotification();
   const isNewAction = id === 'new';
   const actionTitle = useInput(action ? action.alert.name : '');
-
-  React.useEffect(() => {
-    const startUser = async () => {
-      const userData = await currentUserStore.load();
-      setUser(userData);
-    };
-    startUser();
-  }, [currentUserStore]);
 
   const isLive = useBoolean(action && action.alert.live && !isNewAction);
 
@@ -113,19 +107,12 @@ const Details = ({
     done: stepProgress[step.key].value
   }));
 
-  const isUserPlanAble =
-    user.currentPlan &&
-    (user.currentPlan.includes('mycroft') ||
-      user.currentPlan.includes('sherlock'));
-
-  const premiumChannel =
-    PAID_CONNECTIONS.includes(steps.channel.value.key) &&
-    steps.channel.value.key &&
-    !isUserPlanAble;
+  const channelLimited =
+    PAID_CONNECTIONS.includes(steps.channel.value.key) && premiumLimited;
 
   const anyStepIncomplete = some(stepProgress, step => !step.value);
   const saveDisabled =
-    anyStepIncomplete || !actionTitle.value || Boolean(premiumChannel);
+    anyStepIncomplete || !actionTitle.value || channelLimited;
 
   let saveError;
   if (anyStepIncomplete) {
@@ -282,8 +269,8 @@ const Details = ({
             isEdit={isEdit}
             stepData={steps.channel}
             stepProgress={stepProgress.connection}
-            premiumChannel={premiumChannel}
-            showPremium={!isUserPlanAble}
+            premiumChannel={channelLimited}
+            showPremium={premiumLimited}
             analyticsTrack={track}
           />
           {steps.trigger.value.key && (
@@ -301,7 +288,7 @@ const Details = ({
                 isNewAction={isNewAction}
                 onClickLiveButton={toggleLive}
                 onSaveAction={save}
-                premiumChannel={premiumChannel}
+                premiumChannel={channelLimited}
                 stepData={steps}
                 stepProgress={stepProgress}
                 action={action ? action.alert : {}}
@@ -450,7 +437,6 @@ const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
 };
 
 const stores = {
-  currentUserStore: 'currentUserStore',
   scoresStore: 'scoresStore',
   traitsStore: 'traitsStore'
 };

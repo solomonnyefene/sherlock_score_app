@@ -23,11 +23,13 @@ class AccountLimit < ApplicationRecord
     %i(
       actions
       mtu
+      premium_actions
       scores
       seats
       segments
     ).each_with_object({}) do |limit, hash|
-      hash[limit] = { count: self[limit], limited: limited?(limit) }
+      hash[limit] = { limited: limited?(limit) }
+      hash[limit][:count] = self[limit] if self[limit].is_a?(Integer)
     end
   end
 
@@ -44,7 +46,7 @@ class AccountLimit < ApplicationRecord
   #
   # Return Boolean
   def limited?(limit)
-    return false unless self[limit]
+    return !self[limit] if self.class.columns_hash[limit.to_s].type == :boolean
 
     limit_count = {
       actions: -> { product.alerts.count },
