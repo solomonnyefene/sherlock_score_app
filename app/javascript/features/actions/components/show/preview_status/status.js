@@ -34,9 +34,9 @@ const Status = ({
   premiumChannel,
   saveButton: SaveButton
 }) => {
-  const {
-    limits: { actions: { count, limited } = {} } = {}
-  } = React.useContext(AccountContext);
+  const { limits } = React.useContext(AccountContext);
+  const count = limits && limits.actions.count;
+  const limited = limits && limits.actions.limited;
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
 
   const handleSetLive = () => {

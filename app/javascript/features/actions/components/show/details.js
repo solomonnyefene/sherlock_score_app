@@ -62,9 +62,9 @@ const Details = ({
   const [user, setUser] = React.useState({ currentPlan: null });
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
-  const {
-    limits: { actions: { count, limited } = {} } = {}
-  } = React.useContext(AccountContext);
+  const { limits } = React.useContext(AccountContext);
+  const count = limits && limits.actions.count;
+  const limited = limits && limits.actions.limited;
   const notification = Notification.useNotification();
   const isNewAction = id === 'new';
   const actionTitle = useInput(action ? action.alert.name : '');
