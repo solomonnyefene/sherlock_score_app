@@ -18,4 +18,48 @@ class AccountLimit < ApplicationRecord
   validates :scores, presence: true
   validates :seats, presence: true
   validates :segments, presence: true
+
+  def limits
+    %i(
+      actions
+      mtu
+      scores
+      seats
+      segments
+    ).each_with_object({}) do |limit, hash|
+      hash[limit] = { count: self[limit], limited: limited?(limit) }
+    end
+  end
+
+  # Public: Has an account limit been reached?
+  #
+  #         We want a way of determining if an account limit
+  #         has been reached.
+  #
+  #         This makes it easier for the front-end because there
+  #         is a boolean value we can use to trigger the upgrade
+  #         flow in case of reaching a limit.
+  #
+  # limit - A Symbol attribute representing the limit.
+  #
+  # Return Boolean
+  def limited?(limit)
+    return false unless self[limit]
+
+    limit_count = {
+      actions: -> { product.alerts.count },
+      mtu: -> { product.query { |query| query.misc.count_all_users_within_lookback(lookback: 30) / 100 } },
+      scores: -> { product.scores.count },
+      seats: -> { account.users.count },
+      segments: -> { product.segments.custom.count }
+    }
+
+    limit_count[limit].call > self[limit]
+  end
+
+  private
+
+  def product
+    account.products.first
+  end
 end

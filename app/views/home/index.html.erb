@@ -24,7 +24,7 @@
     seats_allowed: <%= @account.seats_allowed %>,
     custom_segments_allowed: <%= @account.custom_segments_allowed %>,
     received_data_at: <%= @account.received_data_at.to_i * 1000 %>,
-    limits: <%= raw @account.account_limit.to_json %>
+    limits: <%= raw account_limits.to_json %>
   };
   window.Score.subscription = {
     last_four: "<%= raw @subscription&.last_four %>",
