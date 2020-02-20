@@ -39,14 +39,14 @@ class ScoreSelectorContainer extends Component {
     const { limits } = this.context;
     const limited = limits && limits.scores;
 
-    if (limited) {
-      this.setState({ showUpgradeModal: true });
-    } else {
-      const { history } = this.props;
+    // if (limited) {
+    //   this.setState({ showUpgradeModal: true });
+    // } else {
+    const { history } = this.props;
 
-      track('Score profile created');
-      history.push('/scores/new');
-    }
+    track('Score profile created');
+    history.push('/scores/new');
+    // }
   };
 
   handleLabelClick = () => {

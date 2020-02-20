@@ -133,17 +133,17 @@ export class Index extends React.Component {
     const { limits } = this.context;
     const limited = limits && limits.segments;
 
-    if (limited) {
-      this.setState({ showUpgradeModal: true });
-    } else {
-      this.setState({
-        showCreateSegment: true
-      });
+    // if (limited) {
+    //   this.setState({ showUpgradeModal: true });
+    // } else {
+    this.setState({
+      showCreateSegment: true
+    });
 
-      if (isFunction(onSelectSegment)) {
-        onSelectSegment(null);
-      }
+    if (isFunction(onSelectSegment)) {
+      onSelectSegment(null);
     }
+    // }
   };
 
   onCreateSegment = (id, { name }) => {
