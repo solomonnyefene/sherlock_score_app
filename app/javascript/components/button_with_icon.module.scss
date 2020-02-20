@@ -18,11 +18,11 @@
     width: 85%;
     height: 100%;
     background: transparent;
-    
+
     &:hover {
       background-color: transparent;
     }
-  
+
     &:not([href]) {
       cursor: default;
     }
@@ -83,4 +83,9 @@
 
 .disabled {
   opacity: 0.5;
+}
+
+.danger {
+  color: $white;
+  background-color: $error;
 }

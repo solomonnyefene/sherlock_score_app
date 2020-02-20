@@ -1,126 +1,240 @@
 import PropTypes from 'prop-types';
-import React, { Component } from 'react';
+import React from 'react';
 import BaseModal from './base_modal';
-import modalStyles from './modal.module.scss';
 import TextInput from 'components/core/text_input';
-import styles from './invite_team_member_modal.module.scss';
-import Button from 'components/button';
+import Button from 'components/button_with_icon';
 import api from 'api';
 
-class InviteTeamMemberModal extends Component {
-  static propTypes = {
-    onClose: PropTypes.func.isRequired,
-    onSubmit: PropTypes.func.isRequired
-  };
+const InviteTeamMemberModal = props => {
+  const [loading, setLoading] = React.useState(false);
+  const [emails, setEmails] = React.useState(['']);
 
-  state = {
-    emails: [''],
-    loading: false
-  };
+  const handleInvite = () => {
+    if (loading || isDisabled()) return;
 
-  handleInvite = () => {
-    // Set state
-    this.setState({ loading: true });
+    setLoading(true);
     analytics.track('Team member added');
-    // Send Post
+
     api
-      .post(`/accounts/${this.props.accountId}/accounts_users`, {
-        emails: this.state.emails
+      .post(`/accounts/${props.accountId}/accounts_users`, {
+        emails
       })
       .then(r => {
-        this.setState({ loading: false });
-        this.props.refetch();
-        this.props.onClose();
+        setLoading(false);
+        props.refetch();
+        props.onClose();
       });
     // Close
   };
 
-  onEmailChange = (i, e) => {
-    this.setState(prevState => {
-      prevState.emails[i] = e;
-      return prevState;
-    });
+  const onEmailChange = (i, e) => {
+    let newEmails = [...emails];
+    newEmails[i] = e;
+
+    setEmails(newEmails);
   };
 
-  onRemove(i) {
-    this.setState(prevState => {
-      prevState.emails.splice(i, 1);
-      return prevState;
-    });
-  }
+  const onRemove = i => {
+    if (emails.length === 1) return;
 
-  onAnotherOne = () => {
-    if (this.isDisabled()) {
+    setEmails([...emails.slice(0, i), ...emails.slice(i + 1)]);
+  };
+
+  const onAnotherOne = () => {
+    if (isDisabled()) {
       return;
     }
-    this.setState(prevState => ({ emails: [...prevState.emails, ''] }));
+    setEmails(prevState => [...prevState, '']);
   };
 
-  isDisabled = () => {
-    const { emails } = this.state;
-    if (!emails.length || emails.filter(e => !e || e === '').length > 0) {
+  const isDisabled = () => {
+    if (!emails.length || emails.some(e => !e || e === '')) {
       return true;
     }
 
     return false;
   };
 
-  render() {
-    const { emails, loading } = this.state;
-    const { onClose } = this.props;
+  const { onClose } = props;
 
-    return (
-      <BaseModal>
-        <div>
-          <div onClick={onClose} className={modalStyles.screen} />
-          <div className={modalStyles.modal}>
-            <button onClick={onClose} className={modalStyles.close}>
-              <i className="fas fa-times" />
-            </button>
-            <div className={styles.container}>
-              <h3 className={styles.header}>Invite Members</h3>
-              <hr />
+  return (
+    <BaseModal>
+      <div>
+        <BackScreen onClick={onClose} />
+        <Modal>
+          <CloseModal onClick={onClose}>
+            <i className="fas fa-times" />
+          </CloseModal>
+          <div>
+            <Header>
+              <h3>Invite Members</h3>
+            </Header>
+            <Content>
               {emails.map((email, i) => (
-                <p className={styles.emailRow}>
-                  <TextInput
+                <EmailRow key={i}>
+                  <EmailInput
                     disabled={loading}
                     hint="Enter email"
-                    onChange={e => this.onEmailChange(i, e)}
+                    onChange={e => onEmailChange(i, e)}
                     value={email}
-                    className={styles.emailInput}
                   />
-                  <a onClick={() => this.onRemove(i)}>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="#000000"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      width="24"
-                    >
-                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-                      <path d="M0 0h24v24H0z" fill="none" />
-                    </svg>
-                  </a>
-                </p>
+                  <CloseButton onClick={() => onRemove(i)}>
+                    <CloseIcon />
+                  </CloseButton>
+                </EmailRow>
               ))}
-              <p className={styles.add}>
-                <a disabled={loading} onClick={this.onAnotherOne}>
-                  + Another email
-                </a>
-              </p>
-              <a
-                className={styles.inviteButton}
-                disabled={loading || this.isDisabled()}
-                onClick={this.handleInvite}
-              >
-                {loading ? 'Inviting...' : 'Invite'}
-              </a>
-            </div>
+              <Add disabled={loading || isDisabled()} onClick={onAnotherOne}>
+                + another email
+              </Add>
+            </Content>
+            <Button
+              disabled={loading || isDisabled()}
+              varienty="primary"
+              onClick={handleInvite}
+              css={{ margin: 20 }}
+            >
+              {loading ? 'Inviting...' : 'Send invitations'}
+            </Button>
           </div>
-        </div>
-      </BaseModal>
-    );
-  }
-}
+        </Modal>
+      </div>
+    </BaseModal>
+  );
+};
+
+InviteTeamMemberModal.propTypes = {
+  onClose: PropTypes.func.isRequired
+};
+
+const BackScreen = props => (
+  <div
+    css={{
+      background: 'rgba(0, 0, 0, 0.5)',
+      bottom: '0',
+      left: '0',
+      paddingBottom: 30,
+      position: 'fixed',
+      right: '0',
+      top: '0',
+      zIndex: '999'
+    }}
+    {...props}
+  />
+);
+
+const Modal = props => (
+  <div
+    css={{
+      backgroundColor: 'white',
+      border: '1px solid #dddddd',
+      borderRadius: 4,
+      display: 'block',
+      left: '50%',
+      margin: '0 auto',
+      marginTop: 30,
+      maxHeight: '600px',
+      overflow: 'auto',
+      paddingBottom: 30,
+      position: 'fixed',
+      top: '40%',
+      transform: 'translate(-50%, -50%)',
+      width: 600,
+      zIndex: 1000
+    }}
+    {...props}
+  />
+);
+
+const CloseModal = props => (
+  <button
+    css={{
+      background: 'transparent',
+      border: 'none',
+      color: '#dddddd',
+      cursor: 'pointer',
+      fontSize: 16,
+      position: 'absolute',
+      right: 15,
+      top: 20
+    }}
+    {...props}
+  />
+);
+
+const Header = props => (
+  <div
+    css={{ padding: '20px 25px', borderBottom: '1px solid #ccc', fontSize: 20 }}
+    {...props}
+  />
+);
+
+const Content = props => <div css={{ padding: '30px 25px' }} {...props} />;
+
+const EmailRow = props => (
+  <p
+    css={{
+      alignItems: 'center',
+      display: 'flex',
+      flexDirection: 'row',
+      padding: '4px 0'
+    }}
+    {...props}
+  />
+);
+
+const EmailInput = props => (
+  <TextInput
+    css={{
+      border: '1px solid #cccccc',
+      borderRadius: 4,
+      fontSize: 18,
+      padding: 7,
+      position: 'relative',
+      transition: 'all 200ms ease-in-out',
+      WebkitTransition: 'all 200ms ease-in-out',
+      width: 280
+    }}
+    {...props}
+  />
+);
+
+const CloseButton = props => (
+  <button
+    css={{
+      background: 'transparent',
+      border: 'none',
+      color: 'black',
+      cursor: 'pointer'
+    }}
+    {...props}
+  />
+);
+
+const Add = ({ disabled, ...props }) => (
+  <a
+    css={{
+      color: '#4a90e1',
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      display: 'inline-block',
+      marginTop: 20,
+      marginTop: 8,
+      textDecoration: 'none'
+    }}
+    {...props}
+  />
+);
+
+const CloseIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    fill="#000000"
+    height="24"
+    viewBox="0 0 24 24"
+    width="24"
+  >
+    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+    <path d="M0 0h24v24H0z" fill="none" />
+  </svg>
+);
 
 export default InviteTeamMemberModal;
