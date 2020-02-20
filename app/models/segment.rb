@@ -18,7 +18,7 @@ class Segment < ApplicationRecord
   validates :filter_definition, presence: true
   validates :scope, inclusion: { in: VALID_SCOPES }
   validate :config_conforms_to_spec, if: :config?
-  validate :account_limit?
+  validate :account_limit?, on: :create
 
   before_validation :default_status_changed_at
 
