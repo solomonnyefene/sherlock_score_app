@@ -36,17 +36,15 @@ class ScoreSelectorContainer extends Component {
   }
 
   _handleNew = () => {
-    const { limits } = this.context;
-    const limited = limits && limits.scores;
+    const { limits: { scores: { limited } = {} } = {} } = this.context;
+    if (limited) {
+      this.setState({ showUpgradeModal: true });
+    } else {
+      const { history } = this.props;
 
-    // if (limited) {
-    //   this.setState({ showUpgradeModal: true });
-    // } else {
-    const { history } = this.props;
-
-    track('Score profile created');
-    history.push('/scores/new');
-    // }
+      track('Score profile created');
+      history.push('/scores/new');
+    }
   };
 
   handleLabelClick = () => {
@@ -57,8 +55,9 @@ class ScoreSelectorContainer extends Component {
   render() {
     const { active, scoresStore } = this.props;
     const { showUpgradeModal } = this.state;
-    const { limits } = this.context;
-    const scoresCount = limits && limits.scores.count;
+    const {
+      limits: { scores: { count: scoresCount } = {} } = {}
+    } = this.context;
 
     const scores = scoresStore.scores.items;
     const score = scoresStore.currentScore;
