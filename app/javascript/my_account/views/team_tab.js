@@ -1,8 +1,10 @@
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 
 import Button from '../../components/button_with_icon';
+import Dialog from '../components/dialog';
 import SelectButton from 'features/emails/components/index/button';
 import Header from '../components/header';
+import Notice from 'components/core/notice';
 import Table from 'components/new_table';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
 import api from 'api';
@@ -75,9 +77,19 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     : [])
 ];
 
+const MESSAGES = {
+  addOwner: 'has been made an owner',
+  removedOwner: 'has been removed as owner',
+  removedTeam: 'has been removed from team',
+  invitationSent: 'Team member invatation successfully sent'
+};
+
 const TeamTab = ({ account }) => {
   const [accountsUsers, setAccountsUsers] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [userToRemove, setUserToRemove] = useState({});
+  const [message, setMessage] = useState('');
   const user = useContext(UserContext);
 
   const fetchData = useCallback(async () => {
@@ -90,7 +102,12 @@ const TeamTab = ({ account }) => {
     fetchData();
   }, [fetchData]);
 
-  const deleteMember = async (userId, role) => {
+  const displayMessage = (message, email = '') => {
+    setMessage(`${email} ${message}`);
+  };
+
+  const deleteMember = async () => {
+    const { userId, role, userEmail } = userToRemove;
     const owners = accountsUsers.filter(account => account.role === 'owner');
 
     if (role === 'owner' && owners.length === 1) {
@@ -106,6 +123,7 @@ const TeamTab = ({ account }) => {
       setUserToRemove(null);
       return alert("There was an error updating the user's role.");
     }
+    displayMessage(MESSAGES.removedTeam, userEmail);
     fetchData();
   };
 
@@ -128,6 +146,25 @@ const TeamTab = ({ account }) => {
       return alert("There was an error updating the user's role.");
     }
 
+    const message =
+      role === 'member' ? MESSAGES.removedOwner : MESSAGES.addOwner;
+
+    displayMessage(message, userEmail);
+    fetchData();
+  };
+
+  const openConfirmModal = (userId, role, email) => {
+    setUserToRemove({ userId, role, email });
+    setShowConfirmModal(true);
+  };
+
+  const handleCloseConfirmModal = () => {
+    setUserToRemove(null);
+    setShowConfirmModal(false);
+  };
+
+  const handleRefetch = () => {
+    displayMessage(MESSAGES.invitationSent);
     fetchData();
   };
 
@@ -136,6 +173,13 @@ const TeamTab = ({ account }) => {
   return (
     <>
       <Header />
+      {message && (
+        <Notice
+          type="success"
+          message={message}
+          onClose={() => setMessage('')}
+        />
+      )}
       <Container>
         <HeaderContainer>
           <Heading>Members</Heading>
@@ -156,7 +200,7 @@ const TeamTab = ({ account }) => {
             columns={COLUMNS({
               showActions,
               update: updateRole,
-              destroy: deleteMember
+              destroy: openConfirmModal
             })}
             pageSize={accountsUsers.length}
             showPagination={false}
@@ -169,8 +213,15 @@ const TeamTab = ({ account }) => {
         {showModal && (
           <InviteTeamMemberModal
             accountId={account.id}
-            refetch={fetchData}
+            refetch={handleRefetch}
             onClose={() => setShowModal(false)}
+          />
+        )}
+        {showConfirmModal && (
+          <Dialog
+            email={userToRemove.email || ''}
+            onConfirm={deleteMember}
+            onClose={handleCloseConfirmModal}
           />
         )}
       </Container>

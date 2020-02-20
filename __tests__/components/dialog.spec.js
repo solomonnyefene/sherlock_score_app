@@ -1,0 +1,19 @@
+import Dialog from '../../app/javascript/my_account/components/dialog';
+import React from 'react';
+import renderer from 'react-test-renderer';
+
+jest.mock('../../app/javascript/modals/base_modal', () => 'BaseModal');
+jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
+
+const defaultProps = {
+  email: 'example@email.com',
+  onConfirm: jest.fn(),
+  onClose: jest.fn()
+};
+
+describe('Dialog', () => {
+  it('renders correctly', () => {
+    const component = renderer.create(<Dialog {...defaultProps} />).toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});
