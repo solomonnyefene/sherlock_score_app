@@ -12,7 +12,6 @@ import Loading from '../../../../components/loading';
 import NewContainer from '../../../segments/containers/new/new';
 import PageHeader from '../../../../components/page_header';
 import PageTitle from '../../../../components/page_title';
-import PlanUpgradeModal from '../../../../components/plan_upgrade_modal';
 import SegmentTitle from '../../../../components/segment_title';
 import Segmentation from '../../../segmentation/containers';
 import SegmentsMenu from '../../../../components/segments_menu';
@@ -21,7 +20,6 @@ import Stats from '../../../users/containers/index/stats';
 import TabbedView from '../../../../components/tabbed_view';
 import ToggleMenu from '../../../../components/toggle_menu';
 import UsersTable from '../../../users/containers/index/users_table';
-import { AccountContext } from '../../../../lib/context';
 import { BreakdownTable } from '../../../breakdown_table';
 import { ConfigureProfileButton } from '../../../../components/configure_profile_button';
 import { track } from '../../../../util/track';
@@ -29,8 +27,6 @@ import { track } from '../../../../util/track';
 import styles from './index.module.scss';
 
 export class Index extends React.Component {
-  static contextType = AccountContext;
-
   state = {
     hasActivation: false,
     menuOpen: true,
@@ -130,20 +126,13 @@ export class Index extends React.Component {
 
   onAddSegment = () => {
     const { onSelectSegment, segments } = this.props;
-    const {
-      limits: { segments: { limited } = {} } = { segments: {} }
-    } = this.context;
 
-    if (limited) {
-      this.setState({ showUpgradeModal: true });
-    } else {
-      this.setState({
-        showCreateSegment: true
-      });
+    this.setState({
+      showCreateSegment: true
+    });
 
-      if (isFunction(onSelectSegment)) {
-        onSelectSegment(null);
-      }
+    if (isFunction(onSelectSegment)) {
+      onSelectSegment(null);
     }
   };
 
@@ -277,10 +266,6 @@ export class Index extends React.Component {
       totalActiveCount,
       totalCount
     } = this.props;
-    const { showUpgradeModal } = this.state;
-    const {
-      limits: { segments: { count: segmentLimit } = {} } = { segments: {} }
-    } = this.context;
 
     return (
       <>
@@ -313,11 +298,6 @@ export class Index extends React.Component {
             {this.renderContent()}
           </div>
         </div>
-        <PlanUpgradeModal
-          open={showUpgradeModal}
-          onClose={() => this.setState({ showUpgradeModal: false })}
-          title={`Your plan is limited to ${segmentLimit} custom segments`}
-        />
       </>
     );
   }

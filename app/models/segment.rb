@@ -18,7 +18,6 @@ class Segment < ApplicationRecord
   validates :filter_definition, presence: true
   validates :scope, inclusion: { in: VALID_SCOPES }
   validate :config_conforms_to_spec, if: :config?
-  validate :account_limit?, on: :create
 
   before_validation :default_status_changed_at
 
@@ -564,13 +563,6 @@ class Segment < ApplicationRecord
   end
 
   private
-
-  delegate :account_limit, to: :account
-
-  def account_limit?
-    errors.add(:limit, 'has been reached. Please upgrade your plan') if
-      product && account_limit&.segments && product.segments.custom.count >= account_limit.segments
-  end
 
   def default_status_changed_at
     return unless new_record?
