@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import isUndefined from 'lodash/isUndefined';
 import moment from 'moment';
-import { css } from 'components/styling';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Activation from 'features/activation/containers/details/index';
@@ -33,9 +32,10 @@ const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
   prevProps.id !== props.id;
 
+export default
 @lookup({ path, shouldUpdate })
 @observer
-export default class AccountDetails extends Component {
+class AccountDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired
@@ -61,10 +61,7 @@ export default class AccountDetails extends Component {
   getHeaderActions = () => {
     const { product } = this.props;
 
-    return [
-      <GlobalSearch product={product} />,
-      <ConfigureProfileButton />
-    ];
+    return [<GlobalSearch product={product} />, <ConfigureProfileButton />];
   };
 
   render() {
@@ -114,11 +111,11 @@ export default class AccountDetails extends Component {
           title={<PageTitle value={`${scoreName} profile`} />}
         />
         <div
-          css={css`
-            display: flex;
-            flex-direction: row;
-            margin: 2rem;
-          `}
+          css={{
+            display: 'flex',
+            flexDirection: 'row',
+            margin: '2rem'
+          }}
         >
           <div css={{ flex: 5, minWidth: 0, marginRight: '2rem' }}>
             <Card css={{ margin: 0 }}>
