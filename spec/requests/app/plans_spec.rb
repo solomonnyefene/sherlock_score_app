@@ -58,12 +58,12 @@ RSpec.describe 'GET /app/plans' do
       end
 
       it 'returns the unlimited limit' do
-        expect(json[:monthly][0][:features]).to include('Unlimited Active Segments')
+        expect(json[:monthly][0][:features]).to include('Unlimited Custom Segments')
       end
     end
 
     describe 'with a 1000 MTU limit' do
-      let!(:mtus) { create :plan_limit, name: :mtu, value: 1_000, plan: pricing_plan.plan }
+      let!(:mtus) { create :plan_limit, name: :mtu, value: 10, plan: pricing_plan.plan }
 
       before do
         get "/app/plans"

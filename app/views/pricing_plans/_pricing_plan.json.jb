@@ -1,7 +1,7 @@
 plan_limits = pricing.plan.plan_limits.map do |limit|
   t("plan_limits.#{limit.name}", {
     count: limit.value,
-    delimited_count: number_with_delimiter(limit.value)
+    delimited_count: number_with_delimiter(limit.name.to_sym == :mtu ? limit.value * 100 : limit.value)
   })
 end
 

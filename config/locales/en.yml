@@ -18,7 +18,7 @@ en:
       other: "%{count} Scoring Profiles"
       zero: "Unlimited Scoring Profiles"
     segments:
-      one: "1 Active Segment"
-      other: "%{count} Active Segments"
-      zero: "Unlimited Active Segments"
+      one: "1 Custom Segment"
+      other: "%{count} Custom Segments"
+      zero: "Unlimited Custom Segments"
     stories: "Stories for Accounts"
