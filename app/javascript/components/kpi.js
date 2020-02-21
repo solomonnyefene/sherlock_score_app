@@ -136,7 +136,7 @@ export default class Kpi extends React.Component {
       const final = Math.ceil(max + max * RANGE_BUFFER);
 
       const delta = final - initial;
-      const round = num => Math.round(num * 10) / 10;
+      const round = num => Math.trunc(Math.round(num * 10) / 10);
       const tick = delta / 4;
 
       ticks = [
@@ -248,6 +248,7 @@ export default class Kpi extends React.Component {
                         tickLine={false}
                         ticks={ticks}
                         interval={0}
+                        allowDecimals={false}
                       />
                       <Tooltip
                         content={kpi.tooltip}
@@ -261,8 +262,8 @@ export default class Kpi extends React.Component {
                           color
                             ? color
                             : modal
-                              ? theme.carribbeanGreen
-                              : theme.linkColor
+                            ? theme.carribbeanGreen
+                            : theme.linkColor
                         }
                         dot={false}
                         animationDuration={500}
