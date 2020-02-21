@@ -60,7 +60,7 @@ module Refreshers
         calculate_diffs(@alert.refreshed_at, @now)
       end
 
-      @alert.update(refreshed_at: @now)
+      @alert.touch(:refreshed_at)
     end
 
     private
