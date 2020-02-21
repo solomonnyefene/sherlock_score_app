@@ -32,6 +32,7 @@ class AccountsUsersController < KmAuthenticatedController
     unless @accounts_user.destroy
       render_error status: 500, messages: @segment.errors.full_messages and return
     end
+    update_subscription
 
     render status: 200, json: { success: true }
   end
@@ -44,5 +45,17 @@ class AccountsUsersController < KmAuthenticatedController
 
   def update_params
     params.permit(:user_id, :role)
+  end
+
+  def update_subscription
+    seat_subscription = @account
+      .subscription
+      .subscription_items
+      .where('stripe_plan_id LIKE ?', '%seats%')
+      .last
+    Stripe::SubscriptionItem.update(
+      seat_subscription.stripe_id,
+      quantity: @account.users.where(invitation_token: nil).count
+    )
   end
 end

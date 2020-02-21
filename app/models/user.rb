@@ -28,6 +28,8 @@ class User < ApplicationRecord
 
   validates :email, presence: true
 
+  after_invitation_accepted :increment_subscription
+
   def self.from_omniauth(auth)
     where(email: auth.info.email).first_or_create do |user|
       user.password = Devise.friendly_token[0, 20]
@@ -49,5 +51,20 @@ class User < ApplicationRecord
 
   def self.owner_of_account(account_id)
     AccountsUser.find_by(accounts_users: { account_id: account_id, role: :owner })&.user
+  end
+
+  private
+
+  def increment_subscription
+    account = accounts.last
+    seat_subscription = account
+      .subscription
+      .subscription_items
+      .where('stripe_plan_id LIKE ?', '%seats%')
+      .last
+    Stripe::SubscriptionItem.update(
+      seat_subscription.stripe_id,
+      quantity: account.users.where(invitation_token: nil).count
+    )
   end
 end

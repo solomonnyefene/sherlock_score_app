@@ -60,7 +60,7 @@
     if (inviteCode) {
       var email = document.getElementById('user_email').value;
 
-      var groupId = '<%= product.id %>';
+      var groupId = '<%= product&.id %>';
       var companyName = '<%= company_name %>';
 
       if(email) {
