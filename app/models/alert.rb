@@ -63,7 +63,7 @@ class Alert < ApplicationRecord
 
   has_one :target, dependent: :destroy
 
-  has_many :action_histories
+  has_many :action_histories, dependent: :destroy
 
   delegate :account, to: :product
 
