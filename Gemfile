@@ -82,3 +82,5 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
+
+gem "audited", "~> 4.9"

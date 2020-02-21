@@ -85,6 +85,8 @@ GEM
       ffi (~> 1.9)
       ffi-compiler (>= 0.1)
     ast (2.4.0)
+    audited (4.9.0)
+      activerecord (>= 4.2, < 6.1)
     autoprefixer-rails (9.6.5)
       execjs
     bcrypt (3.1.13)
@@ -464,6 +466,7 @@ DEPENDENCIES
   administrate
   anbt-sql-formatter
   api-ai-ruby
+  audited (~> 4.9)
   bootsnap
   cancancan
   colorize
