@@ -55,6 +55,7 @@ module Tracking
         .subscription_items
         .where('stripe_plan_id LIKE ?', '%mau%')
         .last
+      return unless mau_subscription
       Stripe::SubscriptionItem.update(
         mau_subscription.stripe_id,
         quantity: mtu / 100

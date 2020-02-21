@@ -53,6 +53,7 @@ class AccountsUsersController < KmAuthenticatedController
       .subscription_items
       .where('stripe_plan_id LIKE ?', '%seats%')
       .last
+    return unless seat_subscription
     Stripe::SubscriptionItem.update(
       seat_subscription.stripe_id,
       quantity: @account.users.where(invitation_token: nil).count
