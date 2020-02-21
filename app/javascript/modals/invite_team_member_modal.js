@@ -3,17 +3,23 @@ import React from 'react';
 import BaseModal from './base_modal';
 import TextInput from 'components/core/text_input';
 import Button from 'components/button_with_icon';
+import Body from '../components/body';
 import api from 'api';
+import { AccountContext } from '../lib/context';
+import { track } from '../util/track';
 
 const InviteTeamMemberModal = props => {
   const [loading, setLoading] = React.useState(false);
   const [emails, setEmails] = React.useState(['']);
+  const {
+    limits: { seats: { count, limited } = {} } = { seats: {} }
+  } = React.useContext(AccountContext);
 
   const handleInvite = () => {
     if (loading || isDisabled()) return;
 
     setLoading(true);
-    analytics.track('Team member added');
+    track('Team member added');
 
     api
       .post(`/accounts/${props.accountId}/accounts_users`, {
@@ -24,7 +30,6 @@ const InviteTeamMemberModal = props => {
         props.refetch();
         props.onClose();
       });
-    // Close
   };
 
   const onEmailChange = (i, e) => {
@@ -70,6 +75,7 @@ const InviteTeamMemberModal = props => {
               <h3>Invite Members</h3>
             </Header>
             <Content>
+              {limited && <Overage count={emails.length} seatCount={count} />}
               {emails.map((email, i) => (
                 <EmailRow key={i}>
                   <EmailInput
@@ -235,6 +241,15 @@ const CloseIcon = () => (
     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
     <path d="M0 0h24v24H0z" fill="none" />
   </svg>
+);
+
+const Overage = ({ count, seatCount }) => (
+  <Body>
+    Your plan has {seatCount} seats included. Adding the following users will
+    require {count} additional seat{count > 1 && 's'} at{' '}
+    <strong>$35/mo/seat</strong>, totaling ${count * 35}/mo extra. The extra
+    amount will be pro-rated onto your current invoice.
+  </Body>
 );
 
 export default InviteTeamMemberModal;

@@ -2,14 +2,14 @@ import React, { useState, useContext, useEffect, useCallback } from 'react';
 
 import Button from '../../components/button_with_icon';
 import Dialog from '../components/dialog';
-import SelectButton from 'features/emails/components/index/button';
 import Header from '../components/header';
-import Notice from 'components/core/notice';
-import Table from 'components/new_table';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
+import Notice from 'components/core/notice';
+import SelectButton from 'features/emails/components/index/button';
+import Table from 'components/new_table';
 import api from 'api';
 import to from 'util/to';
-import { UserContext } from 'lib/context';
+import { UserContext } from '../../lib/context';
 import { lastActive } from 'util/format';
 
 const COLUMNS = ({ showActions, update, destroy }) => [
