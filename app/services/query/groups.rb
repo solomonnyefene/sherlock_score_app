@@ -32,6 +32,7 @@ module Query
       score_yesterday
       scoring_profile_events
       segments
+      url
     ].freeze
 
     FIELDS_THAT_NEED_USERS = %i[
@@ -405,6 +406,7 @@ module Query
       select << 'most_engaging_events_used' if include?(:most_engaging_events_used)
       select << 'event_usage_decreased' if include?(:event_usage_decreased)
       select << 'event_usage_increased' if include?(:event_usage_increased)
+      select << url if include?(:url)
 
       select
     end
@@ -1040,6 +1042,10 @@ module Query
     def score_change_percentage_30d
       %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0))
         / IFNULL(calculations_30d_ago.score, 1) AS score_change_percentage_30d]
+    end
+
+    def url
+      "CONCAT('https://app.sherlockscore.com/scores/#{@options[:profile_id]}/accounts/', groups.id) AS url"
     end
   end
 end

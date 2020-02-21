@@ -57,7 +57,8 @@ RSpec.describe Alerts::Query do
             name: nil,
             score: nil,
             score_change: nil,
-            tracking_id: '1'
+            tracking_id: '1',
+            url: "https://app.sherlockscore.com/scores/#{score.id}/users/1"
           }]
         end
 
@@ -100,7 +101,8 @@ RSpec.describe Alerts::Query do
           score: 0.0,
           score_change: 0.0,
           total_users: 1,
-          tracking_id: '1'
+          tracking_id: '1',
+          url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/1"
         }]
       end
 
@@ -116,7 +118,8 @@ RSpec.describe Alerts::Query do
             name: nil,
             score: 0.0,
             score_change: 0.0,
-            tracking_id: '1'
+            tracking_id: '1',
+            url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/1"
           }]
         end
       end

@@ -98,7 +98,8 @@ module Alerts
         score: true,
         score_change: true,
         segments: display_traits_mask.include?(:segments),
-        tracking_id: true
+        tracking_id: true,
+        url: true
       }
     end
 

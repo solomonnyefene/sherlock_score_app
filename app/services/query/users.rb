@@ -27,6 +27,7 @@ module Query
       scoring_profile_events
       segment_id
       segments
+      url
     ].freeze
 
     FIELDS_THAT_NEED_CALCULATIONS = %i[
@@ -941,6 +942,10 @@ module Query
 
     def filter_by_segmentation?
       @options[:segmentation_trait_id] || @options[:segmentation_trait_value_id]
+    end
+
+    def url
+      "CONCAT('https://app.sherlockscore.com/scores/#{@options[:profile_id]}/users/', users.id) AS url"
     end
   end
 end
