@@ -17,6 +17,7 @@ RSpec.describe Tracking::GroupTraitsWorker do
           users: [user]
         )
       end
+      let!(:account_limit) { build_stubbed(:account_limit, account: account) }
       let(:intercom) { build_stubbed :connection_authorization, integration: :intercom }
       let(:subscription) { build_stubbed :subscription }
       let(:tracker) { double group_call: true, group_requests: true }
@@ -24,7 +25,10 @@ RSpec.describe Tracking::GroupTraitsWorker do
 
       before do
         stub_const('InternalSegmentTracker', tracker)
-        allow(Account).to receive(:find_in_batches).and_return([[account]])
+        allow(Account)
+          .to receive(:active)
+          .and_return(double(find_in_batches: [[account]]))
+        allow_any_instance_of(described_class).to receive(:update_stripe)
         described_class.new.perform
       end
 
@@ -43,7 +47,7 @@ RSpec.describe Tracking::GroupTraitsWorker do
               'Connection-Salesforce' => false,
               'Connection-Segment' => false,
               'Connection-Slack' => false,
-              'MTU Limit' => 10_000,
+              'MTU Limit' => 500,
               'MTUs' => 0
             }
           )

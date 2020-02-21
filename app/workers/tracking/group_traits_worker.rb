@@ -5,19 +5,8 @@ module Tracking
 
     sidekiq_options queue: 'background'
 
-    MTU_LIMITS = {
-      mycroft_monthly: 1_000,
-      mycroft_annual: 1_000,
-      watson_monthly: 2_500,
-      watson_annual: 2_500,
-      sherlock_monthly: 10_000,
-      sherlock_annual: 10_000,
-    }.freeze
-
-    TRIAL_MTU_LIMIT = 1_000_000
-
     def perform
-      Account.find_in_batches.each do |batch|
+      Account.active.find_in_batches.each do |batch|
         batch.each do |account|
           subscription = account.subscription
           next unless subscription&.in_good_standing?
@@ -29,17 +18,9 @@ module Tracking
 
           mtu = product.query { |query| query.misc.count_all_users_within_lookback(lookback: 30) }
 
-          mtu_limit = if account.monthly_active_users_allowed
-                        account.monthly_active_users_allowed
-                      elsif subscription.stripe_plan_id.nil?
-                        TRIAL_MTU_LIMIT
-                      else
-                        MTU_LIMITS[subscription.stripe_plan_id.to_sym]
-                      end
-
           group_traits = {
             'MTUs' => mtu,
-            'MTU Limit' => mtu_limit,
+            'MTU Limit' => account.account_limit.mtu * 100,
             'Active alerts' => product.alerts.live.count,
             'Active connections' => product.connection_authorizations.count
           }.merge(traits_for_connections(product.connection_authorizations))
@@ -53,6 +34,8 @@ module Tracking
             product.id,
             group_traits
           )
+
+          update_stripe(account, mtu)
         end
       end
     end
@@ -64,6 +47,18 @@ module Tracking
       Connection::CONNECTIONS.each_with_object({}) do |integration, hash|
         hash["Connection-#{integration.titleize}"] = integrations.include?(integration)
       end
+    end
+
+    def update_stripe(account, mtu)
+      mau_subscription = account
+        .subscription
+        .subscription_items
+        .where('stripe_plan_id LIKE ?', '%mau%')
+        .last
+      Stripe::SubscriptionItem.update(
+        mau_subscription.stripe_id,
+        quantity: mtu / 100
+      )
     end
   end
 end
