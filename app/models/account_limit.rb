@@ -27,6 +27,7 @@ class AccountLimit < ApplicationRecord
       scores
       seats
       segments
+      stories
     ).each_with_object({}) do |limit, hash|
       hash[limit] = { limited: limited?(limit) }
       hash[limit][:count] = self[limit] if self[limit].is_a?(Integer)

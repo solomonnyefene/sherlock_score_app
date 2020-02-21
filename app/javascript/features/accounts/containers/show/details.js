@@ -91,7 +91,10 @@ class AccountDetails extends Component {
       }
     } = this.props;
 
-    const { received_data_at: receivedDataAt } = this.context;
+    const {
+      limits: { stories: { limited } = {} } = { stories: {} },
+      received_data_at: receivedDataAt
+    } = this.context;
 
     const scoreOverTime = excluded ? [] : score_over_time;
 
@@ -155,7 +158,7 @@ class AccountDetails extends Component {
               minWidth: 0
             }}
           >
-            {moreThanSevenDays(receivedDataAt) && (
+            {!limited && moreThanSevenDays(receivedDataAt) && (
               <StoriesAccountSummary accountId={id} scoreId={scoreId} />
             )}
             <Card

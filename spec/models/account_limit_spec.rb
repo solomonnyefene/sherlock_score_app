@@ -15,6 +15,7 @@ RSpec.describe AccountLimit, type: :model do
     it { should match(a_hash_including(scores: { count: 2, limited: false })) }
     it { should match(a_hash_including(seats: { count: 3, limited: false })) }
     it { should match(a_hash_including(segments: { count: 5, limited: false })) }
+    it { should match(a_hash_including(stories: { limited: true })) }
 
     describe 'when #premium_actions is true' do
       let(:account_limit) do
@@ -22,6 +23,14 @@ RSpec.describe AccountLimit, type: :model do
       end
 
       it { should match(a_hash_including(premium_actions: { limited: false })) }
+    end
+
+    describe 'when #stories is true' do
+      let(:account_limit) do
+        create(:account_limit, account: account, stories: true)
+      end
+
+      it { should match(a_hash_including(stories: { limited: false })) }
     end
   end
 end
