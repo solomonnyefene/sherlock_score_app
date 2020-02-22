@@ -48,13 +48,13 @@ RSpec.describe Alerts::Query do
 
         it 'sends 1 alert' do
           should eq [{
+            display_name: '1',
             email: nil,
             group_id: nil,
             group_name: nil,
             hubspot_id: "1",
             hubspot_owner_id: "1",
             id: 1,
-            name: nil,
             score: nil,
             score_change: nil,
             tracking_id: '1',
@@ -96,8 +96,8 @@ RSpec.describe Alerts::Query do
       it 'sends 1 alert' do
         should eq [{
           active_users: 0,
+          display_name: '1',
           id: 1,
-          name: nil,
           score: 0.0,
           score_change: 0.0,
           total_users: 1,
@@ -114,8 +114,8 @@ RSpec.describe Alerts::Query do
         it 'sends 1 alert' do
           should eq [{
             adoption_rate_recent: 0.0,
+            display_name: '1',
             id: 1,
-            name: nil,
             score: 0.0,
             score_change: 0.0,
             tracking_id: '1',

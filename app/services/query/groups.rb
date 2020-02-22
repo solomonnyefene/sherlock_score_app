@@ -204,7 +204,7 @@ module Query
         raise 'a profile ID is required' unless @options[:profile_id]
       end
 
-      if include?(:name)
+      if include?(:display_name, :name)
         raise 'missing name trait' unless @options[:name_trait]
         raise 'missing name trait scope' unless @options[:name_trait_scope]
         scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
@@ -247,6 +247,7 @@ module Query
       select << 'groups.tracking_id' if include?(:tracking_id)
 
       select << "#{name_field} AS name" if include?(:name)
+      select << "COALESCE(#{name_field}, groups.tracking_id) AS display_name" if include?(:display_name)
 
       select << "(#{active?}) AS active" if include?(:active)
 
@@ -478,7 +479,7 @@ module Query
         joins << calculations_over_time_join(:group, 30, as: :calculations_30d_ago)
       end
 
-      if (include?(:name) || @options[:matches]) && !user_scoped_name?
+      if (include?(:display_name, :name) || @options[:matches]) && !user_scoped_name?
         joins << trait_join(:group, @options[:name_trait], as: :name_trait)
       end
 
