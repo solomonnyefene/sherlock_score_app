@@ -1,0 +1,225 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`DestinationList with a permissions error in the URL query parameter renders the error 1`] = `
+<div>
+  <PageHeader
+    title={
+      <PageTitle
+        value="Connections"
+      />
+    }
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1j616t0-DestinationList{margin:32px 32px 0;}",
+      }
+    }
+    data-emotion-css="1j616t0-DestinationList"
+  />
+  <Failure
+    className="css-1j616t0-DestinationList"
+    message="You have insufficient permissions. An admin of your destination needs to integrate Sherlock."
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-8825m9-DestinationList{padding:32px;}",
+      }
+    }
+    data-emotion-css="8825m9-DestinationList"
+  />
+  <div
+    className="css-8825m9-DestinationList"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+        }
+      }
+      data-emotion-css="l9dhss-DestinationList"
+    />
+    <div
+      className="css-l9dhss-DestinationList"
+    />
+  </div>
+</div>
+`;
+
+exports[`DestinationList with a plans error in the URL query parameter renders the error 1`] = `
+<div>
+  <PageHeader
+    title={
+      <PageTitle
+        value="Connections"
+      />
+    }
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1j616t0-DestinationList{margin:32px 32px 0;}",
+      }
+    }
+    data-emotion-css="1j616t0-DestinationList"
+  />
+  <Failure
+    className="css-1j616t0-DestinationList"
+    message="You can only connect to Segment with your plan."
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-8825m9-DestinationList{padding:32px;}",
+      }
+    }
+    data-emotion-css="8825m9-DestinationList"
+  />
+  <div
+    className="css-8825m9-DestinationList"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+        }
+      }
+      data-emotion-css="l9dhss-DestinationList"
+    />
+    <div
+      className="css-l9dhss-DestinationList"
+    />
+  </div>
+</div>
+`;
+
+exports[`DestinationList with an authorization renders a Destination 1`] = `
+<div>
+  <PageHeader
+    title={
+      <PageTitle
+        value="Connections"
+      />
+    }
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-8825m9-DestinationList{padding:32px;}",
+      }
+    }
+    data-emotion-css="8825m9-DestinationList"
+  />
+  <div
+    className="css-8825m9-DestinationList"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+        }
+      }
+      data-emotion-css="l9dhss-DestinationList"
+    />
+    <div
+      className="css-l9dhss-DestinationList"
+    >
+      <Destination
+        authorization={
+          Object {
+            "id": 1,
+          }
+        }
+        provider={
+          Object {
+            "name": "slack",
+          }
+        }
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`DestinationList with an unknown error in the URL query parameter renders the error 1`] = `
+<div>
+  <PageHeader
+    title={
+      <PageTitle
+        value="Connections"
+      />
+    }
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1j616t0-DestinationList{margin:32px 32px 0;}",
+      }
+    }
+    data-emotion-css="1j616t0-DestinationList"
+  />
+  <Failure
+    className="css-1j616t0-DestinationList"
+    message="Sorry, something went wrong. Please try again later."
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-8825m9-DestinationList{padding:32px;}",
+      }
+    }
+    data-emotion-css="8825m9-DestinationList"
+  />
+  <div
+    className="css-8825m9-DestinationList"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+        }
+      }
+      data-emotion-css="l9dhss-DestinationList"
+    />
+    <div
+      className="css-l9dhss-DestinationList"
+    />
+  </div>
+</div>
+`;
+
+exports[`DestinationList without any props renders an empty view 1`] = `
+<div>
+  <PageHeader
+    title={
+      <PageTitle
+        value="Connections"
+      />
+    }
+  />
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-8825m9-DestinationList{padding:32px;}",
+      }
+    }
+    data-emotion-css="8825m9-DestinationList"
+  />
+  <div
+    className="css-8825m9-DestinationList"
+  >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+        }
+      }
+      data-emotion-css="l9dhss-DestinationList"
+    />
+    <div
+      className="css-l9dhss-DestinationList"
+    />
+  </div>
+</div>
+`;
