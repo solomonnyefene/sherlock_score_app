@@ -39,7 +39,7 @@ class RefreshAlertWorker
       messages_delivered = manager.deliver
 
       if messages_delivered.positive?
-        alert.update(delivered_at: now)
+        alert.touch(:delivered_at)
 
         # Segments refresh less often than alerts. This is to avoid a situation where a customer
         # gets an alert saying a user/account has entered a segment, only to login and not see them
