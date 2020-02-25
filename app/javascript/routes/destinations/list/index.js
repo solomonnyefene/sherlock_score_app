@@ -25,10 +25,7 @@ export const DestinationList = ({
   const error = queryParams.error;
 
   const destinations = allProviders(hasGmailConnection).map((p, i) => {
-    const authorization = authorizationsByIntegration[p.name];
-    if (!authorization) {
-      return null;
-    }
+    const authorization = authorizationsByIntegration[p.name] || {};
     return <Destination key={i} provider={p} authorization={authorization} />;
   });
 
