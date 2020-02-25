@@ -56,7 +56,7 @@ module Targets
     end
 
     def channel
-      alert.slack_channel_id
+      target.detail['channel_id'] || alert.slack_channel_id
     end
 
     def send_message
