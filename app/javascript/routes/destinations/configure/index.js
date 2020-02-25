@@ -5,7 +5,6 @@ import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
-import Card from './card';
 import DeleteButton from 'components/delete_button';
 import Notification from 'components/notification';
 import PageHeader from 'components/page_header';
@@ -14,15 +13,17 @@ import Title from 'components/title';
 import allProviders from '../providers';
 import currentProductStore from 'features/current_product/store';
 import styles from './index.module.scss';
+import { GmailConnection } from '../../../components/gmail_connection';
 import { injectStores } from 'lib/stores';
 
 const stores = {
   scoresStore: 'scoresStore'
 };
 
+export default
 @injectStores(stores)
 @observer
-export default class ConfigureDestination extends Component {
+class ConfigureDestination extends Component {
   static propTypes = {
     scoresStore: MobxTypes.observableObject.isRequired
   };
@@ -60,9 +61,7 @@ export default class ConfigureDestination extends Component {
     } = this.props;
 
     fetch(
-      `/products/${
-        currentProductStore.id
-      }/connection_authorizations/${providerParam}`,
+      `/products/${currentProductStore.id}/connection_authorizations/${providerParam}`,
       {
         credentials: 'same-origin'
       }
@@ -104,14 +103,16 @@ export default class ConfigureDestination extends Component {
   };
 
   renderConnect = provider => {
-    const token = document.querySelector('[name=csrf-token]').getAttribute('content');
-    const url = `/destinations/auth/${provider.name}`
+    const token = document
+      .querySelector('[name=csrf-token]')
+      .getAttribute('content');
+    const url = `/destinations/auth/${provider.name}`;
 
     return (
       <>
         <Title>Connect {provider.readableName}</Title>
-        <form action={url} method='post'>
-          <input name='authenticity_token' type='hidden' value={token} />
+        <form action={url} method="post">
+          <input name="authenticity_token" type="hidden" value={token} />
           <Button
             css={{
               marginTop: 20
@@ -125,74 +126,34 @@ export default class ConfigureDestination extends Component {
     );
   };
 
-  renderConnectCards = data => (
-    <div className={styles.cardsContainer}>
-      {data.map(item => <Card data={item} />)}
-    </div>
-  )
-
   renderConfigure = provider => {
     const {
       authorization: { id }
     } = this.state;
-    const isSlack = provider.name === 'slack';
     const isGmail = provider.name === 'gmail';
 
-    // @TODO: Remove mock-data
-    const mockGmailData = [
-      {
-        id: 0,
-        email: 'psutherland@sherlockscore.com',
-        connected: true
-      },
-      {
-        id: 1,
-        email: 'mle@sherlockscore.com',
-        connected: true
-      },
-      {
-        id: 2,
-        email: 'dskaletsky@sherlockscore.com',
-        connected: true
-      },
-      {
-        id: 3,
-        email: 'lhu@sherlockscore.com',
-        connected: false
-      },
-      {
-        id: 4,
-        email: 'mbansil@sherlockscore.com',
-        connected: false
-      },
-    ]
+    if (isGmail) return <GmailConnection />;
 
+    const isSlack = provider.name === 'slack';
     return (
       <>
-        <Title>{
-          isGmail
-            ? 'Connect your Gmail account'
-            : `Configure ${provider.readableName}`}
-        </Title>
+        <Title>Configure {provider.readableName}</Title>
         <Body>
           {isSlack ? (
             <SlackText />
           ) : (
-            isGmail ? 'And send automated emails from your inbox' : "Please configure each score profile you'd like to sync."
+            "Please configure each score profile you'd like to sync."
           )}
         </Body>
-        {!isSlack && isGmail ? this.renderConnectCards(mockGmailData) : this.renderScores(provider)}
-        {!isGmail &&
-          <DeleteButton
-            onComplete={() => {
-              this.fetchAuthorizationWithConnections();
-              this.setState({ connected: false });
-            }}
+        {!isSlack && this.renderScores(provider)}
+        <DeleteButton
+          onComplete={() => {
+            this.fetchAuthorizationWithConnections();
+            this.setState({ connected: false });
+          }}
           text="Disconnect"
-          url={`/products/${
-            currentProductStore.id
-          }/connection_authorizations/${id}`}
-        />}
+          url={`/products/${currentProductStore.id}/connection_authorizations/${id}`}
+        />
       </>
     );
   };
@@ -212,7 +173,9 @@ export default class ConfigureDestination extends Component {
       return 'Loading...';
     }
 
-    const provider = allProviders(hasGmailConnection).find(i => i.name === providerParam);
+    const provider = allProviders(hasGmailConnection).find(
+      i => i.name === providerParam
+    );
 
     // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection
@@ -240,9 +203,7 @@ export default class ConfigureDestination extends Component {
         {showSuccess && (
           <Notification.Success
             className={styles.success}
-            message={`Congratulations! You are now connected with ${
-              provider.readableName
-            }!`}
+            message={`Congratulations! You are now connected with ${provider.readableName}!`}
           />
         )}
         <div className={styles.container}>
