@@ -6,15 +6,15 @@ jest.mock(
   '../../app/javascript/components/notification/error',
   () => 'Failure'
 );
+jest.mock(
+  '../../app/javascript/components/destination_card',
+  () => 'DestinationCard'
+);
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
 jest.mock('../../app/javascript/features/current_product/store', () => ({
   id: 1
 }));
-jest.mock(
-  '../../app/javascript/routes/destinations/list/destination',
-  () => 'Destination'
-);
 jest.mock('../../app/javascript/routes/destinations/providers', () =>
   jest.fn(() => [{ name: 'slack' }])
 );

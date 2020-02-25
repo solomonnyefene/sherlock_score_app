@@ -43,7 +43,7 @@ exports[`DestinationList with a permissions error in the URL query parameter ren
     <div
       className="css-l9dhss-DestinationList"
     >
-      <Destination
+      <DestinationCard
         authorization={Object {}}
         provider={
           Object {
@@ -99,7 +99,7 @@ exports[`DestinationList with a plans error in the URL query parameter renders t
     <div
       className="css-l9dhss-DestinationList"
     >
-      <Destination
+      <DestinationCard
         authorization={Object {}}
         provider={
           Object {
@@ -143,7 +143,7 @@ exports[`DestinationList with an authorization renders a Destination 1`] = `
     <div
       className="css-l9dhss-DestinationList"
     >
-      <Destination
+      <DestinationCard
         authorization={
           Object {
             "id": 1,
@@ -203,7 +203,7 @@ exports[`DestinationList with an unknown error in the URL query parameter render
     <div
       className="css-l9dhss-DestinationList"
     >
-      <Destination
+      <DestinationCard
         authorization={Object {}}
         provider={
           Object {
@@ -247,7 +247,7 @@ exports[`DestinationList without any props renders an empty view 1`] = `
     <div
       className="css-l9dhss-DestinationList"
     >
-      <Destination
+      <DestinationCard
         authorization={Object {}}
         provider={
           Object {

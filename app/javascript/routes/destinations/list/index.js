@@ -2,7 +2,7 @@ import React from 'react';
 import qs from 'qs';
 import zipObject from 'lodash/zipObject';
 
-import Destination from './destination';
+import DestinationCard from '../../../components/destination_card';
 import Failure from '../../../components/notification/error';
 import PageHeader from '../../../components/page_header';
 import PageTitle from '../../../components/page_title';
@@ -26,7 +26,9 @@ export const DestinationList = ({
 
   const destinations = allProviders(hasGmailConnection).map((p, i) => {
     const authorization = authorizationsByIntegration[p.name] || {};
-    return <Destination key={i} provider={p} authorization={authorization} />;
+    return (
+      <DestinationCard authorization={authorization} key={i} provider={p} />
+    );
   });
 
   return (
