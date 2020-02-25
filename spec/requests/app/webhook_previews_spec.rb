@@ -60,12 +60,13 @@ RSpec.describe 'WebhookPreviews' do
             'https://localhost/example_url',
             {
               data: {
+                display_name: 'Example user 1',
                 email: 'abc@example.com',
-                group_id: 2,
+                group_url: "http://localhost:3000/scores/#{score.id}/accounts/2",
                 id: 1,
-                name: 'Example user 1',
                 score: 0.235,
-                score_change: 0.111
+                score_change: 0.111,
+                url: "http://localhost:3000/scores/#{score.id}/users/1"
               },
               name: 'Best alert',
               occurred_at: Time.zone.now.to_i * 1000

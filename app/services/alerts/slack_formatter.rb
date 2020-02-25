@@ -153,7 +153,7 @@ module Alerts
             next unless subject[:email]
             "*Email address:* #{subject[:email]}"
           when 'group_name'
-            next unless subject[:group_name] && subject[:group_id]
+            next unless subject[:group_name]
             "*Account name:* #{subject_group_link(subject)}"
           when 'adoption_rate_recent'
             "*Adoption rate (recent):* #{percentage(subject[:adoption_rate_recent])}"
@@ -284,30 +284,13 @@ module Alerts
       end
 
       def subject_link(subject)
-        url = "#{@app_root}/scores/#{@alert.score_id}/#{@alert.scope}s/#{subject[:id]}"
-
-        "<#{url}|#{display_name(subject)}>"
+        "<#{subject[:url]}|#{subject[:display_name]}>"
       end
 
       def subject_group_link(subject)
-        return NO_VALUE unless subject[:group_id] && subject[:group_name]
+        return NO_VALUE unless subject[:group_url]
 
-        url = "#{@app_root}/scores/#{@alert.score_id}/accounts/#{subject[:group_id]}"
-
-        "<#{url}|#{subject[:group_name]}>"
-      end
-
-      def display_name(subject)
-        name = subject[:name]
-        email = subject[:email]
-
-        if name.present?
-          name
-        elsif email.present?
-          email
-        else
-          subject[:tracking_id]
-        end
+        "<#{subject[:group_url]}|#{subject[:group_name] || subject[:display_name]}>"
       end
     end
   end

@@ -60,10 +60,15 @@ class AlertSubjects
           user[trait] = example[trait]
         end
         user[:segments] = segments if traits.include?(:segments)
+        user[:group_url] = "#{ENV['APP_ROOT']}/scores/#{alert.score.id}/accounts/2"
+        user[:url] = "#{ENV['APP_ROOT']}/scores/#{alert.score.id}/users/#{user[:id]}"
         user
       end
     else
-      EXAMPLE_ACCOUNTS
+      EXAMPLE_ACCOUNTS.map do |example|
+        example[:url] = "#{ENV['APP_ROOT']}/scores/#{alert.score.id}/accounts/1"
+        example
+      end
     end
   end
 
@@ -79,7 +84,7 @@ class AlertSubjects
   end
 
   def traits
-    @traits ||= [:id, :group_id, :name, :score_change, *display_traits.map(&:to_sym)]
+    @traits ||= [:display_name, :id, :score_change, *display_traits.map(&:to_sym)]
   end
 
   def traits_by_id
@@ -94,70 +99,68 @@ class AlertSubjects
                   traits
                 end
   end
+
   EXAMPLE_USERS = [
     {
-      id: 1,
       activation_rate: 1.0,
       adoption_rate_overall: 0.5,
       adoption_rate_recent: 0.3,
+      display_name: 'Example user 1',
       email: 'abc@example.com',
       first_seen: 7.days.ago.to_i * 1000,
-      group_id: 2,
       group_name: 'Example account',
+      id: 1,
       last_seen: 1,
-      name: 'Example user 1',
       score: 0.235,
-      score_change: 0.111,
+      score_change: 0.111
     },
     {
-      id: 2,
-      name: 'Example user 2',
-      score: 0.375,
-      score_change: 0.03,
+      activation_rate: 1.0,
+      display_name: 'Example user 2',
       email: 'def@example.com',
       group_name: 'Example account',
-      group_id: 2,
-      activation_rate: 1.0
+      id: 2,
+      score: 0.375,
+      score_change: 0.03
     },
     {
-      id: 3,
-      name: 'Example user 3',
-      score: 0.45,
-      score_change: -0.5,
+      activation_rate: 1.0,
+      display_name: 'Example user 3',
       email: 'xyz@example.com',
       group_name: 'Example account',
-      group_id: 2,
-      activation_rate: 1.0
+      id: 3,
+      score: 0.45,
+      score_change: -0.5
     },
   ].freeze
 
   EXAMPLE_ACCOUNTS = [
     {
+      activation_rate: 1.0,
+      active_users: 3,
+      display_name: 'Example account 1',
       id: 1,
-      name: 'Example account 1',
       score: 0.235,
       score_change: 0.111,
-      total_users: 5,
-      active_users: 3,
-      activation_rate: 1.0
+      total_users: 5
     },
     {
+      activation_rate: 1.0,
+      active_users: 12,
+      display_name: 'Example account 2',
       id: 2,
-      name: 'Example account 2',
       score: 0.375,
       score_change: 0.03,
-      total_users: 18,
-      active_users: 12,
-      activation_rate: 1.0
+      total_users: 18
     },
     {
+      activation_rate: 1.0,
+      active_users: 1,
+      display_name: 'Example account 3',
       id: 3,
-      name: 'Example account 3',
       score: 0.45,
       score_change: -0.5,
-      total_users: 1,
-      active_users: 1,
-      activation_rate: 1.0
+      total_users: 1
     },
   ].freeze
 end

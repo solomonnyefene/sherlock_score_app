@@ -70,9 +70,8 @@ module Alerts
           traits: customer_traits(:user),
           include: common_include.merge(
             email: true,
-            # the include is not a typo; it's so we can build a link
-            group_id: display_traits_mask.include?(:group_name) || new_user_alert,
-            group_name: display_traits_mask.include?(:group_name) || new_user_alert
+            group_name: display_traits_mask.include?(:group_name) || new_user_alert,
+            group_url: display_traits_mask.include?(:group_name) || new_user_alert
           )
         )
       )

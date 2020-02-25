@@ -78,17 +78,20 @@ RSpec.describe Alerts::SlackFormatter do
             [
               {
                 id: 23,
-                name: '',
+                display_name: 'foo@example.com',
                 score: 0.25,
                 email: 'foo@example.com',
+                group_id: 123,
                 group_name: 'Example',
-                group_id: 123
+                group_url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/123",
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/23"
               },
               {
                 id: 45,
-                name: 'Bar',
+                display_name: 'Bar',
                 score: 0.375,
-                score_change: 0.25
+                score_change: 0.25,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
               },
             ]
           end
@@ -156,13 +159,14 @@ RSpec.describe Alerts::SlackFormatter do
           let(:messages) do
             [
               {
-                id: 23,
-                name: 'Foo',
-                user_trait_3: 'active',
-                user_trait_20: 'red',
                 adoption_rate_overall: 0.5,
+                display_name: 'Foo',
+                id: 23,
                 last_seen: 1,
-                segments: "#{segment.id},#{segment2.id}"
+                segments: "#{segment.id},#{segment2.id}",
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/23",
+                user_trait_20: 'red',
+                user_trait_3: 'active'
               }
             ]
           end
@@ -200,28 +204,30 @@ RSpec.describe Alerts::SlackFormatter do
           let(:messages) do
             [
               {
-                id: 23,
-                name: 'Foo',
-                score: 0.25,
                 active_users: 3,
-                total_users: 5
+                display_name: 'Foo',
+                id: 23,
+                score: 0.25,
+                total_users: 5,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/23"
               },
               {
+                active_users: 1,
+                display_name: '2',
                 id: 45,
-                name: '',
-                tracking_id: '2',
                 score: 0.375,
                 score_change: 0.125,
-                active_users: 1,
-                total_users: 2
+                total_users: 2,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/45"
               },
               {
+                active_users: 4,
+                display_name: 'Bar',
                 id: 67,
-                name: 'Bar',
                 score: 0.5,
                 score_change: -0.125,
-                active_users: 4,
-                total_users: 6
+                total_users: 6,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/67"
               },
             ]
           end
@@ -303,15 +309,16 @@ RSpec.describe Alerts::SlackFormatter do
             let(:messages) do
               [
                 {
-                  id: 23,
-                  name: 'Foo',
-                  group_trait_3: 'active',
-                  group_trait_20: 'red',
-                  adoption_rate_recent: 0.25,
-                  adoption_rate_overall: 0.5,
                   active_user_percentage: 0.75,
+                  adoption_rate_overall: 0.5,
+                  adoption_rate_recent: 0.25,
+                  display_name: 'Foo',
+                  first_seen: (Time.now - 1.day).to_i * 1000,
+                  group_trait_20: 'red',
+                  group_trait_3: 'active',
+                  id: 23,
                   last_seen: 0,
-                  first_seen: (Time.now - 1.day).to_i * 1000
+                  url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/23"
                 }
               ]
             end
@@ -350,8 +357,9 @@ RSpec.describe Alerts::SlackFormatter do
             [
               {
                 id: 23,
-                name: 'Foo',
-                last_seen: 1.day.ago
+                display_name: 'Foo',
+                last_seen: 1.day.ago,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/23"
               }
             ]
           end
@@ -397,9 +405,10 @@ RSpec.describe Alerts::SlackFormatter do
             [
               {
                 id: 45,
-                name: 'Bar',
+                display_name: 'Bar',
                 score: 0.375,
-                score_change: 0.25
+                score_change: 0.25,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
               }
             ]
           end
@@ -449,20 +458,23 @@ RSpec.describe Alerts::SlackFormatter do
           let(:messages) do
             [
               {
-                id: 23,
-                name: '',
-                score: 0.25,
+                activation_rate: 1.0,
+                display_name: 'foo@example.com',
                 email: 'foo@example.com',
                 group_name: 'Example',
-                group_id: 123,
-                activation_rate: 1.0
+                group_url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/123",
+                id: 23,
+                name: 'foo@example.com',
+                score: 0.25,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/23"
               },
               {
+                activation_rate: 0.75,
+                display_name: 'Bar',
                 id: 45,
-                name: 'Bar',
                 score: 0.375,
                 score_change: 0.25,
-                activation_rate: 0.75
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
               },
             ]
           end
@@ -531,9 +543,10 @@ RSpec.describe Alerts::SlackFormatter do
               [
                 {
                   id: 45,
-                  name: 'Bar',
+                  display_name: 'Bar',
                   score: 0.375,
-                  score_change: 0.25
+                  score_change: 0.25,
+                  url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
                 }
               ]
             end
@@ -592,9 +605,10 @@ RSpec.describe Alerts::SlackFormatter do
               [
                 {
                   id: 45,
-                  name: 'Bar',
+                  display_name: 'Bar',
                   score: 0.375,
-                  score_change: 0.25
+                  score_change: 0.25,
+                  url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
                 }
               ]
             end
@@ -673,19 +687,21 @@ RSpec.describe Alerts::SlackFormatter do
           [
             {
               id: 23,
-              name: 'Foo',
+              display_name: 'Foo',
               score: 0.25,
               active_users: 3,
-              total_users: 5
+              total_users: 5,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/23"
             },
             {
               id: 45,
-              name: '',
+              display_name: '2',
               tracking_id: '2',
               score: 0.375,
               score_change: 0.125,
               active_users: 1,
-              total_users: 2
+              total_users: 2,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/45"
             }
           ]
         end
@@ -735,20 +751,21 @@ RSpec.describe Alerts::SlackFormatter do
         let(:messages) do
           [
             {
-              id: 23,
-              name: 'Foo',
-              score: 0.25,
               active_users: 3,
-              total_users: 5
+              display_name: 'Foo',
+              id: 23,
+              score: 0.25,
+              total_users: 5,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/users/23"
             },
             {
+              active_users: 1,
+              display_name: '2',
               id: 45,
-              name: '',
-              tracking_id: '2',
               score: 0.375,
               score_change: 0.125,
-              active_users: 1,
-              total_users: 2
+              total_users: 2,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
             }
           ]
         end
@@ -840,9 +857,10 @@ RSpec.describe Alerts::SlackFormatter do
             [
               {
                 id: 45,
-                name: 'Bar',
+                display_name: 'Bar',
                 score: 0.375,
-                score_change: 0.25
+                score_change: 0.25,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
               }
             ]
           end
@@ -871,28 +889,30 @@ RSpec.describe Alerts::SlackFormatter do
           let(:messages) do
             [
               {
-                id: 23,
-                name: 'Foo',
-                score: 0.25,
                 active_users: 3,
-                total_users: 5
+                display_name: 'Foo',
+                id: 23,
+                score: 0.25,
+                total_users: 5,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/23"
               },
               {
+                active_users: 1,
+                display_name: '2',
                 id: 45,
-                name: '',
-                tracking_id: '2',
                 score: 0.375,
                 score_change: 0.125,
-                active_users: 1,
-                total_users: 2
+                total_users: 2,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/45"
               },
               {
+                active_users: 4,
+                display_name: 'Bar',
                 id: 67,
-                name: 'Bar',
                 score: 0.5,
                 score_change: -0.125,
-                active_users: 4,
-                total_users: 6
+                total_users: 6,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/67"
               }
             ]
           end
@@ -927,20 +947,21 @@ RSpec.describe Alerts::SlackFormatter do
         let(:messages) do
           [
             {
-              id: 23,
-              name: 'Foo',
-              score: 0.25,
               active_users: 3,
-              total_users: 5
+              display_name: 'Foo',
+              id: 23,
+              score: 0.25,
+              total_users: 5,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/23"
             },
             {
+              active_users: 1,
+              display_name: '2',
               id: 45,
-              name: '',
-              tracking_id: '2',
               score: 0.375,
               score_change: 0.125,
-              active_users: 1,
-              total_users: 2
+              total_users: 2,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/45"
             }
           ]
         end
@@ -973,18 +994,21 @@ RSpec.describe Alerts::SlackFormatter do
         let(:messages) do
           [
             {
-              id: 23,
-              name: 'Foo',
-              score: 0.25,
+              display_name: 'Foo',
               group_id: 88,
-              group_name: 'ACME'
+              group_name: 'ACME',
+              group_url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/88",
+              id: 23,
+              score: 0.25,
+              url: "https://app.sherlockscore.com/scores/#{score.id}/users/23"
             },
             {
+              display_name: '2',
               id: 45,
-              name: '',
-              tracking_id: '2',
               score: 0.375,
-              score_change: 0.125
+              score_change: 0.125,
+              tracking_id: '2',
+              url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
             }
           ]
         end
@@ -1064,20 +1088,20 @@ RSpec.describe Alerts::SlackFormatter do
           let(:messages) do
             [
               {
-                id: 23,
-                name: 'Foo',
-                score: 0.25,
+                activation_rate: 0.75,
+                display_name: 'Foo',
                 email: 'foo@example.com',
-                group_name: 'Example',
-                group_id: 123,
-                activation_rate: 0.75
+                id: 23,
+                score: 0.25,
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/23"
               },
               {
+                activation_rate: 1.0,
+                display_name: 'Bar',
                 id: 45,
-                name: 'Bar',
                 score: 0.375,
                 score_change: 0.25,
-                activation_rate: 1.0
+                url: "https://app.sherlockscore.com/scores/#{score.id}/users/45"
               },
             ]
           end

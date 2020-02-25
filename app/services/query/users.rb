@@ -7,6 +7,7 @@ module Query
       adoption_rate_overall
       adoption_rate_recent
       frequency
+      group_url
       last_seen
       last_seen_days_ago
       overall_scored_event_ids
@@ -297,9 +298,11 @@ module Query
         joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
-      if @options[:group_id] || include?(:group_id, :group_tracking_id) || (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
+      if @options[:group_id] || include?(:group_id, :group_tracking_id, :group_url) || (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
+
+      group_url if include?(:group_url)
 
       if include?(:group_name, :display_name_with_group)
         if @options[:name_trait_scope] == :user
@@ -942,6 +945,13 @@ module Query
 
     def filter_by_segmentation?
       @options[:segmentation_trait_id] || @options[:segmentation_trait_value_id]
+    end
+
+    def group_url
+      "IF(user_groups.group_id IS NULL,
+        NULL,
+        CONCAT('https://app.sherlockscore.com/scores/#{@options[:profile_id]}/accounts/', user_groups.group_id)
+      ) AS group_url"
     end
 
     def url

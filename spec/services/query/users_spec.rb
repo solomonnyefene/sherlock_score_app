@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Query::Users do
   let(:profile) { fixtures.profile(1) }
+
   describe 'activations' do
     let!(:user1) { fixtures.user('123', 1) }
     let!(:user2) { fixtures.user('456', 2) }
@@ -2417,6 +2418,28 @@ RSpec.describe Query::Users do
         { id: user2.id, score_change: -1.0 },
         { id: user1.id, score_change: -0.28999999165534973 }
       ]
+    end
+  end
+
+  describe '#group_url' do
+    let!(:group) { fixtures.group('acme').users(user) }
+    let!(:user) { fixtures.user('123', 1).profiles(profile) }
+
+    subject do
+      factory.users(
+        profile_id: profile.id,
+        include: {
+          group_url: true
+        }
+      ).first
+    end
+
+    it { should eq({ "group_url" => "https://app.sherlockscore.com/scores/#{profile.id}/accounts/#{group.id}" }) }
+
+    describe 'with no group' do
+      let!(:group) { fixtures.group('acme') }
+
+      it { should eq({ "group_url" => nil }) }
     end
   end
 end

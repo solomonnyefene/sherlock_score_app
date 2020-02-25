@@ -247,7 +247,7 @@ module Query
       select << 'groups.tracking_id' if include?(:tracking_id)
 
       select << "#{name_field} AS name" if include?(:name)
-      select << "COALESCE(groups.tracking_id, #{name_field}) AS display_name" if include?(:display_name)
+      select << "COALESCE(#{name_field}, CONCAT('No Name (', groups.tracking_id, ')')) AS display_name" if include?(:display_name)
 
       select << "(#{active?}) AS active" if include?(:active)
 

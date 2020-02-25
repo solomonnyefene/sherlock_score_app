@@ -2917,4 +2917,30 @@ RSpec.describe Query::Groups do
 
     it { should eq [{ 'event_usage_increased' => 'page_view,visited_site' }] }
   end
+
+  describe '#display_name' do
+    let!(:group) do
+      fixtures.group('test')
+    end
+
+    subject do
+      factory.groups(
+        name_trait: :name,
+        name_trait_scope: :group,
+        include: {
+          display_name: true
+        }
+      ).first
+    end
+
+    it { should eq({ 'display_name' => 'No Name (test)' }) }
+
+    describe 'when a name trait is present' do
+      let!(:group) do
+        fixtures.group('test').traits(name: 'Example')
+      end
+
+      it { should eq({ 'display_name' => 'Example' }) }
+    end
+  end
 end

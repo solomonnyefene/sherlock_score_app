@@ -32,13 +32,14 @@ RSpec.describe AlertSubjects do
     it 'includes the default display traits' do
       expect(subject.first).to eq(
         {
-          id: 1,
+          display_name: 'Example user 1',
           email: 'abc@example.com',
-          group_id: 2,
           group_name: 'Example account',
-          name: 'Example user 1',
+          group_url: "http://localhost:3000/scores/#{score.id}/accounts/2",
+          id: 1,
           score: 0.235,
           score_change: 0.111,
+          url: "http://localhost:3000/scores/#{score.id}/users/1"
         }
       )
     end
@@ -49,11 +50,12 @@ RSpec.describe AlertSubjects do
       it 'includes the default display traits' do
         expect(subject.first).to eq(
           {
+            display_name: 'Example user 1',
             foo: 'Unknown',
-            group_id: 2,
+            group_url: "http://localhost:3000/scores/#{score.id}/accounts/2",
             id: 1,
-            name: 'Example user 1',
             score_change: 0.111,
+            url: "http://localhost:3000/scores/#{score.id}/users/1"
           }
         )
       end
