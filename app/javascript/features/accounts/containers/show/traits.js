@@ -1,5 +1,5 @@
 import React from 'react';
-import uuid from 'uuid/v4';
+import { v4 as uuid } from 'uuid';
 import has from 'lodash/has';
 import find from 'lodash/find';
 import isNil from 'lodash/isNil';

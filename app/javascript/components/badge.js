@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import ReactTooltip from 'react-tooltip';
 import classNames from 'classnames';
-import uuid from 'uuid/v4';
+import { v4 as uuid } from 'uuid';
 
 import styles from './badge.module.scss';
 
