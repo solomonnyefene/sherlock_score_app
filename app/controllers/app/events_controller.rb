@@ -27,42 +27,46 @@ module App
           by = 'avg_user_score'
         end
 
-        @events = query.events(
-          active_users: !!params[:active_users],
-          desc: sort_params[:order].casecmp('desc').zero?,
-          group_id: params[:account_id],
-          group_segment: params[:account_segment],
-          limit: sort_params[:limit],
-          lookback: params[:lookback] || DEFAULT_LOOKBACK,
-          lookback_yesterday: lookback_yesterday?,
-          non_profile_only: params[:scope] == 'nonscored',
-          offset: sort_params[:offset],
-          order_by: by,
-          profile_id: @score.id,
-          profile_only: params[:scope] == 'scored',
-          respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
-          respect_user_blacklist: params[:user_id].nil?,
-          user_id: params[:user_id],
-          user_segment: params[:user_segment],
-          include: {
-            avg_group_score: true,
-            avg_times_per_group: true,
-            avg_times_per_user: true,
-            avg_user_score: true,
-            count: true,
-            group_adoption_rate: need_adoption?,
-            group_adoption_rate_growth: need_adoption?,
-            group_count: true,
-            id: true,
-            name: true,
-            percentage_of_total_score: true,
-            score: true,
-            user_adoption_rate: need_adoption?,
-            user_adoption_rate_growth: need_adoption?,
-            user_count: true,
-            weight: true
-          }
-        ).all
+        @events = Rails.cache.fetch(
+          "#{cache_key}#{params.key?(:user_id) ? '/users' : '/accounts'}/events"
+        ) do
+          query.events(
+            active_users: !!params[:active_users],
+            desc: sort_params[:order].casecmp('desc').zero?,
+            group_id: params[:account_id],
+            group_segment: params[:account_segment],
+            limit: sort_params[:limit],
+            lookback: params[:lookback] || DEFAULT_LOOKBACK,
+            lookback_yesterday: lookback_yesterday?,
+            non_profile_only: params[:scope] == 'nonscored',
+            offset: sort_params[:offset],
+            order_by: by,
+            profile_id: @score.id,
+            profile_only: params[:scope] == 'scored',
+            respect_group_blacklist: params[:user_id].nil? && params[:group_id].nil?,
+            respect_user_blacklist: params[:user_id].nil?,
+            user_id: params[:user_id],
+            user_segment: params[:user_segment],
+            include: {
+              avg_group_score: true,
+              avg_times_per_group: true,
+              avg_times_per_user: true,
+              avg_user_score: true,
+              count: true,
+              group_adoption_rate: need_adoption?,
+              group_adoption_rate_growth: need_adoption?,
+              group_count: true,
+              id: true,
+              name: true,
+              percentage_of_total_score: true,
+              score: true,
+              user_adoption_rate: need_adoption?,
+              user_adoption_rate_growth: need_adoption?,
+              user_count: true,
+              weight: true
+            }
+          ).all
+        end
 
         if need_adoption?
           @average_adoption_rate = @events.map { |event| event['user_adoption_rate'] }.inject(&:+).to_f / @events.size
@@ -79,33 +83,45 @@ module App
       authorize! :read, @score
 
       @score.product.query do |query|
-        @event = query.events(
-          event_id: params[:id],
-          group_id: params[:account_id],
-          profile_id: @score.id,
-          respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
-          respect_user_blacklist: params[:user_id].nil?,
-          user_id: params[:user_id],
-          include: {
-            count: true,
-            id: true,
-            name: true,
-            score: true,
-            weight: true
-          }
-        ).first&.symbolize_keys || {}
+        @event = Rails.cache.fetch(
+          "#{cache_key}#{params.key?(:user_id) ? '/users' : '/accounts'}/event/#{params[:id]}"
+        ) do
+          query.events(
+            event_id: params[:id],
+            group_id: params[:account_id],
+            profile_id: @score.id,
+            respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
+            respect_user_blacklist: params[:user_id].nil?,
+            user_id: params[:user_id],
+            include: {
+              count: true,
+              id: true,
+              name: true,
+              score: true,
+              weight: true
+            }
+          ).first&.symbolize_keys || {}
+        end
 
-        over_time = query.events_over_time(
-          event_id: params[:id],
-          group_id: params[:account_id], profile_id: @score.id,
-          respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
-          respect_user_blacklist: params[:user_id].nil?,
-          user_id: params[:user_id],
-          include: {
-            count: true,
-            days_ago: true
-          }
-        ).all
+        over_time = Rails.cache.fetch(
+          [
+            cache_key,
+            params.key?(:user_id) ? '/users' : '/accounts',
+            "/event/#{params[:id]}/over_time"
+          ].join
+        ) do
+          query.events_over_time(
+            event_id: params[:id],
+            group_id: params[:account_id], profile_id: @score.id,
+            respect_group_blacklist: params[:user_id].nil? && params[:account_id].nil?,
+            respect_user_blacklist: params[:user_id].nil?,
+            user_id: params[:user_id],
+            include: {
+              count: true,
+              days_ago: true
+            }
+          ).all
+        end
 
         counts_by_days_ago = {}
         max_days_ago = nil
@@ -129,6 +145,22 @@ module App
     end
 
     private
+
+    def cache_key
+      [
+        @score.cache_key_with_version,
+        params[:account_id],
+        params[:account_segment],
+        params[:active_users],
+        params[:group_id],
+        params[:lookback],
+        params[:scope],
+        params[:segment],
+        params[:user_id],
+        params[:user_segment],
+        sort_params.hash
+      ].hash
+    end
 
     def lookback_yesterday?
       params[:lookback].to_i == 1
