@@ -2,6 +2,7 @@ import { DestinationList } from '../../app/javascript/routes/destinations/list/i
 import React from 'react';
 import renderer from 'react-test-renderer';
 
+jest.mock('../../app/javascript/api', () => ({}));
 jest.mock(
   '../../app/javascript/components/notification/error',
   () => 'Failure'

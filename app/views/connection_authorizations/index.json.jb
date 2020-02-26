@@ -1,13 +1,13 @@
-@connection_authorizations.map do |connection_authorization|
-  {
-    id: connection_authorization.id,
-    product_id: connection_authorization.product_id,
-    user_id: connection_authorization.user_id,
-    integration: connection_authorization.integration,
+@connection_authorizations.each_with_object({}) do |connection_authorization, hash|
+  hash[connection_authorization.integration] = {
+    connections: connection_authorization.connections,
     credentials: {
       expires_at: connection_authorization.credentials['expires_at'] || false
     },
+    id: connection_authorization.id,
+    integration: connection_authorization.integration,
     metadata: connection_authorization.metadata,
-    connections: connection_authorization.connections
+    product_id: connection_authorization.product_id,
+    user_id: connection_authorization.user_id
   }
 end

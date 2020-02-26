@@ -1,12 +1,13 @@
 import React from 'react';
 import qs from 'qs';
-import zipObject from 'lodash/zipObject';
+import { useQuery } from 'react-query';
 
 import DestinationCard from '../../../components/destination_card';
 import Failure from '../../../components/notification/error';
 import PageHeader from '../../../components/page_header';
 import PageTitle from '../../../components/page_title';
 import allProviders from '../providers';
+import api from '../../../api';
 import currentProductStore from '../../../features/current_product/store';
 import theme from '../../../theme';
 
@@ -64,38 +65,11 @@ export const DestinationList = ({
 };
 
 const WithData = props => {
-  const [
-    authorizationsByIntegration,
-    setAuthorizationsByIntegration
-  ] = React.useState([]);
-
-  React.useEffect(() => {
-    const fetchAuthorizations = async () => {
-      try {
-        const response = await fetch(
-          `/products/${currentProductStore.id}/connection_authorizations`,
-          {
-            credentials: 'same-origin'
-          }
-        );
-        const connectionAuthorizations = await response.json();
-        const integrations = connectionAuthorizations.map(c => c.integration);
-
-        setAuthorizationsByIntegration(
-          zipObject(integrations, connectionAuthorizations)
-        );
-      } catch (error) {
-        alert(error.message);
-      }
-    };
-    fetchAuthorizations();
-  }, []);
-  return (
-    <DestinationList
-      authorizationsByIntegration={authorizationsByIntegration}
-      {...props}
-    />
+  const { data = [] } = useQuery(['connection_authorizations'], () =>
+    api.get(`/products/${currentProductStore.id}/connection_authorizations`)
   );
+
+  return <DestinationList authorizationsByIntegration={data} {...props} />;
 };
 
 export default WithData;

@@ -1,6 +1,5 @@
 class ConnectionAuthorizationsController < AuthenticatedController
   load_and_authorize_resource :product
-  before_action :find_connection_authorization_by_integration, only: %i[show update_mapping]
   skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
   attr_reader :connection_authorization
@@ -28,10 +27,11 @@ class ConnectionAuthorizationsController < AuthenticatedController
     params.require(:mapping).permit(mapping_params)
   end
 
-  def find_connection_authorization_by_integration
+  def connection_authorization
     @connection_authorization =
       ConnectionAuthorization
       .includes(:connections)
       .find_by!(integration: params[:connection_authorization_id] || params[:id], product_id: params[:product_id])
   end
+  helper_method :connection_authorization
 end

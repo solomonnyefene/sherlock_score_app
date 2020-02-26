@@ -1,11 +1,11 @@
 {
-  id: @connection_authorization.id,
-  product_id: @connection_authorization.product_id,
-  user_id: @connection_authorization.user_id,
-  integration: @connection_authorization.integration,
+  id: connection_authorization.id,
+  product_id: connection_authorization.product_id,
+  user_id: connection_authorization.user_id,
+  integration: connection_authorization.integration,
   credentials: {
-    expires_at: @connection_authorization.credentials['expires_at'] || false
+    expires_at: connection_authorization.credentials['expires_at'] || false
   },
-  metadata: @connection_authorization.metadata,
-  connections: @connection_authorization.connections
+  metadata: connection_authorization.metadata,
+  connections: connection_authorization.connections
 }
