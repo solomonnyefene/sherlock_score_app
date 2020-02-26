@@ -23,6 +23,7 @@ class PlanLimit < ApplicationRecord
     premium_actions
     stories
     actions
+    premium_connections
   ]
 
   belongs_to :plan

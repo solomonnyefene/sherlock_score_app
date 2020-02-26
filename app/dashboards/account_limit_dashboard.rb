@@ -16,6 +16,7 @@ class AccountLimitDashboard < Administrate::BaseDashboard
     segments: Field::Number,
     scores: Field::Number,
     premium_actions: Field::Boolean,
+    premium_connections: Field::Boolean,
     stories: Field::Boolean,
     created_at: Field::DateTime,
     updated_at: Field::DateTime,
@@ -27,40 +28,42 @@ class AccountLimitDashboard < Administrate::BaseDashboard
   # By default, it's limited to four items to reduce clutter on index pages.
   # Feel free to add, remove, or rearrange items.
   COLLECTION_ATTRIBUTES = %i[
-  account
-  id
-  mtu
-  seats
+    account
+    id
+    mtu
+    seats
   ].freeze
 
   # SHOW_PAGE_ATTRIBUTES
   # an array of attributes that will be displayed on the model's show page.
   SHOW_PAGE_ATTRIBUTES = %i[
-  account
-  id
-  mtu
-  seats
-  actions
-  segments
-  scores
-  premium_actions
-  stories
-  created_at
-  updated_at
+    account
+    id
+    mtu
+    seats
+    actions
+    segments
+    scores
+    premium_actions
+    premium_connections
+    stories
+    created_at
+    updated_at
   ].freeze
 
   # FORM_ATTRIBUTES
   # an array of attributes that will be displayed
   # on the model's form (`new` and `edit`) pages.
   FORM_ATTRIBUTES = %i[
-  account
-  mtu
-  seats
-  actions
-  segments
-  scores
-  premium_actions
-  stories
+    account
+    mtu
+    seats
+    actions
+    segments
+    scores
+    premium_actions
+    premium_connections
+    stories
   ].freeze
 
   # COLLECTION_FILTERS

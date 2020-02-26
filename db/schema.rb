@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_21_040852) do
+ActiveRecord::Schema.define(version: 2020_02_26_231020) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -23,6 +23,7 @@ ActiveRecord::Schema.define(version: 2020_02_21_040852) do
     t.boolean "stories", default: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "premium_connections"
     t.index ["account_id"], name: "index_account_limits_on_account_id"
   end
 

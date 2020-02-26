@@ -24,6 +24,7 @@ class AccountLimit < ApplicationRecord
       actions
       mtu
       premium_actions
+      premium_connections
       scores
       seats
       segments

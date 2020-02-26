@@ -13,6 +13,7 @@ en:
       other: "%{delimited_count} Monthly Tracked Users"
       zero: "Unlimited Monthly Tracked Users"
     premium_actions: "Premium Actions"
+    premium_connections: "Premium Connections"
     scores:
       one: "1 Scoring Profile"
       other: "%{count} Scoring Profiles"

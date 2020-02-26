@@ -85,7 +85,6 @@ namespace :plans do
     ).first_or_create
 
     plan.plan_limits.where(name: :actions, value: 5).first_or_create
-    plan.plan_limits.where(name: :alerts, value: 5).first_or_create
     plan.plan_limits.where(name: :mtu, value: 5).first_or_create
     plan.plan_limits.where(name: :scores, value: 2).first_or_create
     plan.plan_limits.where(name: :segments, value: 5).first_or_create
@@ -139,10 +138,12 @@ namespace :plans do
     ).first_or_create
 
     plan.plan_limits.where(name: :actions, value: 10).first_or_create
-    plan.plan_limits.where(name: :alerts, value: 10).first_or_create
     plan.plan_limits.where(name: :mtu, value: 100).first_or_create
     plan.plan_limits.where(name: :scores, value: 5).first_or_create
     plan.plan_limits.where(name: :segments, value: 10).first_or_create
+    plan.plan_limits.where(name: :premium_actions, value: 1).first_or_create
+    plan.plan_limits.where(name: :premium_connections, value: 1).first_or_create
+    plan.plan_limits.where(name: :stories, value: 1).first_or_create
   end
 
   def create_enterprise_plan
@@ -165,9 +166,12 @@ namespace :plans do
     ).first_or_create!
 
     plan.plan_limits.where(name: :actions, value: 0).first_or_create
-    plan.plan_limits.where(name: :alerts, value: 0).first_or_create
     plan.plan_limits.where(name: :mtu, value: 0).first_or_create
     plan.plan_limits.where(name: :scores, value: 0).first_or_create
     plan.plan_limits.where(name: :segments, value: 0).first_or_create
+    plan.plan_limits.where(name: :premium_actions, value: 1).first_or_create
+    plan.plan_limits.where(name: :premium_connections, value: 1).first_or_create
+    plan.plan_limits.where(name: :stories, value: 1).first_or_create
+    plan.plan_limits.where(name: :manager, value: 1).first_or_create
   end
 end
