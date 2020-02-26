@@ -4,7 +4,7 @@ require 'rails_helper'
 
 RSpec.describe Alerts::DeliveryManager do
   let(:alert) do
-    double :alert, action_histories: double(create: true), id: 1
+    double :alert, action_histories: double(create: true), id: 1, touch: true
   end
   let(:formatter) { double(new: double(format_messages: messages)) }
   let(:manager) do

@@ -35,9 +35,11 @@ module Alerts
     # Returns Integer
     def deliver
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
-      messages.each do |message|
+      delivered_count = messages.each do |message|
         worker.perform_async(alert.id, message)
       end.length
+      alert.touch(:delivered_at)
+      delivered_count
     end
 
     private

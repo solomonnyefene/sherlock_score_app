@@ -115,10 +115,6 @@ RSpec.describe RefreshAlertWorker do
         it 'sends an alert' do
           expect(delivery_manager).to have_received(:deliver)
         end
-
-        it 'updates the delivered_at timestamp' do
-          expect(alert.reload.delivered_at).to eq Time.at(now)
-        end
       end
     end
   end
