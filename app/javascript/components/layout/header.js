@@ -1,13 +1,12 @@
-import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import React, { Component } from 'react';
 import { Link, NavLink, withRouter } from 'react-router-dom';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
-import style from './header.module.scss';
-import logo from '../../../assets/images/sherlock.png';
-import SettingsDropdown from 'views/settings_dropdown';
 import GlobalSearch from 'features/global_search/containers/index';
 import ScoreSelector from 'features/score/containers/score_selector';
+import SettingsDropdown from 'views/settings_dropdown';
+import logo from '../../../assets/images/sherlock.png';
 import { injectStores } from 'lib/stores';
 
 const stores = {
@@ -67,16 +66,19 @@ class Header extends Component {
     }
 
     return (
-      <header className={style.header}>
-        <nav className={style.container}>
+      <header className="bg-sherlockBlue h-16">
+        <nav className="flex flex-auto px-8 items-center">
           <Link to={`/scores/${id}/dashboard`}>
-            <img src={logo} className={style.logo} />
+            <img src={logo} className="h-16" />
           </Link>
-          <div className={style.links}>
+          <div className="flex flex-1 items-center">
             <ScoreSelector active={profilesActive} />
             {links.map(({ name, to }) => (
-              <div key={`link-to-${name}`} className={style.link}>
-                <NavLink exact to={to} activeClassName={style.active}>
+              <div
+                key={`link-to-${name}`}
+                className="text-xs uppercase text-white opacity-50 mr-12"
+              >
+                <NavLink exact to={to} activeClassName="text-white opacity-100">
                   {name}
                 </NavLink>
               </div>

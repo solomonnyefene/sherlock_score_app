@@ -1,17 +1,16 @@
 import React from 'react';
-
-import style from './header.module.scss';
 import logo from '../../../assets/images/sherlock.png';
 
 const EmptyHeader = () => (
-  <header className={style.header}>
-    <nav className={style.container}>
-      <div className={style.content}>
-        <img src={logo} className={style.logo} />
-        <a href="/logout" className={style.link}>
-          Log out
-        </a>
-      </div>
+  <header className="bg-sherlockBlue h-16">
+    <nav className="flex flex-auto px-8 items-center justify-between">
+      <img className="h-16" src={logo} />
+      <a
+        className="text-xs uppercase text-white opacity-50 mr-12"
+        href="/logout"
+      >
+        Log out
+      </a>
     </nav>
   </header>
 );
