@@ -10,6 +10,7 @@ import allProviders from '../providers';
 import api from '../../../api';
 import currentProductStore from '../../../features/current_product/store';
 import theme from '../../../theme';
+import { AccountContext } from '../../../lib/context';
 
 const ERROR_MESSAGES = {
   invalid_permissions:
@@ -22,13 +23,25 @@ export const DestinationList = ({
   hasGmailConnection,
   location: { search = '' } = {}
 }) => {
+  const {
+    limits: { premium_connections: { limited } = {} } = {
+      premiumConnections: {}
+    }
+  } = React.useContext(AccountContext);
   const queryParams = qs.parse(search.substring(1));
   const error = queryParams.error;
 
-  const destinations = allProviders(hasGmailConnection).map((p, i) => {
-    const authorization = authorizationsByIntegration[p.name] || {};
+  const destinations = allProviders({
+    hasGmailConnection,
+    premiumConnections: !limited
+  }).map((provider, index) => {
+    const authorization = authorizationsByIntegration[provider.name] || {};
     return (
-      <DestinationCard authorization={authorization} key={i} provider={p} />
+      <DestinationCard
+        authorization={authorization}
+        key={index}
+        provider={provider}
+      />
     );
   });
 

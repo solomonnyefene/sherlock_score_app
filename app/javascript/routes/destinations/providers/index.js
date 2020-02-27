@@ -19,7 +19,7 @@ import segmentDetails from './details/segment';
 import slackDetails from './details/slack';
 import gmailDetails from './details/gmail';
 
-const providers = hasGmailConnection => {
+const providers = ({ hasGmailConnection, premiumConnections }) => {
   const allProviders = [
     {
       name: 'slack',
@@ -44,14 +44,6 @@ const providers = hasGmailConnection => {
         'Sync all your key Sherlock engagement data with your Contact and Company contacts in Hubspot.',
       icon: hubspotIcon,
       details: hubspotDetails
-    },
-    {
-      name: 'salesforce',
-      readableName: 'Salesforce',
-      description:
-        'You can push Sherlock data directly to your Salesforce account.',
-      icon: salesforceIcon,
-      details: salesforceDetails
     },
     {
       name: 'segment',
@@ -85,6 +77,17 @@ const providers = hasGmailConnection => {
         'Trigger emails using Sherlock data from your personal inbox',
       icon: gmailIcon,
       details: gmailDetails
+    });
+  }
+
+  if (premiumConnections) {
+    allProviders.push({
+      name: 'salesforce',
+      readableName: 'Salesforce',
+      description:
+        'You can push Sherlock data directly to your Salesforce account.',
+      icon: salesforceIcon,
+      details: salesforceDetails
     });
   }
 
