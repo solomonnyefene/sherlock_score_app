@@ -4,7 +4,7 @@ class Auth0CallbackController < ApplicationController
 
     if @user.persisted?
       sign_in @user
-      redirect_to root_url
+      redirect_to request.env['omniauth.origin'] || root_url
     else
       session["devise.auth0"] = request.env["omniauth.auth"]
       redirect_to new_user_registration_url
