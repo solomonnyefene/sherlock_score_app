@@ -1,6 +1,8 @@
 class Score < ApplicationRecord
   VALID_LOOKBACKS = [1, 7, 30].freeze
 
+  audited
+
   belongs_to :product
 
   has_many :activations, dependent: :destroy
