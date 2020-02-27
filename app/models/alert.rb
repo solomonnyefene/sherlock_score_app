@@ -55,6 +55,8 @@ class Alert < ApplicationRecord
     user
   ].freeze
 
+  audited
+
   belongs_to :activation, optional: true
   belongs_to :connection_authorization, optional: true
   belongs_to :product
