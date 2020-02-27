@@ -8,11 +8,11 @@ ruby '2.6.5'
 gem 'mysql2'
 gem 'rails', '~> 6.0'
 
-gem "audited", "~> 4.9"
-gem "auth0", "~> 4.9"
 gem 'administrate'
 gem 'anbt-sql-formatter'
 gem 'api-ai-ruby'
+gem 'audited', '~> 4.9'
+gem 'auth0', '~> 4.9'
 gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'colorize'
@@ -60,6 +60,7 @@ gem 'sidekiq'
 gem 'sidekiq-benchmark', '~> 0.6.0'
 gem 'sidekiq-throttled', '~> 0.11.0'
 gem 'sidekiq-unique-jobs'
+gem 'slim', '~> 4.0'
 gem 'stripe'
 gem 'webpacker', '~> 4.2'
 gem 'webpacker-react'

@@ -1,0 +1,28 @@
+doctype html
+html
+  head
+    title Sherlock | User engagement scoring for SaaS applications
+
+    meta charset="utf-8"
+    meta name="viewport" content="width=device-width, initial-scale=1"
+    meta name="description" content="Make your product data meaningful and actionable with the leading engagement scoring application. Automatically score and rank users, accounts, segments, and features based on engagement. Connect scores will all your important tools."
+    = csrf_meta_tags
+
+    = javascript_pack_tag 'application', 'data-turbolinks-track': 'reload'
+    = stylesheet_pack_tag 'application', 'data-turbolinks-track': 'reload'
+    link href="https://app.sherlockscore.com/favicon.ico?v=2" rel="shortcut icon" type="image/png"
+
+    script defer src="https://use.fontawesome.com/releases/v5.0.7/js/all.js"
+
+    = yield(:head)
+  body.bg-gray-100
+    header.bg-sherlockBlue
+      nav.flex.flex-auto.px-8.items-center
+        h1= link_to image_tag('sherlock.png', alt: 'Sherlock', class: 'h-16 w-16'), root_path
+        .links
+          = link_to 'Score Profiles', '/scores', class: 'px-6 text-xs text-white uppercase opacity-50'
+          = link_to 'Actions', '/actions', class: 'px-6 text-xs text-white uppercase opacity-50'
+          = link_to 'Connections', '/connections', class: 'px-6 text-xs text-white uppercase opacity-50'
+          = link_to 'Emails', emails_path, class: 'px-6 text-xs text-white uppercase'
+
+    = yield

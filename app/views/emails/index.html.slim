@@ -1,0 +1,20 @@
+.w-screen.bg-white.shadow.box-border.px-8.py-4.flex.justify-between.items-center
+  h1.text-lg.font-bold.text-gray-700 Emails
+  .actions.flex
+    = link_to 'Email Settings', '/email_settings', class: 'border border-gray-500 rounded px-5 py-3 text-sm'
+    = link_to '+ New Email', new_email_path, class: 'bg-yellow-400 rounded px-5 py-3 ml-3 text-sm'
+
+.py-8.px-16
+  - if emails.any?
+    = render emails
+  - else
+    .flex.flex-auto.items-center.flex-col
+      h1.text-lg.font-bold.text-gray-700 Automate your outreach
+      - if gmail_connection.present?
+        p.text-base.mt-4.mb-8 Get started by creating your first email!
+        = link_to '+ New email', new_email_path, class: 'bg-yellow-400 rounded px-5 py-3 text-sm'
+      - else
+        p.text-base.mt-4.mb-8
+          | Before you get started creating emails, we need you to connect your Gmail account.
+        = link_to 'Connect to Gmail', '/destinations/auth/auth0?connection=google-oauth2', class: 'bg-yellow-400 rounded px-5 py-3 text-sm'
+

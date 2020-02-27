@@ -40,6 +40,8 @@ Rails.application.routes.draw do
     resources :invoices, only: :index
   end
 
+  resources :emails
+
   # TODO: Remove or move into app namespace
   resources :products, only: %i[index update], defaults: { format: :json } do
     get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
