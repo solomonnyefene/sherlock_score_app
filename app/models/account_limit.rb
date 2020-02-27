@@ -11,6 +11,8 @@
 #         you also need to apply a coupon on Stripe to ensure the account
 #         doesn't get billed for them.
 class AccountLimit < ApplicationRecord
+  audited
+
   belongs_to :account
 
   validates :actions, presence: true
