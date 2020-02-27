@@ -1,63 +1,53 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 
-import { css } from 'components/styling';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
-import Subheading from 'components/subheading';
 import Card from './card';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import Subheading from 'components/subheading';
 import { emailCardMockData } from './card.stories';
 
 // @TODO: Remove mock
 const emails = [emailCardMockData, emailCardMockData];
 
-const Index = ({ history }) => {
-  const onClickNewSequence = () => {
-    history.push('/emails/new');
-  };
+const NewButton = () => (
+  <Link to="/emails/new">
+    <Button varienty="primary">+ New sequence</Button>
+  </Link>
+);
 
-  const onClickSettings = () => {
-    history.push('/emails/settings/assignment');
-  };
+const SettingsButton = () => (
+  <Link to="/emails/settings/assignment">
+    <Button varienty="outline">Email settings</Button>
+  </Link>
+);
 
-  const NewButton = () => (
-    <Button varienty="primary" key="new" onClick={onClickNewSequence}>
-      + New sequence
-    </Button>
-  );
-
-  const SettingsButton = () => (
-    <Button varienty="outline" key="new" onClick={onClickSettings}>
-      Email settings
-    </Button>
-  );
-
-  return (
-    <>
-      <PageHeader
-        actions={[<SettingsButton />, <NewButton />]}
-        title={<PageTitle value="Email sequences" />}
-      />
-      <Wrapper>
-        <Container>
-          <Title>
-            {emails.length} email sequence{emails.length !== 1 ? 's' : ''}
-          </Title>
-          {emails.map((email, index) => (
-            <Card {...email} id={index} />
-          ))}
-        </Container>
-      </Wrapper>
-    </>
-  );
-};
+const Index = () => (
+  <>
+    <PageHeader
+      actions={[<SettingsButton />, <NewButton />]}
+      title={<PageTitle value="Email sequences" />}
+    />
+    <Wrapper>
+      <Title>
+        {emails.length} email sequence{emails.length !== 1 ? 's' : ''}
+      </Title>
+      {emails.map((email, index) => (
+        <Card css={{ margin: '1rem 0' }} key={index} {...email} id={index} />
+      ))}
+    </Wrapper>
+  </>
+);
 
 const Wrapper = props => (
   <div
     css={{
+      alignItems: 'center',
+      boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
-      alignItems: 'center',
+      padding: '0 5%',
       width: '100%'
     }}
     {...props}
@@ -66,16 +56,16 @@ const Wrapper = props => (
 
 const Container = props => (
   <div
-    css={css`
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 90%;
+    css={{
+      alignItems: 'center',
+      display: 'flex',
+      flexDirection: 'column',
+      width: '90%',
 
-      & > *:not(:first-child) {
-        margin: 10px 0;
+      '& > *:not(:first-child)': {
+        margin: '10px 0'
       }
-    `}
+    }}
     {...props}
   />
 );

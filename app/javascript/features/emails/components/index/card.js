@@ -1,69 +1,72 @@
-import React from 'react';
-import { withRouter } from 'react-router-dom';
-import PageTitle from 'components/page_title';
 import Button from './button';
 import Info from './info';
-import { css } from 'components/styling';
-import compose from 'lib/compose';
+import PageTitle from 'components/page_title';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { percentage } from 'util/format';
 
-export default compose(withRouter)(
-  ({ name, id, live, sent, opened, clicked, replied, history }) => {
-    const badges = [
-      {
-        text: live ? 'Live' : 'Paused',
-        type: `${live ? '' : 'in'}active`
-      }
-    ];
+export default ({
+  className,
+  clicked,
+  id,
+  live,
+  name,
+  opened,
+  replied,
+  sent
+}) => {
+  const badges = [
+    {
+      text: live ? 'Live' : 'Paused',
+      type: `${live ? '' : 'in'}active`
+    }
+  ];
 
-    const moreActions = [
-      {
-        id: 'act_1',
-        label: 'Delete',
-        key: 'delete-action',
-        onPress: () => deleteAlert(id)
-      }
-    ];
+  const moreActions = [
+    {
+      id: 'act_1',
+      key: 'delete-action',
+      label: 'Delete',
+      onPress: () => deleteAlert(id)
+    }
+  ];
 
-    const deleteAlert = id => {};
+  const deleteAlert = id => {};
 
-    const handlePercentage = value => {
-      return value ? percentage(value) : 'N/A';
-    };
+  const handlePercentage = value => (value ? percentage(value) : 'N/A');
 
-    return (
-      <Container>
-        <MainContainer>
-          <div>
-            <span onClick={() => history.push(`/emails/${id}`)}>
-              <PageTitle clickable value={name} badges={badges} />
-            </span>
-            <Subtitle>Score Profile: Trial accounts</Subtitle>
-          </div>
-          <InfoContainer>
-            <Info title="Sent" value={sent || 'N/A'} />
-            <Info title="Opened" value={handlePercentage(opened)} />
-            <Info title="Clicked" value={handlePercentage(clicked)} />
-            <Info title="Replied" value={handlePercentage(replied)} />
-          </InfoContainer>
-        </MainContainer>
-        <Button label="More" options={moreActions} />
-      </Container>
-    );
-  }
-);
+  return (
+    <Container className={className}>
+      <MainContainer>
+        <div>
+          <Link to={`/emails/${id}`}>
+            <PageTitle clickable value={name} badges={badges} />
+          </Link>
+          <Subtitle>Score Profile: Trial accounts</Subtitle>
+        </div>
+        <InfoContainer>
+          <Info title="Sent" value={sent || 'N/A'} />
+          <Info title="Opened" value={handlePercentage(opened)} />
+          <Info title="Clicked" value={handlePercentage(clicked)} />
+          <Info title="Replied" value={handlePercentage(replied)} />
+        </InfoContainer>
+      </MainContainer>
+      <Button label="More" options={moreActions} />
+    </Container>
+  );
+};
 
 const Container = props => (
   <div
     css={{
-      display: 'flex',
-      boxShadow: '0 4px 3px -3px #acacac',
-      border: '1px solid #DCDCDC',
-      backgroundColor: '#ffffff',
-      padding: '1rem',
-      width: '100%',
       alignItems: 'center',
-      justifyContent: 'space-between'
+      backgroundColor: '#ffffff',
+      border: '1px solid #DCDCDC',
+      boxShadow: '0 4px 3px -3px #acacac',
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '1rem',
+      width: '100%'
     }}
     {...props}
   />
@@ -71,26 +74,26 @@ const Container = props => (
 
 const MainContainer = props => (
   <div
-    css={css`
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 65%;
-    `}
+    css={{
+      alignItems: 'center',
+      display: 'flex',
+      justifyContent: 'space-between',
+      width: '65%'
+    }}
     {...props}
   />
 );
 
 const InfoContainer = props => (
   <div
-    css={css`
-      display: flex;
-      align-items: center;
+    css={{
+      alignItems: 'center',
+      display: 'flex',
 
-      * {
-        margin: 0 0.5rem;
+      '*': {
+        margin: '0 0.5rem'
       }
-    `}
+    }}
     {...props}
   />
 );

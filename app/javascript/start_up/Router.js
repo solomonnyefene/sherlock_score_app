@@ -13,7 +13,7 @@ import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
 import Actions from 'features/actions/containers/index';
 import ActionDetails from 'features/actions/containers/show/details';
-import EmailsIndex from 'features/emails/containers/index';
+import EmailsIndex from 'features/emails/components/index';
 import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
 import EmailModules from 'features/emails/containers/settings/email_modules';
 import EmailsDetails from 'features/emails/containers/show/details';
