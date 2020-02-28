@@ -4,8 +4,8 @@ module Oauth
   class Auth0 < Oauth::Base
     def connection_authorization
       @connection_authorization ||= ConnectionAuthorization.find_or_initialize_by(
-        product_id: product.id,
         integration: :auth0,
+        product_id: product.id,
         user_id: user.id
       )
     end
@@ -18,6 +18,13 @@ module Oauth
         },
         metadata: auth['extra']
       )
+      auth0_user['identities'].each do |identity|
+        product.connection_authorizations.find_or_create_by(
+          credentials: identity.slice('access_token', 'expires_in', 'expires_at'),
+          integration: identity['provider'],
+          user_id: user.id
+        )
+      end
     end
 
     def request_token; end
@@ -26,6 +33,22 @@ module Oauth
 
     def auth
       @auth ||= request.env['omniauth.auth']
+    end
+
+    def auth0_user
+      @auth0_user ||= client.user(user_id)
+    end
+
+    def client
+      @client ||= Auth0Client.new(
+        client_id: ENV['AUTH0_MANAGEMENT_CLIENT_ID'],
+        client_secret: ENV['AUTH0_MANAGEMENT_CLIENT_SECRET'],
+        domain: ENV['AUTH0_MANAGEMENT_DOMAIN']
+      )
+    end
+
+    def user_id
+      auth['extra']['raw_info']['sub']
     end
   end
 end
