@@ -1,12 +1,12 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import Loading from 'components/loading';
 import Index from 'features/segments/components/index/index';
-import { track } from 'util/track';
-
+import Loading from 'components/loading';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import styles from 'features/segments/components/shared/edit.module.scss';
+import { AccountContext } from '../../../../lib/context';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { track } from 'util/track';
 
 const stores = {
   segmentsStore: 'segmentsStore',
@@ -22,12 +22,7 @@ class IndexContainer extends Component {
     scoresStore: MobxTypes.observableObject.isRequired
   };
 
-  // TODO: Remove context once stores implemented
-  static contextTypes = {
-    account: PropTypes.shape({
-      custom_segments_allowed: PropTypes.number
-    })
-  };
+  static contextType = AccountContext;
 
   state = {
     loading: false,
@@ -69,9 +64,7 @@ class IndexContainer extends Component {
 
   _renderSegments() {
     const { scope, segmentsStore } = this.props;
-    const {
-      account: { custom_segments_allowed }
-    } = this.context;
+    const { custom_segments_allowed } = this.context;
     const hasMaxSegments =
       segmentsStore.segments.length >= custom_segments_allowed;
 

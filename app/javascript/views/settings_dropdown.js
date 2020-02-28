@@ -4,20 +4,13 @@ import React, { Component } from 'react';
 import Avatar from 'components/avatar';
 import Select from 'components/select';
 import styles from './settings_dropdown.module.scss';
+import { UserContext } from '../lib/context';
 
 class SettingsDropdown extends Component {
-  static contextTypes = {
-    user: PropTypes.shape({
-      email: PropTypes.string.isRequired,
-      id: PropTypes.number.isRequired,
-      name: PropTypes.string.isRequired
-    }).isRequired
-  };
+  static contextType = UserContext;
 
   _renderTitle() {
-    const {
-      user: { email, name }
-    } = this.context;
+    const { email, name } = this.context;
 
     return (
       <div className={styles.button}>
@@ -28,9 +21,7 @@ class SettingsDropdown extends Component {
   }
 
   render() {
-    const {
-      user: { email, name }
-    } = this.context;
+    const { email, name } = this.context;
 
     const Profile = () => (
       <div className={styles.user}>

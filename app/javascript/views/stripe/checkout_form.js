@@ -5,8 +5,8 @@ import { injectStripe } from 'react-stripe-elements';
 import CheckoutCardField from './checkout_card_field';
 import CheckoutFormField from './checkout_form_field';
 import Title from 'components/title';
-
 import styles from './checkout_form.module.scss';
+import { UserContext } from '../../lib/context';
 
 class CheckoutForm extends Component {
   state = {
@@ -19,18 +19,13 @@ class CheckoutForm extends Component {
     onSubmit: PropTypes.func
   };
 
-  static contextTypes = {
-    user: PropTypes.shape({
-      name: PropTypes.string,
-      email: PropTypes.string
-    }).isRequired
-  };
+  static contextType = UserContext;
 
   _onSubmit(e) {
     e.preventDefault();
     const { stripe, onSubmit } = this.props;
     const { discount } = this.state;
-    const { name, email } = this.context.user;
+    const { name, email } = this.context;
 
     this.setState({ loading: true }, () => {
       stripe.createToken({ name, email }).then(({ token }) => {

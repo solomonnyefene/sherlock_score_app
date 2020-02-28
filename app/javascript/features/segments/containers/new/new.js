@@ -1,18 +1,18 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { withRouter } from 'react-router-dom';
-import { injectStores } from 'lib/stores';
-import get from 'lodash/get';
-import noop from 'lodash/noop';
-import isFunction from 'lodash/isFunction';
-import Loading from 'components/loading';
 import Edit from 'features/segments/components/shared/edit';
+import Loading from 'components/loading';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import Segment from 'features/segments/stores/models/segment';
-import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
-import { track } from 'util/track';
-
+import get from 'lodash/get';
+import isFunction from 'lodash/isFunction';
+import noop from 'lodash/noop';
 import styles from 'features/segments/components/shared/edit.module.scss';
+import { AccountContext } from '../../../../lib/context';
+import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
+import { injectStores } from 'lib/stores';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { track } from 'util/track';
+import { withRouter } from 'react-router-dom';
 
 const stores = {
   segmentsStore: 'segmentsStore',
@@ -36,11 +36,7 @@ class NewContainer extends Component {
     traitsStore: MobxTypes.observableObject.isRequired
   };
 
-  static contextTypes = {
-    account: PropTypes.shape({
-      custom_segments_allowed: PropTypes.number.isRequired
-    }).isRequired
-  };
+  static contextType = AccountContext;
 
   state = {
     loading: false,
@@ -148,9 +144,7 @@ class NewContainer extends Component {
 
   _renderNew() {
     const { segmentsStore, onCancel } = this.props;
-    const {
-      account: { custom_segments_allowed }
-    } = this.context;
+    const { custom_segments_allowed } = this.context;
     const atLimit =
       segmentsStore.segments.custom.length >= custom_segments_allowed;
     const segment = this._segment;

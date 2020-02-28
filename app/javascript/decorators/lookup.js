@@ -1,9 +1,10 @@
-import React, { Component } from 'react';
 import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import api from 'api';
+import { SubscriptionContext } from '../lib/context';
 import { any, isNull, reduce, omit } from 'underscore';
 import { camelCase, isEmpty, map, pickBy } from 'lodash';
 import { isNullOrUndefined } from 'util';
-import api from 'api';
 
 const lookup = defaultProps => ComposedComponent =>
   class Lookup extends Component {
@@ -31,13 +32,7 @@ const lookup = defaultProps => ComposedComponent =>
       ...defaultProps
     };
 
-    static contextTypes = {
-      subscription: PropTypes.shape({
-        status: PropTypes.string,
-        trial_end: PropTypes.string,
-        stripe_plan_id: PropTypes.string
-      }).isRequired
-    };
+    static contextType = SubscriptionContext;
 
     constructor(props) {
       super(props);
