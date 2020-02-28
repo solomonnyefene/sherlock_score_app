@@ -237,6 +237,6 @@ class ConfigureDestination extends Component {
 
 const SlackText = () => (
   <>
-    Please create Slack alerts in <Link to="/alerts">Alerts</Link>.
+    Please create Slack alerts in <Link to="/actions">Actions</Link>.
   </>
 );
