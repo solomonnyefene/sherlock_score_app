@@ -12,7 +12,7 @@ class EmailsController < AuthenticatedController
   helper_method :current_user_gmail_connection?
 
   def emails
-    @emails = current_product.alerts.where(target: :email)
+    @emails = current_product.alerts.includes(:target).where(targets: { name: :email })
   end
   helper_method :emails
 

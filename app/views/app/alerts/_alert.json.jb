@@ -2,7 +2,6 @@
   activation_filter: alert.activation_filter,
   activation_id: alert.activation_id,
   channel: alert.channel,
-  connection_authorization_id: alert.connection_authorization_id,
   custom_filter: alert.custom_filter,
   display_traits: alert.display_traits,
   filter_type: alert.filter_type,

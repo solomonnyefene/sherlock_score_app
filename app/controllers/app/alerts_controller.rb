@@ -12,7 +12,7 @@ module App
     def index
       authorize! :read, @product
 
-      @alerts = @product.alerts
+      @alerts = @product.alerts.includes(:target).where.not(targets: { name: :email })
     end
 
     def show; end

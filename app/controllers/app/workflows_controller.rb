@@ -52,7 +52,7 @@ module App
     helper_method :workflow
 
     def workflows
-      @workflows ||= product.alerts
+      @workflows ||= product.alerts.includes(:target).where.not(targets: { name: :email })
     end
     helper_method :workflows
 

@@ -1,26 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe 'AlertsController' do
-  let(:json) { Oj.load(response.body, symbol_keys: true) }
-
-  let(:app_root) { ENV['APP_ROOT'] }
-
-  let!(:visited_site) { fixtures.event('visited site', 1) }
-  let!(:ran_report) { fixtures.event('ran report', 2) }
-
-  let!(:user) { create(:user, :registered) }
-  let(:product) { user.products.first }
-  let(:score) { create(:score, name: 'My score', product: product) }
-  let(:segment) { create(:segment, product: product, score: score, scope: scope) }
-  let(:activation) { create(:activation, score: score) }
-  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
-
-  let(:prefix) { "/app/products/#{product.id}" }
-
   let!(:alert) do
     create(
       :alert,
-      connection_authorization: connection_authorization,
       custom_filter: {
         type: 'and',
         operands: [
@@ -41,8 +24,23 @@ RSpec.describe 'AlertsController' do
       slack_channel_id: '12345'
     )
   end
-
+  let!(:ran_report) { fixtures.event('ran report', 2) }
+  let!(:target) do
+    create :target,
+           alert: alert,
+           connection_authorization: connection_authorization
+  end
+  let!(:user) { create(:user, :registered) }
+  let!(:visited_site) { fixtures.event('visited site', 1) }
+  let(:activation) { create(:activation, score: score) }
+  let(:app_root) { ENV['APP_ROOT'] }
+  let(:connection_authorization) { create(:connection_authorization, product: product, integration: 'slack') }
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:prefix) { "/app/products/#{product.id}" }
+  let(:product) { user.products.first }
   let(:scope) { 'user' }
+  let(:score) { create(:score, name: 'My score', product: product) }
+  let(:segment) { create(:segment, product: product, score: score, scope: scope) }
 
   context 'when signed in' do
     before { sign_in(user) }
@@ -57,7 +55,6 @@ RSpec.describe 'AlertsController' do
           activation_filter: nil,
           activation_id: nil,
           channel: 'slack',
-          connection_authorization_id: connection_authorization.id,
           custom_filter: {
             type: 'and',
             operands: [
@@ -93,7 +90,6 @@ RSpec.describe 'AlertsController' do
           activation_filter: nil,
           activation_id: nil,
           channel: 'slack',
-          connection_authorization_id: connection_authorization.id,
           custom_filter: {
             type: 'and',
             operands: [
