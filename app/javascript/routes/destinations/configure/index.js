@@ -11,6 +11,7 @@ import PageHeader from 'components/page_header';
 import Score from './score';
 import Title from 'components/title';
 import allProviders from '../providers';
+import api from '../../../api';
 import currentProductStore from 'features/current_product/store';
 import styles from './index.module.scss';
 import { GmailConnection } from '../../../components/gmail_connection';
@@ -62,13 +63,10 @@ class ConfigureDestination extends Component {
       }
     } = this.props;
 
-    fetch(
-      `/products/${currentProductStore.id}/connection_authorizations/${providerParam}`,
-      {
-        credentials: 'same-origin'
-      }
-    )
-      .then(response => response.json())
+    api
+      .get(
+        `/products/${currentProductStore.id}/connection_authorizations/${providerParam}`
+      )
       .then(authorization => {
         this.setState({
           authorization,
