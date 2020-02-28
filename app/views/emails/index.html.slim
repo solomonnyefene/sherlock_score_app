@@ -16,5 +16,4 @@
       - else
         p.text-base.mt-4.mb-8
           | Before you get started creating emails, we need you to connect your Gmail account.
-        = link_to 'Connect to Gmail', '/destinations/auth/auth0?connection=google-oauth2', class: 'bg-yellow-400 rounded px-5 py-3 text-sm'
-
+        = button_to 'Connect to Gmail', '/destinations/auth/auth0?connection=google-oauth2', class: 'bg-yellow-400 rounded px-5 py-3 text-sm', method: :post
