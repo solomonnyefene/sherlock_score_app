@@ -26,6 +26,7 @@ export const Identity = ({
       alignItems: 'center',
       display: 'flex',
       height: 45,
+      overflow: 'hidden',
 
       '&:hover .externalLink': {
         display: 'flex'
