@@ -103,10 +103,10 @@ const Filter = ({
   ];
 
   const FilterTitle = () => (
-    <>
+    <Container alignItems="center">
       <Title>Filters</Title>
       <Counter>{filterCount}</Counter>
-    </>
+    </Container>
   );
 
   return (
@@ -157,7 +157,9 @@ const ItemContainer = ({ last, children, ...props }) => (
   </section>
 );
 
-const Container = props => <div css={{ display: 'flex' }} {...props} />;
+const Container = ({ alignItems = 'stretch', ...props }) => (
+  <div css={{ display: 'flex', alignItems: alignItems }} {...props} />
+);
 
 const Title = props => (
   <h4
