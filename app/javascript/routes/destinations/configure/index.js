@@ -14,7 +14,7 @@ import allProviders from '../providers';
 import api from '../../../api';
 import currentProductStore from 'features/current_product/store';
 import styles from './index.module.scss';
-import { GmailConnection } from '../../../components/gmail_connection';
+import GmailConnection from '../../../components/gmail_connection';
 import { injectStores } from 'lib/stores';
 
 const stores = {
@@ -44,7 +44,7 @@ class ConfigureDestination extends Component {
       });
     }
     this.state = {
-      authorization: null,
+      authorization: undefined,
       connected: this.props.location.state
         ? this.props.location.state.connected
         : queryParams.success,
@@ -72,6 +72,9 @@ class ConfigureDestination extends Component {
           authorization,
           connections: authorization.connections
         });
+      })
+      .catch(error => {
+        console.log(error);
       });
   };
 
@@ -102,37 +105,8 @@ class ConfigureDestination extends Component {
     });
   };
 
-  renderConnect = provider => {
-    const token = document
-      .querySelector('[name=csrf-token]')
-      .getAttribute('content');
-    const url = `/destinations/auth/${provider.name}`;
-
-    return (
-      <>
-        <Title>Connect {provider.readableName}</Title>
-        <form action={url} method="post">
-          <input name="authenticity_token" type="hidden" value={token} />
-          <Button
-            css={{
-              marginTop: 20
-            }}
-            varienty="primary"
-          >
-            Sign into {provider.readableName}
-          </Button>
-        </form>
-      </>
-    );
-  };
-
   renderConfigure = provider => {
-    const {
-      authorization: { id }
-    } = this.state;
-    const isGmail = provider.name === 'gmail';
-
-    if (isGmail) return <GmailConnection />;
+    const { authorization: { id } = {} } = this.state;
 
     const isSlack = provider.name === 'slack';
     return (
@@ -147,6 +121,7 @@ class ConfigureDestination extends Component {
         </Body>
         {!isSlack && this.renderScores(provider)}
         <DeleteButton
+          className="mt-4"
           onComplete={() => {
             this.fetchAuthorizationWithConnections();
             this.setState({ connected: false });
@@ -168,10 +143,6 @@ class ConfigureDestination extends Component {
       hasGmailConnection,
       scoresStore
     } = this.props;
-
-    if (!authorization) {
-      return 'Loading...';
-    }
 
     const provider = allProviders({ hasGmailConnection }).find(
       i => i.name === providerParam
@@ -221,9 +192,13 @@ class ConfigureDestination extends Component {
             <div className={styles.flexContainer}>
               <div className={styles.card}>{provider.details}</div>
               <div className={styles.card}>
-                {connected || provider.name === 'gmail'
-                  ? this.renderConfigure(provider)
-                  : this.renderConnect(provider)}
+                {provider.name === 'google-oauth2' ? (
+                  <GmailConnection />
+                ) : connected ? (
+                  this.renderConfigure(provider)
+                ) : (
+                  <Connect {...provider} />
+                )}
               </div>
             </div>
           </div>
@@ -232,6 +207,25 @@ class ConfigureDestination extends Component {
     );
   }
 }
+
+const Connect = ({ name, readableName }) => {
+  const token = document
+    .querySelector('[name=csrf-token]')
+    .getAttribute('content');
+  const url = `/destinations/auth/${name}`;
+
+  return (
+    <>
+      <Title>Connect {readableName}</Title>
+      <form action={url} method="post">
+        <input name="authenticity_token" type="hidden" value={token} />
+        <Button className="mt-4" varienty="primary">
+          Sign into {readableName}
+        </Button>
+      </form>
+    </>
+  );
+};
 
 const SlackText = () => (
   <>

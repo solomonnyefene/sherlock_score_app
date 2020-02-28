@@ -71,7 +71,7 @@ const providers = ({ hasGmailConnection, premiumConnections }) => {
 
   if (hasGmailConnection) {
     allProviders.push({
-      name: 'gmail',
+      name: 'google-oauth2',
       readableName: 'Gmail',
       description:
         'Trigger emails using Sherlock data from your personal inbox',

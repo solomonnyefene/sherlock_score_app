@@ -5,13 +5,13 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-gcltp3-Body{font-size:16px;font-weight:normal;line-height:1.2;margin-bottom:10px;margin-top:0;-webkit-text-decoration:none;text-decoration:none;}",
+        "__html": ".css-xqfyms-Body{font-size:16px;font-weight:normal;line-height:1.2;margin:0;-webkit-text-decoration:none;text-decoration:none;}",
       }
     }
-    data-emotion-css="gcltp3-Body"
+    data-emotion-css="xqfyms-Body"
   />,
   <p
-    className="css-gcltp3-Body"
+    className="css-xqfyms-Body"
   >
     Example
   </p>,

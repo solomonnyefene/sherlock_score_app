@@ -1,5 +1,6 @@
 import React from 'react';
 import { GmailConnection as Component } from './gmail_connection';
+import { boolean } from '@storybook/addon-knobs';
 
 const users = [
   {
@@ -24,7 +25,9 @@ const users = [
   }
 ];
 
-export const GmailConnection = () => <Component users={users} />;
+export const GmailConnection = () => (
+  <Component connected={boolean('Connected', false)} users={users} />
+);
 
 export default {
   title: 'System|Molecules|GmailConnection'

@@ -12,8 +12,7 @@ const Body = ({
         fontSize: 16,
         fontWeight: strong ? 'bold' : 'normal',
         lineHeight: 1.2,
-        marginBottom: 10,
-        marginTop: 0,
+        margin: 0,
         textDecoration: underlined ? 'underline' : 'none'
       },
       center && { textAlign: 'center' }
