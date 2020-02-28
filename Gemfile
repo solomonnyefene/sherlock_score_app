@@ -8,6 +8,8 @@ ruby '2.6.5'
 gem 'mysql2'
 gem 'rails', '~> 6.0'
 
+gem "audited", "~> 4.9"
+gem "auth0", "~> 4.9"
 gem 'administrate'
 gem 'anbt-sql-formatter'
 gem 'api-ai-ruby'
@@ -82,5 +84,3 @@ group :test do
   gem 'timecop'
   gem 'webmock'
 end
-
-gem "audited", "~> 4.9"
