@@ -1,6 +1,9 @@
 class Auth0CallbackController < ApplicationController
   def show
-    @user = User.from_omniauth(request.env["omniauth.auth"])
+    @user = current_user || User.from_omniauth(request.env["omniauth.auth"])
+
+    auth_provider = ::Oauth::Auth0.new(request, params, @user)
+    auth_provider.update_connection_authorization
 
     if @user.persisted?
       sign_in @user

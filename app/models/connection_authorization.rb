@@ -15,6 +15,7 @@ class ConnectionAuthorization < ApplicationRecord
   validates :integration, presence: true
   validates :product, presence: true
   validates :user, presence: true
+  validate :google_auth_unique
 
   scope :salesforce, -> { where(integration: 'salesforce') }
   scope :slack, -> { where(integration: 'slack') }
@@ -49,5 +50,12 @@ class ConnectionAuthorization < ApplicationRecord
       refresh_token: credentials['refresh_token'],
       urls: metadata['urls']
     )
+  end
+
+  private
+
+  def google_auth_unique
+    errors.add(:integration, 'already exists') if integration == 'google-oauth2' &&
+      self.class.exists?(integration: 'google-oauth2', product_id: product_id, user_id: user_id)
   end
 end
