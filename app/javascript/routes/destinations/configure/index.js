@@ -34,7 +34,9 @@ class ConfigureDestination extends Component {
     const queryParams = this.parseQueryParams(props.location.search);
     if (queryParams.success) {
       const providerParam = props.match.params.provider;
-      const provider = allProviders().find(i => i.name === providerParam);
+      const provider = allProviders({
+        hasGmailConnection: this.props.hasGmailConnection
+      }).find(i => i.name === providerParam);
 
       analytics.track('Destination integrated', {
         'Destination name': provider.readableName
@@ -173,7 +175,7 @@ class ConfigureDestination extends Component {
       return 'Loading...';
     }
 
-    const provider = allProviders(hasGmailConnection).find(
+    const provider = allProviders({ hasGmailConnection }).find(
       i => i.name === providerParam
     );
 
