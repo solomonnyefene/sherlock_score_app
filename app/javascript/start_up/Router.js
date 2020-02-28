@@ -152,7 +152,7 @@ class Router extends Component {
               {({ features }) => {
                 return (
                   <Destinations
-                    hasGmailConnection={features.gmail_connection}
+                    hasGmailConnection={features.emails}
                     {...props}
                     {...routeProps}
                   />
@@ -174,7 +174,7 @@ class Router extends Component {
               {({ features }) => {
                 return (
                   <ConfigureDestination
-                    hasGmailConnection={features.gmail_connection}
+                    hasGmailConnection={features.emails}
                     {...props}
                     {...routeProps}
                   />

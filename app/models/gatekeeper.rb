@@ -3,7 +3,6 @@
 class Gatekeeper
   FEATURES = %i[
     auth0
-    gmail_connection
     emails
     workflows
     slow_queries
