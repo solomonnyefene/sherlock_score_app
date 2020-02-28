@@ -119,7 +119,6 @@ class Edit extends Component {
           varienty="danger"
           key="edit-score-delete"
           onClick={() => this.setState({ openDeleteConfirmation: true })}
-          className={style.deleteButton}
         >
           Delete
         </Button>

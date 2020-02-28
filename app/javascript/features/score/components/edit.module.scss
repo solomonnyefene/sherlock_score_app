@@ -23,7 +23,7 @@
         background-color: $lightTextColor;
         margin-right: 15px;
       }
-  
+
       &.save {
         color: $white;
         background: $primaryButton;
@@ -71,11 +71,6 @@
 
 .cancelButton {
   color: $darkTextColor;
-}
-
-.deleteButton {
-  color: $mandy;
-  border: 1px solid $mandy;
 }
 
 .badge {
