@@ -5,7 +5,7 @@ module Oauth
     def connection_authorization
       @connection_authorization ||= ConnectionAuthorization.find_or_initialize_by(
         product_id: product.id,
-        integration: provider,
+        integration: :auth0,
         user_id: user.id
       )
     end
@@ -26,10 +26,6 @@ module Oauth
 
     def auth
       @auth ||= request.env['omniauth.auth']
-    end
-
-    def provider
-      auth['extra']['raw_info']['sub'].split('|').first
     end
   end
 end
