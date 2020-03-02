@@ -12327,10 +12327,10 @@ react-popper@^1.3.3:
     typed-styles "^0.0.7"
     warning "^4.0.2"
 
-react-query@^1.0.5:
-  version "1.0.5"
-  resolved "https://registry.yarnpkg.com/react-query/-/react-query-1.0.5.tgz#545a5ca5f7d43179d17bba9c858fa80452bf850b"
-  integrity sha512-V4OuENlxQ6oKW1W0VoGZX46gVagcfpAnuZTOb4/e1jco4AZ7iDKTQvHkqLq+0VaAlwu0h6faUbUxhOWLoVqXSg==
+react-query@^1.0.7:
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/react-query/-/react-query-1.0.7.tgz#ce73afc125b8857a3b9c7b6cf554cae94311ed18"
+  integrity sha512-m0of9P+vJofHWt2DJSObFKssvsXICOQJOdcjySjrxAS8q6uIH1i8pwgiGIr339iESsEz75fcQH2HZil6yBWEgg==
 
 react-redux@^7.0.2:
   version "7.1.0"
