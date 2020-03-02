@@ -6,7 +6,7 @@ const EmptyHeader = () => (
     <nav className="flex flex-auto px-8 items-center justify-between">
       <img className="h-16" src={logo} />
       <a
-        className="text-xs uppercase text-white opacity-50 mr-12"
+        className="text-xs uppercase text-white opacity-50 mr-8"
         href="/logout"
       >
         Log out
