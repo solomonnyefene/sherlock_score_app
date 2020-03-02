@@ -239,6 +239,12 @@ class Router extends Component {
           )}
         />
         <GatekeeperRoute
+          component={EmailsIndex}
+          condition="emails"
+          exact
+          path="/emails"
+        />
+        <GatekeeperRoute
           component={EmailAssignments}
           condition="emails"
           exact

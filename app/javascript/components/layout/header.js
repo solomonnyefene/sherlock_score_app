@@ -78,17 +78,9 @@ class Header extends Component {
                 key={`link-to-${name}`}
                 className="text-xs uppercase text-white opacity-50 mr-8"
               >
-                {name === 'Emails' ? (
-                  <a href={to}>{name}</a>
-                ) : (
-                  <NavLink
-                    exact
-                    to={to}
-                    activeClassName="text-white opacity-100"
-                  >
-                    {name}
-                  </NavLink>
-                )}
+                <NavLink exact to={to} activeClassName="text-white opacity-100">
+                  {name}
+                </NavLink>
               </div>
             ))}
           </div>

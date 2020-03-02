@@ -40,7 +40,7 @@ Rails.application.routes.draw do
     resources :invoices, only: :index
   end
 
-  resources :emails
+  #resources :emails, format: :json
 
   # TODO: Remove or move into app namespace
   resources :products, only: %i[index update], defaults: { format: :json } do
@@ -65,6 +65,8 @@ Rails.application.routes.draw do
     resources :connection_authorizations, only: [] do
       resource :connected_users, only: :show
     end
+
+    resources :emails, controller: '/emails'
 
     resources :products, only: :update do
 

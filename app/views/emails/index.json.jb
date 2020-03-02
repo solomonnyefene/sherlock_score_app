@@ -1,0 +1,3 @@
+emails.map do |email|
+  email.attributes.slice(:id, :name)
+end
