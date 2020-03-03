@@ -55,9 +55,10 @@ const ActionCard = ({
         <InfoContainer>
           <Column>
             <InfoTitle>Connection</InfoTitle>
-            <InfoText>
-              <ConnectionIcon icon={Channel[connection]} /> {connection}
-            </InfoText>
+            <div className="flex items-center">
+              <ConnectionIcon icon={Channel[connection]} />
+              <InfoText>{connection}</InfoText>
+            </div>
           </Column>
           <Column>
             <InfoTitle>Trigger</InfoTitle>
