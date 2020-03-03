@@ -36,7 +36,7 @@ export const EmailSenderRecipient = ({
             <label className="flex-none w-16 font-bold">From</label>
             <Select
               className="flex-grow"
-              onChange={onUpdate('from')}
+              onChange={onUpdate('sender_id')}
               options={from}
             />
           </div>
@@ -45,7 +45,7 @@ export const EmailSenderRecipient = ({
               <label className="flex-none w-16 font-bold">To</label>
               <Select
                 className="flex-grow"
-                onChange={onUpdate('to')}
+                onChange={onUpdate('recipient_id')}
                 options={toOptions}
               />
             </div>

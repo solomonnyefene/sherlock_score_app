@@ -39,7 +39,7 @@ export const EmailConditions = ({
             expressionTree={segment.filter}
             onUpdate={() =>
               onUpdate({
-                operands: segment.filter.operands,
+                operands: segment.filter.toObject.operands,
                 type: segment.filter.type
               })
             }

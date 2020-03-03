@@ -6,10 +6,15 @@ import { Section } from '../features/alerts/components/show/step';
 import { css } from './styling';
 import { mockOptions } from '../features/emails/components/show/content/text_editor.stories';
 
-const EmailContent = ({ isEdit, onUpdateContent, onUpdateTitle, progress }) => {
+const EmailContent = ({
+  isEdit,
+  onUpdateContent,
+  onUpdateSubject,
+  progress
+}) => {
   const [title, setTitle] = React.useState();
   return (
-    <Step done={progress >= 3} isEdit={isEdit} number={4} title="Content">
+    <Step done={progress} isEdit={isEdit} number={4} title="Content">
       <Section>
         <Wrapper>
           <Sidebar>
@@ -22,9 +27,9 @@ const EmailContent = ({ isEdit, onUpdateContent, onUpdateTitle, progress }) => {
                 className="w-full"
                 onChange={event => {
                   setTitle(event.target.value);
-                  onUpdateTitle(event.target.value);
+                  onUpdateSubject(event.target.value);
                 }}
-                placeholder="Email Title"
+                placeholder="Subject"
                 value={title}
               />
             </div>
