@@ -35,13 +35,13 @@ exports[`DestinationList with a permissions error in the URL query parameter ren
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+          "__html": ".css-1laoyk9-DestinationList{background-color:#fff;border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
         }
       }
-      data-emotion-css="l9dhss-DestinationList"
+      data-emotion-css="1laoyk9-DestinationList"
     />
     <div
-      className="css-l9dhss-DestinationList"
+      className="css-1laoyk9-DestinationList"
     >
       <DestinationCard
         authorization={Object {}}
@@ -91,13 +91,13 @@ exports[`DestinationList with a plans error in the URL query parameter renders t
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+          "__html": ".css-1laoyk9-DestinationList{background-color:#fff;border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
         }
       }
-      data-emotion-css="l9dhss-DestinationList"
+      data-emotion-css="1laoyk9-DestinationList"
     />
     <div
-      className="css-l9dhss-DestinationList"
+      className="css-1laoyk9-DestinationList"
     >
       <DestinationCard
         authorization={Object {}}
@@ -135,13 +135,13 @@ exports[`DestinationList with an authorization renders a Destination 1`] = `
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+          "__html": ".css-1laoyk9-DestinationList{background-color:#fff;border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
         }
       }
-      data-emotion-css="l9dhss-DestinationList"
+      data-emotion-css="1laoyk9-DestinationList"
     />
     <div
-      className="css-l9dhss-DestinationList"
+      className="css-1laoyk9-DestinationList"
     >
       <DestinationCard
         authorization={
@@ -195,13 +195,13 @@ exports[`DestinationList with an unknown error in the URL query parameter render
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+          "__html": ".css-1laoyk9-DestinationList{background-color:#fff;border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
         }
       }
-      data-emotion-css="l9dhss-DestinationList"
+      data-emotion-css="1laoyk9-DestinationList"
     />
     <div
-      className="css-l9dhss-DestinationList"
+      className="css-1laoyk9-DestinationList"
     >
       <DestinationCard
         authorization={Object {}}
@@ -239,13 +239,13 @@ exports[`DestinationList without any props renders an empty view 1`] = `
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-l9dhss-DestinationList{border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
+          "__html": ".css-1laoyk9-DestinationList{background-color:#fff;border:1px solid #ddd;display:grid;grid-gap:2rem;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));padding:32px;}",
         }
       }
-      data-emotion-css="l9dhss-DestinationList"
+      data-emotion-css="1laoyk9-DestinationList"
     />
     <div
-      className="css-l9dhss-DestinationList"
+      className="css-1laoyk9-DestinationList"
     >
       <DestinationCard
         authorization={Object {}}

@@ -62,7 +62,7 @@ export const DestinationList = ({
       <div css={{ padding: 32 }}>
         <div
           css={{
-            backgroundColor: theme.colors.backgroundColor,
+            backgroundColor: theme.colors.contentBackground,
             border: `1px solid ${theme.colors.borderColor}`,
             display: 'grid',
             gridGap: '2rem',
