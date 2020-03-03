@@ -1,11 +1,13 @@
 @import '../lib/ui_common/score_theme.module.scss';
 
 .container {
+  align-items: center;
   background: #f9f9fc;
   border-radius: 5px;
   border: 1px solid $borderColor;
   cursor: pointer;
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
   margin-right: 20px;
   padding: 40px 10px 20px;
   text-align: center;
