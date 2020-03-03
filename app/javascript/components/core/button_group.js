@@ -78,6 +78,7 @@ class ButtonGroup extends Component {
     const { loading } = this.state;
     const selected = this._isSelected(option.key);
     const classes = {
+      'focus:outline-none': true,
       button: true,
       'buttongroup--button': true,
       'buttongroup--button-selected': selected,
