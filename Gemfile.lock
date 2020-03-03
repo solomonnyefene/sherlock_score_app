@@ -358,7 +358,7 @@ GEM
     redis-namespace (1.7.0)
       redis (>= 3.0.4)
     redis-prescription (1.0.0)
-    repost (0.3.1)
+    repost (0.3.2)
     responders (3.0.0)
       actionpack (>= 5.0)
       railties (>= 5.0)
@@ -529,7 +529,7 @@ DEPENDENCIES
   rack-cors (~> 1.1)
   rails (~> 6.0)
   redis-namespace (~> 1.7.0)
-  repost (~> 0.3.1)
+  repost (~> 0.3.2)
   rspec-rails
   rubocop
   sass-rails
