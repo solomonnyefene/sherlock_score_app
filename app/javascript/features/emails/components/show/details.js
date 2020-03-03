@@ -43,11 +43,11 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
   const SaveButton = () =>
     isEdit ? (
       <Button
-        key="save"
-        children={isNewEmail ? 'Save and exit' : 'Save changes'}
-        varienty="primary"
         disabled={saveDisabled}
+        key="save"
         onClick={() => save()}
+        text={isNewEmail ? 'Save and exit' : 'Save changes'}
+        varienty="primary"
       />
     ) : (
       <Link to={`/emails/${id}/edit`}>
@@ -90,21 +90,21 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
   const LiveButton = () =>
     !isLive.value ? (
       <Button
-        key="live"
-        varienty="second"
         icon={faPlayCircle}
         iconColor="#ffffff"
-        text="Set Live"
+        key="live"
         onClick={() => {}}
+        text="Set Live"
+        varienty="second"
       />
     ) : (
       <Button
-        key="pause"
-        varienty="outline"
         icon={faPauseCircle}
         iconColor="color: #0000008a"
-        text="Pause"
+        key="pause"
         onClick={() => {}}
+        text="Pause"
+        varienty="outline"
       />
     );
 
