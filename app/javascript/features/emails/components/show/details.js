@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
 import { useInput, useBoolean } from 'react-hanger';
+import { Link } from 'react-router-dom';
 
-import { injectStores } from 'lib/stores';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
-import DropdownButton from '../index/button';
-import UserAccount from './user_account';
 import Conditions from './conditions';
 import Content from './content';
+import DropdownButton from '../index/button';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
 import SenderRecipient from './sender_recipient';
 import Sidebar from 'features/alerts/components/show/sidebar';
-
+import UserAccount from './user_account';
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
+import { injectStores } from 'lib/stores';
 
 const STEPS = [
   {
     key: 'userAccount',
-    name: 'User or account'
+    name: 'Account or User'
   },
   {
     key: 'conditions',
@@ -33,21 +33,12 @@ const STEPS = [
   }
 ];
 
-const Details = ({
-  id,
-  email = { scope: 'user' },
-  isEdit = false,
-  history
-}) => {
+const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
   const [scope, setScope] = useState(null);
   const emailTitle = useInput(email.name || '');
   const isNewEmail = id === 'new';
   const isLive = useBoolean(email.live || isNewEmail);
   const saveDisabled = !emailTitle.value;
-
-  const onClickEditButton = () => {
-    history.push(`/emails/${id}/edit`);
-  };
 
   const SaveButton = () =>
     isEdit ? (
@@ -59,12 +50,9 @@ const Details = ({
         onClick={() => save()}
       />
     ) : (
-      <Button
-        key="edit"
-        varienty="outline"
-        text="Edit email"
-        onClick={onClickEditButton}
-      />
+      <Link to={`/emails/${id}/edit`}>
+        <Button key="edit" varienty="outline" text="Edit email" />
+      </Link>
     );
 
   const pageTitleBadge = () => {
@@ -90,19 +78,13 @@ const Details = ({
 
   const ReturnButton = () =>
     isEdit ? (
-      <Button
-        key="cancel"
-        text="Cancel"
-        varienty="normal"
-        onClick={() => history.push(isNewEmail ? `/emails/` : `/emails/${id}`)}
-      />
+      <Link to={isNewEmail ? '/emails' : `/emails/${id}`}>
+        <Button key="cancel" text="Cancel" varienty="normal" />
+      </Link>
     ) : (
-      <Button
-        key="back"
-        varienty="normal"
-        text="Back"
-        onClick={() => history.push('/emails/')}
-      />
+      <Link to="/emails">
+        <Button key="back" varienty="normal" text="Back" />
+      </Link>
     );
 
   const LiveButton = () =>
@@ -113,9 +95,7 @@ const Details = ({
         icon={faPlayCircle}
         iconColor="#ffffff"
         text="Set Live"
-        onClick={() => {
-          onClickLiveButton();
-        }}
+        onClick={() => {}}
       />
     ) : (
       <Button
@@ -124,9 +104,7 @@ const Details = ({
         icon={faPauseCircle}
         iconColor="color: #0000008a"
         text="Pause"
-        onClick={() => {
-          onClickLiveButton();
-        }}
+        onClick={() => {}}
       />
     );
 

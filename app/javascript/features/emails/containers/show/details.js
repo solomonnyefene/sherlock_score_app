@@ -13,13 +13,7 @@ export default ({ id, history, location }) => {
 
   if (id === 'new') {
     return (
-      <Details
-        id={id}
-        isEdit
-        saveEmail={saveEmail}
-        deleteEmail={deleteEmail}
-        history={history}
-      />
+      <Details id={id} isEdit saveEmail={saveEmail} deleteEmail={deleteEmail} />
     );
   }
 
@@ -29,7 +23,6 @@ export default ({ id, history, location }) => {
       saveEmail={saveEmail}
       deleteEmail={deleteEmail}
       isEdit={location.pathname.match(/edit/)}
-      history={history}
     />
   );
 };
