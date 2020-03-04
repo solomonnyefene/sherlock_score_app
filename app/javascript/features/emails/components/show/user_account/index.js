@@ -1,54 +1,35 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { injectStores } from 'lib/stores';
 import {
   Step,
   StepFlowSwitch,
   StepFlow
-} from 'features/alerts/components/show/step';
+} from 'features/actions/components/show/step';
 
-const UserAccount = ({
-  scoresStore,
-  stepData,
-  stepProgress,
-  isEdit,
-  onChangeScope
-}) => {
-  const updateProgress = newFlow => {
-    stepProgress.setValue(true);
-    onChangeScope(newFlow);
-  };
+const UserAccount = ({ isEdit, onUpdate, value }) => (
+  <Step
+    description="Would you like to trigger emails based on account or user actions?"
+    done={value}
+    initialFlow={value}
+    isEdit={isEdit}
+    number={1}
+    onFlowChange={onUpdate}
+    title="Account or User"
+  >
+    <StepFlowSwitch>
+      <StepFlow
+        flow="account"
+        icon={<FontAwesomeIcon icon="building" />}
+        title="Account"
+      />
+      <StepFlow
+        flow="user"
+        icon={<FontAwesomeIcon icon="user" />}
+        title="User"
+      />
+    </StepFlowSwitch>
+  </Step>
+);
 
-  return (
-    <Step
-      number={1}
-      title="User or account"
-      description="Would you like to trigger emails based accounts or user actions?"
-      onFlowChange={updateProgress}
-      done={stepProgress.value}
-      isEdit={isEdit}
-      // initialFlow={stepData.value.key}
-      // preview={preview}
-    >
-      <StepFlowSwitch>
-        <StepFlow
-          flow="account"
-          title="Account"
-          icon={<FontAwesomeIcon icon="building" />}
-        />
-        <StepFlow
-          flow="user"
-          title="User"
-          icon={<FontAwesomeIcon icon="user" />}
-        />
-      </StepFlowSwitch>
-    </Step>
-  );
-};
-
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
-export default injectStores(stores)(UserAccount);
+export default UserAccount;
