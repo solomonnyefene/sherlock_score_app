@@ -16,13 +16,13 @@ Array [
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-50g47p{position:relative;top:-1px;width:90%;padding:10px;font-size:14px;margin-bottom:20px;border:1px solid $borderColor;border-radius:2px;-webkit-transition:all 200ms ease-in-out;transition:all 200ms ease-in-out;-webkit-transition:all 200ms ease-in-out;}.css-50g47p::-webkit-input-placeholder{color:$lightTextColor;}.css-50g47p::-moz-placeholder{color:$lightTextColor;}.css-50g47p:-ms-input-placeholder{color:$lightTextColor;}.css-50g47p::placeholder{color:$lightTextColor;}",
+          "__html": ".css-5fneof-EventList{border-radius:2px;border:1px solid #ddd;font-size:14px;margin-bottom:20px;padding:10px;position:relative;top:-1px;-webkit-transition:all 200ms ease-in-out;transition:all 200ms ease-in-out;width:90%;}.css-5fneof-EventList::-webkit-input-placeholder{color:#acacac;}.css-5fneof-EventList::-moz-placeholder{color:#acacac;}.css-5fneof-EventList:-ms-input-placeholder{color:#acacac;}.css-5fneof-EventList::placeholder{color:#acacac;}",
         }
       }
-      data-emotion-css="50g47p"
+      data-emotion-css="5fneof-EventList"
     />
     <TextInput
-      className="css-50g47p"
+      className="css-5fneof-EventList"
       onChange={[Function]}
       placeholder="Search events"
     />

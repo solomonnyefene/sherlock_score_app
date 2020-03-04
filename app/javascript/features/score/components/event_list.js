@@ -6,6 +6,7 @@ import Body from '../../../components/body';
 import Event from './event';
 import TextInput from '../../../components/core/text_input';
 import currentProductStore from '../../current_product/store';
+import theme from '../../../theme';
 import { css } from '../../../components/styling';
 
 // Public: Fetch a list of events that match a given search term.
@@ -137,22 +138,21 @@ class EventList extends React.Component {
         }}
       >
         <TextInput
-          css={css`
-            position: relative;
-            top: -1px;
-            width: 90%;
-            padding: 10px;
-            font-size: 14px;
-            margin-bottom: 20px;
-            border: 1px solid $borderColor;
-            border-radius: 2px;
-            transition: all 200ms ease-in-out;
-            -webkit-transition: all 200ms ease-in-out;
+          css={{
+            borderRadius: 2,
+            border: `1px solid ${theme.colors.borderColor}`,
+            fontSize: 14,
+            marginBottom: 20,
+            padding: 10,
+            position: 'relative',
+            top: -1,
+            transition: 'all 200ms ease-in-out',
+            width: '90%',
 
-            &::placeholder {
-              color: $lightTextColor;
+            '&::placeholder': {
+              color: `${theme.colors.lightText}`
             }
-          `}
+          }}
           onChange={q => {
             this.setState({ q }, this._handleSearch(q));
           }}
