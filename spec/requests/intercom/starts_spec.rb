@@ -22,7 +22,7 @@ RSpec.describe 'intercom/start' do
       .profiles(profile)
       .segment(score.id, segment.id)
       .segment(score.id, segment_2.id)
-      .traits(created_at: 1.month.ago.iso8601)
+      .traits(created_at: 30.days.ago.iso8601)
   end
   let!(:user) { create :user, :registered }
   let(:default_request_body) do

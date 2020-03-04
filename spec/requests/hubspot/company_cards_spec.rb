@@ -64,7 +64,7 @@ RSpec.describe 'Hubspot::CompanyCards' do
           .profiles(profile)
           .segment(score.id, segment.id)
           .segment(score.id, segment_2.id)
-          .traits(created_at: 1.month.ago.iso8601)
+          .traits(created_at: 30.days.ago.iso8601)
           .events_by_day("visited site" => [0])
       end
       let(:group) { fixtures.group('acme').segment(score.id, segment.id).calculations(profile.id, score: 1) }
