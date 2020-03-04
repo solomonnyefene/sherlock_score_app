@@ -16,23 +16,19 @@ const toOptions = [
   { label: 'Last user who signed up', value: 'last_created' }
 ];
 
-const SenderRecipient = ({ stepData, stepProgress, scope, isEdit }) => {
-  const { data: { connected_users = [] } = {} } = useQuery(
+const SenderRecipient = ({ isEdit, scope, users }) => {
+  const { data: { connected_users: connectedUsers = [] } = {} } = useQuery(
     'connected_users/google-oauth2',
     fetchFrom
   );
-  const from = connected_users.map(user => ({
+
+  const from = connectedUsers.map(user => ({
     label: user.email,
     value: user.id
   }));
 
   return (
-    <Step
-      done={stepProgress.value}
-      isEdit={isEdit}
-      number={3}
-      title="Sender and Recipient"
-    >
+    <Step done={users} isEdit={isEdit} number={3} title="Sender and Recipient">
       <Section>
         <SectionContent>
           <Select label="From" options={from} />
