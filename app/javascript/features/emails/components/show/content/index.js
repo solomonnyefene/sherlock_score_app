@@ -1,34 +1,31 @@
 import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlusCircle } from '@fortawesome/pro-solid-svg-icons';
 import Step from 'features/emails/components/show/step';
-import { css } from 'components/styling';
-import { Section } from 'features/alerts/components/show/step';
 import TextEditor from './text_editor';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Section } from 'features/alerts/components/show/step';
+import { css } from 'components/styling';
 import { mockOptions } from './text_editor.stories';
 
-const Content = ({ stepProgress, isEdit }) => {
-  return (
-    <Step number={4} title="Content" done={stepProgress.value} isEdit={isEdit}>
-      <Section>
-        <Wrapper>
-          <Sidebar>
-            <Line />
-            <FontAwesomeIcon icon={faPlusCircle} color="#acacac" size="2x" />
-          </Sidebar>
-          <EditorContainer>
-            <TextEditor
-              placeholder="Email Title"
-              hasData
-              dataOptions={mockOptions}
-            />
-            <SecondaryText>Add email to sequence (COMING SOON)</SecondaryText>
-          </EditorContainer>
-        </Wrapper>
-      </Section>
-    </Step>
-  );
-};
+const Content = ({ content, isEdit }) => (
+  <Step done={content} isEdit={isEdit} number={4} title="Content">
+    <Section>
+      <Wrapper>
+        <Sidebar>
+          <Line />
+          <FontAwesomeIcon icon="plus-circle" color="#acacac" size="2x" />
+        </Sidebar>
+        <EditorContainer>
+          <TextEditor
+            dataOptions={mockOptions}
+            hasData
+            placeholder="Email Title"
+          />
+          <SecondaryText>Add email to sequence (COMING SOON)</SecondaryText>
+        </EditorContainer>
+      </Wrapper>
+    </Section>
+  </Step>
+);
 
 const Wrapper = props => (
   <div
