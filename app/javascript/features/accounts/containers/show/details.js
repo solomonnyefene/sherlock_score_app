@@ -73,6 +73,7 @@ class AccountDetails extends Component {
       id,
       lookup: {
         account_owner_name: ownerName,
+        account_owner_name_trait: ownerNameTrait,
         activation_rate = 0,
         activation_steps = [],
         adoption,
@@ -137,7 +138,7 @@ class AccountDetails extends Component {
                 size={75}
                 title={nameLabel}
               />
-              <Owner name={ownerName} />
+              <Owner name={ownerName} nameTrait={ownerNameTrait} />
               <Activation
                 activationRate={activation_rate}
                 activationSteps={activation_steps}
