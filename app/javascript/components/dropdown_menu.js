@@ -8,46 +8,53 @@ import React, {
   useImperativeHandle
 } from 'react';
 
-const Component = forwardRef(({ label, children, ...props }, ref) => {
-  const [visible, setVisible] = useState(false);
-  const dropDownRef = useRef(null);
+const Component = forwardRef(
+  ({ label, children, containerProps, ...props }, ref) => {
+    const [visible, setVisible] = useState(false);
+    const dropDownRef = useRef(null);
 
-  const handleClick = useCallback(e => {
-    if (!dropDownRef || dropDownRef.current.contains(e.target)) return;
+    const handleClick = useCallback(e => {
+      if (!dropDownRef || dropDownRef.current.contains(e.target)) return;
 
-    setVisible(false);
-  }, []);
+      setVisible(false);
+    }, []);
 
-  useEffect(() => {
-    document.addEventListener('mouseup', handleClick, false);
-    return () => {
-      document.removeEventListener('mouseup', handleClick, false);
-    };
-  }, [handleClick]);
+    useEffect(() => {
+      document.addEventListener('mouseup', handleClick, false);
+      return () => {
+        document.removeEventListener('mouseup', handleClick, false);
+      };
+    }, [handleClick]);
 
-  useImperativeHandle(ref, () => ({
-    show: (isVisible = true) => setVisible(isVisible)
-  }));
+    useImperativeHandle(ref, () => ({
+      show: (isVisible = true) => setVisible(isVisible)
+    }));
 
-  return (
-    <Wrapper>
-      <span onClick={() => setVisible(true)}>{label}</span>
-      <DropDownMenu ref={dropDownRef} visible={visible} {...props}>
-        {children}
-      </DropDownMenu>
-    </Wrapper>
-  );
-});
+    return (
+      <Wrapper onClick={() => setVisible(true)} {...containerProps}>
+        {label}
+        <DropDownMenu ref={dropDownRef} visible={visible} {...props}>
+          {children}
+        </DropDownMenu>
+      </Wrapper>
+    );
+  }
+);
 
 Component.propTypes = {
-  label: PropTypes.string.isRequired,
-  children: PropTypes.node.isRequired
+  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
+  children: PropTypes.node.isRequired,
+  containerProps: PropTypes.object
+};
+
+Component.defaultProps = {
+  containerProps: {}
 };
 
 export default Component;
 
 const Wrapper = props => (
-  <span
+  <div
     css={{
       position: 'relative'
     }}

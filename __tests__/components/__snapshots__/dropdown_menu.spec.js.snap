@@ -10,14 +10,11 @@ Array [
     }
     data-emotion-css="u5vvcv-Wrapper"
   />,
-  <span
+  <div
     className="css-u5vvcv-Wrapper"
+    onClick={[Function]}
   >
-    <span
-      onClick={[Function]}
-    >
-      Example label
-    </span>
+    Example label
     <style
       dangerouslySetInnerHTML={
         Object {
@@ -31,6 +28,6 @@ Array [
     >
       Example content.
     </div>
-  </span>,
+  </div>,
 ]
 `;
