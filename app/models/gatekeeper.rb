@@ -2,6 +2,7 @@
 #         to `flipper`.
 class Gatekeeper
   FEATURES = %i[
+    account_owner
     auth0
     emails
     workflows

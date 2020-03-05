@@ -1,4 +1,5 @@
 {
+  account_owner_name: @account[:account_owner_name],
   activation_rate: @account[:activation_rate].to_f,
   activation_steps: @activation_steps,
   active_users: @account[:active_users],

@@ -21,6 +21,8 @@ import lookup from 'decorators/simple_lookup';
 import StoriesAccountSummary from 'components/stories_summary_data_fetch';
 import { AccountContext } from '../../../../lib/context';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
+import { OwnerName } from '../../../../components/owner_name';
+import { withGatekeeper } from '../../../../components/with_gatekeeper';
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -31,6 +33,8 @@ const path = ({ id, scoresStore }) => {
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
   prevProps.id !== props.id;
+
+const Owner = withGatekeeper(OwnerName, { featureName: 'account_owner' });
 
 export default
 @lookup({ path, shouldUpdate })
@@ -68,6 +72,7 @@ class AccountDetails extends Component {
     const {
       id,
       lookup: {
+        account_owner_name: ownerName,
         activation_rate = 0,
         activation_steps = [],
         adoption,
@@ -132,6 +137,7 @@ class AccountDetails extends Component {
                 size={75}
                 title={nameLabel}
               />
+              <Owner name={ownerName} />
               <Activation
                 activationRate={activation_rate}
                 activationSteps={activation_steps}

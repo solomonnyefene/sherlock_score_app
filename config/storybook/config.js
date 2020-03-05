@@ -2,6 +2,7 @@ import { addDecorator, addParameters, configure } from '@storybook/react';
 import { withA11y } from '@storybook/addon-a11y';
 import { withInfo } from '@storybook/addon-info';
 import { withKnobs } from '@storybook/addon-knobs';
+import '../../app/javascript/packs/app.css';
 
 addDecorator(withA11y);
 addDecorator(withInfo);
