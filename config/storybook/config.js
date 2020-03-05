@@ -3,6 +3,10 @@ import { withA11y } from '@storybook/addon-a11y';
 import { withInfo } from '@storybook/addon-info';
 import { withKnobs } from '@storybook/addon-knobs';
 import '../../app/javascript/packs/app.css';
+import '../../app/javascript/start_up/FontAwesome';
+import { dom } from '@fortawesome/fontawesome-svg-core';
+
+dom.watch();
 
 addDecorator(withA11y);
 addDecorator(withInfo);
