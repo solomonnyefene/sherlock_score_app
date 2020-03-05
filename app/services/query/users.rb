@@ -117,6 +117,8 @@ module Query
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
+        owner_name_trait: :user_owner_name,
+
         # Factory for activations
         activation_factory: nil,
 
@@ -210,6 +212,10 @@ module Query
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
       end
 
+      if include?(:owner_name, :owner_name_trait)
+        raise 'missing user owner name trait' unless owner_name_trait_value
+      end
+
       if @options[:traits]
         raise 'invalid trait IDs' unless @options[:traits].all? do |t|
                                            t.to_i.positive?
@@ -298,7 +304,9 @@ module Query
         joins << trait_join(:user, 'created_at', as: :created_at_trait)
       end
 
-      if @options[:group_id] || include?(:group_id, :group_tracking_id, :group_url) || (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
+      if @options[:group_id] ||
+          include?(:group_id, :group_tracking_id, :group_url, :owner_name) ||
+          (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
 
@@ -440,6 +448,8 @@ module Query
       end
 
       joins << profile_list_join if include?(:profile_list)
+      joins << owner_name_trait_join if include?(:owner_name, :owner_name_trait)
+      joins << account_owner_name_trait_join if include?(:owner_name)
 
       joins
     end
@@ -558,6 +568,16 @@ module Query
     end
 
     private
+
+    def account_owner_name_trait_join
+      @args << @options[:account_owner_name_trait]
+      %(
+        LEFT JOIN group_trait_values account_owner_name_values
+          ON account_owner_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ?)
+          AND account_owner_name_values.group_id = user_groups.group_id
+        LEFT JOIN trait_values account_owner_name ON account_owner_name.id = account_owner_name_values.last_value_id
+      )
+    end
 
     # Field definitions for :include
 
@@ -678,6 +698,25 @@ module Query
 
     def overall_scored_event_ids
       'overall_scored_events.event_ids AS overall_scored_event_ids'
+    end
+
+    def owner_name
+      "COALESCE(owner_name_trait.value, account_owner_name.value, 'Not Set') AS owner_name"
+    end
+
+    def owner_name_trait
+      %[IF(owner_name_trait.value IS NULL,
+        '#{@options[:account_owner_name_trait]}',
+        '#{owner_name_trait_value}'
+      ) AS owner_name_trait]
+    end
+
+    def owner_name_trait_value
+      @options[:owner_name_trait].to_sym
+    end
+
+    def owner_name_trait_join
+      trait_join(:user, owner_name_trait_value, as: :owner_name_trait)
     end
 
     def profile_id

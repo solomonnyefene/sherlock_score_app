@@ -125,6 +125,8 @@ module App
             id: true,
             last_seen: true,
             overall_scored_events: true,
+            owner_name: true,
+            owner_name_trait: true,
             recently_scored_events: true,
             score: true,
             score_change: true,

@@ -15,7 +15,8 @@ RSpec.describe 'Users endpoint' do
         hubspot_profile_url: 'https://hubspot.com',
         intercom_app_id: '123',
         intercom_id: '456',
-        name: 'Foo'
+        name: 'Foo',
+        user_owner_name: 'Owner'
       )
   end
   let(:app_user) { create(:user, :registered) }
@@ -91,6 +92,8 @@ RSpec.describe 'Users endpoint' do
             it { should include :frequency }
             it { should include :id }
             it { should include :last_seen }
+            it { should include :owner_name }
+            it { should include :owner_name_trait }
             it { should include :score }
             it { should include :score_change }
             it { should include :score_over_time }
@@ -167,6 +170,18 @@ RSpec.describe 'Users endpoint' do
 
               it { should eq({}) }
             end
+          end
+
+          describe '->owner_name' do
+            subject { json[:owner_name] }
+
+            it { should eq 'Owner' }
+          end
+
+          describe '->owner_name_trait' do
+            subject { json[:owner_name_trait] }
+
+            it { should eq 'user_owner_name' }
           end
         end
       end

@@ -2442,4 +2442,88 @@ RSpec.describe Query::Users do
       it { should eq({ "group_url" => nil }) }
     end
   end
+
+  describe '#owner_name' do
+    let!(:user) do
+      fixtures.user('test')
+    end
+
+    subject do
+      factory.users(
+        account_owner_name_trait: :account_owner_name,
+        include: {
+          owner_name: true
+        }
+      ).first
+    end
+
+    it { should eq({ 'owner_name' => 'Not Set' }) }
+
+    describe 'when a name trait is present' do
+      let!(:user) do
+        fixtures.user('test').traits(user_owner_name: 'Example')
+      end
+
+      it { should eq({ 'owner_name' => 'Example' }) }
+    end
+
+    describe 'with a group trait set' do
+      let!(:group) do
+        fixtures
+          .group('acme')
+          .traits(account_owner_name: 'Account Owner')
+          .users(user)
+      end
+
+      it { should eq({ 'owner_name' => 'Account Owner' }) }
+    end
+
+    describe 'with a custom name trait' do
+      let!(:user) do
+        fixtures.user('test').traits(hubspot_owner_name: 'Example')
+      end
+
+      subject do
+        factory.users(
+          owner_name_trait: :hubspot_owner_name,
+          include: {
+            owner_name: true
+          }
+        ).first
+      end
+
+      it { should eq({ 'owner_name' => 'Example' }) }
+    end
+  end
+
+  describe '#owner_name_trait' do
+    subject do
+      factory.users(
+        account_owner_name_trait: :account_owner_name,
+        include: {
+          owner_name_trait: true
+        }
+      ).first
+    end
+
+    describe 'when the user name trait has a value' do
+      let!(:user) do
+        fixtures.user('test').traits(user_owner_name: 'Text')
+      end
+
+      it { should eq({ 'owner_name_trait' => 'user_owner_name' }) }
+    end
+
+    describe 'with a group trait set' do
+      let!(:group) do
+        fixtures
+          .group('acme')
+          .traits(account_owner_name: 'Account Owner')
+          .users(user)
+      end
+      let(:user) { fixtures.user('test') }
+
+      it { should eq({ 'owner_name_trait' => 'account_owner_name' }) }
+    end
+  end
 end
