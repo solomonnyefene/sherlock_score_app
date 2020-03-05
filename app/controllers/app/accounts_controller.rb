@@ -176,6 +176,11 @@ module App
 
     private
 
+    def account_owner_name_trait
+      @score.product.account_owner_name_trait
+    end
+    helper_method :account_owner_name_trait
+
     def accounts
       @accounts ||=
         Query::AccountList.new(

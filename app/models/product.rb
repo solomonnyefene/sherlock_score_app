@@ -33,6 +33,10 @@ class Product < ApplicationRecord
       .where(connections: { active: true, integration: integration })
   }
 
+  def account_owner_name_trait
+    reporting_db_state[:account_owner_name_trait]
+  end
+
   def api_key
     km_key
   end
@@ -58,6 +62,7 @@ class Product < ApplicationRecord
 
     query_connection do |connection|
       yield ::Query::Factory.new(connection,
+        account_owner_name_trait: account_owner_name_trait,
         name_trait: display_trait,
         name_trait_scope: display_trait_scope,
         timezone: timezone,
@@ -105,7 +110,13 @@ class Product < ApplicationRecord
                               USER_SCOPE
                             end
 
+      account_owner_name_trait = has_group_traits &&
+                                   %w(account_owner_name hubspot_owner_name).find do |trait|
+                                     query.traits(scope: :group, name: trait, limit: 1).any?
+                                   end
+
       {
+        account_owner_name_trait: account_owner_name_trait || :account_owner_name,
         id_trait: id_trait,
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
