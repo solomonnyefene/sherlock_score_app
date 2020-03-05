@@ -39,6 +39,7 @@ module App
             profile_only: false,
             respect_group_blacklist: false,
             include: {
+              account_owner_name: true,
               activation_rate: true,
               activation_steps: true,
               active_users: true,

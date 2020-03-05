@@ -2943,4 +2943,45 @@ RSpec.describe Query::Groups do
       it { should eq({ 'display_name' => 'Example' }) }
     end
   end
+
+  describe '#account_owner_name' do
+    let!(:group) do
+      fixtures.group('test')
+    end
+
+    subject do
+      factory.groups(
+        include: {
+          account_owner_name: true
+        }
+      ).first
+    end
+
+    it { should eq({ 'account_owner_name' => 'Not Set' }) }
+
+    describe 'when a name trait is present' do
+      let!(:group) do
+        fixtures.group('test').traits(account_owner_name: 'Example')
+      end
+
+      it { should eq({ 'account_owner_name' => 'Example' }) }
+    end
+
+    describe 'with a custom name trait' do
+      let!(:group) do
+        fixtures.group('test').traits(hubspot_owner_name: 'Example')
+      end
+
+      subject do
+        factory.groups(
+          account_owner_name_trait: :hubspot_owner_name,
+          include: {
+            account_owner_name: true
+          }
+        ).first
+      end
+
+      it { should eq({ 'account_owner_name' => 'Example' }) }
+    end
+  end
 end

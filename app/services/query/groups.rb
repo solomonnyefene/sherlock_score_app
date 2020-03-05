@@ -73,6 +73,9 @@ module Query
 
     def defaults
       {
+        account_owner_name_trait: :account_owner_name,
+        account_owner_name_trait_scope: :group,
+        #
         # Factory for activations
         activation_factory: nil,
 
@@ -209,6 +212,12 @@ module Query
         raise 'missing name trait scope' unless @options[:name_trait_scope]
         scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
+      end
+
+      if include?(:account_owner_name)
+        raise 'missing account owner name trait' unless account_owner_name_trait
+        raise 'missing account owner name trait scope' unless account_owner_name_trait_scope
+        raise 'invalid account owner name trait scope' unless %i[user group].include?(account_owner_name_trait_scope)
       end
 
       if include?(:recently_scored_events, :adoption_rate_recent)
@@ -408,6 +417,7 @@ module Query
       select << 'event_usage_decreased' if include?(:event_usage_decreased)
       select << 'event_usage_increased' if include?(:event_usage_increased)
       select << url if include?(:url)
+      select << account_owner_name if include?(:account_owner_name)
 
       select
     end
@@ -575,6 +585,7 @@ module Query
       joins << recently_engaged_events_join if include?(:recently_engaged_events)
       joins << most_engaging_events_used if include?(:most_engaging_events_used)
       joins << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
+      joins << account_owner_name_trait_join if include?(:account_owner_name)
 
       joins
     end
@@ -683,6 +694,22 @@ module Query
     end
 
     private
+
+    def account_owner_name
+      "COALESCE(account_owner_name_trait.value, 'Not Set') AS account_owner_name"
+    end
+
+    def account_owner_name_trait
+      @options[:account_owner_name_trait].to_sym
+    end
+
+    def account_owner_name_trait_scope
+      @options[:account_owner_name_trait_scope].to_sym
+    end
+
+    def account_owner_name_trait_join
+      trait_join(account_owner_name_trait_scope, account_owner_name_trait, as: :account_owner_name_trait)
+    end
 
     def events_not_triggered
       'events_not_triggered'
