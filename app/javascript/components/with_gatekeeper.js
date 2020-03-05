@@ -14,7 +14,7 @@ import { useQuery } from 'react-query';
 export const withGatekeeper = (WrappedComponent, { actorId, featureName }) => {
   return props => {
     const { id: userId } = React.useContext(UserContext);
-    const id = actorId || userId;
+    const id = actorId || `User:${userId}`;
     const {
       data: { features } = { features: { [featureName]: { enabled: false } } }
     } = useQuery(['features', { actorId: id, featureName }], getFeature);
