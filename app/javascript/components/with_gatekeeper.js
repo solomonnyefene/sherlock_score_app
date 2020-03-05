@@ -13,12 +13,12 @@ import { useQuery } from 'react-query';
 // Returns a function that will be used to render JSX
 export const withGatekeeper = (WrappedComponent, { actorId, featureName }) => {
   return props => {
-    const { id } = React.useContext(UserContext);
-    const { data: { features } = {} } = useQuery(
-      ['features', { actorId: actorId || id, featureName }],
-      getFeature
-    );
-    if (features && features[featureName].enabled) {
+    const { id: userId } = React.useContext(UserContext);
+    const id = actorId || userId;
+    const {
+      data: { features } = { features: { [featureName]: { enabled: false } } }
+    } = useQuery(['features', { actorId: id, featureName }], getFeature);
+    if (features[featureName].enabled) {
       return <WrappedComponent {...props} />;
     } else {
       return null;
@@ -26,5 +26,5 @@ export const withGatekeeper = (WrappedComponent, { actorId, featureName }) => {
   };
 };
 
-const getFeature = ({ actorId, featureName }) =>
+const getFeature = (key, { actorId, featureName }) =>
   API.get(`/app/gatekeeper/actors/${actorId}?keys=${featureName}`);
