@@ -1,50 +1,30 @@
 import PropTypes from 'prop-types';
-import React, {
-  forwardRef,
-  useState,
-  useEffect,
-  useCallback,
-  useRef,
-  useImperativeHandle
-} from 'react';
+import React from 'react';
 
-const Component = forwardRef(
-  ({ label, children, containerProps, ...props }, ref) => {
-    const [visible, setVisible] = useState(false);
-    const dropDownRef = useRef(null);
-
-    const handleClick = useCallback(e => {
-      if (!dropDownRef || dropDownRef.current.contains(e.target)) return;
-
-      setVisible(false);
-    }, []);
-
-    useEffect(() => {
-      document.addEventListener('mouseup', handleClick, false);
-      return () => {
-        document.removeEventListener('mouseup', handleClick, false);
-      };
-    }, [handleClick]);
-
-    useImperativeHandle(ref, () => ({
-      show: (isVisible = true) => setVisible(isVisible)
-    }));
-
-    return (
-      <Wrapper onClick={() => setVisible(true)} {...containerProps}>
-        {label}
-        <DropDownMenu ref={dropDownRef} visible={visible} {...props}>
-          {children}
-        </DropDownMenu>
-      </Wrapper>
-    );
-  }
-);
+const Component = ({
+  label,
+  children,
+  visible,
+  setVisible,
+  containerProps,
+  ...props
+}) => {
+  return (
+    <Wrapper onClick={setVisible} {...containerProps}>
+      {label}
+      <DropDownMenu visible={visible} {...props}>
+        {children}
+      </DropDownMenu>
+    </Wrapper>
+  );
+};
 
 Component.propTypes = {
   label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
   children: PropTypes.node.isRequired,
-  containerProps: PropTypes.object
+  containerProps: PropTypes.object,
+  visible: PropTypes.bool.isRequired,
+  setVisible: PropTypes.func.isRequired
 };
 
 Component.defaultProps = {
@@ -62,9 +42,8 @@ const Wrapper = props => (
   />
 );
 
-const DropDownMenu = forwardRef(({ visible, ...props }, ref) => (
+const DropDownMenu = ({ visible, ...props }) => (
   <div
-    ref={ref}
     css={{
       background: '#fff',
       border: '1px solid #dcdcdc',
@@ -83,4 +62,4 @@ const DropDownMenu = forwardRef(({ visible, ...props }, ref) => (
     }}
     {...props}
   />
-));
+);
