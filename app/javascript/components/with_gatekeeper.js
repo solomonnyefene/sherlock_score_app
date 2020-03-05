@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import React from 'react';
 import API from '../api';
+import { UserContext } from '../lib/context';
+import { useQuery } from 'react-query';
 
 // Public: Conditionally renders the passed component if the given feature
 //         is enabled for the given user.
@@ -11,13 +13,18 @@ import API from '../api';
 // Returns a function that will be used to render JSX
 export const withGatekeeper = (WrappedComponent, { actorId, featureName }) => {
   return props => {
-    const [enabled, setEnabled] = useState(false);
-    useEffect(() => {
-      API.get(`/app/gatekeeper/actors/${actorId}?keys=${featureName}`).then(
-        response => setEnabled(response.features[featureName].enabled)
-      );
-    });
-    if (enabled) return <WrappedComponent {...props} />;
-    return null;
+    const { id } = React.useContext(UserContext);
+    const { data: { features } = {} } = useQuery(
+      ['features', { actorId: actorId || id, featureName }],
+      getFeature
+    );
+    if (features && features[featureName].enabled) {
+      return <WrappedComponent {...props} />;
+    } else {
+      return null;
+    }
   };
 };
+
+const getFeature = ({ actorId, featureName }) =>
+  API.get(`/app/gatekeeper/actors/${actorId}?keys=${featureName}`);
