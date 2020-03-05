@@ -1,5 +1,5 @@
 import React from 'react';
-import { default as Component } from './dropdown';
+import { default as Component } from './dropdown_menu';
 
 export const Dropdown = () => (
   <div css={{ display: 'flex', justifyContent: 'center' }}>

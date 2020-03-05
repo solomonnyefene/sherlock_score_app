@@ -1,4 +1,4 @@
-import Dropdown from '../../app/javascript/components/dropdown';
+import Dropdown from '../../app/javascript/components/dropdown_menu';
 import React from 'react';
 import renderer from 'react-test-renderer';
 
