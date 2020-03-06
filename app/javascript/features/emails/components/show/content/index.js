@@ -6,26 +6,36 @@ import { Section } from 'features/alerts/components/show/step';
 import { css } from 'components/styling';
 import { mockOptions } from './text_editor.stories';
 
-const Content = ({ content, isEdit }) => (
-  <Step done={content} isEdit={isEdit} number={4} title="Content">
-    <Section>
-      <Wrapper>
-        <Sidebar>
-          <Line />
-          <FontAwesomeIcon icon="plus-circle" color="#acacac" size="2x" />
-        </Sidebar>
-        <EditorContainer>
-          <TextEditor
-            dataOptions={mockOptions}
-            hasData
-            placeholder="Email Title"
-          />
-          <SecondaryText>Add email to sequence (COMING SOON)</SecondaryText>
-        </EditorContainer>
-      </Wrapper>
-    </Section>
-  </Step>
-);
+const Content = ({ isEdit, onUpdate, progress }) => {
+  const [title, setTitle] = React.useState();
+  return (
+    <Step done={progress >= 3} isEdit={isEdit} number={4} title="Content">
+      <Section>
+        <Wrapper>
+          <Sidebar>
+            <Line />
+            <FontAwesomeIcon icon="plus-circle" color="#acacac" size="2x" />
+          </Sidebar>
+          <div className="w-4/5">
+            <div className="border-t border-l border-r border-solid border-gray-400 p-4">
+              <input
+                className="w-full"
+                onChange={event => {
+                  setTitle(event.target.value);
+                  onUpdate('title')(event.target.value);
+                }}
+                placeholder="Email Title"
+                value={title}
+              />
+            </div>
+            <TextEditor dataOptions={mockOptions} hasData />
+            <SecondaryText>Add email to sequence (COMING SOON)</SecondaryText>
+          </div>
+        </Wrapper>
+      </Section>
+    </Step>
+  );
+};
 
 const Wrapper = props => (
   <div
@@ -68,19 +78,6 @@ const Line = props => (
       width: '2px',
       height: '100%'
     }}
-    {...props}
-  />
-);
-
-const EditorContainer = props => (
-  <div
-    css={css`
-      width: 80%;
-
-      > div:first-child {
-        margin-bottom: 4rem;
-      }
-    `}
     {...props}
   />
 );

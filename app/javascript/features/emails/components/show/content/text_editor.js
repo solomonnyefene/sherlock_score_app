@@ -1,27 +1,28 @@
 import React, { useState } from 'react';
+import 'draft-js/dist/Draft.css';
+import DataButton from './data_dropdown';
+import LinkInput from './link_input';
 import PropTypes from 'prop-types';
 import {
+  CompositeDecorator,
   Editor,
   EditorState,
+  Modifier,
   RichUtils,
-  getDefaultKeyBinding,
-  CompositeDecorator,
-  Modifier
+  convertToRaw,
+  getDefaultKeyBinding
 } from 'draft-js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { _css, cx } from 'components/styling';
 import {
-  faListOl,
   faBold,
   faItalic,
+  faListOl,
   faListUl,
   faUnderline
 } from '@fortawesome/pro-light-svg-icons';
 import { faLink } from '@fortawesome/pro-regular-svg-icons';
-import 'draft-js/dist/Draft.css';
 
-import { _css, cx } from 'components/styling';
-import LinkInput from './link_input';
-import DataButton from './data_dropdown';
 const footerControls = [
   {
     icon: faBold,
@@ -75,8 +76,7 @@ const findDataEntities = (contentBlock, callback, contentState) => {
   }, callback);
 };
 
-const TextEditor = ({ placeholder, hasData, dataOptions, noTitle }) => {
-  const [title, setTitle] = useState('');
+const TextEditor = ({ onUpdate, hasData, dataOptions }) => {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
   const [editorState, setEditorState] = useState(
@@ -251,19 +251,13 @@ const TextEditor = ({ placeholder, hasData, dataOptions, noTitle }) => {
 
   return (
     <Container>
-      {!noTitle && (
-        <Header>
-          <Input
-            value={title}
-            placeholder={placeholder}
-            onChange={e => setTitle(e.target.value)}
-          />
-        </Header>
-      )}
       <Body>
         <Editor
           editorState={editorState}
-          onChange={setEditorState}
+          onChange={state => {
+            onUpdate(convertToRaw(state.getCurrentContent()));
+            setEditorState(state);
+          }}
           handleKeyCommand={handleKeyCommand}
           keyBindingFn={mapKeyToEditorCommand}
         />
@@ -287,47 +281,23 @@ const TextEditor = ({ placeholder, hasData, dataOptions, noTitle }) => {
 };
 
 TextEditor.propTypes = {
-  placeholder: PropTypes.string.isRequired,
   hasData: PropTypes.bool,
   dataOptions: PropTypes.arrayOf(
     PropTypes.shape({
       key: PropTypes.number,
       label: PropTypes.string
     })
-  ),
-  noTitle: PropTypes.bool
+  )
 };
 
 TextEditor.defaultProps = {
-  hasData: false,
-  noTitle: false
+  hasData: false
 };
 
 const Container = props => (
   <div
     css={{
       border: '1px solid #dddddd'
-    }}
-    {...props}
-  />
-);
-
-const Header = props => (
-  <div
-    css={{
-      borderBottom: '1px',
-      borderStyle: 'solid',
-      borderColor: '#dddddd',
-      padding: '20px'
-    }}
-    {...props}
-  />
-);
-
-const Input = props => (
-  <input
-    css={{
-      border: 0
     }}
     {...props}
   />
