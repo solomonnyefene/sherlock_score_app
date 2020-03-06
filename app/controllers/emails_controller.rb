@@ -1,5 +1,4 @@
 class EmailsController < AuthenticatedController
-  load_and_authorize_resource :product
   before_action :gatekeeper
 
   private
