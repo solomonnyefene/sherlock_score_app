@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 import Button from 'components/button_with_icon';
 import Conditions from '../../../../components/email_conditions';
-import Content from './content';
+import Content from '../../../../components/email_content';
 import DropdownButton from '../index/button';
 import EmailSenderRecipient from '../../../../components/email_sender_recipient';
 import PageHeader from 'components/page_header';

@@ -1,12 +1,12 @@
 import React from 'react';
-import Step from 'features/emails/components/show/step';
-import TextEditor from './text_editor';
+import Step from '../features/emails/components/show/step';
+import TextEditor from '../features/emails/components/show/content/text_editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Section } from 'features/alerts/components/show/step';
-import { css } from 'components/styling';
-import { mockOptions } from './text_editor.stories';
+import { Section } from '../features/alerts/components/show/step';
+import { css } from './styling';
+import { mockOptions } from '../features/emails/components/show/content/text_editor.stories';
 
-const Content = ({ isEdit, onUpdateContent, onUpdateTitle, progress }) => {
+const EmailContent = ({ isEdit, onUpdateContent, onUpdateTitle, progress }) => {
   const [title, setTitle] = React.useState();
   return (
     <Step done={progress >= 3} isEdit={isEdit} number={4} title="Content">
@@ -97,4 +97,4 @@ const SecondaryText = props => (
   />
 );
 
-export default Content;
+export default EmailContent;
