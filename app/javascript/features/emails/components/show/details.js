@@ -11,7 +11,6 @@ import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Sidebar from '../../../../components/sidebar';
 import UserAccount from './user_account';
-import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 import { injectStores } from 'lib/stores';
 
 const STEPS = [
@@ -95,7 +94,7 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
   const LiveButton = () =>
     !isLive.value ? (
       <Button
-        icon={faPlayCircle}
+        icon="play-circle"
         iconColor="#ffffff"
         key="live"
         onClick={() => {}}
@@ -104,7 +103,7 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
       />
     ) : (
       <Button
-        icon={faPauseCircle}
+        icon="pause-circle"
         iconColor="color: #0000008a"
         key="pause"
         onClick={() => {}}
