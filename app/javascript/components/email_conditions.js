@@ -1,0 +1,67 @@
+import React from 'react';
+import Select from 'react-select';
+import { inject } from 'mobx-react';
+
+import ExpressionTree from '../features/filters/containers/expression_tree';
+import Segment from '../features/segments/stores/models/segment';
+import Step from '../features/emails/components/show/step';
+import { DEFAULT_SEGMENT } from '../features/segments/constants/defaults';
+import {
+  Section,
+  SectionContent,
+  SectionTitle
+} from '../features/actions/components/show/step';
+
+export const EmailConditions = ({
+  isEdit,
+  onUpdate,
+  onUpdateScore,
+  progress = false,
+  scope: originalScope,
+  scores
+}) => {
+  const scope = originalScope === 'account' ? 'group' : originalScope;
+  const [segment] = React.useState(
+    new Segment(null, { ...DEFAULT_SEGMENT, scope })
+  );
+
+  const profiles = scores.items.map(score => ({
+    label: score.name,
+    value: score.id
+  }));
+
+  return (
+    <Step done={progress} isEdit={isEdit} number={2} title="Entry Conditions">
+      <Section>
+        <SectionContent>
+          <ExpressionTree
+            editable
+            expressionTree={segment.filter}
+            onUpdate={() =>
+              onUpdate({
+                operands: segment.filter.operands,
+                type: segment.filter.type
+              })
+            }
+            operandsLimit={8}
+            scope={scope}
+          />
+        </SectionContent>
+      </Section>
+      <Section>
+        <SectionTitle>In which score profile?</SectionTitle>
+        <SectionContent>
+          <Select
+            className="max-w-sm"
+            onChange={onUpdateScore}
+            options={profiles}
+          />
+        </SectionContent>
+      </Section>
+    </Step>
+  );
+};
+
+export default inject('scoresStore')(({ scoresStore, ...props }) => (
+  <EmailConditions scores={scoresStore.scores} {...props} />
+));

@@ -3,7 +3,7 @@ import { useInput, useBoolean } from 'react-hanger';
 import { Link } from 'react-router-dom';
 
 import Button from 'components/button_with_icon';
-import Conditions from './conditions';
+import Conditions from '../../../../components/email_conditions';
 import Content from './content';
 import DropdownButton from '../index/button';
 import EmailSenderRecipient from '../../../../components/email_sender_recipient';
@@ -33,13 +33,15 @@ const STEPS = [
   }
 ];
 
-const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
-  const [scope, setScope] = useState(null);
+const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
   const emailTitle = useInput(email.name || '');
   const isNewEmail = id === 'new';
   const isLive = useBoolean(email.live || isNewEmail);
   const saveDisabled = !emailTitle.value;
+  const [conditions, setConditions] = React.useState();
   const [people, setPeople] = React.useState({ from: null, to: null });
+  const [scope, setScope] = React.useState(email.scope);
+  const [score, setScore] = React.useState();
 
   const SaveButton = () =>
     isEdit ? (
@@ -131,6 +133,8 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
     setPeople({ ...people, [scope]: value });
   };
 
+  const updateScore = ({ value }) => setScore(value);
+
   return (
     <>
       <PageHeader
@@ -160,8 +164,10 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
             onChangeScope={onChangeScope}
           />
           <Conditions
-            stepProgress={stepProgress.conditions}
             isEdit={isEdit}
+            onUpdate={setConditions}
+            onUpdateScore={updateScore}
+            progress={false}
             scope={scope}
           />
           <EmailSenderRecipient
