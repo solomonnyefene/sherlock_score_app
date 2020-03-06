@@ -15,6 +15,7 @@ import Segments from 'components/segments';
 import Traits from './traits';
 import lookup from 'decorators/simple_lookup';
 import styles from './details.module.scss';
+import { AccountContext } from '../../../../lib/context';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { OwnerName } from '../../../../components/owner_name';
 import { track } from 'util/track';
@@ -40,6 +41,8 @@ class UserDetails extends Component {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired
   };
+
+  static contextType = AccountContext;
 
   static defaultProps = {
     lookup: {}
@@ -103,6 +106,8 @@ class UserDetails extends Component {
     const nameTrait = find(traits, { name: 'name' }) || {};
     const mailLink = <a href={`mailto:${email}`}>{email}</a>;
 
+    const { id: accountId } = this.context;
+
     const scoreOverTime = excluded ? [] : score_over_time;
 
     return (
@@ -128,7 +133,11 @@ class UserDetails extends Component {
                 subtitle={nameTrait.value ? mailLink : ''}
                 connectedUrls={connected_urls}
               />
-              <Owner name={ownerName} nameTrait={ownerNameTrait} />
+              <Owner
+                accountId={accountId}
+                name={ownerName}
+                nameTrait={ownerNameTrait}
+              />
               <Activation
                 scope="user"
                 activationRate={activation_rate}
