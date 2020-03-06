@@ -6,9 +6,9 @@ import Button from 'components/button_with_icon';
 import Conditions from './conditions';
 import Content from './content';
 import DropdownButton from '../index/button';
+import EmailSenderRecipient from '../../../../components/email_sender_recipient';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
-import SenderRecipient from './sender_recipient';
 import Sidebar from '../../../../components/sidebar';
 import UserAccount from './user_account';
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
@@ -39,6 +39,7 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
   const isNewEmail = id === 'new';
   const isLive = useBoolean(email.live || isNewEmail);
   const saveDisabled = !emailTitle.value;
+  const [people, setPeople] = React.useState({ from: null, to: null });
 
   const SaveButton = () =>
     isEdit ? (
@@ -126,6 +127,10 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
     setScope(scopeValue);
   };
 
+  const updatePeople = scope => ({ value }) => {
+    setPeople({ ...people, [scope]: value });
+  };
+
   return (
     <>
       <PageHeader
@@ -159,10 +164,10 @@ const Details = ({ id, email = { scope: 'user' }, isEdit = false }) => {
             isEdit={isEdit}
             scope={scope}
           />
-          <SenderRecipient
-            stepProgress={stepProgress.senderRecipient}
+          <EmailSenderRecipient
             isEdit={isEdit}
-            scope={scope}
+            onUpdate={updatePeople}
+            to={scope !== 'user'}
           />
           <Content stepProgress={stepProgress.content} isEdit={isEdit} />
         </Steps>

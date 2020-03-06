@@ -1,0 +1,76 @@
+import React from 'react';
+import Select from 'react-select';
+import Step from '../features/emails/components/show/step';
+import api from '../api';
+import {
+  Section,
+  SectionContent
+} from '../features/actions/components/show/step';
+import { useQuery } from 'react-query';
+
+const toOptions = [
+  { label: 'User with the highest score', value: 'score' },
+  { label: 'User with the highest activation', value: 'activation' },
+  { label: 'Last active user', value: 'last_seen' },
+  { label: 'First user who signed up', value: 'first_created' },
+  { label: 'Last user who signed up', value: 'last_created' }
+];
+
+export const EmailSenderRecipient = ({
+  from,
+  isEdit,
+  onUpdate,
+  progress = false,
+  to = false
+}) => {
+  return (
+    <Step
+      done={progress}
+      isEdit={isEdit}
+      number={3}
+      title="Sender and Recipient"
+    >
+      <Section>
+        <SectionContent>
+          <div className="flex flex-auto w-2/3 items-center my-4">
+            <label className="flex-none w-16 font-bold">From</label>
+            <Select
+              className="flex-grow"
+              onChange={onUpdate('from')}
+              options={from}
+            />
+          </div>
+          {to && (
+            <div className="flex flex-auto w-2/3 items-center my-4">
+              <label className="flex-none w-16 font-bold">To</label>
+              <Select
+                className="flex-grow"
+                onChange={onUpdate('to')}
+                options={toOptions}
+              />
+            </div>
+          )}
+        </SectionContent>
+      </Section>
+    </Step>
+  );
+};
+
+const fetchFrom = () =>
+  api.get('/app/connection_authorizations/google-oauth2/connected_users');
+
+const WithData = props => {
+  const { data: { connected_users: connectedUsers = [] } = {} } = useQuery(
+    'connected_users/google-oauth2',
+    fetchFrom
+  );
+
+  const from = connectedUsers.map(user => ({
+    label: user.email,
+    value: user.id
+  }));
+
+  return <EmailSenderRecipient {...props} from={from} />;
+};
+
+export default WithData;
