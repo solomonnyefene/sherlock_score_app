@@ -9,7 +9,7 @@ import DropdownButton from '../index/button';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import SenderRecipient from './sender_recipient';
-import Sidebar from 'features/alerts/components/show/sidebar';
+import Sidebar from '../../../../components/sidebar';
 import UserAccount from './user_account';
 import { faPlayCircle, faPauseCircle } from 'start_up/FontAwesome';
 import { injectStores } from 'lib/stores';

@@ -16,7 +16,7 @@ import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import PlanUpgradeModal from '../../../../components/plan_upgrade_modal';
 import PreviewStatus from './preview_status/preview_status';
-import Sidebar from 'features/actions/components/show/sidebar';
+import Sidebar from '../../../../components/sidebar';
 import Trigger from 'features/actions/components/show/trigger/trigger.view';
 import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
