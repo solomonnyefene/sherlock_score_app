@@ -76,7 +76,7 @@ const findDataEntities = (contentBlock, callback, contentState) => {
   }, callback);
 };
 
-const TextEditor = ({ onUpdate, hasData, dataOptions }) => {
+const TextEditor = ({ dataOptions, hasData, onChange }) => {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
   const [editorState, setEditorState] = useState(
@@ -255,7 +255,7 @@ const TextEditor = ({ onUpdate, hasData, dataOptions }) => {
         <Editor
           editorState={editorState}
           onChange={state => {
-            onUpdate(convertToRaw(state.getCurrentContent()));
+            onChange(convertToRaw(state.getCurrentContent()));
             setEditorState(state);
           }}
           handleKeyCommand={handleKeyCommand}

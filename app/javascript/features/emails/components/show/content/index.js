@@ -6,7 +6,7 @@ import { Section } from 'features/alerts/components/show/step';
 import { css } from 'components/styling';
 import { mockOptions } from './text_editor.stories';
 
-const Content = ({ isEdit, onUpdate, progress }) => {
+const Content = ({ isEdit, onUpdateContent, onUpdateTitle, progress }) => {
   const [title, setTitle] = React.useState();
   return (
     <Step done={progress >= 3} isEdit={isEdit} number={4} title="Content">
@@ -22,13 +22,17 @@ const Content = ({ isEdit, onUpdate, progress }) => {
                 className="w-full"
                 onChange={event => {
                   setTitle(event.target.value);
-                  onUpdate('title')(event.target.value);
+                  onUpdateTitle(event.target.value);
                 }}
                 placeholder="Email Title"
                 value={title}
               />
             </div>
-            <TextEditor dataOptions={mockOptions} hasData />
+            <TextEditor
+              dataOptions={mockOptions}
+              hasData
+              onChange={onUpdateContent}
+            />
             <SecondaryText>Add email to sequence (COMING SOON)</SecondaryText>
           </div>
         </Wrapper>

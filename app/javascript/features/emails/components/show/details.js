@@ -39,9 +39,11 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
   const isLive = useBoolean(email.live || isNewEmail);
   const saveDisabled = !emailTitle.value;
   const [conditions, setConditions] = React.useState();
+  const [content, setContent] = React.useState();
   const [people, setPeople] = React.useState({ from: null, to: null });
   const [scope, setScope] = React.useState(email.scope);
   const [score, setScore] = React.useState();
+  const [title, setTitle] = React.useState();
 
   const SaveButton = () =>
     isEdit ? (
@@ -175,7 +177,12 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
             onUpdate={updatePeople}
             to={scope !== 'user'}
           />
-          <Content stepProgress={stepProgress.content} isEdit={isEdit} />
+          <Content
+            isEdit={isEdit}
+            onUpdateContent={setContent}
+            onUpdateTitle={setTitle}
+            progress={stepProgress.content}
+          />
         </Steps>
       </Container>
     </>
