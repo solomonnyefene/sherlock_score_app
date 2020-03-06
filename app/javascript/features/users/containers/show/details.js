@@ -1,22 +1,26 @@
-import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import React, { Component } from 'react';
 import find from 'lodash/find';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
-import styles from './details.module.scss';
-import Card from 'components/card';
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
-import GlobalSearch from 'features/global_search/containers/index';
-import Traits from './traits';
-import Metrics from './metrics';
-import ActivityTable from './activity_table';
-import Segments from 'components/segments';
-import DetailAvatarBox from 'components/detail_avatar_box';
 import Activation from 'features/activation/containers/details/index';
+import ActivityTable from './activity_table';
+import Card from 'components/card';
+import DetailAvatarBox from 'components/detail_avatar_box';
+import GlobalSearch from 'features/global_search/containers/index';
+import Metrics from './metrics';
+import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import Segments from 'components/segments';
+import Traits from './traits';
 import lookup from 'decorators/simple_lookup';
+import styles from './details.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
+import { OwnerName } from '../../../../components/owner_name';
 import { track } from 'util/track';
+import { withGatekeeper } from '../../../../components/with_gatekeeper';
+
+const Owner = withGatekeeper(OwnerName, { featureName: 'account_owner' });
 
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
@@ -28,9 +32,10 @@ const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
   prevProps.id !== props.id;
 
+export default
 @lookup({ path, shouldUpdate })
 @observer
-export default class UserDetails extends Component {
+class UserDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired
@@ -80,6 +85,8 @@ export default class UserDetails extends Component {
       frequency,
       last_seen,
       overall_scored_events,
+      owner_name: ownerName,
+      owner_name_trait: ownerNameTrait,
       recently_scored_events,
       score_over_time,
       scoring_profile_events,
@@ -121,6 +128,7 @@ export default class UserDetails extends Component {
                 subtitle={nameTrait.value ? mailLink : ''}
                 connectedUrls={connected_urls}
               />
+              <Owner name={ownerName} nameTrait={ownerNameTrait} />
               <Activation
                 scope="user"
                 activationRate={activation_rate}
