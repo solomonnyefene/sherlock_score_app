@@ -11,7 +11,6 @@ import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Sidebar from '../../../../components/sidebar';
 import UserAccount from './user_account';
-import { injectStores } from 'lib/stores';
 
 const STEPS = [
   {
@@ -32,10 +31,14 @@ const STEPS = [
   }
 ];
 
-const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
+const Details = ({
+  email = { scope: 'account' },
+  id,
+  isEdit = false,
+  isNew = false
+}) => {
   const emailTitle = useInput(email.name || '');
-  const isNewEmail = id === 'new';
-  const isLive = useBoolean(email.live || isNewEmail);
+  const isLive = useBoolean(email.live || isNew);
   const saveDisabled = !emailTitle.value;
   const [conditions, setConditions] = React.useState();
   const [content, setContent] = React.useState();
@@ -50,7 +53,7 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
         disabled={saveDisabled}
         key="save"
         onClick={() => save()}
-        text={isNewEmail ? 'Save and exit' : 'Save changes'}
+        text={isNew ? 'Save and exit' : 'Save changes'}
         varienty="primary"
       />
     ) : (
@@ -60,7 +63,7 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
     );
 
   const pageTitleBadge = () => {
-    if (isNewEmail) {
+    if (isNew) {
       return { text: 'Draft', type: 'inverted' };
     }
     return isLive.value
@@ -69,10 +72,10 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
   };
 
   const stepProgress = {
-    userAccount: useBoolean(!isNewEmail),
-    conditions: useBoolean(!isNewEmail),
-    senderRecipient: useBoolean(!isNewEmail),
-    content: useBoolean(!isNewEmail)
+    userAccount: useBoolean(!isNew),
+    conditions: useBoolean(!isNew),
+    senderRecipient: useBoolean(!isNew),
+    content: useBoolean(!isNew)
   };
 
   const sidebarItems = STEPS.map(step => ({
@@ -82,7 +85,7 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
 
   const ReturnButton = () =>
     isEdit ? (
-      <Link to={isNewEmail ? '/emails' : `/emails/${id}`}>
+      <Link to={isNew ? '/emails' : `/emails/${id}`}>
         <Button key="cancel" text="Cancel" varienty="normal" />
       </Link>
     ) : (
@@ -141,8 +144,8 @@ const Details = ({ id, email = { scope: 'account' }, isEdit = false }) => {
       <PageHeader
         actions={[
           <ReturnButton key="return-button" />,
-          !isNewEmail && <MoreActionsButton key="more-actions-button" />,
-          !isNewEmail && !isEdit && <LiveButton key="live-button" />,
+          !isNew && <MoreActionsButton key="more-actions-button" />,
+          !isNew && !isEdit && <LiveButton key="live-button" />,
           <SaveButton key="save-button" />
         ]}
         title={
@@ -214,4 +217,22 @@ const SidebarContainer = props => (
 
 const Steps = props => <div css={{ flex: 3 }} {...props} />;
 
-export default injectStores(stores)(Details);
+export default ({ history, id, location }) => {
+  const deleteEmail = async id => {
+    history.push('/emails');
+  };
+
+  const saveEmail = async (newEmail, redirect = true) => {
+    history.push('/emails');
+  };
+
+  return (
+    <Details
+      deleteEmail={deleteEmail}
+      id={id}
+      isEdit={id === 'new' || location.pathname.match(/edit/)}
+      isNew={id === 'new'}
+      saveEmail={saveEmail}
+    />
+  );
+};
