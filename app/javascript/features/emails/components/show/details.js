@@ -83,17 +83,6 @@ const Details = ({
     done: stepProgress[step.key].value
   }));
 
-  const ReturnButton = () =>
-    isEdit ? (
-      <Link to={isNew ? '/emails' : `/emails/${id}`}>
-        <Button key="cancel" text="Cancel" varienty="normal" />
-      </Link>
-    ) : (
-      <Link to="/emails">
-        <Button key="back" varienty="normal" text="Back" />
-      </Link>
-    );
-
   const LiveButton = () =>
     !isLive.value ? (
       <Button
@@ -143,7 +132,12 @@ const Details = ({
     <>
       <PageHeader
         actions={[
-          <ReturnButton key="return-button" />,
+          <ReturnButton
+            id={id}
+            isEdit={isEdit}
+            isNew={isNew}
+            key="return-button"
+          />,
           !isNew && <MoreActionsButton key="more-actions-button" />,
           !isNew && !isEdit && <LiveButton key="live-button" />,
           <SaveButton key="save-button" />
@@ -216,6 +210,17 @@ const SidebarContainer = props => (
 );
 
 const Steps = props => <div css={{ flex: 3 }} {...props} />;
+
+const ReturnButton = ({ id, isEdit, isNew }) =>
+  isEdit ? (
+    <Link to={isNew ? '/emails' : `/emails/${id}`}>
+      <Button text="Cancel" varienty="normal" />
+    </Link>
+  ) : (
+    <Link to="/emails">
+      <Button text="Back" varienty="normal" />
+    </Link>
+  );
 
 export default ({ history, id, location }) => {
   const deleteEmail = async id => {
