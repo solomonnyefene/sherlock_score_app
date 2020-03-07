@@ -83,27 +83,6 @@ const Details = ({
     done: stepProgress[step.key].value
   }));
 
-  const LiveButton = () =>
-    !isLive.value ? (
-      <Button
-        icon="play-circle"
-        iconColor="#ffffff"
-        key="live"
-        onClick={() => {}}
-        text="Set Live"
-        varienty="second"
-      />
-    ) : (
-      <Button
-        icon="pause-circle"
-        iconColor="color: #0000008a"
-        key="pause"
-        onClick={() => {}}
-        text="Pause"
-        varienty="outline"
-      />
-    );
-
   const MoreActionsButton = () => {
     const moreActions = [
       {
@@ -139,7 +118,9 @@ const Details = ({
             key="return-button"
           />,
           !isNew && <MoreActionsButton key="more-actions-button" />,
-          !isNew && !isEdit && <LiveButton key="live-button" />,
+          !isNew && !isEdit && (
+            <LiveButton isLive={isLive.value} key="live-button" />
+          ),
           <SaveButton key="save-button" />
         ]}
         title={
@@ -220,6 +201,25 @@ const ReturnButton = ({ id, isEdit, isNew }) =>
     <Link to="/emails">
       <Button text="Back" varienty="normal" />
     </Link>
+  );
+
+const LiveButton = ({ isLive }) =>
+  isLive ? (
+    <Button
+      icon="pause-circle"
+      iconColor="#000"
+      onClick={() => {}}
+      text="Pause"
+      varienty="outline"
+    />
+  ) : (
+    <Button
+      icon="play-circle"
+      iconColor="#fff"
+      onClick={() => {}}
+      text="Set Live"
+      varienty="second"
+    />
   );
 
 export default ({ history, id, location }) => {
