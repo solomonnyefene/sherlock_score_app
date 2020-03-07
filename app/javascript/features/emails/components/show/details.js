@@ -132,11 +132,11 @@ const Details = ({
           />
         }
       />
-      <Container>
-        <SidebarContainer>
+      <div className="flex flex-auto m-8">
+        <div className="flex flex-1 pr-4">
           <Sidebar items={sidebarItems} />
-        </SidebarContainer>
-        <Steps>
+        </div>
+        <div css={{ flex: 3 }}>
           <UserAccount
             stepProgress={stepProgress.userAccount}
             isEdit={isEdit}
@@ -160,48 +160,11 @@ const Details = ({
             onUpdateTitle={setTitle}
             progress={stepProgress.content}
           />
-        </Steps>
-      </Container>
+        </div>
+      </div>
     </>
   );
 };
-
-const stores = {
-  scoresStore: 'scoresStore'
-};
-
-const Container = props => (
-  <div
-    css={{
-      display: 'flex',
-      margin: '30px'
-    }}
-    {...props}
-  />
-);
-
-const SidebarContainer = props => (
-  <div
-    css={{
-      flex: 1,
-      paddingRight: '30px'
-    }}
-    {...props}
-  />
-);
-
-const Steps = props => <div css={{ flex: 3 }} {...props} />;
-
-const ReturnButton = ({ id, isEdit, isNew }) =>
-  isEdit ? (
-    <Link to={isNew ? '/emails' : `/emails/${id}`}>
-      <Button text="Cancel" varienty="normal" />
-    </Link>
-  ) : (
-    <Link to="/emails">
-      <Button text="Back" varienty="normal" />
-    </Link>
-  );
 
 const LiveButton = ({ isLive }) =>
   isLive ? (
@@ -220,6 +183,17 @@ const LiveButton = ({ isLive }) =>
       text="Set Live"
       varienty="second"
     />
+  );
+
+const ReturnButton = ({ id, isEdit, isNew }) =>
+  isEdit ? (
+    <Link to={isNew ? '/emails' : `/emails/${id}`}>
+      <Button text="Cancel" varienty="normal" />
+    </Link>
+  ) : (
+    <Link to="/emails">
+      <Button text="Back" varienty="normal" />
+    </Link>
   );
 
 export default ({ history, id, location }) => {
