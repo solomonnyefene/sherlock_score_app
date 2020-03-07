@@ -1,20 +1,20 @@
-import { observable, computed } from 'mobx';
-import { deepCamelizeKeys } from 'util/object';
 import List from 'features/filters/stores/models/list';
 import Node from 'features/filters/stores/models/node';
+import { deepCamelizeKeys } from 'util/object';
+import { observable, computed } from 'mobx';
 
 const FILTER_TYPES = {
+  activation_rate: Node,
   and: List,
-  or: List,
+  count: Node,
   event: Node,
+  group_trait: Node,
+  last_active: Node,
+  or: List,
   property: Node,
   score: Node,
   score_trend: Node,
-  signed_up_at: Node,
-  last_active: Node,
-  group_trait: Node,
-  count: Node,
-  activation_rate: Node
+  signed_up_at: Node
 };
 
 class Filter extends Node {

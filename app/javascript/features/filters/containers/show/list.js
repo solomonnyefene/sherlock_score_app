@@ -1,9 +1,9 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { noop } from 'lodash';
 import List from 'features/filters/components/show/list';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants/index';
+import { noop } from 'lodash';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 @observer
 class ListContainer extends Component {
@@ -50,16 +50,16 @@ class ListContainer extends Component {
     return (
       <List
         editable={editable}
-        type={list.type}
-        operands={list.operands}
+        errors={list.errorMessages}
+        isNested={list.isNested}
         list={list}
         onChange={this.onChange}
-        isNested={list.isNested}
-        errors={list.errorMessages}
+        onUpdate={onUpdate}
+        operands={list.operands}
         operandsLimit={operandsLimit}
         options={options}
         scope={scope}
-        onUpdate={onUpdate}
+        type={list.type}
       />
     );
   }
