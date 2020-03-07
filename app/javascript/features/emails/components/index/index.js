@@ -25,7 +25,7 @@ const SettingsButton = () => (
 const fetchEmails = () => api.get('/app/emails');
 
 const Index = () => {
-  const { data: emails = [] } = useQuery('emails', fetchEmails);
+  const { data: emails = [], loading } = useQuery('emails', fetchEmails);
 
   return (
     <>
@@ -33,20 +33,22 @@ const Index = () => {
         actions={[<SettingsButton />, <NewButton />]}
         title={<PageTitle value="Emails" />}
       />
-      <Wrapper>
-        {emails.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <>
-            <Title>
-              {emails.length} email{emails.length !== 1 ? 's' : ''}
-            </Title>
-            {emails.map(email => (
-              <Card className="m-y-4" key={email.id} {...email} />
-            ))}
-          </>
-        )}
-      </Wrapper>
+      {!loading && (
+        <Wrapper>
+          {emails.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <>
+              <Title>
+                {emails.length} email{emails.length !== 1 ? 's' : ''}
+              </Title>
+              {emails.map(email => (
+                <Card className="m-y-4" key={email.id} {...email} />
+              ))}
+            </>
+          )}
+        </Wrapper>
+      )}
     </>
   );
 };
