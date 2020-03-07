@@ -258,6 +258,15 @@ const Details = ({
       <div className={styles.container}>
         <div className={styles.sidebar}>
           <Sidebar showHelp items={sidebarItems} />
+          <div className="mt-4">
+            <a
+              className="font-bold text-sherlockBlue"
+              href="https://support.sherlockscore.com/en/articles/3691022-sherlock-workflows"
+              target="_blank"
+            >
+              Questions about actions?
+            </a>
+          </div>
         </div>
         <div className={styles.steps}>
           <Trigger
