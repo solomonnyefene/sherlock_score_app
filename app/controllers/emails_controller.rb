@@ -1,7 +1,36 @@
 class EmailsController < AuthenticatedController
   before_action :gatekeeper
 
+  def create
+    Alert.transaction do
+      @alert = current_product.alerts.build(email_params[:alert])
+      @target = @alert.build_target(email_params[:target])
+      @alert.save
+      @target.save!
+    end
+  end
+
   private
+
+  def email_params
+    params.require(:email).permit(
+      alert: %i[
+        filter_type
+        frequency
+        live
+        name
+        scope
+        score_id
+        segment_id
+      ].push(
+        custom_filter: {}
+      ),
+      target: [
+        :name,
+        detail: {}
+      ]
+    )
+  end
 
   def current_user_gmail_connection?
     current_product

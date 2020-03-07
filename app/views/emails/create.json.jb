@@ -1,0 +1,4 @@
+{
+  alert: render('app/workflows/alert', alert: @alert),
+  target: render('app/targets/target', target: @target)
+}
