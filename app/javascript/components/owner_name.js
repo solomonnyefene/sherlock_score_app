@@ -89,7 +89,6 @@ export const OwnerName = ({ accountId, name, nameTrait }) => {
               <p className="text-sm">Manually select an owner</p>
               {showSelect && (
                 <div className="py-2">
-                  {console.log('~: OwnerName -> allUsers', allUsers)}
                   <Select
                     options={allUsers}
                     onChange={({ key }) => setUserSelected(key)}
