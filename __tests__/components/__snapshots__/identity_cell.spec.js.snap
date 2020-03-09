@@ -5,43 +5,27 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1heem1w-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;overflow:hidden;}.css-1heem1w-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
       }
     }
-    data-emotion-css="1heem1w-Identity"
+    data-emotion-css="14fprd6-Identity"
   />,
   <div
-    className="css-1heem1w-Identity"
+    className="flex items-center justify-center css-14fprd6-Identity"
   >
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
-        }
-      }
-      data-emotion-css="7x9mht-Identity"
-    />
     <a
-      className="css-7x9mht-Identity"
+      className="flex flex-1 items-center"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
       <Avatar
         email="derek@sherlockscore.com"
       />
-      <style
-        dangerouslySetInnerHTML={
-          Object {
-            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
-          }
-        }
-        data-emotion-css="1r21guj-Identity"
-      />
-      <Body
-        className="css-1r21guj-Identity"
+      <p
+        className="m-0 text-gray-600 text-sm truncate"
       >
         derek@sherlockscore.com
-      </Body>
+      </p>
     </a>
   </div>,
 ]
@@ -52,43 +36,27 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1heem1w-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;overflow:hidden;}.css-1heem1w-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
       }
     }
-    data-emotion-css="1heem1w-Identity"
+    data-emotion-css="14fprd6-Identity"
   />,
   <div
-    className="css-1heem1w-Identity"
+    className="flex items-center justify-center css-14fprd6-Identity"
   >
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
-        }
-      }
-      data-emotion-css="7x9mht-Identity"
-    />
     <a
-      className="css-7x9mht-Identity"
+      className="flex flex-1 items-center"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
       <Avatar
         email="derek@sherlockscore.com"
       />
-      <style
-        dangerouslySetInnerHTML={
-          Object {
-            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
-          }
-        }
-        data-emotion-css="1r21guj-Identity"
-      />
-      <Body
-        className="css-1r21guj-Identity"
+      <p
+        className="m-0 text-gray-600 text-sm truncate"
       >
         Display (Account)
-      </Body>
+      </p>
     </a>
   </div>,
 ]
@@ -99,43 +67,27 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1heem1w-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;overflow:hidden;}.css-1heem1w-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
       }
     }
-    data-emotion-css="1heem1w-Identity"
+    data-emotion-css="14fprd6-Identity"
   />,
   <div
-    className="css-1heem1w-Identity"
+    className="flex items-center justify-center css-14fprd6-Identity"
   >
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
-        }
-      }
-      data-emotion-css="7x9mht-Identity"
-    />
     <a
-      className="css-7x9mht-Identity"
+      className="flex flex-1 items-center"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
       <Avatar
         email="derek@sherlockscore.com"
       />
-      <style
-        dangerouslySetInnerHTML={
-          Object {
-            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
-          }
-        }
-        data-emotion-css="1r21guj-Identity"
-      />
-      <Body
-        className="css-1r21guj-Identity"
+      <p
+        className="m-0 text-gray-600 text-sm truncate"
       >
         Display
-      </Body>
+      </p>
     </a>
   </div>,
 ]
@@ -146,43 +98,27 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1heem1w-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;overflow:hidden;}.css-1heem1w-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
       }
     }
-    data-emotion-css="1heem1w-Identity"
+    data-emotion-css="14fprd6-Identity"
   />,
   <div
-    className="css-1heem1w-Identity"
+    className="flex items-center justify-center css-14fprd6-Identity"
   >
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
-        }
-      }
-      data-emotion-css="7x9mht-Identity"
-    />
     <a
-      className="css-7x9mht-Identity"
+      className="flex flex-1 items-center"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
       <Avatar
         email={null}
       />
-      <style
-        dangerouslySetInnerHTML={
-          Object {
-            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
-          }
-        }
-        data-emotion-css="1r21guj-Identity"
-      />
-      <Body
-        className="css-1r21guj-Identity"
+      <p
+        className="m-0 text-gray-600 text-sm truncate"
       >
         tracking_id
-      </Body>
+      </p>
     </a>
   </div>,
 ]
@@ -193,45 +129,29 @@ Array [
   <style
     dangerouslySetInnerHTML={
       Object {
-        "__html": ".css-1heem1w-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:45px;overflow:hidden;}.css-1heem1w-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
+        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
       }
     }
-    data-emotion-css="1heem1w-Identity"
+    data-emotion-css="14fprd6-Identity"
   />,
   <div
-    className="css-1heem1w-Identity"
+    className="flex items-center justify-center css-14fprd6-Identity"
   >
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-7x9mht-Identity{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex:1;-ms-flex:1;flex:1;}",
-        }
-      }
-      data-emotion-css="7x9mht-Identity"
-    />
     <a
-      className="css-7x9mht-Identity"
+      className="flex flex-1 items-center"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
       <Avatar
         email={null}
       />
-      <style
-        dangerouslySetInnerHTML={
-          Object {
-            "__html": ".css-1r21guj-Identity{color:#707687;font-size:.9rem;margin:0;}",
-          }
-        }
-        data-emotion-css="1r21guj-Identity"
-      />
-      <Body
-        className="css-1r21guj-Identity"
+      <p
+        className="m-0 text-gray-600 text-sm truncate"
       >
         <em>
           No email trait
         </em>
-      </Body>
+      </p>
     </a>
   </div>,
 ]

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react';
 
 import Avatar from '../../avatar';
-import Body from '../../body';
 import styles from './identity.module.scss';
 import theme from '../../../theme';
 import { injectStores } from 'lib/stores';
@@ -23,14 +22,9 @@ class Company extends Component {
     const { value: { id, name } = {}, scoresStore, onClick } = this.props;
 
     return (
-      <div className={styles.wrapper}>
+      <div className="flex items-center justify-center">
         <Link
-          css={{
-            alignItems: 'center',
-            display: 'flex',
-            flex: 1,
-            width: '100%'
-          }}
+          className="flex flex-1 items-center"
           onClick={onClick}
           to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}
         >
@@ -38,15 +32,7 @@ class Company extends Component {
             email={name ? `@${name.toLowerCase().replace(/ /g, '')}.com` : null}
           />
 
-          <Body
-            css={{
-              color: theme.colors.mutedText,
-              fontSize: '.9rem',
-              margin: 0
-            }}
-          >
-            {name || ''}
-          </Body>
+          <p className="m-0 text-gray-600 text-sm truncate">{name || ''}</p>
         </Link>
       </div>
     );
