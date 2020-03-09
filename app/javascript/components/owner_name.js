@@ -1,5 +1,9 @@
-import React from 'react';
+import api from 'api';
+import Button from 'components/button_with_icon';
 import Icon from './core/icon';
+import React, { useState } from 'react';
+import Select from 'components/km_select';
+import { useQuery } from 'react-query';
 
 // Public: Display the owner name and provide a way to modify the
 //         configuration of the value.
@@ -12,8 +16,24 @@ import Icon from './core/icon';
 //             the owner name.
 //
 // Return React.Node
-export const OwnerName = ({ name, nameTrait }) => {
+export const OwnerName = ({ accountId, name, nameTrait }) => {
   const [visible, setVisible] = React.useState(false);
+  const [showSelect, setShowSelect] = React.useState(false);
+  const [userSelected, setUserSelected] = useState(0);
+
+  const fetchData = (key, { accountId }) =>
+    api.get(`/accounts/${accountId}/accounts_users`);
+
+  const { data: { accounts_users: accountUsers = [] } = {}, error } = useQuery(
+    ['accountUsers', { accountId }],
+    fetchData
+  );
+
+  const allUsers = accountUsers.map(user => ({
+    name: user.name || user.email,
+    key: user.id
+  }));
+
   return (
     <div className="relative">
       <div className="border-solid border-b border-gray-300 px-6 py-4 flex flex-1 justify-between">
@@ -44,7 +64,13 @@ export const OwnerName = ({ name, nameTrait }) => {
         <h4 className="text-base font-bold mb-4">Edit Owner</h4>
         <form>
           <label className="flex mb-4">
-            <input checked name="trait" type="radio" value="automatic" />
+            <input
+              onClick={() => setShowSelect(false)}
+              defaultChecked
+              name="trait"
+              type="radio"
+              value="manual"
+            />
             <div className="ml-2">
               <p className="text-sm">Automatically set by trait</p>
               <p className="text-xs mt-1">
@@ -52,6 +78,39 @@ export const OwnerName = ({ name, nameTrait }) => {
               </p>
             </div>
           </label>
+          <label className="flex mb-4">
+            <input
+              onClick={() => setShowSelect(true)}
+              name="trait"
+              type="radio"
+              value="manual"
+            />
+            <div className="ml-2">
+              <p className="text-sm">Manually select an owner</p>
+              {showSelect && (
+                <div className="py-2">
+                  {console.log('~: OwnerName -> allUsers', allUsers)}
+                  <Select
+                    options={allUsers}
+                    onChange={({ key }) => setUserSelected(key)}
+                    value={userSelected}
+                    defaultLabel="Select an owner"
+                  />
+                </div>
+              )}
+            </div>
+          </label>
+          <div className="flex justify-end items-center">
+            <p
+              className="mr-4 cursor-pointer"
+              onClick={() => setVisible(false)}
+            >
+              Cancel
+            </p>
+            <Button varienty="primary" onClick={() => setVisible(false)}>
+              Update
+            </Button>
+          </div>
         </form>
       </div>
     </div>

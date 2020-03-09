@@ -98,6 +98,7 @@ class AccountDetails extends Component {
     } = this.props;
 
     const {
+      id: accountId,
       limits: { stories: { limited } = {} } = { stories: {} },
       received_data_at: receivedDataAt
     } = this.context;
@@ -138,7 +139,11 @@ class AccountDetails extends Component {
                 size={75}
                 title={nameLabel}
               />
-              <Owner name={ownerName} nameTrait={ownerNameTrait} />
+              <Owner
+                accountId={accountId}
+                name={ownerName}
+                nameTrait={ownerNameTrait}
+              />
               <Activation
                 activationRate={activation_rate}
                 activationSteps={activation_steps}
