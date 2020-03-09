@@ -1,5 +1,6 @@
-import React from 'react';
+import classnames from 'classnames';
 import PropTypes from 'prop-types';
+import React from 'react';
 
 import MetricSelector from 'components/select';
 import Metric from 'components/metric';
@@ -51,7 +52,9 @@ export default class MetricsCard extends React.Component {
             value={key}
           />
         ) : (
-          <h5 className={titleClassnames}>{name}</h5>
+          <h5 className={classnames(styles.titleStyle, titleClassnames)}>
+            {name}
+          </h5>
         )}
         <Metric {...this.props} {...metricObj} />
         {subtitle && <div className={styles.subtitle}>{subtitle}</div>}

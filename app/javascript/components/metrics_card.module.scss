@@ -15,13 +15,6 @@
   justify-content: flex-start;
   align-items: flex-start;
 
-  h5 {
-    font-size: 13px;
-    color: $grayMidnight;
-    margin-bottom: 15px;
-    margin-top: 5px;
-  }
-
   .defaultDelta {
     font-size: 12px;
     font-weight: normal;
@@ -35,7 +28,13 @@
     color: $silverChalice;
     margin-top: 15px;
   }
+}
 
+.titleStyle {
+  font-size: 13px;
+  color: $grayMidnight;
+  margin-bottom: 15px;
+  margin-top: 5px;
 }
 
 .metricSelectContainer {
@@ -53,6 +52,6 @@
   background: $white;
 
   & > span {
-    overflow: visible!important;
+    overflow: visible !important;
   }
 }
