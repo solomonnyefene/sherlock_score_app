@@ -96,6 +96,7 @@ const SecondaryText = props => (
     css={{
       color: '#acacac',
       fontWeight: 'bold',
+      marginTop: '1rem',
       marginBottom: '0.8rem'
     }}
     {...props}
