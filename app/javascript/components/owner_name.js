@@ -1,8 +1,8 @@
-import api from 'api';
-import Button from 'components/button_with_icon';
+import Button from './button_with_icon';
 import Icon from './core/icon';
 import React, { useState } from 'react';
-import Select from 'components/km_select';
+import Select from './km_select';
+import api from '../api';
 import { useQuery } from 'react-query';
 
 // Public: Display the owner name and provide a way to modify the

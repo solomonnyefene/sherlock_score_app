@@ -41,10 +41,11 @@ exports[`OwnerName renders correctly 1`] = `
         className="flex mb-4"
       >
         <input
-          checked={true}
+          defaultChecked={true}
           name="trait"
+          onClick={[Function]}
           type="radio"
-          value="automatic"
+          value="manual"
         />
         <div
           className="ml-2"
@@ -64,6 +65,41 @@ exports[`OwnerName renders correctly 1`] = `
           </p>
         </div>
       </label>
+      <label
+        className="flex mb-4"
+      >
+        <input
+          name="trait"
+          onClick={[Function]}
+          type="radio"
+          value="manual"
+        />
+        <div
+          className="ml-2"
+        >
+          <p
+            className="text-sm"
+          >
+            Manually select an owner
+          </p>
+        </div>
+      </label>
+      <div
+        className="flex justify-end items-center"
+      >
+        <p
+          className="mr-4 cursor-pointer"
+          onClick={[Function]}
+        >
+          Cancel
+        </p>
+        <ButtonIcon
+          onClick={[Function]}
+          varienty="primary"
+        >
+          Update
+        </ButtonIcon>
+      </div>
     </form>
   </div>
 </div>

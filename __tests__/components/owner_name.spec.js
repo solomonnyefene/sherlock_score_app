@@ -3,6 +3,12 @@ import renderer from 'react-test-renderer';
 import { OwnerName } from '../../app/javascript/components/owner_name';
 
 jest.mock('../../app/javascript/components/core/icon', () => 'Icon');
+jest.mock(
+  '../../app/javascript/components/button_with_icon',
+  () => 'ButtonIcon'
+);
+jest.mock('../../app/javascript/components/km_select', () => 'Select');
+jest.mock('../../app/javascript/api', () => ({ get: () => [] }));
 
 describe('OwnerName', () => {
   const defaultProps = {
