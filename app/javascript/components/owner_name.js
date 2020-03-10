@@ -1,9 +1,9 @@
 import Button from './button_with_icon';
 import Icon from './core/icon';
-import React, { useState } from 'react';
+import React from 'react';
 import Select from './km_select';
 import api from '../api';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 
 // Public: Display the owner name and provide a way to modify the
 //         configuration of the value.
@@ -11,30 +11,40 @@ import { useQuery } from 'react-query';
 //         We want a way of displaying the owner associated to an account
 //         or user.
 //
-// accountId - A String for the ID of the account we fetch the list of
-//             users for the manual select.
+//         This also renders the owner configuration form in a modal. From
+//         there we allow users to switch between either automatic assignment
+//         of the owner via a trait or to manually set the owner trait from
+//         a list of Sherlock users.
+//
 // name      - A String for the name of the owner.
 // nameTrait - A String for the name of the trait being used to populate
 //             the owner name.
+// onSubmit  - A function to call when submitting the form. It requires
+//             an object representing the owner as its argument, which
+//             takes the form:
+//
+//             :owner - An object representing the owner, with the form:
+//
+//                :id    - A String ID of the owner to associate with the user.
+//                :trait - A String representing the source of the owner
+//                         trait, either automatic or manual.
+//
+// users     - An array of objects representing the users in the format
+//             expected by the `select` component. ie.
+//
+//             :key   - String ID for the owner.
+//             :label - String representing the owner, either name or email.
 //
 // Return React.Node
-export const OwnerName = ({ accountId, name, nameTrait }) => {
+export const OwnerName = ({ name, nameTrait, onSubmit, users = [] }) => {
+  const [id, setId] = React.useState();
+  const [trait, setTrait] = React.useState('automatic');
   const [visible, setVisible] = React.useState(false);
-  const [showSelect, setShowSelect] = React.useState(false);
-  const [userSelected, setUserSelected] = useState(0);
 
-  const fetchData = (key, { accountId }) =>
-    api.get(`/accounts/${accountId}/accounts_users`);
-
-  const { data: { accounts_users: accountUsers = [] } = {}, error } = useQuery(
-    ['accountUsers', { accountId }],
-    fetchData
-  );
-
-  const allUsers = accountUsers.map(user => ({
-    name: user.name || user.email,
-    key: user.id
-  }));
+  const save = event => {
+    event.preventDefault();
+    onSubmit({ owner: { id, trait } });
+  };
 
   return (
     <div className="relative">
@@ -64,14 +74,13 @@ export const OwnerName = ({ accountId, name, nameTrait }) => {
         ].join(' ')}
       >
         <h4 className="text-base font-bold mb-4">Edit Owner</h4>
-        <form>
+        <form onSubmit={save}>
           <label className="flex mb-4">
             <input
-              onClick={() => setShowSelect(false)}
-              defaultChecked
+              checked={trait === 'automatic'}
               name="trait"
+              onChange={() => setTrait('automatic')}
               type="radio"
-              value="manual"
             />
             <div className="ml-2">
               <p className="text-sm">Automatically set by trait</p>
@@ -82,20 +91,21 @@ export const OwnerName = ({ accountId, name, nameTrait }) => {
           </label>
           <label className="flex mb-4">
             <input
-              onClick={() => setShowSelect(true)}
+              checked={trait === 'manual'}
               name="trait"
+              onChange={() => setTrait('manual')}
               type="radio"
-              value="manual"
             />
             <div className="ml-2">
               <p className="text-sm">Manually select an owner</p>
-              {showSelect && (
+              {trait === 'manual' && (
                 <div className="py-2">
                   <Select
-                    options={allUsers}
-                    onChange={({ key }) => setUserSelected(key)}
-                    value={userSelected}
                     defaultLabel="Select an owner"
+                    name="id"
+                    onChange={({ key }) => setId(key)}
+                    options={users}
+                    value={id}
                   />
                 </div>
               )}
@@ -117,3 +127,45 @@ export const OwnerName = ({ accountId, name, nameTrait }) => {
     </div>
   );
 };
+
+// Public: Display the owner name and provide a way to modify the
+//         configuration of the value.
+//
+//         This manages the data for the OwnerName component. It allows
+//         us to separate data fetching from rendering the UI, which
+//         makes it easier to use with Storybook and tests.
+//
+// accountId   - A String for the ID of the account we fetch the list of
+//               users for the manual select.
+// name        - A String for the name of the owner, passed through to
+//               `OwnerName`.
+// nameTrait   - A String for the name of the trait being used to populate
+//               the owner name, passed through to `OwnerName`.
+// subjectId   - A String ID for the account/user the owner belongs to.
+// subjectType - A String representing the type we are showing the owner
+//               for, eg. account or user.
+//
+// Return React.Node
+const WithData = ({ accountId, subjectId, subjectType, ...props }) => {
+  const fetchData = (key, { accountId }) =>
+    api.get(`/accounts/${accountId}/accounts_users`);
+
+  const { data: { accounts_users: accountUsers = [] } = {} } = useQuery(
+    ['accountUsers', { accountId }],
+    fetchData
+  );
+
+  const users = accountUsers.map(user => ({
+    key: user.id,
+    name: user.name || user.email
+  }));
+
+  const updateOwner = owner =>
+    api.put(`/app/${subjectType}s/${subjectId}/owner`, owner);
+
+  const [mutate] = useMutation(updateOwner);
+
+  return <OwnerName onSubmit={mutate} users={users} {...props} />;
+};
+
+export default WithData;

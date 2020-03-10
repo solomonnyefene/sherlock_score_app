@@ -36,16 +36,17 @@ exports[`OwnerName renders correctly 1`] = `
     >
       Edit Owner
     </h4>
-    <form>
+    <form
+      onSubmit={[Function]}
+    >
       <label
         className="flex mb-4"
       >
         <input
-          defaultChecked={true}
+          checked={true}
           name="trait"
-          onClick={[Function]}
+          onChange={[Function]}
           type="radio"
-          value="manual"
         />
         <div
           className="ml-2"
@@ -69,10 +70,10 @@ exports[`OwnerName renders correctly 1`] = `
         className="flex mb-4"
       >
         <input
+          checked={false}
           name="trait"
-          onClick={[Function]}
+          onChange={[Function]}
           type="radio"
-          value="manual"
         />
         <div
           className="ml-2"

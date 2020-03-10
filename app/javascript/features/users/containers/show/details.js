@@ -9,6 +9,7 @@ import Card from 'components/card';
 import DetailAvatarBox from 'components/detail_avatar_box';
 import GlobalSearch from 'features/global_search/containers/index';
 import Metrics from './metrics';
+import OwnerName from '../../../../components/owner_name';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Segments from 'components/segments';
@@ -17,7 +18,6 @@ import lookup from 'decorators/simple_lookup';
 import styles from './details.module.scss';
 import { AccountContext } from '../../../../lib/context';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
-import { OwnerName } from '../../../../components/owner_name';
 import { track } from 'util/track';
 import { withGatekeeper } from '../../../../components/with_gatekeeper';
 
@@ -137,6 +137,8 @@ class UserDetails extends Component {
                 accountId={accountId}
                 name={ownerName}
                 nameTrait={ownerNameTrait}
+                subjectId={this.props.id}
+                subjectType="user"
               />
               <Activation
                 scope="user"

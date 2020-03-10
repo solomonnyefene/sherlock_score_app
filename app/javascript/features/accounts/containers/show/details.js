@@ -11,17 +11,17 @@ import DetailAvatarBox from 'components/detail_avatar_box';
 import GlobalSearch from 'features/global_search/containers/index';
 import GraphBar from 'features/accounts/containers/show/graph_bar';
 import Metrics from './metrics';
+import OwnerName from '../../../../components/owner_name';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Segments from 'components/segments';
+import StoriesAccountSummary from 'components/stories_summary_data_fetch';
 import TabbedView from 'components/tabbed_view';
 import Traits from './traits';
 import UsersTable from 'features/users/containers/index/users_table';
 import lookup from 'decorators/simple_lookup';
-import StoriesAccountSummary from 'components/stories_summary_data_fetch';
 import { AccountContext } from '../../../../lib/context';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
-import { OwnerName } from '../../../../components/owner_name';
 import { withGatekeeper } from '../../../../components/with_gatekeeper';
 
 const path = ({ id, scoresStore }) => {
@@ -143,6 +143,8 @@ class AccountDetails extends Component {
                 accountId={accountId}
                 name={ownerName}
                 nameTrait={ownerNameTrait}
+                subjectId={id}
+                subjectType="account"
               />
               <Activation
                 activationRate={activation_rate}
