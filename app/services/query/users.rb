@@ -117,7 +117,7 @@ module Query
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
-        owner_name_trait: :user_owner_name,
+        owner_name_trait: 'user_owner_name',
 
         # Factory for activations
         activation_factory: nil,
@@ -573,7 +573,7 @@ module Query
       @args << @options[:account_owner_name_trait]
       %(
         LEFT JOIN group_trait_values account_owner_name_values
-          ON account_owner_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ?)
+          ON account_owner_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ? LIMIT 1)
           AND account_owner_name_values.group_id = user_groups.group_id
         LEFT JOIN trait_values account_owner_name ON account_owner_name.id = account_owner_name_values.last_value_id
       )

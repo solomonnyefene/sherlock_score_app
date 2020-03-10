@@ -116,7 +116,7 @@ class Product < ApplicationRecord
                                    end
 
       {
-        account_owner_name_trait: account_owner_name_trait || :account_owner_name,
+        account_owner_name_trait: account_owner_name_trait || 'account_owner_name',
         id_trait: id_trait,
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
