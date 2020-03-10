@@ -20,9 +20,11 @@ module Oauth
       )
       auth0_user['identities'].each do |identity|
         product.connection_authorizations.find_or_create_by(
-          credentials: identity.slice('access_token', 'expires_in', 'expires_at'),
           integration: identity['provider'],
+          product_id: product.id,
           user_id: user.id
+        ).update(
+          credentials: identity.slice('access_token', 'expires_in', 'expires_at')
         )
       end
     end
