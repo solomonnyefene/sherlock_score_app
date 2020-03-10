@@ -10,6 +10,7 @@ import DropdownButton from '../index/button';
 import EmailSenderRecipient from '../../../../components/email_sender_recipient';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
+import Preview from 'components/email_preview';
 import Sidebar from '../../../../components/sidebar';
 import UserAccount from './user_account';
 import api from '../../../../api';
@@ -53,6 +54,10 @@ const initialState = {
     {
       done: false,
       name: 'Content'
+    },
+    {
+      done: false,
+      name: 'Preview and status'
     }
   ]
 };
@@ -276,6 +281,7 @@ const Details = ({
             onUpdateSubject={updateSubject}
             progress={state.steps[3].done}
           />
+          <Preview isEdit={isEdit} progress={state.steps[4].done} />
         </div>
       </div>
     </>
