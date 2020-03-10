@@ -11,6 +11,8 @@ import { useQuery } from 'react-query';
 //         We want a way of displaying the owner associated to an account
 //         or user.
 //
+// accountId - A String for the ID of the account we fetch the list of
+//             users for the manual select.
 // name      - A String for the name of the owner.
 // nameTrait - A String for the name of the trait being used to populate
 //             the owner name.
