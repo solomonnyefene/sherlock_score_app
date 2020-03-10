@@ -207,6 +207,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
       return (
         <LinkContainer key={`${style}-${index}`}>
           <FontAwesomeIcon
+            fixedWidth
             className={cx(controller, {
               [controller_active]: currentStyle.has(style)
             })}
@@ -222,6 +223,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
 
     return (
       <FontAwesomeIcon
+        fixedWidth
         className={cx(controller, {
           [controller_active]: currentStyle.has(style)
         })}
@@ -241,6 +243,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
 
     return (
       <FontAwesomeIcon
+        fixedWidth
         className={cx(controller, { [controller_active]: style === blockType })}
         icon={icon}
         onClick={() => onChangeBlockStyle(style)}
@@ -371,6 +374,7 @@ const controller = _css`
   cursor: pointer;
   margin: 0 5px;
   padding: 10px;
+  font-size: 36px;
 
   &:hover {
     background-color: #d4d4d4
