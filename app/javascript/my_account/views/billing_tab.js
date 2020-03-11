@@ -191,7 +191,16 @@ const Row = props => (
 );
 
 const Link = props => (
-  <a css={{ cursor: 'pointer', fontSize: 14 }} {...props} />
+  <a
+    css={{
+      cursor: 'pointer',
+      fontSize: 14,
+      color: '#053170',
+      display: 'inline-block',
+      marginTop: '0.5rem'
+    }}
+    {...props}
+  />
 );
 
 export default BillingTab;
