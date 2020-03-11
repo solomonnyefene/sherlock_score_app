@@ -234,6 +234,7 @@ const Details = ({
             key="save-button"
             save={save}
             state={state}
+            id={id}
           />
         ]}
         title={
@@ -324,7 +325,7 @@ const ReturnButton = ({ id, isEdit, isNew }) =>
     </Link>
   );
 
-const SaveButton = ({ disabled, isEdit, isNew, save, state }) =>
+const SaveButton = ({ id, disabled, isEdit, isNew, save, state }) =>
   isEdit ? (
     <Button
       disabled={disabled}
