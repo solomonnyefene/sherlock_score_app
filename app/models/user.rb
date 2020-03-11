@@ -37,6 +37,11 @@ class User < ApplicationRecord
     end
   end
 
+  def display_name
+    return "#{name} (#{email})" if name.present?
+    email
+  end
+
   def first_name
     name.blank? ? "" : name.split(" ")[0]
   end
