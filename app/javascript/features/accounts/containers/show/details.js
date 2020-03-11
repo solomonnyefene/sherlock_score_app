@@ -98,7 +98,6 @@ class AccountDetails extends Component {
     } = this.props;
 
     const {
-      id: accountId,
       limits: { stories: { limited } = {} } = { stories: {} },
       received_data_at: receivedDataAt
     } = this.context;
@@ -140,7 +139,6 @@ class AccountDetails extends Component {
                 title={nameLabel}
               />
               <Owner
-                accountId={accountId}
                 name={ownerName}
                 nameTrait={ownerNameTrait}
                 subjectId={id}

@@ -1,0 +1,8 @@
+{
+  users: users.map do |user|
+    {
+      display_name: user.name || user.email,
+      id: user.id
+    }
+  end
+}

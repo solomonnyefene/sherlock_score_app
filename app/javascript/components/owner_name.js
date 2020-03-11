@@ -135,8 +135,6 @@ export const OwnerName = ({ name, nameTrait, onSubmit, users = [] }) => {
 //         us to separate data fetching from rendering the UI, which
 //         makes it easier to use with Storybook and tests.
 //
-// accountId   - A String for the ID of the account we fetch the list of
-//               users for the manual select.
 // name        - A String for the name of the owner, passed through to
 //               `OwnerName`.
 // nameTrait   - A String for the name of the trait being used to populate
@@ -146,18 +144,17 @@ export const OwnerName = ({ name, nameTrait, onSubmit, users = [] }) => {
 //               for, eg. account or user.
 //
 // Return React.Node
-const WithData = ({ accountId, subjectId, subjectType, ...props }) => {
-  const fetchData = (key, { accountId }) =>
-    api.get(`/accounts/${accountId}/accounts_users`);
+const WithData = ({ subjectId, subjectType, ...props }) => {
+  const fetchData = () => api.get(`/app/sherlock_users`);
 
-  const { data: { accounts_users: accountUsers = [] } = {} } = useQuery(
-    ['accountUsers', { accountId }],
+  const { data: { users: accountUsers = [] } = {} } = useQuery(
+    'sherlockUsers',
     fetchData
   );
 
-  const users = accountUsers.map(user => ({
-    key: user.id,
-    name: user.name || user.email
+  const users = accountUsers.map(({ display_name: name, id: key }) => ({
+    key,
+    name
   }));
 
   const updateOwner = owner =>

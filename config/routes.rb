@@ -66,6 +66,8 @@ Rails.application.routes.draw do
       resource :owner, only: %i(update)
     end
 
+    resources :sherlock_users, only: :index
+
     resources :users, only: [] do
       resource :owner, only: %i(update)
     end
