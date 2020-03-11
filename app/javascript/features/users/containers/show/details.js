@@ -80,6 +80,7 @@ class UserDetails extends Component {
       adoption,
       connected_urls,
       email,
+      excluded,
       first_seen,
       frequency,
       last_seen,
