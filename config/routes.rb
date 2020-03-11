@@ -62,6 +62,8 @@ Rails.application.routes.draw do
   namespace :app, defaults: { format: :json } do
     mount Flipper::Api.app(FLIPPER) => '/gatekeeper'
 
+    resource :email_preview, only: :create
+
     resources :accounts, only: [] do
       resource :owner, only: %i(update)
     end

@@ -1,0 +1,8 @@
+{
+  email: {
+    body: @message[:body],
+    from: @message[:from],
+    subject: @message[:subject],
+    to: @message[:to]
+  }
+}
