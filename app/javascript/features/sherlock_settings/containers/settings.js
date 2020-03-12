@@ -7,6 +7,7 @@ import PageTitle from 'components/page_title';
 import traitsStore from '../../traits/stores/traits';
 
 const OwnersTrait = ({ traits, onChangeOwner }) => {
+  const [trait, setTrait] = useState();
   const links = [
     {
       label: 'Accounts Trait',
@@ -17,6 +18,10 @@ const OwnersTrait = ({ traits, onChangeOwner }) => {
       to: `/sherlock-settings/owners`
     }
   ];
+
+  const handleUpdate = () => onChangeOwner(trait);
+
+  const handleTraitChange = ({ key }) => setTrait(key);
 
   return (
     <>
@@ -35,10 +40,12 @@ const OwnersTrait = ({ traits, onChangeOwner }) => {
         </p>
         <Select
           className="w-64 my-5"
-          onChange={onChangeOwner}
+          onChange={handleTraitChange}
           options={traits}
         />
-        <Button varienty="primary">Save changes</Button>
+        <Button varienty="primary" onClick={handleUpdate}>
+          Save changes
+        </Button>
       </div>
     </>
   );
@@ -55,7 +62,7 @@ const WithData = () => {
   }, []);
 
   const mappedTraits = traitsStore.traits.items.map(({ name }) => ({
-    value: name,
+    key: name,
     label: name
   }));
 
