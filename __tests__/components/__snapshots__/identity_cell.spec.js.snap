@@ -14,7 +14,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center"
+      className="flex flex-1 items-center truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -45,7 +45,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center"
+      className="flex flex-1 items-center truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -76,7 +76,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center"
+      className="flex flex-1 items-center truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -107,7 +107,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center"
+      className="flex flex-1 items-center truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -138,7 +138,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center"
+      className="flex flex-1 items-center truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >

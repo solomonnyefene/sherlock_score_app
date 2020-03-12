@@ -28,7 +28,7 @@ export const Identity = ({
     }}
   >
     <Link
-      className="flex flex-1 items-center"
+      className="flex flex-1 items-center truncate"
       to={`/scores/${scoresStore.currentScoreId}/users/${id}`}
       onClick={onClick}
     >
