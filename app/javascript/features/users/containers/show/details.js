@@ -131,7 +131,7 @@ class UserDetails extends Component {
               <Owner
                 name={ownerName}
                 nameTrait={ownerNameTrait}
-                subjectId={this.props.id}
+                subjectId={tracking_id}
                 subjectType="user"
               />
               <Activation

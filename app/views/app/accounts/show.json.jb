@@ -33,5 +33,6 @@
   end,
   total_active_people_count: @account[:active_users].to_i,
   total_people_count: @account[:profile_users].to_i,
+  tracking_id: @account[:tracking_id],
   traits: @traits
 }

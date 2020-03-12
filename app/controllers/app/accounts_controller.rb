@@ -51,7 +51,8 @@ module App
               profile_users: true,
               recently_scored_events: true,
               scoring_profile_events: true,
-              segments: true
+              segments: true,
+              tracking_id: true
             }
           ).first&.symbolize_keys
         end

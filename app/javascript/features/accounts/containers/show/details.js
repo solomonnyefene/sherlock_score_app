@@ -89,6 +89,7 @@ class AccountDetails extends Component {
         segments,
         total_active_people_count,
         total_people_count,
+        tracking_id: trackingId,
         traits
       },
       scoresStore: {
@@ -141,7 +142,7 @@ class AccountDetails extends Component {
               <Owner
                 name={ownerName}
                 nameTrait={ownerNameTrait}
-                subjectId={id}
+                subjectId={trackingId}
                 subjectType="account"
               />
               <Activation
