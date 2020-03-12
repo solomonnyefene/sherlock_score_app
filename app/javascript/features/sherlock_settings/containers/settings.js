@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
 
 import Button from 'components/button_with_icon';
-import PageTitle from 'components/page_title';
 import PageHeader from 'components/page_header';
+import PageTitle from 'components/page_title';
+import traitsStore from '../../traits/stores/traits';
 
-export default () => {
+const OwnersTrait = ({ traits, onChangeOwner }) => {
   const links = [
     {
       label: 'Accounts Trait',
@@ -34,13 +35,35 @@ export default () => {
         </p>
         <Select
           className="w-64 my-5"
-          onChange={() => {}}
-          options={[
-            { key: 'hubspot_preview_trait', label: 'hubspot_preview_trait' }
-          ]}
+          onChange={onChangeOwner}
+          options={traits}
         />
         <Button varienty="primary">Save changes</Button>
       </div>
     </>
   );
 };
+
+const WithData = () => {
+  const [traitsLoaded, setTraitsLoaded] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      await traitsStore.traits.loadTraits();
+      setTraitsLoaded(true);
+    })();
+  }, []);
+
+  const mappedTraits = traitsStore.traits.items.map(({ name }) => ({
+    value: name,
+    label: name
+  }));
+
+  if (!traitsLoaded) {
+    return null;
+  }
+
+  return <OwnersTrait traits={mappedTraits} />;
+};
+
+export default WithData;
