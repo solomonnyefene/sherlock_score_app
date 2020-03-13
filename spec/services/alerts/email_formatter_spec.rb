@@ -4,8 +4,14 @@ RSpec.describe Alerts::EmailFormatter do
   let(:alert) { double :alert, target: target }
   let(:instance) { described_class.new(alert) }
   let(:target) do
-    double :target, detail: { 'content' => content, 'subject' => 'Subject' }
+    double :target,
+           detail: {
+             'content' => content,
+             'sender_id' => user.id,
+             'subject' => 'Subject'
+           }
   end
+  let(:user) { create :user }
 
   describe '#format_messages' do
     let(:content) do
@@ -104,6 +110,10 @@ RSpec.describe Alerts::EmailFormatter do
 
     it 'sets the body' do
       expect(email[:body]).to eq %(<p>This is a <span style="font-style: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p>)
+    end
+
+    it 'sets the from email address' do
+      expect(email[:from]).to eq user.email
     end
   end
 end

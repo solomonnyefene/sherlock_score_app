@@ -17,6 +17,7 @@ import { useMutation } from 'react-query';
 // Return React.Node
 export const EmailPreview = ({
   body = 'Write your email',
+  from = 'Account owner',
   handleSetLive = () => {},
   progress,
   subject = 'Subject'
@@ -30,7 +31,7 @@ export const EmailPreview = ({
         <div className="flex text-sm my-4">
           <p className="mr-6">
             <strong>From: </strong>
-            Account owner
+            {from}
           </p>
           <p>
             <strong>To: </strong>

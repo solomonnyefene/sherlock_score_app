@@ -22,6 +22,7 @@ module Alerts
       subjects.map do |subject|
         {
           body: body(name: subject[:display_name]),
+          from: from,
           subject: email_subject
         }
       end
@@ -73,6 +74,10 @@ module Alerts
 
     def email_subject
       target.detail['subject']
+    end
+
+    def from
+      User.find(target.detail['sender_id']).email
     end
   end
 end

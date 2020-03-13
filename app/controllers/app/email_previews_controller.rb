@@ -7,7 +7,7 @@ module App
         return if alert.invalid?
       subjects = AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
       formatter = target && Alerts::EmailFormatter.new(alert)
-      @message = formatter.format_messages(subjects).first
+      @email = formatter.format_messages(subjects).first
     end
 
     private
@@ -48,7 +48,7 @@ module App
         ),
         target: [
           :name,
-          detail: [:subject, content: {}]
+          detail: [:sender_id, :subject, content: {}]
         ]
       ).tap do |permitted|
         permitted[:target][:detail][:content] &&
