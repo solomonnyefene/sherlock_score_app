@@ -3,15 +3,107 @@ require 'rails_helper'
 RSpec.describe Alerts::EmailFormatter do
   let(:alert) { double :alert, target: target }
   let(:instance) { described_class.new(alert) }
-  let(:target) { double :target, detail: { 'subject' => 'Subject' } }
+  let(:target) do
+    double :target, detail: { 'content' => content, 'subject' => 'Subject' }
+  end
 
   describe '#format_messages' do
-    let(:users) { [{ id: 1, email: 'example' }] }
+    let(:content) do
+      {
+        'blocks' => [
+          {
+            'key' => 'bok04',
+            'text' => 'This is a bold, underlined, italic.',
+            'type' => 'unstyled',
+            'depth' => 0,
+            'inlineStyleRanges' => [
+              { 'offset' => 10, 'length' => 4, 'style' => 'BOLD' },
+              { 'offset' => 16, 'length' => 10, 'style' => 'UNDERLINE' },
+              { 'offset' => 28, 'length' => 6, 'style' => 'ITALIC' }
+            ],
+            'entityRanges' => [],
+            'data' => {}
+          },
+          {
+            'key' => '9te8j',
+            'text' => 'Linked',
+            'type' => 'unstyled',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [{ 'offset' => 0, 'length' => 6, 'key' => 0 }],
+            'data' => {}
+          },
+          {
+            'key' => '2fqum',
+            'text' => 'List',
+            'type' => 'unordered-list-item',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [],
+            'data' => {}
+          },
+          {
+            'key' => '2v9un',
+            'text' => 'Two',
+            'type' => 'unordered-list-item',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [],
+            'data' => {}
+          },
+          {
+            'key' => '2hleu',
+            'text' => 'Ordered',
+            'type' => 'ordered-list-item',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [],
+            'data' => {}
+          },
+          {
+            'key' => 'bvi6j',
+            'text' => 'And',
+            'type' => 'ordered-list-item',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [],
+            'data' => {}
+          },
+          {
+            'key' => '24o0b',
+            'text' => 'Hi {{name}}, welcome to Sherlock.',
+            'type' => 'unstyled',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [{ 'offset' => 3, 'length' => 9, 'key' => 1 }],
+            'data' => {}
+          }
+        ],
+        'entityMap' => {
+          '0' => {
+            'type' => 'LINK',
+            'mutability' => 'MUTABLE',
+            'data' => {
+              'href' => 'https://google.com/', 'url' => 'https://google.com/'
+            }
+          },
+          '1' => {
+            'type' => 'EMAIL-DATA', 'mutability' => 'IMMUTABLE', 'data' => {}
+          }
+        }
+      }
+    end
 
-    subject { instance.format_messages(users) }
+    let(:users) { [{ id: 1, name: 'Derek' }] }
 
-    it 'creates an email' do
-      expect(subject[0][:subject]).to eq 'Subject'
+    let(:email) { instance.format_messages(users)[0] }
+
+    it 'sets the subject' do
+      expect(email[:subject]).to eq 'Subject'
+    end
+
+    it 'sets the body' do
+      expect(email[:body]).to eq %(<p>This is a <span style="font-style: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p>)
     end
   end
 end

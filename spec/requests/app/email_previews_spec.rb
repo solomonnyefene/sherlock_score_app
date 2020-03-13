@@ -10,22 +10,16 @@ RSpec.describe 'Email Previews' do
       {
         alert: {
           custom_filter: {
-            operands: [{
-              event: "event name",
-              frequency_value: 1,
-              type: "event"
-            }],
+            operands: [
+              { event: 'event name', frequency_value: 1, type: 'event' }
+            ],
             type: 'and'
           },
           name: 'Email',
           scope: 'account',
           score_id: score.id
         },
-        target: {
-          detail: {
-            subject: 'Subject'
-          }
-        }
+        target: { detail: { 'content' => {}, 'subject' => 'Subject' } }
       }
     end
 
