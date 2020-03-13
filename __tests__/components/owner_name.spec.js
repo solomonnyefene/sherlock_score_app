@@ -9,6 +9,7 @@ jest.mock(
 );
 jest.mock('../../app/javascript/components/km_select', () => 'Select');
 jest.mock('../../app/javascript/api', () => ({ get: () => [] }));
+jest.mock('react-router-dom', () => ({ Link: () => 'Link' }));
 
 describe('OwnerName', () => {
   const defaultProps = {
@@ -18,6 +19,12 @@ describe('OwnerName', () => {
 
   it('renders correctly', () => {
     const component = renderer.create(<OwnerName {...defaultProps} />).toJSON();
+    expect(component).toMatchSnapshot();
+  });
+
+  it('renders correctly when no nameTrait is passed', () => {
+    const { nameTrait, ...props } = defaultProps;
+    const component = renderer.create(<OwnerName {...props} />).toJSON();
     expect(component).toMatchSnapshot();
   });
 });
