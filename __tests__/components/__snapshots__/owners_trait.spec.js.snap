@@ -1,0 +1,64 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`OwnersTrait renders correctly 1`] = `
+Array [
+  <PageHeader
+    links={
+      Array [
+        Object {
+          "label": "Accounts Trait",
+          "to": "/sherlock-settings/accounts",
+        },
+        Object {
+          "label": "Owners Trait",
+          "to": "/sherlock-settings/owners",
+        },
+      ]
+    }
+    showNavigation={true}
+    title={
+      <PageTitle
+        value="Sherlock settings"
+      />
+    }
+  />,
+  <div
+    className="bg-white border border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md"
+  >
+    <h1
+      className="font-bold my-4 text-xl text-gray-900"
+    >
+      Which trait are account owners stored in?
+    </h1>
+    <p>
+      Setting up an account owner trait allows you to segment accounts by their owner
+    </p>
+    <Select
+      className="w-64 my-5"
+      onChange={[Function]}
+      options={
+        Array [
+          Object {
+            "key": "trait_1",
+            "label": "trait_1",
+          },
+          Object {
+            "key": "trait_2",
+            "label": "trait_2",
+          },
+          Object {
+            "key": "trait_3",
+            "label": "trait_3",
+          },
+        ]
+      }
+    />
+    <Button
+      onClick={[Function]}
+      varienty="primary"
+    >
+      Save changes
+    </Button>
+  </div>,
+]
+`;

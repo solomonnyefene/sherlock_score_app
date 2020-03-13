@@ -1,0 +1,28 @@
+import OwnersTrait from '../../app/javascript/features/sherlock_settings/components/settings/owners_trait';
+import React from 'react';
+import renderer from 'react-test-renderer';
+
+jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
+jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
+jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
+jest.mock('react-select', () => 'Select');
+
+const defaultTraits = [
+  { key: 'trait_1', label: 'trait_1' },
+  { key: 'trait_2', label: 'trait_2' },
+  { key: 'trait_3', label: 'trait_3' }
+];
+
+const defaultProps = {
+  traits: defaultTraits,
+  onChangeOwner: jest.fn()
+};
+
+describe('OwnersTrait', () => {
+  it('renders correctly', () => {
+    const component = renderer
+      .create(<OwnersTrait {...defaultProps} />)
+      .toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});
