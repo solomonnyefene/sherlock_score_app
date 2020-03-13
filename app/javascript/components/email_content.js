@@ -4,7 +4,6 @@ import TextEditor from '../features/emails/components/show/content/text_editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Section } from '../features/alerts/components/show/step';
 import { css } from './styling';
-import { mockOptions } from '../features/emails/components/show/content/text_editor.stories';
 
 const EmailContent = ({
   isEdit,
@@ -34,7 +33,7 @@ const EmailContent = ({
               />
             </div>
             <TextEditor
-              dataOptions={mockOptions}
+              dataOptions={[{ key: 0, label: 'name' }]}
               hasData
               onChange={onUpdateContent}
             />

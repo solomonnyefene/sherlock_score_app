@@ -14,46 +14,16 @@ import {
 } from 'draft-js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { _css, cx } from 'components/styling';
-import {
-  faBold,
-  faItalic,
-  faListOl,
-  faListUl,
-  faUnderline
-} from '@fortawesome/pro-light-svg-icons';
-import { faLink } from '@fortawesome/pro-regular-svg-icons';
 
-const footerControls = [
-  {
-    icon: faBold,
-    type: 'inline',
-    style: 'BOLD'
-  },
-  {
-    icon: faUnderline,
-    type: 'inline',
-    style: 'UNDERLINE'
-  },
-  {
-    icon: faItalic,
-    type: 'inline',
-    style: 'ITALIC'
-  },
-  {
-    icon: faLink,
-    type: 'inline',
-    style: 'LINK'
-  },
-  {
-    icon: faListUl,
-    type: 'block',
-    style: 'unordered-list-item'
-  },
-  {
-    icon: faListOl,
-    type: 'block',
-    style: 'ordered-list-item'
-  }
+// The order of this array is significant. The icons are rendered
+// in this order.
+const controls = [
+  { icon: 'bold', style: 'BOLD', type: 'inline' },
+  { icon: 'italic', style: 'ITALIC', type: 'inline' },
+  { icon: 'underline', style: 'UNDERLINE', type: 'inline' },
+  { icon: 'link', style: 'LINK', type: 'inline' },
+  { icon: 'list-ol', style: 'ordered-list-item', type: 'block' },
+  { icon: 'list-ul', style: 'unordered-list-item', type: 'block' }
 ];
 
 const findLinkEntities = (contentBlock, callback, contentState) => {
@@ -150,7 +120,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
       const nextContentState = Modifier.insertText(
         contentStateWithEntity,
         selection,
-        value,
+        `{{${value}}}`,
         null,
         entityKey
       );
@@ -200,7 +170,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     return getDefaultKeyBinding(e);
   };
 
-  const renderInlineController = ({ icon, style, index }) => {
+  const renderInlineController = ({ icon, index, style }) => {
     const currentStyle = editorState.getCurrentInlineStyle();
 
     if (style === 'LINK') {
@@ -266,7 +236,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
         />
       </Body>
       <Footer>
-        {footerControls.map(({ icon, type, style }, index) =>
+        {controls.map(({ icon, style, type }, index) =>
           type === 'inline'
             ? renderInlineController({ icon, style, index })
             : renderBlockController({ icon, style, index })

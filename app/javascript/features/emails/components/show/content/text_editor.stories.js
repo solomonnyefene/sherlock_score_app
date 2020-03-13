@@ -1,23 +1,12 @@
-import React from 'react';
-import { text, boolean } from '@storybook/addon-knobs';
 import Component from './text_editor';
-
-export const mockOptions = [
-  {
-    key: 0,
-    label: 'User name'
-  },
-  {
-    key: 1,
-    label: 'Incomplete activation tasks'
-  }
-];
+import React from 'react';
+import { boolean, text } from '@storybook/addon-knobs';
 
 export const TextEditor = () => (
   <Component
-    placeholder={text('Placeholder', 'Email Title')}
+    dataOptions={[{ key: 0, label: 'name' }]}
     hasData={boolean('Has data', true)}
-    dataOptions={mockOptions}
+    placeholder={text('Placeholder', 'Email Title')}
   />
 );
 
