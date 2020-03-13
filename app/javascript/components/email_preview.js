@@ -1,6 +1,8 @@
 import ButtonWithIcon from './button_with_icon';
 import React from 'react';
 import Step from '../features/emails/components/show/step';
+import api from '../api';
+import { useMutation } from 'react-query';
 
 // Public: Display a preview of the email content
 //
@@ -13,7 +15,12 @@ import Step from '../features/emails/components/show/step';
 // progress      - Boolean to mark the section as complete or not.
 //
 // Return React.Node
-const EmailPreview = ({ handleSetLive = () => {}, progress }) => (
+export const EmailPreview = ({
+  body = 'Write your email',
+  handleSetLive = () => {},
+  progress,
+  subject = 'Subject'
+}) => (
   <Step done={progress} isEdit number={5} title="Preview and Status">
     <div className="flex h-full">
       <div className="w-3/4 flex-col border-r border-solid border-gray-400 p-8">
@@ -32,18 +39,21 @@ const EmailPreview = ({ handleSetLive = () => {}, progress }) => (
         </div>
         <div className="border border-solid border-gray-400 shadow-md">
           <div className="p-4 border-b border-solid border-gray-400">
-            <p className="text-gray-500 text-sm">Subject</p>
+            <p className="text-sm">{subject}</p>
           </div>
-          <div className="p-4">
-            <p className="text-gray-500 text-sm">Write your email</p>
-          </div>
+          <div
+            className="p-4 text-sm"
+            dangerouslySetInnerHTML={{ __html: body }}
+          />
         </div>
       </div>
       <div className="p-8 flex-1 text-gray-600">
         <h1 className="font-bold text-xl">Status</h1>
-        <p className="text-base my-4">
-          Please finish setting up your Outreach email
-        </p>
+        {!progress && (
+          <p className="text-base my-4">
+            Please finish setting up your Outreach email
+          </p>
+        )}
         <ButtonWithIcon
           icon="play-circle"
           iconColor="#FFF"
@@ -58,4 +68,15 @@ const EmailPreview = ({ handleSetLive = () => {}, progress }) => (
   </Step>
 );
 
-export default EmailPreview;
+const WithData = ({ email, ...props }) => {
+  const [formattedEmail, setFormattedEmail] = React.useState();
+  const fetchPreview = email => api.post('/app/email_preview', { email });
+  const [mutate] = useMutation(fetchPreview);
+  React.useEffect(() => {
+    if (!props.progress) return;
+    mutate(email, { onSuccess: data => setFormattedEmail(data) });
+  }, [props.progress, email, mutate]);
+  return <EmailPreview {...props} {...formattedEmail?.email} />;
+};
+
+export default WithData;

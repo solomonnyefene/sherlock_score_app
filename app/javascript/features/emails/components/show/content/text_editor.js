@@ -120,7 +120,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
       const nextContentState = Modifier.insertText(
         contentStateWithEntity,
         selection,
-        `{{${value}}}`,
+        '{{' + value + '}}',
         null,
         entityKey
       );

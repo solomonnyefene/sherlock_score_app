@@ -21,7 +21,7 @@ module Alerts
     def format_messages(subjects)
       subjects.map do |subject|
         {
-          body: body(name: subject[:name]),
+          body: body(name: subject[:display_name]),
           subject: email_subject
         }
       end
@@ -31,11 +31,11 @@ module Alerts
 
     attr_accessor :target
 
-    def body(name: nil)
+    def body(name: '')
       return '' unless content.present?
       draftjs
         .call(content)
-        .sub('{{name}}', name)
+        &.sub('{{name}}', name || '')
     end
 
     def content

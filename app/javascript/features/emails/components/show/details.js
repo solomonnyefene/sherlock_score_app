@@ -56,7 +56,7 @@ const initialState = {
       name: 'Content'
     },
     {
-      done: false,
+      done: true,
       name: 'Preview and status'
     }
   ]
@@ -281,7 +281,13 @@ const Details = ({
             onUpdateSubject={updateSubject}
             progress={state.steps[3].done}
           />
-          <Preview isEdit={isEdit} progress={state.steps[4].done} />
+          <Preview
+            email={state.email}
+            isEdit={isEdit}
+            progress={
+              state.steps.filter(step => !Boolean(step.done)).length === 0
+            }
+          />
         </div>
       </div>
     </>

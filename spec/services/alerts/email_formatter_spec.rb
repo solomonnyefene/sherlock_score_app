@@ -94,7 +94,7 @@ RSpec.describe Alerts::EmailFormatter do
       }
     end
 
-    let(:users) { [{ id: 1, name: 'Derek' }] }
+    let(:users) { [{ id: 1, display_name: 'Derek' }] }
 
     let(:email) { instance.format_messages(users)[0] }
 
