@@ -32,7 +32,7 @@ const initialState = {
       name: 'email',
       detail: {
         content: undefined,
-        recipient: undefined,
+        recipient_id: undefined,
         sender_id: undefined,
         subject: undefined
       }
@@ -117,9 +117,11 @@ const reducer = (prevState, action) => {
       let steps = [...prevState.steps];
       const otherScope =
         action.scope === 'recipient_id' ? 'sender_id' : action.scope;
-      if (Boolean(prevState.email.target.detail[otherScope])) {
-        steps[2].done = true;
-      }
+
+      steps[2].done =
+        prevState.email.alert.scope === 'user' ||
+        Boolean(prevState.email.target.detail[otherScope]);
+
       return {
         ...prevState,
         email: {
@@ -136,6 +138,13 @@ const reducer = (prevState, action) => {
       };
     }
     case 'UPDATE_SCOPE': {
+      let steps = [...prevState.steps];
+      steps[2].done =
+        (action.scope === 'user' &&
+          Boolean(prevState.email.target.detail.sender_id)) ||
+        (action.scope === 'account' &&
+          Boolean(prevState.email.target.detail.recipient_id) &&
+          Boolean(prevState.email.target.detail.sender_id));
       return {
         ...prevState,
         email: {
