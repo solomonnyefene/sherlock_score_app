@@ -23,7 +23,8 @@ module Alerts
         {
           body: body(name: subject[:display_name]),
           from: from,
-          subject: email_subject
+          subject: email_subject,
+          to: subject[:email]
         }
       end
     end

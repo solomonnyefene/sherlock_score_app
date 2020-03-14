@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Alerts::EmailFormatter do
-  let(:alert) { double :alert, target: target }
+  let(:alert) { double :alert, scope: :user, target: target }
   let(:instance) { described_class.new(alert) }
   let(:target) do
     double :target,
@@ -100,7 +100,7 @@ RSpec.describe Alerts::EmailFormatter do
       }
     end
 
-    let(:users) { [{ id: 1, display_name: 'Derek' }] }
+    let(:users) { [{ id: 1, display_name: 'Derek', email: 'recipient@example.com' }] }
 
     let(:email) { instance.format_messages(users)[0] }
 
@@ -114,6 +114,10 @@ RSpec.describe Alerts::EmailFormatter do
 
     it 'sets the from email address' do
       expect(email[:from]).to eq user.email
+    end
+
+    it 'sets the to email address' do
+      expect(email[:to]).to eq 'recipient@example.com'
     end
   end
 end

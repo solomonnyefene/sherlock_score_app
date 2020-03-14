@@ -16,10 +16,10 @@ RSpec.describe 'Email Previews' do
             type: 'and'
           },
           name: 'Email',
-          scope: 'account',
+          scope: 'user',
           score_id: score.id
         },
-        target: { detail: { 'content' => {}, 'subject' => 'Subject' } }
+        target: { detail: { 'content' => {}, 'sender_id' => user.id, 'subject' => 'Subject' } }
       }
     end
 
@@ -31,6 +31,14 @@ RSpec.describe 'Email Previews' do
 
     it 'returns the subject line' do
       expect(json[:email][:subject]).to eq 'Subject'
+    end
+
+    it 'returns the `from` address' do
+      expect(json[:email][:from]).to eq user.email
+    end
+
+    it 'returns the `to` address from example data' do
+      expect(json[:email][:to]).to eq 'abc@example.com'
     end
   end
 end

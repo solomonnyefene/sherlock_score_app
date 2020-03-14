@@ -48,7 +48,7 @@ module App
         ),
         target: [
           :name,
-          detail: [:sender_id, :subject, content: {}]
+          detail: [:recipient_id, :sender_id, :subject, content: {}]
         ]
       ).tap do |permitted|
         permitted[:target][:detail][:content] &&
