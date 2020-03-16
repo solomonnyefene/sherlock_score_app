@@ -31,7 +31,7 @@ module App
     helper_method :events
 
     def product
-      score&.product || @product
+      score&.product || @product || current_product
     end
   end
 end

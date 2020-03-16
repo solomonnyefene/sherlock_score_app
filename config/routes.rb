@@ -63,6 +63,7 @@ Rails.application.routes.draw do
     mount Flipper::Api.app(FLIPPER) => '/gatekeeper'
 
     resource :email_preview, only: :create
+    resource :event_list, only: :show
 
     resources :accounts, only: [] do
       resource :owner, only: %i(update)
@@ -81,11 +82,8 @@ Rails.application.routes.draw do
     resources :emails, controller: '/emails'
 
     resources :products, only: :update do
-
       resource :event_list, only: :show
-
       resources :traits, only: :index
-
       get '/slack/channels', to: 'slack#channels'
 
       resources :alerts do
