@@ -1,10 +1,14 @@
-import OwnersTrait from '../../app/javascript/features/sherlock_settings/components/settings/owners_trait';
+import { OwnersTrait } from '../../app/javascript/features/sherlock_settings/containers/settings';
 import React from 'react';
 import renderer from 'react-test-renderer';
 
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
+jest.mock(
+  '../../app/javascript/features/traits/stores/traits',
+  () => 'traitsStore'
+);
 jest.mock('react-select', () => 'Select');
 
 const defaultTraits = [
