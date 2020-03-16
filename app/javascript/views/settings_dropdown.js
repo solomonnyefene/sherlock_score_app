@@ -21,7 +21,7 @@ class SettingsDropdown extends Component {
   }
 
   render() {
-    const { email, name } = this.context;
+    const { email, name, features } = this.context;
 
     const Profile = () => (
       <div className={styles.user}>
@@ -35,8 +35,8 @@ class SettingsDropdown extends Component {
         children: 'My account',
         to: '/my-account'
       },
-      {
-        children: 'Sherlock settings',
+      features?.sherlock_settings && {
+        children: 'Sherlock Settings',
         to: '/sherlock-settings/owners'
       },
       {

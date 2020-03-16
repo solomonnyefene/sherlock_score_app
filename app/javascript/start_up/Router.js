@@ -308,9 +308,11 @@ class Router extends Component {
             <MyAccount.Plans account={account} subscription={subscription} />
           )}
         />
-        <Route
+        <GatekeeperRoute
+          component={SherlockSettings}
+          condition="sherlock_settings"
+          exact
           path="/sherlock-settings/owners"
-          render={() => <SherlockSettings />}
         />
         {/* TODO: Make page */}
         <Route path="*" component={() => <div>Page not found</div>} />
