@@ -1,12 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import Select from 'react-select';
 
-import Button from 'components/button_with_icon';
-import PageHeader from 'components/page_header';
-import PageTitle from 'components/page_title';
+import Button from '../../../components/button_with_icon';
+import PageHeader from '../../../components/page_header';
+import PageTitle from '../../../components/page_title';
 import traitsStore from '../../traits/stores/traits';
 
-const OwnersTrait = ({ traits, onChangeOwner }) => {
+// Public: Display a way to choose the trait to be used as account owner.
+//
+// traits         - An array of object representing the traits using the format
+//                  expected by the `select` component. ie.
+//
+//                  :key   - String ID for the owner.
+//                  :label - String representing the owner, either name or email.
+//
+// onChangeOwner  - A function to call when clicking on update button. It requires
+//                  an string representing the selected trait as its argument.
+// traits         - An array of object representing the traits using the format
+//                  expected by the `select` component. ie.
+//
+//                  :key   - String ID for the owner.
+//                  :label - String representing the owner, either name or email.
+//
+// onChangeOwner  - A function to call when clicking on update button. It requires
+//                  a string representing the selected trait as its argument.
+export const OwnersTrait = ({ traits, onChangeOwner }) => {
+  const [trait, setTrait] = useState();
   const links = [
     {
       label: 'Accounts Trait',
@@ -17,6 +36,10 @@ const OwnersTrait = ({ traits, onChangeOwner }) => {
       to: `/sherlock-settings/owners`
     }
   ];
+
+  const handleUpdate = () => onChangeOwner(trait);
+
+  const handleTraitChange = ({ key }) => setTrait(key);
 
   return (
     <>
@@ -35,10 +58,12 @@ const OwnersTrait = ({ traits, onChangeOwner }) => {
         </p>
         <Select
           className="w-64 my-5"
-          onChange={onChangeOwner}
+          onChange={handleTraitChange}
           options={traits}
         />
-        <Button varienty="primary">Save changes</Button>
+        <Button varienty="primary" onClick={handleUpdate}>
+          Save changes
+        </Button>
       </div>
     </>
   );
@@ -55,7 +80,7 @@ const WithData = () => {
   }, []);
 
   const mappedTraits = traitsStore.traits.items.map(({ name }) => ({
-    value: name,
+    key: name,
     label: name
   }));
 
