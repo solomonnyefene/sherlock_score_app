@@ -36,6 +36,10 @@ class SettingsDropdown extends Component {
         to: '/my-account'
       },
       {
+        children: 'Sherlock settings',
+        to: '/sherlock-settings/owners'
+      },
+      {
         children: 'Support Docs',
         target: '_blank',
         href: 'https://support.sherlockscore.com'

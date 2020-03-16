@@ -19,6 +19,7 @@ import EmailModules from 'features/emails/containers/settings/email_modules';
 import EmailsDetails from 'features/emails/components/show/details';
 import EmailModuleDetail from 'features/emails/components/settings/module/details';
 import Score from 'features/score/containers/index';
+import SherlockSettings from 'features/sherlock_settings/containers/settings';
 import {
   ConfigureDestination,
   ConnectDestination,
@@ -306,6 +307,10 @@ class Router extends Component {
           render={() => (
             <MyAccount.Plans account={account} subscription={subscription} />
           )}
+        />
+        <Route
+          path="/sherlock-settings/owners"
+          render={() => <SherlockSettings />}
         />
         {/* TODO: Make page */}
         <Route path="*" component={() => <div>Page not found</div>} />
