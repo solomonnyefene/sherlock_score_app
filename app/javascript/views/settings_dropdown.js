@@ -21,7 +21,7 @@ class SettingsDropdown extends Component {
   }
 
   render() {
-    const { email, name } = this.context;
+    const { email, name, features } = this.context;
 
     const Profile = () => (
       <div className={styles.user}>
@@ -30,19 +30,22 @@ class SettingsDropdown extends Component {
       </div>
     );
 
-    const actions = [
+    const defaultActions = [
       {
         children: 'My account',
-        to: '/my-account'
+        to: '/my-account',
+        active: true
       },
       {
         children: 'Sherlock settings',
-        to: '/sherlock-settings/owners'
+        to: '/sherlock-settings/owners',
+        active: 'sherlock_settings' in features && features.sherlock_settings
       },
       {
         children: 'Support Docs',
         target: '_blank',
-        href: 'https://support.sherlockscore.com'
+        href: 'https://support.sherlockscore.com',
+        active: true
       },
       {
         children: 'Log out',
@@ -50,14 +53,17 @@ class SettingsDropdown extends Component {
           process.env.AUTH0_DOMAIN
         }/v2/logout?returnTo=${encodeURIComponent(
           process.env.APP_ROOT + '/logout'
-        )}`
+        )}`,
+        active: true
       }
     ];
+
+    const activeActions = defaultActions.filter(({ active }) => active);
 
     return (
       <div className={styles.container}>
         <Select
-          actions={actions}
+          actions={activeActions}
           dropdownArrowColor="#fff"
           dropdownHeader={<Profile />}
           dropdownLabel={this._renderTitle()}
