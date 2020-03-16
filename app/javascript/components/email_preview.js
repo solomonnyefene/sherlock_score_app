@@ -25,9 +25,14 @@ export const EmailPreview = ({
   <Step done={progress} isEdit number={5} title="Preview and Status">
     <div className="flex h-full">
       <div className="w-3/4 flex-col border-r border-solid border-gray-400 p-8">
-        <h1 className="font-bold text-xl">
-          Outreach email will be saved as draft...
-        </h1>
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="font-bold text-xl">
+            Outreach email will be saved as draft...
+          </h1>
+          <button className="text-gray-600 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0">
+            Send test email
+          </button>
+        </div>
         <div className="flex text-sm my-4">
           <p className="mr-6">
             <strong>From: </strong>
