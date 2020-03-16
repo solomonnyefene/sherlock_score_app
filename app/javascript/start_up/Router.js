@@ -310,7 +310,7 @@ class Router extends Component {
         />
         <GatekeeperRoute
           component={SherlockSettings}
-          condition="sherlock_settings"
+          condition="account_owner"
           exact
           path="/sherlock-settings/owners"
         />
