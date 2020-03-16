@@ -3,6 +3,7 @@ import Icon from './core/icon';
 import React from 'react';
 import Select from './km_select';
 import api from '../api';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from 'react-query';
 
 // Public: Display the owner name and provide a way to modify the
@@ -77,16 +78,35 @@ export const OwnerName = ({ name, nameTrait, onSubmit, users = [] }) => {
         <form onSubmit={save}>
           <label className="flex mb-4">
             <input
+              disabled={!nameTrait}
               checked={trait === 'automatic'}
               name="trait"
               onChange={() => setTrait('automatic')}
               type="radio"
             />
             <div className="ml-2">
-              <p className="text-sm">Automatically set by trait</p>
-              <p className="text-xs mt-1">
-                Currently set by trait <strong>{nameTrait}</strong>
+              <p
+                className={[!nameTrait ? 'text-gray-400' : '', 'text-sm'].join(
+                  ' '
+                )}
+              >
+                Automatically set by trait
               </p>
+              {!nameTrait ? (
+                <Link
+                  to="/sherlock-settings/owners"
+                  className="text-xs block mt-2 font-bold text-sherlockBlue"
+                >
+                  Set up an owner trait to use this setting
+                </Link>
+              ) : (
+                <p className="text-xs mt-1">
+                  Currently set by trait <strong>"{nameTrait}"</strong>
+                  <Link to="/sherlock-settings/owners">
+                    <Icon className="text-black ml-1" icon={Icon.COG} />
+                  </Link>
+                </p>
+              )}
             </div>
           </label>
           <label className="flex mb-4">
