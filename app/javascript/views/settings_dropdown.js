@@ -52,7 +52,7 @@ class SettingsDropdown extends Component {
           process.env.APP_ROOT + '/logout'
         )}`
       }
-    ];
+    ].filter(Boolean);
 
     return (
       <div className={styles.container}>
