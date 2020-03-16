@@ -23,6 +23,8 @@ export const EmailSenderRecipient = ({
   progress = false,
   to = false
 }) => {
+  const [visible, setVisible] = React.useState(false);
+
   return (
     <Step
       done={progress}
@@ -32,19 +34,47 @@ export const EmailSenderRecipient = ({
     >
       <Section>
         <SectionContent>
-          <div className="flex flex-auto w-2/3 items-center my-4">
+          <div className="flex flex-auto w-4/5 items-center my-4 relative">
             <label className="flex-none w-16 font-bold">From</label>
             <Select
-              className="flex-grow"
+              className="w-3/4"
               onChange={onUpdate('sender_id')}
               options={from}
             />
+            <div className="ml-4">
+              <span
+                className="cursor-pointer"
+                onClick={() => setVisible(!visible)}
+              >
+                Advanced
+              </span>
+              <div
+                className={[
+                  !visible ? 'opacity-0' : 'opacity-100',
+                  'absolute right-0',
+                  'bg-white',
+                  'border border-gray-400 border-solid rounded',
+                  'mr-1 p-4 mt-2',
+                  'transform translate-x-24',
+                  'shadow-lg',
+                  'transition-opacity ease-in-out duration-300',
+                  'z-50'
+                ].join(' ')}
+              >
+                <p className="text-base font-bold mb-3">
+                  IF an account does not have an owner, then send from...
+                </p>
+                <Select
+                  options={[{ label: 'Do not send', value: 'do_not_send' }]}
+                />
+              </div>
+            </div>
           </div>
           {to && (
-            <div className="flex flex-auto w-2/3 items-center my-4">
+            <div className="flex flex-auto w-4/5 items-center my-4">
               <label className="flex-none w-16 font-bold">To</label>
               <Select
-                className="flex-grow"
+                className="w-3/4"
                 onChange={onUpdate('recipient_id')}
                 options={toOptions}
               />
