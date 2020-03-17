@@ -86,7 +86,6 @@ class UserDetails extends Component {
       last_seen,
       overall_scored_events,
       owner_name: ownerName,
-      owner_name_trait: ownerNameTrait,
       recently_scored_events,
       score_over_time,
       scoring_profile_events,
@@ -128,12 +127,7 @@ class UserDetails extends Component {
                 subtitle={nameTrait.value ? mailLink : ''}
                 connectedUrls={connected_urls}
               />
-              <Owner
-                name={ownerName}
-                nameTrait={ownerNameTrait}
-                subjectId={tracking_id}
-                subjectType="user"
-              />
+              <Owner name={ownerName} />
               <Activation
                 scope="user"
                 activationRate={activation_rate}
