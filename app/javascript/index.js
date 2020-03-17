@@ -9,6 +9,7 @@ import ScrollToTop from 'start_up/ScrollToTop';
 import Product from 'models/product';
 import {
   AccountContext,
+  ProductContext,
   SubscriptionContext,
   UserContext
 } from './lib/context';
@@ -34,22 +35,24 @@ document.addEventListener('DOMContentLoaded', () => {
     >
       <BrowserRouter>
         <ScrollToTop>
-          <UserContext.Provider value={userJSON}>
-            <AccountContext.Provider value={accountJSON}>
+          <AccountContext.Provider value={accountJSON}>
+            <ProductContext.Provider value={product}>
               <SubscriptionContext.Provider value={subscriptionJSON}>
-                <App
-                  account={accountJSON}
-                  hasData={hasData}
-                  lastExport={lastExport}
-                  product={product}
-                  scores={scoresJSON}
-                  subscription={subscriptionJSON}
-                  timezones={timezonesJSON}
-                  user={userJSON}
-                />
+                <UserContext.Provider value={userJSON}>
+                  <App
+                    account={accountJSON}
+                    hasData={hasData}
+                    lastExport={lastExport}
+                    product={product}
+                    scores={scoresJSON}
+                    subscription={subscriptionJSON}
+                    timezones={timezonesJSON}
+                    user={userJSON}
+                  />
+                </UserContext.Provider>
               </SubscriptionContext.Provider>
-            </AccountContext.Provider>
-          </UserContext.Provider>
+            </ProductContext.Provider>
+          </AccountContext.Provider>
         </ScrollToTop>
       </BrowserRouter>
     </AppProvider>,

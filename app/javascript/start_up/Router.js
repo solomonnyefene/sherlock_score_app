@@ -19,7 +19,8 @@ import EmailModules from 'features/emails/containers/settings/email_modules';
 import EmailsDetails from 'features/emails/components/show/details';
 import EmailModuleDetail from 'features/emails/components/settings/module/details';
 import Score from 'features/score/containers/index';
-import SherlockSettings from 'features/sherlock_settings/containers/settings';
+import SherlockSettingsAccount from '../components/sherlock_settings_account';
+import SherlockSettingsOwner from '../components/sherlock_settings_owner';
 import {
   ConfigureDestination,
   ConnectDestination,
@@ -309,10 +310,16 @@ class Router extends Component {
           )}
         />
         <GatekeeperRoute
-          component={SherlockSettings}
+          component={SherlockSettingsOwner}
           condition="account_owner"
           exact
           path="/sherlock-settings/owners"
+        />
+        <GatekeeperRoute
+          component={SherlockSettingsAccount}
+          condition="account_owner"
+          exact
+          path="/sherlock-settings/accounts"
         />
         {/* TODO: Make page */}
         <Route path="*" component={() => <div>Page not found</div>} />

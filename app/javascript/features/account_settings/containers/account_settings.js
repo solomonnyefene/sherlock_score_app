@@ -1,13 +1,13 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import { noop, omitBy, isNil, get } from 'lodash';
-import Loading from 'components/loading';
 import Header from 'features/account_settings/components/header';
+import Loading from 'components/loading';
 import Mapping from 'features/account_settings/components/mapping';
 import Notice from 'components/core/notice';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import api from 'api';
+import { injectStores } from 'lib/stores';
+import { noop, omitBy, isNil, get } from 'lodash';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { track } from 'util/track';
 
 import styles from 'features/account_settings/components/mapping.module.scss';

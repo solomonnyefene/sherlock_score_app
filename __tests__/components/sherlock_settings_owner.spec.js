@@ -1,6 +1,6 @@
-import { OwnersTrait } from '../../app/javascript/features/sherlock_settings/containers/settings';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { SherlockSettingsOwner } from '../../app/javascript/components/sherlock_settings_owner';
 
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
@@ -22,10 +22,10 @@ const defaultProps = {
   onChangeOwner: jest.fn()
 };
 
-describe('OwnersTrait', () => {
+describe('SherlockSettingsOwner', () => {
   it('renders correctly', () => {
     const component = renderer
-      .create(<OwnersTrait {...defaultProps} />)
+      .create(<SherlockSettingsOwner {...defaultProps} />)
       .toJSON();
     expect(component).toMatchSnapshot();
   });
