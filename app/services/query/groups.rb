@@ -873,6 +873,7 @@ module Query
     def contact_email_join
       users =
         Users.new(
+          activation_factory: @options[:activation_factory],
           include: {
             email: true,
             group_id: true,
@@ -880,6 +881,7 @@ module Query
           },
           order_by: @options[:include][:contact_email],
           profile_id: @options[:profile_id],
+          profile_only: @options[:profile_only],
           timezone: @options[:timezone]
         )
 

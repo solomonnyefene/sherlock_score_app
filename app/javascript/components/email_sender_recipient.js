@@ -10,7 +10,7 @@ import { useQuery } from 'react-query';
 
 const toOptions = [
   { label: 'User with the highest score', value: 'score' },
-  { label: 'User with the highest activation', value: 'activation' },
+  { label: 'User with the highest activation', value: 'activation_rate' },
   { label: 'Last active user', value: 'last_seen' },
   { label: 'First user who signed up', value: 'first_created' },
   { label: 'Last user who signed up', value: 'last_created' }

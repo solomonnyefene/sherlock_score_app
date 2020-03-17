@@ -3163,5 +3163,48 @@ RSpec.describe Query::Groups do
 
       it { should eq 'highest@example.com' }
     end
+
+    describe 'by activation rate' do
+      let!(:activation) do
+        create(:activation, score: score, scope: 'user', steps: steps)
+      end
+      let!(:high_score_user) do
+        fixtures
+          .user('high', 2)
+          .events_all_time(visited_site: 1, ran_report: 1)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'highest@example.com')
+      end
+      let!(:low_score_user) do
+        fixtures
+          .user('low', 1)
+          .events_all_time(visited_site: 1)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'lowest@example.com')
+      end
+      let!(:score) { create(:score, product: product, id: profile.id) }
+      let(:group) { fixtures.group('test') }
+      let(:product) { create(:product) }
+      let(:steps) do
+        [
+          { type: 'event', event: 'visited_site' },
+          { type: 'event', event: 'ran_report' }
+        ]
+      end
+
+      subject do
+        factory.groups(
+          activation_factory: ActivationFactory.new(product),
+          include: {
+            contact_email: :activation_rate
+          },
+          profile_id: profile.id,
+        ).map(&:symbolize_keys).first[:contact_email]
+      end
+
+      it { should eq 'highest@example.com' }
+    end
   end
 end
