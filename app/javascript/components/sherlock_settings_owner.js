@@ -7,7 +7,11 @@ import { SherlockSettingsHeader } from './sherlock_settings_header';
 // Public: Display a way to choose the trait to be used as account owner.
 //
 // onChangeOwner - A function to call when clicking on update button. It requires
-//                 a string representing the selected trait as its argument.
+//                 an object representing the new traits as its argument. ie.
+//
+//                 :email - String for the name of the email trait
+//                 :name  - String for the name of the name trait
+//
 // traits        - An array of object representing the traits using the format
 //                 expected by the `select` component. ie.
 //
@@ -15,28 +19,48 @@ import { SherlockSettingsHeader } from './sherlock_settings_header';
 //                 :label - String representing the owner, either name or email.
 //
 // Returns React.Node
-export const SherlockSettingsOwner = ({ traits, onChangeOwner }) => {
-  const [trait, setTrait] = React.useState();
-  const handleUpdate = () => onChangeOwner(trait);
-  const handleTraitChange = ({ key }) => setTrait(key);
+export const SherlockSettingsOwner = ({ onChangeOwner = () => {}, traits }) => {
+  const [email, setEmail] = React.useState();
+  const [name, setName] = React.useState();
+
+  const emailChange = ({ key }) => setEmail(key);
+  const nameChange = ({ key }) => setName(key);
+  const update = () => onChangeOwner({ email, name });
 
   return (
     <>
       <SherlockSettingsHeader />
       <div className="bg-white border border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md">
         <h1 className="font-bold my-4 text-xl text-gray-900">
-          Which trait are account owners stored in?
+          Select traits for owner name and email
         </h1>
         <p>
-          Setting up an account owner trait allows you to segment accounts by
-          their owner
+          Setting up owner traits allows you to segment accounts and users by
+          their owner.
         </p>
-        <Select
-          className="w-64 my-5"
-          onChange={handleTraitChange}
-          options={traits}
-        />
-        <Button varienty="primary" onClick={handleUpdate}>
+        <div className="grid grid-cols-2 col-gap-4 my-4">
+          <div className="w-64">
+            <label className="block text-center font-semibold">
+              Owner Name Trait
+            </label>
+            <Select
+              className="w-full my-4"
+              onChange={nameChange}
+              options={traits}
+            />
+          </div>
+          <div className="w-64">
+            <label className="block text-center font-semibold">
+              Owner Email Trait
+            </label>
+            <Select
+              className="w-full my-4"
+              onChange={emailChange}
+              options={traits}
+            />
+          </div>
+        </div>
+        <Button varienty="primary" onClick={update}>
           Save changes
         </Button>
       </div>
@@ -54,7 +78,7 @@ const WithData = () => {
     })();
   }, []);
 
-  const mappedTraits = traitsStore.traits.items.map(({ name }) => ({
+  const mappedTraits = traitsStore.traits.alphabetize.map(({ name }) => ({
     key: name,
     label: name
   }));

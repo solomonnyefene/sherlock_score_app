@@ -28,31 +28,73 @@ Array [
     <h1
       className="font-bold my-4 text-xl text-gray-900"
     >
-      Which trait are account owners stored in?
+      Select traits for owner name and email
     </h1>
     <p>
-      Setting up an account owner trait allows you to segment accounts by their owner
+      Setting up owner traits allows you to segment accounts and users by their owner.
     </p>
-    <Select
-      className="w-64 my-5"
-      onChange={[Function]}
-      options={
-        Array [
-          Object {
-            "key": "trait_1",
-            "label": "trait_1",
-          },
-          Object {
-            "key": "trait_2",
-            "label": "trait_2",
-          },
-          Object {
-            "key": "trait_3",
-            "label": "trait_3",
-          },
-        ]
-      }
-    />
+    <div
+      className="grid grid-cols-2 col-gap-4 my-4"
+    >
+      <div
+        className="w-64"
+      >
+        <label
+          className="block text-center font-semibold"
+        >
+          Owner Name Trait
+        </label>
+        <Select
+          className="w-full my-4"
+          onChange={[Function]}
+          options={
+            Array [
+              Object {
+                "key": "trait_1",
+                "label": "trait_1",
+              },
+              Object {
+                "key": "trait_2",
+                "label": "trait_2",
+              },
+              Object {
+                "key": "trait_3",
+                "label": "trait_3",
+              },
+            ]
+          }
+        />
+      </div>
+      <div
+        className="w-64"
+      >
+        <label
+          className="block text-center font-semibold"
+        >
+          Owner Email Trait
+        </label>
+        <Select
+          className="w-full my-4"
+          onChange={[Function]}
+          options={
+            Array [
+              Object {
+                "key": "trait_1",
+                "label": "trait_1",
+              },
+              Object {
+                "key": "trait_2",
+                "label": "trait_2",
+              },
+              Object {
+                "key": "trait_3",
+                "label": "trait_3",
+              },
+            ]
+          }
+        />
+      </div>
+    </div>
     <Button
       onClick={[Function]}
       varienty="primary"
