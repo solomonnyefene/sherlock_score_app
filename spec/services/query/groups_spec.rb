@@ -870,7 +870,13 @@ RSpec.describe Query::Groups do
 
                 context 'when lookback is one week' do
                   it 'is a set of counts' do
-                    expect(subject).to eq()
+                    expect(subject).to eq(
+                      adoption_rate_overall: 0.75,
+                      adoption_rate_recent: 0.5,
+                      overall_scored_events: 3,
+                      recently_scored_events: 2, # page_view + signed_up
+                      scoring_profile_events: 4
+                    )
                   end
                 end
 
@@ -878,7 +884,13 @@ RSpec.describe Query::Groups do
                   let(:lookback) { 30 }
 
                   it 'is a set of counts' do
-                    expect(subject).to eq()
+                    expect(subject).to eq(
+                      adoption_rate_overall: 0.75,
+                      adoption_rate_recent: 0.75,
+                      overall_scored_events: 3,
+                      recently_scored_events: 3, # page_view + signed_up + ran_report
+                      scoring_profile_events: 4
+                    )
                   end
                 end
 
@@ -886,7 +898,13 @@ RSpec.describe Query::Groups do
                   let(:lookback) { 0 }
 
                   it 'is a set of counts' do
-                    expect(subject).to eq()
+                    expect(subject).to eq(
+                      adoption_rate_overall: 0.75,
+                      adoption_rate_recent: 0.25,
+                      overall_scored_events: 3,
+                      recently_scored_events: 1, # signed_up
+                      scoring_profile_events: 4,
+                    )
                   end
 
                   context 'when a user is blacklisted' do
@@ -3110,6 +3128,40 @@ RSpec.describe Query::Groups do
       end
 
       it { should eq({ 'account_owner_name' => 'Example' }) }
+    end
+  end
+
+  describe 'contact_email' do
+    describe 'by highest score' do
+      let!(:high_score_user) do
+        fixtures
+          .user('high', 1)
+          .calculations(profile, { score: 0.5 })
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'highest@example.com')
+      end
+      let!(:low_score_user) do
+        fixtures
+          .user('low', 2)
+          .calculations(profile, { score: 0.2 })
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'lowest@example.com')
+      end
+      let(:group) { fixtures.group('test') }
+
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            contact_email: :score
+          }
+        ).map(&:symbolize_keys).first[:contact_email]
+      end
+
+      it { should eq 'highest@example.com' }
     end
   end
 end

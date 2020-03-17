@@ -497,6 +497,7 @@ module Query
       select << 'event_usage_increased' if include?(:event_usage_increased)
       select << url if include?(:url)
       select << account_owner_name if include?(:account_owner_name)
+      select << contact_email if include?(:contact_email)
 
       select
     end
@@ -728,6 +729,7 @@ module Query
         joins << most_engaging_events_not_used
       end
       joins << account_owner_name_trait_join if include?(:account_owner_name)
+      joins << contact_email_join if include?(:contact_email)
 
       joins
     end
@@ -862,6 +864,37 @@ module Query
         account_owner_name_trait,
         as: :account_owner_name_trait
       )
+    end
+
+    def contact_email
+      'contact_email'
+    end
+
+    def contact_email_join
+      users =
+        Users.new(
+          include: {
+            email: true,
+            group_id: true,
+            @options[:include][:contact_email] => true
+          },
+          order_by: @options[:include][:contact_email],
+          profile_id: @options[:profile_id],
+          timezone: @options[:timezone]
+        )
+
+      @args.concat(users.args)
+      %[LEFT JOIN (
+          SELECT
+            SUBSTRING_INDEX(
+              GROUP_CONCAT(email ORDER BY #{@options[:include][:contact_email]} DESC),
+              ',',
+              1
+            ) contact_email,
+            group_id
+          FROM (#{users.sql}) u
+          GROUP BY group_id
+        ) contact_email_user ON contact_email_user.group_id = groups.id]
     end
 
     def events_not_triggered
