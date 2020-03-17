@@ -20,28 +20,16 @@ RSpec.describe Query::Groups do
         profile_id: profile.id,
         activation_factory: ActivationFactory.new(product),
         respect_blacklist: false,
-        include: {
-          id: true,
-          activation_steps: true,
-          activation_rate: true
-        }
-      ).map(&:symbolize_keys)
+        include: { id: true, activation_steps: true, activation_rate: true }
+      )
+        .map(&:symbolize_keys)
     end
 
     let(:no_activation_results) do
       [
-        {
-          id: 1,
-          activation_rate: 0.0
-        },
-        {
-          id: 2,
-          activation_rate: 0.0
-        },
-        {
-          id: 3,
-          activation_rate: 0.0
-        }
+        { id: 1, activation_rate: 0.0 },
+        { id: 2, activation_rate: 0.0 },
+        { id: 3, activation_rate: 0.0 }
       ]
     end
 
@@ -56,35 +44,37 @@ RSpec.describe Query::Groups do
 
       let(:steps) do
         [
-          {type: 'event', event: 'visited_site'},
-          {type: 'event', event: 'ran_report'}
+          { type: 'event', event: 'visited_site' },
+          { type: 'event', event: 'ran_report' }
         ]
       end
 
-      let!(:activation) { create(:activation, score: score, scope: scope, steps: steps) }
+      let!(:activation) do
+        create(:activation, score: score, scope: scope, steps: steps)
+      end
 
       context 'when no groups have done any steps' do
         it 'is a list of groups that are not activated' do
           expect(subject).to eq [
-            {
-              id: 1,
-              activation_step_0: 0,
-              activation_step_1: 0,
-              activation_rate: 0.0
-            },
-            {
-              id: 2,
-              activation_step_0: 0,
-              activation_step_1: 0,
-              activation_rate: 0.0
-            },
-            {
-              id: 3,
-              activation_step_0: 0,
-              activation_step_1: 0,
-              activation_rate: 0.0
-            }
-          ]
+               {
+                 id: 1,
+                 activation_step_0: 0,
+                 activation_step_1: 0,
+                 activation_rate: 0.0
+               },
+               {
+                 id: 2,
+                 activation_step_0: 0,
+                 activation_step_1: 0,
+                 activation_rate: 0.0
+               },
+               {
+                 id: 3,
+                 activation_step_0: 0,
+                 activation_step_1: 0,
+                 activation_rate: 0.0
+               }
+             ]
         end
       end
 
@@ -100,25 +90,25 @@ RSpec.describe Query::Groups do
 
         it 'is a list of groups that are not activated' do
           expect(subject).to eq [
-            {
-              id: 1,
-              activation_step_0: 1,
-              activation_step_1: 0,
-              activation_rate: 0.5
-            },
-            {
-              id: 2,
-              activation_step_0: 1,
-              activation_step_1: 1,
-              activation_rate: 1.0
-            },
-            {
-              id: 3,
-              activation_step_0: 0,
-              activation_step_1: 0,
-              activation_rate: 0.0
-            }
-          ]
+               {
+                 id: 1,
+                 activation_step_0: 1,
+                 activation_step_1: 0,
+                 activation_rate: 0.5
+               },
+               {
+                 id: 2,
+                 activation_step_0: 1,
+                 activation_step_1: 1,
+                 activation_rate: 1.0
+               },
+               {
+                 id: 3,
+                 activation_step_0: 0,
+                 activation_step_1: 0,
+                 activation_rate: 0.0
+               }
+             ]
         end
       end
 
@@ -137,10 +127,7 @@ RSpec.describe Query::Groups do
       {
         profile_id: profile.id,
         score_changed: true,
-        include: {
-          id: true,
-          score_change: true
-        }
+        include: { id: true, score_change: true }
       }
     end
     let(:group) { fixtures.group('acme') }
@@ -150,12 +137,7 @@ RSpec.describe Query::Groups do
 
     subject { factory.groups(params).all }
 
-    before do
-      group.calculations(profile, {
-        score: 1.0,
-        score_change: -0.5
-      })
-    end
+    before { group.calculations(profile, { score: 1.0, score_change: -0.5 }) }
 
     it 'only returns groups with a score change' do
       is_expected.to eq [{ 'id' => group.id, 'score_change' => -0.5 }]
@@ -198,7 +180,8 @@ RSpec.describe Query::Groups do
           desc: options[:order].nil? || options[:order].casecmp('desc').zero?,
           limit: options[:limit] || 50,
           offset: options[:offset] || 0
-        ).all
+        )
+          .all
       end
 
       subject { results.map(&:symbolize_keys) }
@@ -253,46 +236,46 @@ RSpec.describe Query::Groups do
                 context 'when the users are inactive' do
                   it 'is a list of groups' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        name: nil,
-                        score: 0.0,
-                        score_yesterday: 0.0,
-                        score_last_period: 0.0,
-                        score_change: 0.0,
-                        total_users: 4,
-                        active_users: 0,
-                        active_user_percentage: 0.0,
-                        tracking_id: 'acme',
-                        segments: nil
-                      },
-                      {
-                        id: 2,
-                        name: nil,
-                        score: 0.0,
-                        score_yesterday: 0.0,
-                        score_last_period: 0.0,
-                        score_change: 0.0,
-                        total_users: 1,
-                        active_users: 0,
-                        active_user_percentage: 0.0,
-                        tracking_id: 'xyz',
-                        segments: nil
-                      },
-                      {
-                        id: 3,
-                        name: nil,
-                        score: 0.0,
-                        score_yesterday: 0.0,
-                        score_last_period: 0.0,
-                        score_change: 0.0,
-                        total_users: 1,
-                        active_users: 0,
-                        active_user_percentage: 0.0,
-                        tracking_id: 'abc',
-                        segments: nil
-                      }
-                    ]
+                         {
+                           id: 1,
+                           name: nil,
+                           score: 0.0,
+                           score_yesterday: 0.0,
+                           score_last_period: 0.0,
+                           score_change: 0.0,
+                           total_users: 4,
+                           active_users: 0,
+                           active_user_percentage: 0.0,
+                           tracking_id: 'acme',
+                           segments: nil
+                         },
+                         {
+                           id: 2,
+                           name: nil,
+                           score: 0.0,
+                           score_yesterday: 0.0,
+                           score_last_period: 0.0,
+                           score_change: 0.0,
+                           total_users: 1,
+                           active_users: 0,
+                           active_user_percentage: 0.0,
+                           tracking_id: 'xyz',
+                           segments: nil
+                         },
+                         {
+                           id: 3,
+                           name: nil,
+                           score: 0.0,
+                           score_yesterday: 0.0,
+                           score_last_period: 0.0,
+                           score_change: 0.0,
+                           total_users: 1,
+                           active_users: 0,
+                           active_user_percentage: 0.0,
+                           tracking_id: 'abc',
+                           segments: nil
+                         }
+                       ]
                   end
 
                   context 'when the groups have a name' do
@@ -317,7 +300,11 @@ RSpec.describe Query::Groups do
                       let(:trait_scope) { 'user' }
 
                       it 'retrieves the correct name' do
-                        expect(subject).to eq ['acme inc.', 'XYZ corporation', nil]
+                        expect(subject).to eq [
+                             'acme inc.',
+                             'XYZ corporation',
+                             nil
+                           ]
                       end
                     end
                   end
@@ -325,17 +312,55 @@ RSpec.describe Query::Groups do
 
                 context 'when the users are active' do
                   before do
-                    user1.calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
-                    user2.calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
-                    user3.calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
-                    user4.calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+                    user1.calculations(
+                      profile,
+                      raw_score: 1_400,
+                      score: 0.25,
+                      score_yesterday: 0.5,
+                      score_last_period: 0.0,
+                      score_change: -0.25
+                    )
+                    user2.calculations(
+                      profile,
+                      raw_score: 1_200,
+                      score: 0.75,
+                      score_yesterday: 0.25,
+                      score_last_period: 0.25,
+                      score_change: 0.5
+                    )
+                    user3.calculations(
+                      profile,
+                      raw_score: 0,
+                      score: 0.0,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.25,
+                      score_change: 0.0
+                    )
+                    user4.calculations(
+                      profile,
+                      raw_score: 1_400,
+                      score: 0.125,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.0,
+                      score_change: -0.125
+                    )
 
-                    group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
-                    group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+                    group1.calculations(
+                      profile,
+                      score: 0.5,
+                      score_yesterday: 0.375,
+                      score_last_period: 0.25,
+                      score_change: 0.125
+                    )
+                    group2.calculations(
+                      profile,
+                      score: 0.125,
+                      score_yesterday: 0.0,
+                      score_last_period: 0.0,
+                      score_change: 0.125
+                    )
 
-                    group1
-                      .segment(profile, 23)
-                      .segment(profile, 45)
+                    group1.segment(profile, 23).segment(profile, 45)
 
                     group3.segment(profile, 23)
                   end
@@ -394,7 +419,7 @@ RSpec.describe Query::Groups do
 
                   context 'when selecting a subset of groups' do
                     context 'when selecting one group' do
-                      let(:options) { {group_id: 2} }
+                      let(:options) { { group_id: 2 } }
 
                       it 'is the group' do
                         expect(subject).to eq [group2_row]
@@ -402,7 +427,7 @@ RSpec.describe Query::Groups do
                     end
 
                     context 'when selecting multiple groups' do
-                      let(:options) { {group_id: [1, 2]} }
+                      let(:options) { { group_id: [1, 2] } }
 
                       it 'is the groups' do
                         expect(subject).to eq [group1_row, group2_row]
@@ -419,7 +444,7 @@ RSpec.describe Query::Groups do
                   end
 
                   context 'when including only active groups' do
-                    let(:options) { {active_groups: true} }
+                    let(:options) { { active_groups: true } }
 
                     it 'is a list of active groups' do
                       expect(subject).to eq [group1_row, group2_row]
@@ -427,7 +452,7 @@ RSpec.describe Query::Groups do
                   end
 
                   context 'when only including groups in a segment' do
-                    let(:options) { {segment_id: 23} }
+                    let(:options) { { segment_id: 23 } }
 
                     it 'is a list of groups in the segment' do
                       expect(subject).to eq [group1_row, group3_row]
@@ -437,7 +462,7 @@ RSpec.describe Query::Groups do
                   context 'when paginating results' do
                     let(:limit) { 2 }
 
-                    let(:options) { {limit: limit, offset: offset} }
+                    let(:options) { { limit: limit, offset: offset } }
 
                     context 'when starting at zero' do
                       let(:offset) { 0 }
@@ -473,7 +498,7 @@ RSpec.describe Query::Groups do
                   end
 
                   context 'when sorting results by a custom field' do
-                    let(:options) { {by: by, order: order} }
+                    let(:options) { { by: by, order: order } }
 
                     context 'when sorting by active users' do
                       let(:by) { 'active_users' }
@@ -482,7 +507,11 @@ RSpec.describe Query::Groups do
                         let(:order) { 'ASC' }
 
                         it 'is results in the correct sorted order' do
-                          expect(subject).to eq [group3_row, group2_row, group1_row]
+                          expect(subject).to eq [
+                               group3_row,
+                               group2_row,
+                               group1_row
+                             ]
                         end
                       end
 
@@ -490,7 +519,11 @@ RSpec.describe Query::Groups do
                         let(:order) { 'DESC' }
 
                         it 'is results in the correct sorted order' do
-                          expect(subject).to eq [group1_row, group2_row, group3_row]
+                          expect(subject).to eq [
+                               group1_row,
+                               group2_row,
+                               group3_row
+                             ]
                         end
                       end
                     end
@@ -528,7 +561,8 @@ RSpec.describe Query::Groups do
           order_by: 'score',
           desc: true,
           limit: limit
-        ).all
+        )
+          .all
       end
 
       subject { results.map(&:symbolize_keys) }
@@ -571,28 +605,28 @@ RSpec.describe Query::Groups do
                 context 'when the users are inactive' do
                   it 'is a list of groups' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        tracking_id: 'acme',
-                        name: nil,
-                        active_users: 0,
-                        score: 0.0
-                      },
-                      {
-                        id: 2,
-                        tracking_id: 'xyz',
-                        name: nil,
-                        active_users: 0,
-                        score: 0.0
-                      },
-                      {
-                        id: 3,
-                        tracking_id: 'abc',
-                        name: nil,
-                        active_users: 0,
-                        score: 0.0
-                      }
-                    ]
+                         {
+                           id: 1,
+                           tracking_id: 'acme',
+                           name: nil,
+                           active_users: 0,
+                           score: 0.0
+                         },
+                         {
+                           id: 2,
+                           tracking_id: 'xyz',
+                           name: nil,
+                           active_users: 0,
+                           score: 0.0
+                         },
+                         {
+                           id: 3,
+                           tracking_id: 'abc',
+                           name: nil,
+                           active_users: 0,
+                           score: 0.0
+                         }
+                       ]
                   end
 
                   context 'when the groups have a name' do
@@ -617,7 +651,11 @@ RSpec.describe Query::Groups do
                       let(:trait_scope) { 'user' }
 
                       it 'retrieves the correct name' do
-                        expect(subject).to eq ['acme inc.', 'XYZ corporation', nil]
+                        expect(subject).to eq [
+                             'acme inc.',
+                             'XYZ corporation',
+                             nil
+                           ]
                       end
 
                       context 'when searching by name' do
@@ -749,7 +787,9 @@ RSpec.describe Query::Groups do
             adoption_rate_overall: true,
             adoption_rate_recent: true
           }
-        ).first&.symbolize_keys
+        )
+          .first
+          &.symbolize_keys
       end
 
       context 'when the group does not exist' do
@@ -779,9 +819,7 @@ RSpec.describe Query::Groups do
           end
 
           context 'when the group has users' do
-            before do
-              group.users(user1, user2)
-            end
+            before { group.users(user1, user2) }
 
             context 'when the users are inactive' do
               it 'is a set of zero counts' do
@@ -797,15 +835,12 @@ RSpec.describe Query::Groups do
 
             context 'when the users are active' do
               before do
-                user1.events_by_day(
-                  page_view: [-1, -3, -8],
-                  signed_up: 0,
-                ).events_all_time(
-                  page_view: 3,
-                  signed_up: 1
-                )
+                user1.events_by_day(page_view: [-1, -3, -8], signed_up: 0)
+                  .events_all_time(page_view: 3, signed_up: 1)
 
-                user2.events_by_day(ran_report: -8).events_all_time(ran_report: 1)
+                user2.events_by_day(ran_report: -8).events_all_time(
+                  ran_report: 1
+                )
 
                 # not part of the group:
                 user3.events_by_day(page_view: 0).events_all_time(page_view: 1)
@@ -825,18 +860,17 @@ RSpec.describe Query::Groups do
 
               context 'when the events are scored events' do
                 before do
-                  profile.weights(page_view: 1, signed_up: 10, ran_report: 100, setup_integration: 1000)
+                  profile.weights(
+                    page_view: 1,
+                    signed_up: 10,
+                    ran_report: 100,
+                    setup_integration: 1_000
+                  )
                 end
 
                 context 'when lookback is one week' do
                   it 'is a set of counts' do
-                    expect(subject).to eq(
-                      scoring_profile_events: 4,
-                      overall_scored_events: 3,
-                      recently_scored_events: 2, # page_view + signed_up
-                      adoption_rate_overall: 0.75,
-                      adoption_rate_recent: 0.5
-                    )
+                    expect(subject).to eq()
                   end
                 end
 
@@ -844,13 +878,7 @@ RSpec.describe Query::Groups do
                   let(:lookback) { 30 }
 
                   it 'is a set of counts' do
-                    expect(subject).to eq(
-                      scoring_profile_events: 4,
-                      overall_scored_events: 3,
-                      recently_scored_events: 3, # page_view + signed_up + ran_report
-                      adoption_rate_overall: 0.75,
-                      adoption_rate_recent: 0.75
-                    )
+                    expect(subject).to eq()
                   end
                 end
 
@@ -858,13 +886,7 @@ RSpec.describe Query::Groups do
                   let(:lookback) { 0 }
 
                   it 'is a set of counts' do
-                    expect(subject).to eq(
-                      scoring_profile_events: 4,
-                      overall_scored_events: 3,
-                      recently_scored_events: 1, # signed_up
-                      adoption_rate_overall: 0.75,
-                      adoption_rate_recent: 0.25
-                    )
+                    expect(subject).to eq()
                   end
 
                   context 'when a user is blacklisted' do
@@ -913,10 +935,9 @@ RSpec.describe Query::Groups do
           name_trait: display_trait,
           name_trait_scope: trait_scope,
           respect_group_blacklist: false,
-          include: {
-            name: true
-          }
-        ).pluck_first('name')
+          include: { name: true }
+        )
+          .pluck_first('name')
       end
 
       context 'when the group does not exist' do
@@ -943,7 +964,9 @@ RSpec.describe Query::Groups do
 
           context 'when the group has users' do
             before do
-              fixtures.user('123').group(group).traits(company_name: 'acme inc.')
+              fixtures.user('123').group(group).traits(
+                company_name: 'acme inc.'
+              )
               fixtures.user('456').group(group)
               fixtures.user('789').group(group)
             end
@@ -1011,7 +1034,8 @@ RSpec.describe Query::Groups do
           order_by: 'event_count',
           desc: true,
           limit: limit
-        ).all
+        )
+          .all
       end
 
       subject { results.map(&:symbolize_keys) }
@@ -1030,7 +1054,9 @@ RSpec.describe Query::Groups do
         end
 
         context 'when there are users' do
-          let!(:user1) { fixtures.user('123').profiles(profile).traits(email: 'foo@bar.com') }
+          let!(:user1) do
+            fixtures.user('123').profiles(profile).traits(email: 'foo@bar.com')
+          end
           let!(:user2) { fixtures.user('456').profiles(profile) }
           let!(:user3) { fixtures.user('000').profiles(profile) }
           let!(:user4) { fixtures.user('012').profiles(profile) }
@@ -1042,21 +1068,43 @@ RSpec.describe Query::Groups do
 
           context 'when the users are active' do
             before do
-              user1
-                .events_by_day(page_view: [0, -1, -3, -8], signed_up: 0)
-                .calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
+              user1.events_by_day(page_view: [0, -1, -3, -8], signed_up: 0)
+                .calculations(
+                profile.id,
+                raw_score: 1_200,
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              )
 
-              user2
-                .events_by_day(page_view: -1)
-                .calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+              user2.events_by_day(page_view: -1).calculations(
+                profile.id,
+                raw_score: 1_000,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              )
 
-              user3
-                .events_by_day(page_view: [-1, -2, -3], signed_up: 0)
-                .calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+              user3.events_by_day(page_view: [-1, -2, -3], signed_up: 0)
+                .calculations(
+                profile.id,
+                raw_score: 1_000,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              )
 
-              user4
-                .events_by_day(signed_up: 0)
-                .calculations(profile.id, raw_score: 2000, score: 1.0, score_yesterday: 1.0, score_last_period: 1.0, score_change: 0.0)
+              user4.events_by_day(signed_up: 0).calculations(
+                profile.id,
+                raw_score: 2_000,
+                score: 1.0,
+                score_yesterday: 1.0,
+                score_last_period: 1.0,
+                score_change: 0.0
+              )
             end
 
             context 'when the users do not belong to the profile' do
@@ -1082,9 +1130,27 @@ RSpec.describe Query::Groups do
                   group2.users(user3)
                   group3.users(user4, user5)
 
-                  group1.calculations(profile, score: 0.375, score_yesterday: 0.3125, score_last_period: 0.125, score_change: 0.0625)
-                  group2.calculations(profile, score: 0.25, score_yesterday: 0.375, score_last_period: 0.0, score_change: -0.125)
-                  group3.calculations(profile, score: 1.0, score_yesterday: 1.0, score_last_period: 1.0, score_change: 0.0)
+                  group1.calculations(
+                    profile,
+                    score: 0.375,
+                    score_yesterday: 0.3125,
+                    score_last_period: 0.125,
+                    score_change: 0.0625
+                  )
+                  group2.calculations(
+                    profile,
+                    score: 0.25,
+                    score_yesterday: 0.375,
+                    score_last_period: 0.0,
+                    score_change: -0.125
+                  )
+                  group3.calculations(
+                    profile,
+                    score: 1.0,
+                    score_yesterday: 1.0,
+                    score_last_period: 1.0,
+                    score_change: 0.0
+                  )
                 end
 
                 context 'when counting page views' do
@@ -1092,25 +1158,25 @@ RSpec.describe Query::Groups do
 
                   it 'is a list of groups with count > 0' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        name: nil,
-                        event_count: 4,
-                        score: 0.375,
-                        score_yesterday: 0.3125,
-                        score_last_period: 0.125,
-                        score_change: 0.0625
-                      },
-                      {
-                        id: 2,
-                        name: nil,
-                        event_count: 3,
-                        score: 0.25,
-                        score_yesterday: 0.375,
-                        score_last_period: 0.0,
-                        score_change: -0.125
-                      }
-                    ]
+                         {
+                           id: 1,
+                           name: nil,
+                           event_count: 4,
+                           score: 0.375,
+                           score_yesterday: 0.3125,
+                           score_last_period: 0.125,
+                           score_change: 0.0625
+                         },
+                         {
+                           id: 2,
+                           name: nil,
+                           event_count: 3,
+                           score: 0.25,
+                           score_yesterday: 0.375,
+                           score_last_period: 0.0,
+                           score_change: -0.125
+                         }
+                       ]
                   end
 
                   context 'when the groups have a name' do
@@ -1126,7 +1192,7 @@ RSpec.describe Query::Groups do
 
                     context 'when using a group-scoped trait' do
                       it 'retrieves the correct name' do
-                        expect(subject).to eq ['ACME', 'xyz']
+                        expect(subject).to eq %w[ACME xyz]
                       end
                     end
 
@@ -1145,16 +1211,16 @@ RSpec.describe Query::Groups do
 
                     it 'is a list of groups who did the event today' do
                       expect(subject).to eq [
-                        {
-                          id: 1,
-                          name: nil,
-                          event_count: 1,
-                          score: 0.375,
-                          score_yesterday: 0.3125,
-                          score_last_period: 0.125,
-                          score_change: 0.0625
-                        }
-                      ]
+                           {
+                             id: 1,
+                             name: nil,
+                             event_count: 1,
+                             score: 0.375,
+                             score_yesterday: 0.3125,
+                             score_last_period: 0.125,
+                             score_change: 0.0625
+                           }
+                         ]
                     end
                   end
 
@@ -1163,16 +1229,16 @@ RSpec.describe Query::Groups do
 
                     it 'is the expected number of results' do
                       expect(subject).to eq [
-                        {
-                          id: 1,
-                          name: nil,
-                          event_count: 4,
-                          score: 0.375,
-                          score_yesterday: 0.3125,
-                          score_last_period: 0.125,
-                          score_change: 0.0625
-                        }
-                      ]
+                           {
+                             id: 1,
+                             name: nil,
+                             event_count: 4,
+                             score: 0.375,
+                             score_yesterday: 0.3125,
+                             score_last_period: 0.125,
+                             score_change: 0.0625
+                           }
+                         ]
                     end
                   end
 
@@ -1181,16 +1247,16 @@ RSpec.describe Query::Groups do
 
                     it 'is omitted from results' do
                       expect(subject).to eq [
-                        {
-                          id: 2,
-                          name: nil,
-                          event_count: 3,
-                          score: 0.25,
-                          score_yesterday: 0.375,
-                          score_last_period: 0,
-                          score_change: -0.125
-                        }
-                      ]
+                           {
+                             id: 2,
+                             name: nil,
+                             event_count: 3,
+                             score: 0.25,
+                             score_yesterday: 0.375,
+                             score_last_period: 0,
+                             score_change: -0.125
+                           }
+                         ]
                     end
                   end
                 end
@@ -1202,34 +1268,34 @@ RSpec.describe Query::Groups do
 
                   it 'is a list of groups' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        name: nil,
-                        event_count: 1,
-                        score: 0.375,
-                        score_yesterday: 0.3125,
-                        score_last_period: 0.125,
-                        score_change: 0.0625
-                      },
-                      {
-                        id: 2,
-                        name: nil,
-                        event_count: 1,
-                        score: 0.25,
-                        score_yesterday: 0.375,
-                        score_last_period: 0.0,
-                        score_change: -0.125
-                      },
-                      {
-                        id: 3,
-                        name: nil,
-                        event_count: 1,
-                        score: 1.0,
-                        score_yesterday: 1.0,
-                        score_last_period: 1.0,
-                        score_change: 0.0
-                      }
-                    ]
+                         {
+                           id: 1,
+                           name: nil,
+                           event_count: 1,
+                           score: 0.375,
+                           score_yesterday: 0.3125,
+                           score_last_period: 0.125,
+                           score_change: 0.0625
+                         },
+                         {
+                           id: 2,
+                           name: nil,
+                           event_count: 1,
+                           score: 0.25,
+                           score_yesterday: 0.375,
+                           score_last_period: 0.0,
+                           score_change: -0.125
+                         },
+                         {
+                           id: 3,
+                           name: nil,
+                           event_count: 1,
+                           score: 1.0,
+                           score_yesterday: 1.0,
+                           score_last_period: 1.0,
+                           score_change: 0.0
+                         }
+                       ]
                   end
                 end
               end
@@ -1247,10 +1313,9 @@ RSpec.describe Query::Groups do
           group_id: group.id,
           respect_group_blacklist: false,
           timezone: 'UTC',
-          include: {
-            active_users: true
-          }
-        ).pluck_first('active_users')
+          include: { active_users: true }
+        )
+          .pluck_first('active_users')
       end
 
       context 'when the group does not exist' do
@@ -1289,8 +1354,14 @@ RSpec.describe Query::Groups do
 
           context 'when the users are active' do
             before do
-              user1.profiles(profile).calculations(profile, raw_score: 1000, score: 1.0)
-              user2.profiles(profile).calculations(profile, raw_score: 500, score: 0.5)
+              user1.profiles(profile).calculations(
+                profile,
+                raw_score: 1_000, score: 1.0
+              )
+              user2.profiles(profile).calculations(
+                profile,
+                raw_score: 500, score: 0.5
+              )
             end
 
             it 'is the number of active users' do
@@ -1324,10 +1395,9 @@ RSpec.describe Query::Groups do
           profile_id: profile.id,
           group_id: group.id,
           respect_group_blacklist: false,
-          include: {
-            profile_users: true
-          }
-        ).pluck_first('profile_users')
+          include: { profile_users: true }
+        )
+          .pluck_first('profile_users')
       end
 
       context 'when the group does not exist' do
@@ -1396,10 +1466,9 @@ RSpec.describe Query::Groups do
           profile_only: false,
           respect_group_blacklist: false,
           group_id: group.id,
-          include: {
-            first_seen: true
-          }
-        ).pluck_first('first_seen')
+          include: { first_seen: true }
+        )
+          .pluck_first('first_seen')
       end
 
       context 'when the group does not exist' do
@@ -1422,7 +1491,7 @@ RSpec.describe Query::Groups do
             before { group.traits(created_at: '2018-12-29T00:12:58Z') }
 
             it 'is the timestamp' do
-              expect(subject).to eq 1546042378000
+              expect(subject).to eq 1_546_042_378_000
             end
           end
         end
@@ -1446,14 +1515,14 @@ RSpec.describe Query::Groups do
             end
 
             it 'is the time the first user was created at' do
-              expect(subject).to eq 1483228800000
+              expect(subject).to eq 1_483_228_800_000
             end
 
             context 'when a group created_at trait is available' do
               before { group.traits(created_at: '2018-12-29T00:12:58Z') }
 
               it 'takes precedence' do
-                expect(subject).to eq 1546042378000
+                expect(subject).to eq 1_546_042_378_000
               end
             end
           end
@@ -1468,10 +1537,9 @@ RSpec.describe Query::Groups do
           profile_id: profile.id,
           group_id: group.id,
           respect_group_blacklist: false,
-          include: {
-            last_seen: true
-          }
-        ).pluck_first('last_seen')
+          include: { last_seen: true }
+        )
+          .pluck_first('last_seen')
       end
 
       context 'when the group does not exist' do
@@ -1523,7 +1591,8 @@ RSpec.describe Query::Groups do
           order_by: 'score',
           desc: true,
           limit: limit
-        ).all
+        )
+          .all
       end
 
       subject { results.map(&:symbolize_keys) }
@@ -1534,31 +1603,47 @@ RSpec.describe Query::Groups do
 
       context 'when there are users' do
         let!(:user1) do
-          fixtures
-            .user('foo@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+          fixtures.user('foo@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_400,
+            score: 0.25,
+            score_yesterday: 0.5,
+            score_last_period: 0.0,
+            score_change: -0.25
+          )
         end
 
         let!(:user2) do
-          fixtures
-            .user('bar@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+          fixtures.user('bar@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_200,
+            score: 0.75,
+            score_yesterday: 0.25,
+            score_last_period: 0.25,
+            score_change: 0.5
+          )
         end
 
         let!(:user3) do
-          fixtures
-            .user('qux@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+          fixtures.user('qux@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 0,
+            score: 0.0,
+            score_yesterday: 0.0,
+            score_last_period: 0.25,
+            score_change: 0.0
+          )
         end
 
         let!(:user4) do
-          fixtures
-            .user('abc@xyz.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+          fixtures.user('abc@xyz.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_400,
+            score: 0.125,
+            score_yesterday: 0.0,
+            score_last_period: 0.0,
+            score_change: -0.125
+          )
         end
 
         context 'when there are no groups' do
@@ -1579,30 +1664,42 @@ RSpec.describe Query::Groups do
               group1.users(user1, user2, user3)
               group2.users(user4)
 
-              group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
-              group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+              group1.calculations(
+                profile,
+                score: 0.5,
+                score_yesterday: 0.375,
+                score_last_period: 0.25,
+                score_change: 0.125
+              )
+              group2.calculations(
+                profile,
+                score: 0.125,
+                score_yesterday: 0.0,
+                score_last_period: 0.0,
+                score_change: 0.125
+              )
             end
 
             context 'when the groups have no name' do
               it 'is a list of accounts where the name is nil' do
                 expect(subject).to eq [
-                  {
-                    id: 1,
-                    name: nil,
-                    score: 0.5,
-                    score_yesterday: 0.375,
-                    score_last_period: 0.25,
-                    score_change: 0.125,
-                  },
-                  {
-                    id: 2,
-                    name: nil,
-                    score: 0.125,
-                    score_yesterday: 0.0,
-                    score_last_period: 0.0,
-                    score_change: 0.125,
-                  }
-                ]
+                     {
+                       id: 1,
+                       name: nil,
+                       score: 0.5,
+                       score_yesterday: 0.375,
+                       score_last_period: 0.25,
+                       score_change: 0.125
+                     },
+                     {
+                       id: 2,
+                       name: nil,
+                       score: 0.125,
+                       score_yesterday: 0.0,
+                       score_last_period: 0.0,
+                       score_change: 0.125
+                     }
+                   ]
               end
             end
 
@@ -1619,7 +1716,7 @@ RSpec.describe Query::Groups do
 
               context 'when using a group-scoped trait' do
                 it 'retrieves the correct name' do
-                  expect(subject).to eq ['ACME', 'xyz']
+                  expect(subject).to eq %w[ACME xyz]
                 end
               end
 
@@ -1673,7 +1770,8 @@ RSpec.describe Query::Groups do
             score_last_period: true,
             score_change: true
           }
-        ).map(&:symbolize_keys)
+        )
+          .map(&:symbolize_keys)
       end
 
       context 'when there are no users' do
@@ -1681,8 +1779,16 @@ RSpec.describe Query::Groups do
       end
 
       context 'when there are users' do
-        let!(:user1) { fixtures.user('1234', id = 1).profiles(profile).traits(email: 'foo@acme.com') }
-        let!(:user2) { fixtures.user('5678', id = 2).profiles(profile).traits(email: 'bar@acme.com') }
+        let!(:user1) do
+          fixtures.user('1234', id = 1).profiles(profile).traits(
+            email: 'foo@acme.com'
+          )
+        end
+        let!(:user2) do
+          fixtures.user('5678', id = 2).profiles(profile).traits(
+            email: 'bar@acme.com'
+          )
+        end
         let!(:user3) { fixtures.user('9999', id = 3).profiles(profile) }
 
         context 'when the users are not part of a group' do
@@ -1690,79 +1796,108 @@ RSpec.describe Query::Groups do
         end
 
         context 'when the users are part of groups' do
-          let!(:group1) { fixtures.group('11', id = 5).traits(name: 'ACME').users(user1, user2) }
-          let!(:group2) { fixtures.group('22', id = 6).traits(name: 'xyz').users(user3).segment(profile, 1).segment(profile, 2) }
+          let!(:group1) do
+            fixtures.group('11', id = 5).traits(name: 'ACME').users(
+              user1,
+              user2
+            )
+          end
+          let!(:group2) do
+            fixtures.group('22', id = 6).traits(name: 'xyz').users(user3)
+              .segment(profile, 1)
+              .segment(profile, 2)
+          end
 
           context 'when the users are inactive' do
             it 'is a list of groups' do
               expect(subject).to eq [
-                {
-                  id: 5,
-                  name: 'ACME',
-                  tracking_id: '11',
-                  score: 0.0,
-                  score_yesterday: 0.0,
-                  score_last_period: 0.0,
-                  score_change: 0.0,
-                  total_users: 2,
-                  active_users: 0,
-                  active_user_percentage: 0.0,
-                  segments: nil
-                },
-                {
-                  id: 6,
-                  name: 'xyz',
-                  tracking_id: '22',
-                  score: 0.0,
-                  score_yesterday: 0.0,
-                  score_last_period: 0.0,
-                  score_change: 0.0,
-                  total_users: 1,
-                  active_users: 0,
-                  active_user_percentage: 0.0,
-                  segments: '1,2'
-                },
-              ]
+                   {
+                     id: 5,
+                     name: 'ACME',
+                     tracking_id: '11',
+                     score: 0.0,
+                     score_yesterday: 0.0,
+                     score_last_period: 0.0,
+                     score_change: 0.0,
+                     total_users: 2,
+                     active_users: 0,
+                     active_user_percentage: 0.0,
+                     segments: nil
+                   },
+                   {
+                     id: 6,
+                     name: 'xyz',
+                     tracking_id: '22',
+                     score: 0.0,
+                     score_yesterday: 0.0,
+                     score_last_period: 0.0,
+                     score_change: 0.0,
+                     total_users: 1,
+                     active_users: 0,
+                     active_user_percentage: 0.0,
+                     segments: '1,2'
+                   }
+                 ]
             end
           end
 
           context 'when the users are active' do
             before do
-              user1.calculations(profile.id, raw_score: 1200, score: 0.5, score_yesterday: 0.25, score_last_period: 0.125, score_change: 0.25)
-              user2.calculations(profile.id, raw_score: 1000, score: 0.25, score_yesterday: 0.375, score_last_period: 0, score_change: -0.125)
+              user1.calculations(
+                profile.id,
+                raw_score: 1_200,
+                score: 0.5,
+                score_yesterday: 0.25,
+                score_last_period: 0.125,
+                score_change: 0.25
+              )
+              user2.calculations(
+                profile.id,
+                raw_score: 1_000,
+                score: 0.25,
+                score_yesterday: 0.375,
+                score_last_period: 0,
+                score_change: -0.125
+              )
 
-              group1.calculations(profile.id, score: 0.375, score_yesterday: 0.3125, score_last_period: 0.125, score_change: 0.0625)
+              group1.calculations(
+                profile.id,
+                score: 0.375,
+                score_yesterday: 0.3125,
+                score_last_period: 0.125,
+                score_change: 0.0625
+              )
             end
 
             it 'is a list of groups' do
               expect(subject).to eq [
-                {
-                  id: 5,
-                  name: 'ACME',
-                  tracking_id: '11',
-                  score: 0.375,
-                  score_yesterday: 0.3125,
-                  score_last_period: 0.125,
-                  score_change: 0.0625,
-                  total_users: 2,
-                  active_users: 2,
-                  active_user_percentage: 1.0,
-                  segments: nil
-                },
-                {
-                  id: 6,
-                  name: 'xyz',
-                  tracking_id: '22',
-                  score: 0.0,
-                  score_yesterday: 0.0,
-                  score_last_period: 0.0,
-                  score_change: 0.0,
-                  total_users: 1,
-                  active_users: 0,
-                  active_user_percentage: 0.0,
-                  segments: '1,2'
-                },
-              ]
+                   {
+                     id: 5,
+                     name: 'ACME',
+                     tracking_id: '11',
+                     score: 0.375,
+                     score_yesterday: 0.3125,
+                     score_last_period: 0.125,
+                     score_change: 0.0625,
+                     total_users: 2,
+                     active_users: 2,
+                     active_user_percentage: 1.0,
+                     segments: nil
+                   },
+                   {
+                     id: 6,
+                     name: 'xyz',
+                     tracking_id: '22',
+                     score: 0.0,
+                     score_yesterday: 0.0,
+                     score_last_period: 0.0,
+                     score_change: 0.0,
+                     total_users: 1,
+                     active_users: 0,
+                     active_user_percentage: 0.0,
+                     segments: '1,2'
+                   }
+                 ]
             end
 
             context 'when using a user-scoped name' do
@@ -1776,33 +1911,33 @@ RSpec.describe Query::Groups do
 
               it 'is a list of groups' do
                 expect(subject).to eq [
-                  {
-                    id: 5,
-                    name: 'acme co',
-                    tracking_id: '11',
-                    score: 0.375,
-                    score_yesterday: 0.3125,
-                    score_last_period: 0.125,
-                    score_change: 0.0625,
-                    total_users: 2,
-                    active_users: 2,
-                    active_user_percentage: 1.0,
-                    segments: nil
-                  },
-                  {
-                    id: 6,
-                    name: 'xyz inc.',
-                    tracking_id: '22',
-                    score: 0.0,
-                    score_yesterday: 0.0,
-                    score_last_period: 0.0,
-                    score_change: 0.0,
-                    total_users: 1,
-                    active_users: 0,
-                    active_user_percentage: 0.0,
-                    segments: '1,2'
-                  },
-                ]
+                     {
+                       id: 5,
+                       name: 'acme co',
+                       tracking_id: '11',
+                       score: 0.375,
+                       score_yesterday: 0.3125,
+                       score_last_period: 0.125,
+                       score_change: 0.0625,
+                       total_users: 2,
+                       active_users: 2,
+                       active_user_percentage: 1.0,
+                       segments: nil
+                     },
+                     {
+                       id: 6,
+                       name: 'xyz inc.',
+                       tracking_id: '22',
+                       score: 0.0,
+                       score_yesterday: 0.0,
+                       score_last_period: 0.0,
+                       score_change: 0.0,
+                       total_users: 1,
+                       active_users: 0,
+                       active_user_percentage: 0.0,
+                       segments: '1,2'
+                     }
+                   ]
               end
             end
           end
@@ -1818,10 +1953,12 @@ RSpec.describe Query::Groups do
           profile_only: false,
           user_id: group.id,
           profile_id: profile.id,
-          include: {
-            segments: true
-          }
-        ).pluck_first('segments').to_s.split(',').map(&:to_i)
+          include: { segments: true }
+        )
+          .pluck_first('segments')
+          .to_s
+          .split(',')
+          .map(&:to_i)
       end
 
       context 'when the group does not exist' do
@@ -1847,10 +1984,7 @@ RSpec.describe Query::Groups do
 
         context 'when the group is part of multiple segments' do
           before do
-            group
-              .segment(profile, 1)
-              .segment(profile, 2)
-              .segment(profile, 3)
+            group.segment(profile, 1).segment(profile, 2).segment(profile, 3)
               .segment(some_other_profile, 4)
           end
 
@@ -1899,31 +2033,47 @@ RSpec.describe Query::Groups do
 
       context 'when there are users' do
         let!(:user1) do
-          fixtures
-            .user('foo@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+          fixtures.user('foo@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_400,
+            score: 0.25,
+            score_yesterday: 0.5,
+            score_last_period: 0.0,
+            score_change: -0.25
+          )
         end
 
         let!(:user2) do
-          fixtures
-            .user('bar@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+          fixtures.user('bar@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_200,
+            score: 0.75,
+            score_yesterday: 0.25,
+            score_last_period: 0.25,
+            score_change: 0.5
+          )
         end
 
         let!(:user3) do
-          fixtures
-            .user('qux@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+          fixtures.user('qux@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 0,
+            score: 0.0,
+            score_yesterday: 0.0,
+            score_last_period: 0.25,
+            score_change: 0.0
+          )
         end
 
         let!(:user4) do
-          fixtures
-            .user('abc@xyz.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+          fixtures.user('abc@xyz.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_400,
+            score: 0.125,
+            score_yesterday: 0.0,
+            score_last_period: 0.0,
+            score_change: -0.125
+          )
         end
 
         context 'when there are no groups' do
@@ -1943,30 +2093,42 @@ RSpec.describe Query::Groups do
               group1.users(user1, user2, user3)
               group2.users(user4)
 
-              group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
-              group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+              group1.calculations(
+                profile,
+                score: 0.5,
+                score_yesterday: 0.375,
+                score_last_period: 0.25,
+                score_change: 0.125
+              )
+              group2.calculations(
+                profile,
+                score: 0.125,
+                score_yesterday: 0.0,
+                score_last_period: 0.0,
+                score_change: 0.125
+              )
             end
 
             context 'when the groups have no name' do
               it 'is a list of accounts where the name is nil' do
                 expect(subject).to eq [
-                  {
-                    id: 1,
-                    name: nil,
-                    score: 0.5,
-                    score_yesterday: 0.375,
-                    score_last_period: 0.25,
-                    score_change: 0.125,
-                  },
-                  {
-                    id: 2,
-                    name: nil,
-                    score: 0.125,
-                    score_yesterday: 0.0,
-                    score_last_period: 0.0,
-                    score_change: 0.125,
-                  }
-                ]
+                     {
+                       id: 1,
+                       name: nil,
+                       score: 0.5,
+                       score_yesterday: 0.375,
+                       score_last_period: 0.25,
+                       score_change: 0.125
+                     },
+                     {
+                       id: 2,
+                       name: nil,
+                       score: 0.125,
+                       score_yesterday: 0.0,
+                       score_last_period: 0.0,
+                       score_change: 0.125
+                     }
+                   ]
               end
 
               context 'when a subquery is used to filter groups' do
@@ -1975,15 +2137,15 @@ RSpec.describe Query::Groups do
 
                 it 'is a subset of users' do
                   expect(subject).to eq [
-                    {
-                      id: 2,
-                      name: nil,
-                      score: 0.125,
-                      score_yesterday: 0.0,
-                      score_last_period: 0.0,
-                      score_change: 0.125,
-                    }
-                  ]
+                       {
+                         id: 2,
+                         name: nil,
+                         score: 0.125,
+                         score_yesterday: 0.0,
+                         score_last_period: 0.0,
+                         score_change: 0.125
+                       }
+                     ]
                 end
 
                 context 'when the subquery filters out all groups' do
@@ -1999,15 +2161,15 @@ RSpec.describe Query::Groups do
 
                 it 'is omitted from results' do
                   expect(subject).to eq [
-                    {
-                      id: 1,
-                      name: nil,
-                      score: 0.5,
-                      score_yesterday: 0.375,
-                      score_last_period: 0.25,
-                      score_change: 0.125,
-                    }
-                  ]
+                       {
+                         id: 1,
+                         name: nil,
+                         score: 0.5,
+                         score_yesterday: 0.375,
+                         score_last_period: 0.25,
+                         score_change: 0.125
+                       }
+                     ]
                 end
               end
 
@@ -2016,15 +2178,15 @@ RSpec.describe Query::Groups do
 
                 it 'is omitted from results' do
                   expect(subject).to eq [
-                    {
-                      id: 1,
-                      name: nil,
-                      score: 0.5,
-                      score_yesterday: 0.375,
-                      score_last_period: 0.25,
-                      score_change: 0.125,
-                    }
-                  ]
+                       {
+                         id: 1,
+                         name: nil,
+                         score: 0.5,
+                         score_yesterday: 0.375,
+                         score_last_period: 0.25,
+                         score_change: 0.125
+                       }
+                     ]
                 end
               end
             end
@@ -2042,7 +2204,7 @@ RSpec.describe Query::Groups do
 
               context 'when using a group-scoped trait' do
                 it 'retrieves the correct name' do
-                  expect(subject).to eq ['ACME', 'xyz']
+                  expect(subject).to eq %w[ACME xyz]
                 end
               end
 
@@ -2093,7 +2255,8 @@ RSpec.describe Query::Groups do
           order_by: 'score',
           desc: true,
           limit: limit
-        ).all
+        )
+          .all
       end
 
       subject { results.map(&:symbolize_keys) }
@@ -2104,31 +2267,47 @@ RSpec.describe Query::Groups do
 
       context 'when there are users' do
         let!(:user1) do
-          fixtures
-            .user('foo@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1400, score: 0.25, score_yesterday: 0.5, score_last_period: 0.0, score_change: -0.25)
+          fixtures.user('foo@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_400,
+            score: 0.25,
+            score_yesterday: 0.5,
+            score_last_period: 0.0,
+            score_change: -0.25
+          )
         end
 
         let!(:user2) do
-          fixtures
-            .user('bar@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.25, score_change: 0.5)
+          fixtures.user('bar@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_200,
+            score: 0.75,
+            score_yesterday: 0.25,
+            score_last_period: 0.25,
+            score_change: 0.5
+          )
         end
 
         let!(:user3) do
-          fixtures
-            .user('qux@acme.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 0, score: 0.0, score_yesterday: 0.0, score_last_period: 0.25, score_change: 0.0)
+          fixtures.user('qux@acme.com').profiles(profile).calculations(
+            profile,
+            raw_score: 0,
+            score: 0.0,
+            score_yesterday: 0.0,
+            score_last_period: 0.25,
+            score_change: 0.0
+          )
         end
 
         let!(:user4) do
-          fixtures
-            .user('abc@xyz.com')
-            .profiles(profile)
-            .calculations(profile, raw_score: 1400, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: -0.125)
+          fixtures.user('abc@xyz.com').profiles(profile).calculations(
+            profile,
+            raw_score: 1_400,
+            score: 0.125,
+            score_yesterday: 0.0,
+            score_last_period: 0.0,
+            score_change: -0.125
+          )
         end
 
         context 'when there are no groups' do
@@ -2158,30 +2337,42 @@ RSpec.describe Query::Groups do
                 user1.traits(account_name: 'acme inc.')
                 user4.traits(account_name: 'XYZ corporation')
 
-                group1.calculations(profile, score: 0.5, score_yesterday: 0.375, score_last_period: 0.25, score_change: 0.125)
-                group2.calculations(profile, score: 0.125, score_yesterday: 0.0, score_last_period: 0.0, score_change: 0.125)
+                group1.calculations(
+                  profile,
+                  score: 0.5,
+                  score_yesterday: 0.375,
+                  score_last_period: 0.25,
+                  score_change: 0.125
+                )
+                group2.calculations(
+                  profile,
+                  score: 0.125,
+                  score_yesterday: 0.0,
+                  score_last_period: 0.0,
+                  score_change: 0.125
+                )
               end
 
               context 'when using a group-scoped trait' do
                 it 'is a list of accounts' do
                   expect(subject).to eq [
-                    {
-                      id: 1,
-                      name: 'ACME',
-                      score: 0.5,
-                      score_yesterday: 0.375,
-                      score_last_period: 0.25,
-                      score_change: 0.125,
-                    },
-                    {
-                      id: 2,
-                      name: 'xyz',
-                      score: 0.125,
-                      score_yesterday: 0.0,
-                      score_last_period: 0.0,
-                      score_change: 0.125,
-                    }
-                  ]
+                       {
+                         id: 1,
+                         name: 'ACME',
+                         score: 0.5,
+                         score_yesterday: 0.375,
+                         score_last_period: 0.25,
+                         score_change: 0.125
+                       },
+                       {
+                         id: 2,
+                         name: 'xyz',
+                         score: 0.125,
+                         score_yesterday: 0.0,
+                         score_last_period: 0.0,
+                         score_change: 0.125
+                       }
+                     ]
                 end
               end
 
@@ -2191,23 +2382,23 @@ RSpec.describe Query::Groups do
 
                 it 'is a list of accounts' do
                   expect(subject).to eq [
-                    {
-                      id: 1,
-                      name: 'acme inc.',
-                      score: 0.5,
-                      score_yesterday: 0.375,
-                      score_last_period: 0.25,
-                      score_change: 0.125,
-                    },
-                    {
-                      id: 2,
-                      name: 'XYZ corporation',
-                      score: 0.125,
-                      score_yesterday: 0.0,
-                      score_last_period: 0.0,
-                      score_change: 0.125,
-                    }
-                  ]
+                       {
+                         id: 1,
+                         name: 'acme inc.',
+                         score: 0.5,
+                         score_yesterday: 0.375,
+                         score_last_period: 0.25,
+                         score_change: 0.125
+                       },
+                       {
+                         id: 2,
+                         name: 'XYZ corporation',
+                         score: 0.125,
+                         score_yesterday: 0.0,
+                         score_last_period: 0.0,
+                         score_change: 0.125
+                       }
+                     ]
                 end
 
                 context 'when limiting results' do
@@ -2215,15 +2406,15 @@ RSpec.describe Query::Groups do
 
                   it 'is a list of accounts' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        name: 'acme inc.',
-                        score: 0.5,
-                        score_yesterday: 0.375,
-                        score_last_period: 0.25,
-                        score_change: 0.125,
-                      }
-                    ]
+                         {
+                           id: 1,
+                           name: 'acme inc.',
+                           score: 0.5,
+                           score_yesterday: 0.375,
+                           score_last_period: 0.25,
+                           score_change: 0.125
+                         }
+                       ]
                   end
                 end
 
@@ -2232,15 +2423,15 @@ RSpec.describe Query::Groups do
 
                   it 'is a list of accounts' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        name: 'acme inc.',
-                        score: 0.5,
-                        score_yesterday: 0.375,
-                        score_last_period: 0.25,
-                        score_change: 0.125,
-                      }
-                    ]
+                         {
+                           id: 1,
+                           name: 'acme inc.',
+                           score: 0.5,
+                           score_yesterday: 0.375,
+                           score_last_period: 0.25,
+                           score_change: 0.125
+                         }
+                       ]
                   end
                 end
 
@@ -2249,23 +2440,23 @@ RSpec.describe Query::Groups do
 
                   it 'is a list of accounts' do
                     expect(subject).to eq [
-                      {
-                        id: 1,
-                        name: 'acme inc.',
-                        score: 0.5,
-                        score_yesterday: 0.375,
-                        score_last_period: 0.25,
-                        score_change: 0.125,
-                      },
-                      {
-                        id: 2,
-                        name: 'XYZ corporation',
-                        score: 0.125,
-                        score_yesterday: 0.0,
-                        score_last_period: 0.0,
-                        score_change: 0.125,
-                      }
-                    ]
+                         {
+                           id: 1,
+                           name: 'acme inc.',
+                           score: 0.5,
+                           score_yesterday: 0.375,
+                           score_last_period: 0.25,
+                           score_change: 0.125
+                         },
+                         {
+                           id: 2,
+                           name: 'XYZ corporation',
+                           score: 0.125,
+                           score_yesterday: 0.0,
+                           score_last_period: 0.0,
+                           score_change: 0.125
+                         }
+                       ]
                   end
                 end
               end
@@ -2283,9 +2474,7 @@ RSpec.describe Query::Groups do
           group_id: group.id,
           lookback: score.lookback,
           profile_id: profile.id,
-          include: {
-            frequency: true
-          }
+          include: { frequency: true }
         }
       end
       let(:group) { fixtures.group('acme') }
@@ -2295,14 +2484,17 @@ RSpec.describe Query::Groups do
       let(:user) { fixtures.user(1).group(group) }
 
       before do
-        fixtures.insert(:profile_users, { profile_id: profile.id, user_id: user.id })
+        fixtures.insert(
+          :profile_users,
+          { profile_id: profile.id, user_id: user.id }
+        )
         user.events_by_day(visited_site: [-1, -7, -8, -14])
       end
 
       subject { factory.groups(params).first }
 
       it 'returns the active_days for this period' do
-        is_expected.to match(a_hash_including("frequency" => "1/7"))
+        is_expected.to match(a_hash_including('frequency' => '1/7'))
       end
 
       describe 'without a lookback parameter' do
@@ -2316,15 +2508,15 @@ RSpec.describe Query::Groups do
   end
 
   describe 'incomplete_steps' do
-    let!(:activation) { create(:activation, score: score, scope: 'account', steps: steps) }
+    let!(:activation) do
+      create(:activation, score: score, scope: 'account', steps: steps)
+    end
     let(:default_params) do
       {
         activation_factory: ActivationFactory.new(product),
         group_id: group.id,
         profile_id: profile.id,
-        include: {
-          incomplete_steps: true
-        }
+        include: { incomplete_steps: true }
       }
     end
     let(:group) { fixtures.group('acme') }
@@ -2334,17 +2526,15 @@ RSpec.describe Query::Groups do
     let(:score) { create :score, product: product }
     let(:steps) do
       [
-        {type: 'event', event: 'visited_site'},
-        {type: 'event', event: 'ran_report'},
-        {type: 'property', property: 'has_trait'}
+        { type: 'event', event: 'visited_site' },
+        { type: 'event', event: 'ran_report' },
+        { type: 'property', property: 'has_trait' }
       ]
     end
     let!(:user) do
-      fixtures
-        .user(1)
-        .group(group)
-        .profiles(profile)
-        .events_all_time(visited_site: 1)
+      fixtures.user(1).group(group).profiles(profile).events_all_time(
+        visited_site: 1
+      )
     end
 
     subject { factory.groups(params).first }
@@ -2352,30 +2542,27 @@ RSpec.describe Query::Groups do
     it { expect(subject['incomplete_steps']).to eq 'ran_report,has_trait' }
 
     describe 'when no steps are completed' do
-      let!(:user) do
-        fixtures
-          .user(1)
-          .group(group)
-          .profiles(profile)
-      end
+      let!(:user) { fixtures.user(1).group(group).profiles(profile) }
 
-      it { expect(subject['incomplete_steps']).to eq 'visited_site,ran_report,has_trait' }
+      it do
+        expect(
+          subject['incomplete_steps']
+        ).to eq 'visited_site,ran_report,has_trait'
+      end
     end
 
     describe 'when all steps are completed' do
       let(:steps) do
         [
-          {type: 'event', event: 'visited_site'},
-          {type: 'event', event: 'ran_report'},
+          { type: 'event', event: 'visited_site' },
+          { type: 'event', event: 'ran_report' }
         ]
       end
 
       let!(:user) do
-        fixtures
-          .user(1)
-          .group(group)
-          .profiles(profile)
-          .events_all_time(ran_report: 1, visited_site: 1)
+        fixtures.user(1).group(group).profiles(profile).events_all_time(
+          ran_report: 1, visited_site: 1
+        )
       end
 
       it { expect(subject['incomplete_steps']).to eq '' }
@@ -2388,29 +2575,19 @@ RSpec.describe Query::Groups do
       {
         group_id: group.id,
         profile_id: score.id,
-        include: {
-          last_active_user_name: true
-        }
+        include: { last_active_user_name: true }
       }
     end
     let(:product) { create(:product) }
     let(:profile) { fixtures.profile(score.id) }
     let(:score) { create :score, product: product }
     let!(:first_user) do
-      fixtures
-        .user(1)
-        .group(group)
-        .profiles(profile)
-        .traits(name: 'First User')
+      fixtures.user(1).group(group).profiles(profile).traits(name: 'First User')
         .calculations(profile.id, last_seen: -2)
     end
 
     let!(:last_user) do
-      fixtures
-        .user(1)
-        .group(group)
-        .profiles(profile)
-        .traits(name: 'Last User')
+      fixtures.user(1).group(group).profiles(profile).traits(name: 'Last User')
         .calculations(profile.id, last_seen: -1)
     end
 
@@ -2420,21 +2597,15 @@ RSpec.describe Query::Groups do
   end
 
   describe 'top_events_90_days' do
-    let!(:user) do
-      fixtures.user(1).group(group).profiles(profile)
-    end
+    let!(:user) { fixtures.user(1).group(group).profiles(profile) }
     let(:group) do
-      fixtures
-        .group('acme')
-        .calculations(profile, top_events_90_days: 'signed_up,page_view')
+      fixtures.group('acme').calculations(
+        profile,
+        top_events_90_days: 'signed_up,page_view'
+      )
     end
     let(:params) do
-      {
-        profile_id: score.id,
-        include: {
-          top_events_90_days: true
-        }
-      }
+      { profile_id: score.id, include: { top_events_90_days: true } }
     end
     let(:profile) { fixtures.profile(score.id) }
     let(:score) { create :score }
@@ -2447,34 +2618,25 @@ RSpec.describe Query::Groups do
   describe 'top_events_all_time' do
     let(:group) { fixtures.group('acme') }
     let(:params) do
-      {
-        profile_id: score.id,
-        include: {
-          top_events_all_time: true
-        }
-      }
+      { profile_id: score.id, include: { top_events_all_time: true } }
     end
     let(:product) { create(:product) }
     let(:profile) do
-      fixtures
-        .profile(score.id)
-        .weights(
-          created: 1,
-          deleted: 1,
-          edited: 1,
-          invited: 1,
-          old_event: 100,
-          page_view: 1,
-          signed_up: 10
-        )
+      fixtures.profile(score.id).weights(
+        created: 1,
+        deleted: 1,
+        edited: 1,
+        invited: 1,
+        old_event: 100,
+        page_view: 1,
+        signed_up: 10
+      )
     end
     let(:score) { create :score, product: product }
     let!(:user) do
-      fixtures
-        .user(1)
-        .group(group)
-        .profiles(profile)
-        .events_all_time(old_event: 1, page_view: 2, signed_up: 1)
+      fixtures.user(1).group(group).profiles(profile).events_all_time(
+        old_event: 1, page_view: 2, signed_up: 1
+      )
     end
 
     subject { factory.groups(params).first['top_events_all_time'] }
@@ -2483,18 +2645,14 @@ RSpec.describe Query::Groups do
 
     describe 'with 6 events' do
       let!(:user) do
-        fixtures
-          .user(1)
-          .group(group)
-          .profiles(profile)
-          .events_all_time(
-            created: 3,
-            deleted: 1,
-            edited: 4,
-            invited: 1,
-            page_view: 2,
-            signed_up: 2
-          )
+        fixtures.user(1).group(group).profiles(profile).events_all_time(
+          created: 3,
+          deleted: 1,
+          edited: 4,
+          invited: 1,
+          page_view: 2,
+          signed_up: 2
+        )
       end
 
       it { should eq 'edited,created,page_view,signed_up,deleted' }
@@ -2508,19 +2666,23 @@ RSpec.describe Query::Groups do
   end
 
   describe 'filtering on steps' do
-    let!(:activation) { create(:activation, score: score, scope: 'account', steps: steps) }
+    let!(:activation) do
+      create(:activation, score: score, scope: 'account', steps: steps)
+    end
     let!(:group1) { fixtures.group('acme', 1).users(user1) }
     let!(:group2) { fixtures.group('xyz', 2).users(user2) }
     let!(:group3) { fixtures.group('abc', 3) }
     let!(:score) { create(:score, product: product, id: profile.id) }
     let!(:user1) { fixtures.user('123').events_all_time(visited_site: 1) }
-    let!(:user2) { fixtures.user('456').events_all_time(visited_site: 1, ran_report: 1) }
+    let!(:user2) do
+      fixtures.user('456').events_all_time(visited_site: 1, ran_report: 1)
+    end
     let!(:user3) { fixtures.user('789') }
     let(:product) { create(:product) }
     let(:steps) do
       [
-        {type: 'event', event: 'visited_site'},
-        {type: 'event', event: 'ran_report'}
+        { type: 'event', event: 'visited_site' },
+        { type: 'event', event: 'ran_report' }
       ]
     end
     let(:steps_exclude) { nil }
@@ -2532,11 +2694,9 @@ RSpec.describe Query::Groups do
         activation_factory: ActivationFactory.new(product),
         steps_exclude: steps_exclude,
         steps_include: steps_include,
-        include: {
-          id: true,
-          activation_rate: true
-        }
-      ).map(&:symbolize_keys)
+        include: { id: true, activation_rate: true }
+      )
+        .map(&:symbolize_keys)
     end
 
     describe 'when including a step' do
@@ -2544,9 +2704,9 @@ RSpec.describe Query::Groups do
 
       it 'filters by that step' do
         should eq [
-          { activation_rate: 0.5, id: group1.id },
-          { activation_rate: 1.0, id: group2.id }
-        ]
+                    { activation_rate: 0.5, id: group1.id },
+                    { activation_rate: 1.0, id: group2.id }
+                  ]
       end
     end
 
@@ -2561,9 +2721,9 @@ RSpec.describe Query::Groups do
 
       it 'filters by that step' do
         should eq [
-          { activation_rate: 0.5, id: group1.id },
-          { activation_rate: 0.0, id: group3.id }
-        ]
+                    { activation_rate: 0.5, id: group1.id },
+                    { activation_rate: 0.0, id: group3.id }
+                  ]
       end
     end
 
@@ -2582,11 +2742,9 @@ RSpec.describe Query::Groups do
           activation_filter: activation_filter,
           order_by: :activation_rate,
           profile_id: profile.id,
-          include: {
-            id: true,
-            activation_rate: true
-          }
-        ).map(&:symbolize_keys)
+          include: { id: true, activation_rate: true }
+        )
+          .map(&:symbolize_keys)
       end
 
       it { should eq [{ activation_rate: 0.5, id: group1.id }] }
@@ -2596,9 +2754,9 @@ RSpec.describe Query::Groups do
 
         it do
           should eq [
-            { activation_rate: 0.5, id: group1.id },
-            { activation_rate: 0.0, id: group3.id }
-          ]
+                      { activation_rate: 0.5, id: group1.id },
+                      { activation_rate: 0.0, id: group3.id }
+                    ]
         end
       end
     end
@@ -2606,15 +2764,17 @@ RSpec.describe Query::Groups do
 
   describe 'with 2 active users' do
     let(:group) do
-      fixtures
-        .group('acme')
-        .calculations(profile, events_not_triggered: 'page_view,signed_up')
+      fixtures.group('acme').calculations(
+        profile,
+        events_not_triggered: 'page_view,signed_up'
+      )
     end
     let(:score) { create(:score, product: product) }
     let!(:user1) do
-      fixtures
-        .user('123', 3)
-        .calculations(profile, score: 0.2, score_change: 0.4)
+      fixtures.user('123', 3).calculations(
+        profile,
+        score: 0.2, score_change: 0.4
+      )
         .calculations(another_profile, score: 1)
         .events_all_time(page_view: 1)
         .group(group)
@@ -2622,18 +2782,17 @@ RSpec.describe Query::Groups do
         .traits(email: 'another@example.com')
     end
     let!(:user2) do
-      fixtures
-        .user('456', 2)
-        .calculations(profile, score: 1, score_change: 0.3)
+      fixtures.user('456', 2).calculations(profile, score: 1, score_change: 0.3)
         .events_all_time(signed_up: 1)
         .group(group)
         .profiles(profile)
         .traits(name: 'Engaged User')
     end
     let!(:inactive_user) do
-      fixtures
-        .user('inactive', 1)
-        .calculations(profile, score_last_period: 1, score_change: -1)
+      fixtures.user('inactive', 1).calculations(
+        profile,
+        score_last_period: 1, score_change: -1
+      )
         .group(group)
         .profiles(profile)
         .traits(name: 'Inactive')
@@ -2647,11 +2806,12 @@ RSpec.describe Query::Groups do
         factory.groups(
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            id: true,
-            most_engaged_user_name: true
-          }
-        ).map(&:symbolize_keys).first[:most_engaged_user_name]
+          include: { id: true, most_engaged_user_name: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :most_engaged_user_name
+        ]
       end
 
       it { should eq 'Engaged User' }
@@ -2662,10 +2822,12 @@ RSpec.describe Query::Groups do
         factory.groups(
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            newly_active_user_list: true
-          }
-        ).map(&:symbolize_keys).first[:newly_active_user_list]
+          include: { newly_active_user_list: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :newly_active_user_list
+        ]
       end
 
       it { should eq 'another@example.com,Engaged User' }
@@ -2676,10 +2838,12 @@ RSpec.describe Query::Groups do
         factory.groups(
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            newly_inactive_user_list: true
-          }
-        ).map(&:symbolize_keys).first[:newly_inactive_user_list]
+          include: { newly_inactive_user_list: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :newly_inactive_user_list
+        ]
       end
 
       it { should eq 'Inactive' }
@@ -2690,10 +2854,12 @@ RSpec.describe Query::Groups do
         factory.groups(
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            recently_engaged_user_list: true
-          }
-        ).map(&:symbolize_keys).first[:recently_engaged_user_list]
+          include: { recently_engaged_user_list: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :recently_engaged_user_list
+        ]
       end
 
       it { should eq 'another@example.com,Engaged User' }
@@ -2704,10 +2870,12 @@ RSpec.describe Query::Groups do
         factory.groups(
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            recently_disengaged_user_list: true
-          }
-        ).map(&:symbolize_keys).first[:recently_disengaged_user_list]
+          include: { recently_disengaged_user_list: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :recently_disengaged_user_list
+        ]
       end
 
       it { should eq 'Inactive' }
@@ -2719,10 +2887,12 @@ RSpec.describe Query::Groups do
           adoption_lookback: 7,
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            events_not_triggered: true
-          }
-        ).map(&:symbolize_keys).first[:events_not_triggered]
+          include: { events_not_triggered: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :events_not_triggered
+        ]
       end
 
       it { should eq 'page_view,signed_up' }
@@ -2730,29 +2900,27 @@ RSpec.describe Query::Groups do
 
     describe 'recently_engaged_events' do
       let!(:user1) do
-        fixtures
-          .user('123', 3)
-          .calculations(profile, score: 0.2, score_change: 0.4)
+        fixtures.user('123', 3).calculations(
+          profile,
+          score: 0.2, score_change: 0.4
+        )
           .events_by_day(page_view: [0])
           .group(group)
           .profiles(profile)
       end
 
-      let!(:weights) do
-        profile.weights(
-          page_view: 1,
-          signed_up: 10
-        )
-      end
+      let!(:weights) { profile.weights(page_view: 1, signed_up: 10) }
 
       subject do
         factory.groups(
           group_id: group.id,
           profile_id: profile.id,
-          include: {
-            recently_engaged_events: true
-          }
-        ).map(&:symbolize_keys).first[:recently_engaged_events]
+          include: { recently_engaged_events: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :recently_engaged_events
+        ]
       end
 
       it { should eq 'page_view' }
@@ -2760,25 +2928,16 @@ RSpec.describe Query::Groups do
 
     describe 'most_engaging_events_not_used' do
       let!(:user1) do
-        fixtures
-          .user('123', 3)
-          .events_by_day(page_view: [0], signed_up: [-7])
+        fixtures.user('123', 3).events_by_day(page_view: [0], signed_up: [-7])
           .group(group)
           .profiles(profile)
       end
       let!(:user2) do
-        fixtures
-          .user('456', 2)
-          .events_by_day(page_view: [0], signed_up: [-1])
+        fixtures.user('456', 2).events_by_day(page_view: [0], signed_up: [-1])
           .group(another_group)
           .profiles(profile)
       end
-      let!(:weights) do
-        profile.weights(
-          page_view: 1,
-          signed_up: 10
-        )
-      end
+      let!(:weights) { profile.weights(page_view: 1, signed_up: 10) }
       let(:another_group) { fixtures.group('another') }
 
       subject do
@@ -2786,10 +2945,12 @@ RSpec.describe Query::Groups do
           group_id: group.id,
           lookback: score.lookback,
           profile_id: profile.id,
-          include: {
-            most_engaging_events_not_used: true
-          }
-        ).map(&:symbolize_keys).first[:most_engaging_events_not_used]
+          include: { most_engaging_events_not_used: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :most_engaging_events_not_used
+        ]
       end
 
       it { should eq 'signed_up' }
@@ -2797,25 +2958,18 @@ RSpec.describe Query::Groups do
 
     describe 'most_engaging_events_used' do
       let!(:user1) do
-        fixtures
-          .user('123', 3)
-          .events_by_day(example: [0])
-          .group(group)
+        fixtures.user('123', 3).events_by_day(example: [0]).group(group)
           .profiles(profile)
       end
       let!(:user2) do
-        fixtures
-          .user('456', 2)
-          .events_by_day(page_view: [0, -1], signed_up: [-1], example: [-7])
+        fixtures.user('456', 2).events_by_day(
+          page_view: [0, -1], signed_up: [-1], example: [-7]
+        )
           .group(another_group)
           .profiles(profile)
       end
       let!(:weights) do
-        profile.weights(
-          example: 10,
-          page_view: 1,
-          signed_up: 10
-        )
+        profile.weights(example: 10, page_view: 1, signed_up: 10)
       end
       let(:another_group) { fixtures.group('another') }
 
@@ -2824,10 +2978,12 @@ RSpec.describe Query::Groups do
           group_id: another_group.id,
           lookback: score.lookback,
           profile_id: profile.id,
-          include: {
-            most_engaging_events_used: true
-          }
-        ).map(&:symbolize_keys).first[:most_engaging_events_used]
+          include: { most_engaging_events_used: true }
+        )
+          .map(&:symbolize_keys)
+          .first[
+          :most_engaging_events_used
+        ]
       end
 
       it { should eq 'signed_up,page_view' }
@@ -2836,22 +2992,16 @@ RSpec.describe Query::Groups do
 
   describe 'score_change_percentage_7d' do
     let!(:group) do
-      fixtures
-        .group('test')
-        .calculations(profile, score: 0.3)
+      fixtures.group('test').calculations(profile, score: 0.3)
         .calculations_over_time(profile, { days_ago: -7, score: 0.2 })
     end
-    let!(:user) do
-      fixtures.user('1').group(group).profiles(profile)
-    end
+    let!(:user) { fixtures.user('1').group(group).profiles(profile) }
 
     subject do
       factory.groups(
-        profile_id: profile.id,
-        include: {
-          score_change_percentage_7d: true
-        }
-      ).all
+        profile_id: profile.id, include: { score_change_percentage_7d: true }
+      )
+        .all
     end
 
     it { should eq [{ 'score_change_percentage_7d' => 0.5000000372529024 }] }
@@ -2859,22 +3009,16 @@ RSpec.describe Query::Groups do
 
   describe 'score_change_percentage_30d' do
     let!(:group) do
-      fixtures
-        .group('test')
-        .calculations(profile, score: 0.3)
+      fixtures.group('test').calculations(profile, score: 0.3)
         .calculations_over_time(profile, { days_ago: -30, score: 0.2 })
     end
-    let!(:user) do
-      fixtures.user('1').group(group).profiles(profile)
-    end
+    let!(:user) { fixtures.user('1').group(group).profiles(profile) }
 
     subject do
       factory.groups(
-        profile_id: profile.id,
-        include: {
-          score_change_percentage_30d: true
-        }
-      ).all
+        profile_id: profile.id, include: { score_change_percentage_30d: true }
+      )
+        .all
     end
 
     it { should eq [{ 'score_change_percentage_30d' => 0.5000000372529024 }] }
@@ -2882,18 +3026,17 @@ RSpec.describe Query::Groups do
 
   describe 'event_usage_decreased' do
     let!(:group) do
-      fixtures
-        .group('test')
-        .calculations(profile, event_usage_decreased: 'page_view,visited_site')
+      fixtures.group('test').calculations(
+        profile,
+        event_usage_decreased: 'page_view,visited_site'
+      )
     end
 
     subject do
       factory.groups(
-        profile_id: profile.id,
-        include: {
-          event_usage_decreased: true
-        }
-      ).all
+        profile_id: profile.id, include: { event_usage_decreased: true }
+      )
+        .all
     end
 
     it { should eq [{ 'event_usage_decreased' => 'page_view,visited_site' }] }
@@ -2901,61 +3044,47 @@ RSpec.describe Query::Groups do
 
   describe 'event_usage_increased' do
     let!(:group) do
-      fixtures
-        .group('test')
-        .calculations(profile, event_usage_increased: 'page_view,visited_site')
+      fixtures.group('test').calculations(
+        profile,
+        event_usage_increased: 'page_view,visited_site'
+      )
     end
 
     subject do
       factory.groups(
-        profile_id: profile.id,
-        include: {
-          event_usage_increased: true
-        }
-      ).all
+        profile_id: profile.id, include: { event_usage_increased: true }
+      )
+        .all
     end
 
     it { should eq [{ 'event_usage_increased' => 'page_view,visited_site' }] }
   end
 
   describe '#display_name' do
-    let!(:group) do
-      fixtures.group('test')
-    end
+    let!(:group) { fixtures.group('test') }
 
     subject do
       factory.groups(
         name_trait: :name,
         name_trait_scope: :group,
-        include: {
-          display_name: true
-        }
-      ).first
+        include: { display_name: true }
+      )
+        .first
     end
 
     it { should eq({ 'display_name' => 'No Name (test)' }) }
 
     describe 'when a name trait is present' do
-      let!(:group) do
-        fixtures.group('test').traits(name: 'Example')
-      end
+      let!(:group) { fixtures.group('test').traits(name: 'Example') }
 
       it { should eq({ 'display_name' => 'Example' }) }
     end
   end
 
   describe '#account_owner_name' do
-    let!(:group) do
-      fixtures.group('test')
-    end
+    let!(:group) { fixtures.group('test') }
 
-    subject do
-      factory.groups(
-        include: {
-          account_owner_name: true
-        }
-      ).first
-    end
+    subject { factory.groups(include: { account_owner_name: true }).first }
 
     it { should eq({ 'account_owner_name' => 'Not Set' }) }
 
@@ -2975,10 +3104,9 @@ RSpec.describe Query::Groups do
       subject do
         factory.groups(
           account_owner_name_trait: :hubspot_owner_name,
-          include: {
-            account_owner_name: true
-          }
-        ).first
+          include: { account_owner_name: true }
+        )
+          .first
       end
 
       it { should eq({ 'account_owner_name' => 'Example' }) }

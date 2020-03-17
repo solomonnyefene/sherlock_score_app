@@ -78,84 +78,67 @@ module Query
         #
         # Factory for activations
         activation_factory: nil,
-
         # Array of valid completed activation steps to filter groups [0, 1, 2...]
         activation_filter: nil,
-
         # Only include active groups (with at least one active user)
         active: false,
-
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
-
         # Only include groups that did the specified event, over the specified lookback.
         # Event occurrences from today are excluded if lookback > 0. If lookback is nil, all
         # event occurrences are considered
         event_id: nil,
         event_lookback: nil,
-
         # Only include the following group(s). The value can be a single group ID or array of group IDs
         group_id: nil,
-
         # Whether to secondary sort by group ID
         implicit_sort: true,
-
         # Optional pagination options
-        limit: nil, offset: nil,
-
+        limit: nil,
+        offset: nil,
         # Lookback used to calculate the frequency. Should be the score lookback.
         lookback: nil,
-
         # Match groups with a tracking ID or name that matches this search term
         matches: nil,
-
         # The trait to use when determining the group's name
         name_trait: nil,
-        name_trait_scope: nil, # user/group
-
+        name_trait_scope: nil,
+        # user/group
         # Only include new groups (where all *profile* users are new)
         new: false,
-
         # Optional field to order by
-        order_by: nil, desc: true,
-
+        order_by: nil,
+        desc: true,
         # Whether to filter out groups that aren't part of the profile. A group is part of the
         # profile if it has at least one non-blacklisted user that's part of the profile. If this
         # is false, groups outside the profile are included but have NULL scores
         profile_only: false,
-
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
-
         # Whether to omit blacklisted users/groups
-        respect_blacklist: true, # takes precedence over the following two flags
+        respect_blacklist: true,
+        # takes precedence over the following two flags
         respect_user_blacklist: true,
         respect_group_blacklist: true,
-
         score_changed: false,
-
         # Only include groups that are part of this segment
         segment_id: nil,
-
         # Only include groups that are present in the specified semijoin query
         # FIXME: accept a filter instance, rather than raw subquery
-        semijoin: nil, semijoin_args: nil,
-
+        semijoin: nil,
+        semijoin_args: nil,
         # Segmentation breakdown
         segmentation_trait_id: nil,
         segmentation_trait_value_id: nil,
         segmentation_limit: 9,
-
-        # Fields to include in the output
         include: {
+          # Fields to include in the output
           # A boolean column for each activation step (e.g.
           # activation_step_0, activation_step_1, ..., activation_step_N)
           # indicating whether the group has completed the step
           activation_steps: false,
-
           # The amount of activation steps the group has completed
           activation_total: false,
-
           # A ratio indicating how many activation steps the group has completed [0.0, 1.0]
           activation_rate: false,
           active: false,
@@ -180,12 +163,10 @@ module Query
           recently_scored_events: false,
           score: false,
           score_change: false,
-
           # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
           score_change_1d: false,
           score_change_7d: false,
           score_change_30d: false,
-
           score_last_period: false,
           score_trend_intercept_30d: false,
           score_trend_intercept_7d: false,
@@ -216,28 +197,40 @@ module Query
 
       if include?(:account_owner_name)
         raise 'missing account owner name trait' unless account_owner_name_trait
-        raise 'missing account owner name trait scope' unless account_owner_name_trait_scope
-        raise 'invalid account owner name trait scope' unless %i[user group].include?(account_owner_name_trait_scope)
+        unless account_owner_name_trait_scope
+          raise 'missing account owner name trait scope'
+        end
+        unless %i[user group].include?(account_owner_name_trait_scope)
+          raise 'invalid account owner name trait scope'
+        end
       end
 
       if include?(:recently_scored_events, :adoption_rate_recent)
-        raise 'an adoption rate lookback is required' unless @options[:adoption_lookback]
+        unless @options[:adoption_lookback]
+          raise 'an adoption rate lookback is required'
+        end
       end
 
       if requires_activation
-        raise 'an activation factory is required' unless @options[:activation_factory]
+        unless @options[:activation_factory]
+          raise 'an activation factory is required'
+        end
       end
 
       if @options[:traits]
-        raise 'invalid trait IDs' unless @options[:traits].all? do |t|
-                                           t.to_i.positive?
-                                         rescue StandardError
-                                           false
-                                         end
+        unless @options[:traits].all? do |t|
+                 t.to_i.positive?
+               rescue StandardError
+                 false
+               end
+          raise 'invalid trait IDs'
+        end
       end
 
       order_by = @options[:order_by]
-      raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
+      if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
+        raise 'invalid order by field'
+      end
 
       if requires_lookback?
         raise 'a lookback is required' unless @options[:lookback]
@@ -246,7 +239,10 @@ module Query
       raise 'a group ID is required' if requires_group_id?
 
       if filter_by_segmentation?
-        raise 'trait and trait value ids required' unless @options[:segmentation_trait_id] && @options[:segmentation_trait_value_id]
+        unless @options[:segmentation_trait_id] &&
+                 @options[:segmentation_trait_value_id]
+          raise 'trait and trait value ids required'
+        end
       end
     end
 
@@ -256,56 +252,111 @@ module Query
       select << 'groups.tracking_id' if include?(:tracking_id)
 
       select << "#{name_field} AS name" if include?(:name)
-      select << "COALESCE(#{name_field}, CONCAT('No Name (', groups.tracking_id, ')')) AS display_name" if include?(:display_name)
+      if include?(:display_name)
+        select <<
+          "COALESCE(#{
+            name_field
+          }, CONCAT('No Name (', groups.tracking_id, ')')) AS display_name"
+      end
 
       select << "(#{active?}) AS active" if include?(:active)
 
-      select << 'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users' if include?(:total_users)
-      select << 'CAST(IFNULL(user_summary.new_users, 0) AS UNSIGNED) AS new_users' if include?(:new_users)
-      select << 'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users' if include?(:profile_users)
-      select << 'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users' if include?(:active_users)
-      select << 'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday' if include?(:active_users_yesterday)
-      select << 'CAST(IFNULL(user_summary.active_users_last_period, 0) AS UNSIGNED) AS active_users_last_period' if include?(:active_users_last_period)
+      if include?(:total_users)
+        select <<
+          'CAST(IFNULL(user_summary.total_users, 0) AS UNSIGNED) AS total_users'
+      end
+      if include?(:new_users)
+        select <<
+          'CAST(IFNULL(user_summary.new_users, 0) AS UNSIGNED) AS new_users'
+      end
+      if include?(:profile_users)
+        select <<
+          'CAST(IFNULL(user_summary.profile_users, 0) AS UNSIGNED) AS profile_users'
+      end
+      if include?(:active_users)
+        select <<
+          'CAST(IFNULL(user_summary.active_users, 0) AS UNSIGNED) AS active_users'
+      end
+      if include?(:active_users_yesterday)
+        select <<
+          'CAST(IFNULL(user_summary.active_users_yesterday, 0) AS UNSIGNED) AS active_users_yesterday'
+      end
+      if include?(:active_users_last_period)
+        select <<
+          'CAST(IFNULL(user_summary.active_users_last_period, 0) AS UNSIGNED) AS active_users_last_period'
+      end
 
       # FIXME: are these correct? or should they be compared to total_users?
       if include?(:active_user_percentage)
-        select << "IFNULL(user_summary.active_users / user_summary.profile_users, 0.0) AS active_user_percentage"
+        select <<
+          'IFNULL(user_summary.active_users / user_summary.profile_users, 0.0) AS active_user_percentage'
       end
       if include?(:active_user_percentage_yesterday)
-        select << "IFNULL(user_summary.active_users_yesterday / user_summary.profile_users, 0.0) AS active_user_percentage_yesterday"
+        select <<
+          'IFNULL(user_summary.active_users_yesterday / user_summary.profile_users, 0.0) AS active_user_percentage_yesterday'
       end
       if include?(:active_user_percentage_last_period)
-        select << "IFNULL(user_summary.active_users_last_period / user_summary.profile_users, 0.0) AS active_user_percentage_last_period"
+        select <<
+          'IFNULL(user_summary.active_users_last_period / user_summary.profile_users, 0.0) AS active_user_percentage_last_period'
       end
 
-      select << 'IFNULL(group_calculations.score, 0.0) AS score' if include?(:score)
-      select << 'IFNULL(group_calculations.score_yesterday, 0.0) AS score_yesterday' if include?(:score_yesterday)
-      select << 'IFNULL(group_calculations.score_last_period, 0.0) AS score_last_period' if include?(:score_last_period)
-      select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change' if include?(:score_change)
+      if include?(:score)
+        select << 'IFNULL(group_calculations.score, 0.0) AS score'
+      end
+      if include?(:score_yesterday)
+        select <<
+          'IFNULL(group_calculations.score_yesterday, 0.0) AS score_yesterday'
+      end
+      if include?(:score_last_period)
+        select <<
+          'IFNULL(group_calculations.score_last_period, 0.0) AS score_last_period'
+      end
+      if include?(:score_change)
+        select << 'IFNULL(group_calculations.score_change, 0.0) AS score_change'
+      end
 
-      select << 'group_calculations.score_trend_slope_7d' if include?(:score_trend_slope_7d)
-      select << 'group_calculations.score_trend_slope_30d' if include?(:score_trend_slope_30d)
-      select << 'group_calculations.score_trend_intercept_7d' if include?(:score_trend_intercept_7d)
-      select << 'group_calculations.score_trend_intercept_30d' if include?(:score_trend_intercept_30d)
+      if include?(:score_trend_slope_7d)
+        select << 'group_calculations.score_trend_slope_7d'
+      end
+      if include?(:score_trend_slope_30d)
+        select << 'group_calculations.score_trend_slope_30d'
+      end
+      if include?(:score_trend_intercept_7d)
+        select << 'group_calculations.score_trend_intercept_7d'
+      end
+      if include?(:score_trend_intercept_30d)
+        select << 'group_calculations.score_trend_intercept_30d'
+      end
 
       if include?(:score_change_1d)
-        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
+        select <<
+          'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
       end
       if include?(:score_change_7d)
-        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
+        select <<
+          'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
       end
       if include?(:score_change_30d)
-        select << 'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
+        select <<
+          'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0) AS score_change_30d'
       end
-      select << score_change_percentage_7d if include?(:score_change_percentage_7d)
-      select << score_change_percentage_30d if include?(:score_change_percentage_30d)
+      if include?(:score_change_percentage_7d)
+        select << score_change_percentage_7d
+      end
+      if include?(:score_change_percentage_30d)
+        select << score_change_percentage_30d
+      end
 
       if include?(:first_seen)
-        select << "IFNULL(#{tenure('created_at_trait.value')}, user_summary.first_seen) AS first_seen"
+        select <<
+          "IFNULL(#{
+            tenure('created_at_trait.value')
+          }, user_summary.first_seen) AS first_seen"
       end
 
       if include?(:last_seen)
-        select << %(
+        select <<
+          "
           DATE(
             CONVERT_TZ(
               FROM_UNIXTIME(group_calculations.last_seen * 86400),
@@ -313,56 +364,69 @@ module Query
               '+00:00'
             )
           ) AS last_seen
-        )
+        "
       end
 
       if include?(:last_seen_days_ago)
-        select << "(#{today} - group_calculations.last_seen) AS last_seen_days_ago"
+        select <<
+          "(#{today} - group_calculations.last_seen) AS last_seen_days_ago"
       end
 
       select << 'group_segments.segments' if include?(:segments)
 
       if include?(:event_count) && @options[:event_id]
-        select << 'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
+        select <<
+          'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
       end
 
       if include?(:scoring_profile_events)
         @args << @options[:profile_id]
-        select << '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
+        select <<
+          '(SELECT COUNT(*) FROM event_weights WHERE profile_id = ?) AS scoring_profile_events'
       end
 
       if include?(:overall_scored_events)
-        select << 'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
+        select <<
+          'CAST(IFNULL(overall_scored_events.count, 0) AS UNSIGNED) AS overall_scored_events'
       end
 
       if include?(:recently_scored_events)
-        select << 'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
+        select <<
+          'CAST(IFNULL(recently_scored_events.count, 0) AS UNSIGNED) AS recently_scored_events'
       end
 
       if include?(:adoption_rate_recent)
         @args << @options[:profile_id]
-        select << %(
+        select <<
+          '
           IFNULL(
             recently_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
             0.0
           ) AS adoption_rate_recent
-        )
+        '
       end
 
       if include?(:adoption_rate_overall)
         @args << @options[:profile_id]
-        select << %(
+        select <<
+          '
           IFNULL(
             overall_scored_events.count / (SELECT COUNT(*) FROM event_weights WHERE profile_id = ?),
             0.0
           ) AS adoption_rate_overall
-        )
+        '
       end
 
-      select << '(blacklisted_groups.group_id IS NOT NULL) AS blacklisted' if include?(:blacklisted)
+      if include?(:blacklisted)
+        select << '(blacklisted_groups.group_id IS NOT NULL) AS blacklisted'
+      end
 
       if include?(:activation_steps)
-        select.concat(activation_steps.each_with_index.map { |step, i| "(#{step}) AS activation_step_#{i}" })
+        select.concat(
+          activation_steps.each_with_index.map do |step, i|
+            "(#{step}) AS activation_step_#{i}"
+          end
+        )
       end
 
       if include?(:activation_total)
@@ -370,23 +434,29 @@ module Query
       end
 
       if include?(:activation_rate)
-        select << if activation
-                    "ROUND((#{completed_steps}) / #{activation_steps.length}, 2) AS activation_rate"
-                  else
-                    "0.0 AS activation_rate"
-                  end
+        select <<
+          if activation
+            "ROUND((#{completed_steps}) / #{
+              activation_steps.length
+            }, 2) AS activation_rate"
+          else
+            '0.0 AS activation_rate'
+          end
       end
 
       if include?(:incomplete_steps) && activation
-        select << %|
+        select <<
+          "
           CONCAT_WS(
             ',',
-            #{activation_steps.each_with_index.map do |step, index|
-                step_type = activation.steps[index]['type']
-                "IF(#{step}, null, '#{activation.steps[index][step_type]}')"
-              end.join(', ')}
+            #{
+            activation_steps.each_with_index.map do |step, index|
+              step_type = activation.steps[index]['type']
+              "IF(#{step}, null, '#{activation.steps[index][step_type]}')"
+            end.join(', ')
+          }
           ) AS incomplete_steps
-        |
+        "
       end
 
       @options[:traits]&.each do |trait|
@@ -394,26 +464,35 @@ module Query
       end
 
       if include?(:frequency)
-        select << "CONCAT(IFNULL(days_active, 0), '/#{@options[:lookback]}') AS frequency"
+        select <<
+          "CONCAT(IFNULL(days_active, 0), '/#{
+            @options[:lookback]
+          }') AS frequency"
       end
 
-      if include?(:frequency_raw)
-        select << "days_active AS frequency_raw"
-      end
+      select << 'days_active AS frequency_raw' if include?(:frequency_raw)
 
-      select << "profile_ids" if include?(:profile_list)
+      select << 'profile_ids' if include?(:profile_list)
       select << last_active_user_name if include?(:last_active_user_name)
       select << 'top_events_90_days' if include?(:top_events_90_days)
       select << top_events_all_time if include?(:top_events_all_time)
       select << most_engaged_user_name if include?(:most_engaged_user_name)
       select << newly_active_user_list if include?(:newly_active_user_list)
       select << newly_inactive_user_list if include?(:newly_inactive_user_list)
-      select << recently_engaged_user_list if include?(:recently_engaged_user_list)
-      select << recently_disengaged_user_list if include?(:recently_disengaged_user_list)
+      if include?(:recently_engaged_user_list)
+        select << recently_engaged_user_list
+      end
+      if include?(:recently_disengaged_user_list)
+        select << recently_disengaged_user_list
+      end
       select << events_not_triggered if include?(:events_not_triggered)
       select << recently_engaged_events if include?(:recently_engaged_events)
-      select << 'most_engaging_events_not_used' if include?(:most_engaging_events_not_used)
-      select << 'most_engaging_events_used' if include?(:most_engaging_events_used)
+      if include?(:most_engaging_events_not_used)
+        select << 'most_engaging_events_not_used'
+      end
+      if include?(:most_engaging_events_used)
+        select << 'most_engaging_events_used'
+      end
       select << 'event_usage_decreased' if include?(:event_usage_decreased)
       select << 'event_usage_increased' if include?(:event_usage_increased)
       select << url if include?(:url)
@@ -431,65 +510,92 @@ module Query
 
       if options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS)
         @args << @options[:profile_id]
-        joins << %(
+        joins <<
+          '
           LEFT JOIN group_calculations
             ON group_calculations.group_id = groups.id
            AND group_calculations.profile_id = ?
-        )
+        '
       end
 
-      if include?(*FIELDS_THAT_NEED_USERS) || options?(:profile_only) || user_scoped_name?
-        user_summary = UserSummary.new(
-          activation_factory: @options[:activation_factory],
-          group_by: :group_id,
-          group_id: @options[:group_id],
-          profile_id: @options[:profile_id],
-          profile_only: @options[:profile_only],
-          respect_blacklist: @options[:respect_blacklist],
-          respect_group_blacklist: false, # handled elsewhere
-          respect_user_blacklist: @options[:respect_user_blacklist],
-          timezone: @options[:timezone],
-          user_name_trait: @options[:name_trait],
-          include: {
-            active_users: include?(:active_users, :active_user_percentage),
-            active_users_last_period: include?(:active_users_last_period, :active_user_percentage_last_period),
-            active_users_yesterday: include?(:active_users_yesterday, :active_user_percentage_yesterday),
-            first_seen: include?(:first_seen),
-            name: user_scoped_name? && (include?(:name) || @options[:matches]),
-            new_users: include?(:new_users) || @options[:new],
-            profile_users: include?(:profile_users) || options?(:profile_only, :new),
-            total_users: include?(:total_users)
-          }
-        )
+      if include?(*FIELDS_THAT_NEED_USERS) || options?(:profile_only) ||
+           user_scoped_name?
+        user_summary =
+          UserSummary.new(
+            activation_factory: @options[:activation_factory],
+            group_by: :group_id,
+            group_id: @options[:group_id],
+            profile_id: @options[:profile_id],
+            profile_only: @options[:profile_only],
+            respect_blacklist: @options[:respect_blacklist],
+            respect_group_blacklist: false,
+            respect_user_blacklist:
+              # handled elsewhere
+              @options[
+                :respect_user_blacklist
+              ],
+            timezone: @options[:timezone],
+            user_name_trait: @options[:name_trait],
+            include: {
+              active_users: include?(:active_users, :active_user_percentage),
+              active_users_last_period:
+                include?(
+                  :active_users_last_period,
+                  :active_user_percentage_last_period
+                ),
+              active_users_yesterday:
+                include?(
+                  :active_users_yesterday,
+                  :active_user_percentage_yesterday
+                ),
+              first_seen: include?(:first_seen),
+              name:
+                user_scoped_name? && (include?(:name) || @options[:matches]),
+              new_users: include?(:new_users) || @options[:new],
+              profile_users:
+                include?(:profile_users) || options?(:profile_only, :new),
+              total_users: include?(:total_users)
+            }
+          )
 
         @args.concat(user_summary.args)
-        joins << "LEFT JOIN (#{user_summary.sql}) user_summary ON user_summary.group_id = groups.id"
+        joins <<
+          "LEFT JOIN (#{
+            user_summary.sql
+          }) user_summary ON user_summary.group_id = groups.id"
       end
 
       if include?(:segments)
         @args << @options[:profile_id]
-        joins << %(
+        joins <<
+          "
           LEFT JOIN (
             SELECT group_id, GROUP_CONCAT(segment_id) AS segments
             FROM segment_current_groups
             WHERE profile_id = ?
-              #{inline_group_filter}
+              #{
+            inline_group_filter
+          }
             GROUP BY 1
           ) group_segments ON group_segments.group_id = groups.id
-        )
+        "
       end
 
       if include?(:score_change_1d)
-        joins << calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
+        joins <<
+          calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
       end
       if include?(:score_change_7d, :score_change_percentage_7d)
-        joins << calculations_over_time_join(:group, 7, as: :calculations_7d_ago)
+        joins <<
+          calculations_over_time_join(:group, 7, as: :calculations_7d_ago)
       end
       if include?(:score_change_30d, :score_change_percentage_30d)
-        joins << calculations_over_time_join(:group, 30, as: :calculations_30d_ago)
+        joins <<
+          calculations_over_time_join(:group, 30, as: :calculations_30d_ago)
       end
 
-      if (include?(:display_name, :name) || @options[:matches]) && !user_scoped_name?
+      if (include?(:display_name, :name) || @options[:matches]) &&
+           !user_scoped_name?
         joins << trait_join(:group, @options[:name_trait], as: :name_trait)
       end
 
@@ -504,68 +610,94 @@ module Query
         event_lookback = @options[:event_lookback].to_i
 
         @args << event_lookback if event_lookback
-        joins << %(
+        joins <<
+          "
           LEFT JOIN (
             SELECT group_id, SUM(count) AS count
-            FROM user_event_counts_#{event_lookback ? 'by_day' : 'all_time'}
+            FROM user_event_counts_#{
+            event_lookback ? 'by_day' : 'all_time'
+          }
             INNER JOIN user_groups USING (user_id)
             INNER JOIN profile_users USING (user_id)
             WHERE profile_id = ?
               AND event_id = ?
-              #{"AND days_since_epoch >= #{today} - ?" if event_lookback}
+              #{
+            "AND days_since_epoch >= #{today} - ?" if event_lookback
+          }
               #{inline_group_filter}
-              #{inline_user_blacklist_antijoin}
+              #{
+            inline_user_blacklist_antijoin
+          }
             GROUP BY 1
           ) event_count ON event_count.group_id = groups.id
-        )
+        "
       end
 
       if include?(:overall_scored_events, :adoption_rate_overall)
         @args << @options[:profile_id]
-        joins << %(
+        joins <<
+          "
           LEFT JOIN (
             SELECT group_id, COUNT(DISTINCT event_id) AS count
             FROM user_event_counts_all_time
             INNER JOIN event_weights USING (event_id)
             INNER JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              #{inline_group_filter}
-              #{inline_user_blacklist_antijoin}
+              #{
+            inline_group_filter
+          }
+              #{
+            inline_user_blacklist_antijoin
+          }
             GROUP BY 1
           ) overall_scored_events ON overall_scored_events.group_id = groups.id
-        )
+        "
       end
 
       if include?(:recently_scored_events, :adoption_rate_recent)
         @args << @options[:profile_id]
         @args << @options[:adoption_lookback]
-        joins << %(
+        joins <<
+          "
           LEFT JOIN (
             SELECT group_id, COUNT(DISTINCT event_id) AS count
             FROM user_event_counts_by_day
             INNER JOIN event_weights USING (event_id)
             INNER JOIN user_groups USING (user_id)
             WHERE profile_id = ?
-              AND days_since_epoch >= #{today} - ?
+              AND days_since_epoch >= #{
+            today
+          } - ?
               #{inline_group_filter}
-              #{inline_user_blacklist_antijoin}
+              #{
+            inline_user_blacklist_antijoin
+          }
             GROUP BY 1
           ) recently_scored_events ON recently_scored_events.group_id = groups.id
-        )
+        "
       end
 
-      if (@options[:respect_blacklist] && @options[:respect_group_blacklist]) || include?(:blacklisted)
-        joins << "LEFT JOIN (#{blacklisted_groups}) blacklisted_groups ON blacklisted_groups.group_id = groups.id"
+      if (@options[:respect_blacklist] && @options[:respect_group_blacklist]) ||
+           include?(:blacklisted)
+        joins <<
+          "LEFT JOIN (#{
+            blacklisted_groups
+          }) blacklisted_groups ON blacklisted_groups.group_id = groups.id"
       end
 
       if requires_activation && activation
         activation.step_filters.each_with_index do |filter_tree, i|
           @args.concat(filter_tree.args)
-          joins << %(
+          joins <<
+            "
             LEFT JOIN (
-              #{filter_tree.sql}
-            ) activation_step_#{i} ON activation_step_#{i}.group_id = groups.id
-          )
+              #{
+              filter_tree.sql
+            }
+            ) activation_step_#{i} ON activation_step_#{
+              i
+            }.group_id = groups.id
+          "
         end
       end
 
@@ -579,12 +711,22 @@ module Query
       joins << last_active_user_name_join if include?(:last_active_user_name)
       joins << most_engaged_user_name_join if include?(:most_engaged_user_name)
       joins << newly_active_user_list_join if include?(:newly_active_user_list)
-      joins << newly_inactive_user_list_join if include?(:newly_inactive_user_list)
-      joins << recently_engaged_user_list_join if include?(:recently_engaged_user_list)
-      joins << recently_disengaged_user_list_join if include?(:recently_disengaged_user_list)
-      joins << recently_engaged_events_join if include?(:recently_engaged_events)
+      if include?(:newly_inactive_user_list)
+        joins << newly_inactive_user_list_join
+      end
+      if include?(:recently_engaged_user_list)
+        joins << recently_engaged_user_list_join
+      end
+      if include?(:recently_disengaged_user_list)
+        joins << recently_disengaged_user_list_join
+      end
+      if include?(:recently_engaged_events)
+        joins << recently_engaged_events_join
+      end
       joins << most_engaging_events_used if include?(:most_engaging_events_used)
-      joins << most_engaging_events_not_used if include?(:most_engaging_events_not_used)
+      if include?(:most_engaging_events_not_used)
+        joins << most_engaging_events_not_used
+      end
       joins << account_owner_name_trait_join if include?(:account_owner_name)
 
       joins
@@ -598,15 +740,17 @@ module Query
       if @options[:segment_id]
         @args << @options[:segment_id]
         @args << @options[:profile_id]
-        where << 'groups.id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = ? AND profile_id = ?)'
+        where <<
+          'groups.id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = ? AND profile_id = ?)'
       end
 
       if @options[:matches]
         fields = %w[groups.tracking_id] + [name_field]
-        clauses = fields.map do |field|
-          @args << @options[:matches]
-          "LOWER(#{field}) LIKE LOWER(CONCAT('%', ?, '%'))"
-        end
+        clauses =
+          fields.map do |field|
+            @args << @options[:matches]
+            "LOWER(#{field}) LIKE LOWER(CONCAT('%', ?, '%'))"
+          end
 
         where << "(#{clauses.join(' OR ')})"
       end
@@ -635,16 +779,22 @@ module Query
       where << where_steps_exclude if @options[:steps_exclude]&.any?
 
       if @options[:activation_filter]
-        where << "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')}) IN (#{@options[:activation_filter].join(',')})"
+        where <<
+          "(#{
+            activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(
+              ' + '
+            )
+          }) IN (#{@options[:activation_filter].join(',')})"
       end
 
       if filter_by_segmentation?
-        if @options[:segmentation_trait_value_id] == "0"
+        if @options[:segmentation_trait_value_id] == '0'
           @args << @options[:segmentation_trait_id]
           @args << @options[:segmentation_trait_id]
           @args << @options[:segmentation_limit]
 
-          where << %[
+          where <<
+            '
             groups.id IN (
               SELECT group_id
               FROM group_trait_values
@@ -663,18 +813,19 @@ module Query
                 ) AS top_groups
               )
             )
-          ]
+          '
         else
           @args << @options[:segmentation_trait_value_id]
           @args << @options[:segmentation_trait_id]
 
-          where << %[
+          where <<
+            '
             groups.id IN (
               SELECT group_trait_values.group_id
               FROM group_traits
               INNER JOIN group_trait_values ON group_trait_values.last_value_id = ? AND group_trait_values.trait_id = ?
             )
-          ]
+          '
         end
       end
 
@@ -685,11 +836,9 @@ module Query
       order = []
 
       field = @options[:order_by]
-      if field
-        order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
-      end
+      order << "#{field} #{@options[:desc] ? 'DESC' : ''}" if field
 
-      order << ['groups.id'] if @options[:implicit_sort] && !single_group?
+      order << %w[groups.id] if @options[:implicit_sort] && !single_group?
       order
     end
 
@@ -708,7 +857,11 @@ module Query
     end
 
     def account_owner_name_trait_join
-      trait_join(account_owner_name_trait_scope, account_owner_name_trait, as: :account_owner_name_trait)
+      trait_join(
+        account_owner_name_trait_scope,
+        account_owner_name_trait,
+        as: :account_owner_name_trait
+      )
     end
 
     def events_not_triggered
@@ -716,26 +869,31 @@ module Query
     end
 
     def most_engaging_events_not_used
-      query = MostEngagingEvents.new(
-        lookback: @options[:lookback],
-        not_used: true,
-        profile_id: @options[:profile_id]
-      )
+      query =
+        MostEngagingEvents.new(
+          lookback: @options[:lookback],
+          not_used: true,
+          profile_id: @options[:profile_id]
+        )
       sql = query.sql
       @args.concat(query.args)
-      %[LEFT JOIN (#{sql}) most_engaging_events_not_used
-        ON most_engaging_events_not_used.group_id = groups.id]
+      "LEFT JOIN (#{
+        sql
+      }) most_engaging_events_not_used
+        ON most_engaging_events_not_used.group_id = groups.id"
     end
 
     def most_engaging_events_used
-      query = MostEngagingEvents.new(
-        lookback: @options[:lookback],
-        profile_id: @options[:profile_id]
-      )
+      query =
+        MostEngagingEvents.new(
+          lookback: @options[:lookback], profile_id: @options[:profile_id]
+        )
       sql = query.sql
       @args.concat(query.args)
-      %[LEFT JOIN (#{sql}) most_engaging_events
-        ON most_engaging_events.group_id = groups.id]
+      "LEFT JOIN (#{
+        sql
+      }) most_engaging_events
+        ON most_engaging_events.group_id = groups.id"
     end
 
     def recently_engaged_user_list
@@ -743,29 +901,29 @@ module Query
     end
 
     def recently_engaged_user_list_join
-      users = Users.new(
-        limit: 3,
-        order_by: :score_change,
-        profile_id: @options[:profile_id],
-        recently_engaged: true,
-        timezone: @options[:timezone],
-        include: {
-          email: true,
-          group_id: true,
-          name: true,
-          score_change: true
-        }
-      )
+      users =
+        Users.new(
+          limit: 3,
+          order_by: :score_change,
+          profile_id: @options[:profile_id],
+          recently_engaged: true,
+          timezone: @options[:timezone],
+          include: {
+            email: true, group_id: true, name: true, score_change: true
+          }
+        )
 
       @args.concat(users.args)
-      %[LEFT JOIN (
+      "LEFT JOIN (
           SELECT
             GROUP_CONCAT(
               IF(name IS NULL OR name = '', email, name) ORDER BY score_change DESC
             ) recently_engaged_user_list, group_id
-          FROM (#{users.sql}) u
+          FROM (#{
+        users.sql
+      }) u
           GROUP BY group_id
-        ) recently_engaged_users_by_group ON recently_engaged_users_by_group.group_id = groups.id]
+        ) recently_engaged_users_by_group ON recently_engaged_users_by_group.group_id = groups.id"
     end
 
     def recently_disengaged_user_list
@@ -773,30 +931,30 @@ module Query
     end
 
     def recently_disengaged_user_list_join
-      users = Users.new(
-        limit: 3,
-        desc: false,
-        order_by: :score_change,
-        profile_id: @options[:profile_id],
-        recently_disengaged: true,
-        timezone: @options[:timezone],
-        include: {
-          email: true,
-          group_id: true,
-          name: true,
-          score_change: true
-        }
-      )
+      users =
+        Users.new(
+          limit: 3,
+          desc: false,
+          order_by: :score_change,
+          profile_id: @options[:profile_id],
+          recently_disengaged: true,
+          timezone: @options[:timezone],
+          include: {
+            email: true, group_id: true, name: true, score_change: true
+          }
+        )
 
       @args.concat(users.args)
-      %[LEFT JOIN (
+      "LEFT JOIN (
           SELECT
             GROUP_CONCAT(
               IF(name IS NULL OR name = '', email, name) ORDER BY score_change DESC
             ) recently_disengaged_user_list, group_id
-          FROM (#{users.sql}) u
+          FROM (#{
+        users.sql
+      }) u
           GROUP BY group_id
-        ) recently_disengaged_users_by_group ON recently_disengaged_users_by_group.group_id = groups.id]
+        ) recently_disengaged_users_by_group ON recently_disengaged_users_by_group.group_id = groups.id"
     end
 
     def newly_active_user_list
@@ -804,23 +962,22 @@ module Query
     end
 
     def newly_active_user_list_join
-      users = Users.new(
-        newly_active: true,
-        profile_id: @options[:profile_id],
-        timezone: @options[:timezone],
-        include: {
-          group_id: true,
-          email: true,
-          name: true
-        }
-      )
+      users =
+        Users.new(
+          newly_active: true,
+          profile_id: @options[:profile_id],
+          timezone: @options[:timezone],
+          include: { group_id: true, email: true, name: true }
+        )
 
       @args.concat(users.args)
-      %[LEFT JOIN (
+      "LEFT JOIN (
           SELECT GROUP_CONCAT(IF(name IS NULL OR name = '', email, name)) newly_active_user_list, group_id
-          FROM (#{users.sql}) u
+          FROM (#{
+        users.sql
+      }) u
           GROUP BY group_id
-        ) newly_active_users_by_group ON newly_active_users_by_group.group_id = groups.id]
+        ) newly_active_users_by_group ON newly_active_users_by_group.group_id = groups.id"
     end
 
     def newly_inactive_user_list
@@ -828,23 +985,22 @@ module Query
     end
 
     def newly_inactive_user_list_join
-      users = Users.new(
-        newly_inactive: true,
-        profile_id: @options[:profile_id],
-        timezone: @options[:timezone],
-        include: {
-          group_id: true,
-          email: true,
-          name: true
-        }
-      )
+      users =
+        Users.new(
+          newly_inactive: true,
+          profile_id: @options[:profile_id],
+          timezone: @options[:timezone],
+          include: { group_id: true, email: true, name: true }
+        )
 
       @args.concat(users.args)
-      %[LEFT JOIN (
+      "LEFT JOIN (
           SELECT GROUP_CONCAT(IF(name IS NULL OR name = '', email, name)) newly_inactive_user_list, group_id
-          FROM (#{users.sql}) u
+          FROM (#{
+        users.sql
+      }) u
           GROUP BY group_id
-        ) newly_inactive_users_by_group ON newly_inactive_users_by_group.group_id = groups.id]
+        ) newly_inactive_users_by_group ON newly_inactive_users_by_group.group_id = groups.id"
     end
 
     def single_group?
@@ -860,7 +1016,9 @@ module Query
     end
 
     def inline_user_blacklist_antijoin
-      return unless @options[:respect_blacklist] && @options[:respect_user_blacklist]
+      unless @options[:respect_blacklist] && @options[:respect_user_blacklist]
+        return
+      end
 
       "AND user_id NOT IN (#{blacklisted_users})"
     end
@@ -877,17 +1035,22 @@ module Query
       # a group is considered active if:
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
-      "IFNULL(group_calculations.score > 0, FALSE) || group_calculations.last_seen = #{today}"
+      "IFNULL(group_calculations.score > 0, FALSE) || group_calculations.last_seen = #{
+        today
+      }"
     end
 
     def activation
-      @activation ||= @options[:activation_factory].group_activation(@options[:profile_id])
+      @activation ||=
+        @options[:activation_factory].group_activation(@options[:profile_id])
     end
 
     def activation_steps
       return [] unless activation
 
-      Array.new(activation.steps.length) { |i| "activation_step_#{i}.group_id IS NOT NULL" }
+      Array.new(activation.steps.length) do |i|
+        "activation_step_#{i}.group_id IS NOT NULL"
+      end
     end
 
     def frequency_join
@@ -895,18 +1058,22 @@ module Query
       @args << today - lookback
       @args << today
       @args << group_id if group_id?
-      %[LEFT JOIN (
+      "LEFT JOIN (
         SELECT
-          COUNT(DISTINCT #{today} - days_since_epoch) AS days_active,
+          COUNT(DISTINCT #{
+        today
+      } - days_since_epoch) AS days_active,
           group_id
         FROM user_event_counts_by_day
           INNER JOIN profile_users USING (user_id)
           INNER JOIN user_groups USING (user_id)
         WHERE profile_id = ?
           AND days_since_epoch BETWEEN ? AND ?
-          #{'AND group_id = ?' if group_id?}
+          #{
+        'AND group_id = ?' if group_id?
+      }
         GROUP BY group_id
-      ) frequency ON frequency.group_id = groups.id]
+      ) frequency ON frequency.group_id = groups.id"
     end
 
     def lookback
@@ -922,20 +1089,22 @@ module Query
     end
 
     def profile_list_join
-      %[LEFT JOIN (
+      'LEFT JOIN (
           SELECT GROUP_CONCAT(DISTINCT profile_id) profile_ids, group_id
           FROM user_groups
             INNER JOIN profile_users USING (user_id)
           GROUP BY group_id
         ) profiles ON groups.id = profiles.group_id
-      ]
+      '
     end
 
     def last_active_user_name_join
       user_join = user_sql
       @args << @options[:profile_id]
       @args << @options[:group_id]
-      %|LEFT JOIN #{user_join} active_user ON active_user.id = (
+      "LEFT JOIN #{
+        user_join
+      } active_user ON active_user.id = (
           SELECT user_id
           FROM user_calculations
             INNER JOIN user_groups USING (user_id)
@@ -943,7 +1112,7 @@ module Query
           AND group_id = ?
           ORDER BY last_seen DESC
           LIMIT 1
-        )|
+        )"
     end
 
     def last_active_user_name
@@ -951,21 +1120,18 @@ module Query
     end
 
     def user_sql
-      query = Users.new(
-        include: {
-          id: true,
-          email: true,
-          name: true
-        },
-        profile_id: @options[:profile_id]
-      )
+      query =
+        Users.new(
+          include: { id: true, email: true, name: true },
+          profile_id: @options[:profile_id]
+        )
       @args.concat(query.args)
       "(#{query.sql})"
     end
 
     def top_events_all_time
       @args << @options[:profile_id]
-      %|
+      '
         (
           SELECT GROUP_CONCAT(name)
           FROM (
@@ -981,7 +1147,7 @@ module Query
             LIMIT 5
           ) grouped_names
         ) top_events_all_time
-      |
+      '
     end
 
     def where_steps_include
@@ -1004,18 +1170,24 @@ module Query
         :incomplete_steps,
         :steps_exclude,
         :steps_include
-      ) || options?(:activation_filter)
+      ) ||
+        options?(:activation_filter)
     end
 
     def requires_group_id?
-      include?(:last_active_user_name,
-               :most_engaged_user_name,
-               :newly_active_user_list,
-               :newly_inactive_user_list) && !options?(:group_id)
+      include?(
+        :last_active_user_name,
+        :most_engaged_user_name,
+        :newly_active_user_list,
+        :newly_inactive_user_list
+      ) &&
+        !options?(:group_id)
     end
 
     def completed_steps
-      "(#{activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
+      "(#{
+        activation_steps.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')
+      })"
     end
 
     def most_engaged_user_name
@@ -1026,14 +1198,16 @@ module Query
       user_join = user_sql
       @args << @options[:profile_id]
       @args << @options[:group_id]
-      %|LEFT JOIN #{user_join} engaged_user ON engaged_user.id = (
+      "LEFT JOIN #{
+        user_join
+      } engaged_user ON engaged_user.id = (
           SELECT user_id
           FROM user_calculations
             INNER JOIN user_groups USING (user_id)
           WHERE profile_id = ? AND group_id = ?
           ORDER BY score DESC
           LIMIT 1
-      )|
+      )"
     end
 
     def recently_engaged_events
@@ -1045,8 +1219,10 @@ module Query
       sql = query.sql
       @args.concat(query.args)
 
-      %[LEFT JOIN (#{sql}) top_five_recently_engaged_events
-        ON top_five_recently_engaged_events.group_id = groups.id]
+      "LEFT JOIN (#{
+        sql
+      }) top_five_recently_engaged_events
+        ON top_five_recently_engaged_events.group_id = groups.id"
     end
 
     def requires_lookback?
@@ -1063,17 +1239,19 @@ module Query
     end
 
     def score_change_percentage_7d
-      %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0))
-        / IFNULL(calculations_7d_ago.score, 1) AS score_change_percentage_7d]
+      '(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0))
+        / IFNULL(calculations_7d_ago.score, 1) AS score_change_percentage_7d'
     end
 
     def score_change_percentage_30d
-      %[(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0))
-        / IFNULL(calculations_30d_ago.score, 1) AS score_change_percentage_30d]
+      '(IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_30d_ago.score, 0.0))
+        / IFNULL(calculations_30d_ago.score, 1) AS score_change_percentage_30d'
     end
 
     def url
-      "CONCAT('https://app.sherlockscore.com/scores/#{@options[:profile_id]}/accounts/', groups.id) AS url"
+      "CONCAT('https://app.sherlockscore.com/scores/#{
+        @options[:profile_id]
+      }/accounts/', groups.id) AS url"
     end
   end
 end
