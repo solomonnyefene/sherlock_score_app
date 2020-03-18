@@ -15,6 +15,7 @@ import Actions from 'features/actions/containers/index';
 import ActionDetails from 'features/actions/containers/show/details';
 import EmailsIndex from 'features/emails/components/index';
 import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
+import EmailSignatures from 'components/email_signatures';
 import EmailModules from 'features/emails/containers/settings/email_modules';
 import EmailsDetails from 'features/emails/components/show/details';
 import EmailModuleDetail from 'features/emails/components/settings/module/details';
@@ -251,6 +252,12 @@ class Router extends Component {
           condition="emails"
           exact
           path="/emails/settings/assignment"
+        />
+        <GatekeeperRoute
+          component={EmailSignatures}
+          condition="emails"
+          exact
+          path="/emails/settings/signatures"
         />
         <GatekeeperRoute
           component={EmailModules}

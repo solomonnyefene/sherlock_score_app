@@ -1,32 +1,15 @@
 import React from 'react';
 import Select from 'react-select';
 
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
 import TitleSubtitle from './title_subtitle';
 import Card from './email_card';
-
+import { EmailSettingsHeader } from 'components/email_settings_header';
 import { css } from 'components/styling';
 
 const Index = ({ history }) => {
-  const links = [
-    {
-      label: 'Owner Assignment',
-      to: `/emails/settings/assignment`
-    },
-    {
-      label: 'Dynamic Email Modules',
-      to: `/emails/settings/modules`
-    }
-  ];
-
   return (
     <>
-      <PageHeader
-        title={<PageTitle value="Email settings" />}
-        showNavigation
-        links={links}
-      />
+      <EmailSettingsHeader />
       <Wrapper>
         <Container>
           <Row>
