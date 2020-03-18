@@ -70,6 +70,7 @@ Rails.application.routes.draw do
     end
 
     resources :sherlock_users, only: :index
+    resources :traits, only: :index
 
     resources :users, only: [] do
       resource :owner, only: %i(update)

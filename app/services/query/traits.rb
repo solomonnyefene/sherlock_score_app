@@ -91,6 +91,14 @@ module Query
       where
     end
 
+    def order
+      order = []
+      if @options[:order_by]
+        order << "#{@options[:order_by]} #{@options[:order_direction] || 'DESC'}"
+      end
+      order
+    end
+
     private
 
     def scope

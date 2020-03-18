@@ -11,15 +11,16 @@ module App
   #         traits.
   class TraitsController < KmAuthenticatedController
     load_resource :score, parent: true
-    load_and_authorize_resource :product, only: :index
 
     def index
-      @traits = cache @product do
-        @product.query do |query|
+      @traits = cache current_product do
+        current_product.query do |query|
           %w[user group].flat_map do |scope|
             query.traits(
-              scope: scope,
-              include: { id: true, name: true }
+              include: { id: true, name: true },
+              order_by: :name,
+              order_direction: 'ASC',
+              scope: scope
             ).all
           end
         end

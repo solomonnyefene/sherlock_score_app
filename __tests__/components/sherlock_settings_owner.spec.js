@@ -2,6 +2,7 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import { SherlockSettingsOwner } from '../../app/javascript/components/sherlock_settings_owner';
 
+jest.mock('../../app/javascript/api', () => ({ get: () => {} }));
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');

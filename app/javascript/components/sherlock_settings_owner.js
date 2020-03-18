@@ -1,8 +1,9 @@
 import Button from './button_with_icon';
 import React from 'react';
 import Select from 'react-select';
-import traitsStore from '../features/traits/stores/traits';
+import api from '../api';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
+import { useQuery } from 'react-query';
 
 // Public: Display a way to choose the trait to be used as account owner.
 //
@@ -69,25 +70,17 @@ export const SherlockSettingsOwner = ({ onChangeOwner = () => {}, traits }) => {
 };
 
 const WithData = () => {
-  const [traitsLoaded, setTraitsLoaded] = React.useState(false);
+  const fetchTraits = () => api.get('/app/traits');
+  const { data = [], loading } = useQuery('traits', fetchTraits);
 
-  React.useEffect(() => {
-    (async () => {
-      await traitsStore.traits.loadTraits();
-      setTraitsLoaded(true);
-    })();
-  }, []);
+  if (loading) return null;
 
-  const mappedTraits = traitsStore.traits.alphabetize.map(({ name }) => ({
+  const traits = data.map(({ id, name }) => ({
     key: name,
     label: name
   }));
 
-  if (!traitsLoaded) {
-    return null;
-  }
-
-  return <SherlockSettingsOwner traits={mappedTraits} />;
+  return <SherlockSettingsOwner traits={traits} />;
 };
 
 export default WithData;
