@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_26_231020) do
+ActiveRecord::Schema.define(version: 2020_03_18_041447) do
 
-  create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+  create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "mtu"
     t.integer "seats"
@@ -51,7 +51,7 @@ ActiveRecord::Schema.define(version: 2020_02_26_231020) do
     t.index ["user_id"], name: "index_accounts_users_on_user_id"
   end
 
-  create_table "action_histories", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+  create_table "action_histories", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "alert_id", null: false
     t.json "subject_ids"
     t.json "payload"
@@ -98,7 +98,7 @@ ActiveRecord::Schema.define(version: 2020_02_26_231020) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
-  create_table "audits", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+  create_table "audits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.integer "auditable_id"
     t.string "auditable_type"
     t.integer "associated_id"
@@ -242,6 +242,8 @@ ActiveRecord::Schema.define(version: 2020_02_26_231020) do
     t.string "name"
     t.string "account_id_mapping"
     t.string "account_display_name_mapping"
+    t.string "owner_name_trait", default: "owner_name"
+    t.string "owner_email_trait", default: "owner_email"
     t.index ["account_id"], name: "index_products_on_account_id"
     t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
