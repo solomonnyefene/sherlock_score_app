@@ -870,16 +870,26 @@ module Query
       'contact_email'
     end
 
+    def contact_email_target
+      return :first_seen if @options[:include][:contact_email].to_sym == :first_created
+      @options[:include][:contact_email]
+    end
+
+    def contact_email_desc?
+      @options[:include][:contact_email].to_sym != :first_created
+    end
+
     def contact_email_join
       users =
         Users.new(
           activation_factory: @options[:activation_factory],
+          desc: contact_email_desc?,
           include: {
             email: true,
             group_id: true,
-            @options[:include][:contact_email] => true
+            contact_email_target => true
           },
-          order_by: @options[:include][:contact_email],
+          order_by: contact_email_target,
           profile_id: @options[:profile_id],
           profile_only: @options[:profile_only],
           timezone: @options[:timezone]
@@ -889,7 +899,7 @@ module Query
       %[LEFT JOIN (
           SELECT
             SUBSTRING_INDEX(
-              GROUP_CONCAT(email ORDER BY #{@options[:include][:contact_email]} DESC),
+              GROUP_CONCAT(email ORDER BY #{contact_email_target} #{contact_email_desc? ? 'DESC' : 'ASC'}),
               ',',
               1
             ) contact_email,
