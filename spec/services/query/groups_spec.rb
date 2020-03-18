@@ -3206,5 +3206,42 @@ RSpec.describe Query::Groups do
 
       it { should eq 'highest@example.com' }
     end
+
+    describe 'by last seen' do
+      let!(:last_user) do
+        fixtures
+          .user('high', 2)
+          .events_all_time(visited_site: 1, ran_report: 1)
+          .group(group)
+          .profiles(profile)
+          .traits(
+            created_at: '2019-12-29T00:12:58Z',
+            email: 'last@example.com'
+          )
+      end
+      let!(:first_user) do
+        fixtures
+          .user('low', 1)
+          .events_all_time(visited_site: 1)
+          .group(group)
+          .profiles(profile)
+          .traits(
+            created_at: '2018-12-29T00:12:58Z',
+            email: 'first@example.com'
+          )
+      end
+      let(:group) { fixtures.group('test') }
+
+      subject do
+        factory.groups(
+          include: {
+            contact_email: :first_seen
+          },
+          profile_id: profile.id,
+        ).map(&:symbolize_keys).first[:contact_email]
+      end
+
+      it { should eq 'last@example.com' }
+    end
   end
 end

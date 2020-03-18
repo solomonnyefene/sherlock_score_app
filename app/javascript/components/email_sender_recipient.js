@@ -13,7 +13,7 @@ const toOptions = [
   { label: 'User with the highest activation', value: 'activation_rate' },
   { label: 'Last active user', value: 'last_seen' },
   { label: 'First user who signed up', value: 'first_created' },
-  { label: 'Last user who signed up', value: 'last_created' }
+  { label: 'Last user who signed up', value: 'first_seen' }
 ];
 
 export const EmailSenderRecipient = ({
