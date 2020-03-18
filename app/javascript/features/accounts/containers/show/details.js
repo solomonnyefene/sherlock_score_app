@@ -72,7 +72,6 @@ class AccountDetails extends Component {
     const {
       id,
       lookup: {
-        account_owner_name: ownerName,
         activation_rate = 0,
         activation_steps = [],
         adoption,
@@ -81,6 +80,7 @@ class AccountDetails extends Component {
         frequency,
         last_seen,
         name,
+        owner_name: ownerName,
         overall_scored_events,
         recently_scored_events,
         score_over_time,

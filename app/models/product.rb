@@ -33,10 +33,6 @@ class Product < ApplicationRecord
       .where(connections: { active: true, integration: integration })
   }
 
-  def account_owner_name_trait
-    reporting_db_state[:account_owner_name_trait]
-  end
-
   def api_key
     km_key
   end
@@ -61,12 +57,15 @@ class Product < ApplicationRecord
     raise ArgumentError, 'No block was given' unless block_given?
 
     query_connection do |connection|
-      yield ::Query::Factory.new(connection,
-        account_owner_name_trait: account_owner_name_trait,
+      yield ::Query::Factory.new(
+        connection,
+        activation_factory: ActivationFactory.new(self),
         name_trait: display_trait,
         name_trait_scope: display_trait_scope,
-        timezone: timezone,
-        activation_factory: ActivationFactory.new(self))
+        owner_email_trait: owner_email_trait,
+        owner_name_trait: owner_name_trait,
+        timezone: timezone
+      )
     end
   end
 
@@ -110,17 +109,11 @@ class Product < ApplicationRecord
                               USER_SCOPE
                             end
 
-      account_owner_name_trait = has_group_traits &&
-                                   %w(account_owner_name hubspot_owner_name).find do |trait|
-                                     query.traits(scope: :group, name: trait, limit: 1).any?
-                                   end
-
       {
-        account_owner_name_trait: account_owner_name_trait || 'account_owner_name',
-        id_trait: id_trait,
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
-        has_data: has_group_traits || query.misc.has_data?
+        has_data: has_group_traits || query.misc.has_data?,
+        id_trait: id_trait
       }
     end
   end

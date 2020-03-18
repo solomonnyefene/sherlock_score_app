@@ -3099,19 +3099,19 @@ RSpec.describe Query::Groups do
     end
   end
 
-  describe '#account_owner_name' do
+  describe '#owner_name' do
     let!(:group) { fixtures.group('test') }
 
-    subject { factory.groups(include: { account_owner_name: true }).first }
+    subject { factory.groups(include: { owner_name: true }).first }
 
-    it { should eq({ 'account_owner_name' => 'Not Set' }) }
+    it { should eq({ 'owner_name' => 'Not Set' }) }
 
     describe 'when a name trait is present' do
       let!(:group) do
-        fixtures.group('test').traits(account_owner_name: 'Example')
+        fixtures.group('test').traits(owner_name: 'Example')
       end
 
-      it { should eq({ 'account_owner_name' => 'Example' }) }
+      it { should eq({ 'owner_name' => 'Example' }) }
     end
 
     describe 'with a custom name trait' do
@@ -3121,13 +3121,13 @@ RSpec.describe Query::Groups do
 
       subject do
         factory.groups(
-          account_owner_name_trait: :hubspot_owner_name,
-          include: { account_owner_name: true }
+          owner_name_trait: :hubspot_owner_name,
+          include: { owner_name: true }
         )
           .first
       end
 
-      it { should eq({ 'account_owner_name' => 'Example' }) }
+      it { should eq({ 'owner_name' => 'Example' }) }
     end
   end
 

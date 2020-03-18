@@ -39,7 +39,6 @@ module App
             profile_only: false,
             respect_group_blacklist: false,
             include: {
-              account_owner_name: true,
               activation_rate: true,
               activation_steps: true,
               active_users: true,
@@ -48,6 +47,7 @@ module App
               last_seen: true,
               name: true,
               overall_scored_events: true,
+              owner_name: true,
               profile_users: true,
               recently_scored_events: true,
               scoring_profile_events: true,
@@ -177,10 +177,10 @@ module App
 
     private
 
-    def account_owner_name_trait
-      @score.product.account_owner_name_trait
+    def owner_name_trait
+      @score.product.owner_name_trait
     end
-    helper_method :account_owner_name_trait
+    helper_method :owner_name_trait
 
     def accounts
       @accounts ||=

@@ -5,7 +5,7 @@ import { text } from '@storybook/addon-knobs';
 export const OwnerName = () => (
   <Component
     name={text('Name', 'Derek')}
-    nameTrait={text('Trait Name', 'account_owner_name')}
+    nameTrait={text('Trait Name', 'owner_name')}
   />
 );
 

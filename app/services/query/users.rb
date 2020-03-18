@@ -570,7 +570,7 @@ module Query
     private
 
     def account_owner_name_trait_join
-      @args << @options[:account_owner_name_trait]
+      @args << @options[:owner_name_trait]
       %(
         LEFT JOIN group_trait_values account_owner_name_values
           ON account_owner_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ? LIMIT 1)
@@ -706,7 +706,7 @@ module Query
 
     def owner_name_trait
       %[IF(owner_name_trait.value IS NULL,
-        '#{@options[:account_owner_name_trait]}',
+        '#{@options[:owner_name_trait]}',
         '#{owner_name_trait_value}'
       ) AS owner_name_trait]
     end

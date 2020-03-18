@@ -73,9 +73,6 @@ module Query
 
     def defaults
       {
-        account_owner_name_trait: :account_owner_name,
-        account_owner_name_trait_scope: :group,
-        #
         # Factory for activations
         activation_factory: nil,
         # Array of valid completed activation steps to filter groups [0, 1, 2...]
@@ -106,6 +103,8 @@ module Query
         # user/group
         # Only include new groups (where all *profile* users are new)
         new: false,
+        owner_email_trait: :owner_email,
+        owner_name_trait: :owner_name,
         # Optional field to order by
         order_by: nil,
         desc: true,
@@ -195,14 +194,8 @@ module Query
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
       end
 
-      if include?(:account_owner_name)
-        raise 'missing account owner name trait' unless account_owner_name_trait
-        unless account_owner_name_trait_scope
-          raise 'missing account owner name trait scope'
-        end
-        unless %i[user group].include?(account_owner_name_trait_scope)
-          raise 'invalid account owner name trait scope'
-        end
+      if include?(:owner_name)
+        raise 'missing owner name trait' unless owner_name_trait
       end
 
       if include?(:recently_scored_events, :adoption_rate_recent)
@@ -496,7 +489,7 @@ module Query
       select << 'event_usage_decreased' if include?(:event_usage_decreased)
       select << 'event_usage_increased' if include?(:event_usage_increased)
       select << url if include?(:url)
-      select << account_owner_name if include?(:account_owner_name)
+      select << owner_name if include?(:owner_name)
       select << contact_email if include?(:contact_email)
 
       select
@@ -728,7 +721,7 @@ module Query
       if include?(:most_engaging_events_not_used)
         joins << most_engaging_events_not_used
       end
-      joins << account_owner_name_trait_join if include?(:account_owner_name)
+      joins << owner_name_trait_join if include?(:owner_name)
       joins << contact_email_join if include?(:contact_email)
 
       joins
@@ -846,26 +839,6 @@ module Query
 
     private
 
-    def account_owner_name
-      "COALESCE(account_owner_name_trait.value, 'Not Set') AS account_owner_name"
-    end
-
-    def account_owner_name_trait
-      @options[:account_owner_name_trait].to_sym
-    end
-
-    def account_owner_name_trait_scope
-      @options[:account_owner_name_trait_scope].to_sym
-    end
-
-    def account_owner_name_trait_join
-      trait_join(
-        account_owner_name_trait_scope,
-        account_owner_name_trait,
-        as: :account_owner_name_trait
-      )
-    end
-
     def contact_email
       'contact_email'
     end
@@ -939,6 +912,18 @@ module Query
         sql
       }) most_engaging_events
         ON most_engaging_events.group_id = groups.id"
+    end
+
+    def owner_name
+      "COALESCE(owner_name_trait.value, 'Not Set') AS owner_name"
+    end
+
+    def owner_name_trait
+      @options[:owner_name_trait].to_sym
+    end
+
+    def owner_name_trait_join
+      trait_join(:group, owner_name_trait, as: :owner_name_trait)
     end
 
     def recently_engaged_user_list

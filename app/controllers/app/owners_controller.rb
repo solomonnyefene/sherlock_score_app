@@ -16,8 +16,8 @@ module App
 
     def owner_params
       {
-        account_owner_email: owner.email,
-        account_owner_name: owner.name
+        owner_email: owner.email,
+        owner_name: owner.name
       }
     end
 

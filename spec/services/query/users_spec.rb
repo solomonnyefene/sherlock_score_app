@@ -2450,7 +2450,7 @@ RSpec.describe Query::Users do
 
     subject do
       factory.users(
-        account_owner_name_trait: :account_owner_name,
+        owner_name_trait: :owner_name,
         include: {
           owner_name: true
         }
@@ -2461,7 +2461,7 @@ RSpec.describe Query::Users do
 
     describe 'when a name trait is present' do
       let!(:user) do
-        fixtures.user('test').traits(user_owner_name: 'Example')
+        fixtures.user('test').traits(owner_name: 'Example')
       end
 
       it { should eq({ 'owner_name' => 'Example' }) }
@@ -2471,7 +2471,7 @@ RSpec.describe Query::Users do
       let!(:group) do
         fixtures
           .group('acme')
-          .traits(account_owner_name: 'Account Owner')
+          .traits(owner_name: 'Account Owner')
           .users(user)
       end
 
@@ -2499,7 +2499,7 @@ RSpec.describe Query::Users do
   describe '#owner_name_trait' do
     subject do
       factory.users(
-        account_owner_name_trait: :account_owner_name,
+        owner_name_trait: :owner_name,
         include: {
           owner_name_trait: true
         }
@@ -2508,22 +2508,22 @@ RSpec.describe Query::Users do
 
     describe 'when the user name trait has a value' do
       let!(:user) do
-        fixtures.user('test').traits(user_owner_name: 'Text')
+        fixtures.user('test').traits(owner_name: 'Text')
       end
 
-      it { should eq({ 'owner_name_trait' => 'user_owner_name' }) }
+      it { should eq({ 'owner_name_trait' => 'owner_name' }) }
     end
 
     describe 'with a group trait set' do
       let!(:group) do
         fixtures
           .group('acme')
-          .traits(account_owner_name: 'Account Owner')
+          .traits(owner_name: 'Account Owner')
           .users(user)
       end
       let(:user) { fixtures.user('test') }
 
-      it { should eq({ 'owner_name_trait' => 'account_owner_name' }) }
+      it { should eq({ 'owner_name_trait' => 'owner_name' }) }
     end
   end
 end

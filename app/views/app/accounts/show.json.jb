@@ -1,6 +1,4 @@
 {
-  account_owner_name: @account[:account_owner_name],
-  account_owner_name_trait: account_owner_name_trait,
   activation_rate: @account[:activation_rate].to_f,
   activation_steps: @activation_steps,
   active_users: @account[:active_users],
@@ -20,6 +18,8 @@
   },
   last_seen: @account[:last_seen],
   name: @account[:name],
+  owner_name: @account[:owner_name],
+  owner_name_trait: owner_name_trait,
   overall_scored_events: @account[:overall_scored_events].to_i,
   recently_scored_events: @account[:recently_scored_events].to_i,
   score_over_time: @score_over_time,
