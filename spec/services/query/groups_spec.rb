@@ -3244,7 +3244,7 @@ RSpec.describe Query::Groups do
       it { should eq 'last@example.com' }
     end
 
-    describe 'by first seen' do
+    describe 'by first created' do
       let!(:last_user) do
         fixtures
           .user('last', 2)
@@ -3279,6 +3279,37 @@ RSpec.describe Query::Groups do
       end
 
       it { should eq 'first@example.com' }
+    end
+
+    describe 'by last seen' do
+      let!(:last_user) do
+        fixtures
+          .user('last', 2)
+          .calculations(profile, last_seen: -3)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'last@example.com')
+      end
+      let!(:first_user) do
+        fixtures
+          .user('first', 1)
+          .calculations(profile, last_seen: -5)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'first@example.com')
+      end
+      let(:group) { fixtures.group('test') }
+
+      subject do
+        factory.groups(
+          include: {
+            contact_email: :last_seen
+          },
+          profile_id: profile.id,
+        ).map(&:symbolize_keys).first[:contact_email]
+      end
+
+      it { should eq 'last@example.com' }
     end
   end
 end
