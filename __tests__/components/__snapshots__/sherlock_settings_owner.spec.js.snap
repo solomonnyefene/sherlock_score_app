@@ -65,8 +65,8 @@ Array [
           }
           value={
             Object {
-              "key": undefined,
               "label": undefined,
+              "value": undefined,
             }
           }
         />
@@ -100,8 +100,8 @@ Array [
           }
           value={
             Object {
-              "key": undefined,
               "label": undefined,
+              "value": undefined,
             }
           }
         />

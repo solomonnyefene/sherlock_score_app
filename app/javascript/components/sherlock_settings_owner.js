@@ -19,7 +19,7 @@ import { useQuery, useMutation } from 'react-query';
 // traits          - An Array of Object representing the traits, using the format
 //                   expected by the `select` component. ie.
 //
-//                   :key   - String ID for the owner.
+//                   :value   - String ID for the owner.
 //                   :label - String representing the owner, either name or email.
 //
 // Returns React.Node
@@ -30,16 +30,19 @@ export const SherlockSettingsOwner = ({
   traits
 }) => {
   const [email, setEmail] = React.useState({
-    key: ownerEmailTrait,
+    value: ownerEmailTrait,
     label: ownerEmailTrait
   });
   const [name, setName] = React.useState({
-    key: ownerNameTrait,
+    value: ownerNameTrait,
     label: ownerNameTrait
   });
 
   const update = () =>
-    onChangeOwner({ owner_email_trait: email.key, owner_name_trait: name.key });
+    onChangeOwner({
+      owner_email_trait: email.value,
+      owner_name_trait: name.value
+    });
 
   return (
     <>
@@ -59,7 +62,10 @@ export const SherlockSettingsOwner = ({
             </label>
             <Select
               className="w-full my-4"
-              onChange={setName}
+              onChange={e => {
+                console.log('r', e);
+                setName(e);
+              }}
               options={traits}
               value={name}
             />
@@ -97,7 +103,7 @@ const WithData = () => {
   if (loading) return null;
 
   const traits = data.map(({ id, name }) => ({
-    key: name,
+    value: name,
     label: name
   }));
 
