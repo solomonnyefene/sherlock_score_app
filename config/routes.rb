@@ -64,6 +64,7 @@ Rails.application.routes.draw do
 
     resource :email_preview, only: :create
     resource :event_list, only: :show
+    resource :product, only: :update, controller: '/products'
 
     resources :accounts, only: [] do
       resource :owner, only: %i(update)

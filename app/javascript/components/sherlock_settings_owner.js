@@ -2,31 +2,44 @@ import Button from './button_with_icon';
 import React from 'react';
 import Select from 'react-select';
 import api from '../api';
+import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
-import { useQuery } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 
 // Public: Display a way to choose the trait to be used as account owner.
 //
-// onChangeOwner - A function to call when clicking on update button. It requires
-//                 an object representing the new traits as its argument. ie.
+// onChangeOwner   - A function to call when clicking on update button. It requires
+//                   an object representing the new traits as its argument. ie.
 //
-//                 :email - String for the name of the email trait
-//                 :name  - String for the name of the name trait
+//                   :owner_email_trait - String for the name of the email trait
+//                   :owner_name_trait  - String for the name of the name trait
 //
-// traits        - An array of object representing the traits using the format
-//                 expected by the `select` component. ie.
+// ownerEmailTrait - A String of the email trait name.
+// ownerNameTrait  - A String of the name trait name.
+// traits          - An Array of Object representing the traits, using the format
+//                   expected by the `select` component. ie.
 //
-//                 :key   - String ID for the owner.
-//                 :label - String representing the owner, either name or email.
+//                   :key   - String ID for the owner.
+//                   :label - String representing the owner, either name or email.
 //
 // Returns React.Node
-export const SherlockSettingsOwner = ({ onChangeOwner = () => {}, traits }) => {
-  const [email, setEmail] = React.useState();
-  const [name, setName] = React.useState();
+export const SherlockSettingsOwner = ({
+  onChangeOwner = () => {},
+  ownerEmailTrait,
+  ownerNameTrait,
+  traits
+}) => {
+  const [email, setEmail] = React.useState({
+    key: ownerEmailTrait,
+    label: ownerEmailTrait
+  });
+  const [name, setName] = React.useState({
+    key: ownerNameTrait,
+    label: ownerNameTrait
+  });
 
-  const emailChange = ({ key }) => setEmail(key);
-  const nameChange = ({ key }) => setName(key);
-  const update = () => onChangeOwner({ email, name });
+  const update = () =>
+    onChangeOwner({ owner_email_trait: email.key, owner_name_trait: name.key });
 
   return (
     <>
@@ -46,8 +59,9 @@ export const SherlockSettingsOwner = ({ onChangeOwner = () => {}, traits }) => {
             </label>
             <Select
               className="w-full my-4"
-              onChange={nameChange}
+              onChange={setName}
               options={traits}
+              value={name}
             />
           </div>
           <div className="w-64">
@@ -56,8 +70,9 @@ export const SherlockSettingsOwner = ({ onChangeOwner = () => {}, traits }) => {
             </label>
             <Select
               className="w-full my-4"
-              onChange={emailChange}
+              onChange={setEmail}
               options={traits}
+              value={email}
             />
           </div>
         </div>
@@ -70,8 +85,14 @@ export const SherlockSettingsOwner = ({ onChangeOwner = () => {}, traits }) => {
 };
 
 const WithData = () => {
+  const { ownerEmailTrait, ownerNameTrait } = React.useContext(ProductContext);
   const fetchTraits = () => api.get('/app/traits');
-  const { data = [], loading } = useQuery('traits', fetchTraits);
+  const { data = [], loading } = useQuery('traits', fetchTraits, {
+    refetchOnMount: false
+  });
+
+  const updateProduct = params => api.put('/app/product', params);
+  const [mutate] = useMutation(updateProduct);
 
   if (loading) return null;
 
@@ -80,7 +101,14 @@ const WithData = () => {
     label: name
   }));
 
-  return <SherlockSettingsOwner traits={traits} />;
+  return (
+    <SherlockSettingsOwner
+      onChangeOwner={mutate}
+      ownerEmailTrait={ownerEmailTrait}
+      ownerNameTrait={ownerNameTrait}
+      traits={traits}
+    />
+  );
 };
 
 export default WithData;

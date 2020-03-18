@@ -1,19 +1,17 @@
 class ProductsController < KmAuthenticatedController
-  load_and_authorize_resource
-
   def index
     @products = current_user.products
   end
 
   def update
-    if @product.update(update_params)
+    if current_product.update(update_params)
       if updated_mapping?
-        @product.scores.each(&:enqueue)
+        current_product.scores.each(&:enqueue)
 
-        RefreshUserGroupsWorker.perform_async(@product.id, { refresh: true })
+        RefreshUserGroupsWorker.perform_async(current_product.id, { refresh: true })
       end
     else
-      render_error status: 400, messages: @product.errors.full_messages
+      render_error status: 400, messages: current_product.errors.full_messages
     end
   end
 
@@ -21,12 +19,18 @@ class ProductsController < KmAuthenticatedController
 
   def update_params
     @update_params ||= params.permit(
-      :name, :account_id_mapping, :account_display_name_mapping
+      :account_display_name_mapping,
+      :account_id_mapping,
+      :name,
+      :owner_email_trait,
+      :owner_name_trait
     )
   end
 
   def updated_mapping?
-    update_params.has_key?(:account_id_mapping) ||
-      update_params.has_key?(:account_display_name_mapping)
+    update_params.key?(:account_id_mapping) ||
+      update_params.key?(:account_display_name_mapping) ||
+      update_params.key?(:owner_email_trait) ||
+      update_params.key?(:owner_name_trait)
   end
 end

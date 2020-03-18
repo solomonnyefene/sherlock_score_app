@@ -63,6 +63,12 @@ Array [
               },
             ]
           }
+          value={
+            Object {
+              "key": undefined,
+              "label": undefined,
+            }
+          }
         />
       </div>
       <div
@@ -91,6 +97,12 @@ Array [
                 "label": "trait_3",
               },
             ]
+          }
+          value={
+            Object {
+              "key": undefined,
+              "label": undefined,
+            }
           }
         />
       </div>

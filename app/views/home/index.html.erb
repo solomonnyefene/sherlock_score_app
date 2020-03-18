@@ -5,16 +5,18 @@
   window.timezones = <%= raw @timezones.to_json %>;
   window.Score = {};
   window.Score.product = {
-    id: <%= @product.id %>,
-    account_id: <%= @account.id %>,
-    name: "<%= @product.name %>",
-    km_product_id: <%= ENV['MOCK_PRODUCT_ID'] || @product.km_product_id %>,
-    km_key: "<%= @product.km_key %>",
-    created_at: "<%= @product.created_at.iso8601 %>",
-    owners: <%= raw @owners.pluck(:email).to_json %>,
-    account_id_mapping: "<%= @product.account_id_mapping %>",
     account_display_name_mapping: "<%= @product.account_display_name_mapping %>",
+    account_id: <%= @account.id %>,
+    account_id_mapping: "<%= @product.account_id_mapping %>",
+    created_at: "<%= @product.created_at.iso8601 %>",
+    id: <%= @product.id %>,
     integrated_segment: <%= @account&.integrated_segment? ? "true" : "false" %>,
+    km_key: "<%= @product.km_key %>",
+    km_product_id: <%= ENV['MOCK_PRODUCT_ID'] || @product.km_product_id %>,
+    name: "<%= @product.name %>",
+    owners: <%= raw @owners.pluck(:email).to_json %>,
+    ownerEmailTrait: "<%= current_product.owner_email_trait %>",
+    ownerNameTrait: "<%= current_product.owner_name_trait %>",
     timezone: "<%= @product.timezone %>"
   };
   window.Score.account = {

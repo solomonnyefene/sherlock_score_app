@@ -1,4 +1,5 @@
 import AccountSettings from '../features/account_settings/containers/account_settings';
+import Product from '../models/product';
 import React from 'react';
 import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
@@ -14,7 +15,7 @@ export const SherlockSettingsAccount = ({ scoresStore, ...props }) => {
     const { currentScore } = scoresStore;
     currentScore.load();
   };
-  const product = React.useContext(ProductContext);
+  const product = new Product(React.useContext(ProductContext));
 
   return (
     <>

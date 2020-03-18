@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <BrowserRouter>
         <ScrollToTop>
           <AccountContext.Provider value={accountJSON}>
-            <ProductContext.Provider value={product}>
+            <ProductContext.Provider value={window.Score.product}>
               <SubscriptionContext.Provider value={subscriptionJSON}>
                 <UserContext.Provider value={userJSON}>
                   <App

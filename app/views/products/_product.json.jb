@@ -1,11 +1,13 @@
 {
-  id: product.id,
+  account_display_name_mapping: product.account_display_name_mapping,
   account_id: product.account_id,
-  token: product.km_auth_token,
-  km_key: product.km_key,
+  account_id_mapping: product.account_id_mapping,
   created_at: product.created_at.iso8601,
+  id: product.id,
+  km_key: product.km_key,
   name: product.name,
   owners: product.account.users.pluck(:email),
-  account_id_mapping: product.account_id_mapping,
-  account_display_name_mapping: product.account_display_name_mapping
+  owner_email_trait: product.owner_email_trait,
+  owner_name_trait: product.owner_name_trait,
+  token: product.km_auth_token
 }
