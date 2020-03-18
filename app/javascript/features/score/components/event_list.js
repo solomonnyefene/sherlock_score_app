@@ -21,12 +21,10 @@ import { css } from '../../../components/styling';
 // q       - A String for the query to filter the events by.
 //
 // Return Array of Events
-const fetchEvents = ({ productId = '', scoreId, q }) => {
+const fetchEvents = ({ scoreId, q }) => {
   let url = `/app`;
   if (scoreId) {
     url += `/scores/${scoreId}`;
-  } else {
-    url += `/products/${productId}`;
   }
   url += '/event_list';
   if (q) url += `?q=${q}`;
