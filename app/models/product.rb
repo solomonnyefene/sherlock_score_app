@@ -6,6 +6,8 @@ class Product < ApplicationRecord
   NO_TRAIT = 'name'.freeze
   USER_SCOPE = 'user'.freeze
 
+  audited
+
   belongs_to :account
   has_many :alerts, dependent: :destroy
   has_many :connection_authorizations, dependent: :destroy
