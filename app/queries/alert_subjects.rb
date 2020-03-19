@@ -138,6 +138,7 @@ class AlertSubjects
     {
       activation_rate: 1.0,
       active_users: 3,
+      contact_email: 'user@example.com',
       display_name: 'Example account 1',
       id: 1,
       score: 0.235,
@@ -147,6 +148,7 @@ class AlertSubjects
     {
       activation_rate: 1.0,
       active_users: 12,
+      contact_email: 'user@example.com',
       display_name: 'Example account 2',
       id: 2,
       score: 0.375,
@@ -156,6 +158,7 @@ class AlertSubjects
     {
       activation_rate: 1.0,
       active_users: 1,
+      contact_email: 'user@example.com',
       display_name: 'Example account 3',
       id: 3,
       score: 0.45,

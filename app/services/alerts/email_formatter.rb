@@ -24,7 +24,7 @@ module Alerts
           body: body(name: subject[:display_name]),
           from: from,
           subject: email_subject,
-          to: subject[:email]
+          to: subject[:contact_email].presence || subject[:email]
         }
       end
     end

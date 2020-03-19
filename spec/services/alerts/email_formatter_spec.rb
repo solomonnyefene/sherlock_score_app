@@ -119,5 +119,16 @@ RSpec.describe Alerts::EmailFormatter do
     it 'sets the to email address' do
       expect(email[:to]).to eq 'recipient@example.com'
     end
+
+    describe 'formatting accounts' do
+      let(:accounts) do
+        [{ id: 1, contact_email: 'user@example.com' }]
+      end
+      let(:email) { instance.format_messages(accounts)[0] }
+
+      it 'sets the correct `to` address' do
+        expect(email[:to]).to eq 'user@example.com'
+      end
+    end
   end
 end
