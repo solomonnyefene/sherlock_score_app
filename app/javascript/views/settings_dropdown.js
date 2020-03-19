@@ -37,7 +37,7 @@ class SettingsDropdown extends Component {
       },
       features?.account_owner && {
         children: 'Sherlock Settings',
-        to: '/sherlock-settings/owners'
+        to: '/sherlock-settings/accounts'
       },
       {
         children: 'Support Docs',
