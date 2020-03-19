@@ -2,6 +2,34 @@
 
 exports[`SherlockSettingsOwner renders correctly 1`] = `
 Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1tvzf05-Container{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;background-color:#13CB88;color:white;display:none;font-size:14px;height:65px;padding:0 3rem;}.css-1tvzf05-Container button{height:35px;margin-left:1rem;min-height:0;padding:5px 20px;}",
+      }
+    }
+    data-emotion-css="1tvzf05-Container"
+  />,
+  <div
+    background="#13CB88"
+    className="css-1tvzf05-Container"
+    display="none"
+  >
+    <div
+      className="flex items-center justify-between w-full"
+    >
+      <strong>
+        Brilliant! Your settings have been saved.
+      </strong>
+      <div
+        onClick={[Function]}
+      >
+        <Icon
+          className="cursor-pointer text-xl"
+        />
+      </div>
+    </div>
+  </div>,
   <PageHeader
     links={
       Array [

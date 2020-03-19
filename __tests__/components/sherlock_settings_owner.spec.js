@@ -6,6 +6,7 @@ jest.mock('../../app/javascript/api', () => ({ get: () => {} }));
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
+jest.mock('../../app/javascript/components/core/icon', () => 'Icon');
 jest.mock(
   '../../app/javascript/features/traits/stores/traits',
   () => 'traitsStore'

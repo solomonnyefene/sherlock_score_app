@@ -1,7 +1,9 @@
+import api from '../api';
 import Button from './button_with_icon';
+import Icon from './core/icon';
+import Message from '../features/score/components/loading_bar';
 import React from 'react';
 import Select from 'react-select';
-import api from '../api';
 import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
 import { useQuery, useMutation } from 'react-query';
@@ -25,8 +27,10 @@ import { useQuery, useMutation } from 'react-query';
 // Returns React.Node
 export const SherlockSettingsOwner = ({
   onChangeOwner = () => {},
+  onCloseMessage = () => {},
   ownerEmailTrait,
   ownerNameTrait,
+  showMessage,
   traits
 }) => {
   const [email, setEmail] = React.useState({
@@ -46,6 +50,17 @@ export const SherlockSettingsOwner = ({
 
   return (
     <>
+      <Message
+        backgroundColor="#13CB88"
+        display={showMessage ? 'flex' : 'none'}
+      >
+        <div className="flex items-center justify-between w-full">
+          <strong>Brilliant! Your settings have been saved.</strong>
+          <div onClick={onCloseMessage}>
+            <Icon className="cursor-pointer text-xl" icon={Icon.CLOSE} />
+          </div>
+        </div>
+      </Message>
       <SherlockSettingsHeader />
       <div className="bg-white border border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md">
         <h1 className="font-bold my-4 text-xl text-gray-900">
@@ -91,6 +106,7 @@ export const SherlockSettingsOwner = ({
 };
 
 const WithData = () => {
+  const [showMessage, setShowMessage] = React.useState(false);
   const { ownerEmailTrait, ownerNameTrait } = React.useContext(ProductContext);
   const fetchTraits = () => api.get('/app/traits');
   const { data = [], loading } = useQuery('traits', fetchTraits, {
@@ -98,7 +114,11 @@ const WithData = () => {
   });
 
   const updateProduct = params => api.put('/app/product', params);
-  const [mutate] = useMutation(updateProduct);
+  const [mutate] = useMutation(updateProduct, {
+    onSuccess: () => {
+      setShowMessage(true);
+    }
+  });
 
   if (loading) return null;
 
@@ -110,8 +130,10 @@ const WithData = () => {
   return (
     <SherlockSettingsOwner
       onChangeOwner={mutate}
+      onCloseMessage={() => setShowMessage(false)}
       ownerEmailTrait={ownerEmailTrait}
       ownerNameTrait={ownerNameTrait}
+      showMessage={showMessage}
       traits={traits}
     />
   );
