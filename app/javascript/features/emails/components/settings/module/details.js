@@ -7,7 +7,8 @@ import Button from 'components/button_with_icon';
 import { _css } from 'components/styling';
 import Humanize from 'features/humanize/components/activation_criteria';
 import Card from './card';
-import TitleSubtitle from './title_subtitle';
+import TitleSubtitle from 'components/title_subtitle';
+import { EmailSettingsHeader } from 'components/email_settings_header';
 
 const stores = {
   activationsStore: 'activationsStore',
@@ -32,24 +33,9 @@ const Index = ({
     });
   }, [currentScoreId, activations]);
 
-  const links = [
-    {
-      label: 'Owner Assignment',
-      to: `/emails/settings/assignment`
-    },
-    {
-      label: 'Dynamic Email Modules',
-      to: `/emails/settings/modules`
-    }
-  ];
-
   return (
     <>
-      <PageHeader
-        title={<PageTitle value="Email settings" />}
-        showNavigation
-        links={links}
-      />
+      <EmailSettingsHeader />
       <Wrapper>
         <Container>
           <Row>

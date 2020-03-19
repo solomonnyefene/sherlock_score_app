@@ -23,17 +23,10 @@ const Title = props => (
   <Subheading className="font-bold mb-4 mt-8" {...props} />
 );
 
-const Subtitle = props => <h5 css={{ fontSize: 14 }} {...props} />;
+const Subtitle = props => <h5 className="text-sm" {...props} />;
 
 const Link = props => (
-  <a
-    css={{
-      cursor: 'pointer',
-      fontSize: 14,
-      fontWeight: 'bold'
-    }}
-    {...props}
-  />
+  <a className="cursor-pointer text-sm font-bold" {...props} />
 );
 
 export default TitleSubtitle;
