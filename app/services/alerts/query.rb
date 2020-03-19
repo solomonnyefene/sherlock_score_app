@@ -33,7 +33,12 @@ module Alerts
 
     attr_accessor :alert, :ids, :scope
 
-    delegate :activation_alert?, :new_user_alert?, :product, :score, to: :alert
+    delegate :activation_alert?, :new_user_alert?, :product, :score, :target,
+             to: :alert
+
+    def account_email_required?
+      target.name.to_sym == :email
+    end
 
     def display_traits
       @display_traits ||= alert.display_traits || alert.default_display_traits
@@ -48,15 +53,18 @@ module Alerts
     end
 
     def enriched_groups
+      include_attributes = common_include.merge(
+        active_user_percentage: display_traits_mask.include?(:active_user_percentage),
+        active_users: display_traits_mask.include?(:active_users),
+        total_users: display_traits_mask.include?(:total_users)
+      )
+      include_attributes[:contact_email] = recipient_id if account_email_required?
+
       query.groups(
         common_attributes.merge(
           group_id: ids,
-          traits: customer_traits(:group),
-          include: common_include.merge(
-            active_user_percentage: display_traits_mask.include?(:active_user_percentage),
-            active_users: display_traits_mask.include?(:active_users),
-            total_users: display_traits_mask.include?(:total_users)
-          )
+          include: include_attributes,
+          traits: customer_traits(:group)
         )
       )
     end
@@ -64,13 +72,13 @@ module Alerts
     def enriched_users
       query.users(
         common_attributes.merge(
-          user_id: ids,
-          traits: customer_traits(:user),
           include: common_include.merge(
             email: true,
             group_name: display_traits_mask.include?(:group_name) || new_user_alert?,
             group_url: display_traits_mask.include?(:group_name) || new_user_alert?
-          )
+          ),
+          traits: customer_traits(:user),
+          user_id: ids
         )
       )
     end
@@ -135,6 +143,10 @@ module Alerts
         name_trait_scope: product.display_trait_scope,
         timezone: product.timezone
       )
+    end
+
+    def recipient_id
+      target.detail['recipient_id']
     end
 
     def traits

@@ -860,7 +860,7 @@ module Query
           include: {
             email: true,
             group_id: true,
-            contact_email_target => true
+            contact_email_target.to_sym => true
           },
           order_by: contact_email_target,
           profile_id: @options[:profile_id],

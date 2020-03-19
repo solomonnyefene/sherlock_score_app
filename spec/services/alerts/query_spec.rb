@@ -3,6 +3,11 @@
 require 'rails_helper'
 
 RSpec.describe Alerts::Query do
+  let!(:target) do
+    create :target,
+           alert: alert,
+           connection_authorization: connection_authorization
+  end
   let(:alert) { create :alert, alert_params }
   let(:alert_params) { default_alert_params }
   let(:connection_authorization) do
@@ -10,8 +15,6 @@ RSpec.describe Alerts::Query do
   end
   let(:default_alert_params) do
     {
-      channel: 'slack',
-      connection_authorization: connection_authorization,
       custom_filter: {
         operands: [{ type: 'event', event: 'visited_site' }],
         type: 'and'
@@ -122,6 +125,35 @@ RSpec.describe Alerts::Query do
             url: "https://app.sherlockscore.com/scores/#{score.id}/accounts/1"
           }]
         end
+      end
+    end
+
+    describe 'with an email target' do
+      let!(:target) do
+        create :target,
+               alert: alert,
+               detail: {
+                 recipient_id: :score,
+                 sender_id: user.id,
+                 subject: 'Example Email'
+               },
+               name: :email
+      end
+      let!(:score_user) do
+        fixtures
+          .user('score', 1)
+          .calculations(profile, score: 0.5)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'score@example.com')
+      end
+      let!(:user) { create :user, :registered }
+      let(:group) { fixtures.group('test') }
+      let(:scope) { 'account' }
+      let(:subject_ids) { [group.id] }
+
+      it 'fetches the correct recipient email address' do
+        is_expected.to match(array_including(hash_including(contact_email: 'score@example.com')))
       end
     end
   end
