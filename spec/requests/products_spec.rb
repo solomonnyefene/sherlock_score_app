@@ -29,15 +29,17 @@ RSpec.describe ProductsController do
           expect(json).to eq(
             [
               {
-                id: product.id,
-                account_id: product.account_id,
-                token: product.km_auth_token,
-                km_key: product.km_key,
-                created_at: product.created_at.iso8601,
-                name: product.name,
-                owners: [user.email],
-                account_id_mapping: product.account_id_mapping,
                 account_display_name_mapping: product.account_display_name_mapping,
+                account_id: product.account_id,
+                account_id_mapping: product.account_id_mapping,
+                created_at: product.created_at.iso8601,
+                id: product.id,
+                km_key: product.km_key,
+                name: product.name,
+                owner_email_trait: product.owner_email_trait,
+                owner_name_trait: product.owner_name_trait,
+                owners: [user.email],
+                token: product.km_auth_token,
               }
             ]
           )

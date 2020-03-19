@@ -16,7 +16,7 @@ RSpec.describe 'Users endpoint' do
         intercom_app_id: '123',
         intercom_id: '456',
         name: 'Foo',
-        user_owner_name: 'Owner'
+        owner_name: 'Owner'
       )
   end
   let(:app_user) { create(:user, :registered) }
@@ -181,7 +181,7 @@ RSpec.describe 'Users endpoint' do
           describe '->owner_name_trait' do
             subject { json[:owner_name_trait] }
 
-            it { should eq 'user_owner_name' }
+            it { should eq 'owner_name' }
           end
         end
       end

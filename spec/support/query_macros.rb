@@ -47,10 +47,11 @@ module QueryMacros
     @used_connection = true
     @connection ||= begin
       connection = TestConnection.new(
+        database: nil,
         host: ENV['CLEARDB_HOST'],
-        user: ENV['CLEARDB_USERNAME'],
         pass: ENV['CLEARDB_PASSWORD'],
-        database: nil
+        port: ENV['CLEARDB_PORT'],
+        user: ENV['CLEARDB_USERNAME']
       )
 
       ::Query::Debugger.disable do
