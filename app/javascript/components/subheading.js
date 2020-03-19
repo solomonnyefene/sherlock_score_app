@@ -1,15 +1,7 @@
 import React from 'react';
 
-const Subheading = props => (
-  <h3
-    css={{
-      fontSize: 18,
-      lineHeight: 1.2,
-      marginBottom: 10,
-      marginTop: 15
-    }}
-    {...props}
-  />
+const Subheading = ({ className, ...props }) => (
+  <h3 className={`text-lg leading-6 mb-3 mt-4 ${className}`} {...props} />
 );
 
 export default Subheading;

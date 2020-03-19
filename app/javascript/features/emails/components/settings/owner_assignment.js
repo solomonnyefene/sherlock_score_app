@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import Select from 'react-select';
 
-import PageTitle from 'components/page_title';
-import PageHeader from 'components/page_header';
 import Button from 'components/button_with_icon';
 import SetupOwner from './setup_owner';
 import TitleSubtitle from './title_subtitle';
 import Table from './table';
 import { _css } from 'components/styling';
 import traitsStore from 'features/traits/stores/traits';
+import { EmailSettingsHeader } from 'components/email_settings_header';
 
 const Index = ({ temporaryTrait = true }) => {
   const [traitValue, setTraitValue] = useState(null);
@@ -19,24 +18,9 @@ const Index = ({ temporaryTrait = true }) => {
     label: name
   }));
 
-  const links = [
-    {
-      label: 'Owner Assignment',
-      to: `/emails/settings/assignment`
-    },
-    {
-      label: 'Dynamic Email Modules',
-      to: `/emails/settings/modules`
-    }
-  ];
-
   return (
     <>
-      <PageHeader
-        title={<PageTitle value="Email settings" />}
-        showNavigation
-        links={links}
-      />
+      <EmailSettingsHeader />
       <Wrapper>
         <Container>
           {!temporaryTrait ? (

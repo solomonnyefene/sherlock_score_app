@@ -18,7 +18,7 @@ TitleSubtitle.propTypes = {
 };
 
 const Title = props => (
-  <Subheading css={{ margin: '30px 0 15px' }} {...props} />
+  <Subheading className="font-bold mb-4 mt-8" {...props} />
 );
 
 const Subtitle = props => <h5 css={{ fontSize: 14 }} {...props} />;
