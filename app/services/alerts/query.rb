@@ -6,20 +6,16 @@ module Alerts
   class Query
     def initialize(alert:, connection: nil, ids:)
       self.alert = alert
-      @activation_alert = alert.activation_alert?
-      @connection = connection
-      @ids = ids
-      @new_user_alert = alert.new_user_alert?
-      @product = alert.product
-      @scope = alert.scope == 'account' ? 'group' : alert.scope
-      @score = alert.score
+      self.connection = connection
+      self.ids = ids
+      self.scope = alert.scope == 'account' ? 'group' : alert.scope
     end
 
     def run
       return [] if ids.empty?
 
-      product.query_connection do |connection|
-        @connection ||= connection
+      product.query_connection do |query_connection|
+        self.connection ||= query_connection
         enriched_objects
           .map do |record|
             record.keys.select {|r| traits.key?(r.to_sym) }.each do |key|
@@ -31,11 +27,13 @@ module Alerts
       end
     end
 
+    attr_accessor :connection
+
     private
 
-    attr_accessor :alert
-    attr_reader :activation_alert, :ids, :new_user_alert, :product, :scope,
-                :score
+    attr_accessor :alert, :ids, :scope
+
+    delegate :activation_alert?, :new_user_alert?, :product, :score, to: :alert
 
     def display_traits
       @display_traits ||= alert.display_traits || alert.default_display_traits
@@ -70,8 +68,8 @@ module Alerts
           traits: customer_traits(:user),
           include: common_include.merge(
             email: true,
-            group_name: display_traits_mask.include?(:group_name) || new_user_alert,
-            group_url: display_traits_mask.include?(:group_name) || new_user_alert
+            group_name: display_traits_mask.include?(:group_name) || new_user_alert?,
+            group_url: display_traits_mask.include?(:group_name) || new_user_alert?
           )
         )
       )
@@ -79,15 +77,15 @@ module Alerts
 
     def common_attributes
       {
-        adoption_lookback: @score.lookback,
-        profile_id: @score.id,
+        adoption_lookback: score.lookback,
+        profile_id: score.id,
         profile_only: true
       }
     end
 
     def common_include
       {
-        activation_rate: display_traits_mask.include?(:activation_rate) || activation_alert,
+        activation_rate: display_traits_mask.include?(:activation_rate) || activation_alert?,
         adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall),
         adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
         display_name: true,
@@ -131,7 +129,7 @@ module Alerts
 
     def query
       ::Query::Factory.new(
-        @connection,
+        connection,
         activation_factory: ActivationFactory.new(score),
         name_trait: product.display_trait,
         name_trait_scope: product.display_trait_scope,
