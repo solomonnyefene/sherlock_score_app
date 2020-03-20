@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import Toggle from 'react-toggle';
 import TextEditor from 'features/emails/components/show/content/text_editor';
 
-const Card = ({ title }) => {
+const Card = ({ title, onContentChange }) => {
   const [opened, setOpened] = useState(false);
+  const handleChange = content => onContentChange(content);
 
   return (
     <Container>
@@ -16,7 +17,7 @@ const Card = ({ title }) => {
           <span>
             Show this message if an account had NOT met the activation condition
           </span>
-          <TextEditor noTitle />
+          <TextEditor noTitle onChange={handleChange} />
         </Content>
       )}
     </Container>
