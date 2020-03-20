@@ -2,8 +2,17 @@ import React from 'react';
 
 import { css } from 'components/styling';
 
-const Card = ({ emoji, title, text, linkLabel, link, disabled, secondary }) => (
-  <Container disabled={disabled} secondary={secondary}>
+const Card = ({
+  emoji,
+  title,
+  text,
+  linkLabel,
+  link,
+  disabled,
+  secondary,
+  ...props
+}) => (
+  <Container disabled={disabled} secondary={secondary} {...props}>
     <EmojiContainer>{emoji}</EmojiContainer>
     <Title>{title}</Title>
     <Text>{text}</Text>
@@ -24,8 +33,8 @@ const Container = props => (
       background-color: #ffffff;
       padding: 2rem;
       width: 350px;
-      height: 180px;
       align-items: flex-start;
+      opacity: ${props.disabled ? '0.7' : '1'};
 
       ${props.disabled ? 'filter: grayscale(40%);' : ''} :before {
         ${props.disabled ? "content: '';" : ''}
@@ -36,7 +45,7 @@ const Container = props => (
         width: 100%;
         height: 100%;
         background-color: #acacac;
-        opacity: 0.05;
+        opacity: 0.15;
       }
     `}
     {...props}
@@ -81,7 +90,7 @@ const Link = props => (
       font-size: 14px;
       font-weight: bold;
       ${!props.disabled ? 'cursor: pointer;' : 'cursor: not-allowed;'}
-      ${props.disabled ? 'color: #4d556a;' : ''}
+      color: ${props.disabled ? '#4d556a' : '#053170'};
     `}
     {...props}
   />

@@ -6,8 +6,10 @@ import Subheading from 'components/subheading';
 const TitleSubtitle = ({ link, subtitle, title }) => (
   <div>
     <Title>{title}</Title>
-    <Subtitle>{subtitle}</Subtitle>
-    {link && <Link href={link}>&nbsp;Learn more</Link>}
+    <Subtitle>
+      {subtitle}
+      {link && <Link href={link}>&nbsp;Learn more</Link>}
+    </Subtitle>
   </div>
 );
 
