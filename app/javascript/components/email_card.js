@@ -1,5 +1,5 @@
 import React from 'react';
-
+import { Link as Url } from 'react-router-dom';
 import { css } from 'components/styling';
 
 const Card = ({
@@ -16,7 +16,7 @@ const Card = ({
     <EmojiContainer>{emoji}</EmojiContainer>
     <Title>{title}</Title>
     <Text>{text}</Text>
-    <Link href={link} disabled={disabled}>
+    <Link to={link} disabled={disabled}>
       {linkLabel}
     </Link>
   </Container>
@@ -46,6 +46,7 @@ const Container = props => (
         height: 100%;
         background-color: #acacac;
         opacity: 0.15;
+        pointer-events: none;
       }
     `}
     {...props}
@@ -85,7 +86,7 @@ const Text = props => (
 );
 
 const Link = props => (
-  <a
+  <Url
     css={css`
       font-size: 14px;
       font-weight: bold;
