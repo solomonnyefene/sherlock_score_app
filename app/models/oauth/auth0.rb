@@ -18,15 +18,7 @@ module Oauth
         },
         metadata: auth['extra']
       )
-      auth0_user['identities'].each do |identity|
-        product.connection_authorizations.find_or_create_by(
-          integration: identity['provider'],
-          product_id: product.id,
-          user_id: user.id
-        ).update(
-          credentials: identity.slice('access_token', 'expires_in', 'expires_at')
-        )
-      end
+      update_identities
     end
 
     def request_token; end
@@ -38,15 +30,19 @@ module Oauth
     end
 
     def auth0_user
-      @auth0_user ||= client.user(user_id)
+      @auth0_user ||= Auth0User.new(user_id)
     end
 
-    def client
-      @client ||= Auth0Client.new(
-        client_id: ENV['AUTH0_MANAGEMENT_CLIENT_ID'],
-        client_secret: ENV['AUTH0_MANAGEMENT_CLIENT_SECRET'],
-        domain: ENV['AUTH0_MANAGEMENT_DOMAIN']
-      )
+    def update_identities
+      auth0_user.identities.each do |identity|
+        product.connection_authorizations.find_or_create_by(
+          integration: identity['provider'],
+          product_id: product.id,
+          user_id: user.id
+        ).update(
+          credentials: identity.slice('access_token', 'expires_in', 'expires_at')
+        )
+      end
     end
 
     def user_id
