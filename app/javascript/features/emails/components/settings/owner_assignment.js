@@ -3,7 +3,7 @@ import Select from 'react-select';
 
 import Button from 'components/button_with_icon';
 import SetupOwner from './setup_owner';
-import TitleSubtitle from './title_subtitle';
+import TitleSubtitle from 'components/title_subtitle';
 import Table from './table';
 import { _css } from 'components/styling';
 import traitsStore from 'features/traits/stores/traits';

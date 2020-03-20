@@ -1,8 +1,8 @@
 import React from 'react';
 import Select from 'react-select';
 
-import Card from '../features/emails/components/settings/email_card';
-import TitleSubtitle from '../features/emails/components/settings/title_subtitle';
+import Card from './email_card';
+import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
 
 export const EmailModules = () => {

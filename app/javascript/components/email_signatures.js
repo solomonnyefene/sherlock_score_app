@@ -2,7 +2,7 @@ import api from '../api';
 import Button from './button_with_icon';
 import React, { useState } from 'react';
 import Table from './email_signature_table';
-import TitleSubtitle from '../features/emails/components/settings/title_subtitle';
+import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
 import { useQuery } from 'react-query';
 
