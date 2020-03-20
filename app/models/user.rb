@@ -22,6 +22,7 @@ class User < ApplicationRecord
 
   has_many :accounts_users
   has_many :accounts, through: :accounts_users
+  has_many :connection_authorizations
   has_many :products, through: :accounts
 
   has_one :default_score
