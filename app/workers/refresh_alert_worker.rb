@@ -57,6 +57,7 @@ class RefreshAlertWorker
 
   def formatter_class
     {
+      email: Alerts::EmailFormatter,
       hubspot: Alerts::HubspotTaskFormatter,
       slack: Alerts::SlackFormatter,
       webhook: Alerts::WebhookFormatter
@@ -73,6 +74,7 @@ class RefreshAlertWorker
 
   def worker_class
     {
+      email: Targets::EmailWorker,
       hubspot: Targets::HubspotWorker,
       slack: Targets::SlackWorker,
       webhook: Targets::WebhookWorker
