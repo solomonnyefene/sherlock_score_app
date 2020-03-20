@@ -1,24 +1,19 @@
 import api from '../api';
 import Button from './button_with_icon';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import Table from './email_signature_table';
 import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
 import { useQuery } from 'react-query';
 
 export const Signatures = ({ members, onSubmit }) => {
-  const [signatures, setSignatures] = useState(members);
+  const [signatures, setSignatures] = useState({});
   const handleSubmit = () => onSubmit(signatures);
-  const onContentChange = React.useCallback(({ id, content }) => {
-    setSignatures(prev =>
-      prev.map(user => {
-        if (user.id === id) {
-          user.signature = { ...content };
-        }
-
-        return user;
-      })
-    );
+  const onContentChange = useCallback(({ id, content }) => {
+    setSignatures(prev => ({
+      ...prev,
+      [id]: content
+    }));
   }, []);
 
   return (

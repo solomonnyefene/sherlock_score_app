@@ -1,35 +1,38 @@
-import React, { memo } from 'react';
+import React, { useMemo } from 'react';
 
 import Table from './new_table';
 import TextEditor from '../features/emails/components/show/content/text_editor';
 import { _css } from './styling';
 
-export default memo(({ data, onContentChange }) => {
-  const columns = [
-    {
-      id: 'email',
-      name: 'Team Member',
-      render: ({ value }) => <div>{value}</div>,
-      accessor: row => row.email
-    },
-    {
-      id: 'signatureContent',
-      name: `Email Signature`,
-      render: ({
-        row: {
-          _original: { id }
-        }
-      }) => {
-        return (
-          <TextEditor
-            noTitle
-            onChange={content => onContentChange({ id, content })}
-          />
-        );
+export default ({ data, onContentChange }) => {
+  const columns = useMemo(
+    () => [
+      {
+        id: 'email',
+        name: 'Team Member',
+        render: ({ value }) => <div>{value}</div>,
+        accessor: row => row.email
       },
-      accessor: row => row.signature
-    }
-  ];
+      {
+        id: 'signatureContent',
+        name: `Email Signature`,
+        render: ({
+          row: {
+            _original: { id }
+          }
+        }) => {
+          return (
+            <TextEditor
+              noTitle
+              onChange={content => onContentChange({ id, content })}
+            />
+          );
+        },
+        accessor: row => row.signature
+      }
+    ],
+    [onContentChange]
+  );
 
   return (
     <Table
@@ -40,7 +43,7 @@ export default memo(({ data, onContentChange }) => {
       showPagination={false}
     />
   );
-});
+};
 
 const tableStyle = _css`
   display: flex;

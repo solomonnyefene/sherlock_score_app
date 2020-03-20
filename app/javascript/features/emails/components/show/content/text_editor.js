@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import 'draft-js/dist/Draft.css';
 import DataButton from './data_dropdown';
 import LinkInput from './link_input';
@@ -355,4 +355,4 @@ const controller_active = _css`
   background-color: #d4d4d4
 `;
 
-export default TextEditor;
+export default memo(TextEditor);
