@@ -76,7 +76,6 @@ const dropdown = _css`
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
   display: none;
   opacity: 0;
-  overflow: hidden;
   padding: 0 20px;
   position: absolute;
   text-decoration: none;
@@ -85,7 +84,6 @@ const dropdown = _css`
   transform: translate(0, calc(100% + 20px)) scale(0.9);
   transition-property: opacity, transform;
   transition: opacity 200ms ease-in-out;
-  width: 150px;
   z-index: -1;
 `;
 
