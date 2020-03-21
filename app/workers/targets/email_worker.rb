@@ -34,10 +34,7 @@ module Targets
     end
 
     def token
-      identity = Auth0User.new(user_id).identities.find do |identity|
-        identity['provider'] == 'google-oauth2'
-      end
-      identity['access_token']
+      Auth0User.new(user_id).token('google-oauth2')
     end
 
     def user_id
