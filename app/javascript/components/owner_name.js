@@ -22,12 +22,12 @@ export const OwnerName = ({ name }) => {
             </Link>
           </div>
           <ReactTooltip
+            effect="solid"
             id="owner-link"
             place="bottom"
             type="dark"
-            effect="solid"
           >
-            <p className="px-2 py-1">Account owner trait settings</p>
+            <p className="px-2 py-1">Owner trait settings</p>
           </ReactTooltip>
         </div>
       </div>

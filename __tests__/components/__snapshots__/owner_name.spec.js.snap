@@ -5,7 +5,7 @@ exports[`OwnerName renders correctly 1`] = `
   className="relative"
 >
   <div
-    className="border-solid border-b border-gray-300 px-6 py-4 flex flex-1 justify-between"
+    className="group border-solid border-b border-gray-300 px-6 py-4 flex flex-1 justify-between"
   >
     <p>
       Owner
@@ -18,7 +18,23 @@ exports[`OwnerName renders correctly 1`] = `
       >
         Example Name
       </p>
-      Link
+      <div
+        className="opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+      >
+        Link
+      </div>
+      <Tooltip
+        effect="solid"
+        id="owner-link"
+        place="bottom"
+        type="dark"
+      >
+        <p
+          className="px-2 py-1"
+        >
+          Owner trait settings
+        </p>
+      </Tooltip>
     </div>
   </div>
 </div>
@@ -29,7 +45,7 @@ exports[`OwnerName renders correctly when no name is passed 1`] = `
   className="relative"
 >
   <div
-    className="border-solid border-b border-gray-300 px-6 py-4 flex flex-1 justify-between"
+    className="group border-solid border-b border-gray-300 px-6 py-4 flex flex-1 justify-between"
   >
     <p>
       Owner
@@ -40,7 +56,23 @@ exports[`OwnerName renders correctly when no name is passed 1`] = `
       <p
         className="font-bold mr-2"
       />
-      Link
+      <div
+        className="opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+      >
+        Link
+      </div>
+      <Tooltip
+        effect="solid"
+        id="owner-link"
+        place="bottom"
+        type="dark"
+      >
+        <p
+          className="px-2 py-1"
+        >
+          Owner trait settings
+        </p>
+      </Tooltip>
     </div>
   </div>
 </div>

@@ -4,6 +4,7 @@ import { OwnerName } from '../../app/javascript/components/owner_name';
 
 jest.mock('../../app/javascript/components/core/icon', () => 'Icon');
 jest.mock('react-router-dom', () => ({ Link: () => 'Link' }));
+jest.mock('react-tooltip', () => 'Tooltip');
 
 describe('OwnerName', () => {
   const defaultProps = {
