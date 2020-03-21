@@ -63,6 +63,7 @@ Rails.application.routes.draw do
     mount Flipper::Api.app(FLIPPER) => '/gatekeeper'
 
     resource :email_preview, only: :create
+    resource :email_test, only: :create
     resource :event_list, only: :show
     resource :product, only: :update, controller: '/products'
 

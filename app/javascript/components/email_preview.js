@@ -20,6 +20,7 @@ export const EmailPreview = ({
   from = 'Account owner',
   handleSetLive = () => {},
   progress,
+  sendTest = () => {},
   subject = 'Subject'
 }) => (
   <Step done={progress} isEdit number={5} title="Preview and Status">
@@ -29,7 +30,10 @@ export const EmailPreview = ({
           <h1 className="font-bold text-xl">
             Outreach email will be saved as draft...
           </h1>
-          <button className="text-gray-600 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0">
+          <button
+            className="text-gray-600 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0"
+            onClick={sendTest}
+          >
             Send test email
           </button>
         </div>
@@ -82,7 +86,17 @@ const WithData = ({ email, ...props }) => {
     if (!props.progress) return;
     mutate(email, { onSuccess: data => setFormattedEmail(data) });
   }, [props.progress, email, mutate]);
-  return <EmailPreview {...props} {...formattedEmail?.email} />;
+
+  const emailTest = email => api.post('/app/email_test', { email });
+  const [sendTest] = useMutation(emailTest);
+
+  return (
+    <EmailPreview
+      {...props}
+      {...formattedEmail?.email}
+      sendTest={() => sendTest(email)}
+    />
+  );
 };
 
 export default WithData;

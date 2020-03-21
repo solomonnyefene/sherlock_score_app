@@ -15,6 +15,10 @@ module Emails
     )
   end
 
+  def formatter
+    @formatter ||= target && Alerts::EmailFormatter.new(alert)
+  end
+
   def subjects
     @subjects ||= AlertSubjects.new(alert: alert, end_time: 7.days.ago).all
   end
