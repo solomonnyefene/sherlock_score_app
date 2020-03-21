@@ -2,22 +2,16 @@ import React, { Suspense } from 'react';
 
 import Details from 'features/actions/components/show/details';
 import Subheading from 'components/subheading';
-import api from 'api';
+import api from '../../../../api';
 import isEmpty from 'lodash/isEmpty';
 import traitsStore from '../../../traits/stores/traits';
-import useFetch, { method } from 'util/hooks/use_fetch';
-import { track } from 'util/track';
 import { actionsPath } from 'features/actions/routes/helpers';
+import { track } from 'util/track';
+import { useMutation, useQuery } from 'react-query';
 
 const ActionNotFound = () => <Subheading>Action not found</Subheading>;
 
 export default ({ id, history, location }) => {
-  const [action, isLoading, isError] = useFetch({
-    condition: () => id !== 'new',
-    method: method.GET,
-    url: actionsPath(id)
-  });
-
   const [traitsLoaded, setTraitsLoaded] = React.useState(false);
   React.useEffect(() => {
     (async () => {
@@ -53,6 +47,8 @@ export default ({ id, history, location }) => {
     });
   };
 
+  const [mutate] = useMutation(saveAction);
+
   if (id === 'new') {
     return (
       <Details
@@ -60,14 +56,20 @@ export default ({ id, history, location }) => {
         history={history}
         id={id}
         isEdit
-        saveAction={saveAction}
+        saveAction={mutate}
       />
     );
   }
 
-  if (isLoading && !traitsLoaded) return null;
+  const fetchAction = (key, { id }) => api.get(actionsPath(id));
+  const { data: action, loading, error } = useQuery(
+    ['actions', { id }],
+    fetchAction
+  );
 
-  if (isError) return <ActionNotFound />;
+  if (error) return <ActionNotFound />;
+
+  if (loading && !traitsLoaded) return null;
 
   return (
     !isEmpty(action) && (

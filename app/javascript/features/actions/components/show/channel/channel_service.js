@@ -1,22 +1,25 @@
-import useFetch, { method } from 'util/hooks/use_fetch';
+import api from '../../../../../api';
 import {
   hubspotConnections,
   slackChannelsPath
 } from 'features/actions/routes/helpers';
 import { noop } from 'lodash/noop';
+import { useQuery } from 'react-query';
 
 const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
-  const [response, isLoading, isError] = useFetch({
-    method: method.GET,
-    url: slackChannelsPath()
-  });
 
-  if (isError || isLoading || !response) {
+  const fetchChannels = () => api.get(slackChannelsPath());
+  const { data: response, loading, error } = useQuery(
+    'slackChannels',
+    fetchChannels
+  );
+
+  if (error || loading || !response) {
     return {
       isEmpty: true,
-      isError,
-      isLoading
+      isError: error,
+      isLoading: loading
     };
   }
 
@@ -55,22 +58,22 @@ const slack = (stepData, stepProgress) => {
 
   return {
     mappedChannels,
-    slackChannel,
-    setSlackChannel
+    setSlackChannel,
+    slackChannel
   };
 };
 
 const hubspot = (stepData, stepProgress) => {
-  const [response, isLoading, isError] = useFetch({
-    method: method.GET,
-    url: hubspotConnections()
-  });
-
-  if (isError || isLoading || !response) {
+  const fetchHubspot = () => api.get(hubspotConnections());
+  const { data: response, loading, error } = useQuery(
+    'hubspotConnections',
+    fetchHubspot
+  );
+  if (error || loading || !response) {
     return {
       isEmpty: true,
-      isError,
-      isLoading
+      isError: error,
+      isLoading: loading
     };
   }
 
