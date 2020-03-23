@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Select from 'react-select';
 
 import Card from './email_card';
 import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
+import { injectStores } from 'lib/stores';
 
-export const EmailModules = () => {
+const stores = {
+  scoresStore: 'scoresStore'
+};
+
+export const EmailModules = ({ scoreProfiles }) => {
+  const [scoreId, setScoreId] = useState();
+  const handleChange = ({ value }) => setScoreId(value);
+
   return (
     <>
       <EmailSettingsHeader />
@@ -27,7 +35,12 @@ export const EmailModules = () => {
           >
             <div className="w-full flex items-center box-border font-bold p-6 border-b border-solid border-gray-300">
               Configure modules for emails sent from
-              <Select className="mx-3 w-64" placeholder="select" />
+              <Select
+                className="mx-3 w-64"
+                placeholder="select"
+                options={scoreProfiles}
+                onChange={handleChange}
+              />
               scoring profile
             </div>
             <div className="w-full flex flex-wrap justify-start p-6 pb-40">
@@ -37,7 +50,8 @@ export const EmailModules = () => {
                 text="Include a helpful message to people who haven't met activation conditions"
                 emoji="🚀"
                 linkLabel="Configure →"
-                link="/emails/settings/modules/1"
+                link={`/emails/settings/modules/${scoreId}`}
+                disabled={!scoreId}
               />
               <Card
                 className="mr-8 mb-6"
@@ -64,3 +78,14 @@ export const EmailModules = () => {
     </>
   );
 };
+
+const WithData = ({ scoresStore }) => {
+  const scores = scoresStore.scores.items.map(score => ({
+    value: score.id,
+    label: score.name
+  }));
+
+  return <EmailModules scoreProfiles={scores} />;
+};
+
+export default injectStores(stores)(WithData);

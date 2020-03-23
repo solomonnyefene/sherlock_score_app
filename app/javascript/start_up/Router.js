@@ -16,7 +16,7 @@ import ActionDetails from 'features/actions/containers/show/details';
 import EmailsIndex from 'features/emails/components/index';
 import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
 import EmailSignatures from 'components/email_signatures';
-import { EmailModules } from 'components/email_dynamic_modules';
+import EmailModules from 'components/email_dynamic_modules';
 import EmailsDetails from 'features/emails/components/show/details';
 import EmailModuleDetail from 'components/email_module_details';
 import Score from 'features/score/containers/index';
