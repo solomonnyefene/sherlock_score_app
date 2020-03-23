@@ -18,7 +18,7 @@ import EmailAssignments from 'features/emails/containers/settings/owner_assingme
 import EmailSignatures from 'components/email_signatures';
 import { EmailModules } from 'components/email_dynamic_modules';
 import EmailsDetails from 'features/emails/components/show/details';
-import EmailModuleDetail from 'features/emails/components/settings/module/details';
+import EmailModuleDetail from 'components/email_module_details';
 import Score from 'features/score/containers/index';
 import SherlockSettingsAccount from '../components/sherlock_settings_account';
 import SherlockSettingsOwner from '../components/sherlock_settings_owner';
