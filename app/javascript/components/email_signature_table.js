@@ -1,38 +1,47 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
 import Table from './new_table';
-import TextEditor from '../features/emails/components/show/content/text_editor';
 import { _css } from './styling';
 
-export default ({ data, onContentChange }) => {
-  const columns = useMemo(
-    () => [
-      {
-        id: 'email',
-        name: 'Team Member',
-        render: ({ value }) => <div>{value}</div>,
-        accessor: row => row.email
+export default ({ data, setMemberId }) => {
+  const columns = [
+    {
+      id: 'email',
+      name: 'Team Member',
+      render: ({ value }) => <div>{value}</div>,
+      accessor: row => row.email
+    },
+    {
+      id: 'signatureContent',
+      name: 'Email Signature',
+      render: ({
+        value,
+        row: {
+          _original: { id }
+        }
+      }) => {
+        return (
+          <div className="group">
+            {value ? (
+              <div
+                className="p-4 text-sm"
+                dangerouslySetInnerHTML={{ __html: value }}
+              />
+            ) : (
+              <h1>No signature</h1>
+            )}
+            <h1
+              className="opacity-0 group-hover:opacity-100 mt-2 cursor-pointer text-sherlockBlue"
+              onClick={() => setMemberId(id)}
+            >
+              Edit signature
+            </h1>
+          </div>
+        );
       },
-      {
-        id: 'signatureContent',
-        name: `Email Signature`,
-        render: ({
-          row: {
-            _original: { id }
-          }
-        }) => {
-          return (
-            <TextEditor
-              noTitle
-              onChange={content => onContentChange({ id, content })}
-            />
-          );
-        },
-        accessor: row => row.signature
-      }
-    ],
-    [onContentChange]
-  );
+      accessor: row => row.signature
+    }
+  ];
 
   return (
     <Table
