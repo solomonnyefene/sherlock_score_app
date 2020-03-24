@@ -255,12 +255,14 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
 
 TextEditor.propTypes = {
   hasData: PropTypes.bool,
-  dataOptions: PropTypes.arrayOf(
-    PropTypes.shape({
-      key: PropTypes.number,
-      label: PropTypes.string,
-    })
-  ),
+  dataOptions: PropTypes.objectOf(
+    PropTypes.arrayOf(
+      PropTypes.shape({
+        label: PropTypes.string.isRequired,
+        name: PropTypes.string,
+      })
+    )
+  ).isRequired,
 };
 
 TextEditor.defaultProps = {
