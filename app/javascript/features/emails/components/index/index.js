@@ -17,7 +17,7 @@ const NewButton = () => (
 );
 
 const SettingsButton = () => (
-  <Link to="/emails/settings/assignment">
+  <Link to="/emails/settings/signatures">
     <Button varienty="outline">Email settings</Button>
   </Link>
 );

@@ -5,10 +5,6 @@ import React from 'react';
 export const EmailSettingsHeader = () => {
   const links = [
     {
-      label: 'Owner Assignment',
-      to: `/emails/settings/assignment`
-    },
-    {
       label: 'Email Signatures',
       to: `/emails/settings/signatures`
     },

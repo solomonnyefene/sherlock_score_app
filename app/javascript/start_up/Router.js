@@ -14,18 +14,17 @@ import Alerts from 'features/alerts/containers/index';
 import Actions from 'features/actions/containers/index';
 import ActionDetails from 'features/actions/containers/show/details';
 import EmailsIndex from 'features/emails/components/index';
-import EmailAssignments from 'features/emails/containers/settings/owner_assingment';
-import EmailSignatures from 'components/email_signatures';
-import EmailModules from 'components/email_dynamic_modules';
+import EmailSignatures from '../components/email_signatures';
+import EmailModules from '../components/email_dynamic_modules';
 import EmailsDetails from 'features/emails/components/show/details';
-import EmailModuleDetail from 'components/email_module_details';
+import EmailModuleDetail from '../components/email_module_details';
 import Score from 'features/score/containers/index';
 import SherlockSettingsAccount from '../components/sherlock_settings_account';
 import SherlockSettingsOwner from '../components/sherlock_settings_owner';
 import {
   ConfigureDestination,
   ConnectDestination,
-  Destinations
+  Destinations,
 } from 'routes/destinations';
 import Dashboard from 'features/dashboard/containers/dashboard';
 import EditScore from 'features/score/containers/edit';
@@ -37,7 +36,7 @@ import { injectStores } from 'lib/stores';
 import { UserContext } from '../lib/context';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -46,7 +45,7 @@ const stores = {
 class Router extends Component {
   static propTypes = {
     product: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   render() {
@@ -56,8 +55,8 @@ class Router extends Component {
       account,
       scoresStore: {
         currentScoreId: scoreId,
-        currentScore: { lookback }
-      }
+        currentScore: { lookback },
+      },
     } = this.props; // TODO: pull product from store
     const routeProps = { product };
 
@@ -77,7 +76,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/edit"
-          render={props => (
+          render={(props) => (
             <EditScore id={props.match.params.id} product={product} />
           )}
         />
@@ -100,7 +99,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:scoreId/users/:id"
-          render={props => (
+          render={(props) => (
             <UserDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
@@ -122,7 +121,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/accounts/:groupId"
-          render={props => (
+          render={(props) => (
             <AccountDetails
               id={props.match.params.groupId}
               updateKey={props.match.params.groupId}
@@ -139,7 +138,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:scoreId/events/:id"
-          render={props => (
+          render={(props) => (
             <ActivityDetails
               id={props.match.params.id}
               product={product}
@@ -150,7 +149,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/destinations"
-          render={props => (
+          render={(props) => (
             <UserContext.Consumer>
               {({ features }) => {
                 return (
@@ -172,7 +171,7 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/destinations/:provider"
-          render={props => (
+          render={(props) => (
             <UserContext.Consumer>
               {({ features }) => {
                 return (
@@ -189,19 +188,19 @@ class Router extends Component {
         <Route
           exact
           path="/scores/:id/activation"
-          render={props => <ActivationDetails {...props} {...routeProps} />}
+          render={(props) => <ActivationDetails {...props} {...routeProps} />}
         />
         <GatekeeperRoute
           condition="workflows"
           exact
           path="/actions"
           redirect="/alerts"
-          render={props => <Actions {...routeProps} {...props} />}
+          render={(props) => <Actions {...routeProps} {...props} />}
         />
         <GatekeeperRoute
           condition="workflows"
           path="/actions/:id"
-          render={props => (
+          render={(props) => (
             <ActionDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
@@ -212,15 +211,15 @@ class Router extends Component {
         />
         <GatekeeperRoute
           component={Alerts}
-          condition={features => !features.workflows}
+          condition={(features) => !features.workflows}
           exact
           path="/alerts"
           redirect="/actions"
         />
         <GatekeeperRoute
-          condition={features => !features.workflows}
+          condition={(features) => !features.workflows}
           path="/alerts/:id"
-          render={props => (
+          render={(props) => (
             <AlertDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
@@ -230,9 +229,9 @@ class Router extends Component {
           )}
         />
         <GatekeeperRoute
-          condition={features => features.workflows}
+          condition={(features) => features.workflows}
           path="/alerts/:id/edit"
-          render={props => (
+          render={(props) => (
             <AlertDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
@@ -246,12 +245,6 @@ class Router extends Component {
           condition="emails"
           exact
           path="/emails"
-        />
-        <GatekeeperRoute
-          component={EmailAssignments}
-          condition="emails"
-          exact
-          path="/emails/settings/assignment"
         />
         <GatekeeperRoute
           component={EmailSignatures}
@@ -269,7 +262,7 @@ class Router extends Component {
           condition="emails"
           exact
           path="/emails/settings/modules/:id"
-          render={props => (
+          render={(props) => (
             <EmailModuleDetail
               id={props.match.params.id}
               {...routeProps}
@@ -280,7 +273,7 @@ class Router extends Component {
         <GatekeeperRoute
           condition="emails"
           path="/emails/:id"
-          render={props => (
+          render={(props) => (
             <EmailsDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
