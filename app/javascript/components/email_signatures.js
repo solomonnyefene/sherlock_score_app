@@ -9,24 +9,25 @@ import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
 import { useQuery } from 'react-query';
 
-// Public: Display a table with all gmail connected members and their signatures, and
-//         provide an editor to edit their signatures content.
+// Public: Display a table with all gmail connected members and their
+//         signatures, and provide an editor to edit their signatures
+//         content.
 //
-// members         - An Array of Object representing the gmail connected members mapped
-//                   to be used with table component. ie.
-//{
-//                   :member_id        - String for the id of the member
-//                   :member_email     - String for the email of the member
-//                   :member_signature - Output object from text editor
-//                                       component of the member signature
+// members  - An Array of Object representing the gmail connected members
+//            mapped to be used with table component. ie.
 //
-// onSubmit        - A function to call when clicking on update button. It requires
-//                   an object representing the new signatures as its argument. ie.
+//            :member_id        - String for the id of the member
+//            :member_email     - String for the email of the member
+//            :member_signature - Output object from text editor component
+//                                of the member signature
 //
-//                   :member_id        - String for the id of the member
-//                   :member_email     - String for the email of the member
-//                   :member_signature - Output object from text editor
-//                                       component of the member signature
+// onSubmit - A function to call when clicking on update button. It requires
+//            an object representing the new signatures as its argument. ie.
+//
+//            :member_id        - String for the id of the member
+//            :member_email     - String for the email of the member
+//            :member_signature - Output object from text editor component
+//                                of the member signature
 //
 // Returns React.Node
 export const Signatures = ({ members, onSubmit = () => {} }) => {
@@ -34,9 +35,9 @@ export const Signatures = ({ members, onSubmit = () => {} }) => {
   const [memberId, setMemberId] = useState();
   const handleSubmit = () => onSubmit(signatures);
   const onContentChange = ({ id, content }) => {
-    setSignatures(prev => ({
+    setSignatures((prev) => ({
       ...prev,
-      [id]: content
+      [id]: content,
     }));
   };
   const handleSignatureUpdate = () => {
@@ -45,7 +46,7 @@ export const Signatures = ({ members, onSubmit = () => {} }) => {
     setMemberId(null);
   };
 
-  const getMember = id => members.find(member => member.id === id) || {};
+  const getMember = (id) => members.find((member) => member.id === id) || {};
 
   return (
     <>
@@ -61,7 +62,9 @@ export const Signatures = ({ members, onSubmit = () => {} }) => {
               </h1>
               <TextEditor
                 noTitle
-                onChange={content => onContentChange({ id: memberId, content })}
+                onChange={(content) =>
+                  onContentChange({ id: memberId, content })
+                }
               />
               <Button
                 className="ml-auto mt-4"
@@ -98,16 +101,16 @@ export const Signatures = ({ members, onSubmit = () => {} }) => {
 const getMembers = () =>
   api.get('/app/connection_authorizations/google-oauth2/connected_users');
 
-const WithData = props => {
+const WithData = (props) => {
   const { data: { connected_users: connectedUsers = [] } = {} } = useQuery(
     'connected_users/google-oauth2',
     getMembers
   );
 
-  const members = connectedUsers.map(user => ({
+  const members = connectedUsers.map((user) => ({
     id: user.id,
     email: user.email,
-    signature: undefined
+    signature: undefined,
   }));
 
   return <Signatures {...props} members={members} />;
