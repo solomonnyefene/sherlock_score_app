@@ -7,7 +7,7 @@ import { EmailSettingsHeader } from './email_settings_header';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 export const EmailModules = ({ scoreProfiles }) => {
@@ -30,7 +30,7 @@ export const EmailModules = ({ scoreProfiles }) => {
             className={[
               'flex flex-col w-full items-center justify-between',
               'border border-solid border-gray-300',
-              'shadow-md bg-white'
+              'shadow-md bg-white',
             ].join(' ')}
           >
             <div className="w-full flex items-center box-border font-bold p-6 border-b border-solid border-gray-300">
@@ -43,35 +43,36 @@ export const EmailModules = ({ scoreProfiles }) => {
               />
               scoring profile
             </div>
-            <div className="w-full flex flex-wrap justify-start p-6 pb-40">
-              <Card
-                className="mr-8 mb-6"
-                title="Increase activation rate"
-                text="Include a helpful message to people who haven't met activation conditions"
-                emoji="🚀"
-                linkLabel="Configure →"
-                link={`/emails/settings/modules/${scoreId}`}
-                disabled={!scoreId}
-              />
-              <Card
-                className="mr-8 mb-6"
-                title="Another module"
-                text="Include a helpful message to people who haven't met activation conditions"
-                emoji="🚀"
-                linkLabel="Coming soon"
-                link="/"
-                disabled
-              />
-              <Card
-                className="mr-8 mb-6"
-                title="Have an idea?"
-                text="What else would you like to see?"
-                emoji="🤔"
-                linkLabel="Let us know!"
-                link="/"
-                secondary
-              />
-            </div>
+            {scoreId && (
+              <div className="w-full flex flex-wrap justify-start p-6 pb-40">
+                <Card
+                  className="mr-8 mb-6"
+                  title="Increase activation rate"
+                  text="Include a helpful message to people who haven't met activation conditions"
+                  emoji="🚀"
+                  linkLabel="Configure →"
+                  link={`/emails/settings/modules/${scoreId}`}
+                />
+                <Card
+                  className="mr-8 mb-6"
+                  title="Another module"
+                  text="Include a helpful message to people who haven't met activation conditions"
+                  emoji="🚀"
+                  linkLabel="Coming soon"
+                  link="/"
+                  disabled
+                />
+                <Card
+                  className="mr-8 mb-6"
+                  title="Have an idea?"
+                  text="What else would you like to see?"
+                  emoji="🤔"
+                  linkLabel="Let us know!"
+                  link="/"
+                  secondary
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -80,9 +81,9 @@ export const EmailModules = ({ scoreProfiles }) => {
 };
 
 const WithData = ({ scoresStore }) => {
-  const scores = scoresStore.scores.items.map(score => ({
+  const scores = scoresStore.scores.items.map((score) => ({
     value: score.id,
-    label: score.name
+    label: score.name,
   }));
 
   return <EmailModules scoreProfiles={scores} />;
