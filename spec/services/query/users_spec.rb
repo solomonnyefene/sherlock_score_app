@@ -2457,7 +2457,7 @@ RSpec.describe Query::Users do
       ).first
     end
 
-    it { should eq({ 'owner_name' => 'Not Set' }) }
+    it { should eq({ 'owner_name' => 'No Owner' }) }
 
     describe 'when a name trait is present' do
       let!(:user) do

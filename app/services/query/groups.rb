@@ -915,7 +915,7 @@ module Query
     end
 
     def owner_name
-      "COALESCE(owner_name_trait.value, 'Not Set') AS owner_name"
+      "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
     end
 
     def owner_name_trait

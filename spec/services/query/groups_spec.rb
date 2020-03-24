@@ -3104,7 +3104,7 @@ RSpec.describe Query::Groups do
 
     subject { factory.groups(include: { owner_name: true }).first }
 
-    it { should eq({ 'owner_name' => 'Not Set' }) }
+    it { should eq({ 'owner_name' => 'No Owner' }) }
 
     describe 'when a name trait is present' do
       let!(:group) do
