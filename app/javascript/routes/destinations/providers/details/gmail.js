@@ -7,11 +7,11 @@ export default (
   <article className={styles.connectionDetails}>
     <Title>{'What Sherlock <> Gmail does'}</Title>
     <p>
-      Sherlock lets your trigger emails from your personal inbox based on
+      Sherlock lets you trigger emails from your personal inbox based on
       Sherlock conditions.
     </p>
     <p>
-      Emails from your personal inbox will have much higher opend and response
+      Emails from your personal inbox will have much higher open and response
       rates.
     </p>
     <ul>
