@@ -65,7 +65,10 @@ export const EmailSenderRecipient = ({
                   IF an account does not have an owner, then send from...
                 </p>
                 <Select
-                  options={[{ label: 'Do not send', value: 'do_not_send' }]}
+                  options={[
+                    { label: 'Do not send', value: 'do_not_send' },
+                    ...from
+                  ]}
                 />
               </div>
             </div>
