@@ -40,8 +40,9 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            ].join(',')
   provider :auth0, ENV['AUTH0_CLIENT_ID'], ENV['AUTH0_CLIENT_SECRET'], ENV['AUTH0_DOMAIN'],
            authorize_params: {
-             connection_scope: 'https://www.googleapis.com/auth/gmail.modify',
-             scope: 'openid email profile'
+             access_type: 'offline',
+             connection_scope: 'https://www.googleapis.com/auth/gmail.send',
+             scope: 'openid email profile offline_access'
            },
            callback_path: '/auth/auth0/callback'
 end

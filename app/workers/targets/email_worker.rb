@@ -26,15 +26,15 @@ module Targets
     attr_accessor :message, :target
 
     def client
-      @client ||= Providers::Gmail.new(token: token)
+      @client ||= Providers::Gmail.new(**tokens)
     end
 
     def send_message
       client.send_email(message)
     end
 
-    def token
-      Auth0User.new(user_id).token('google-oauth2')
+    def tokens
+      Auth0User.new(user_id).tokens('google-oauth2')
     end
 
     def user_id

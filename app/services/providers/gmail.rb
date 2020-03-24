@@ -1,9 +1,11 @@
+require 'google/api_client/client_secrets'
 require 'google/apis/gmail_v1'
 
 module Providers
   class Gmail
-    def initialize(token:)
-      self.token = token
+    def initialize(access_token:, refresh_token:)
+      self.refresh_token = refresh_token
+      self.access_token = access_token
     end
 
     def send_email(email)
@@ -16,13 +18,14 @@ module Providers
 
     private
 
-    attr_accessor :token
+    attr_accessor :access_token, :refresh_token
 
     def client
       @client ||= begin
                     service = Google::Apis::GmailV1::GmailService.new
                     service.client_options.application_name = 'Sherlock'
-                    service.authorization = token
+                    service.authorization = secrets.to_authorization
+                    service.authorization.refresh!
                     service
                   end
     end
@@ -39,6 +42,17 @@ module Providers
         end
       end
       StringIO.new(message.to_s)
+    end
+
+    def secrets
+      @secrets ||= Google::APIClient::ClientSecrets.new(
+        web: {
+          access_token: access_token,
+          client_id: ENV['GOOGLE_OAUTH_CLIENT_ID'],
+          client_secret: ENV['GOOGLE_OAUTH_CLIENT_SECRET'],
+          refresh_token: refresh_token
+        }
+      )
     end
   end
 end

@@ -5,16 +5,22 @@ class Auth0User
     self.user_id = user_id
   end
 
-  # Public: Get an access_token for a given identity provider.
+  # Public: Get the tokens for a given identity provider.
   #
   # provider - String of the identity provider name, eg. google-oauth2.
   #
-  # Returns String
-  def token(provider)
+  # Returns a Hash of tokens
+  def tokens(provider)
     identity = identities.find do |identity|
       identity['provider'] == provider
     end
-    identity ? identity['access_token'] : ''
+    if identity
+      return {
+        access_token: identity['access_token'],
+        refresh_token: identity['refresh_token']
+      }
+    end
+    {}
   end
 
   # Public: Fetch the identity providers associated with the user

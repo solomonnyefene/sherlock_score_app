@@ -46,12 +46,19 @@ RSpec.describe Targets::EmailWorker, type: :integration do
 
   describe '#perform' do
     before do
-      allow(worker).to receive(:token).and_return('google_access_token')
+      allow(worker)
+        .to receive(:tokens)
+        .and_return({
+          access_token: 'google_access_token',
+          refresh_token: 'refresh'
+        })
       worker.perform(alert.id, message)
     end
 
     it 'fetches the token from the Auth0 user ' do
-      expect(gmail).to have_received(:new).with(token: 'google_access_token')
+      expect(gmail)
+        .to have_received(:new)
+        .with(access_token: 'google_access_token', refresh_token: 'refresh')
     end
 
     it 'sends the email via Gmail' do
