@@ -62,7 +62,7 @@ export const SherlockSettingsOwner = ({
         </div>
       </Message>
       <SherlockSettingsHeader />
-      <div className="bg-white border border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md">
+      <div className="bg-white border border-solid border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md">
         <h1 className="font-bold my-4 text-xl text-gray-900">
           Select traits for owner name and email
         </h1>
