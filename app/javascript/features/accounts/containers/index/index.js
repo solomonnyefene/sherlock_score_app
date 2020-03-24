@@ -7,10 +7,8 @@ import { injectStores } from 'lib/stores';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 
-import AccountSettings from 'features/account_settings/containers/account_settings';
 import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import ActivityTable from 'components/activity_table/containers/activity_table';
-import Button from 'components/button_with_icon';
 import Card from 'components/card';
 import Dropdown from 'components/menu_dropdown';
 import Edit from 'features/segments/containers/edit/edit';
@@ -41,7 +39,7 @@ const shouldUpdate = (prevProps, props) =>
 const stores = {
   activationsStore: 'activationsStore',
   scoresStore: 'scoresStore',
-  segmentsStore: 'segmentsStore'
+  segmentsStore: 'segmentsStore',
 };
 
 @withRouter
@@ -52,20 +50,17 @@ class Accounts extends React.Component {
   static propTypes = {
     history: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    segmentsStore: MobxTypes.observableObject.isRequired
+    segmentsStore: MobxTypes.observableObject.isRequired,
   };
 
   constructor(props) {
     super(props);
-
-    const showSettings = get(props, 'location.state.configureAccounts', false);
 
     this.state = {
       loading: false,
       menuOpen: true,
       showCreateSegment: false,
       showFilters: false,
-      showSettings
     };
 
     if (
@@ -74,7 +69,7 @@ class Accounts extends React.Component {
     ) {
       this.props.history.push({
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
-        search: `?segment=active`
+        search: `?segment=active`,
       });
     }
   }
@@ -84,40 +79,26 @@ class Accounts extends React.Component {
     this.props.activationsStore.activations.loadActivations();
   }
 
-  closeSettings = () => {
-    this.setState({ showSettings: false });
-  };
-
   openSettings = () => {
-    this.setState({ showSettings: true });
-  };
-
-  saveSettings = () => {
-    const {
-      scoresStore: { currentScore }
-    } = this.props;
-
-    this.setState({ showSettings: false }, () => {
-      return currentScore.load();
-    });
+    this.props.history.push('/sherlock-settings/accounts');
   };
 
   onShowFiltersClick = () => {
-    this.setState(prevState => ({ showFilters: !prevState.showFilters }));
+    this.setState((prevState) => ({ showFilters: !prevState.showFilters }));
   };
 
   toggleMenu = () => {
-    this.setState(prevState => ({ menuOpen: !prevState.menuOpen }));
+    this.setState((prevState) => ({ menuOpen: !prevState.menuOpen }));
   };
 
-  onSelectSegment = id => {
+  onSelectSegment = (id) => {
     if (this.resetPagination) {
       this.resetPagination();
     }
 
     this.setState({
       showCreateSegment: false,
-      showFilters: false
+      showFilters: false,
     });
 
     let parsedId = id;
@@ -131,7 +112,7 @@ class Accounts extends React.Component {
 
     this.props.history.push({
       pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
-      search: `?segment=${parsedId}`
+      search: `?segment=${parsedId}`,
     });
   };
 
@@ -139,11 +120,11 @@ class Accounts extends React.Component {
     const { showCreateSegment } = this.state;
 
     track(`Account segment ${showCreateSegment ? 'created' : 'saved'}`, {
-      'Segment name': name
+      'Segment name': name,
     });
 
     this.setState({
-      showFilters: false
+      showFilters: false,
     });
 
     this.onSelectSegment(id);
@@ -176,7 +157,10 @@ class Accounts extends React.Component {
     } else if (this.selectedSegmentId === -1) {
       return 'All active accounts';
     } else {
-      const segment = find(segments, seg => seg.id === this.selectedSegmentId);
+      const segment = find(
+        segments,
+        (seg) => seg.id === this.selectedSegmentId
+      );
       return segment ? segment.name : '-';
     }
   };
@@ -192,15 +176,15 @@ class Accounts extends React.Component {
       {
         key: 'settings',
         label: 'Settings',
-        onPress: this.openSettings
-      }
+        onPress: this.openSettings,
+      },
     ];
 
     if (isRegularSegment) {
       options.unshift({
         key: 'delete',
         label: 'Delete',
-        onPress: this.onDeleteSegment
+        onPress: this.onDeleteSegment,
       });
     }
 
@@ -226,14 +210,14 @@ class Accounts extends React.Component {
 
     return [
       <GlobalSearch product={product} />,
-      <ConfigureProfileButton onClick={this.handleEditClick} />
+      <ConfigureProfileButton onClick={this.handleEditClick} />,
     ];
   };
 
   handleEditClick = () => {
     const {
       history,
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
@@ -242,23 +226,23 @@ class Accounts extends React.Component {
   handleAccountActivation = () => {
     const {
       history,
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     history.push(`/scores/${currentScoreId}/accounts/activation`);
   };
 
-  registerResetFn = fn => {
+  registerResetFn = (fn) => {
     this.resetPagination = fn;
   };
 
   onAddSegment = () => {
     this.setState({
-      showCreateSegment: true
+      showCreateSegment: true,
     });
 
     this.props.history.push({
-      pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`
+      pathname: `/scores/${this.props.scoresStore.currentScoreId}/accounts`,
     });
   };
 
@@ -296,7 +280,7 @@ class Accounts extends React.Component {
       lookup,
       location: { search },
       product,
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     if (loading || !lookup) {
@@ -307,7 +291,7 @@ class Accounts extends React.Component {
             flex: 1,
             paddingTop: '50px',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
           }}
         >
           <Loading />
@@ -374,7 +358,7 @@ class Accounts extends React.Component {
                 scope="group"
                 scoreId={currentScoreId}
                 segmentId={this.selectedSegmentId}
-                setLoading={loading => this.setState({ loading })}
+                setLoading={(loading) => this.setState({ loading })}
               />
             </TabbedView.View>
           </TabbedView>
@@ -387,24 +371,15 @@ class Accounts extends React.Component {
     const {
       activationsStore,
       lookup: { segments, total_groups, total_active_groups } = {},
-      product,
       scoresStore: {
         currentScoreId,
-        currentScore: { name }
-      }
+        currentScore: { name },
+      },
     } = this.props;
 
-    const { menuOpen, showSettings } = this.state;
+    const { menuOpen } = this.state;
 
-    const needsMapping =
-      !product.get('account_id_mapping') ||
-      !product.get('account_display_name_mapping');
-
-    const displaySettings = showSettings || needsMapping;
-
-    const headerActions = displaySettings
-      ? [<CloseButton onClick={this.closeSettings} />]
-      : this.getHeaderActions();
+    const headerActions = this.getHeaderActions();
 
     return (
       <>
@@ -413,33 +388,21 @@ class Accounts extends React.Component {
           headerActions={headerActions}
           name={name}
         />
-        {displaySettings ? (
-          <Settings onSave={this.saveSettings} {...this.props} />
-        ) : (
-          <SegmentResults
-            activationsStore={activationsStore}
-            menuOpen={menuOpen}
-            onAddSegment={this.onAddSegment}
-            onSelectSegment={this.onSelectSegment}
-            renderContent={this.renderContent}
-            segments={segments}
-            selectedSegmentId={this.selectedSegmentId}
-            totalActiveCount={total_active_groups}
-            totalCount={total_groups}
-          />
-        )}
+        <SegmentResults
+          activationsStore={activationsStore}
+          menuOpen={menuOpen}
+          onAddSegment={this.onAddSegment}
+          onSelectSegment={this.onSelectSegment}
+          renderContent={this.renderContent}
+          segments={segments}
+          selectedSegmentId={this.selectedSegmentId}
+          totalActiveCount={total_active_groups}
+          totalCount={total_groups}
+        />
       </>
     );
   }
 }
-
-const CloseButton = ({ onClick }) => (
-  <div css={{ marginRight: 28 }}>
-    <Button onClick={onClick} varienty="outline">
-      Close
-    </Button>
-  </div>
-);
 
 const SegmentResults = ({
   activationsStore,
@@ -450,10 +413,10 @@ const SegmentResults = ({
   segments,
   selectedSegmentId,
   totalActiveCount,
-  totalCount
+  totalCount,
 }) => {
   const hasActivation = Boolean(
-    find(activationsStore.activations.items, item => item.scope === 'account')
+    find(activationsStore.activations.items, (item) => item.scope === 'account')
   );
 
   return (
@@ -488,12 +451,6 @@ const AccountsHeading = ({ currentScoreId, headerActions, name }) => (
     showNavigation
     title={<PageTitle value={`${name} profile`} />}
   />
-);
-
-const Settings = props => (
-  <div css={{ padding: 32 }}>
-    <AccountSettings {...props} />
-  </div>
 );
 
 export default Accounts;
