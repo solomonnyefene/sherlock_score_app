@@ -8,7 +8,7 @@ const PlanUpgradeModal = ({
   description = 'Upgrade your plan to unlock more',
   onClose = () => {},
   open,
-  title = 'Your plan is limited to 5 custom segments'
+  title = 'Your plan is limited to 5 custom segments',
 }) => {
   const account = React.useContext(AccountContext);
   const subscription = React.useContext(SubscriptionContext);
@@ -19,15 +19,16 @@ const PlanUpgradeModal = ({
       style={{
         content: {
           bottom: 'auto',
-          left: '40%',
-          marginRight: '-50%',
+          left: '50%',
+          maxHeight: '100vh',
+          overflowY: 'auto',
           padding: '1rem 4rem',
           right: 'auto',
           top: '50%',
-          transform: 'translate(-30%, -50%)',
-          width: '50%'
+          transform: 'translate(-50%, -50%)',
+          width: '85vw',
         },
-        overlay: { zIndex: 1000 }
+        overlay: { zIndex: 1000 },
       }}
     >
       <CloseButton onClick={onClose}>
@@ -46,7 +47,7 @@ const PlanUpgradeModal = ({
   );
 };
 
-const CloseButton = props => (
+const CloseButton = (props) => (
   <button
     css={{
       background: 'transparent',
@@ -56,7 +57,7 @@ const CloseButton = props => (
       fontSize: 16,
       position: 'absolute',
       right: 15,
-      top: 15
+      top: 15,
     }}
     {...props}
   />
