@@ -51,7 +51,7 @@ module Emails
       ),
       target: [
         :name,
-        detail: [:recipient_id, :sender_id, :subject, content: {}]
+        detail: [:action, :recipient_id, :sender_id, :subject, content: {}]
       ]
     ).tap do |permitted|
       permitted[:target][:detail][:content] &&

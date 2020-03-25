@@ -30,7 +30,8 @@ module Targets
     end
 
     def send_message
-      client.send_email(message)
+      return client.send_email(message) if target.detail['action'] == 'send'
+      client.create_draft(message)
     end
 
     def tokens

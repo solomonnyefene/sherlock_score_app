@@ -8,6 +8,14 @@ module Providers
       self.access_token = access_token
     end
 
+    def create_draft(email)
+      client.create_user_draft(
+        'me',
+        content_type: 'message/rfc822',
+        upload_source: mail(email)
+      )
+    end
+
     def send_email(email)
       client.send_user_message(
         'me',

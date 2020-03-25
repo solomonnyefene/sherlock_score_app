@@ -21,7 +21,8 @@ module App
     end
 
     def send_email
-      client.send_email(email)
+      return client.send_email(email) if target.detail['action'] == 'send'
+      client.create_draft(email)
     end
 
     def tokens
