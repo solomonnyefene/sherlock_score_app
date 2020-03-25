@@ -223,7 +223,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
   };
 
   return (
-    <div className="border border-solid border-gray-400 overflow-hidden rounded-b">
+    <div className="border border-solid border-gray-400 rounded-b">
       <Body>
         <Editor
           editorState={editorState}
@@ -235,7 +235,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
           keyBindingFn={mapKeyToEditorCommand}
         />
       </Body>
-      <div className="bg-gray-100 border-t border-solid border-gray-300 flex items-center p-2">
+      <div className="bg-gray-100 border-t border-solid border-gray-300 flex items-center p-2 rounded-b">
         {controls.map(({ icon, style, type }, index) =>
           type === 'inline'
             ? renderInlineController({ icon, style, index })

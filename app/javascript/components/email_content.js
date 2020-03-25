@@ -56,7 +56,7 @@ const EmailContent = ({
               <p className="font-bold mb-8 text-sm">
                 Immediately after matching conditions
               </p>
-              <div className="shadow">
+              <div className="shadow rounded-b">
                 <div className="border-t border-l border-r border-solid border-gray-400 p-4 rounded-t">
                   <input
                     className="w-full"
