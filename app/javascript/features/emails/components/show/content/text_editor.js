@@ -10,7 +10,7 @@ import {
   Modifier,
   RichUtils,
   convertToRaw,
-  getDefaultKeyBinding
+  getDefaultKeyBinding,
 } from 'draft-js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { _css, cx } from 'components/styling';
@@ -23,11 +23,11 @@ const controls = [
   { icon: 'underline', style: 'UNDERLINE', type: 'inline' },
   { icon: 'link', style: 'LINK', type: 'inline' },
   { icon: 'list-ol', style: 'ordered-list-item', type: 'block' },
-  { icon: 'list-ul', style: 'unordered-list-item', type: 'block' }
+  { icon: 'list-ul', style: 'unordered-list-item', type: 'block' },
 ];
 
 const findLinkEntities = (contentBlock, callback, contentState) => {
-  contentBlock.findEntityRanges(character => {
+  contentBlock.findEntityRanges((character) => {
     const entityKey = character.getEntity();
     return (
       entityKey !== null &&
@@ -37,7 +37,7 @@ const findLinkEntities = (contentBlock, callback, contentState) => {
 };
 
 const findDataEntities = (contentBlock, callback, contentState) => {
-  contentBlock.findEntityRanges(character => {
+  contentBlock.findEntityRanges((character) => {
     const entityKey = character.getEntity();
     return (
       entityKey !== null &&
@@ -54,12 +54,12 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
       new CompositeDecorator([
         {
           strategy: findLinkEntities,
-          component: Link
+          component: Link,
         },
         {
           strategy: findDataEntities,
-          component: EmailData
-        }
+          component: EmailData,
+        },
       ])
     )
   );
@@ -82,11 +82,11 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     return false;
   };
 
-  const onChangeInlineStyle = style => {
+  const onChangeInlineStyle = (style) => {
     setEditorState(RichUtils.toggleInlineStyle(editorState, style));
   };
 
-  const onChangeBlockStyle = style => {
+  const onChangeBlockStyle = (style) => {
     setEditorState(RichUtils.toggleBlockType(editorState, style));
   };
 
@@ -106,7 +106,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     setShowUrlInput(false);
   };
 
-  const createEmailData = value => {
+  const createEmailData = (value) => {
     const selection = editorState.getSelection();
     const contentState = editorState.getCurrentContent();
     const contentStateWithEntity = contentState.createEntity(
@@ -135,7 +135,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     setEditorState(nextEditorState);
   };
 
-  const confirmLink = value => {
+  const confirmLink = (value) => {
     const contentState = editorState.getCurrentContent();
     const contentStateWithEntity = contentState.createEntity(
       'LINK',
@@ -144,7 +144,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     );
     const entityKey = contentStateWithEntity.getLastCreatedEntityKey();
     const newEditorState = EditorState.set(editorState, {
-      currentContent: contentStateWithEntity
+      currentContent: contentStateWithEntity,
     });
 
     setEditorState(
@@ -158,7 +158,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     setUrlValue('');
   };
 
-  const mapKeyToEditorCommand = e => {
+  const mapKeyToEditorCommand = (e) => {
     if (e.keyCode === 9) {
       const newEditorState = RichUtils.onTab(e, editorState, 4);
       if (newEditorState !== editorState) {
@@ -179,7 +179,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
           <FontAwesomeIcon
             fixedWidth
             className={cx(controller, {
-              [controller_active]: currentStyle.has(style)
+              [controller_active]: currentStyle.has(style),
             })}
             icon={icon}
             onClick={() => onChangeLink()}
@@ -195,7 +195,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
       <FontAwesomeIcon
         fixedWidth
         className={cx(controller, {
-          [controller_active]: currentStyle.has(style)
+          [controller_active]: currentStyle.has(style),
         })}
         icon={icon}
         onClick={() => onChangeInlineStyle(style)}
@@ -223,11 +223,11 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
   };
 
   return (
-    <Container>
+    <div className="border border-solid border-gray-400 overflow-hidden rounded-b">
       <Body>
         <Editor
           editorState={editorState}
-          onChange={state => {
+          onChange={(state) => {
             onChange(convertToRaw(state.getCurrentContent()));
             setEditorState(state);
           }}
@@ -235,7 +235,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
           keyBindingFn={mapKeyToEditorCommand}
         />
       </Body>
-      <Footer>
+      <div className="bg-gray-100 border-t border-solid border-gray-300 flex items-center p-2">
         {controls.map(({ icon, style, type }, index) =>
           type === 'inline'
             ? renderInlineController({ icon, style, index })
@@ -248,8 +248,8 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
             onClick={createEmailData}
           />
         )}
-      </Footer>
-    </Container>
+      </div>
+    </div>
   );
 };
 
@@ -258,53 +258,29 @@ TextEditor.propTypes = {
   dataOptions: PropTypes.arrayOf(
     PropTypes.shape({
       key: PropTypes.number,
-      label: PropTypes.string
+      label: PropTypes.string,
     })
-  )
+  ),
 };
 
 TextEditor.defaultProps = {
-  hasData: false
+  hasData: false,
 };
 
-const Container = props => (
-  <div
-    css={{
-      border: '1px solid #dddddd'
-    }}
-    {...props}
-  />
-);
-
-const Body = props => (
+const Body = (props) => (
   <div
     css={{
       padding: '20px',
-      minHeight: '200px'
+      minHeight: '200px',
     }}
     {...props}
   />
 );
 
-const Footer = props => (
+const LinkContainer = (props) => (
   <div
     css={{
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      borderTop: '1px',
-      borderStyle: 'solid',
-      borderColor: '#dddddd',
-      padding: '10px'
-    }}
-    {...props}
-  />
-);
-
-const LinkContainer = props => (
-  <div
-    css={{
-      position: 'relative'
+      position: 'relative',
     }}
     {...props}
   />
@@ -318,7 +294,7 @@ const Link = ({ contentState, entityKey, ...other }) => {
       href={url}
       css={{
         color: '#3b5998',
-        textDecoration: 'underline'
+        textDecoration: 'underline',
       }}
       {...other}
     />
@@ -333,7 +309,7 @@ const EmailData = ({ contentState, entityKey, ...other }) => {
         borderRadius: '5%',
         padding: '1.5px 2.5px',
         backgroundColor: '#f4f4f4',
-        fontSize: '14px'
+        fontSize: '14px',
       }}
       {...other}
     />

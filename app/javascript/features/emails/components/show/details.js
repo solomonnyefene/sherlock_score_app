@@ -26,44 +26,60 @@ const initialState = {
       live: true,
       name: 'Unnamed email',
       scope: 'account',
-      score_id: undefined
+      score_id: undefined,
     },
     target: {
       name: 'email',
       detail: {
+        action: 'send',
         content: undefined,
         recipient_id: undefined,
         sender_id: undefined,
-        subject: undefined
-      }
-    }
+        subject: undefined,
+      },
+    },
   },
   steps: [
     {
       done: true,
-      name: 'Account or User'
+      name: 'Account or User',
     },
     {
       done: false,
-      name: 'Entry conditions'
+      name: 'Entry conditions',
     },
     {
       done: false,
-      name: 'Sender and Recipient'
+      name: 'Sender and Recipient',
     },
     {
       done: false,
-      name: 'Content'
+      name: 'Content',
     },
     {
       done: true,
-      name: 'Preview and status'
-    }
-  ]
+      name: 'Preview and status',
+    },
+  ],
 };
 
 const reducer = (prevState, action) => {
   switch (action.type) {
+    case 'UPDATE_ACTION': {
+      return {
+        ...prevState,
+        email: {
+          ...prevState.email,
+          target: {
+            ...prevState.email.target,
+            detail: {
+              ...prevState.email.target.detail,
+              action: action.action,
+            },
+          },
+        },
+      };
+    }
     case 'UPDATE_CONDITIONS': {
       let steps = [...prevState.steps];
       if (Boolean(prevState.email.alert.score_id)) {
@@ -75,10 +91,10 @@ const reducer = (prevState, action) => {
           ...prevState.email,
           alert: {
             ...prevState.email.alert,
-            custom_filter: action.conditions
-          }
+            custom_filter: action.conditions,
+          },
         },
-        steps
+        steps,
       };
     }
     case 'UPDATE_CONTENT': {
@@ -94,11 +110,11 @@ const reducer = (prevState, action) => {
             ...prevState.email.target,
             detail: {
               ...prevState.email.target.detail,
-              content: action.content
-            }
-          }
+              content: action.content,
+            },
+          },
         },
-        steps
+        steps,
       };
     }
     case 'UPDATE_NAME': {
@@ -108,9 +124,9 @@ const reducer = (prevState, action) => {
           ...prevState.email,
           alert: {
             ...prevState.email.alert,
-            name: action.name
-          }
-        }
+            name: action.name,
+          },
+        },
       };
     }
     case 'UPDATE_PEOPLE': {
@@ -130,11 +146,11 @@ const reducer = (prevState, action) => {
             ...prevState.email.target,
             detail: {
               ...prevState.email.target.detail,
-              [action.scope]: action.value
-            }
-          }
+              [action.scope]: action.value,
+            },
+          },
         },
-        steps
+        steps,
       };
     }
     case 'UPDATE_SCOPE': {
@@ -151,9 +167,9 @@ const reducer = (prevState, action) => {
           ...prevState.email,
           alert: {
             ...prevState.email.alert,
-            scope: action.scope
-          }
-        }
+            scope: action.scope,
+          },
+        },
       };
     }
     case 'UPDATE_SCORE_ID': {
@@ -167,10 +183,10 @@ const reducer = (prevState, action) => {
           ...prevState.email,
           alert: {
             ...prevState.email.alert,
-            score_id: action.id
-          }
+            score_id: action.id,
+          },
         },
-        steps
+        steps,
       };
     }
     case 'UPDATE_SUBJECT': {
@@ -187,11 +203,11 @@ const reducer = (prevState, action) => {
             ...prevState.email.target,
             detail: {
               ...prevState.email.target.detail,
-              subject: action.subject
-            }
-          }
+              subject: action.subject,
+            },
+          },
         },
-        steps
+        steps,
       };
     }
   }
@@ -202,29 +218,31 @@ const Details = ({
   id,
   isEdit = false,
   isNew = false,
-  save
+  save,
 }) => {
   const [state, dispatch] = React.useReducer(reducer, initialState);
   const isLive = isNew;
-  const disabled = Boolean(state.steps.filter(step => !step.done).length);
+  const disabled = Boolean(state.steps.filter((step) => !step.done).length);
 
-  const updateConditions = conditions =>
+  const updateAction = (action) => dispatch({ type: 'UPDATE_ACTION', action });
+
+  const updateConditions = (conditions) =>
     dispatch({ type: 'UPDATE_CONDITIONS', conditions });
 
-  const updateContent = content =>
+  const updateContent = (content) =>
     dispatch({ type: 'UPDATE_CONTENT', content });
 
-  const updateName = name => dispatch({ type: 'UPDATE_NAME', name });
+  const updateName = (name) => dispatch({ type: 'UPDATE_NAME', name });
 
-  const updatePeople = scope => ({ value }) =>
+  const updatePeople = (scope) => ({ value }) =>
     dispatch({ type: 'UPDATE_PEOPLE', scope, value });
 
-  const updateScope = scope => dispatch({ type: 'UPDATE_SCOPE', scope });
+  const updateScope = (scope) => dispatch({ type: 'UPDATE_SCOPE', scope });
 
   const updateScore = ({ value }) =>
     dispatch({ type: 'UPDATE_SCORE_ID', id: value });
 
-  const updateSubject = subject =>
+  const updateSubject = (subject) =>
     dispatch({ type: 'UPDATE_SUBJECT', subject });
 
   return (
@@ -249,7 +267,7 @@ const Details = ({
             save={save}
             state={state}
             id={id}
-          />
+          />,
         ]}
         title={
           <PageTitle
@@ -285,7 +303,9 @@ const Details = ({
             to={state.email.alert.scope !== 'user'}
           />
           <Content
+            action={state.email.target.detail.action}
             isEdit={isEdit}
+            onUpdateAction={updateAction}
             onUpdateContent={updateContent}
             onUpdateSubject={updateSubject}
             progress={state.steps[3].done}
@@ -294,7 +314,7 @@ const Details = ({
             email={state.email}
             isEdit={isEdit}
             progress={
-              state.steps.filter(step => !Boolean(step.done)).length === 0
+              state.steps.filter((step) => !Boolean(step.done)).length === 0
             }
           />
         </div>
@@ -328,8 +348,8 @@ const MoreActionsButton = () => {
       id: 'act_1',
       label: 'Delete',
       key: 'delete-action',
-      onPress: () => {}
-    }
+      onPress: () => {},
+    },
   ];
 
   return <DropdownButton key="more" label="More" options={options} />;
@@ -370,13 +390,13 @@ const pageTitleBadge = ({ isNew, isLive }) => {
 
 export default ({ history, id, location }) => {
   const isNew = id === 'new';
-  const post = async email => api.post('/app/emails', email);
-  const put = async email => api.put('/app/emails', email);
+  const post = async (email) => api.post('/app/emails', email);
+  const put = async (email) => api.put('/app/emails', email);
   const [mutate] = useMutation(isNew ? post : put, {
     onSuccess: () => {
       queryCache.refetchQueries('emails');
       history.push('/emails');
-    }
+    },
   });
 
   return (
