@@ -21,16 +21,16 @@ const YOU_SURE = 'Are you sure you want to cancel your account?';
 const COLUMNS = [
   {
     id: 'date',
-    name: 'Date'
+    name: 'Date',
   },
   {
     id: 'amount',
-    name: 'Amount'
+    name: 'Amount',
   },
   {
     id: 'status',
-    name: 'Status'
-  }
+    name: 'Status',
+  },
 ];
 
 const BillingTab = ({ subscription, account }) => {
@@ -50,7 +50,7 @@ const BillingTab = ({ subscription, account }) => {
     fetchData();
   }, [account.id]);
 
-  const renderSuccess = message => notice.show(message, 'success');
+  const renderSuccess = (message) => notice.show(message, 'success');
 
   const renderError = (message = DEFAULT_ERROR) =>
     notice.show(message, 'error');
@@ -80,7 +80,7 @@ const BillingTab = ({ subscription, account }) => {
       api.put(`/accounts/${account.id}/customer`, {
         coupon: coupon,
         last_four: cardToken.card.last4,
-        stripe_card_id: cardToken.id
+        stripe_card_id: cardToken.id,
       })
     );
     setShowModal(false);
@@ -117,7 +117,7 @@ const BillingTab = ({ subscription, account }) => {
   ).map(({ amount, date, status }) => [
     moment(date).format('ll'),
     `$${numeric(amount / 100)}`,
-    status
+    status,
   ]);
 
   return (
@@ -130,77 +130,42 @@ const BillingTab = ({ subscription, account }) => {
         opened={hasConfirmationToRemove}
         title="Confirm"
       />
-      <Container>
+      <div className="bg-white border rounded-md border-gray-400 border-solid m-6 p-12 pt-5 pt-5 ">
         <Notice ref={notice} />
-        <Row>
+        <div className="flex pb-10">
           <div css={{ flexBasis: '50%' }}>
-            <Heading>Current plan</Heading>
+            <h2 className="my-5 text-lg">Current plan</h2>
             <Body>{renderPlanName()}</Body>
             {status === 'active' && (
-              <Link onClick={() => setHasConfirmationToRemove(true)}>
+              <a
+                className="cursor-pointer text-sm mt-2 inline-block text-blue-600 underline"
+                onClick={() => setHasConfirmationToRemove(true)}
+              >
                 Cancel my account
-              </Link>
+              </a>
             )}
           </div>
           <div>
-            <Heading>Credit card</Heading>
+            <h2 className="my-5 text-lg">Credit card</h2>
             <Body>{last_four || ''}</Body>
             {last_four && (
-              <Link onClick={() => setShowModal(true)}>change</Link>
+              <a
+                className="cursor-pointer text-sm mt-2 inline-block text-blue-600 underline"
+                onClick={() => setShowModal(true)}
+              >
+                Change
+              </a>
             )}
           </div>
-        </Row>
+        </div>
         <div>
-          <Heading>Invoices</Heading>
+          <h2 className="my-5 text-lg">Invoices</h2>
           <Table columns={COLUMNS} data={data} />
           {showModal && renderModal()}
         </div>
-      </Container>
+      </div>
     </>
   );
 };
-
-const Container = props => (
-  <div
-    css={{
-      background: '#ffffff',
-      border: '1px solid #dddddd',
-      borderRadius: '5px',
-      margin: '25px',
-      padding: '20px 50px 50px'
-    }}
-    {...props}
-  />
-);
-
-const Heading = props => (
-  <h2
-    css={{
-      margin: '20px 0',
-      fontSize: '1.2em'
-    }}
-    {...props}
-  />
-);
-
-const Row = props => (
-  <div
-    css={{ display: 'flex', flexDirection: 'row', paddingBottom: 40 }}
-    {...props}
-  />
-);
-
-const Link = props => (
-  <a
-    css={{
-      cursor: 'pointer',
-      fontSize: 14,
-      color: '#053170',
-      display: 'inline-block',
-      marginTop: '0.5rem'
-    }}
-    {...props}
-  />
-);
 
 export default BillingTab;
