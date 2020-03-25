@@ -46,7 +46,7 @@ const findDataEntities = (contentBlock, callback, contentState) => {
   }, callback);
 };
 
-const TextEditor = ({ dataOptions, hasData, onChange }) => {
+const TextEditor = ({ className, dataOptions, hasData, onChange }) => {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
   const [editorState, setEditorState] = useState(
@@ -222,10 +222,13 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
     );
   };
 
+  const handleEditorStyle = cx(editorStyle, className || 'h-48');
+
   return (
     <div className="border border-solid border-gray-400 rounded-b">
-      <Body>
+      <div className={handleEditorStyle}>
         <Editor
+          className="bg-black"
           editorState={editorState}
           onChange={(state) => {
             onChange(convertToRaw(state.getCurrentContent()));
@@ -234,7 +237,7 @@ const TextEditor = ({ dataOptions, hasData, onChange }) => {
           handleKeyCommand={handleKeyCommand}
           keyBindingFn={mapKeyToEditorCommand}
         />
-      </Body>
+      </div>
       <div className="bg-gray-100 border-t border-solid border-gray-300 flex items-center p-2 rounded-b">
         {controls.map(({ icon, style, type }, index) =>
           type === 'inline'
@@ -266,16 +269,6 @@ TextEditor.propTypes = {
 TextEditor.defaultProps = {
   hasData: false,
 };
-
-const Body = (props) => (
-  <div
-    css={{
-      padding: '20px',
-      minHeight: '200px',
-    }}
-    {...props}
-  />
-);
 
 const LinkContainer = (props) => (
   <div
@@ -329,6 +322,19 @@ const controller = _css`
 
 const controller_active = _css`
   background-color: #d4d4d4
+`;
+
+const editorStyle = _css`
+  .DraftEditor-root {
+    height: inherit;
+  }
+
+  .public-DraftEditor-content {
+    height: 100%;
+    overflow-y: auto;
+    padding-left: 20px;
+    padding-top: 20px;
+  }
 `;
 
 export default memo(TextEditor);

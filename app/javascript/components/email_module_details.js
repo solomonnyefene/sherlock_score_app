@@ -11,13 +11,13 @@ import { useQuery, useMutation } from 'react-query';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
   const [contents, setContents] = useState({});
-  const updateContent = id => content => {
-    setContents(prev => ({ ...prev, [id]: content }));
+  const updateContent = (id) => (content) => {
+    setContents((prev) => ({ ...prev, [id]: content }));
   };
   const updatePreview = () => {
     const emailData = Object.values(contents);
@@ -42,21 +42,17 @@ const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
           <div
             className={[
               'flex items-start justify-between',
-              'shadow-md border border-solid border-gray-400 bg-white w-full'
+              'shadow-md border border-solid border-gray-400 bg-white w-full',
             ].join(' ')}
           >
             <div
               className={[
                 'flex flex-col flex-grow-0 flex-shrink-0 justify-start',
-                'box-border border-r border-solid border-gray-400 px-8 w-3/5'
+                'box-border border-r border-solid border-gray-400 px-8 w-3/5',
               ].join(' ')}
             >
               <span className="text-base font-bold mt-8 mb-4">Intro text</span>
-              <TextEditor
-                noTitle
-                className="min-h-0 h-auto h-32"
-                onChange={updateContent('intro')}
-              />
+              <TextEditor noTitle onChange={updateContent('intro')} />
               <span className="text-base font-bold mt-12 mb-3">
                 Select the activation conditions you'd like to help recipients
                 meet
@@ -67,7 +63,7 @@ const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
               </p>
               <div>
                 {activations.length ? (
-                  activations.map(item => (
+                  activations.map((item) => (
                     <div className="my-4">
                       <Card
                         title={<Humanize value={item} scope={'account'} />}
@@ -104,15 +100,15 @@ const WithData = ({ id, scoresStore }) => {
     api.get(`/app/scores/${id}/activations`)
   );
 
-  const updatePreview = params => api.put('/app/product', params);
+  const updatePreview = (params) => api.put('/app/product', params);
   const [mutate] = useMutation(updatePreview);
 
   if (status === 'loading') return null;
 
-  const accountSteps = data.find(item => item.scope === 'account');
+  const accountSteps = data.find((item) => item.scope === 'account');
   const mappedSteps = accountSteps?.steps.map((item, index) => ({
     ...item,
-    position: index
+    position: index,
   }));
   const scoreProfile = scoresStore.scores.getScore(id);
 
