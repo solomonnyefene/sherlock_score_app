@@ -34,14 +34,12 @@ export const Signatures = ({ users }) => {
       />
       <EmailSettingsHeader />
       <div className="flex flex-col items-center w-full">
-        <div className="flex flex-col items-center w-11/12">
-          <div className="bg-white border border-gray-400 border-solid mt-8 shadow-md w-full">
-            <div className="flex justify-between items-center px-10 pb-10">
-              <TitleSubtitle
-                title="Email signature"
-                subtitle="Configure email signatures for your team"
-              />
-            </div>
+        <div className="flex flex-col w-11/12">
+          <TitleSubtitle
+            title="Email signature"
+            subtitle="Configure email signatures for your team"
+          />
+          <div className="bg-white mt-5 shadow-md w-full">
             <Table data={users} setMemberId={setMemberId} />
           </div>
         </div>
