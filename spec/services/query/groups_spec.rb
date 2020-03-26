@@ -3097,6 +3097,25 @@ RSpec.describe Query::Groups do
 
       it { should eq({ 'display_name' => 'Example' }) }
     end
+
+    describe 'scoped by user' do
+      let!(:user) do
+        fixtures
+          .user('test')
+          .group(group)
+          .traits('company.name' => 'Example')
+      end
+
+      subject do
+        factory.groups(
+          name_trait: 'company.name',
+          name_trait_scope: :user,
+          include: { display_name: true }
+        ).first
+      end
+
+      it { should eq({ 'display_name' => 'Example' }) }
+    end
   end
 
   describe '#owner_name' do

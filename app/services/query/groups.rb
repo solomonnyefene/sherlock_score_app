@@ -544,7 +544,7 @@ module Query
                 ),
               first_seen: include?(:first_seen),
               name:
-                user_scoped_name? && (include?(:name) || @options[:matches]),
+                user_scoped_name? && (include?(:display_name, :name) || @options[:matches]),
               new_users: include?(:new_users) || @options[:new],
               profile_users:
                 include?(:profile_users) || options?(:profile_only, :new),
@@ -1038,7 +1038,7 @@ module Query
     end
 
     def user_scoped_name?
-      include?(:name) && @options[:name_trait_scope] == :user
+      include?(:display_name, :name) && @options[:name_trait_scope] == :user
     end
 
     def name_field
