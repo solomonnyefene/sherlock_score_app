@@ -6,18 +6,18 @@ import { observer } from 'mobx-react';
 import Card from './card';
 import LoadingTable from 'components/loading/table';
 import Title from 'components/title';
-import { numeric } from 'util/format';
+import { numeric, pluralize } from 'util/format';
 
 @observer
 class ActionsCards extends React.Component {
   static propTypes = {
     state: PropTypes.string,
     onClickDeleteItem: PropTypes.func,
-    actions: PropTypes.array.isRequired
+    actions: PropTypes.array.isRequired,
   };
 
   static defaultProps = {
-    onClickDeleteItem: noop
+    onClickDeleteItem: noop,
   };
 
   render() {
@@ -31,7 +31,9 @@ class ActionsCards extends React.Component {
 
     return (
       <>
-        <Title css={{ marginBottom: '1rem' }}>{numeric(length)} actions</Title>
+        <Title css={{ marginBottom: '1rem' }}>
+          {numeric(length)} {pluralize(length, 'action')}
+        </Title>
         <>
           {actions.map(
             ({
@@ -42,7 +44,7 @@ class ActionsCards extends React.Component {
               live,
               name,
               scoreName,
-              trigger
+              trigger,
             }) => (
               <Card
                 action={action}
@@ -55,7 +57,7 @@ class ActionsCards extends React.Component {
                   channel,
                   frequency,
                   name,
-                  trigger
+                  trigger,
                 })}
                 scoreName={scoreName}
                 trigger={trigger.label}
