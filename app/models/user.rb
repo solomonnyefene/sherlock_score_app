@@ -26,6 +26,7 @@ class User < ApplicationRecord
   has_many :products, through: :accounts
 
   has_one :default_score
+  has_one :email_signature
 
   validates :email, presence: true
 

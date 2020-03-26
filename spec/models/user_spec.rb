@@ -5,6 +5,7 @@ RSpec.describe User do
   it { should have_many(:accounts).through(:accounts_users) }
   it { should have_many(:products).through(:accounts) }
   it { should have_one(:default_score) }
+  it { should have_one(:email_signature) }
 
   it { should validate_presence_of :email }
 

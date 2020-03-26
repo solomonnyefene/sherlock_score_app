@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_03_18_041447) do
+ActiveRecord::Schema.define(version: 2020_03_26_015229) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -148,6 +148,14 @@ ActiveRecord::Schema.define(version: 2020_03_18_041447) do
     t.datetime "updated_at", null: false
     t.index ["score_id"], name: "index_default_scores_on_score_id"
     t.index ["user_id"], name: "index_default_scores_on_user_id"
+  end
+
+  create_table "email_signatures", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.json "content"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_email_signatures_on_user_id"
   end
 
   create_table "oauth_access_grants", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
@@ -362,6 +370,7 @@ ActiveRecord::Schema.define(version: 2020_03_18_041447) do
 
   add_foreign_key "account_limits", "accounts"
   add_foreign_key "action_histories", "alerts"
+  add_foreign_key "email_signatures", "users"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
