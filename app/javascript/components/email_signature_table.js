@@ -9,7 +9,7 @@ export default ({ data, setMemberId }) => {
       id: 'email',
       name: 'Team Member',
       render: ({ value }) => <div>{value}</div>,
-      accessor: row => row.email
+      accessor: (row) => row.email,
     },
     {
       id: 'signatureContent',
@@ -17,30 +17,34 @@ export default ({ data, setMemberId }) => {
       render: ({
         value,
         row: {
-          _original: { id }
-        }
+          _original: { id },
+        },
       }) => {
         return (
           <div className="group">
             {value ? (
-              <div
-                className="p-4 text-sm"
-                dangerouslySetInnerHTML={{ __html: value }}
-              />
+              <>
+                <div
+                  className="p-4 text-sm"
+                  dangerouslySetInnerHTML={{ __html: value }}
+                />
+                <h1
+                  className="opacity-0 group-hover:opacity-100 mt-2 cursor-pointer text-sherlockBlue"
+                  onClick={() => setMemberId(id)}
+                >
+                  Edit signature
+                </h1>
+              </>
             ) : (
-              <h1>No signature</h1>
+              <h1 className="cursor-pointer" onClick={() => setMemberId(id)}>
+                Add signature
+              </h1>
             )}
-            <h1
-              className="opacity-0 group-hover:opacity-100 mt-2 cursor-pointer text-sherlockBlue"
-              onClick={() => setMemberId(id)}
-            >
-              Edit signature
-            </h1>
           </div>
         );
       },
-      accessor: row => row.signature
-    }
+      accessor: (row) => row.signature,
+    },
   ];
 
   return (
