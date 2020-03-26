@@ -32,6 +32,7 @@ const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
           <div className="flex items-end justify-between w-full mb-5">
             <TitleSubtitle
               title="Dynamic email modules"
+              titleLink="/emails/settings/modules"
               moduleName="Increase activation rate"
               subtitle="Include a helpful message to people who haven't met activation conditions"
               link="/"
@@ -80,7 +81,7 @@ const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
                 )}
               </div>
             </div>
-            <div className="flex flex-col justify-start box-border px-8">
+            <div className="flex flex-col flex-1 justify-start box-border px-8">
               <span className="text-base font-bold mt-8 mb-4">
                 Email Preview
               </span>
