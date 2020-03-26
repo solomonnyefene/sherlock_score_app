@@ -496,7 +496,7 @@ module Query
     end
 
     def from
-      'groups'
+      '`groups`'
     end
 
     def joins

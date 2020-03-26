@@ -33,7 +33,7 @@ module Query
       @connection.query(%(
         SELECT id FROM (
           (SELECT id FROM users LIMIT 1) UNION ALL
-          (SELECT id FROM groups LIMIT 1)
+          (SELECT id FROM `groups` LIMIT 1)
         ) x
         LIMIT 1
       )).any?
@@ -99,7 +99,7 @@ module Query
           FROM group_calculations_over_time
           WHERE profile_id = ?
             AND group_id = ?
-        ) groups USING (days_since_epoch)
+        ) `groups` USING (days_since_epoch)
         ORDER BY 1
       ], profile_id, group_id, profile_id, group_id).to_a
     end
@@ -133,7 +133,7 @@ module Query
           WHERE profile_id = ?
             AND group_id NOT IN (#{blacklisted_groups})
           GROUP BY 1
-        ) groups USING (days_since_epoch)
+        ) `groups` USING (days_since_epoch)
         ORDER BY 1
       ], profile_id, profile_id).to_a
     end

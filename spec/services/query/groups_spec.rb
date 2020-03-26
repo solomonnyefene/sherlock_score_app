@@ -2848,7 +2848,7 @@ RSpec.describe Query::Groups do
         ]
       end
 
-      it { should eq 'another@example.com,Engaged User' }
+      it { should eq 'Engaged User,another@example.com' }
     end
 
     describe 'newly_inactive_user_list' do

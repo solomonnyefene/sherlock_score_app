@@ -35,7 +35,7 @@ module FilterTree
       )
 
       if negate
-        "SELECT id AS #{scope}_id FROM #{scope}s WHERE id NOT IN (#{matches})"
+        "SELECT id AS #{scope}_id FROM `#{scope}s` WHERE id NOT IN (#{matches})"
       else
         matches
       end

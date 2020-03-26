@@ -54,9 +54,9 @@ module Fixtures
     def intern(table, field, value, id = nil)
       id = id.nil? ? Random.rand(100_000_000) : id
 
-      @connection.query("INSERT IGNORE INTO #{table} (id, #{field}) VALUES (?, ?)", id, value)
+      @connection.query("INSERT IGNORE INTO `#{table}` (id, #{field}) VALUES (?, ?)", id, value)
 
-      result = @connection.query("SELECT id FROM #{table} WHERE #{field} = ?", value).first
+      result = @connection.query("SELECT id FROM `#{table}` WHERE #{field} = ?", value).first
 
       raise "ID #{id} is taken for #{value}" if result.nil?
 
@@ -74,7 +74,7 @@ module Fixtures
       end
 
       @connection.query(%[
-        INSERT INTO #{scope}_trait_values (#{scope}_id, trait_id, last_value_id, timestamp)
+        INSERT INTO `#{scope}_trait_values` (#{scope}_id, trait_id, last_value_id, timestamp)
         VALUES #{rows.join(', ')}
         ON DUPLICATE KEY UPDATE last_value_id = VALUES(last_value_id)
       ])
@@ -83,7 +83,7 @@ module Fixtures
     def select(table, *fields)
       connection.query(%[
         SELECT #{fields.map(&:to_s).join(', ')}
-        FROM #{table.to_s}
+        FROM `#{table.to_s}`
         ORDER BY #{(1..fields.length).to_a.join(', ')}
       ]).map(&:symbolize_keys)
     end
@@ -100,7 +100,7 @@ module Fixtures
       end
 
       @connection.query(%[
-        INSERT IGNORE INTO #{table} (#{fields.map(&:to_s).join(', ')})
+        INSERT IGNORE INTO `#{table}` (#{fields.map(&:to_s).join(', ')})
         VALUES #{placeholders}
       ], *args)
     end

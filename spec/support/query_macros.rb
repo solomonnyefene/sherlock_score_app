@@ -36,7 +36,7 @@ module QueryMacros
     user_trait_values
     user_traits
     users
-  ].map { |t| "TRUNCATE TABLE #{t}" }.join('; ').freeze
+  ].map { |t| "TRUNCATE TABLE `#{t}`" }.join('; ').freeze
 
   def self.setup
     @connection = nil

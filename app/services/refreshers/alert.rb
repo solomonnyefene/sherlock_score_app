@@ -84,7 +84,7 @@ module Refreshers
 
       %(
         SELECT ?, id subject_id
-        FROM #{@alert.scope == 'user' ? 'user' : 'group'}s
+        FROM `#{@alert.scope == 'user' ? 'user' : 'group'}s`
         WHERE #{semijoins.join(' AND ')}
       )
     end

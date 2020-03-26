@@ -50,7 +50,7 @@ module FilterTree
       else
         %[
           SELECT id AS group_id
-          FROM groups
+          FROM `groups`
           LEFT JOIN (
             SELECT
               group_id,
@@ -117,7 +117,7 @@ module FilterTree
     end
 
     def groups_that_did_not_do_event
-      "SELECT id AS group_id FROM groups WHERE id NOT IN (#{groups_that_did_event})"
+      "SELECT id AS group_id FROM `groups` WHERE id NOT IN (#{groups_that_did_event})"
     end
 
     def event_counts_by_user

@@ -1,39 +1,39 @@
-CREATE TABLE config (
+CREATE TABLE `config` (
   timezone VARCHAR(250) NOT NULL,
   lowercase_identifiers BOOLEAN NOT NULL
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE users (
+CREATE TABLE `users` (
   id INT NOT NULL PRIMARY KEY,
   tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE groups (
+CREATE TABLE `groups` (
   id INT NOT NULL PRIMARY KEY,
   tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE events (
+CREATE TABLE `events` (
   id INT NOT NULL PRIMARY KEY,
   name VARCHAR(250) NOT NULL UNIQUE KEY
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE user_traits (
+CREATE TABLE `user_traits` (
   id INT NOT NULL PRIMARY KEY,
   name VARCHAR(250) NOT NULL UNIQUE KEY
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE group_traits (
+CREATE TABLE `group_traits` (
   id INT NOT NULL PRIMARY KEY,
   name VARCHAR(250) NOT NULL UNIQUE KEY
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE trait_values (
+CREATE TABLE `trait_values` (
   id INT NOT NULL PRIMARY KEY,
   value VARCHAR(250) NOT NULL
 ) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
-CREATE TABLE user_trait_values (
+CREATE TABLE `user_trait_values` (
   user_id INT NOT NULL,
   trait_id INT NOT NULL,
   last_value_id INT NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE user_trait_values (
   PRIMARY KEY (user_id, trait_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE group_trait_values (
+CREATE TABLE `group_trait_values` (
   group_id INT NOT NULL,
   trait_id INT NOT NULL,
   last_value_id INT NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE group_trait_values (
   PRIMARY KEY (group_id, trait_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_event_counts_all_time (
+CREATE TABLE `user_event_counts_all_time` (
   user_id  INT NOT NULL,
   event_id INT NOT NULL,
   count    INT NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE user_event_counts_all_time (
   INDEX (event_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_event_counts_by_day (
+CREATE TABLE `user_event_counts_by_day` (
   user_id INT NOT NULL,
   event_id INT NOT NULL,
   days_since_epoch INT NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE user_event_counts_by_day (
   INDEX (days_since_epoch, user_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_event_counts_by_week (
+CREATE TABLE `user_event_counts_by_week` (
   user_id INT NOT NULL,
   event_id INT NOT NULL,
   weeks_since_epoch INT NOT NULL,
@@ -75,7 +75,7 @@ CREATE TABLE user_event_counts_by_week (
   PRIMARY KEY (user_id, event_id, weeks_since_epoch)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_event_counts_by_month (
+CREATE TABLE `user_event_counts_by_month` (
   user_id INT NOT NULL,
   event_id INT NOT NULL,
   months_since_epoch INT NOT NULL,
@@ -83,7 +83,7 @@ CREATE TABLE user_event_counts_by_month (
   PRIMARY KEY (user_id, event_id, months_since_epoch)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_event_counts_by_year (
+CREATE TABLE `user_event_counts_by_year` (
   user_id INT NOT NULL,
   event_id INT NOT NULL,
   year INT NOT NULL,
@@ -91,42 +91,42 @@ CREATE TABLE user_event_counts_by_year (
   PRIMARY KEY (user_id, event_id, year)
 ) ENGINE=MyISAM;
 
-CREATE TABLE profile_users (
+CREATE TABLE `profile_users` (
   user_id INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_groups (
+CREATE TABLE `user_groups` (
   user_id   INT NOT NULL,
   group_id  INT NOT NULL,
   PRIMARY KEY (user_id, group_id),
   INDEX (group_id, user_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_blacklist (
+CREATE TABLE `user_blacklist` (
   user_id INT NOT NULL PRIMARY KEY
 ) ENGINE=MyISAM;
 
-CREATE TABLE group_blacklist (
+CREATE TABLE `group_blacklist` (
   group_id INT NOT NULL PRIMARY KEY
 ) ENGINE=MyISAM;
 
-CREATE TABLE segment_current_users (
+CREATE TABLE `segment_current_users` (
   segment_id INT NOT NULL,
   user_id    INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, segment_id, user_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE segment_current_groups (
+CREATE TABLE `segment_current_groups` (
   segment_id INT NOT NULL,
   group_id   INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, segment_id, group_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE event_weights (
+CREATE TABLE `event_weights` (
   event_id INT NOT NULL,
   weight   FLOAT NOT NULL,
   profile_id INT NOT NULL,
@@ -134,7 +134,7 @@ CREATE TABLE event_weights (
   INDEX (event_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_calculations (
+CREATE TABLE `user_calculations` (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
   last_seen INT DEFAULT NULL,
@@ -151,7 +151,7 @@ CREATE TABLE user_calculations (
   PRIMARY KEY (profile_id, user_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE group_calculations (
+CREATE TABLE `group_calculations` (
   profile_id INT NOT NULL,
   group_id INT NOT NULL,
   last_seen INT DEFAULT NULL,
@@ -171,7 +171,7 @@ CREATE TABLE group_calculations (
   PRIMARY KEY (profile_id, group_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE user_calculations_over_time (
+CREATE TABLE `user_calculations_over_time` (
   profile_id INT NOT NULL,
   user_id INT NOT NULL,
   days_since_epoch INT NOT NULL,
@@ -181,7 +181,7 @@ CREATE TABLE user_calculations_over_time (
   PRIMARY KEY (profile_id, user_id, days_since_epoch)
 ) ENGINE=MyISAM;
 
-CREATE TABLE group_calculations_over_time (
+CREATE TABLE `group_calculations_over_time` (
   profile_id INT NOT NULL,
   group_id INT NOT NULL,
   days_since_epoch INT NOT NULL,
@@ -191,19 +191,19 @@ CREATE TABLE group_calculations_over_time (
   PRIMARY KEY (profile_id, group_id, days_since_epoch)
 ) ENGINE=MyISAM;
 
-CREATE TABLE alert_current_subjects (
+CREATE TABLE `alert_current_subjects` (
   alert_id   INT NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, subject_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE alert_previous_subjects (
+CREATE TABLE `alert_previous_subjects` (
   alert_id   INT NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, subject_id)
 ) ENGINE=MyISAM;
 
-CREATE TABLE alert_history (
+CREATE TABLE `alert_history` (
   alert_id INT NOT NULL,
   start_timestamp INT NOT NULL,
   end_timestamp INT NOT NULL,

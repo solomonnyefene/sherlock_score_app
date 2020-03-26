@@ -10,12 +10,12 @@ module App
         end
 
         segmentation_params = {
-          scope: params[:scope],
-          trait_id: params[:trait_id],
           active: (params[:active] == 'true' || params[:segment_id] == '-1'),
-          profile_id: @score.id,
-          segment_id: segment,
           limit: params[:limit],
+          profile_id: @score.id,
+          scope: params[:scope],
+          segment_id: segment,
+          trait_id: params[:trait_id],
         }
 
         if sherlock_type?

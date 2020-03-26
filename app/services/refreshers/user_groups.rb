@@ -38,11 +38,11 @@ module Refreshers
     private
 
     def delete_implicit_groups
-      @connection.query('DELETE FROM groups WHERE id >= ?', MIN_IMPLICIT_GROUP_ID)
+      @connection.query('DELETE FROM `groups` WHERE id >= ?', MIN_IMPLICIT_GROUP_ID)
     end
 
     def refresh_implicit_groups
-      query_prefix = 'INSERT IGNORE INTO groups (id, tracking_id) VALUES '
+      query_prefix = 'INSERT IGNORE INTO `groups` (id, tracking_id) VALUES '
       implicit_groups_with_ids.each_slice(INSERT_BATCH_SIZE) do |batch|
         insert = query_prefix + Array.new(batch.length) { '(?,?)' }.join(',')
         @connection.query(insert, *batch.flatten)
@@ -54,7 +54,7 @@ module Refreshers
         SELECT DISTINCT trait_values.value
         FROM user_trait_values
         INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
-        LEFT JOIN groups ON groups.tracking_id = trait_values.value
+        LEFT JOIN `groups` ON groups.tracking_id = trait_values.value
         WHERE user_trait_values.trait_id = (SELECT id FROM user_traits WHERE name = ?)
           AND (groups.id IS NULL OR groups.id >= ?)
       ], @product.id_trait, MIN_IMPLICIT_GROUP_ID)
@@ -71,7 +71,7 @@ module Refreshers
 
     def starting_id
       @connection.query(%[
-        SELECT COALESCE(MAX(id) + 1, ?) start_at FROM groups WHERE id >= ?
+        SELECT COALESCE(MAX(id) + 1, ?) start_at FROM `groups` WHERE id >= ?
       ], MIN_IMPLICIT_GROUP_ID, MIN_IMPLICIT_GROUP_ID).first['start_at']
     end
 
@@ -85,7 +85,7 @@ module Refreshers
         SELECT user_id, groups.id AS group_id
         FROM user_trait_values
         INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
-        INNER JOIN groups ON groups.tracking_id = trait_values.value
+        INNER JOIN `groups` ON groups.tracking_id = trait_values.value
         WHERE user_trait_values.trait_id = (
           SELECT id
           FROM user_traits

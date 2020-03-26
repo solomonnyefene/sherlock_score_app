@@ -327,7 +327,7 @@ module Query
       end
 
       if include?(:group_tracking_id)
-        joins << 'LEFT JOIN groups ON user_groups.group_id = groups.id'
+        joins << 'LEFT JOIN `groups` ON user_groups.group_id = `groups`.id'
       end
 
       if include?(:segments)

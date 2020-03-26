@@ -19,5 +19,6 @@ mysqldump \
   -u prod-sherlockapp -h "$HOST" -p"$MYSQL_DUMP_PASSWORD" \
   --quick --skip-add-drop-table --skip-add-locks --skip-comments --skip-lock-tables \
   --set-gtid-purged=OFF sherlockapp \
+  --column-statistics=0 \
   | grep -v DEFINER= \
   | mysql -u "$LOCAL_USER" "$LOCAL_DATABASE"

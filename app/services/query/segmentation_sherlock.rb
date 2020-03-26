@@ -158,7 +158,7 @@ module Query
     end
 
     def from
-      "#{scope}s"
+      "`#{scope}s`"
     end
 
     def joins

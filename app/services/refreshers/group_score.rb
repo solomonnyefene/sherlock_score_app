@@ -31,7 +31,7 @@ module Refreshers
           ?,
           groups.id AS group_id,
           event_usage_#{direction}
-        FROM groups
+        FROM `groups`
           LEFT JOIN #{event_usage(direction, args)} ON event_usage_#{direction}.group_id = groups.id
         ON DUPLICATE KEY UPDATE
           event_usage_#{direction} = VALUES(event_usage_#{direction})
@@ -61,7 +61,7 @@ module Refreshers
           ?,
           groups.id AS group_id,
           top_events_90_days
-        FROM groups
+        FROM `groups`
           LEFT JOIN (#{top_events(score.id, args)}) events ON events.group_id = groups.id
         ON DUPLICATE KEY UPDATE
           top_events_90_days = VALUES(top_events_90_days)
