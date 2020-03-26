@@ -4,79 +4,29 @@ import TextEditor from 'features/emails/components/show/content/text_editor';
 
 const Card = ({ title, onContentChange }) => {
   const [opened, setOpened] = useState(false);
-  const handleChange = content => onContentChange(content);
+  const handleChange = (content) => onContentChange(content);
 
   return (
-    <Container>
-      <Title>
+    <div className="flex flex-col border border-solid border-gray-400 justify-between shadow-md">
+      <div className="flex items-center justify-start p-6">
         <Toggle onChange={() => setOpened(!opened)} />
-        {title}
-      </Title>
+        <div className="ml-4">{title}</div>
+      </div>
       {opened && (
-        <Content>
-          <span>
+        <div className="flex flex-col p-6 justify-between border-t border-solid border-gray-400">
+          <span className="mb-4 self-start">
             Show this message if an account had NOT met the activation condition
           </span>
-          <TextEditor noTitle onChange={handleChange} />
-        </Content>
+          <TextEditor
+            noTitle
+            onChange={handleChange}
+            height="100px"
+            className="h-20"
+          />
+        </div>
       )}
-    </Container>
+    </div>
   );
 };
-
-const Container = props => (
-  <div
-    css={{
-      display: 'flex',
-      flexDirection: 'column',
-      border: '1px solid #dddddd',
-      justifyContent: 'space-between',
-      boxShadow: '0 4px 3px -3px #acacac'
-    }}
-    {...props}
-  />
-);
-
-const Content = props => (
-  <div
-    css={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      borderTop: '1px solid #dddddd',
-      padding: '1.5rem',
-      justifyContent: 'space-between',
-
-      ['& > :first-child']: {
-        marginBottom: '1rem',
-        alignSelf: 'flex-start'
-      },
-
-      ['& > :nth-child(2)']: {
-        width: '100%',
-        ['& > :first-child']: {
-          minHeight: 'auto'
-        }
-      }
-    }}
-    {...props}
-  />
-);
-
-const Title = props => (
-  <div
-    css={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'flex-start',
-      padding: '1.5rem',
-
-      ['& > :first-child']: {
-        marginRight: '1rem'
-      }
-    }}
-    {...props}
-  />
-);
 
 export default Card;
