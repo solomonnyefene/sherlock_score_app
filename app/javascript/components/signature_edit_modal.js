@@ -12,18 +12,17 @@ export const SignatureEditModal = ({ email = '', id, onClose, open }) => {
   };
 
   return (
-    <Modal isOpen={open} onRequestClose={onClose}>
-      <div className="fixed flex top-0 left-0 w-screen h-screen bg-black-transparent">
-        <div className="m-auto w-4/5 max-h-full overflow-y-auto bg-white rounded-md p-8">
-          <h1 className="text-base font-bold mb-4">
-            Editing {email}'s signature
-          </h1>
-          <TextEditor noTitle onChange={setContent} />
-          <Button className="ml-auto mt-4" varienty="primary" onClick={onClick}>
-            Update changes
-          </Button>
-        </div>
-      </div>
+    <Modal
+      isOpen={open}
+      onRequestClose={onClose}
+      className="bg-white w-4/5 border border-solid border-gray-300 p-5 rounded-sm"
+      overlayClassName="fixed flex justify-center items-center inset-0 bg-black-transparent"
+    >
+      <h1 className="text-base font-bold mb-4">Editing {email}'s signature</h1>
+      <TextEditor noTitle onChange={setContent} />
+      <Button className="ml-auto mt-4" varienty="primary" onClick={onClick}>
+        Update changes
+      </Button>
     </Modal>
   );
 };
