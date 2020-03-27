@@ -36,7 +36,10 @@ export default ({ data, setMemberId }) => {
                 </h1>
               </>
             ) : (
-              <h1 className="cursor-pointer" onClick={() => setMemberId(id)}>
+              <h1
+                className="cursor-pointer text-blue-600 underline"
+                onClick={() => setMemberId(id)}
+              >
                 Add signature
               </h1>
             )}
