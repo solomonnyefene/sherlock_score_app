@@ -272,40 +272,18 @@ TextEditor.defaultProps = {
   hasData: false,
 };
 
-const LinkContainer = (props) => (
-  <div
-    css={{
-      position: 'relative',
-    }}
-    {...props}
-  />
-);
+const LinkContainer = (props) => <div className="relative" {...props} />;
 
 const Link = ({ contentState, entityKey, ...other }) => {
   const { url } = contentState.getEntity(entityKey).getData();
 
-  return (
-    <a
-      href={url}
-      css={{
-        color: '#3b5998',
-        textDecoration: 'underline',
-      }}
-      {...other}
-    />
-  );
+  return <a href={url} className="text-blue-600 underline" {...other} />;
 };
 
 const EmailData = ({ contentState, entityKey, ...other }) => {
   return (
     <span
-      css={{
-        border: '1px solid #dddddd',
-        borderRadius: '5%',
-        padding: '1.5px 2.5px',
-        backgroundColor: '#f4f4f4',
-        fontSize: '14px',
-      }}
+      className="text-sm rounded-sm py-1 border border-solid border-gray-300 bg-gray-100"
       {...other}
     />
   );
@@ -336,6 +314,10 @@ const editorStyle = _css`
     overflow-y: auto;
     padding-left: 20px;
     padding-top: 20px;
+  }
+
+  .public-DraftStyleDefault-block, .public-DraftStyleDefault-ol {
+    line-height: 1.4em;
   }
 `;
 
