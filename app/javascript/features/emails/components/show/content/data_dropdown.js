@@ -7,16 +7,27 @@ import { _css, css, cx } from 'components/styling';
 const Button = ({ label, options, onClick }) => {
   const [expanded, setExpanded] = useState(false);
 
-  const renderOption = option => {
+  const renderOption = (option, key) => {
     return (
       <DropdownOptions
-        key={option.key}
+        key={key}
         onClick={() => onClick(option.label)}
         {...option}
       >
-        {option.label}
+        {option.name || option.label}
       </DropdownOptions>
     );
+  };
+
+  const renderCategory = options => {
+    return Object.keys(options).map(category => (
+      <>
+        <h1 className="text-sm my-2 uppercase text-gray-500 font-bold cursor-default">
+          {category}
+        </h1>
+        <ul className="mb-4">{options[category].map(renderOption)}</ul>
+      </>
+    ));
   };
 
   return (
@@ -32,7 +43,7 @@ const Button = ({ label, options, onClick }) => {
             [dropdown_active]: expanded
           })}
         >
-          <ul>{options.map(renderOption)}</ul>
+          {renderCategory(options)}
         </div>
       )}
     </div>
@@ -41,11 +52,13 @@ const Button = ({ label, options, onClick }) => {
 
 Button.propTypes = {
   label: PropTypes.string,
-  options: PropTypes.arrayOf(
-    PropTypes.shape({
-      key: PropTypes.number,
-      label: PropTypes.string
-    })
+  options: PropTypes.objectOf(
+    PropTypes.arrayOf(
+      PropTypes.shape({
+        label: PropTypes.string.isRequired,
+        name: PropTypes.string
+      })
+    )
   ).isRequired,
   onClick: PropTypes.func.isRequired
 };
@@ -92,7 +105,7 @@ const dropdown = _css`
   bottom: -5px;
   background-color: #f4f4f4;
   min-width: 100px;
-  padding: 0 20px;
+  padding: 10px 20px;
   border: 1px solid #dddddd;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
   transition: opacity 200ms ease-in-out;
@@ -126,7 +139,7 @@ const DropdownOptions = props => (
       text-overflow: ellipsis;
       text-decoration: none;
       overflow: hidden;
-      margin: 12px 0;
+      margin-bottom: 10px;
       padding: 4px 0;
       display: flex;
       align-items: center;

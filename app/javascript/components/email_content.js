@@ -4,6 +4,18 @@ import TextEditor from '../features/emails/components/show/content/text_editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Section } from '../features/alerts/components/show/step';
 
+const dataOptions = {
+  'dynamic blocks': [
+    { label: 'activation_conditions', name: 'Activation conditions' },
+  ],
+  traits: [
+    { label: 'first_name' },
+    { label: 'company' },
+    { label: 'owner_name' },
+    { label: 'subscription_plan' },
+  ],
+};
+
 const EmailContent = ({
   action,
   isEdit,
@@ -69,7 +81,7 @@ const EmailContent = ({
                   />
                 </div>
                 <TextEditor
-                  dataOptions={[{ key: 0, label: 'name' }]}
+                  dataOptions={dataOptions}
                   hasData
                   onChange={onUpdateContent}
                 />
