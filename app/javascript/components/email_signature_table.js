@@ -3,7 +3,7 @@ import React from 'react';
 import Table from './new_table';
 import { _css } from './styling';
 
-export default ({ data, setMemberId }) => {
+export default ({ data, setUser }) => {
   const columns = [
     {
       id: 'email',
@@ -14,12 +14,8 @@ export default ({ data, setMemberId }) => {
     {
       id: 'signatureContent',
       name: 'Email Signature',
-      render: ({
-        value,
-        row: {
-          _original: { id },
-        },
-      }) => {
+      render: ({ row: { _original: user }, value }) => {
+        const onClick = () => setUser(user);
         return (
           <div className="group">
             {value ? (
@@ -30,7 +26,7 @@ export default ({ data, setMemberId }) => {
                 />
                 <h1
                   className="opacity-0 group-hover:opacity-100 mt-2 cursor-pointer text-sherlockBlue"
-                  onClick={() => setMemberId(id)}
+                  onClick={onClick}
                 >
                   Edit signature
                 </h1>
@@ -38,7 +34,7 @@ export default ({ data, setMemberId }) => {
             ) : (
               <h1
                 className="cursor-pointer text-blue-600 underline"
-                onClick={() => setMemberId(id)}
+                onClick={onClick}
               >
                 Add signature
               </h1>
@@ -46,7 +42,7 @@ export default ({ data, setMemberId }) => {
           </div>
         );
       },
-      accessor: (row) => row.signature,
+      accessor: (row) => row.content_html,
     },
   ];
 

@@ -1,0 +1,87 @@
+require 'rails_helper'
+
+RSpec.describe '/app/email_signatures' do
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:url) { '/app/email_signatures' }
+
+  describe 'when un-authenticated' do
+    subject { response.status }
+
+    before { get url }
+
+    it { should eq 401 }
+  end
+
+  describe 'when authenticated' do
+    let!(:user) { create(:user, :registered) }
+
+    before { sign_in user }
+
+    describe 'GET app/email_signatures' do
+      subject { json }
+
+      describe 'with no users' do
+        before { get url }
+
+        it 'has a success status code' do
+          expect(response.status).to eq 200
+        end
+
+        it { should eq({ signatures: [] }) }
+      end
+
+      describe 'with 2 users and 1 existing signature' do
+        let!(:user_connection) do
+          create(:connection_authorization,
+                 integration: 'google-oauth2',
+                 product: user.products.first,
+                 user: user)
+        end
+        let!(:user_signature) do
+          create(:email_signature, content: content, user: user)
+        end
+        let!(:user_2) do
+          create(:user).tap do |u|
+            create(:accounts_user, account: user.accounts.first, user: u)
+            create(:connection_authorization,
+                   integration: 'google-oauth2',
+                   product: user.products.first,
+                   user: u)
+          end
+        end
+        let(:content) do
+          {
+            blocks: [
+              {
+                'key' => 'bok04',
+                'text' => 'This is a bold.',
+                'type' => 'unstyled',
+                'depth' => 0,
+                'inlineStyleRanges' => [
+                  { 'offset' => 10, 'length' => 4, 'style' => 'BOLD' }
+                ],
+                'entityRanges' => [],
+                'data' => {}
+              },
+            ],
+            entityMap: {}
+          }
+        end
+
+        before { get url }
+
+        it 'includes an item for each connected user' do
+          is_expected.to eq(signatures: [
+            {
+              content_html: "<p>This is a <span style=\"font-weight: bold;\">bold</span>.</p>",
+              content_raw: content.deep_symbolize_keys,
+              email: user.email,
+              id: user.id
+            },
+            { content_html: nil, content_raw: nil, id: user_2.id, email: user_2.email }
+          ])
+        end
+      end
+    end
+  end
+end

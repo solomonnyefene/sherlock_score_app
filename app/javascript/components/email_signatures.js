@@ -1,36 +1,34 @@
-import api from '../api';
 import React, { useState } from 'react';
 import Table from './email_signature_table';
 import TitleSubtitle from './title_subtitle';
+import api from '../api';
 import { EmailSettingsHeader } from './email_settings_header';
 import { SignatureEditModal } from './signature_edit_modal';
 import { useQuery } from 'react-query';
 
 // Public: Display a table with all Gmail connected users and their
-//         signatures. Also provides an editor to edit their signatures.
+//         signatures.
 //
-// users  - An Array of Object representing the Gmail connected users
-//          to be used with the table component. ie.
+// signatures - An Array of Object representing the signatures of all the
+//              users who have connected their Gmail accounts.
 //
-//          :email     - String for the email of the user
-//          :id        - String for the ID of the user
-//          :signature - Output object from text editor component
-//                       of the user signature
+//              :content_html - String, the signature rendered as HTML
+//              :content_raw  - Object for the DraftJS representation of the
+//                              signature.
+//              :email        - String for the email of the user
+//              :id           - String for the ID of the user
 //
 // Returns React.Node
-export const Signatures = ({ users }) => {
-  const [signatures, setSignatures] = useState({});
-  const [memberId, setMemberId] = useState();
-
-  const { email } = users.find((member) => member.id === memberId) || {};
+export const Signatures = ({ signatures }) => {
+  const [user, setUser] = useState();
 
   return (
     <>
       <SignatureEditModal
-        email={email}
-        id={memberId}
-        onClose={() => setMemberId(null)}
-        open={Boolean(memberId)}
+        email={user?.email}
+        id={user?.id}
+        onClose={() => setUser(null)}
+        open={Boolean(user?.id)}
       />
       <EmailSettingsHeader />
       <div className="flex flex-col items-center w-full">
@@ -40,7 +38,7 @@ export const Signatures = ({ users }) => {
             subtitle="Configure email signatures for your team"
           />
           <div className="bg-white mt-5 shadow-md w-full">
-            <Table data={users} setMemberId={setMemberId} />
+            <Table data={signatures} setUser={setUser} />
           </div>
         </div>
       </div>
@@ -48,22 +46,12 @@ export const Signatures = ({ users }) => {
   );
 };
 
-const getUsers = () =>
-  api.get('/app/connection_authorizations/google-oauth2/connected_users');
-
 const WithData = (props) => {
-  const { data: { connected_users: connectedUsers = [] } = {} } = useQuery(
-    'connected_users/google-oauth2',
-    getUsers
+  const { data: { signatures = [] } = {} } = useQuery('email_signatures', () =>
+    api.get('/app/email_signatures')
   );
 
-  const users = connectedUsers.map(({ email, id }) => ({
-    email,
-    id,
-    signature: undefined,
-  }));
-
-  return <Signatures {...props} users={users} />;
+  return <Signatures {...props} signatures={signatures} />;
 };
 
 export default WithData;

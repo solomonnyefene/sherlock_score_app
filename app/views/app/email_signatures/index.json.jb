@@ -1,0 +1,10 @@
+{
+  signatures: connections.map do |connection|
+    {
+      content_html: connection.user.email_signature&.formatted_content,
+      content_raw: connection.user.email_signature&.content,
+      email: connection.user.email,
+      id: connection.user.id
+    }
+  end
+}
