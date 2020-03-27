@@ -14,6 +14,7 @@ import PageTitle from 'components/page_title';
 import Select from 'components/select';
 import TabbedMetric from 'components/tabbed_metric';
 import TooltipButton from 'components/core/tooltip_button';
+import Loading from 'components/loading';
 import lookup from 'decorators/simple_lookup';
 import styles from './index.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
@@ -23,7 +24,7 @@ import { track } from 'util/track';
 const EVENTS_SCOPE_OPTIONS = [
   { name: 'All events', key: 'all' },
   { name: 'Scored events', key: 'scored' },
-  { name: 'Non-scored events', key: 'nonscored' }
+  { name: 'Non-scored events', key: 'nonscored' },
 ];
 
 const LOOKBACK_OPTIONS = [
@@ -32,7 +33,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
   { name: 'Last 90 days', key: 90 },
-  { name: 'Ever', key: -1 }
+  { name: 'Ever', key: -1 },
 ];
 
 const GROUP = 'group';
@@ -40,7 +41,7 @@ const USERS = 'users';
 const DEFAULT_LOOKBACK = 7;
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 const path = ({ scoresStore, lookback = DEFAULT_LOOKBACK }) => {
@@ -60,8 +61,9 @@ export default
 class EventsIndexContainer extends React.Component {
   state = {
     eventsScope: 'scored',
+    loading: false,
+    lookback: DEFAULT_LOOKBACK,
     scope: GROUP,
-    lookback: DEFAULT_LOOKBACK
   };
 
   componentDidMount() {
@@ -73,40 +75,43 @@ class EventsIndexContainer extends React.Component {
 
     return [
       <GlobalSearch key="events-global-search" product={product} />,
-      <ConfigureProfileButton />
+      <ConfigureProfileButton />,
     ];
   };
 
-  getLookbackText = lookback => {
+  getLookbackText = (lookback) => {
     return find(LOOKBACK_OPTIONS, { key: lookback }).name;
   };
 
   handleGraphBarClick = ({ id }) => {
     const {
       history,
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/events/${id}`);
   };
 
-  handleChangeLookback = ({ key }) => {
+  handleChangeLookback = async ({ key }) => {
     const { reload, scoresStore } = this.props;
 
     this.setState({
-      lookback: key
+      lookback: key,
+      loading: true,
     });
 
-    reload({
+    await reload({
       scoresStore,
-      lookback: key
+      lookback: key,
     });
+
+    this.setState({ loading: false });
   };
 
   mapScore = (data, accessor) =>
-    map(data, item => ({
+    map(data, (item) => ({
       ...item,
-      [`${accessor}_mapped`]: round(item[accessor] * 100, 1)
+      [`${accessor}_mapped`]: round(item[accessor] * 100, 1),
     }));
 
   prepareData = (data, accessor) => {
@@ -125,7 +130,7 @@ class EventsIndexContainer extends React.Component {
       average_adoption_rate_growth = 0,
       average_group_adoption_rate_growth = 0,
       average_user_score = 0,
-      average_group_score = 0
+      average_group_score = 0,
     } = lookup || {};
 
     const Title = ({ title }) => (
@@ -196,11 +201,11 @@ class EventsIndexContainer extends React.Component {
             showNegativeValues={false}
             xAxisDataAcessor="name"
             yAxisDataAcessor={adoptionRateAcessor}
-            tickFormatter={value => `${value}%`}
+            tickFormatter={(value) => `${value}%`}
             titleComponent={<Title title={`Adoption - ${lookbackText}`} />}
             onClickBar={this.handleGraphBarClick}
           />
-        )
+        ),
       },
       {
         key: 'adoption_rate_growth',
@@ -218,11 +223,11 @@ class EventsIndexContainer extends React.Component {
             baselineLabel="0%"
             xAxisDataAcessor="name"
             yAxisDataAcessor={adoptionRateGrowthAcessor}
-            tickFormatter={value => `${value}%`}
+            tickFormatter={(value) => `${value}%`}
             titleComponent={<Title title="Adoption change" />}
             onClickBar={this.handleGraphBarClick}
           />
-        )
+        ),
       },
       {
         key: 'avg_score',
@@ -245,8 +250,8 @@ class EventsIndexContainer extends React.Component {
             titleComponent={<Title title="Score" />}
             onClickBar={this.handleGraphBarClick}
           />
-        )
-      }
+        ),
+      },
     ];
   };
 
@@ -259,17 +264,17 @@ class EventsIndexContainer extends React.Component {
         <div className={styles.right}>
           <div>
             <GroupButton
-              onClick={scope => this.setState({ scope })}
+              onClick={(scope) => this.setState({ scope })}
               value={scope}
               buttons={[
                 {
                   title: 'Account',
-                  value: GROUP
+                  value: GROUP,
                 },
                 {
                   title: 'Users',
-                  value: USERS
-                }
+                  value: USERS,
+                },
               ]}
             />
           </div>
@@ -279,15 +284,17 @@ class EventsIndexContainer extends React.Component {
   };
 
   render() {
-    const { scope, eventsScope, lookback } = this.state;
+    const { eventsScope, loading, lookback, scope } = this.state;
 
     const {
+      lookup,
       scoresStore: {
         currentScoreId,
-        currentScore: { name }
-      }
+        currentScore: { name },
+      },
     } = this.props;
 
+    const isLoading = loading || !lookup;
     const lookbackText = this.getLookbackText(lookback);
 
     return (
@@ -300,27 +307,35 @@ class EventsIndexContainer extends React.Component {
         />
         <div className={styles.container}>
           {this.renderHeader()}
-          <TabbedMetric
-            lookback={lookback}
-            tabs={this.getMetrics()}
-            onChangeLookback={this.handleChangeLookback}
-          />
-          <div className={styles.tableContainer}>
-            <h1 className={styles.selectContainer}>
-              <Select
-                value={eventsScope}
-                options={EVENTS_SCOPE_OPTIONS}
-                valueClass={styles.selectorValue}
-                onChange={eventsScope => this.setState({ eventsScope })}
+          {isLoading ? (
+            <div className="flex flex-1 justify-center pt-8">
+              <Loading />
+            </div>
+          ) : (
+            <>
+              <TabbedMetric
+                lookback={lookback}
+                tabs={this.getMetrics()}
+                onChangeLookback={this.handleChangeLookback}
               />
-            </h1>
-            <Index
-              eventsScope={eventsScope}
-              lookbackText={lookbackText}
-              lookback={lookback}
-              scope={scope}
-            />
-          </div>
+              <div className={styles.tableContainer}>
+                <h1 className={styles.selectContainer}>
+                  <Select
+                    value={eventsScope}
+                    options={EVENTS_SCOPE_OPTIONS}
+                    valueClass={styles.selectorValue}
+                    onChange={(eventsScope) => this.setState({ eventsScope })}
+                  />
+                </h1>
+                <Index
+                  eventsScope={eventsScope}
+                  lookbackText={lookbackText}
+                  lookback={lookback}
+                  scope={scope}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
     );
