@@ -20,9 +20,19 @@ export const SignatureEditModal = ({ email = '', id, onClose, open }) => {
     >
       <h1 className="text-base font-bold mb-4">Editing {email}'s signature</h1>
       <TextEditor noTitle onChange={setContent} />
-      <Button className="ml-auto mt-4" varienty="primary" onClick={onClick}>
-        Update changes
-      </Button>
+      <div className="flex items-end justify-end mt-4">
+        <Button
+          className="mr-4"
+          varienty="grey"
+          key="breakdown-cancel-filter"
+          onClick={onClose}
+        >
+          Cancel
+        </Button>
+        <Button varienty="primary" onClick={onClick}>
+          Update changes
+        </Button>
+      </div>
     </Modal>
   );
 };
