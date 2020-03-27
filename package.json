@@ -59,7 +59,7 @@
     "classnames": "^2.2.5",
     "deep-equal": "^1.1.1",
     "dotenv": "^8.2.0",
-    "draft-js": "^0.11.4",
+    "draft-js": "^0.11.5",
     "emotion": "^10.0.27",
     "eslint": "^6.8.0",
     "eslint-config-google": "^0.14.0",
