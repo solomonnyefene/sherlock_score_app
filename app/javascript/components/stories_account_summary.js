@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
+import sherlockIcon from '../../assets/images/sherlock_bug.png';
 import Subheading from 'components/subheading';
 import { AccountEngagementStory } from './account_engagement_story';
 import { BulletList } from 'components/bullet_list';
@@ -108,7 +109,6 @@ export const StoriesAccountSummary = ({
   const activation = activationState(activationRate);
   const inactiveFor = daysFromDate(lastSeen);
   const activity = activityState({ lastSeen: inactiveFor, scoreLookback });
-  const sherlockIcon = require('../../assets/images/sherlock_bug.png');
   return (
     <StoryContainer>
       <>
