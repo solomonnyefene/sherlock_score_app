@@ -1,5 +1,3 @@
-require 'draftjs_exporter/entities/link'
-
 module Alerts
   # Public: Convert objects into a format for emails.
   class EmailFormatter
@@ -34,43 +32,11 @@ module Alerts
     attr_accessor :target
 
     def body(name: '')
-      return '' unless content.present?
-      draftjs
-        .call(content)
-        &.sub('{{name}}', name || '')
+      content.presence&.sub('{{name}}', name || '')
     end
 
     def content
-      @content ||= target.detail['content']&.deep_symbolize_keys
-    end
-
-    def draftjs
-      @draftjs ||= DraftjsExporter::HTML.new(draftjs_config)
-    end
-
-    def draftjs_config
-      {
-        entity_decorators: {
-          'EMAIL-DATA' => Proc.new { |parent, _| parent },
-          'LINK' => DraftjsExporter::Entities::Link.new(className: 'link')
-        },
-        block_map: {
-          'ordered-list-item' => {
-            element: 'li',
-            wrapper: ['ol', { className: 'list-decimal' }]
-          },
-          'unordered-list-item' => {
-            element: 'li',
-            wrapper: ['ul', { className: 'list-disc' }]
-          },
-          'unstyled' => { element: 'p' }
-        },
-        style_map: {
-          'BOLD' => { fontStyle: 'bold' },
-          'ITALIC' => { fontStyle: 'italic' },
-          'UNDERLINE' => { textDecoration: 'underline' }
-        }
-      }
+      @content ||= WysiwygFormatter.new(target.detail['content']).to_html
     end
 
     def email_subject
