@@ -1,0 +1,6 @@
+{
+  content_html: @signature.formatted_content,
+  content_raw: @signature.content,
+  email: @user.email,
+  id: @user.id
+}

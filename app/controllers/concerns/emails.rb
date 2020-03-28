@@ -56,9 +56,9 @@ module Emails
     ).tap do |permitted|
       permitted[:target][:detail][:content] &&
         permitted[:target][:detail][:content][:blocks].each do |block|
-        block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
+          block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
+        end
       end
-    end
   end
 
   def gatekeeper

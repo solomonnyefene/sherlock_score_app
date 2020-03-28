@@ -4,7 +4,12 @@ require 'draftjs_exporter/entities/link'
 #         into suitable output formats, eg. HTML.
 class WysiwygFormatter
   def initialize(content)
-    self.content = content&.deep_symbolize_keys
+    self.content = content&.deep_symbolize_keys.tap do |c|
+      c && c[:blocks].each do |block|
+        block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
+        block[:entityRanges] = [] if block[:entityRanges]&.first == ""
+      end
+    end
   end
 
   # Public: Output the DraftJS WYSIWYG content as HTML.

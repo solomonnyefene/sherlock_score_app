@@ -14,6 +14,24 @@ RSpec.describe '/app/email_signatures' do
 
   describe 'when authenticated' do
     let!(:user) { create(:user, :registered) }
+    let(:content) do
+      {
+        blocks: [
+          {
+            'key' => 'bok04',
+            'text' => 'This is a bold.',
+            'type' => 'unstyled',
+            'depth' => 0,
+            'inlineStyleRanges' => [
+              { 'offset' => 10, 'length' => 4, 'style' => 'BOLD' }
+            ],
+            'entityRanges' => [],
+            'data' => {}
+          },
+        ],
+        entityMap: {}
+      }
+    end
 
     before { sign_in user }
 
@@ -49,24 +67,6 @@ RSpec.describe '/app/email_signatures' do
                    user: u)
           end
         end
-        let(:content) do
-          {
-            blocks: [
-              {
-                'key' => 'bok04',
-                'text' => 'This is a bold.',
-                'type' => 'unstyled',
-                'depth' => 0,
-                'inlineStyleRanges' => [
-                  { 'offset' => 10, 'length' => 4, 'style' => 'BOLD' }
-                ],
-                'entityRanges' => [],
-                'data' => {}
-              },
-            ],
-            entityMap: {}
-          }
-        end
 
         before { get url }
 
@@ -81,6 +81,21 @@ RSpec.describe '/app/email_signatures' do
             { content_html: nil, content_raw: nil, id: user_2.id, email: user_2.email }
           ])
         end
+      end
+    end
+
+    describe 'POST /app/users/:user_id/email_signatures' do
+      let(:email_signature_params) do
+        { content: "" }
+      end
+      let(:url) { "/app/users/#{user.id}/email_signatures" }
+
+      before do
+        post url, params: email_signature_params
+      end
+
+      it 'creates an email signature' do
+        expect(User.last.email_signature).to be_present
       end
     end
   end

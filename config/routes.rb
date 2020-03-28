@@ -76,6 +76,7 @@ Rails.application.routes.draw do
     resources :traits, only: :index
 
     resources :users, only: [] do
+      resource :email_signatures, only: :create
       resource :owner, only: %i(update)
     end
 
