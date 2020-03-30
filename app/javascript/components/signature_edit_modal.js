@@ -3,11 +3,36 @@ import Modal from 'react-modal';
 import React from 'react';
 import TextEditor from '../features/emails/components/show/content/text_editor';
 
-export const SignatureEditModal = ({ email = '', id, onClose, open }) => {
+// Public: Display the form to edit an email signature in a modal.
+//
+//         We want a way of creating and editing an email signature as a modal
+//         element.
+//
+// email    - A String for the email address of the user we are currently editing.
+// id       - A String for the ID of the user we are editing.
+// onClose  - A Function to call when responding to a request to close the modal.
+//            It is responsible for mutating the state in the calling component.
+// onCreate - A Function to run when creating a new signature.
+//            Requires an object that contains
+//
+//            :emailSignature - An Object representing the signature.
+//            :userId         - A String the ID of the user that we are
+//                              creating the email signature for.
+//
+// open     - A Boolean representing the visible state of the modal.
+//
+// Returns React.Node
+export const SignatureEditModal = ({
+  email = '',
+  id,
+  onClose,
+  onCreate,
+  open,
+}) => {
   const [content, setContent] = React.useState();
 
   const onClick = () => {
-    console.log(content);
+    onCreate({ emailSignature: content, userId: id });
     onClose();
   };
 

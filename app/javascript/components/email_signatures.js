@@ -4,10 +4,17 @@ import TitleSubtitle from './title_subtitle';
 import api from '../api';
 import { EmailSettingsHeader } from './email_settings_header';
 import { SignatureEditModal } from './signature_edit_modal';
-import { useQuery } from 'react-query';
+import { queryCache, useQuery, useMutation } from 'react-query';
 
 // Public: Display a table with all Gmail connected users and their
 //         signatures.
+//
+// onCreate   - A Function to run when creating a new signature.
+//              Requires an object that contains
+//
+//              :emailSignature - An Object representing the signature.
+//              :userId         - A String the ID of the user that we are
+//                                creating the email signature for.
 //
 // signatures - An Array of Object representing the signatures of all the
 //              users who have connected their Gmail accounts.
@@ -19,7 +26,7 @@ import { useQuery } from 'react-query';
 //              :id           - String for the ID of the user
 //
 // Returns React.Node
-export const Signatures = ({ signatures }) => {
+export const Signatures = ({ onCreate, signatures }) => {
   const [user, setUser] = useState();
 
   return (
@@ -28,6 +35,7 @@ export const Signatures = ({ signatures }) => {
         email={user?.email}
         id={user?.id}
         onClose={() => setUser(null)}
+        onCreate={onCreate}
         open={Boolean(user?.id)}
       />
       <EmailSettingsHeader />
@@ -47,11 +55,23 @@ export const Signatures = ({ signatures }) => {
 };
 
 const WithData = (props) => {
-  const { data: { signatures = [] } = {} } = useQuery('email_signatures', () =>
+  const { data: { signatures = [] } = {} } = useQuery('emailSignatures', () =>
     api.get('/app/email_signatures')
   );
 
-  return <Signatures {...props} signatures={signatures} />;
+  const [createSignature] = useMutation(
+    ({ emailSignature, userId }) =>
+      api.post(`/app/users/${userId}/email_signatures`, {
+        content: emailSignature,
+      }),
+    {
+      onSuccess: () => queryCache.refetchQueries('emailSignatures'),
+    }
+  );
+
+  return (
+    <Signatures {...props} onCreate={createSignature} signatures={signatures} />
+  );
 };
 
 export default WithData;
