@@ -51,7 +51,7 @@
     "@storybook/storybook-deployer": "^2.8.3",
     "axios": "^0.19.2",
     "babel-eslint": "^10.1.0",
-    "babel-jest": "^25.2.3",
+    "babel-jest": "^25.2.4",
     "babel-loader": "^8.1.0",
     "babel-plugin-emotion": "^10.0.29",
     "babel-preset-mobx": "^2.0.0",
