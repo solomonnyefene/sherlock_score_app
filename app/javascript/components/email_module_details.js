@@ -53,7 +53,11 @@ const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
               ].join(' ')}
             >
               <span className="text-base font-bold mt-8 mb-4">Intro text</span>
-              <TextEditor noTitle onChange={updateContent('intro')} />
+              <TextEditor
+                className="h-24"
+                noTitle
+                onChange={updateContent('intro')}
+              />
               <span className="text-base font-bold mt-12 mb-3">
                 Select the activation conditions you'd like to help recipients
                 meet
