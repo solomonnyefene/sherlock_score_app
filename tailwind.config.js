@@ -14,6 +14,7 @@ module.exports = {
     extend: {},
   },
   variants: {
+    display: ['hover', 'group-hover'],
     opacity: ['group-hover'],
   },
 };
