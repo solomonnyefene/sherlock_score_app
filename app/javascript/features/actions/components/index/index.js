@@ -5,6 +5,7 @@ import noop from 'lodash/noop';
 import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react';
 
+import AccessWarning from '../../../../components/access_warning';
 import ActionsCards from './actions_cards';
 import Body from '../../../../components/body';
 import Button from '../../../../components/button_with_icon';
@@ -16,6 +17,7 @@ import theme from '../../../../theme';
 import { LABEL_TRIGGER_TYPES } from '../../constants';
 import { css } from '../../../../components/styling';
 import { track } from '../../../../util/track';
+import { withUseRole } from '../../../../lib/hooks/useRole';
 
 @observer
 class Index extends React.Component {
@@ -91,7 +93,7 @@ class Index extends React.Component {
   };
 
   render() {
-    const { loading, actions } = this.props;
+    const { loading, actions, checkPermission } = this.props;
     const { showDialog } = this.state;
     let state = 'loading';
     switch (true) {
@@ -104,6 +106,7 @@ class Index extends React.Component {
       default:
         state = 'empty';
     }
+    const limitedAccess = checkPermission('action:create');
 
     return (
       <>
@@ -115,7 +118,7 @@ class Index extends React.Component {
           title="Confirm"
         />
         <PageHeader
-          actions={[<NewButton />]}
+          actions={[<NewButton disabled={!limitedAccess} />]}
           title={<PageTitle value="Actions" />}
         />
         <Container>
@@ -131,7 +134,7 @@ class Index extends React.Component {
               >
                 Get started by creating your first action!
               </Body>
-              <NewButton />
+              <NewButton disabled={!limitedAccess} />
             </EmptyContainer>
           ) : (
             <ActionsCards
@@ -169,12 +172,25 @@ const EmptyContainer = (props) => (
     {...props}
   />
 );
-const NewButton = () => (
-  <Link to="/actions/new" onClick={trackNew}>
-    <Button variant="primary">+ New Action</Button>
-  </Link>
-);
+
+const NewButton = ({ disabled = false }) => {
+  const children = (
+    <Button disabled={disabled} variant="primary">
+      + New Action
+    </Button>
+  );
+
+  return disabled ? (
+    <AccessWarning
+      action="create new actions"
+      children={children}
+      position="start"
+    />
+  ) : (
+    <Link to="/actions/new" onClick={trackNew} children={children} />
+  );
+};
 
 const trackNew = () => track('Action created');
 
-export default Index;
+export default withUseRole(Index);

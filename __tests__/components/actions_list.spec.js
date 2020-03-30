@@ -2,6 +2,10 @@ import ActionsList from '../../app/javascript/features/actions/components/index'
 import React from 'react';
 import renderer from 'react-test-renderer';
 
+jest.mock(
+  '../../app/javascript/components/access_warning',
+  () => 'AccessWarning'
+);
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/dialog', () => 'Dialog');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
@@ -18,13 +22,13 @@ const action = {
   frequency: 'realtime',
   id: 1,
   live: true,
-  name: 'Test'
+  name: 'Test',
 };
 
 const defaultProps = {
   deleteAction: jest.fn(),
   loading: false,
-  actions: [action]
+  actions: [action],
 };
 
 describe('ActionsList', () => {
