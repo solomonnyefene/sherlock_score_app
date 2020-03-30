@@ -115,7 +115,7 @@
     "stylelint-config-recommended-scss": "^4.2.0",
     "stylelint-scss": "^3.16.0",
     "tailwindcss": "^1.2.0",
-    "uglify-js": "3.8.0",
+    "uglify-js": "3.8.1",
     "uglifyjs-webpack-plugin": "^2.2.0",
     "underscore": "1.9.2",
     "unescape": "^1.0.1",
