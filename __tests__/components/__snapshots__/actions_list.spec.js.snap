@@ -37,39 +37,50 @@ Array [
     <style
       dangerouslySetInnerHTML={
         Object {
-          "__html": ".css-vjkf8y .tableCard{margin:0;}",
+          "__html": ".css-xrxo8d-EmptyContainer{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;-ms-flex-pack:center;justify-content:center;background-color:#fff;border:1px solid #ddd;box-shadow:0 4px 3px -3px #acacac;margin-top:1rem;padding:3.3rem 1.5rem;}",
         }
       }
-      data-emotion-css="vjkf8y"
+      data-emotion-css="xrxo8d-EmptyContainer"
     />
-    <Cards
-      actions={
-        Array [
+    <div
+      className="css-xrxo8d-EmptyContainer"
+    >
+      <style
+        dangerouslySetInnerHTML={
           Object {
-            "action": undefined,
-            "channel": Object {
-              "label": "",
-              "type": "test",
-            },
-            "frequency": Object {
-              "label": "realtime",
-              "type": "realtime",
-            },
-            "id": 1,
-            "live": true,
-            "name": "Test",
-            "scoreName": undefined,
-            "trigger": Object {
-              "label": "Score changes",
-              "type": "score",
-            },
-          },
-        ]
-      }
-      className="css-vjkf8y"
-      onClickDeleteItem={[Function]}
-      state="data-ready"
-    />
+            "__html": ".css-18w7tr5-Title{font-size:20px;line-height:1.2;margin-bottom:8px;margin-top:10px;}",
+          }
+        }
+        data-emotion-css="18w7tr5-Title"
+      />
+      <h1
+        className="css-18w7tr5-Title"
+      >
+        Trigger and automate actions in other apps with Sherlock data
+      </h1>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-v100g9-Index{margin:.5rem 0 1.5rem;}",
+          }
+        }
+        data-emotion-css="v100g9-Index"
+      />
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-n9ttnc-Body-Index{font-size:16px;font-weight:normal;line-height:1.2;margin:0;-webkit-text-decoration:none;text-decoration:none;margin:.5rem 0 1.5rem;}",
+          }
+        }
+        data-emotion-css="n9ttnc-Body-Index"
+      />
+      <p
+        className="css-n9ttnc-Body-Index"
+      >
+        Get started by creating your first action!
+      </p>
+      Link
+    </div>
   </div>,
 ]
 `;
