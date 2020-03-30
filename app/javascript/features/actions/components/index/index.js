@@ -172,7 +172,6 @@ const EmptyContainer = (props) => (
     {...props}
   />
 );
-
 const NewButton = ({ disabled = false }) => {
   const children = (
     <Button disabled={disabled} variant="primary">
