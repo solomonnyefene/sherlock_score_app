@@ -37,6 +37,10 @@ class Ability
     can :crud, Alert do |alert|
       can_crud?(user, alert.account)
     end
+
+    can :crud, EmailSignature do |email_signature|
+      user.accounts.first.users.include?(email_signature.user)
+    end
   end
 
   private

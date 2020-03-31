@@ -5,7 +5,7 @@ require 'draftjs_exporter/entities/link'
 class WysiwygFormatter
   def initialize(content)
     self.content = content&.deep_symbolize_keys.tap do |c|
-      c && c[:blocks].each do |block|
+      c&.key?(:blocks) && c[:blocks].each do |block|
         block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
         block[:entityRanges] = [] if block[:entityRanges]&.first == ""
       end

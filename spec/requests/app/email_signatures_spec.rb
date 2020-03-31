@@ -86,7 +86,23 @@ RSpec.describe '/app/email_signatures' do
 
     describe 'POST /app/users/:user_id/email_signatures' do
       let(:email_signature_params) do
-        { content: "" }
+        { content: new_content }
+      end
+      let(:new_content) do
+        {
+          blocks: [
+            {
+              'key' => 'bok04',
+              'text' => 'This is new.',
+              'type' => 'unstyled',
+              'depth' => 0,
+              'inlineStyleRanges' => [],
+              'entityRanges' => [],
+              'data' => {}
+            },
+          ],
+          entityMap: {}
+        }
       end
       let(:url) { "/app/users/#{user.id}/email_signatures" }
 
@@ -96,6 +112,46 @@ RSpec.describe '/app/email_signatures' do
 
       it 'creates an email signature' do
         expect(User.last.email_signature).to be_present
+      end
+
+      it 'sets the email signature' do
+        expect(json[:content_html]).to eq '<p>This is new.</p>'
+      end
+    end
+
+    describe 'PUT /app/email_signatures/:id' do
+      let!(:signature) { create(:email_signature, content: content, user: user) }
+      let(:email_signature_params) do
+        { content: new_content }
+      end
+      let(:new_content) do
+        {
+          blocks: [
+            {
+              'key' => 'bok04',
+              'text' => 'This is different.',
+              'type' => 'unstyled',
+              'depth' => 0,
+              'inlineStyleRanges' => [],
+              'entityRanges' => [],
+              'data' => {}
+            },
+          ],
+          entityMap: {}
+        }
+      end
+      let(:url) { "/app/email_signatures/#{signature.id}" }
+
+      before do
+        put url, params: email_signature_params
+      end
+
+      it 'renders success' do
+        expect(response.status).to eq 200
+      end
+
+      it 'updates the email signature' do
+        expect(json[:content_html]).to eq '<p>This is different.</p>'
       end
     end
   end

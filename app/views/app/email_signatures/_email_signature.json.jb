@@ -1,0 +1,8 @@
+{
+  content_html: email_signature.formatted_content,
+  content_raw: email_signature.content,
+  user: {
+    email: email_signature.user.email,
+    id: email_signature.user.id
+  }
+}
