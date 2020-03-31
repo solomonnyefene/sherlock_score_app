@@ -183,7 +183,7 @@ const NewButton = ({ disabled = false }) => {
     <AccessWarning
       action="create new actions"
       children={children}
-      position="start"
+      position="end"
     />
   ) : (
     <Link to="/actions/new" onClick={trackNew} children={children} />

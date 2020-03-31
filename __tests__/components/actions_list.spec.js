@@ -1,7 +1,6 @@
 import ActionsList from '../../app/javascript/features/actions/components/index';
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { UserContext } from '../../app/javascript/lib/context';
 
 jest.mock(
   '../../app/javascript/components/access_warning',
@@ -32,17 +31,11 @@ const defaultProps = {
   actions: [action],
 };
 
-const renderComponent = (props) => (
-  <UserContext.Provider value={{ features: {} }}>
-    <ActionsList {...defaultProps} {...props} />
-  </UserContext.Provider>
-);
-
 describe('ActionsList', () => {
   describe('when loading is true', () => {
     it('renders the table a loading state', () => {
       const component = renderer
-        .create(renderComponent({ loading: true }))
+        .create(<ActionsList {...{ ...defaultProps, loading: true }} />)
         .toJSON();
       expect(component).toMatchSnapshot();
     });
@@ -51,7 +44,7 @@ describe('ActionsList', () => {
   describe('when there are no actions', () => {
     it('renders the empty state', () => {
       const component = renderer
-        .create(renderComponent({ actions: [] }))
+        .create(<ActionsList {...{ ...defaultProps, actions: [] }} />)
         .toJSON();
       expect(component).toMatchSnapshot();
     });
@@ -59,7 +52,7 @@ describe('ActionsList', () => {
 
   it('renders the table with data and loading state equal to false', () => {
     const component = renderer
-      .create(renderComponent({ actions: [] }))
+      .create(<ActionsList {...defaultProps} />)
       .toJSON();
     expect(component).toMatchSnapshot();
   });
