@@ -22,14 +22,14 @@ class Index extends React.Component {
   static propTypes = {
     deleteAction: PropTypes.func,
     loading: PropTypes.bool,
-    actions: PropTypes.array
+    actions: PropTypes.array,
   };
 
   state = {
     deleteAction: noop,
     loading: false,
     showDialog: false,
-    actions: []
+    actions: [],
   };
 
   mapActions = () => {
@@ -38,7 +38,7 @@ class Index extends React.Component {
     const newActions = [...actions];
     newActions.sort((a, b) => b.id - a.id);
 
-    return map(newActions, eachAction => {
+    return map(newActions, (eachAction) => {
       const {
         action,
         channel,
@@ -47,18 +47,18 @@ class Index extends React.Component {
         id,
         live,
         name,
-        score_name
+        score_name,
       } = eachAction;
 
       return {
         action,
         channel: {
           type: channel,
-          label: ''
+          label: '',
         },
         frequency: {
           type: frequency,
-          label: frequency
+          label: frequency,
         },
         id,
         live,
@@ -66,17 +66,17 @@ class Index extends React.Component {
         scoreName: score_name,
         trigger: {
           type: filter_type,
-          label: LABEL_TRIGGER_TYPES[filter_type]
-        }
+          label: LABEL_TRIGGER_TYPES[filter_type],
+        },
       };
     });
   };
 
-  openDeleteDialog = action => id => {
+  openDeleteDialog = (action) => (id) => {
     this.setState({
       id,
       showDialog: true,
-      action
+      action,
     });
   };
 
@@ -86,7 +86,7 @@ class Index extends React.Component {
     this.setState({
       id: null,
       showDialog: false,
-      actions: null
+      actions: null,
     });
   };
 
@@ -126,7 +126,7 @@ class Index extends React.Component {
               </Title>
               <Body
                 css={{
-                  margin: '.5rem 0 1.5rem'
+                  margin: '.5rem 0 1.5rem',
                 }}
               >
                 Get started by creating your first action!
@@ -151,9 +151,9 @@ class Index extends React.Component {
   }
 }
 
-const Container = props => <div css={{ margin: 30 }} {...props} />;
+const Container = (props) => <div css={{ margin: 30 }} {...props} />;
 
-const EmptyContainer = props => (
+const EmptyContainer = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -164,14 +164,14 @@ const EmptyContainer = props => (
       border: `1px solid ${theme.colors.borderColor}`,
       boxShadow: `0 4px 3px -3px ${theme.colors.lightText}`,
       marginTop: '1rem',
-      padding: '3.3rem 1.5rem'
+      padding: '3.3rem 1.5rem',
     }}
     {...props}
   />
 );
 const NewButton = () => (
   <Link to="/actions/new" onClick={trackNew}>
-    <Button varienty="primary">+ New Action</Button>
+    <Button variant="primary">+ New Action</Button>
   </Link>
 );
 

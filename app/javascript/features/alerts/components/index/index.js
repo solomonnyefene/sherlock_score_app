@@ -21,20 +21,20 @@ class Index extends React.Component {
     alerts: PropTypes.array,
     loading: PropTypes.bool,
     toggleLive: PropTypes.func,
-    deleteAlert: PropTypes.func
+    deleteAlert: PropTypes.func,
   };
 
   state = {
     alerts: [],
     loading: false,
     toggleLive: noop,
-    deleteAlert: noop
+    deleteAlert: noop,
   };
 
   mapAlerts = () => {
     const { alerts } = this.props;
 
-    return map(alerts, alert => {
+    return map(alerts, (alert) => {
       const {
         id,
         name,
@@ -42,7 +42,7 @@ class Index extends React.Component {
         filter_type,
         channel,
         frequency,
-        slack_channel_name
+        slack_channel_name,
       } = alert;
 
       return {
@@ -51,16 +51,16 @@ class Index extends React.Component {
         live,
         channel: {
           type: channel,
-          label: channel === 'slack' ? `#${slack_channel_name}` : ''
+          label: channel === 'slack' ? `#${slack_channel_name}` : '',
         },
         trigger: {
           filter_type,
-          label: LABEL_TRIGGER_TYPES[filter_type]
+          label: LABEL_TRIGGER_TYPES[filter_type],
         },
         frequency: {
           type: frequency,
-          label: frequency
-        }
+          label: frequency,
+        },
       };
     });
   };
@@ -71,7 +71,7 @@ class Index extends React.Component {
   };
 
   renderNewButton = () => (
-    <Button varienty="primary" key="new" onClick={this.onClickNewAlert}>
+    <Button variant="primary" key="new" onClick={this.onClickNewAlert}>
       + New alert
     </Button>
   );

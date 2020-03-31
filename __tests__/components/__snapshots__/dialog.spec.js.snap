@@ -90,7 +90,7 @@ exports[`Dialog renders correctly 1`] = `
         <Button
           className="css-ghqcqb-ConfirmDialog"
           onClick={[MockFunction]}
-          varienty="danger"
+          variant="danger"
         >
           Remove from team
         </Button>
@@ -105,7 +105,7 @@ exports[`Dialog renders correctly 1`] = `
         <Button
           className="css-hiv08p-ConfirmDialog"
           onClick={[MockFunction]}
-          varienty="outline"
+          variant="outline"
         >
           Nevermind
         </Button>

@@ -12,7 +12,7 @@ export default () => (
       Premium actions are only available in Mycroft or higher plans
     </Subheading>
     <Link to="/my-account/plans">
-      <Button css={{ margin: '1rem 0' }} varienty="primary">
+      <Button css={{ margin: '1rem 0' }} variant="primary">
         View Plans
       </Button>
     </Link>
@@ -22,7 +22,7 @@ export default () => (
   </Container>
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -31,7 +31,7 @@ const Container = props => (
       borderRadius: 5,
       display: 'flex',
       flexDirection: 'column',
-      padding: 20
+      padding: 20,
     }}
     {...props}
   />

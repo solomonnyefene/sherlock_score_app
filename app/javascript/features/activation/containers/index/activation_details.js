@@ -20,13 +20,13 @@ import { percentage } from 'util/format';
 import { track } from 'util/track';
 
 const spreadsheetInitialData = {
-  criteriaData: [{ id: 0, percentage: 0 }]
+  criteriaData: [{ id: 0, percentage: 0 }],
 };
 
 const initialMetricsData = {
   totalAccounts: null,
   averageActivation: null,
-  barData: []
+  barData: [],
 };
 
 const ACCOUNT = 'account';
@@ -36,7 +36,7 @@ const SPREADSHEET = 'spreadsheet';
 const stores = {
   activationsStore: 'activationsStore',
   scoresStore: 'scoresStore',
-  segmentsStore: 'segmentsStore'
+  segmentsStore: 'segmentsStore',
 };
 
 @injectStores(stores)
@@ -61,8 +61,8 @@ class ActivationDetails extends React.Component {
       facets: null,
       sort: {
         id: 'activation_rate',
-        desc: true
-      }
+        desc: true,
+      },
     };
   }
 
@@ -70,7 +70,7 @@ class ActivationDetails extends React.Component {
     const { scope } = this.state;
     const {
       detailsFilter,
-      initialDetailsFilterSegment
+      initialDetailsFilterSegment,
     } = this.props.activationsStore.activations;
 
     this.setState({ selectedSegment: initialDetailsFilterSegment }, () =>
@@ -83,7 +83,7 @@ class ActivationDetails extends React.Component {
     const { detailsFilterSegment } = this.props.activationsStore.activations;
     const { scope, offset, sort, facets } = this.state;
     const {
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     if (type === SPREADSHEET) {
@@ -97,11 +97,11 @@ class ActivationDetails extends React.Component {
     let body = {
       limit: 20,
       offset,
-      scope
+      scope,
     };
     if (filter) {
       const reqFilter = {
-        steps: filter.steps
+        steps: filter.steps,
       };
 
       const operands = filter.filter && filter.filter.operands;
@@ -111,7 +111,7 @@ class ActivationDetails extends React.Component {
 
       body = {
         ...body,
-        ...reqFilter
+        ...reqFilter,
       };
     }
 
@@ -121,7 +121,7 @@ class ActivationDetails extends React.Component {
       body = {
         ...body,
         by,
-        order
+        order,
       };
     }
 
@@ -130,7 +130,7 @@ class ActivationDetails extends React.Component {
 
       body = {
         ...body,
-        facets: _facets
+        facets: _facets,
       };
     }
 
@@ -140,26 +140,26 @@ class ActivationDetails extends React.Component {
       detailsData: data,
       loading: false,
       spreadsheetLoading: false,
-      selectedSegment: detailsFilterSegment[scope]
+      selectedSegment: detailsFilterSegment[scope],
     });
   };
 
-  registerResetFn = fn => {
+  registerResetFn = (fn) => {
     this.resetPagination = fn;
   };
 
-  handleScopeChange = async scope => {
+  handleScopeChange = async (scope) => {
     const {
       detailsFilter,
       initialDetailsFilterSegment,
-      resetDetailsSegment
+      resetDetailsSegment,
     } = this.props.activationsStore.activations;
 
     resetDetailsSegment(scope);
     this.setState(
       {
         scope,
-        selectedSegment: initialDetailsFilterSegment
+        selectedSegment: initialDetailsFilterSegment,
       },
       () => this.fetchData(detailsFilter[scope])
     );
@@ -169,7 +169,7 @@ class ActivationDetails extends React.Component {
     const {
       setDetailsFilter,
       setDetailsFilterSegment,
-      setCount
+      setCount,
     } = this.props.activationsStore.activations;
 
     const { scope } = this.state;
@@ -185,7 +185,7 @@ class ActivationDetails extends React.Component {
     this.fetchData();
   };
 
-  handleSpreadsheetChange = facets => {
+  handleSpreadsheetChange = (facets) => {
     const { scope } = this.state;
     const { detailsFilter } = this.props.activationsStore.activations;
 
@@ -194,7 +194,7 @@ class ActivationDetails extends React.Component {
     );
   };
 
-  handleSort = sort => {
+  handleSort = (sort) => {
     const { scope } = this.state;
     const { detailsFilter } = this.props.activationsStore.activations;
 
@@ -203,7 +203,7 @@ class ActivationDetails extends React.Component {
     );
   };
 
-  handleOffset = offset => {
+  handleOffset = (offset) => {
     this.setState({ offset }, () => this.fetchData(_, SPREADSHEET));
   };
 
@@ -222,7 +222,7 @@ class ActivationDetails extends React.Component {
           alignItems: 'center',
           display: 'flex',
           justifyContent: 'space-between',
-          marginBottom: 30
+          marginBottom: 30,
         }}
       >
         <Subheading>Activation details</Subheading>
@@ -231,7 +231,7 @@ class ActivationDetails extends React.Component {
           value={scope}
           buttons={[
             { title: 'Accounts', value: ACCOUNT },
-            { title: 'Users', value: USERS }
+            { title: 'Users', value: USERS },
           ]}
         />
       </div>
@@ -244,11 +244,11 @@ class ActivationDetails extends React.Component {
       location: { search },
       scoresStore: {
         currentScoreId,
-        currentScore: { name }
+        currentScore: { name },
       },
       activationsStore: {
-        activations: { detailsFilter, count }
-      }
+        activations: { detailsFilter, count },
+      },
     } = this.props;
 
     const {
@@ -257,7 +257,7 @@ class ActivationDetails extends React.Component {
       offset,
       sort,
       loading,
-      spreadsheetLoading
+      spreadsheetLoading,
     } = this.state;
 
     const headerActions = displaySettings
@@ -276,8 +276,8 @@ class ActivationDetails extends React.Component {
           barData: Object.keys(distribution).map((item, index) => ({
             id: index,
             percentage: percentage(Number(item)),
-            value: distribution[item]
-          }))
+            value: distribution[item],
+          })),
         };
 
         return metricsData;
@@ -295,7 +295,7 @@ class ActivationDetails extends React.Component {
           distribution,
           filtered_total,
           results,
-          total
+          total,
         } = detailsData;
 
         return {
@@ -303,13 +303,13 @@ class ActivationDetails extends React.Component {
           criteriaData: Object.keys(distribution).map((item, index) => ({
             id: index + 1,
             percentage: percentage(Number(item)),
-            value: Number(item)
+            value: Number(item),
           })),
           tableData: {
             filtered_total,
             results,
-            total
-          }
+            total,
+          },
         };
       }
 
@@ -352,7 +352,7 @@ class ActivationDetails extends React.Component {
                 display: 'flex',
                 justifyContent: 'center',
                 width: '100%',
-                marginTop: '30px'
+                marginTop: '30px',
               }}
             >
               <Loading small />
@@ -388,7 +388,7 @@ class ActivationDetails extends React.Component {
 
 const CloseButton = ({ onClick }) => (
   <div css={{ marginRight: 28 }}>
-    <Button onClick={onClick} varienty="outline">
+    <Button onClick={onClick} variant="outline">
       Close
     </Button>
   </div>

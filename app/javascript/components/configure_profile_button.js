@@ -16,9 +16,9 @@ const Component = ({ scoresStore: { currentScoreId }, ...props }) => (
     <Button
       css={{
         color: '#4d556a',
-        minHeight: 'initial'
+        minHeight: 'initial',
       }}
-      varienty="outline"
+      variant="outline"
       {...props}
     >
       Configure profile

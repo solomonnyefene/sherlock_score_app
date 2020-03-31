@@ -30,7 +30,7 @@ const Connect = () => {
     <>
       <form action={url} method="post">
         <input name="authenticity_token" type="hidden" value={token} />
-        <Button className="mt-4" varienty="primary">
+        <Button className="mt-4" variant="primary">
           Sign into Gmail
         </Button>
       </form>
@@ -48,7 +48,7 @@ const WithData = () => {
   );
   const { id: currentUserId } = React.useContext(UserContext);
   const matched = data.connected_users.filter(
-    user => user.id === currentUserId
+    (user) => user.id === currentUserId
   );
   return (
     <GmailConnection

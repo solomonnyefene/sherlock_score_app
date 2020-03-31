@@ -177,7 +177,7 @@ Array [
         <Button
           className="css-klb48g-Plan"
           onClick={[Function]}
-          varienty="primary"
+          variant="primary"
         >
           Upgrade
         </Button>
@@ -259,7 +259,7 @@ Array [
         <Button
           className="css-klb48g-Plan"
           onClick={[Function]}
-          varienty="primary"
+          variant="primary"
         >
           Upgrade
         </Button>
@@ -312,7 +312,7 @@ Array [
         <Button
           className="css-klb48g-Plan"
           onClick={[Function]}
-          varienty="primary"
+          variant="primary"
         >
           Request quote
         </Button>

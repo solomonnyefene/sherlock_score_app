@@ -6,7 +6,7 @@ import Notification from 'components/notification';
 import {
   faPlayCircle,
   faPauseCircle,
-  faChevronDown
+  faChevronDown,
 } from 'start_up/FontAwesome';
 import some from 'lodash/some';
 import { injectStores } from 'lib/stores';
@@ -29,16 +29,16 @@ import { track } from 'util/track';
 const STEPS = [
   {
     key: 'channel',
-    name: 'Channel'
+    name: 'Channel',
   },
   {
     key: 'trigger',
-    name: 'Trigger'
+    name: 'Trigger',
   },
   {
     key: 'frequency',
-    name: 'Frequency'
-  }
+    name: 'Frequency',
+  },
 ];
 
 const Details = ({
@@ -48,7 +48,7 @@ const Details = ({
   saveAlert,
   deleteAlert,
   isEdit = false,
-  history
+  history,
 }) => {
   const notification = Notification.useNotification();
   const isNewAlert = id === 'new';
@@ -62,23 +62,23 @@ const Details = ({
     'Alert name': alertTitle.value,
     'Delivery type': steps.channel.value.key,
     'Alert type': steps.trigger.value.key,
-    Frequency: steps.frequency.value.key
+    Frequency: steps.frequency.value.key,
   });
 
-  const analyticsTrack = name => track(name, getBodyTrack());
+  const analyticsTrack = (name) => track(name, getBodyTrack());
 
   const stepProgress = {
     channel: useBoolean(!isNewAlert),
     trigger: useBoolean(!isNewAlert),
-    frequency: useBoolean(!isNewAlert)
+    frequency: useBoolean(!isNewAlert),
   };
 
-  const sidebarItems = STEPS.map(step => ({
+  const sidebarItems = STEPS.map((step) => ({
     ...step,
-    done: stepProgress[step.key].value
+    done: stepProgress[step.key].value,
   }));
 
-  const anyStepIncomplete = some(stepProgress, step => !step.value);
+  const anyStepIncomplete = some(stepProgress, (step) => !step.value);
   const saveDisabled = anyStepIncomplete || !alertTitle.value;
 
   let saveError;
@@ -88,60 +88,60 @@ const Details = ({
     saveError = 'Give your alert a name';
   }
 
-  const normalizeTrigger = trigger => {
+  const normalizeTrigger = (trigger) => {
     const baseSchemaValidate = [
       {
         key: 'score_id',
-        message: 'Please select a score profile'
+        message: 'Please select a score profile',
       },
       {
         key: 'filter_type',
-        message: 'Please select a trigger'
-      }
+        message: 'Please select a trigger',
+      },
     ];
 
     const base = {
       score_id: trigger.scoreProfile.value,
-      filter_type: trigger.key
+      filter_type: trigger.key,
     };
 
     return {
       ...isValid(baseSchemaValidate, base),
-      ...Triggers[trigger.key].mapToRequest(trigger)
+      ...Triggers[trigger.key].mapToRequest(trigger),
     };
   };
 
-  const normalizeChannel = channel => {
+  const normalizeChannel = (channel) => {
     const _channel = {
       connection_authorization_id: channel.connectionAuthorizationId,
       slack_channel_id: channel.slackChannel.value,
-      channel: channel.key
+      channel: channel.key,
     };
 
     const schemaValidate = [
       {
         key: 'channel',
-        message: 'Please select a channel'
+        message: 'Please select a channel',
       },
       {
         key: 'slack_channel_id',
-        message: 'Please select a Slack channel'
-      }
+        message: 'Please select a Slack channel',
+      },
     ];
 
     return isValid(schemaValidate, _channel);
   };
 
-  const normalizeFrequency = frequency => {
+  const normalizeFrequency = (frequency) => {
     const _frequency = {
-      frequency: frequency.key
+      frequency: frequency.key,
     };
 
     const schemaValidate = [
       {
         key: 'frequency',
-        message: 'Please select a frequency'
-      }
+        message: 'Please select a frequency',
+      },
     ];
 
     return isValid(schemaValidate, _frequency);
@@ -156,14 +156,14 @@ const Details = ({
       : null;
 
     return {
-      display_traits
+      display_traits,
     };
   };
 
-  const normalizeDefault = toggleLive => {
+  const normalizeDefault = (toggleLive) => {
     const _alert = {
       name: alertTitle.value,
-      live: toggleLive ? !isLive.value : isLive.value
+      live: toggleLive ? !isLive.value : isLive.value,
     };
 
     if (!isNewAlert) {
@@ -173,26 +173,26 @@ const Details = ({
     const schemaValidate = [
       {
         key: 'name',
-        message: 'Please name your alert'
-      }
+        message: 'Please name your alert',
+      },
     ];
 
     return isValid(schemaValidate, _alert);
   };
 
-  const save = toggleLive => {
+  const save = (toggleLive) => {
     try {
       const alertToSave = {
         ...normalizeDefault(toggleLive),
         ...normalizeChannel(steps.channel.value),
         ...normalizeTrigger(steps.trigger.value),
         ...normalizeFrequency(steps.frequency.value),
-        ...normalizeTraits(steps.trigger.value, steps.traits.value)
+        ...normalizeTraits(steps.trigger.value, steps.traits.value),
       };
 
       return saveAlert(alertToSave, isNewAlert || isNil(toggleLive))
         .then(genericNotification.success(notification))
-        .then(res => {
+        .then((res) => {
           if (isNewAlert) {
             analyticsTrack('Alert saved');
           }
@@ -219,13 +219,13 @@ const Details = ({
       <Button
         key="cancel"
         text="Cancel"
-        varienty="normal"
+        variant="normal"
         onClick={() => history.push(isNewAlert ? `/alerts/` : `/alerts/${id}`)}
       />
     ) : (
       <Button
         key="back"
-        varienty="normal"
+        variant="normal"
         text="Back"
         onClick={() => history.push('/alerts/')}
       />
@@ -237,12 +237,12 @@ const Details = ({
         id: 'act_1',
         label: 'Delete',
         key: 'delete-action',
-        onPress: () => deleteAlert(id)
-      }
+        onPress: () => deleteAlert(id),
+      },
     ];
 
     const renderButton = () => (
-      <Button key="more" varienty="outline" icon={faChevronDown} text="More" />
+      <Button key="more" variant="outline" icon={faChevronDown} text="More" />
     );
 
     return (
@@ -260,7 +260,7 @@ const Details = ({
     !isLive.value ? (
       <Button
         key="live"
-        varienty="second"
+        variant="second"
         icon={faPlayCircle}
         text="Set Live"
         onClick={() => {
@@ -271,7 +271,7 @@ const Details = ({
     ) : (
       <Button
         key="pause"
-        varienty="outline"
+        variant="outline"
         icon={faPauseCircle}
         text="Pause"
         onClick={() => {
@@ -286,7 +286,7 @@ const Details = ({
       <Button
         key="save"
         children={isNewAlert ? 'Save and exit' : 'Save changes'}
-        varienty="primary"
+        variant="primary"
         disabled={saveDisabled}
         onClick={() => save()}
         tooltip={saveError}
@@ -294,7 +294,7 @@ const Details = ({
     ) : (
       <Button
         key="edit"
-        varienty="outline"
+        variant="outline"
         text="Edit alert"
         onClick={onClickEditButton}
       />
@@ -316,7 +316,7 @@ const Details = ({
           <ReturnButton key="return-button" />,
           !isNewAlert && <MoreActionsButton key="more-actions-button" />,
           !isNewAlert && !isEdit && <LiveButton key="live-button" />,
-          <SaveButton key="save-button" />
+          <SaveButton key="save-button" />,
         ]}
         title={
           <PageTitle
@@ -364,7 +364,7 @@ const Details = ({
 };
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 export default injectStores(stores)(Details);

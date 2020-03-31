@@ -8,21 +8,24 @@ const LinkInput = ({ value, onClickApply }) => {
 
   return (
     <Container>
-      <Input value={inputValue} onChange={e => setInputValue(e.target.value)} />
+      <Input
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+      />
       <Button
-        varienty={inputValue ? 'primary' : 'gray'}
+        variant={inputValue ? 'primary' : 'gray'}
         text="Apply"
         onClick={() => onClickApply(inputValue)}
         disabled={!inputValue}
         css={{
-          minHeight: 0
+          minHeight: 0,
         }}
       />
     </Container>
   );
 };
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={css`
       position: absolute;
@@ -67,12 +70,12 @@ const Container = props => (
   />
 );
 
-const Input = props => (
+const Input = (props) => (
   <input
     css={{
       border: '0 solid #dddddd',
       borderBottomWidth: '1px',
-      height: 'fit-content'
+      height: 'fit-content',
     }}
     {...props}
   />

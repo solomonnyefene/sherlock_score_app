@@ -41,11 +41,11 @@ export const PlanUpgradeList = ({
   description,
   onPress = () => {},
   plans = new Map(),
-  title
+  title,
 }) => {
   const [interval, setInterval] = React.useState({
     key: 'monthly',
-    name: 'Monthly'
+    name: 'Monthly',
   });
 
   return (
@@ -67,7 +67,7 @@ export const PlanUpgradeList = ({
                 description,
                 features,
                 id,
-                name
+                name,
               },
               index
             ) => (
@@ -96,13 +96,13 @@ export const PlanUpgradeList = ({
 const IntervalSelector = ({ interval, setInterval }) => {
   const options = [
     { key: 'monthly', name: 'Monthly' },
-    { key: 'annual', name: 'Annual' }
+    { key: 'annual', name: 'Annual' },
   ];
 
   return (
     <ButtonGroup
       buttonSize="medium"
-      onClick={value => setInterval(value)}
+      onClick={(value) => setInterval(value)}
       options={options}
       selected={interval.key}
       type="toggle"
@@ -119,7 +119,7 @@ const Plan = ({
   id,
   interval,
   name,
-  onPress
+  onPress,
 }) => (
   <PlanContainer color={color}>
     <PlanHeader>
@@ -138,7 +138,7 @@ const Plan = ({
         css={{ marginTop: 'auto' }}
         disabled={current}
         onClick={() => onPress(id)}
-        varienty={current ? 'grey' : 'primary'}
+        variant={current ? 'grey' : 'primary'}
       >
         {current
           ? 'Current plan'
@@ -156,44 +156,44 @@ const Plan = ({
   </PlanContainer>
 );
 
-const Plans = props => (
+const Plans = (props) => (
   <div
     css={{
       alignItems: 'start',
       display: 'grid',
       gap: 30,
       gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-      paddingTop: '1rem'
+      paddingTop: '1rem',
     }}
     {...props}
   />
 );
 
-const Header = props => (
+const Header = (props) => (
   <div
     css={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      padding: '1rem'
+      padding: '1rem',
     }}
     {...props}
   />
 );
 
-const PlanContainer = props => (
+const PlanContainer = (props) => (
   <div
     css={{
       border: `1px solid ${theme.colors.borderColor}`,
       borderTop: `10px solid ${props.color}`,
       display: 'flex',
-      flexDirection: 'column'
+      flexDirection: 'column',
     }}
     {...props}
   />
 );
 
-const PlanHeader = props => (
+const PlanHeader = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -202,40 +202,40 @@ const PlanHeader = props => (
       flexBasis: '17rem',
       flexDirection: 'column',
       marginBottom: '1rem',
-      padding: '0 0.7rem 1rem'
+      padding: '0 0.7rem 1rem',
     }}
     {...props}
   />
 );
 
-const Pricing = props => (
+const Pricing = (props) => (
   <Title
     css={{
       fontSize: '36px',
       fontWeight: 'normal',
-      marginBottom: '1rem'
+      marginBottom: '1rem',
     }}
     {...props}
   />
 );
 
-const FeatureHeader = props => (
+const FeatureHeader = (props) => (
   <Body center css={{ color: theme.colors.lightText }} strong {...props} />
 );
 
-const FeaturesList = props => (
+const FeaturesList = (props) => (
   <ul
     css={{
       listStyle: 'none',
       margin: 0,
       padding: 0,
-      textAlign: 'center'
+      textAlign: 'center',
     }}
     {...props}
   />
 );
 
-const Feature = props => (
+const Feature = (props) => (
   <li
     css={{
       borderTop: `1px solid ${theme.colors.borderColor}`,
@@ -243,8 +243,8 @@ const Feature = props => (
       margin: '0 30px',
 
       '&:first-of-type': {
-        fontWeight: 'bold'
-      }
+        fontWeight: 'bold',
+      },
     }}
     {...props}
   />

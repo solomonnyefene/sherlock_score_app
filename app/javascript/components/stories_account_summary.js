@@ -96,7 +96,7 @@ export const StoriesAccountSummary = ({
   scoreChange7d,
   scoreLookback,
   topEvents90Days,
-  topEventsAllTime
+  topEventsAllTime,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const monthsSinceFirstSeen = monthsFromDate(firstSeen);
@@ -104,7 +104,7 @@ export const StoriesAccountSummary = ({
   const tenure = tenureState({
     daysSinceFirstSeen,
     monthsSinceFirstSeen,
-    scoreLookback
+    scoreLookback,
   });
   const activation = activationState(activationRate);
   const inactiveFor = daysFromDate(lastSeen);
@@ -126,7 +126,7 @@ export const StoriesAccountSummary = ({
             </HeaderContent>
           </div>
           <Button
-            varienty="primary"
+            variant="primary"
             key="edit-score-save"
             icon="expand-alt"
             text={expanded ? 'Hide story' : 'View story'}
@@ -140,7 +140,7 @@ export const StoriesAccountSummary = ({
               backgroundColor: '#FFC600',
               flexDirection: 'row-reverse',
               span: { marginRight: '1rem' },
-              svg: { marginRight: '0 !important;' }
+              svg: { marginRight: '0 !important;' },
             }}
           />
         </Header>
@@ -177,7 +177,7 @@ export const StoriesAccountSummary = ({
                         scoreChange30d,
                         scoreChange7d,
                         scoreLookback,
-                        tenure
+                        tenure,
                       }}
                     />
                   </>
@@ -211,7 +211,7 @@ export const StoriesAccountSummary = ({
   );
 };
 
-const Footer = props => (
+const Footer = (props) => (
   <div
     css={{
       display: 'flex',
@@ -219,47 +219,47 @@ const Footer = props => (
       justifyContent: 'center',
       padding: '1em 0',
       fontSize: '14px',
-      cursor: 'pointer'
+      cursor: 'pointer',
     }}
     {...props}
   />
 );
 
-const Header = props => (
+const Header = (props) => (
   <div
     css={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
       width: '90%',
-      margin: '1rem 0'
+      margin: '1rem 0',
     }}
     {...props}
   />
 );
 
-const HeaderContent = props => (
+const HeaderContent = (props) => (
   <div
     css={{
       display: 'flex',
       height: '100%',
       flexDirection: 'column',
-      justifyContent: 'space-between'
+      justifyContent: 'space-between',
     }}
     {...props}
   />
 );
 
-const Title = props => (
+const Title = (props) => (
   <h4
     css={{ fontSize: '16px', marginTop: 0, marginBottom: '0.5em' }}
     {...props}
   />
 );
 
-const Text = props => <span css={{ fontSize: '14px' }} {...props} />;
+const Text = (props) => <span css={{ fontSize: '14px' }} {...props} />;
 
-const StoryContainer = props => (
+const StoryContainer = (props) => (
   <div
     css={{
       backgroundColor: 'white',
@@ -269,23 +269,23 @@ const StoryContainer = props => (
       marginBottom: '2rem',
       boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
       border: '1px solid #dddddd',
-      borderRadius: '3px'
+      borderRadius: '3px',
     }}
     {...props}
   />
 );
 
-const Image = props => (
+const Image = (props) => (
   <img
     css={{
       height: '55px',
-      marginRight: '1rem'
+      marginRight: '1rem',
     }}
     {...props}
   />
 );
 
-const ListContainer = props => (
+const ListContainer = (props) => (
   <div
     css={css`
       display: flex;
@@ -327,13 +327,13 @@ const ListContainer = props => (
   />
 );
 
-const StoryList = props => (
+const StoryList = (props) => (
   <ul
     css={{
       listStyleType: 'none',
       margin: '2rem',
       position: 'relative',
-      width: '80%'
+      width: '80%',
     }}
     {...props}
   />
@@ -343,7 +343,7 @@ const TenureAndActivation = ({
   accountName,
   activation,
   incompleteSteps = [],
-  tenure
+  tenure,
 }) => {
   const text = [];
   const hideStory = !activation || ['undefined', 'mature'].includes(tenure);
@@ -373,7 +373,7 @@ const TenureAndActivation = ({
 const tenureState = ({
   daysSinceFirstSeen,
   monthsSinceFirstSeen,
-  scoreLookback
+  scoreLookback,
 }) => {
   if (monthsSinceFirstSeen === undefined) return 'undefined';
   if (daysSinceFirstSeen <= scoreLookback) return 'brandNew';
@@ -388,7 +388,7 @@ const tenureState = ({
 // date - The Integer of microseconds since the user's createdAt date and time.
 //
 // Return Integer
-const monthsFromDate = date => {
+const monthsFromDate = (date) => {
   if (date === undefined || date === null) return;
   const createdAt = moment(new Date(date));
   return moment().diff(createdAt, 'months', true);
@@ -399,7 +399,7 @@ const monthsFromDate = date => {
 // date - The Integer of microseconds since the epoch began.
 //
 // Returns Integer
-const daysFromDate = date => {
+const daysFromDate = (date) => {
   if (date === undefined || date === null) return;
   const since = moment(new Date(date));
   return moment().diff(since, 'days');
@@ -411,7 +411,7 @@ const tenureText = ({ accountName, tenure }) => {
     new: `${accountName} is one of your newer accounts`,
     young: `${accountName} is one of your young, still adopting accounts`,
     mature: '',
-    undefined: ''
+    undefined: '',
   }[tenure];
 };
 
@@ -432,12 +432,12 @@ const activityState = ({ lastSeen, scoreLookback }) => {
   return 'dormant';
 };
 
-const Inactive = props => (
+const Inactive = (props) => (
   <StoryItem icon={inactiveIcon(props)}>
     <Subheading>
       {inactiveHeader[props.tenure][props.activity]({
         accountName: props.accountName,
-        lastSeen: props.lastSeen
+        lastSeen: props.lastSeen,
       })}
     </Subheading>
     <Body>{inactiveText(props)}</Body>
@@ -450,14 +450,14 @@ const inactiveHeader = {
     stagnant: ({ accountName }) => `Not a good start for ${accountName}.`,
     drifting: ({ accountName }) => `Not looking good for ${accountName}.`,
     dormant: () =>
-      'Unfortunately, we do not have good news to share for this account.'
+      'Unfortunately, we do not have good news to share for this account.',
   },
   young: {
     inactive: ({ accountName }) => `Not a good start for ${accountName}.`,
     stagnant: ({ accountName }) => `Not a good start for ${accountName}.`,
     drifting: ({ accountName }) => `Not looking good for ${accountName}.`,
     dormant: () =>
-      'Unfortunately, we do not have good news to share for this account.'
+      'Unfortunately, we do not have good news to share for this account.',
   },
   mature: {
     inactive: ({ accountName, lastSeen }) =>
@@ -467,7 +467,7 @@ const inactiveHeader = {
     stagnant: 'You should definitely be worried about this account.',
     drifting: () => 'This is a grave situation indeed.',
     dormant: () =>
-      'Unfortunately, we do not have good news to share for this account.'
+      'Unfortunately, we do not have good news to share for this account.',
   },
   undefined: {
     inactive: () =>
@@ -477,8 +477,8 @@ const inactiveHeader = {
     drifting: () =>
       'Unfortunately, we do not have good news to share for this account. ',
     dormant: () =>
-      'Unfortunately, we do not have good news to share for this account. '
-  }
+      'Unfortunately, we do not have good news to share for this account. ',
+  },
 };
 
 const inactiveText = ({
@@ -489,7 +489,7 @@ const inactiveText = ({
   lastSeen,
   tenure,
   topEvents90Days,
-  topEventsAllTime
+  topEventsAllTime,
 }) => {
   const simplifiedTenure = ['mature', 'undefined'].includes(tenure)
     ? tenure
@@ -508,7 +508,7 @@ const inactiveText = ({
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
-        ' That might be a good place to start when trying to save this account.'
+        ' That might be a good place to start when trying to save this account.',
       ],
       stagnant: [
         'The good news is that there still might be time to get them on the right track. ',
@@ -522,7 +522,7 @@ const inactiveText = ({
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} lastSeen={lastSeen} />,
-        ' That might be a good place to start when trying to save this account.'
+        ' That might be a good place to start when trying to save this account.',
       ],
       drifting: [
         `They have not been active for ${inactiveFor} days. `,
@@ -536,7 +536,7 @@ const inactiveText = ({
               )}. `
             : ''
         }`,
-        'It might be worth connecting with this user to see if there is anything you can do to bring them back.'
+        'It might be worth connecting with this user to see if there is anything you can do to bring them back.',
       ],
       dormant: [
         `None of the good people from ${accountName} have been active for more than 90 days. `,
@@ -552,8 +552,8 @@ const inactiveText = ({
          they would appreciate someone checking in to see if they have solved
          the pain for which they came to you in the first place. Their
          re-engagement is not very likely, but certainly stranger things have
-         happened in this world...`
-      ]
+         happened in this world...`,
+      ],
     },
     mature: {
       inactive: [
@@ -568,7 +568,7 @@ const inactiveText = ({
         <br />,
         <br />,
         <LastActiveUser user={lastActiveUser} />,
-        ' That might be a good place to start when trying to save this account.'
+        ' That might be a good place to start when trying to save this account.',
       ],
       stagnant: [
         `They have not been active since ${friendlyDate(
@@ -582,7 +582,7 @@ const inactiveText = ({
         )}). `,
         <br />,
         <br />,
-        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified.",
       ],
       drifting: [
         `This account has not been active since ${friendlyDate(
@@ -600,7 +600,7 @@ const inactiveText = ({
         <LastActiveUser user={lastActiveUser} />,
         <br />,
         <br />,
-        'This situation certainly challenges our optimism, but we wish you the best of luck.'
+        'This situation certainly challenges our optimism, but we wish you the best of luck.',
       ],
       dormant: [
         `None of the good people from ${accountName} have been active for more than 90 days. Quite the ghost town, if we are being honest. `,
@@ -615,8 +615,8 @@ const inactiveText = ({
          they would appreciate someone checking in to see if they have solved
          the pain for which they came to you in the first place. Their
          re-engagement is not very likely, but certainly stranger things have
-         happened in this world...`
-      ]
+         happened in this world...`,
+      ],
     },
     undefined: {
       inactive: [
@@ -628,7 +628,7 @@ const inactiveText = ({
         you should probably reach out to ${lastActiveUser} who was the last one active. `,
         <br />,
         <br />,
-        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified.",
       ],
       stagnant: [
         `No one from this account have been active for
@@ -639,7 +639,7 @@ const inactiveText = ({
         you should probably reach out to ${lastActiveUser} who was the last one active. `,
         <br />,
         <br />,
-        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified.",
       ],
       drifting: [
         `No one from this account have been active for
@@ -650,7 +650,7 @@ const inactiveText = ({
         you should probably reach out to ${lastActiveUser} who was the last one active. `,
         <br />,
         <br />,
-        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified."
+        "We don't deny that it may be too late to bring this account back, but certainly, some effort here is justified.",
       ],
       dormant: [
         'This is a grave situation indeed. ',
@@ -662,9 +662,9 @@ const inactiveText = ({
         'If this account is still paying for your service, it might be best to steer clear. We feel confident in saying that this account qualifies, quite definitively, for "don\'t poke the bear" status. ',
         <br />,
         <br />,
-        'If, however, they have stopped paying or have never paid, then maybe they would appreciate someone checking in to see if they have solved the pain for which they came to you in the first place. Their re-engagement is not very likely, but certainly stranger things have happened in this world...'
-      ]
-    }
+        'If, however, they have stopped paying or have never paid, then maybe they would appreciate someone checking in to see if they have solved the pain for which they came to you in the first place. Their re-engagement is not very likely, but certainly stranger things have happened in this world...',
+      ],
+    },
   }[simplifiedTenure][activity];
 };
 
@@ -676,14 +676,14 @@ const inactiveIcon = ({ tenure, activity }) => {
       inactive: '🚨',
       stagnant: '🚨',
       drifting: '🧟‍♂',
-      dormant: '☠️'
+      dormant: '☠️',
     },
     mature: {
       inactive: '🤒',
       stagnant: '🚨',
       drifting: '🧟‍♂',
-      dormant: '☠️'
-    }
+      dormant: '☠️',
+    },
   }[simplifiedTenure][activity];
 };
 
@@ -694,7 +694,7 @@ const inactiveIcon = ({ tenure, activity }) => {
 //                  activation steps have been completed by the user.
 //
 // Return String
-const activationState = activationRate => {
+const activationState = (activationRate) => {
   if (activationRate < 0.3) return 'few';
   if (activationRate < 0.51) return 'minority';
   if (activationRate < 1) return 'majority';
@@ -712,36 +712,36 @@ const activationText = ({ accountName, activation, tenure }) => {
       minority: 'they have made some progress toward becoming Activated',
       majority: 'they are almost fully Activated',
       complete:
-        'they are fully Activated - congratulations! They surely are set up for success'
+        'they are fully Activated - congratulations! They surely are set up for success',
     },
     new: {
       few: 'it has not made a lot of progress toward Activation',
       minority: 'they have made some progress toward becoming Activated',
       majority: 'they are almost fully Activated',
       complete:
-        'they are fully Activated - congratulations! They surely are set up for success'
+        'they are fully Activated - congratulations! They surely are set up for success',
     },
     young: {
       few: 'has still not made a lot of progress toward Activation',
       minority: 'has still not become fully Activated',
       majority: 'they are almost fully Activated',
-      complete: 'they are fully Activated'
+      complete: 'they are fully Activated',
     },
     undefined: {
       few: `${accountName} has not made a lot of progress toward Activation`,
       minority: `${accountName} has made some progress becoming Activated`,
       majority: `${accountName} has made some progress becoming Activated`,
-      complete: `${accountName} is fully Activated!`
-    }
+      complete: `${accountName} is fully Activated!`,
+    },
   }[tenure][activation];
 };
 
-const activationIcon = activation => {
+const activationIcon = (activation) => {
   return {
     few: '😴',
     minority: '🛠',
     majority: '🚀',
-    complete: '🎉'
+    complete: '🎉',
   }[activation];
 };
 
@@ -785,57 +785,63 @@ const IncompleteSteps = ({ activation, incompleteSteps, tenure }) => {
 
 const stepsText = {
   brandNew: {
-    few: steps => [
+    few: (steps) => [
       'They need to complete these actions to become fully Activated:',
       steps,
-      'Work with them to get these items done.'
+      'Work with them to get these items done.',
     ],
-    minority: steps => ['Work with them to complete: ', steps],
-    majority: steps => ['Work with them to complete their final steps:', steps]
-  },
-  new: {
-    few: steps => [
-      'They need to complete these actions to become fully Activated:',
-      steps,
-      'Work with them to get these items done.'
-    ],
-    minority: steps => ['Work with them to complete: ', steps],
-    majority: steps => ['Work with them to complete their final steps:', steps]
-  },
-  young: {
-    few: steps => [
-      'They need to complete these steps to become fully Activated:',
-      steps,
-      'This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.'
-    ],
-    minority: steps => [
-      'To get them to a good place (and set your mind at ease), work with them to complete:',
-      steps
-    ],
-    majority: steps => [
+    minority: (steps) => ['Work with them to complete: ', steps],
+    majority: (steps) => [
       'Work with them to complete their final steps:',
       steps,
-      'There is a bright light at the end of this tunnel.'
-    ]
+    ],
   },
-  undefined: {
-    few: steps => [
+  new: {
+    few: (steps) => [
       'They need to complete these actions to become fully Activated:',
       steps,
-      'Work with them to get these items done. Remember - be tough, but fair.'
+      'Work with them to get these items done.',
     ],
-    minority: steps => [
+    minority: (steps) => ['Work with them to complete: ', steps],
+    majority: (steps) => [
+      'Work with them to complete their final steps:',
+      steps,
+    ],
+  },
+  young: {
+    few: (steps) => [
+      'They need to complete these steps to become fully Activated:',
+      steps,
+      'This is a little concerning at this stage. Work with them to get these items done to ensure a bright future.',
+    ],
+    minority: (steps) => [
+      'To get them to a good place (and set your mind at ease), work with them to complete:',
+      steps,
+    ],
+    majority: (steps) => [
+      'Work with them to complete their final steps:',
+      steps,
+      'There is a bright light at the end of this tunnel.',
+    ],
+  },
+  undefined: {
+    few: (steps) => [
+      'They need to complete these actions to become fully Activated:',
+      steps,
+      'Work with them to get these items done. Remember - be tough, but fair.',
+    ],
+    minority: (steps) => [
       'Work with them to complete',
       steps,
-      'Congratulate them on their efforts and encourage them to keep moving.'
+      'Congratulate them on their efforts and encourage them to keep moving.',
     ],
-    majority: steps => [
+    majority: (steps) => [
       'Their success (and yours) is within reach. Work with them to complete their final steps:',
-      steps
+      steps,
     ],
     complete: () =>
-      'A tip of the hat - to both you and them - is in order. They are surely set up for success.'
-  }
+      'A tip of the hat - to both you and them - is in order. They are surely set up for success.',
+  },
 };
 
 const eventsText = ({ activity }) =>
@@ -843,4 +849,5 @@ const eventsText = ({ activity }) =>
     ? 'When this account was active, these were their favorite features: '
     : 'When they were active, their favorite events were: ';
 
-const friendlyDate = date => moment(date, 'YYYY-MM-DD').format('MMMM DD, YYYY');
+const friendlyDate = (date) =>
+  moment(date, 'YYYY-MM-DD').format('MMMM DD, YYYY');

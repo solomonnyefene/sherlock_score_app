@@ -10,7 +10,7 @@ import { withRouter } from 'react-router-dom';
 export default withRouter(({ history }) => {
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
   const {
-    limits: { scores: { count, limited } = {} } = { scores: {} }
+    limits: { scores: { count, limited } = {} } = { scores: {} },
   } = React.useContext(AccountContext);
 
   return (
@@ -27,10 +27,10 @@ export default withRouter(({ history }) => {
                 history.push('/scores/new');
               }
             }}
-            varienty="primary"
+            variant="primary"
           >
             + New Score Profile
-          </Button>
+          </Button>,
         ]}
         title={<PageTitle value="Score Profiles" />}
       />

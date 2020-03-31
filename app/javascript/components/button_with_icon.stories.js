@@ -9,12 +9,12 @@ export const test = () => (
     disabled={boolean('disabled', false)}
     onClick={action('clicked')}
     text={text('text', 'click me')}
-    varienty={select('varienty', [
+    variant={select('variant', [
       'danger',
       'grey',
       'outline',
       'primary',
-      'second'
+      'second',
     ])}
   />
 );

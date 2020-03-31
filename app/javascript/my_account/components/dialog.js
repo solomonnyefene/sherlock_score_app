@@ -19,14 +19,14 @@ const ConfirmDialog = ({ email, onClose, onConfirm }) => {
           </Content>
           <ButtonContainer>
             <Button
-              varienty="danger"
+              variant="danger"
               onClick={onConfirm}
               css={{ marginRight: 20 }}
             >
               Remove from team
             </Button>
             <Button
-              varienty="outline"
+              variant="outline"
               onClick={onClose}
               css={{ color: 'black' }}
             >
@@ -42,10 +42,10 @@ const ConfirmDialog = ({ email, onClose, onConfirm }) => {
 ConfirmDialog.propTypes = {
   email: PropTypes.string.isRequired,
   onClose: PropTypes.func.isRequired,
-  onConfirm: PropTypes.func.isRequired
+  onConfirm: PropTypes.func.isRequired,
 };
 
-const BackScreen = props => (
+const BackScreen = (props) => (
   <div
     css={{
       background: 'rgba(0, 0, 0, 0.5)',
@@ -55,13 +55,13 @@ const BackScreen = props => (
       position: 'fixed',
       right: '0',
       top: '0',
-      zIndex: '999'
+      zIndex: '999',
     }}
     {...props}
   />
 );
 
-const Modal = props => (
+const Modal = (props) => (
   <div
     css={{
       backgroundColor: 'white',
@@ -78,31 +78,31 @@ const Modal = props => (
       top: '40%',
       transform: 'translate(-50%, -50%)',
       width: 600,
-      zIndex: 1000
+      zIndex: 1000,
     }}
     {...props}
   />
 );
 
-const Content = props => (
+const Content = (props) => (
   <div
     css={{ alignItems: 'center', display: 'flex', flexDirection: 'column' }}
     {...props}
   />
 );
 
-const Title = props => (
+const Title = (props) => (
   <h1
     css={{ color: 'black', fontSize: '23px', marginBottom: '20px' }}
     {...props}
   />
 );
 
-const Question = props => (
+const Question = (props) => (
   <p css={{ lineHeight: '1.5', textAlign: 'center' }} {...props} />
 );
 
-const ButtonContainer = props => (
+const ButtonContainer = (props) => (
   <div
     css={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}
     {...props}

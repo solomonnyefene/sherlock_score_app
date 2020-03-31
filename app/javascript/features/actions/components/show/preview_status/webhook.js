@@ -3,7 +3,7 @@ import map from 'lodash/map';
 
 import {
   SectionContent,
-  SectionTitle
+  SectionTitle,
 } from 'features/actions/components/show/step';
 import * as Triggers from 'features/actions/components/show/trigger/index';
 import { previewPath, webhookTestPath } from './../../../routes/helpers';
@@ -18,29 +18,29 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
   const [jsonPreview, setJsonPreview] = useState({});
   const [loadingRequest, setLoadingRequest] = useState(false);
 
-  const getPayloadTrigger = trigger => {
+  const getPayloadTrigger = (trigger) => {
     const base = {
       filter_type: trigger.key,
-      score_id: trigger.scoreProfile.value
+      score_id: trigger.scoreProfile.value,
     };
 
     return {
       ...base,
-      ...Triggers[trigger.key].mapToRequest(trigger)
+      ...Triggers[trigger.key].mapToRequest(trigger),
     };
   };
 
-  const getPayload = newTraits => {
+  const getPayload = (newTraits) => {
     let {
       action: {
-        value: { detail }
+        value: { detail },
       },
       channel: {
-        value: { key: channel }
+        value: { key: channel },
       },
       traits: {
-        value: { display }
-      }
+        value: { display },
+      },
     } = stepData;
 
     if (newTraits) {
@@ -57,17 +57,17 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
           display_traits,
           frequency: 'realtime',
           name: 'Preview Action',
-          ...getPayloadTrigger(stepData.trigger.value)
+          ...getPayloadTrigger(stepData.trigger.value),
         },
         target: {
           detail,
-          name: channel
-        }
-      }
+          name: channel,
+        },
+      },
     };
   };
 
-  const fetchPreview = newTraits => {
+  const fetchPreview = (newTraits) => {
     try {
       const payload = getPayload(newTraits);
       return api.post(previewPath(), payload);
@@ -78,7 +78,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
     }
   };
 
-  const loadPreview = async newTraits => {
+  const loadPreview = async (newTraits) => {
     if (showPreview) {
       setIsError(false);
 
@@ -117,17 +117,17 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
   const displayTraits = () => {
     const {
       traits: {
-        value: { display }
-      }
+        value: { display },
+      },
     } = stepData;
 
     const scope = getScope();
     return display[scope];
   };
 
-  const onChangeTraits = traits => {
+  const onChangeTraits = (traits) => {
     const {
-      traits: { value, setValue }
+      traits: { value, setValue },
     } = stepData;
 
     const scope = getScope();
@@ -136,7 +136,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
 
     setValue({
       ...value,
-      display: newTraits
+      display: newTraits,
     });
     loadPreview(newTraits);
   };
@@ -200,7 +200,7 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
       )}
       {isEdit && (
         <EditButton
-          varienty={edit ? 'primary' : 'grey'}
+          variant={edit ? 'primary' : 'grey'}
           onClick={handleButtonClick}
         >
           {`${edit ? 'Save' : 'Edit'} fields`}
@@ -210,36 +210,36 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
   );
 };
 
-const EditButton = props => (
+const EditButton = (props) => (
   <Button
     css={{
       fontSize: '12px',
       padding: '5px 10px',
       minWidth: 'initial',
-      minHeight: 'initial'
+      minHeight: 'initial',
     }}
     {...props}
   />
 );
 
-const TitleWrapper = props => (
+const TitleWrapper = (props) => (
   <div
     css={{
       display: 'flex',
-      alignItems: 'flex-start'
+      alignItems: 'flex-start',
     }}
     {...props}
   />
 );
 
-const SendTest = props => (
+const SendTest = (props) => (
   <span
     css={{
       lineHeight: 1.7,
       marginLeft: 20,
       color: '#3A0E9B',
       fontSize: 14,
-      cursor: 'pointer'
+      cursor: 'pointer',
     }}
     {...props}
   />

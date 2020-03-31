@@ -31,21 +31,21 @@ export const SherlockSettingsOwner = ({
   ownerEmailTrait,
   ownerNameTrait,
   showMessage,
-  traits
+  traits,
 }) => {
   const [email, setEmail] = React.useState({
     value: ownerEmailTrait,
-    label: ownerEmailTrait
+    label: ownerEmailTrait,
   });
   const [name, setName] = React.useState({
     value: ownerNameTrait,
-    label: ownerNameTrait
+    label: ownerNameTrait,
   });
 
   const update = () =>
     onChangeOwner({
       owner_email_trait: email.value,
-      owner_name_trait: name.value
+      owner_name_trait: name.value,
     });
 
   return (
@@ -77,7 +77,7 @@ export const SherlockSettingsOwner = ({
             </label>
             <Select
               className="w-full my-4"
-              onChange={e => {
+              onChange={(e) => {
                 console.log('r', e);
                 setName(e);
               }}
@@ -97,7 +97,7 @@ export const SherlockSettingsOwner = ({
             />
           </div>
         </div>
-        <Button varienty="primary" onClick={update}>
+        <Button variant="primary" onClick={update}>
           Save changes
         </Button>
       </div>
@@ -110,21 +110,21 @@ const WithData = () => {
   const { ownerEmailTrait, ownerNameTrait } = React.useContext(ProductContext);
   const fetchTraits = () => api.get('/app/traits');
   const { data = [], loading } = useQuery('traits', fetchTraits, {
-    refetchOnMount: false
+    refetchOnMount: false,
   });
 
-  const updateProduct = params => api.put('/app/product', params);
+  const updateProduct = (params) => api.put('/app/product', params);
   const [mutate] = useMutation(updateProduct, {
     onSuccess: () => {
       setShowMessage(true);
-    }
+    },
   });
 
   if (loading) return null;
 
   const traits = data.map(({ id, name }) => ({
     value: name,
-    label: name
+    label: name,
   }));
 
   return (

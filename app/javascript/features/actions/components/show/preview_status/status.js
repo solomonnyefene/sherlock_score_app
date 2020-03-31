@@ -8,7 +8,7 @@ import PlanUpgradeModal from '../../../../../components/plan_upgrade_modal';
 import { AccountContext } from '../../../../../lib/context';
 import {
   SectionContent,
-  SectionTitle
+  SectionTitle,
 } from 'features/actions/components/show/step';
 import { faPlayCircle } from 'start_up/FontAwesome';
 
@@ -32,10 +32,10 @@ const Status = ({
   onClickLiveButton,
   onSaveAction,
   premiumChannel,
-  saveButton: SaveButton
+  saveButton: SaveButton,
 }) => {
   const {
-    limits: { actions: { count, limited } = {} } = { actions: {} }
+    limits: { actions: { count, limited } = {} } = { actions: {} },
   } = React.useContext(AccountContext);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
 
@@ -47,7 +47,7 @@ const Status = ({
     }
   };
 
-  const handleSaveLink = async e => {
+  const handleSaveLink = async (e) => {
     e.preventDefault();
     await onSaveAction(false);
   };
@@ -64,7 +64,7 @@ const Status = ({
           <ButtonWithIcon
             icon={faPlayCircle}
             iconColor="#FFF"
-            varienty="second"
+            variant="second"
             onClick={handleSetLive}
             disabled={premiumChannel || limited}
           >
@@ -100,50 +100,50 @@ const Status = ({
   );
 };
 
-const Text = props => (
+const Text = (props) => (
   <p css={{ fontSize: '14px', margin: '15px 0' }} {...props} />
 );
 
-const SaveLink = props => (
+const SaveLink = (props) => (
   <a
     css={{
       fontSize: '14px',
       color: '#4d556a',
       marginTop: '1rem',
-      cursor: 'pointer'
+      cursor: 'pointer',
     }}
     {...props}
   />
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       display: 'flex',
       flexDirection: 'column',
-      alignItems: 'flex-start'
+      alignItems: 'flex-start',
     }}
     {...props}
   />
 );
 
-const StatusWrapper = props => (
+const StatusWrapper = (props) => (
   <div
     css={{
       display: 'flex',
       alignItems: 'center',
       flexWrap: 'wrap',
-      padding: '5px 0px'
+      padding: '5px 0px',
     }}
     {...props}
   />
 );
 
-const StatusTitle = props => (
+const StatusTitle = (props) => (
   <strong
     css={{
       marginRight: '10px',
-      marginBottom: '10px'
+      marginBottom: '10px',
     }}
     {...props}
   />

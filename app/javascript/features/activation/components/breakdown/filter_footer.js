@@ -14,7 +14,7 @@ const Footer = ({ hasFilter, onClickClear, onClickApply, onClickCancel }) => {
         borderTop: '2px',
         borderTopWidth: '2px',
         borderTopColor: '#dddddd',
-        borderTopStyle: 'solid'
+        borderTopStyle: 'solid',
       }}
     >
       {hasFilter && (
@@ -22,7 +22,7 @@ const Footer = ({ hasFilter, onClickClear, onClickApply, onClickCancel }) => {
       )}
       <ButtonsContainer>
         <Button
-          varienty="grey"
+          variant="grey"
           key="breakdown-cancel-filter"
           onClick={onClickCancel}
           style={{ marginRight: '1em' }}
@@ -30,7 +30,7 @@ const Footer = ({ hasFilter, onClickClear, onClickApply, onClickCancel }) => {
           Cancel
         </Button>
         <Button
-          varienty="primary"
+          variant="primary"
           key="breakdown-apply-filter"
           onClick={onClickApply}
         >
@@ -41,17 +41,17 @@ const Footer = ({ hasFilter, onClickClear, onClickApply, onClickCancel }) => {
   );
 };
 
-const ButtonsContainer = props => (
+const ButtonsContainer = (props) => (
   <span
     css={{
       display: 'flex',
-      alignItems: 'center'
+      alignItems: 'center',
     }}
     {...props}
   />
 );
 
-const ClearButton = props => (
+const ClearButton = (props) => (
   <button
     css={{
       backgroundColor: 'transparent',
@@ -60,7 +60,7 @@ const ClearButton = props => (
       color: '#858585',
       textDecoration: 'underline',
       alignSelf: 'flex-end',
-      cursor: 'pointer'
+      cursor: 'pointer',
     }}
     {...props}
   />
@@ -70,7 +70,7 @@ Footer.propTypes = {
   onClickClear: PropTypes.func.isRequired,
   onClickCancel: PropTypes.func.isRequired,
   onClickApply: PropTypes.func.isRequired,
-  hasFilter: PropTypes.bool.isRequired
+  hasFilter: PropTypes.bool.isRequired,
 };
 
 export default Footer;

@@ -17,27 +17,27 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     id: 'email',
     name: 'Name',
     type: 'normal',
-    accessor: row => row.email
+    accessor: (row) => row.email,
   },
   {
     id: 'role',
     name: 'Status',
     type: 'normal',
-    accessor: row => row.role
+    accessor: (row) => row.role,
   },
   {
     id: 'last_sign_in_at',
     name: 'Last Login',
-    accessor: row => row.last_sign_in_at,
+    accessor: (row) => row.last_sign_in_at,
     render: ({
-      row: { last_sign_in_at, invitation_created_at, invitation_accepted_at }
+      row: { last_sign_in_at, invitation_created_at, invitation_accepted_at },
     }) => {
       if (invitation_created_at && !invitation_accepted_at) {
         return <i>Invitation pending</i>;
       } else {
         return lastActive(last_sign_in_at);
       }
-    }
+    },
   },
   ...(showActions
     ? [
@@ -46,8 +46,8 @@ const COLUMNS = ({ showActions, update, destroy }) => [
           name: '',
           render: ({
             row: {
-              _original: { id, role, email }
-            }
+              _original: { id, role, email },
+            },
           }) => (
             <ButtonWrapper>
               <SelectButton
@@ -60,28 +60,28 @@ const COLUMNS = ({ showActions, update, destroy }) => [
                     onPress: () =>
                       role === 'Owner'
                         ? update(id, 'member', email)
-                        : update(id, 'owner', email)
+                        : update(id, 'owner', email),
                   },
                   {
                     id: 'act_2',
                     label: 'Remove from team',
                     key: 'delete-action',
-                    onPress: () => destroy(id, role, email)
-                  }
+                    onPress: () => destroy(id, role, email),
+                  },
                 ]}
               />
             </ButtonWrapper>
-          )
-        }
+          ),
+        },
       ]
-    : [])
+    : []),
 ];
 
 const MESSAGES = {
   addOwner: 'has been made an owner',
   removedOwner: 'has been removed as owner',
   removedTeam: 'has been removed from team',
-  invitationSent: 'Team member invatation successfully sent'
+  invitationSent: 'Team member invatation successfully sent',
 };
 
 const TeamTab = ({ account }) => {
@@ -108,7 +108,7 @@ const TeamTab = ({ account }) => {
 
   const deleteMember = async () => {
     const { userId, role, userEmail } = userToRemove;
-    const owners = accountsUsers.filter(account => account.role === 'owner');
+    const owners = accountsUsers.filter((account) => account.role === 'owner');
     handleCloseConfirmModal();
 
     if (role === 'owner' && owners.length === 1) {
@@ -138,7 +138,7 @@ const TeamTab = ({ account }) => {
     const [, err] = await to(
       api.put(`/accounts/${account.id}/accounts_users`, {
         role,
-        user_id
+        user_id,
       })
     );
 
@@ -185,7 +185,7 @@ const TeamTab = ({ account }) => {
         <HeaderContainer>
           <Heading>Members</Heading>
           <Button
-            varienty="primary"
+            variant="primary"
             onClick={() => setShowModal(true)}
             css={{ margin: 20 }}
           >
@@ -195,13 +195,13 @@ const TeamTab = ({ account }) => {
         {accountsUsers ? (
           <Table
             getTableProps={() => ({
-              style: { overflow: 'visible' }
+              style: { overflow: 'visible' },
             })}
             data={accountsUsers}
             columns={COLUMNS({
               showActions,
               update: updateRole,
-              destroy: openConfirmModal
+              destroy: openConfirmModal,
             })}
             pageSize={accountsUsers.length}
             showPagination={false}
@@ -230,47 +230,47 @@ const TeamTab = ({ account }) => {
   );
 };
 
-const Heading = props => (
+const Heading = (props) => (
   <h2
     css={{
       margin: '20px 0',
       fontSize: '1.2em',
-      marginLeft: '20px'
+      marginLeft: '20px',
     }}
     {...props}
   />
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       background: '#ffffff',
       border: '1px solid #dddddd',
       borderRadius: '5px',
       margin: '25px',
-      padding: 0
+      padding: 0,
     }}
     {...props}
   />
 );
 
-const HeaderContainer = props => (
+const HeaderContainer = (props) => (
   <div
     css={{
       display: 'flex',
       justifyContent: 'space-between',
-      alignItems: 'center'
+      alignItems: 'center',
     }}
     {...props}
   />
 );
 
-const ButtonWrapper = props => (
+const ButtonWrapper = (props) => (
   <div
     css={{
       display: 'flex',
       justifyContent: 'flex-end',
-      marginRight: 20
+      marginRight: 20,
     }}
     {...props}
   />

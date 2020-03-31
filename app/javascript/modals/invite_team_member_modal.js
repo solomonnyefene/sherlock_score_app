@@ -8,11 +8,11 @@ import api from 'api';
 import { AccountContext } from '../lib/context';
 import { track } from '../util/track';
 
-const InviteTeamMemberModal = props => {
+const InviteTeamMemberModal = (props) => {
   const [loading, setLoading] = React.useState(false);
   const [emails, setEmails] = React.useState(['']);
   const {
-    limits: { seats: { count, limited } = {} } = { seats: {} }
+    limits: { seats: { count, limited } = {} } = { seats: {} },
   } = React.useContext(AccountContext);
 
   const handleInvite = () => {
@@ -23,9 +23,9 @@ const InviteTeamMemberModal = props => {
 
     api
       .post(`/accounts/${props.accountId}/accounts_users`, {
-        emails
+        emails,
       })
-      .then(r => {
+      .then((r) => {
         setLoading(false);
         props.refetch();
         props.onClose();
@@ -39,7 +39,7 @@ const InviteTeamMemberModal = props => {
     setEmails(newEmails);
   };
 
-  const onRemove = i => {
+  const onRemove = (i) => {
     if (emails.length === 1) return;
 
     setEmails([...emails.slice(0, i), ...emails.slice(i + 1)]);
@@ -49,11 +49,11 @@ const InviteTeamMemberModal = props => {
     if (isDisabled()) {
       return;
     }
-    setEmails(prevState => [...prevState, '']);
+    setEmails((prevState) => [...prevState, '']);
   };
 
   const isDisabled = () => {
-    if (!emails.length || emails.some(e => !e || e === '')) {
+    if (!emails.length || emails.some((e) => !e || e === '')) {
       return true;
     }
 
@@ -81,7 +81,7 @@ const InviteTeamMemberModal = props => {
                   <EmailInput
                     disabled={loading}
                     hint="Enter email"
-                    onChange={e => onEmailChange(i, e)}
+                    onChange={(e) => onEmailChange(i, e)}
                     value={email}
                   />
                   <CloseButton onClick={() => onRemove(i)}>
@@ -95,7 +95,7 @@ const InviteTeamMemberModal = props => {
             </Content>
             <Button
               disabled={loading || isDisabled()}
-              varienty="primary"
+              variant="primary"
               onClick={handleInvite}
               css={{ margin: 20 }}
             >
@@ -109,10 +109,10 @@ const InviteTeamMemberModal = props => {
 };
 
 InviteTeamMemberModal.propTypes = {
-  onClose: PropTypes.func.isRequired
+  onClose: PropTypes.func.isRequired,
 };
 
-const BackScreen = props => (
+const BackScreen = (props) => (
   <div
     css={{
       background: 'rgba(0, 0, 0, 0.5)',
@@ -122,13 +122,13 @@ const BackScreen = props => (
       position: 'fixed',
       right: '0',
       top: '0',
-      zIndex: '999'
+      zIndex: '999',
     }}
     {...props}
   />
 );
 
-const Modal = props => (
+const Modal = (props) => (
   <div
     css={{
       backgroundColor: 'white',
@@ -145,13 +145,13 @@ const Modal = props => (
       top: '40%',
       transform: 'translate(-50%, -50%)',
       width: 600,
-      zIndex: 1000
+      zIndex: 1000,
     }}
     {...props}
   />
 );
 
-const CloseModal = props => (
+const CloseModal = (props) => (
   <button
     css={{
       background: 'transparent',
@@ -161,34 +161,34 @@ const CloseModal = props => (
       fontSize: 16,
       position: 'absolute',
       right: 15,
-      top: 20
+      top: 20,
     }}
     {...props}
   />
 );
 
-const Header = props => (
+const Header = (props) => (
   <div
     css={{ padding: '20px 25px', borderBottom: '1px solid #ccc', fontSize: 20 }}
     {...props}
   />
 );
 
-const Content = props => <div css={{ padding: '30px 25px' }} {...props} />;
+const Content = (props) => <div css={{ padding: '30px 25px' }} {...props} />;
 
-const EmailRow = props => (
+const EmailRow = (props) => (
   <p
     css={{
       alignItems: 'center',
       display: 'flex',
       flexDirection: 'row',
-      padding: '4px 0'
+      padding: '4px 0',
     }}
     {...props}
   />
 );
 
-const EmailInput = props => (
+const EmailInput = (props) => (
   <TextInput
     css={{
       border: '1px solid #cccccc',
@@ -198,19 +198,19 @@ const EmailInput = props => (
       position: 'relative',
       transition: 'all 200ms ease-in-out',
       WebkitTransition: 'all 200ms ease-in-out',
-      width: 280
+      width: 280,
     }}
     {...props}
   />
 );
 
-const CloseButton = props => (
+const CloseButton = (props) => (
   <button
     css={{
       background: 'transparent',
       border: 'none',
       color: 'black',
-      cursor: 'pointer'
+      cursor: 'pointer',
     }}
     {...props}
   />
@@ -224,7 +224,7 @@ const Add = ({ disabled, ...props }) => (
       display: 'inline-block',
       marginTop: 20,
       marginTop: 8,
-      textDecoration: 'none'
+      textDecoration: 'none',
     }}
     {...props}
   />

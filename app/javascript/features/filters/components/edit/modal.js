@@ -17,14 +17,14 @@ const EditModal = ({
   children,
   options,
   changeText,
-  scope
+  scope,
 }) => {
   const buttons = [
     {
       label: 'Cancel',
       handler: onCancel,
       style: styles.secondary,
-      isDisabled: false
+      isDisabled: false,
     },
     {
       label: changeText,
@@ -34,8 +34,8 @@ const EditModal = ({
         }
       },
       style: styles.primary,
-      isDisabled: !isValid
-    }
+      isDisabled: !isValid,
+    },
   ];
 
   return (
@@ -52,7 +52,7 @@ const EditModal = ({
               {buttons.map(({ label, handler, style, isDisabled }) => (
                 <Button
                   key={label}
-                  varienty="second"
+                  variant="second"
                   className={style}
                   onClick={handler}
                   disabled={isDisabled}
@@ -74,7 +74,7 @@ EditModal.propTypes = {
   onCancel: PropTypes.func,
   onSave: PropTypes.func,
   isValid: PropTypes.bool,
-  changeText: PropTypes.string
+  changeText: PropTypes.string,
 };
 
 EditModal.defaultProps = {
@@ -82,7 +82,7 @@ EditModal.defaultProps = {
   scope: DEFAULT_SCOPE,
   onSave: noop,
   isValid: false,
-  changeText: 'Update'
+  changeText: 'Update',
 };
 
 export default observer(EditModal);

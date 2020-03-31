@@ -5,7 +5,7 @@ import channelService from './channel_service';
 import {
   Section,
   SectionTitle,
-  SectionContent
+  SectionContent,
 } from 'features/actions/components/show/step';
 
 const Loading = () => (
@@ -25,9 +25,9 @@ const MissingHubspotIntegration = () => {
           <input name="authenticity_token" type="hidden" value={token} />
           <Button
             css={{
-              marginTop: 20
+              marginTop: 20,
             }}
-            varienty="primary"
+            variant="primary"
           >
             Add Sherlock to your Hubspot workspace
           </Button>

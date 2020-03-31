@@ -7,7 +7,7 @@ import ButtonWithIcon from 'components/button_with_icon';
 
 import styles from 'features/account_settings/components/mapping.module.scss';
 
-const Mapping = props => {
+const Mapping = (props) => {
   const {
     accountId,
     accountDisplayName,
@@ -16,7 +16,7 @@ const Mapping = props => {
     onChangeAccountId,
     onChangeAccountDisplayName,
     onSave,
-    isValid
+    isValid,
   } = props;
 
   return (
@@ -42,7 +42,7 @@ const Mapping = props => {
       <ButtonWithIcon
         disabled={!isValid}
         onClick={onSave}
-        varienty="primary"
+        variant="primary"
         style={{ margin: 'auto' }}
       >
         Save Settings
@@ -57,35 +57,35 @@ const Mapping = props => {
 Mapping.propTypes = {
   accountId: PropTypes.shape({
     value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired
+    label: PropTypes.string.isRequired,
   }),
   accountDisplayName: PropTypes.shape({
     value: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired
+    label: PropTypes.string.isRequired,
   }),
   idTraits: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
+      label: PropTypes.string.isRequired,
     })
   ),
   displayTraits: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
+      label: PropTypes.string.isRequired,
     })
   ),
   isValid: PropTypes.bool,
   onChangeAccountIdTrait: PropTypes.func,
   onChangeAccountDisplayNameTrait: PropTypes.func,
-  onSave: PropTypes.func
+  onSave: PropTypes.func,
 };
 
 Mapping.defaultProps = {
   isValid: false,
   onChangeAccountIdTrait: noop,
   onChangeAccountDisplayNameTrait: noop,
-  onSave: noop
+  onSave: noop,
 };
 
 export default observer(Mapping);

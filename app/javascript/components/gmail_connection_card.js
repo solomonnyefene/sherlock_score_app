@@ -9,7 +9,7 @@ import { UserContext } from '../lib/context';
 export const GmailConnectionCard = ({
   connection_authorization_id: connectionAuthorizationId,
   email,
-  id
+  id,
 }) => {
   const { id: currentUserId } = React.useContext(UserContext);
   return (
@@ -37,7 +37,7 @@ const Action = () => {
     iconColor: 'green',
     onClick: () => {},
     text: 'Connected',
-    varienty: 'outline'
+    variant: 'outline',
   };
   return <Button {...options} />;
 };

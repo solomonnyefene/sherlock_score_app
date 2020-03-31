@@ -12,13 +12,13 @@ import api from '../../../../api';
 
 const NewButton = () => (
   <Link to="/emails/new">
-    <Button varienty="primary">+ New Email</Button>
+    <Button variant="primary">+ New Email</Button>
   </Link>
 );
 
 const SettingsButton = () => (
   <Link to="/emails/settings/signatures">
-    <Button varienty="outline">Email settings</Button>
+    <Button variant="outline">Email settings</Button>
   </Link>
 );
 
@@ -42,7 +42,7 @@ const Index = () => {
               <Title>
                 {emails.length} email{emails.length !== 1 ? 's' : ''}
               </Title>
-              {emails.map(email => (
+              {emails.map((email) => (
                 <Card className="m-y-4" key={email.id} {...email} />
               ))}
             </>
@@ -61,7 +61,7 @@ const EmptyState = () => (
   </div>
 );
 
-const Wrapper = props => (
+const Wrapper = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -69,13 +69,13 @@ const Wrapper = props => (
       display: 'flex',
       flexDirection: 'column',
       padding: '0 5%',
-      width: '100%'
+      width: '100%',
     }}
     {...props}
   />
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -84,18 +84,18 @@ const Container = props => (
       width: '90%',
 
       '& > *:not(:first-child)': {
-        margin: '10px 0'
-      }
+        margin: '10px 0',
+      },
     }}
     {...props}
   />
 );
 
-const Title = props => (
+const Title = (props) => (
   <Subheading
     css={{
       margin: '30px 0 20px 0',
-      width: '100%'
+      width: '100%',
     }}
     {...props}
   />

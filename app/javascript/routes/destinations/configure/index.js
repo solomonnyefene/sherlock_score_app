@@ -18,7 +18,7 @@ import GmailConnection from '../../../components/gmail_connection';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 export default
@@ -26,7 +26,7 @@ export default
 @observer
 class ConfigureDestination extends Component {
   static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   constructor(props) {
@@ -36,11 +36,11 @@ class ConfigureDestination extends Component {
     if (queryParams.success) {
       const providerParam = props.match.params.provider;
       const provider = allProviders({
-        hasGmailConnection: this.props.hasGmailConnection
-      }).find(i => i.name === providerParam);
+        hasGmailConnection: this.props.hasGmailConnection,
+      }).find((i) => i.name === providerParam);
 
       analytics.track('Destination integrated', {
-        'Destination name': provider.readableName
+        'Destination name': provider.readableName,
       });
     }
     this.state = {
@@ -48,7 +48,7 @@ class ConfigureDestination extends Component {
       connected: this.props.location.state
         ? this.props.location.state.connected
         : queryParams.success,
-      connections: []
+      connections: [],
     };
   }
 
@@ -59,21 +59,21 @@ class ConfigureDestination extends Component {
   fetchAuthorizationWithConnections = () => {
     const {
       match: {
-        params: { provider: providerParam }
-      }
+        params: { provider: providerParam },
+      },
     } = this.props;
 
     api
       .get(
         `/products/${currentProductStore.id}/connection_authorizations/${providerParam}`
       )
-      .then(authorization => {
+      .then((authorization) => {
         this.setState({
           authorization,
-          connections: authorization.connections
+          connections: authorization.connections,
         });
       })
-      .catch(error => {
+      .catch((error) => {
         console.log(error);
       });
   };
@@ -82,14 +82,14 @@ class ConfigureDestination extends Component {
     return qs.parse(searchString.substring(1));
   }
 
-  renderScores = provider => {
+  renderScores = (provider) => {
     const { authorization, connections } = this.state;
     const {
-      scoresStore: { scores }
+      scoresStore: { scores },
     } = this.props;
 
-    return scores.items.map(score => {
-      const connection = connections.find(c => c.score_id === score.id);
+    return scores.items.map((score) => {
+      const connection = connections.find((c) => c.score_id === score.id);
 
       return (
         <Score
@@ -105,7 +105,7 @@ class ConfigureDestination extends Component {
     });
   };
 
-  renderConfigure = provider => {
+  renderConfigure = (provider) => {
     const { authorization: { id } = {} } = this.state;
 
     const isSlack = provider.name === 'slack';
@@ -138,14 +138,14 @@ class ConfigureDestination extends Component {
     const {
       location: { search },
       match: {
-        params: { provider: providerParam }
+        params: { provider: providerParam },
       },
       hasGmailConnection,
-      scoresStore
+      scoresStore,
     } = this.props;
 
     const provider = allProviders({ hasGmailConnection }).find(
-      i => i.name === providerParam
+      (i) => i.name === providerParam
     );
 
     // Handle the success query param. This is set after a user first
@@ -219,7 +219,7 @@ const Connect = ({ name, readableName }) => {
       <Title>Connect {readableName}</Title>
       <form action={url} method="post">
         <input name="authenticity_token" type="hidden" value={token} />
-        <Button className="mt-4" varienty="primary">
+        <Button className="mt-4" variant="primary">
           Sign into {readableName}
         </Button>
       </form>

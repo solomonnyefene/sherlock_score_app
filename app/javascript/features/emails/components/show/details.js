@@ -330,7 +330,7 @@ const LiveButton = ({ isLive }) =>
       iconColor="#000"
       onClick={() => {}}
       text="Pause"
-      varienty="outline"
+      variant="outline"
     />
   ) : (
     <Button
@@ -338,7 +338,7 @@ const LiveButton = ({ isLive }) =>
       iconColor="#fff"
       onClick={() => {}}
       text="Set Live"
-      varienty="second"
+      variant="second"
     />
   );
 
@@ -358,11 +358,11 @@ const MoreActionsButton = () => {
 const ReturnButton = ({ id, isEdit, isNew }) =>
   isEdit ? (
     <Link to={isNew ? '/emails' : `/emails/${id}`}>
-      <Button text="Cancel" varienty="normal" />
+      <Button text="Cancel" variant="normal" />
     </Link>
   ) : (
     <Link to="/emails">
-      <Button text="Back" varienty="normal" />
+      <Button text="Back" variant="normal" />
     </Link>
   );
 
@@ -373,11 +373,11 @@ const SaveButton = ({ id, disabled, isEdit, isNew, save, state }) =>
       key="save"
       onClick={() => save(state)}
       text={isNew ? 'Save and exit' : 'Save changes'}
-      varienty={disabled ? 'outline' : 'primary'}
+      variant={disabled ? 'outline' : 'primary'}
     />
   ) : (
     <Link to={`/emails/${id}/edit`}>
-      <Button key="edit" varienty="outline" text="Edit email" />
+      <Button key="edit" variant="outline" text="Edit email" />
     </Link>
   );
 

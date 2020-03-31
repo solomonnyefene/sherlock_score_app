@@ -18,7 +18,7 @@ export default () => (
       <Link to="/my-account/plans">
         <Button
           css={{ padding: '10px 40px', marginBottom: 10 }}
-          varienty="primary"
+          variant="primary"
         >
           View Plans
         </Button>
@@ -32,7 +32,7 @@ export default () => (
   </Container>
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       backgroundColor: theme.colors.accentBackground,
@@ -42,13 +42,13 @@ const Container = props => (
       borderRadius: 5,
       display: 'flex',
       flexDirection: 'column',
-      margin: '0 32px 30px'
+      margin: '0 32px 30px',
     }}
     {...props}
   />
 );
 
-const Content = props => (
+const Content = (props) => (
   <div
     css={{
       backgroundColor: theme.colors.alternateContentBackground,
@@ -57,7 +57,7 @@ const Content = props => (
       flexDirection: 'column',
       justifyContent: 'space-evenly',
       padding: '3rem',
-      width: '50%'
+      width: '50%',
     }}
     {...props}
   />

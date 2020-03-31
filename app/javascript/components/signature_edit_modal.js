@@ -55,11 +55,11 @@ export const SignatureEditModal = ({
           className="mr-4"
           key="breakdown-cancel-filter"
           onClick={onClose}
-          varienty="grey"
+          variant="grey"
         >
           Cancel
         </Button>
-        <Button varienty="primary" onClick={onClick}>
+        <Button variant="primary" onClick={onClick}>
           Update changes
         </Button>
       </div>

@@ -38,7 +38,7 @@ const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
               link="/"
               scoreProfile={scoreProfile}
             />
-            <Button varienty="primary">Save changes</Button>
+            <Button variant="primary">Save changes</Button>
           </div>
           <div
             className={[

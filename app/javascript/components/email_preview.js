@@ -21,7 +21,7 @@ export const EmailPreview = ({
   handleSetLive = () => {},
   progress,
   sendTest = () => {},
-  subject = 'Subject'
+  subject = 'Subject',
 }) => (
   <Step done={progress} isEdit number={5} title="Preview and Status">
     <div className="flex h-full">
@@ -68,7 +68,7 @@ export const EmailPreview = ({
           icon="play-circle"
           iconColor="#FFF"
           onClick={handleSetLive}
-          varienty="second"
+          variant="second"
         >
           Set Live
         </ButtonWithIcon>
@@ -80,14 +80,14 @@ export const EmailPreview = ({
 
 const WithData = ({ email, ...props }) => {
   const [formattedEmail, setFormattedEmail] = React.useState();
-  const fetchPreview = email => api.post('/app/email_preview', { email });
+  const fetchPreview = (email) => api.post('/app/email_preview', { email });
   const [mutate] = useMutation(fetchPreview);
   React.useEffect(() => {
     if (!props.progress) return;
-    mutate(email, { onSuccess: data => setFormattedEmail(data) });
+    mutate(email, { onSuccess: (data) => setFormattedEmail(data) });
   }, [props.progress, email, mutate]);
 
-  const emailTest = email => api.post('/app/email_test', { email });
+  const emailTest = (email) => api.post('/app/email_test', { email });
   const [sendTest] = useMutation(emailTest);
 
   return (

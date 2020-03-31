@@ -8,7 +8,7 @@ export default ({
   onClose,
   onConfirm,
   opened,
-  title
+  title,
 }) => {
   const actions = [
     {
@@ -17,7 +17,7 @@ export default ({
         onConfirm();
       },
       text: 'Confirm',
-      varienty: 'primary'
+      variant: 'primary',
     },
     {
       onClick: () => {
@@ -25,8 +25,8 @@ export default ({
         onCancel();
       },
       text: 'Cancel',
-      varienty: 'normal'
-    }
+      variant: 'normal',
+    },
   ];
 
   const Body = () => <p>{message}</p>;

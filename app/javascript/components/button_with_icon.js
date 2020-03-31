@@ -10,7 +10,7 @@ export const VARIENTY_BUTTON = {
   primary: 'primary',
   second: 'second',
   danger: 'danger',
-  grey: 'grey'
+  grey: 'grey',
 };
 
 const ButtonWithIcon = ({
@@ -21,17 +21,17 @@ const ButtonWithIcon = ({
   icon,
   iconColor = '#000',
   text,
-  varienty,
+  variant,
   ...props
 }) => {
   const classes = classnames(styles.button, className, {
     [styles.disabled]: disabled,
-    [styles[varienty]]: true,
-    [styles.withIcon]: icon && (children || text)
+    [styles[variant]]: true,
+    [styles.withIcon]: icon && (children || text),
   });
 
   const style = {
-    justifyContent: icon ? 'flex-start' : 'center'
+    justifyContent: icon ? 'flex-start' : 'center',
   };
 
   return (

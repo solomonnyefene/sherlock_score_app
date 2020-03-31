@@ -15,7 +15,7 @@ const Index = ({ temporaryTrait = true }) => {
   const traits = traitsStore.traits.alphabetize;
   const traitOptions = traits.map(({ id, name }) => ({
     value: id,
-    label: name
+    label: name,
   }));
 
   return (
@@ -33,7 +33,7 @@ const Index = ({ temporaryTrait = true }) => {
                   subtitle="Automate emails from account owners to recipients"
                   link="/assingment"
                 />
-                <Button varienty="primary">Save changes</Button>
+                <Button variant="primary">Save changes</Button>
               </Row>
               <Content>
                 <Section>
@@ -62,19 +62,19 @@ const Index = ({ temporaryTrait = true }) => {
   );
 };
 
-const Wrapper = props => (
+const Wrapper = (props) => (
   <div
     css={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      width: '100%'
+      width: '100%',
     }}
     {...props}
   />
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       display: 'flex',
@@ -83,27 +83,27 @@ const Container = props => (
       width: '90%',
 
       ['& > *:not(:first-child)']: {
-        margin: '10px 0'
-      }
+        margin: '10px 0',
+      },
     }}
     {...props}
   />
 );
 
-const Row = props => (
+const Row = (props) => (
   <div
     css={{
       width: '100%',
       display: 'flex',
       alignItems: 'flex-end',
       justifyContent: 'space-between',
-      marginBottom: '20px'
+      marginBottom: '20px',
     }}
     {...props}
   />
 );
 
-const Content = props => (
+const Content = (props) => (
   <div
     css={{
       display: 'flex',
@@ -116,29 +116,29 @@ const Content = props => (
       justifyContent: 'space-between',
 
       ['& > :first-child']: {
-        width: '30%'
+        width: '30%',
       },
 
       ['& > :nth-child(2)']: {
-        width: '65%'
-      }
+        width: '65%',
+      },
     }}
     {...props}
   />
 );
 
-const Section = props => (
+const Section = (props) => (
   <div
     css={{
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'flex-start'
+      justifyContent: 'flex-start',
     }}
     {...props}
   />
 );
 
-const SectionTitle = props => (
+const SectionTitle = (props) => (
   <span
     css={{ fontSize: '14px', fontWeight: 'bold', margin: '20px 0' }}
     {...props}

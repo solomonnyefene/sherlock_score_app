@@ -9,7 +9,7 @@ import SlackPreviewText from './slack_preview_text';
 
 // https://api.slack.com/docs/message-formatting
 
-const renderMd = text =>
+const renderMd = (text) =>
   text
     .replace(/<([^\|]*)\|([^>]*)>/g, (_, href, title) => `<a>${title}</a>`)
     .replace(/\*([^\*]*)\*/g, (_, title) => `<strong>${title}</strong>`)
@@ -24,7 +24,7 @@ const Message = ({ text }) =>
     <div
       className={styles.message}
       dangerouslySetInnerHTML={{
-        __html: renderMd(text)
+        __html: renderMd(text),
       }}
     />
   );
@@ -32,9 +32,9 @@ const Message = ({ text }) =>
 const user = {
   realName: 'Sherlock',
   profile: {
-    image: Logo
+    image: Logo,
   },
-  isBot: true
+  isBot: true,
 };
 
 export default ({
@@ -44,11 +44,11 @@ export default ({
   isEdit,
   displayTraits,
   onChangeTraits,
-  analyticsTrack
+  analyticsTrack,
 }) => {
   const [state, setState] = useState({
     edit: false,
-    traits: displayTraits || []
+    traits: displayTraits || [],
   });
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export default ({
       setState({ edit: false });
     }
   }, [isEdit]);
-  
+
   const handleButtonClick = () => {
     const { edit } = state;
 
@@ -64,7 +64,7 @@ export default ({
     setState({ edit: !edit });
   };
 
-  const renderAttachmentAuthorIcon = attachment => {
+  const renderAttachmentAuthorIcon = (attachment) => {
     if (
       !attachment.hasOwnProperty('author_icon') ||
       !attachment.hasOwnProperty('author')
@@ -83,7 +83,7 @@ export default ({
     }
   };
 
-  const renderAttachmentTitle = attachment => {
+  const renderAttachmentTitle = (attachment) => {
     if (attachment.hasOwnProperty('title_link')) {
       return (
         <a className={styles.link} href={attachment.title_link}>
@@ -95,7 +95,7 @@ export default ({
     }
   };
 
-  const chunkFields = fields =>
+  const chunkFields = (fields) =>
     fields.reduce((chunkArray, currentField) => {
       const lastChunk = last(chunkArray);
       if (!lastChunk || lastChunk.length > 1) {
@@ -107,7 +107,7 @@ export default ({
       }
     }, []);
 
-  const renderFieldChunk = chunk => {
+  const renderFieldChunk = (chunk) => {
     return chunk.map((field, index) => {
       return (
         <div key={index} className={styles.field}>
@@ -125,7 +125,7 @@ export default ({
     });
   };
 
-  const renderFields = attachment => {
+  const renderFields = (attachment) => {
     if (!attachment.hasOwnProperty('fields')) {
       return;
     }
@@ -138,7 +138,7 @@ export default ({
     });
   };
 
-  const renderAttachmentImage = attachment => {
+  const renderAttachmentImage = (attachment) => {
     if (!attachment.hasOwnProperty('image_url')) {
       return;
     }
@@ -156,7 +156,7 @@ export default ({
       authorName
     );
 
-  const renderAttachmentThumbnail = attachment => {
+  const renderAttachmentThumbnail = (attachment) => {
     if (
       attachment.hasOwnProperty('image_url') ||
       !attachment.hasOwnProperty('thumb_url')
@@ -179,7 +179,7 @@ export default ({
           <div
             className={styles.pretext}
             dangerouslySetInnerHTML={{
-              __html: renderMd(attachment.pretext || '')
+              __html: renderMd(attachment.pretext || ''),
             }}
           />
           <div className={styles.attachmentContainer}>
@@ -187,7 +187,7 @@ export default ({
               className={styles.attachmentBar}
               style={
                 attachment.hasOwnProperty('color') && {
-                  backgroundColor: attachment.color
+                  backgroundColor: attachment.color,
                 }
               }
             />
@@ -227,7 +227,7 @@ export default ({
     return isEdit ? (
       <Button
         className={styles.editButton}
-        varienty={edit ? 'primary' : 'grey'}
+        variant={edit ? 'primary' : 'grey'}
         onClick={handleButtonClick}
       >
         {`${edit ? 'Save' : 'Edit'} fields`}

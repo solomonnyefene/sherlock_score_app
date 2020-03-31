@@ -26,7 +26,7 @@ import { AccountContext } from '../../../../lib/context';
 import {
   faPlayCircle,
   faPauseCircle,
-  faChevronDown
+  faChevronDown,
 } from 'start_up/FontAwesome';
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
@@ -34,16 +34,16 @@ import { track } from 'util/track';
 const STEPS = [
   {
     key: 'trigger',
-    name: 'Trigger'
+    name: 'Trigger',
   },
   {
     key: 'connection',
-    name: 'Connection'
+    name: 'Connection',
   },
   {
     key: 'action',
-    name: 'Action'
-  }
+    name: 'Action',
+  },
 ];
 
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom'];
@@ -56,15 +56,15 @@ const Details = ({
   saveAction,
   scoresStore,
   traitsStore,
-  action
+  action,
 }) => {
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
   const {
     limits: {
       actions: { count, limited } = {},
-      premium_actions: { limited: premiumLimited } = {}
-    } = { actions: {} }
+      premium_actions: { limited: premiumLimited } = {},
+    } = { actions: {} },
   } = React.useContext(AccountContext);
 
   const notification = Notification.useNotification();
@@ -79,17 +79,17 @@ const Details = ({
     'Action name': actionTitle.value,
     'Delivery type': steps.channel.value.key,
     'Action type': steps.trigger.value.key,
-    Action: steps.action.value.key
+    Action: steps.action.value.key,
   });
 
-  const trackSpecificSaved = connection => {
+  const trackSpecificSaved = (connection) => {
     const specificTitle = 'Action saved';
     const specificPayload = { Type: titleize(connection) };
 
     track(specificTitle, specificPayload);
   };
 
-  const trackAnySaved = connection => {
+  const trackAnySaved = (connection) => {
     const title = `Action saved - ${titleize(connection)}`;
     const payload = connection === 'slack' ? getBodyTrack() : {};
 
@@ -99,18 +99,18 @@ const Details = ({
   const stepProgress = {
     trigger: useBoolean(!isNewAction),
     connection: useBoolean(!isNewAction),
-    action: useBoolean(!isNewAction)
+    action: useBoolean(!isNewAction),
   };
 
-  const sidebarItems = STEPS.map(step => ({
+  const sidebarItems = STEPS.map((step) => ({
     ...step,
-    done: stepProgress[step.key].value
+    done: stepProgress[step.key].value,
   }));
 
   const channelLimited =
     PAID_CONNECTIONS.includes(steps.channel.value.key) && premiumLimited;
 
-  const anyStepIncomplete = some(stepProgress, step => !step.value);
+  const anyStepIncomplete = some(stepProgress, (step) => !step.value);
   const saveDisabled =
     anyStepIncomplete || !actionTitle.value || channelLimited;
 
@@ -121,7 +121,7 @@ const Details = ({
     saveError = 'Give your action a name';
   }
 
-  const save = toggle => {
+  const save = (toggle) => {
     const trigger = steps.trigger.value;
     try {
       const actionToSave = {
@@ -130,7 +130,7 @@ const Details = ({
             id: id,
             isNewAction,
             live: toggle ? !isLive.value : isLive.value,
-            title: actionTitle.value
+            title: actionTitle.value,
           }),
           ...normalizeTrigger(steps.trigger.value),
           ...normalizeFrequency(steps.action.value),
@@ -139,17 +139,20 @@ const Details = ({
               trigger[trigger.key].scope.value ||
               trigger[trigger.key].scope ||
               action.alert.scope,
-            traits: steps.traits.value
-          })
+            traits: steps.traits.value,
+          }),
         },
         target: {
-          ...normalizeConnection(steps.channel.value, steps.action.value.detail)
-        }
+          ...normalizeConnection(
+            steps.channel.value,
+            steps.action.value.detail
+          ),
+        },
       };
 
       return saveAction(actionToSave, isNewAction || isNil(toggle))
         .then(genericNotification.success(notification))
-        .then(res => {
+        .then((res) => {
           trackSpecificSaved(steps.channel.value.key);
           trackAnySaved(steps.channel.value.key);
 
@@ -176,12 +179,12 @@ const Details = ({
         id: 'act_1',
         label: 'Delete',
         key: 'delete-action',
-        onPress: () => setShowDialog(true)
-      }
+        onPress: () => setShowDialog(true),
+      },
     ];
 
     const MoreButton = () => (
-      <Button key="more" varienty="outline" icon={faChevronDown} text="More" />
+      <Button key="more" variant="outline" icon={faChevronDown} text="More" />
     );
 
     return (
@@ -209,14 +212,14 @@ const Details = ({
       <Button
         key="save"
         children={isNewAction ? 'Save and exit' : 'Save changes'}
-        varienty="outline"
+        variant="outline"
         disabled={saveDisabled}
         onClick={() => !saveDisabled && save()}
         tooltip={saveError}
       />
     ) : (
       <Link to={`/actions/${id}/edit`}>
-        <Button key="edit" varienty="outline" text="Edit action" />
+        <Button key="edit" variant="outline" text="Edit action" />
       </Link>
     );
 
@@ -244,7 +247,7 @@ const Details = ({
               onClick={toggleLive}
             />
           ),
-          <SaveButton key="save-button" />
+          <SaveButton key="save-button" />,
         ]}
         title={
           <PageTitle
@@ -317,14 +320,14 @@ const Details = ({
 
 const ReturnButton = ({ id = null, isEdit, isNewAction }) => (
   <Link to={`/actions${isNewAction && id ? '/' + id : ''}`}>
-    <Button key="return" text={isEdit ? 'Cancel' : 'Back'} varienty="normal" />
+    <Button key="return" text={isEdit ? 'Cancel' : 'Back'} variant="normal" />
   </Link>
 );
 
 const LiveButton = ({ isLive, onClick }) => {
   const props = {
     text: isLive ? 'Pause' : 'Set Live',
-    varienty: isLive ? 'outline' : 'second'
+    variant: isLive ? 'outline' : 'second',
   };
   return (
     <Button
@@ -338,14 +341,14 @@ const LiveButton = ({ isLive, onClick }) => {
 
 const normalizeFrequency = ({ key = 'realtime' }) => {
   const _frequency = {
-    frequency: key
+    frequency: key,
   };
 
   const schemaValidate = [
     {
       key: 'frequency',
-      message: 'Please select a frequency'
-    }
+      message: 'Please select a frequency',
+    },
   ];
 
   if (key === 'create_task' || key === 'url') {
@@ -355,26 +358,26 @@ const normalizeFrequency = ({ key = 'realtime' }) => {
   return isValid(schemaValidate, _frequency);
 };
 
-const normalizeTrigger = trigger => {
+const normalizeTrigger = (trigger) => {
   const baseSchemaValidate = [
     {
       key: 'score_id',
-      message: 'Please select a score profile'
+      message: 'Please select a score profile',
     },
     {
       key: 'filter_type',
-      message: 'Please select a trigger'
-    }
+      message: 'Please select a trigger',
+    },
   ];
 
   const base = {
     score_id: trigger.scoreProfile.value,
-    filter_type: trigger.key
+    filter_type: trigger.key,
   };
 
   return {
     ...isValid(baseSchemaValidate, base),
-    ...Triggers[trigger.key].mapToRequest(trigger)
+    ...Triggers[trigger.key].mapToRequest(trigger),
   };
 };
 
@@ -382,7 +385,7 @@ const normalizeConnection = (connection, action) => {
   const _connection = {
     connection_authorization_id: connection.connectionAuthorizationId,
     detail: {},
-    name: connection.key
+    name: connection.key,
   };
 
   if (connection.key === 'webhook') {
@@ -393,8 +396,8 @@ const normalizeConnection = (connection, action) => {
   const schemaValidate = [
     {
       key: 'connection_authorization_id',
-      message: 'Please select a connection'
-    }
+      message: 'Please select a connection',
+    },
   ];
 
   if (connection.key === 'slack') {
@@ -402,7 +405,7 @@ const normalizeConnection = (connection, action) => {
       connection.slackChannel.value;
     schemaValidate.push({
       key: 'channel_id',
-      message: 'Please select a Slack channel'
+      message: 'Please select a Slack channel',
     });
   }
 
@@ -421,14 +424,14 @@ const normalizeTraits = ({ scope = 'user', traits }) => {
     : null;
 
   return {
-    display_traits
+    display_traits,
   };
 };
 
 const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
   const _action = {
     live,
-    name: name || 'Unnamed action'
+    name: name || 'Unnamed action',
   };
 
   if (!isNewAction) {
@@ -438,8 +441,8 @@ const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
   const schemaValidate = [
     {
       key: 'name',
-      message: 'Please name your action'
-    }
+      message: 'Please name your action',
+    },
   ];
 
   return isValid(schemaValidate, _action);
@@ -447,7 +450,7 @@ const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
 
 const stores = {
   scoresStore: 'scoresStore',
-  traitsStore: 'traitsStore'
+  traitsStore: 'traitsStore',
 };
 
 export default injectStores(stores)(Details);

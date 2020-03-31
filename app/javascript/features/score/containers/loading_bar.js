@@ -6,10 +6,10 @@ import Button from 'components/button_with_icon';
 import LoadingBar from 'features/score/components/loading_bar';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
-const LoadingBarContainer = props => {
+const LoadingBarContainer = (props) => {
   const [$status, setStatus] = useState(props.status);
   const [$display, setDisplay] = useState('none');
 
@@ -51,7 +51,7 @@ const LoadingBarContainer = props => {
         <>
           <strong>Update complete!</strong>&nbsp; Please refresh to view the
           most up-to-date data.
-          <Button varienty="outline" onClick={() => window.location.reload()}>
+          <Button variant="outline" onClick={() => window.location.reload()}>
             Refresh
           </Button>
         </>

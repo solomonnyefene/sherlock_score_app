@@ -30,19 +30,19 @@ class Edit extends Component {
     onDelete: PropTypes.func,
     onSave: PropTypes.func.isRequired,
     product: PropTypes.object.isRequired,
-    score: MobxTypes.observableObject.isRequired
+    score: MobxTypes.observableObject.isRequired,
   };
 
   static defaultPropTypes = {
     error: null,
-    loading: false
+    loading: false,
   };
 
   state = {
-    openDeleteConfirmation: false
+    openDeleteConfirmation: false,
   };
 
-  onChangeName = name => {
+  onChangeName = (name) => {
     const { onChange } = this.props;
 
     onChange({ name });
@@ -76,7 +76,7 @@ class Edit extends Component {
     return !loading && onChangeDefault(score.id);
   };
 
-  getActiveIndex = scope => {
+  getActiveIndex = (scope) => {
     switch (scope) {
       case 'account':
         return 1;
@@ -91,19 +91,15 @@ class Edit extends Component {
     const { onCancel, onDelete } = this.props;
 
     const actions = [
-      <Button
-        varienty="primary"
-        key="edit-score-save"
-        onClick={this.handleSave}
-      >
+      <Button variant="primary" key="edit-score-save" onClick={this.handleSave}>
         Save profile
-      </Button>
+      </Button>,
     ];
 
     if (onCancel) {
       actions.unshift(
         <Button
-          varienty="outline"
+          variant="outline"
           key="edit-score-cancel"
           onClick={this.handleCancel}
           className={style.cancelButton}
@@ -116,7 +112,7 @@ class Edit extends Component {
     if (onDelete) {
       actions.unshift(
         <Button
-          varienty="danger"
+          variant="danger"
           key="edit-score-delete"
           onClick={() => this.setState({ openDeleteConfirmation: true })}
         >
@@ -139,7 +135,7 @@ class Edit extends Component {
         text: 'Default',
         tooltipContent:
           'This profile is shown by default when you first log in.',
-        tooltipPlace: 'right'
+        tooltipPlace: 'right',
       });
     } else {
       badges.push({
@@ -148,7 +144,7 @@ class Edit extends Component {
         text: 'Set as default profile',
         tooltipContent:
           'Set this profile to be shown by default when you log in. Only applies to your account (each teammate will have their own default).',
-        tooltipPlace: 'right'
+        tooltipPlace: 'right',
       });
     }
 
@@ -178,7 +174,7 @@ class Edit extends Component {
       {
         key: 'config',
         name: 'Score',
-        render: () => <EventsAndWeights score={score} />
+        render: () => <EventsAndWeights score={score} />,
       },
       {
         key: 'account_activation',
@@ -188,7 +184,7 @@ class Edit extends Component {
             score={score}
             registerSave={registerActivationPersist}
           />
-        )
+        ),
       },
       {
         key: 'user_activation',
@@ -198,14 +194,14 @@ class Edit extends Component {
             score={score}
             registerSave={registerActivationPersist}
           />
-        )
+        ),
       },
       {
         key: 'filter',
         name: 'Filter',
         render: () => <GlobalFilter score={score} />,
-        side: 'right'
-      }
+        side: 'right',
+      },
     ];
 
     return <Tabs tabs={tabs} activeIndex={activeIndex} />;
