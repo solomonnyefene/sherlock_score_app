@@ -10,36 +10,36 @@ class Ability
       account.users.find_by(id: user.id).present?
     end
 
-    can :crud, Product do |product|
-      can_crud?(user, product.account)
-    end
-
-    can :crud, ConnectionAuthorization do |auth|
-      can_crud?(user, auth.account)
-    end
-
-    can :crud, Segment do |segment|
-      can_crud?(user, segment.account)
-    end
-
     can :crud, Activation do |activation|
       can_crud?(user, activation.account)
-    end
-
-    can :crud, Score do |score|
-      can_crud?(user, score.account)
-    end
-
-    can :crud, Connection do |connection|
-      can_crud?(user, connection.account)
     end
 
     can :crud, Alert do |alert|
       can_crud?(user, alert.account)
     end
 
+    can :crud, Connection do |connection|
+      can_crud?(user, connection.account)
+    end
+
+    can :crud, ConnectionAuthorization do |auth|
+      can_crud?(user, auth.account)
+    end
+
     can :crud, EmailSignature do |email_signature|
       user.accounts.first.users.include?(email_signature.user)
+    end
+
+    can :crud, Product do |product|
+      can_crud?(user, product.account)
+    end
+
+    can :crud, Score do |score|
+      can_crud?(user, score.account)
+    end
+
+    can :crud, Segment do |segment|
+      can_crud?(user, segment.account)
     end
   end
 
