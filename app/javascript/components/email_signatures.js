@@ -8,24 +8,27 @@ import { queryCache, useQuery, useMutation } from 'react-query';
 // Public: Display a table with all Gmail connected users and their
 //         signatures.
 //
-// onCreate   - A Function to run when creating a new signature.
+// onSave     - A Function to run when saving the signature.
 //              Requires an object that contains
 //
 //              :emailSignature - An Object representing the signature.
+//              :id             - A String ID for the signature we are
+//                                updating. Optional
 //              :userId         - A String the ID of the user that we are
-//                                creating the email signature for.
-//
+//                                creating the email signature for. Optional.
 // signatures - An Array of Object representing the signatures of all the
 //              users who have connected their Gmail accounts.
 //
 //              :content_html - String, the signature rendered as HTML
 //              :content_raw  - Object for the DraftJS representation of the
 //                              signature.
-//              :email        - String for the email of the user
-//              :id           - String for the ID of the user
+//              :id           - String ID of the signature.
+//              :user         - Object representing the user, eg.
+//                              :email - String for the email of the user
+//                              :id    - String ID of the user
 //
 // Returns React.Node
-export const Signatures = ({ onCreate, signatures }) => {
+export const Signatures = ({ onSave, signatures }) => {
   const [currentSignature, setCurrentSignature] = useState();
 
   return (
@@ -33,7 +36,7 @@ export const Signatures = ({ onCreate, signatures }) => {
       <SignatureEditModal
         {...currentSignature}
         onClose={() => setCurrentSignature(null)}
-        onCreate={onCreate}
+        onSave={onSave}
         open={Boolean(currentSignature)}
       />
       <EmailSettingsHeader />
@@ -62,7 +65,7 @@ export const Signatures = ({ onCreate, signatures }) => {
                     key={index}
                   >
                     <td className="p-4 h-auto leading-none border-0">
-                      {signature.email}
+                      {signature.user?.email}
                     </td>
                     <td className="p-4 h-auto leading-none border-0">
                       <div className="group">
@@ -82,7 +85,7 @@ export const Signatures = ({ onCreate, signatures }) => {
                           ].join(' ')}
                           onClick={() => setCurrentSignature(signature)}
                         >
-                          {signature.content_html ? 'Edit' : 'Add'} signature
+                          {signature.id ? 'Edit' : 'Add'} signature
                         </h1>
                       </div>
                     </td>
@@ -102,19 +105,18 @@ const WithData = (props) => {
     api.get('/app/email_signatures')
   );
 
-  const [createSignature] = useMutation(
-    ({ emailSignature, userId }) =>
-      api.post(`/app/users/${userId}/email_signatures`, {
-        content: emailSignature,
-      }),
-    {
-      onSuccess: () => queryCache.refetchQueries('emailSignatures'),
-    }
+  const [save] = useMutation(
+    ({ emailSignature, id, userId }) => {
+      const payload = { content: emailSignature };
+
+      return id
+        ? api.put(`/app/email_signatures/${id}`, payload)
+        : api.post(`/app/users/${userId}/email_signatures`, payload);
+    },
+    { onSuccess: () => queryCache.refetchQueries('emailSignatures') }
   );
 
-  return (
-    <Signatures {...props} onCreate={createSignature} signatures={signatures} />
-  );
+  return <Signatures {...props} onSave={save} signatures={signatures} />;
 };
 
 export default WithData;

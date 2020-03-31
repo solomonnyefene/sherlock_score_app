@@ -75,10 +75,21 @@ RSpec.describe '/app/email_signatures' do
             {
               content_html: "<p>This is a <span style=\"font-weight: bold;\">bold</span>.</p>",
               content_raw: content.deep_symbolize_keys,
-              email: user.email,
-              id: user.id
+              id: user_signature.id,
+              user: {
+                email: user.email,
+                id: user.id
+              }
             },
-            { content_html: nil, content_raw: nil, id: user_2.id, email: user_2.email }
+            {
+              content_html: nil,
+              content_raw: nil,
+              id: nil,
+              user: {
+                email: user_2.email,
+                id: user_2.id
+              }
+            }
           ])
         end
       end

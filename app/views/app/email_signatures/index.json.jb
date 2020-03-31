@@ -3,8 +3,11 @@
     {
       content_html: connection.user.email_signature&.formatted_content,
       content_raw: connection.user.email_signature&.content,
-      email: connection.user.email,
-      id: connection.user.id
+      id: connection.user.email_signature&.id,
+      user: {
+        email: connection.user.email,
+        id: connection.user.id
+      }
     }
   end
 }
