@@ -1,0 +1,47 @@
+require 'rails_helper'
+
+RSpec.describe '/app/emails' do
+  let!(:target) { create :target, alert: alert, name: :email }
+  let(:alert) do
+    create :alert,
+           custom_filter: custom_filter,
+           filter_type: 'custom',
+           name: 'Email',
+           product: score.product,
+           scope: 'user',
+           score_id: score.id
+  end
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:score) { create(:score, product: user.products.first) }
+  let(:user) { create(:user, :registered) }
+
+  before do
+    Gatekeeper.enable(:emails, user)
+    sign_in(user)
+  end
+
+  describe 'GET /app/emails' do
+    let(:custom_filter) do
+      {
+        operands: [
+          { event: 'event name', frequency_value: 1, type: 'event' }
+        ],
+        type: 'and'
+      }
+    end
+    let(:url) { '/app/emails' }
+
+    before { get url }
+
+    it 'renders successfully' do
+      expect(response.status).to eq 200
+    end
+
+    describe 'the response body' do
+      subject { json }
+
+      it { should include(a_hash_including(name: 'Email')) }
+      it { should include(a_hash_including(id: alert.id)) }
+    end
+  end
+end
