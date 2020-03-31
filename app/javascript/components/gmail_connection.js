@@ -1,5 +1,4 @@
 import Body from './body';
-import Button from 'components/button_with_icon';
 import React from 'react';
 import Title from './title';
 import api from '../api';
@@ -30,9 +29,12 @@ const Connect = () => {
     <>
       <form action={url} method="post">
         <input name="authenticity_token" type="hidden" value={token} />
-        <Button className="mt-4" variant="primary">
-          Sign into Gmail
-        </Button>
+        <button>
+          <img
+            className="h-12"
+            src="/btn_google_signin_dark_normal_web@2x.png"
+          />
+        </button>
       </form>
     </>
   );
