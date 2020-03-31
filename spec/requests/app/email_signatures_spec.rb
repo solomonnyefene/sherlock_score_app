@@ -165,5 +165,20 @@ RSpec.describe '/app/email_signatures' do
         expect(json[:content_html]).to eq '<p>This is different.</p>'
       end
     end
+
+    describe 'DELETE /app/email_signatures/:id' do
+      let!(:signature) { create(:email_signature, content: content, user: user) }
+      let(:url) { "/app/email_signatures/#{signature.id}" }
+
+      before { delete url }
+
+      it 'renders success' do
+        expect(response.status).to eq 204
+      end
+
+      it 'deletes the email signature' do
+        expect(EmailSignature.count).to eq 0
+      end
+    end
   end
 end
