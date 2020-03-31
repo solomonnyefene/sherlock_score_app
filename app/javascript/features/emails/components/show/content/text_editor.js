@@ -2,13 +2,14 @@ import React, { useState, memo } from 'react';
 import 'draft-js/dist/Draft.css';
 import DataButton from './data_dropdown';
 import LinkInput from './link_input';
-import PropTypes from 'prop-types';
 import {
   CompositeDecorator,
+  ContentState,
   Editor,
   EditorState,
   Modifier,
   RichUtils,
+  convertFromRaw,
   convertToRaw,
   getDefaultKeyBinding,
 } from 'draft-js';
@@ -46,19 +47,23 @@ const findDataEntities = (contentBlock, callback, contentState) => {
   }, callback);
 };
 
-const TextEditor = ({ className, dataOptions, hasData, onChange }) => {
+const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlValue, setUrlValue] = useState('');
+  const contentState = content
+    ? convertFromRaw(content)
+    : ContentState.createFromText('');
   const [editorState, setEditorState] = useState(
-    EditorState.createEmpty(
+    EditorState.createWithContent(
+      contentState,
       new CompositeDecorator([
         {
-          strategy: findLinkEntities,
           component: Link,
+          strategy: findLinkEntities,
         },
         {
-          strategy: findDataEntities,
           component: EmailData,
+          strategy: findDataEntities,
         },
       ])
     )
@@ -254,22 +259,6 @@ const TextEditor = ({ className, dataOptions, hasData, onChange }) => {
       </div>
     </div>
   );
-};
-
-TextEditor.propTypes = {
-  hasData: PropTypes.bool,
-  dataOptions: PropTypes.objectOf(
-    PropTypes.arrayOf(
-      PropTypes.shape({
-        label: PropTypes.string.isRequired,
-        name: PropTypes.string,
-      })
-    )
-  ).isRequired,
-};
-
-TextEditor.defaultProps = {
-  hasData: false,
 };
 
 const LinkContainer = (props) => <div className="relative" {...props} />;
