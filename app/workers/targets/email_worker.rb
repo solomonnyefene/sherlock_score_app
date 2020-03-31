@@ -39,7 +39,10 @@ module Targets
     end
 
     def user_id
-      "auth0|#{target.detail['sender_id']}"
+      user = User.find(target.detail['sender_id'])
+      connection =
+        user.connection_authorizations.where(integration: 'auth0').first
+      connection.metadata.dig('raw_info', 'sub')
     end
   end
 end
