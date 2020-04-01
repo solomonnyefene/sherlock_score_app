@@ -11,6 +11,14 @@ RSpec.describe '/app/emails' do
            scope: 'user',
            score_id: score.id
   end
+  let(:custom_filter) do
+    {
+      operands: [
+        { event: 'event name', frequency_value: 1, type: 'event' }
+      ],
+      type: 'and'
+    }
+  end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:score) { create(:score, product: user.products.first) }
   let(:user) { create(:user, :registered) }
@@ -21,14 +29,6 @@ RSpec.describe '/app/emails' do
   end
 
   describe 'GET /app/emails' do
-    let(:custom_filter) do
-      {
-        operands: [
-          { event: 'event name', frequency_value: 1, type: 'event' }
-        ],
-        type: 'and'
-      }
-    end
     let(:url) { '/app/emails' }
 
     before { get url }
@@ -42,6 +42,29 @@ RSpec.describe '/app/emails' do
 
       it { should include(a_hash_including(name: 'Email')) }
       it { should include(a_hash_including(id: alert.id)) }
+    end
+  end
+
+  describe 'GET /app/emails/:id' do
+    let(:url) { "/app/emails/#{alert.id}" }
+
+    before { get url }
+
+    it 'renders successfully' do
+      expect(response.status).to eq 200
+    end
+
+    describe 'body[:alert]' do
+      subject { json[:alert] }
+
+      it { should match(a_hash_including(name: 'Email')) }
+      it { should match(a_hash_including(id: alert.id)) }
+    end
+
+    describe 'body[:target]' do
+      subject { json[:target] }
+
+      it { should match(a_hash_including(name: 'email')) }
     end
   end
 end

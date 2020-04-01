@@ -8,6 +8,11 @@ class EmailsController < AuthenticatedController
     end
   end
 
+  def show
+    @alert = Alert.find(params[:id])
+    authorize! :read, @alert
+  end
+
   private
 
   def current_user_gmail_connection?
