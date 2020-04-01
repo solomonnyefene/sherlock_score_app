@@ -30,6 +30,13 @@ export const EmailConditions = ({
     value: score.id,
   }));
 
+  const handleUpdate = () => {
+    onUpdate({
+      operands: segment.filter.toObject.operands,
+      type: segment.filter.type,
+    });
+  };
+
   return (
     <Step done={progress} isEdit={isEdit} number={2} title="Entry Conditions">
       <Section>
@@ -37,12 +44,8 @@ export const EmailConditions = ({
           <ExpressionTree
             editable
             expressionTree={segment.filter}
-            onUpdate={() =>
-              onUpdate({
-                operands: segment.filter.toObject.operands,
-                type: segment.filter.type,
-              })
-            }
+            onOperatorChange={handleUpdate}
+            onUpdate={handleUpdate}
             operandsLimit={8}
             scope={scope}
           />

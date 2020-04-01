@@ -42,6 +42,7 @@ class ExpressionTree extends Component {
     editable: PropTypes.bool.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
     expressionTree: MobxTypes.observableObject.isRequired,
+    onOperatorChange: PropTypes.func,
     onUpdate: PropTypes.func,
     operandsLimit: PropTypes.number,
     options: PropTypes.shape({
@@ -61,6 +62,7 @@ class ExpressionTree extends Component {
   };
 
   static defaultProps = {
+    onOperatorChange: noop,
     onUpdate: noop,
     options: {
       allowDelete: true,
@@ -88,6 +90,7 @@ class ExpressionTree extends Component {
       editable,
       eventsStore,
       expressionTree,
+      onOperatorChange,
       onUpdate,
       operandsLimit,
       options,
@@ -108,6 +111,7 @@ class ExpressionTree extends Component {
         editable={editable}
         list={expressionTree}
         node={expressionTree}
+        onOperatorChange={onOperatorChange}
         onUpdate={onUpdate}
         operands={expressionTree.operands}
         operandsLimit={operandsLimit}

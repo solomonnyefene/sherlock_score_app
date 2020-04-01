@@ -10,6 +10,7 @@ class ListContainer extends Component {
   static propTypes = {
     editable: PropTypes.bool,
     list: MobxTypes.observableObject.isRequired,
+    onOperatorChange: PropTypes.func,
     onUpdate: PropTypes.func,
     operandsLimit: PropTypes.number,
     options: PropTypes.shape({
@@ -28,14 +29,16 @@ class ListContainer extends Component {
 
   static defaultProps = {
     editable: false,
+    onOperatorChange: noop,
     onUpdate: noop,
     scope: DEFAULT_SCOPE,
   };
 
   onChange = ({ value }) => {
-    const { list } = this.props;
+    const { list, onOperatorChange } = this.props;
 
     list.setOperator(value);
+    onOperatorChange(value);
   };
 
   render() {
