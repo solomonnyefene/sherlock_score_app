@@ -42,17 +42,17 @@ export default
 class AccountDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   static contextType = AccountContext;
 
   static defaultProps = {
-    lookup: {}
+    lookup: {},
   };
 
   state = {
-    lookback: 30
+    lookback: 30,
   };
 
   constructor(props) {
@@ -60,7 +60,7 @@ class AccountDetails extends Component {
     analytics.track('Account detail page viewed');
   }
 
-  setLookback = lookback => this.setState({ lookback });
+  setLookback = (lookback) => this.setState({ lookback });
 
   getHeaderActions = () => {
     const { product } = this.props;
@@ -89,17 +89,17 @@ class AccountDetails extends Component {
         total_active_people_count,
         total_people_count,
         tracking_id: trackingId,
-        traits
+        traits,
       },
       scoresStore: {
         currentScore: { lookback, name: scoreName },
-        currentScoreId: scoreId
-      }
+        currentScoreId: scoreId,
+      },
     } = this.props;
 
     const {
       limits: { stories: { limited } = {} } = { stories: {} },
-      received_data_at: receivedDataAt
+      received_data_at: receivedDataAt,
     } = this.context;
 
     const scoreOverTime = excluded ? [] : score_over_time;
@@ -123,7 +123,7 @@ class AccountDetails extends Component {
           css={{
             display: 'flex',
             flexDirection: 'row',
-            margin: '2rem'
+            margin: '2rem',
           }}
         >
           <div css={{ flex: 5, minWidth: 0, marginRight: '2rem' }}>
@@ -162,7 +162,7 @@ class AccountDetails extends Component {
           <div
             css={{
               flex: 12,
-              minWidth: 0
+              minWidth: 0,
             }}
           >
             {!limited && moreThanSevenDays(receivedDataAt) && (
@@ -171,7 +171,7 @@ class AccountDetails extends Component {
             <Card
               css={{
                 boxShadow: '0 1px 4px 0 rgba(0,0,0,0.15)',
-                margin: 0
+                margin: 0,
               }}
             >
               <Metrics
@@ -207,7 +207,7 @@ class AccountDetails extends Component {
   }
 }
 
-const moreThanSevenDays = date => {
+const moreThanSevenDays = (date) => {
   if (date === undefined || date === null) return true;
   const since = moment(new Date(date));
   return moment().diff(since, 'days') > 7;

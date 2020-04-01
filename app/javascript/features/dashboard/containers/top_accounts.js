@@ -1,30 +1,29 @@
 import React from 'react';
-
 import ScopedList from 'features/dashboard/components/scoped_list';
 import { Company, Donut, ScoreChange } from 'components/new_table/cells';
 import { round } from 'util/format';
 
 const COLS = [
   {
+    accessor: (row) => row.email,
     id: 'name',
     name: 'Account',
     render: ({ row: { _original } }) => <Company value={_original} />,
-    accessor: row => row.email
   },
   {
+    accessor: (row) => row.score,
     id: 'score',
     name: 'Score',
-    width: 125,
     render: ({ value }) => <Donut value={round(value * 100, 1)} />,
-    accessor: row => row.score
+    width: 125,
   },
   {
+    accessor: (row) => row.score_change,
     id: 'change',
     name: 'Change',
-    width: 125,
     render: ({ value }) => <ScoreChange value={value} />,
-    accessor: row => row.score_change
-  }
+    width: 125,
+  },
 ];
 
 export default class TopAccounts extends React.Component {
@@ -33,23 +32,23 @@ export default class TopAccounts extends React.Component {
 
     const views = [
       {
-        title: 'Top accounts',
-        tab: 'Top',
-        columns: COLS,
-        segmentId: data.segments && data.segments.most_engaged_accounts,
-        url: `by=score`,
-        seeAll: '?by=score&segment=all',
         account: true,
-        listSize: 10
+        columns: COLS,
+        listSize: 10,
+        seeAll: '?by=score&segment=all',
+        segmentId: data.segments?.most_engaged_accounts,
+        tab: 'Top',
+        title: 'Top accounts',
+        url: `by=score`,
       },
       {
-        title: 'New accounts',
-        tab: 'New',
-        columns: COLS,
-        segmentId: data.segments && data.segments.new_accounts,
         account: true,
-        listSize: 10
-      }
+        columns: COLS,
+        listSize: 10,
+        segmentId: data.segments?.new_accounts,
+        tab: 'New',
+        title: 'New accounts',
+      },
     ];
 
     return <ScopedList views={views} className={className} />;
