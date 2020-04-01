@@ -10,14 +10,19 @@ const temporaryPermissions = {
 // Public: A custom hook to provide the functionality to check if logged
 //         user role has the permissions to use some area of the system.
 //
-// checkPermission - Function to check if the user role can do the passed action.
-//                   Recieves an action as string to check in permissions object list.
+// checkPermission - Function to check if the user role can do the passed
+//                   action or actions. Recieves an action as string or
+//                   array of strings to check in permissions object list.
 //
 // Returns Object
 export const useRole = () => {
   const { features, role } = useContext(UserContext);
 
   const checkPermission = (action) => {
+    if (Array.isArray(action)) {
+      return action.map(checkPermission);
+    }
+
     if (!features?.acl) {
       return true;
     }
