@@ -77,7 +77,7 @@ const Status = ({
       ) : (
         <>
           <SectionTitle>Status</SectionTitle>
-          <SectionContent>
+          <SectionContent className="flex flex-col items-start">
             <StatusWrapper>
               <StatusTitle>This action is currently</StatusTitle>
               {renderBadge(action, isLive)}

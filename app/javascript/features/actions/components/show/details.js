@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { useBoolean, useInput } from 'react-hanger';
 
 import * as Triggers from 'features/actions/components/show/trigger/index';
+import AccessWarning from 'components/access_warning';
 import Action from 'features/actions/components/show/action';
 import Button from 'components/button_with_icon';
 import Channel from 'features/actions/components/show/channel';
@@ -31,6 +32,7 @@ import {
 import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import { track } from 'util/track';
+import { useRole } from 'lib/hooks/useRole';
 const STEPS = [
   {
     key: 'trigger',
@@ -66,10 +68,24 @@ const Details = ({
       premium_actions: { limited: premiumLimited } = {},
     } = { actions: {} },
   } = React.useContext(AccountContext);
+  const { checkPermission } = useRole();
 
-  const notification = Notification.useNotification();
+  const [
+    hasEditPermission,
+    hasDeletePermission,
+    hasCreatePermission,
+  ] = checkPermission(['action:edit', 'action:delete', 'action:create']);
+
   const isNewAction = id === 'new';
+  if (isNewAction && !hasCreatePermission) {
+    history.push('/actions');
+  }
+  if (isEdit && !hasEditPermission) {
+    history.push(`/actions/${id}`);
+  }
+
   const actionTitle = useInput(action ? action.alert.name : '');
+  const notification = Notification.useNotification();
 
   const isLive = useBoolean(action && action.alert.live && !isNewAction);
 
@@ -177,9 +193,9 @@ const Details = ({
     const moreActions = [
       {
         id: 'act_1',
-        label: 'Delete',
+        label: <DeleteButton disabled={!hasDeletePermission} />,
         key: 'delete-action',
-        onPress: () => setShowDialog(true),
+        onPress: () => hasDeletePermission && setShowDialog(true),
       },
     ];
 
@@ -207,21 +223,38 @@ const Details = ({
       : { text: 'Paused', type: 'inactive' };
   };
 
-  const SaveButton = () =>
-    isEdit ? (
+  const SaveButton = () => {
+    if (isEdit) {
+      return (
+        <Button
+          key="save"
+          children={isNewAction ? 'Save and exit' : 'Save changes'}
+          variant="outline"
+          disabled={saveDisabled}
+          onClick={() => !saveDisabled && save()}
+          tooltip={saveError}
+        />
+      );
+    }
+    const children = (
       <Button
-        key="save"
-        children={isNewAction ? 'Save and exit' : 'Save changes'}
+        disabled={!hasEditPermission}
+        key="edit"
         variant="outline"
-        disabled={saveDisabled}
-        onClick={() => !saveDisabled && save()}
-        tooltip={saveError}
+        text="Edit action"
       />
-    ) : (
-      <Link to={`/actions/${id}/edit`}>
-        <Button key="edit" variant="outline" text="Edit action" />
-      </Link>
     );
+
+    return hasEditPermission ? (
+      <Link to={`/actions/${id}/edit`} children={children} />
+    ) : (
+      <AccessWarning
+        position="left"
+        message="edit actions"
+        children={children}
+      />
+    );
+  };
 
   const confirmDeleteDialog = () => {
     deleteAction(id);
@@ -242,6 +275,7 @@ const Details = ({
           !isNewAction && <MoreActionsButton key="more-actions-button" />,
           !isNewAction && !isEdit && (
             <LiveButton
+              disabled={!hasEditPermission}
               analyticsTrack={track}
               isLive={isLive.value}
               onClick={toggleLive}
@@ -324,20 +358,36 @@ const ReturnButton = ({ id = null, isEdit, isNewAction }) => (
   </Link>
 );
 
-const LiveButton = ({ isLive, onClick }) => {
+const LiveButton = ({ disabled, isLive, onClick }) => {
   const props = {
     text: isLive ? 'Pause' : 'Set Live',
     variant: isLive ? 'outline' : 'second',
   };
-  return (
+  const children = (
     <Button
+      disabled={disabled}
       icon={isLive ? faPauseCircle : faPlayCircle}
       key="live"
-      onClick={onClick}
+      onClick={!disabled && onClick}
       {...props}
     />
   );
+
+  return disabled ? (
+    <AccessWarning message="set actions live" children={children} />
+  ) : (
+    children
+  );
 };
+
+const DeleteButton = ({ disabled = false }) =>
+  disabled ? (
+    <AccessWarning message="delete actions">
+      <span className="text-gray-400">Delete</span>
+    </AccessWarning>
+  ) : (
+    'Delete'
+  );
 
 const normalizeFrequency = ({ key = 'realtime' }) => {
   const _frequency = {
