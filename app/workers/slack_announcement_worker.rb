@@ -6,7 +6,6 @@
 #
 class SlackAnnouncementWorker
   include Sidekiq::Worker
-  include Sidekiq::Benchmark::Worker
 
   def self.schedule(timestamp, connection_authorization_id, user_id, message)
     scheduled_jobs = Sidekiq::ScheduledSet.new.find do |worker|

@@ -9,7 +9,6 @@ module Connections
   #         API.
   class HubspotWorker
     include Sidekiq::Worker
-    include Sidekiq::Benchmark::Worker
 
     sidekiq_options queue: :background
 

@@ -3,7 +3,6 @@
 # our local subscription cache.
 class StripeEventWorker
   include Sidekiq::Worker
-  include Sidekiq::Benchmark::Worker
 
   def perform(payload, signature, stripe_event_id)
     unless valid_event?(payload, signature)

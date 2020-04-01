@@ -1,7 +1,6 @@
 module Connections
   class SalesforceUserUpdateWorker
     include Sidekiq::Worker
-    include Sidekiq::Benchmark::Worker
     include Enrichment
 
     DEFAULT_LEVEL = :info

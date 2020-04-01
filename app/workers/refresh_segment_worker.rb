@@ -1,6 +1,5 @@
 class RefreshSegmentWorker
   include Sidekiq::Worker
-  include Sidekiq::Benchmark::Worker
 
   sidekiq_options queue: 'interactive', lock: :until_executed
 

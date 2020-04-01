@@ -1,6 +1,5 @@
 class RefreshAllConnectionsWorker
   include Sidekiq::Worker
-  include Sidekiq::Benchmark::Worker
 
   def perform
     Product.active.each do |product|

@@ -4,7 +4,6 @@
 module Connections
   class RefreshWorker
     include Sidekiq::Worker
-    include Sidekiq::Benchmark::Worker
 
     WORKERS = {
       appcues: AppcuesWorker,

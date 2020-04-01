@@ -1,7 +1,6 @@
 module Connections
   class SalesforceFanoutWorker
     include Sidekiq::Worker
-    include Sidekiq::Benchmark::Worker
     include Enrichment
 
     def perform(result)
