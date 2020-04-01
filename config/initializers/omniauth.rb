@@ -23,7 +23,6 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   on_failure { |env| OauthController.action(:error).call(env) }
 
   provider OmniAuth::Strategies::Appcues
-  provider :facebook, ENV['FACEBOOK_APP_ID'], ENV['FACEBOOK_APP_SECRET']
   provider :hubspot, ENV['HUBSPOT_KEY'], ENV['HUBSPOT_SECRET'], scope: %w[contacts oauth].join(' ')
   provider :intercom, ENV['INTERCOM_KEY'], ENV['INTERCOM_SECRET']
   provider :salesforce, ENV['SALESFORCE_KEY'], ENV['SALESFORCE_SECRET']

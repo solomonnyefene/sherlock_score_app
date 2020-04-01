@@ -11,7 +11,7 @@ RSpec.describe Connection, type: :model do
   it do
     should validate_inclusion_of(:integration)
       .in_array(Connection::VALID_INTEGRATIONS)
-      .with_message('must be one of: appcues, facebook, hubspot, intercom, salesforce, segment, slack')
+      .with_message('must be one of: appcues, hubspot, intercom, salesforce, segment, slack')
   end
 
   context 'scopes' do
@@ -42,8 +42,6 @@ RSpec.describe Connection, type: :model do
     end
 
     describe '.connectable' do
-      let!(:facebook) { create :connection, score: score, integration: :facebook }
-
       subject { Connection.connectable }
 
       %w[
@@ -58,8 +56,6 @@ RSpec.describe Connection, type: :model do
 
         it { should include send(name.to_sym) }
       end
-
-      it { should_not include facebook }
     end
   end
 end
