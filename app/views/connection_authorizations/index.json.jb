@@ -1,4 +1,5 @@
 @connection_authorizations.each_with_object({}) do |connection_authorization, hash|
+  next unless connection_authorization.credentials.present?
   hash[connection_authorization.integration] = {
     connections: connection_authorization.connections,
     credentials: {

@@ -34,7 +34,10 @@ const Connect = () => {
   const token = document
     .querySelector('[name=csrf-token]')
     .getAttribute('content');
-  const url = '/destinations/auth/auth0?connection=google-oauth2';
+  const emailScope = encodeURIComponent(
+    'https://www.googleapis.com/auth/gmail.compose'
+  );
+  const url = `/destinations/auth/auth0?connection=google-oauth2&connection_scope=${emailScope}`;
 
   return (
     <>
