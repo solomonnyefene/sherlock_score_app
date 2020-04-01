@@ -14,7 +14,8 @@ module Oauth
       connection_authorization.update(
         credentials: {
           access_token: auth['credentials']['token'],
-          expires_at: auth['credentials']['expires_at']
+          expires_at: auth['credentials']['expires_at'],
+          refresh_token: auth['credentials']['refresh_token']
         },
         metadata: auth['extra']
       )
@@ -40,7 +41,7 @@ module Oauth
           product_id: product.id,
           user_id: user.id
         ).update(
-          credentials: identity.slice('access_token', 'expires_in', 'expires_at')
+          credentials: identity.slice('access_token', 'expires_in', 'expires_at', 'refresh_token')
         )
       end
     end
