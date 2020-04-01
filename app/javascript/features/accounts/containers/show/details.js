@@ -75,6 +75,7 @@ class AccountDetails extends Component {
         activation_rate = 0,
         activation_steps = [],
         adoption,
+        display_name: displayName,
         excluded,
         first_seen,
         frequency,
@@ -104,7 +105,6 @@ class AccountDetails extends Component {
 
     const scoreOverTime = excluded ? [] : score_over_time;
 
-    const nameLabel = name || (!isUndefined(name) && id.toString());
     let email = 'none';
 
     if (name) {
@@ -136,7 +136,7 @@ class AccountDetails extends Component {
                 scope="account"
                 scoreId={scoreId}
                 size={75}
-                title={nameLabel}
+                title={displayName}
               />
               <Owner name={ownerName} />
               <Activation
@@ -190,7 +190,7 @@ class AccountDetails extends Component {
                 </TabbedView.View>
                 <TabbedView.View tab="activity" label="Activity">
                   <ActivityTable
-                    entityName={nameLabel}
+                    entityName={displayName}
                     id={id}
                     scope="accounts"
                   />

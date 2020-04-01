@@ -8,6 +8,7 @@
     previous: @last_adoption_rate,
     rate: @adoption_rate
   },
+  display_name: @account[:display_name],
   excluded: @account[:blacklisted],
   first_seen: @account[:first_seen],
   frequency: {

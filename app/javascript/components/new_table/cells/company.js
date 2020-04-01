@@ -8,18 +8,22 @@ import theme from '../../../theme';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @injectStores(stores)
 @observer
 class Company extends Component {
   static defaultProps = {
-    onClick: () => {}
+    onClick: () => {},
   };
 
   render() {
-    const { value: { id, name } = {}, scoresStore, onClick } = this.props;
+    const {
+      value: { display_name, id, name } = {},
+      scoresStore,
+      onClick,
+    } = this.props;
 
     return (
       <div className="flex items-center justify-center">
@@ -29,10 +33,13 @@ class Company extends Component {
           to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}
         >
           <Avatar
-            email={name ? `@${name.toLowerCase().replace(/ /g, '')}.com` : null}
+            email={
+              name
+                ? `@${name.toLowerCase().replace(/ /g, '')}.com`
+                : 'unknown@sherlockscore.com'
+            }
           />
-
-          <p className="m-0 text-gray-600 text-sm truncate">{name || ''}</p>
+          <p className="m-0 text-gray-600 text-sm truncate">{display_name}</p>
         </Link>
       </div>
     );

@@ -112,6 +112,7 @@ module Query
         active_users: mask.include?(:active_users),
         adoption_rate_overall: mask.include?(:adoption_rate_overall),
         adoption_rate_recent: mask.include?(:adoption_rate_recent),
+        display_name: true,
         first_seen: mask.include?(:first_seen),
         frequency: mask.include?(:frequency),
         last_seen: mask.include?(:last_seen),

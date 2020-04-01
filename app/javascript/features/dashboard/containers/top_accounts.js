@@ -5,8 +5,8 @@ import { round } from 'util/format';
 
 const COLS = [
   {
-    accessor: (row) => row.email,
-    id: 'name',
+    accessor: (row) => row.display_name,
+    id: 'display_name',
     name: 'Account',
     render: ({ row: { _original } }) => <Company value={_original} />,
   },

@@ -43,6 +43,7 @@ module App
               activation_steps: true,
               active_users: true,
               blacklisted: true,
+              display_name: true,
               first_seen: true,
               last_seen: true,
               name: true,
