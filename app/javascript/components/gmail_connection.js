@@ -6,16 +6,27 @@ import { GmailConnectionCard } from './gmail_connection_card';
 import { UserContext } from '../lib/context';
 import { useQuery } from 'react-query';
 
-export const GmailConnection = ({ connected, users = [] }) => (
+// Public: Display a list of users who have authorized us to access their
+//         Gmail account.
+//
+// connected - Boolean representing if the current user has authorized
+//             access to their Gmail account.
+// loading   - Boolean for the loading state of the API request.
+// users     - Array of users who have authorized access to their Gmail
+//             account.
+//
+// Return React.Node
+export const GmailConnection = ({ connected, loading, users = [] }) => (
   <>
     <Title>Connect your Gmail account</Title>
     <Body>And send automated emails from your inbox</Body>
     <div className="mt-4">
+      {loading && <p>Loading...</p>}
       {users.map((user, index) => (
         <GmailConnectionCard key={index} {...user} />
       ))}
     </div>
-    {!connected && <Connect />}
+    {!loading && !connected && <Connect />}
   </>
 );
 
@@ -40,21 +51,22 @@ const Connect = () => {
   );
 };
 
-const getUsers = () =>
-  api.get('/app/connection_authorizations/google-oauth2/connected_users');
-
 const WithData = () => {
-  const { data = { connected_users: [] } } = useQuery(
-    'connection_authorization/users',
-    getUsers
+  const {
+    data = { connected_users: [] },
+    status,
+  } = useQuery('connection_authorization/users', () =>
+    api.get('/app/connection_authorizations/google-oauth2/connected_users')
   );
   const { id: currentUserId } = React.useContext(UserContext);
   const matched = data.connected_users.filter(
     (user) => user.id === currentUserId
   );
+  const loading = status === 'loading';
   return (
     <GmailConnection
       connected={matched.length > 0}
+      loading={loading}
       users={data.connected_users}
     />
   );
