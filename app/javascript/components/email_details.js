@@ -316,6 +316,7 @@ export const Details = memo(
               isEdit={isEdit}
               onUpdate={updatePeople}
               progress={state.steps[2].done}
+              stepData={state.email.target.detail}
               to={state.email.alert.scope !== 'user'}
             />
             <Content
@@ -372,7 +373,7 @@ const MoreActionsButton = () => {
   return <DropdownButton key="more" label="More" options={options} />;
 };
 
-const ReturnButton = ({ id, isEdit, isNew }) =>
+const ReturnButton = ({ id = '', isEdit, isNew }) =>
   isEdit ? (
     <Link to={isNew ? '/emails' : `/emails/${id}`}>
       <Button text="Cancel" variant="normal" />
