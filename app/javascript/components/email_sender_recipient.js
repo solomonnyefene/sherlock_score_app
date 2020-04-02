@@ -4,7 +4,7 @@ import Step from '../features/emails/components/show/step';
 import api from '../api';
 import {
   Section,
-  SectionContent
+  SectionContent,
 } from '../features/actions/components/show/step';
 import { useQuery } from 'react-query';
 
@@ -13,7 +13,7 @@ const toOptions = [
   { label: 'User with the highest activation', value: 'activation_rate' },
   { label: 'Last active user', value: 'last_seen' },
   { label: 'First user who signed up', value: 'first_created' },
-  { label: 'Last user who signed up', value: 'first_seen' }
+  { label: 'Last user who signed up', value: 'first_seen' },
 ];
 
 export const EmailSenderRecipient = ({
@@ -21,9 +21,14 @@ export const EmailSenderRecipient = ({
   isEdit,
   onUpdate,
   progress = false,
-  to = false
+  stepData = {},
+  to = false,
 }) => {
   const [visible, setVisible] = React.useState(false);
+  const selectedSender = from.find(({ value }) => value === stepData.sender_id);
+  const selectedRecipient = toOptions.find(
+    ({ value }) => value === stepData.recipient_id
+  );
 
   return (
     <Step
@@ -40,6 +45,7 @@ export const EmailSenderRecipient = ({
               className="w-3/4"
               onChange={onUpdate('sender_id')}
               options={from}
+              value={selectedSender}
             />
             <div className="ml-4">
               <span
@@ -50,7 +56,9 @@ export const EmailSenderRecipient = ({
               </span>
               <div
                 className={[
-                  !visible ? 'opacity-0' : 'opacity-100',
+                  !visible
+                    ? 'opacity-0 pointer-events-none'
+                    : 'opacity-100  pointer-events-auto',
                   'absolute right-0',
                   'bg-white',
                   'border border-gray-400 border-solid rounded',
@@ -58,7 +66,7 @@ export const EmailSenderRecipient = ({
                   'transform translate-x-24',
                   'shadow-lg',
                   'transition-opacity ease-in-out duration-300',
-                  'z-50'
+                  'z-50',
                 ].join(' ')}
               >
                 <p className="text-base font-bold mb-3">
@@ -67,7 +75,7 @@ export const EmailSenderRecipient = ({
                 <Select
                   options={[
                     { label: 'Do not send', value: 'do_not_send' },
-                    ...from
+                    ...from,
                   ]}
                 />
               </div>
@@ -80,6 +88,7 @@ export const EmailSenderRecipient = ({
                 className="w-3/4"
                 onChange={onUpdate('recipient_id')}
                 options={toOptions}
+                value={selectedRecipient}
               />
             </div>
           )}
@@ -92,15 +101,15 @@ export const EmailSenderRecipient = ({
 const fetchFrom = () =>
   api.get('/app/connection_authorizations/google-oauth2/connected_users');
 
-const WithData = props => {
+const WithData = (props) => {
   const { data: { connected_users: connectedUsers = [] } = {} } = useQuery(
     'connected_users/google-oauth2',
     fetchFrom
   );
 
-  const from = connectedUsers.map(user => ({
+  const from = connectedUsers.map((user) => ({
     label: user.email,
-    value: user.id
+    value: user.id,
   }));
 
   return <EmailSenderRecipient {...props} from={from} />;

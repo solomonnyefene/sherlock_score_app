@@ -197,6 +197,31 @@ Array [
         isEdit={true}
         onUpdate={[Function]}
         progress={false}
+        stepData={
+          Object {
+            "content": Object {
+              "blocks": Array [
+                Object {
+                  "data": Object {},
+                  "depth": 0,
+                  "entityRanges": Array [],
+                  "inlineStyleRanges": Array [],
+                  "key": "e199v",
+                  "text": "Test block!",
+                  "type": "unstyled",
+                },
+              ],
+              "entityMap": Object {
+                "0": Object {
+                  "data": Object {},
+                  "mutability": "IMMUTABLE",
+                  "type": "EMAIL-DATA",
+                },
+              },
+            },
+            "subject": "Subject test",
+          }
+        }
         to={true}
       />
       <Content
@@ -421,6 +446,15 @@ Array [
         isEdit={true}
         onUpdate={[Function]}
         progress={false}
+        stepData={
+          Object {
+            "action": "send",
+            "content": undefined,
+            "recipient_id": undefined,
+            "sender_id": undefined,
+            "subject": undefined,
+          }
+        }
         to={true}
       />
       <Content

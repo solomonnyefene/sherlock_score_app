@@ -373,7 +373,7 @@ const MoreActionsButton = () => {
   return <DropdownButton key="more" label="More" options={options} />;
 };
 
-const ReturnButton = ({ id = '', isEdit, isNew }) =>
+const ReturnButton = ({ id, isEdit, isNew }) =>
   isEdit ? (
     <Link to={isNew ? '/emails' : `/emails/${id}`}>
       <Button text="Cancel" variant="normal" />
