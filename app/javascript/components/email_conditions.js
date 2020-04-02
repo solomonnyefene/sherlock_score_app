@@ -9,7 +9,7 @@ import { DEFAULT_SEGMENT } from '../features/segments/constants/defaults';
 import {
   Section,
   SectionContent,
-  SectionTitle
+  SectionTitle,
 } from '../features/actions/components/show/step';
 
 export const EmailConditions = ({
@@ -18,16 +18,16 @@ export const EmailConditions = ({
   onUpdateScore,
   progress = false,
   scope: originalScope,
-  scores
+  scores,
 }) => {
   const scope = originalScope === 'account' ? 'group' : originalScope;
   const [segment] = React.useState(
     new Segment(null, { ...DEFAULT_SEGMENT, scope })
   );
 
-  const profiles = scores.items.map(score => ({
+  const profiles = scores.items.map((score) => ({
     label: score.name,
-    value: score.id
+    value: score.id,
   }));
 
   return (
@@ -40,7 +40,7 @@ export const EmailConditions = ({
             onUpdate={() =>
               onUpdate({
                 operands: segment.filter.toObject.operands,
-                type: segment.filter.type
+                type: segment.filter.type,
               })
             }
             operandsLimit={8}

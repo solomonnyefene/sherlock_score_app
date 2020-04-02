@@ -10,26 +10,26 @@ class ListContainer extends Component {
   static propTypes = {
     editable: PropTypes.bool,
     list: MobxTypes.observableObject.isRequired,
-    scope: PropTypes.oneOf(SCOPES),
+    onUpdate: PropTypes.func,
+    operandsLimit: PropTypes.number,
     options: PropTypes.shape({
-      listHeader: PropTypes.func,
-      listTypes: PropTypes.arrayOf(PropTypes.string),
-      filterTypes: PropTypes.arrayOf(PropTypes.string),
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
+          label: PropTypes.string.isRequired,
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
         })
-      )
+      ),
+      filterTypes: PropTypes.arrayOf(PropTypes.string),
+      listHeader: PropTypes.func,
+      listTypes: PropTypes.arrayOf(PropTypes.string),
     }).isRequired,
-    onUpdate: PropTypes.func,
-    operandsLimit: PropTypes.number
+    scope: PropTypes.oneOf(SCOPES),
   };
 
   static defaultProps = {
     editable: false,
+    onUpdate: noop,
     scope: DEFAULT_SCOPE,
-    onUpdate: noop
   };
 
   onChange = ({ value }) => {
@@ -42,10 +42,10 @@ class ListContainer extends Component {
     const {
       editable,
       list,
+      onUpdate,
+      operandsLimit,
       options,
       scope,
-      onUpdate,
-      operandsLimit
     } = this.props;
     return (
       <List

@@ -1,18 +1,18 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { AND, OPERATORS } from 'features/filters/constants/index';
 import HumanizeOperand from 'features/humanize/containers/operand';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import { AND, OPERATORS } from 'features/filters/constants/index';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 @observer
 class HumanizeExpressionTree extends Component {
   static propTypes = {
     value: MobxTypes.objectOrObservableObject.isRequired,
-    scope: PropTypes.oneOf(['user', 'group'])
+    scope: PropTypes.oneOf(['user', 'group']),
   };
 
   static defaultProps = {
-    scope: 'user'
+    scope: 'user',
   };
 
   renderOperator() {

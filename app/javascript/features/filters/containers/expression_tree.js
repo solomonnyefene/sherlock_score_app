@@ -12,13 +12,13 @@ import {
   AND,
   OR,
   DEFAULT_SCOPE,
-  SCOPES
+  SCOPES,
 } from 'features/filters/constants/index';
 import { injectStores } from 'lib/stores';
 
 const stores = {
   eventsStore: 'eventsStore',
-  traitsStore: 'traitsStore'
+  traitsStore: 'traitsStore',
 };
 
 const TYPES = {
@@ -32,7 +32,7 @@ const TYPES = {
   property: Node,
   score: Node,
   score_trend: Node,
-  signed_up_at: Node
+  signed_up_at: Node,
 };
 
 @injectStores(stores)
@@ -49,15 +49,15 @@ class ExpressionTree extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
       ),
       filterTypes: PropTypes.arrayOf(PropTypes.string),
       listHeader: PropTypes.func,
       listTypes: PropTypes.arrayOf(PropTypes.oneOf([AND, OR])),
-      operandSteps: PropTypes.bool
+      operandSteps: PropTypes.bool,
     }),
-    scope: PropTypes.oneOf(SCOPES).isRequired
+    scope: PropTypes.oneOf(SCOPES).isRequired,
   };
 
   static defaultProps = {
@@ -66,9 +66,9 @@ class ExpressionTree extends Component {
       allowDelete: true,
       dateRanges: ALL,
       listTypes: [AND, OR],
-      operandSteps: false
+      operandSteps: false,
     },
-    scope: DEFAULT_SCOPE
+    scope: DEFAULT_SCOPE,
   };
 
   componentDidMount() {
@@ -92,7 +92,7 @@ class ExpressionTree extends Component {
       operandsLimit,
       options,
       scope,
-      traitsStore
+      traitsStore,
     } = this.props;
     const Editor = TYPES[expressionTree.type];
     if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {

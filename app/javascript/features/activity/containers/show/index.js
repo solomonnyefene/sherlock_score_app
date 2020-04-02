@@ -1,30 +1,30 @@
-import React, { useEffect, useState } from 'react';
-import compose from 'lib/compose';
-import useFetch from 'util/hooks/use_fetch';
-import { withRouter } from 'react-router-dom';
 import GraphAdoptionRate from 'components/kpi';
 import GraphBar from './graph_bar';
 import GroupButton from 'components/group_button';
 import PageHeader from './page_header';
+import React, { useEffect, useState } from 'react';
 import Select from 'components/core/select';
 import Selector from 'components/select';
 import Stats from '../../components/show/stats';
 import TableScoped from '../../components/show/table_scoped';
 import Tooltip from 'features/activity/components/show/tooltip';
 import capitalize from 'lodash/capitalize';
+import compose from 'lib/compose';
 import first from 'lodash/first';
 import last from 'lodash/last';
 import moment from 'moment';
 import scoresStore from 'features/score/stores/stores';
 import styles from './index.module.scss';
+import useFetch from 'util/hooks/use_fetch';
+import { Identity, Company, Donut } from 'components/new_table/cells';
 import {
   activityDetailPath,
   adoptionPath,
-  eventNamesPath
+  eventNamesPath,
 } from 'features/activity/routes/helpers';
-import { Identity, Company, Donut } from 'components/new_table/cells';
 import { round, percentage, numeric } from 'util/format';
 import { track } from 'util/track';
+import { withRouter } from 'react-router-dom';
 
 moment.locale();
 
@@ -33,7 +33,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', ago: 'yesterday', short: 'yesterday', key: 1 },
   { name: 'Last 7 days', ago: '7 days ago', short: '7-days', key: 7 },
   { name: 'Last 30 days', ago: '30 days ago', short: '30-days', key: 30 },
-  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 }
+  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 },
 ];
 
 const GROUP = 'group';
@@ -42,7 +42,7 @@ const USERS = 'users';
 const makeAdoptionRateOverTime = (scope, lookup) => {
   const isGroup = scope === GROUP;
   return lookup['adoption_rate_over_time']
-    .map(adoption => {
+    .map((adoption) => {
       return {
         daysAgo: moment(new Date())
           .subtract(adoption.days_ago, 'days')
@@ -51,7 +51,7 @@ const makeAdoptionRateOverTime = (scope, lookup) => {
         adoptionRate: isGroup
           ? adoption.group_adoption_rate
           : adoption.user_adoption_rate,
-        active: isGroup ? adoption.active_groups : adoption.active_users
+        active: isGroup ? adoption.active_groups : adoption.active_users,
       };
     })
     .reverse();
@@ -85,26 +85,26 @@ const markeDetails = (scope, lookup) => {
         eventsOverTime: lookup[`events_over_time`],
         topScore,
         topEvent,
-        name: lookup.name
-      }
+        name: lookup.name,
+      },
     };
   }
 };
 
-const parseToDetails = lookup => ({
+const parseToDetails = (lookup) => ({
   ...markeDetails(GROUP, lookup),
-  ...markeDetails(USERS, lookup)
+  ...markeDetails(USERS, lookup),
 });
 
-const graphsBarTitle = currentScope => [
+const graphsBarTitle = (currentScope) => [
   {
     name: currentScope === GROUP ? 'Accounts over time' : 'Users over time',
-    key: 'scope'
+    key: 'scope',
   },
   {
     name: 'Events over time',
-    key: 'event'
-  }
+    key: 'event',
+  },
 ];
 
 const GraphOverTime = ({
@@ -113,11 +113,11 @@ const GraphOverTime = ({
   scope,
   lookback = {},
   labelCondition,
-  condition
+  condition,
 }) => {
   const [overTime, setOverTime] = useState('scope');
 
-  const changeDataBar = value => setOverTime(value);
+  const changeDataBar = (value) => setOverTime(value);
 
   const GraphBarTitle = () => (
     <React.Fragment>
@@ -130,7 +130,7 @@ const GraphOverTime = ({
       <div
         style={{
           fontSize: 14,
-          fontWeight: 400
+          fontWeight: 400,
         }}
         children={lookback.key === -1 ? 'Last 90 days' : lookback.name}
       />
@@ -148,7 +148,7 @@ const GraphOverTime = ({
   );
 };
 
-export default compose(withRouter)(props => {
+export default compose(withRouter)((props) => {
   const { match, product, history } = props;
   const scoreLookback = props.lookback;
   const [lookback, setLookback] = useState(LOOKBACK_OPTIONS[3]);
@@ -165,15 +165,15 @@ export default compose(withRouter)(props => {
     method: 'get',
     url: activityDetailPath({
       id: match.params.id,
-      lookback: lookback.key
+      lookback: lookback.key,
     }),
-    callback: lookup => {
+    callback: (lookup) => {
       setDetails(parseToDetails(lookup));
 
       track('Activity detail viewed', {
-        'Event name': lookup.name
+        'Event name': lookup.name,
       });
-    }
+    },
   }).doUpdate;
 
   useFetch({
@@ -182,20 +182,20 @@ export default compose(withRouter)(props => {
     callback: (results = []) => {
       setOptions(results);
       setActivityId(Number(match.params.id));
-    }
+    },
   });
 
   const adoptionFetch = useFetch({
     method: 'get',
     url: adoptionPath({
       id: match.params.id,
-      lookback: lookback.key === -1 ? 90 : lookback.key
+      lookback: lookback.key === -1 ? 90 : lookback.key,
     }),
-    callback: _data =>
+    callback: (_data) =>
       setAdoptionRateOverTime({
         [USERS]: makeAdoptionRateOverTime(USERS, _data),
-        [GROUP]: makeAdoptionRateOverTime(GROUP, _data)
-      })
+        [GROUP]: makeAdoptionRateOverTime(GROUP, _data),
+      }),
   });
 
   const doAdoptionUpdate = adoptionFetch.doUpdate;
@@ -220,7 +220,7 @@ export default compose(withRouter)(props => {
     <div className={styles.header}>
       <div className={styles.left}>
         <Selector
-          onChange={id => {
+          onChange={(id) => {
             setActivityId(id);
             history.push(`/scores/${currentScoreId}/events/${id}`);
           }}
@@ -233,17 +233,17 @@ export default compose(withRouter)(props => {
       <div className={styles.right}>
         <div>
           <GroupButton
-            onClick={value => setScope(value)}
+            onClick={(value) => setScope(value)}
             value={scope}
             buttons={[
               {
                 title: 'Account',
-                value: GROUP
+                value: GROUP,
               },
               {
                 title: 'Users',
-                value: USERS
-              }
+                value: USERS,
+              },
             ]}
           />
         </div>
@@ -251,7 +251,7 @@ export default compose(withRouter)(props => {
           <Select
             options={LOOKBACK_OPTIONS}
             value={lookback.key}
-            onChange={_value => setLookback(_value)}
+            onChange={(_value) => setLookback(_value)}
           />
         </div>
       </div>
@@ -269,7 +269,7 @@ export default compose(withRouter)(props => {
           ) : (
             <Identity value={_original} />
           ),
-        accessor: row => row.name || row.display_name_with_group
+        accessor: (row) => row.name || row.display_name_with_group,
       },
       {
         id: 'score',
@@ -280,15 +280,15 @@ export default compose(withRouter)(props => {
             <Donut value={round(value * 100, 1)} />
           </div>
         ),
-        accessor: row => row.score
+        accessor: (row) => row.score,
       },
       {
         id: 'events',
         name: 'Events',
         width: 125,
         render: ({ value }) => numeric(value),
-        accessor: row => row.event_count
-      }
+        accessor: (row) => row.event_count,
+      },
     ];
 
     return (
@@ -342,7 +342,7 @@ export default compose(withRouter)(props => {
             dataKey: 'adoptionRate',
             deltaLabel: lookback.key === -1 ? '90 days ago' : lookback.ago,
             description,
-            formatter: val => percentage(val),
+            formatter: (val) => percentage(val),
             graph: hideOverTime ? null : adoptionRateOverTime[scope],
             icon: 'equals',
             loading: isLoading,
@@ -353,8 +353,8 @@ export default compose(withRouter)(props => {
             title: `${scope === GROUP ? 'Account' : 'User'} adoption rate`,
             tooltip: Tooltip,
             xAxisDataKey: 'daysAgo',
-            xAxisFormatter: payload => payload.value
-          }
+            xAxisFormatter: (payload) => payload.value,
+          },
         ]}
         lookback={lookback}
         modal
