@@ -102,7 +102,7 @@
     "react-query": "^1.2.0",
     "react-router-dom": "^5.1.2",
     "react-select": "^3.1.0",
-    "react-stripe-elements": "^6.1.0",
+    "react-stripe-elements": "^6.1.1",
     "react-table": "^6.11.5",
     "react-test-renderer": "16.8.3",
     "react-toggle": "^4.1.1",
