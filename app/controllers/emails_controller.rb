@@ -13,6 +13,15 @@ class EmailsController < AuthenticatedController
     authorize! :read, @alert
   end
 
+  def update
+    @alert = Alert.find(params[:id])
+    authorize! :update, @alert
+    Alert.transaction do
+      @alert.update!(default_params[:alert].merge(email_params[:alert] || {}))
+      @alert.target.update!(email_params[:target])
+    end
+  end
+
   private
 
   def current_user_gmail_connection?

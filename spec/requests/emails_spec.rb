@@ -67,4 +67,34 @@ RSpec.describe '/app/emails' do
       it { should match(a_hash_including(name: 'email')) }
     end
   end
+
+  describe 'PATCH /app/emails/:id' do
+    let(:content) do
+      {
+        'blocks' => [
+          {
+            'key' => 'bok04',
+            'text' => 'Updated',
+            'type' => 'unstyled',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [],
+            'data' => {}
+          },
+        ],
+        'entityMap' => {}
+      }
+    end
+    let(:url) { "/app/emails/#{alert.id}" }
+
+    before { patch url, params: { email: { target: { detail: { content: content } } } } }
+
+    it 'renders successfully' do
+      expect(response.status).to eq 200
+    end
+
+    it 'updates the email body' do
+      expect(json[:target][:detail][:content][:blocks][0][:text]).to eq 'Updated'
+    end
+  end
 end
