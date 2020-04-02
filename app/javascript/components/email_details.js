@@ -233,7 +233,6 @@ export const Details = memo(
     const [state, dispatch] = React.useReducer(reducer, {
       ...initialState(email),
     });
-    console.log('~: state', state);
 
     const isLive = isNew;
     const disabled = Boolean(state.steps.filter((step) => !step.done).length);
@@ -310,6 +309,8 @@ export const Details = memo(
               onUpdateScore={updateScore}
               progress={state.steps[1].done}
               scope={state.email.alert.scope}
+              scoreId={state.email.alert.score_id}
+              stepData={state.email.alert.custom_filter}
             />
             <EmailSenderRecipient
               isEdit={isEdit}
@@ -371,7 +372,7 @@ const MoreActionsButton = () => {
   return <DropdownButton key="more" label="More" options={options} />;
 };
 
-const ReturnButton = ({ id = '', isEdit, isNew }) =>
+const ReturnButton = ({ id, isEdit, isNew }) =>
   isEdit ? (
     <Link to={isNew ? '/emails' : `/emails/${id}`}>
       <Button text="Cancel" variant="normal" />

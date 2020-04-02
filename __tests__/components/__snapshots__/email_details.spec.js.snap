@@ -177,6 +177,21 @@ Array [
         onUpdateScore={[Function]}
         progress={false}
         scope="account"
+        scoreId={1}
+        stepData={
+          Object {
+            "operands": Array [
+              Object {
+                "comparison_mode": "greater_than",
+                "comparison_string": 1,
+                "negate": false,
+                "score_id": 1,
+                "type": "activation_rate",
+              },
+            ],
+            "type": "and",
+          }
+        }
       />
       <EmailSenderRecipient
         isEdit={true}
@@ -400,6 +415,7 @@ Array [
         onUpdateScore={[Function]}
         progress={false}
         scope="account"
+        stepData={Object {}}
       />
       <EmailSenderRecipient
         isEdit={true}
