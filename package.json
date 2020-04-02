@@ -68,7 +68,7 @@
     "eslint-plugin-react": "^7.19.0",
     "eslint-plugin-react-hooks": "^3.0.0",
     "font-awesome": "^4.7.0",
-    "fuse.js": "^3.6.1",
+    "fuse.js": "^5.1.0",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^25.2.6",
     "jest-fetch-mock": "^3.0.3",
