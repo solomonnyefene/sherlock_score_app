@@ -39,7 +39,9 @@ class Company extends Component {
                 : 'unknown@sherlockscore.com'
             }
           />
-          <p className="m-0 text-gray-600 text-sm truncate">{display_name}</p>
+          <p className="m-0 text-gray-600 text-sm truncate">
+            {display_name || name}
+          </p>
         </Link>
       </div>
     );
