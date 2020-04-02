@@ -120,6 +120,30 @@ RSpec.describe Alerts::EmailFormatter do
       expect(email[:to]).to eq 'recipient@example.com'
     end
 
+    describe 'with a signature' do
+      let!(:email_signature) { create :email_signature, content: signature_content, user: user }
+      let(:signature_content) do
+        {
+          'blocks' => [
+            {
+              'key' => 'bok05',
+              'text' => 'Bye',
+              'type' => 'unstyled',
+              'depth' => 0,
+              'inlineStyleRanges' => [],
+              'entityRanges' => [],
+              'data' => {}
+            },
+          ],
+          'entityMap' => {}
+        }
+      end
+
+      it 'adds the signature to the end of the body' do
+        expect(email[:body]).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p><p>Bye</p>)
+      end
+    end
+
     describe 'formatting accounts' do
       let(:accounts) do
         [{ id: 1, contact_email: 'user@example.com' }]

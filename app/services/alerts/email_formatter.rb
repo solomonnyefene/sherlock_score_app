@@ -32,7 +32,7 @@ module Alerts
     attr_accessor :target
 
     def body(name: '')
-      content.presence&.sub('{{name}}', name || '')
+      content.presence&.sub('{{name}}', name || '')&.concat(signature)
     end
 
     def content
@@ -44,7 +44,16 @@ module Alerts
     end
 
     def from
-      User.find(target.detail['sender_id']).email
+      sender.email
+    end
+
+    def sender
+      @sender ||= User.find(target.detail['sender_id'])
+    end
+
+    def signature
+      return '' unless sender.email_signature
+      @signature ||= WysiwygFormatter.new(sender.email_signature.content).to_html
     end
   end
 end
