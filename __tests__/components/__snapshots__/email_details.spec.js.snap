@@ -225,11 +225,34 @@ Array [
         to={true}
       />
       <Content
+        content={
+          Object {
+            "blocks": Array [
+              Object {
+                "data": Object {},
+                "depth": 0,
+                "entityRanges": Array [],
+                "inlineStyleRanges": Array [],
+                "key": "e199v",
+                "text": "Test block!",
+                "type": "unstyled",
+              },
+            ],
+            "entityMap": Object {
+              "0": Object {
+                "data": Object {},
+                "mutability": "IMMUTABLE",
+                "type": "EMAIL-DATA",
+              },
+            },
+          }
+        }
         isEdit={true}
         onUpdateAction={[Function]}
         onUpdateContent={[Function]}
         onUpdateSubject={[Function]}
         progress={false}
+        subject="Subject test"
       />
       <Preview
         email={

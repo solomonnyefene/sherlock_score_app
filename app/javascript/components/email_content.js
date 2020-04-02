@@ -23,8 +23,10 @@ const EmailContent = ({
   onUpdateContent,
   onUpdateSubject,
   progress,
+  content,
+  subject,
 }) => {
-  const [title, setTitle] = React.useState();
+  const [title, setTitle] = React.useState(subject);
   const updateAction = (event) => onUpdateAction(event.target.value);
   return (
     <Step done={progress} isEdit={isEdit} number={4} title="Content">
@@ -81,6 +83,7 @@ const EmailContent = ({
                   />
                 </div>
                 <TextEditor
+                  content={content}
                   dataOptions={dataOptions}
                   hasData
                   onChange={onUpdateContent}
