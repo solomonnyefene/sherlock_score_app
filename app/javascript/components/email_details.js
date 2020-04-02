@@ -233,6 +233,7 @@ export const Details = memo(
     const [state, dispatch] = React.useReducer(reducer, {
       ...initialState(email),
     });
+    console.log('~: state', state);
 
     const isLive = isNew;
     const disabled = Boolean(state.steps.filter((step) => !step.done).length);
@@ -370,7 +371,7 @@ const MoreActionsButton = () => {
   return <DropdownButton key="more" label="More" options={options} />;
 };
 
-const ReturnButton = ({ id, isEdit, isNew }) =>
+const ReturnButton = ({ id = '', isEdit, isNew }) =>
   isEdit ? (
     <Link to={isNew ? '/emails' : `/emails/${id}`}>
       <Button text="Cancel" variant="normal" />
