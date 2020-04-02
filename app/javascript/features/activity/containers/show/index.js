@@ -44,20 +44,20 @@ const makeAdoptionRateOverTime = (scope, lookup) => {
   return lookup['adoption_rate_over_time']
     .map((adoption) => {
       return {
-        daysAgo: moment(new Date())
-          .subtract(adoption.days_ago, 'days')
-          .format('MMM DD'),
+        active: isGroup ? adoption.active_groups : adoption.active_users,
         adoption: isGroup ? adoption.group_adoption : adoption.user_adoption,
         adoptionRate: isGroup
           ? adoption.group_adoption_rate
           : adoption.user_adoption_rate,
-        active: isGroup ? adoption.active_groups : adoption.active_users,
+        daysAgo: moment(new Date())
+          .subtract(adoption.days_ago, 'days')
+          .format('MMM DD'),
       };
     })
     .reverse();
 };
 
-const markeDetails = (scope, lookup) => {
+const details = (scope, lookup) => {
   if (lookup) {
     const isGroup = scope === GROUP;
 
@@ -92,35 +92,34 @@ const markeDetails = (scope, lookup) => {
 };
 
 const parseToDetails = (lookup) => ({
-  ...markeDetails(GROUP, lookup),
-  ...markeDetails(USERS, lookup),
+  ...details(GROUP, lookup),
+  ...details(USERS, lookup),
 });
 
 const graphsBarTitle = (currentScope) => [
   {
-    name: currentScope === GROUP ? 'Accounts over time' : 'Users over time',
     key: 'scope',
+    name: currentScope === GROUP ? 'Accounts over time' : 'Users over time',
   },
   {
-    name: 'Events over time',
     key: 'event',
+    name: 'Events over time',
   },
 ];
 
 const GraphOverTime = ({
-  eventsOverTime = [],
-  scopeOverTime = [],
-  scope,
-  lookback = {},
-  labelCondition,
   condition,
+  eventsOverTime = [],
+  labelCondition,
+  lookback = {},
+  scope,
+  scopeOverTime = [],
 }) => {
   const [overTime, setOverTime] = useState('scope');
-
   const changeDataBar = (value) => setOverTime(value);
 
   const GraphBarTitle = () => (
-    <React.Fragment>
+    <>
       <Selector
         valueClass={styles.selectorValue}
         options={graphsBarTitle(scope)}
@@ -134,7 +133,7 @@ const GraphOverTime = ({
         }}
         children={lookback.key === -1 ? 'Last 90 days' : lookback.name}
       />
-    </React.Fragment>
+    </>
   );
 
   return (
