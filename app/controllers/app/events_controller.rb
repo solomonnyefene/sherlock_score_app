@@ -53,6 +53,7 @@ module App
               avg_times_per_user: true,
               avg_user_score: true,
               count: true,
+              display_name: true,
               group_adoption_rate: need_adoption?,
               group_adoption_rate_growth: need_adoption?,
               group_count: true,

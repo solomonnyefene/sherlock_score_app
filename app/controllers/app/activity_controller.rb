@@ -97,12 +97,13 @@ module App
         query.groups(
           **top_params(order_by),
           include: {
+            display_name: true,
+            email: true,
+            event_count: true,
             id: true,
             name: true,
             score: true,
-            email: true,
-            score_change: true,
-            event_count: true
+            score_change: true
           }
         ).all
       end

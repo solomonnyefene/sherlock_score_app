@@ -268,7 +268,7 @@ export default compose(withRouter)((props) => {
           ) : (
             <Identity value={_original} />
           ),
-        accessor: (row) => row.name || row.display_name_with_group,
+        accessor: (row) => row.display_name || row.display_name_with_group,
       },
       {
         id: 'score',
