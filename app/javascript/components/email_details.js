@@ -320,6 +320,8 @@ export const Details = memo(
               to={state.email.alert.scope !== 'user'}
             />
             <Content
+              content={state.email.target.detail.content}
+              subject={state.email.target.detail.subject}
               action={state.email.target.detail.action}
               isEdit={isEdit}
               onUpdateAction={updateAction}
