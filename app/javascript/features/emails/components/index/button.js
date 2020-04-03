@@ -28,7 +28,7 @@ const Button = ({ label, options }) => {
       {options && (
         <div
           className={cx(dropdown, {
-            [dropdown_active]: expanded
+            [dropdown_active]: expanded,
           })}
         >
           {renderLists()}
@@ -95,16 +95,13 @@ const dropdown_active = _css`
   z-index: 999;
 `;
 
-const DropdownOptions = props => (
+const DropdownOptions = (props) => (
   <li
     css={css`
-      align-items: center;
       color: #767c8c;
-      display: flex;
       font-size: 16px;
       line-height: 14px;
       margin: 12px 0;
-      overflow: hidden;
       padding: 4px 0;
       text-decoration: none;
       text-overflow: ellipsis;

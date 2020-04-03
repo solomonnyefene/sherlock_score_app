@@ -24,7 +24,7 @@ const AccessWarning = ({
   <div className="group">
     {children}
     <div
-      className={`flex-col hidden items-${position} opacity-0 group-hover:flex group-hover:opacity-100`}
+      className={`flex-col hidden items-${position} opacity-0 group-hover:flex group-hover:opacity-100 whitespace-normal`}
     >
       <div className="absolute bg-white border border-solid border-gray-300 p-4 text-center w-64 z-10">
         You don't have access to {action}. Please ask{' '}

@@ -2,12 +2,14 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+import AccessWarning from 'components/access_warning';
 import Button from 'features/emails/components/index/button';
 import HubspotLogo from 'features/actions/assets/hubspot';
 import PageTitle from 'components/page_title';
 import SlackLogo from 'features/alerts/assets/slack';
 import Subheading from 'components/subheading';
 import WebhookLogo from 'features/actions/assets/webhook';
+import { useRole } from '../../../../lib/hooks/useRole';
 
 const ActionCard = ({
   action,
@@ -17,30 +19,32 @@ const ActionCard = ({
   name,
   onClickDeleteItem,
   scoreName,
-  trigger
+  trigger,
 }) => {
+  const { checkPermission } = useRole();
   const badges = [
     {
       text: live ? 'Live' : 'Paused',
-      type: `${live ? '' : 'in'}active`
-    }
+      type: `${live ? '' : 'in'}active`,
+    },
   ];
 
-  const deleteAlert = id => onClickDeleteItem(id);
+  const deleteAlert = (id) => onClickDeleteItem(id);
+  const hasPermissions = checkPermission('action:delete');
 
   const moreActions = [
     {
       id: 'act_1',
-      label: 'Delete',
+      label: <DeleteButton disabled={!hasPermissions} />,
       key: 'delete-action',
-      onPress: () => deleteAlert(id)
-    }
+      onPress: () => hasPermissions && deleteAlert(id),
+    },
   ];
 
   const Channel = {
     Hubspot: <HubspotLogo />,
     Slack: <SlackLogo />,
-    Webhook: <WebhookLogo />
+    Webhook: <WebhookLogo />,
   };
 
   return (
@@ -82,18 +86,27 @@ ActionCard.propTypes = {
   live: PropTypes.bool.isRequired,
   name: PropTypes.string.isRequired,
   onClickDeleteItem: PropTypes.func,
-  trigger: PropTypes.string.isRequired
+  trigger: PropTypes.string.isRequired,
 };
 
 ActionCard.defaultProps = {
-  onClickDeleteItem: () => {}
+  onClickDeleteItem: () => {},
 };
 
-const Column = props => (
+const DeleteButton = ({ disabled = false }) =>
+  disabled ? (
+    <AccessWarning position="end" message="create new alerts">
+      <span className="text-gray-400">Delete</span>
+    </AccessWarning>
+  ) : (
+    'Delete'
+  );
+
+const Column = (props) => (
   <div css={{ flex: '1 1 30%', margin: '0 2rem' }} {...props} />
 );
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -103,64 +116,64 @@ const Container = props => (
       display: 'flex',
       justifyContent: 'space-between',
       marginTop: '1rem',
-      padding: '1.3rem 1.5rem'
+      padding: '1.3rem 1.5rem',
     }}
     {...props}
   />
 );
 
-const MainContainer = props => (
+const MainContainer = (props) => (
   <div
     css={{
       alignItems: 'center',
       display: 'flex',
       flex: '1',
-      justifyContent: 'space-between'
+      justifyContent: 'space-between',
     }}
     {...props}
   />
 );
 
-const TitleContainer = props => (
+const TitleContainer = (props) => (
   <div
     css={{
       marginRight: 60,
-      minWidth: 380
+      minWidth: 380,
     }}
     {...props}
   />
 );
 
-const InfoContainer = props => (
+const InfoContainer = (props) => (
   <div
     css={{
       display: 'flex',
       flexBasis: '60%',
-      justifyContent: 'flex-start'
+      justifyContent: 'flex-start',
     }}
     {...props}
   />
 );
 
-const Subtitle = props => (
+const Subtitle = (props) => (
   <span
     css={{
       color: '#ACACAC',
       fontSize: 14,
-      padding: 8
+      padding: 8,
     }}
     {...props}
   />
 );
 
-const ConnectionIcon = props => (
+const ConnectionIcon = (props) => (
   <span
     css={{
       '> svg': {
         marginRight: 10,
         verticalAlign: 'middle',
-        width: 25
-      }
+        width: 25,
+      },
     }}
     {...props}
   >
@@ -168,19 +181,19 @@ const ConnectionIcon = props => (
   </span>
 );
 
-const InfoTitle = props => (
+const InfoTitle = (props) => (
   <Subheading
     css={{
       color: '#ACACAC',
       fontSize: 14,
       fontWeight: 'normal',
       marginBottom: 16,
-      marginTop: 0
+      marginTop: 0,
     }}
     {...props}
   />
 );
 
-const InfoText = props => <Subheading css={{ margin: 0 }} {...props} />;
+const InfoText = (props) => <Subheading css={{ margin: 0 }} {...props} />;
 
 export default ActionCard;

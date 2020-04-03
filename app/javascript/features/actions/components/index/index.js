@@ -172,7 +172,6 @@ const EmptyContainer = (props) => (
     {...props}
   />
 );
-
 const NewButton = ({ disabled = false }) => {
   const children = (
     <Button disabled={disabled} variant="primary">
@@ -184,7 +183,7 @@ const NewButton = ({ disabled = false }) => {
     <AccessWarning
       action="create new actions"
       children={children}
-      position="start"
+      position="end"
     />
   ) : (
     <Link to="/actions/new" onClick={trackNew} children={children} />
