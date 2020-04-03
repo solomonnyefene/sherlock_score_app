@@ -9,7 +9,7 @@ import { actionsPath } from 'features/actions/routes/helpers';
 import { track } from 'util/track';
 
 const stores = {
-  actionsStore: 'actionsStore'
+  actionsStore: 'actionsStore',
 };
 
 @withRouter
@@ -28,20 +28,17 @@ class Actions extends React.Component {
   fetchData = () => {
     const { actionsStore } = this.props;
 
-    return actionsStore.actions
-      .loadActions()
-      .then()
-      .catch();
+    return actionsStore.actions.loadActions().then().catch();
   };
 
-  getBodyTrack = action => ({
+  getBodyTrack = (action) => ({
     'Action name': action.name,
     'Delivery type': action.channel.type,
     'Action type': action.trigger.type,
-    Frequency: action.frequency.type
+    Frequency: action.frequency.type,
   });
 
-  deleteAction = action => id => {
+  deleteAction = (action) => (id) => {
     const { actionsStore } = this.props;
 
     return api

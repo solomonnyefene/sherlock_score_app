@@ -12,7 +12,9 @@ Array [
   <PageHeader
     actions={
       Array [
-        <NewButton />,
+        <NewButton
+          disabled={false}
+        />,
       ]
     }
     title={
@@ -84,7 +86,9 @@ Array [
   <PageHeader
     actions={
       Array [
-        <NewButton />,
+        <NewButton
+          disabled={false}
+        />,
       ]
     }
     title={
@@ -156,7 +160,9 @@ Array [
   <PageHeader
     actions={
       Array [
-        <NewButton />,
+        <NewButton
+          disabled={false}
+        />,
       ]
     }
     title={
