@@ -3,17 +3,17 @@ const { colors } = require('tailwindcss/defaultTheme');
 module.exports = {
   plugins: [],
   theme: {
-    backgroundColor: theme => ({
+    backgroundColor: (theme) => ({
       ...theme('colors'),
-      'black-transparent': 'rgba(0, 0, 0, 0.5)'
+      'black-transparent': 'rgba(0, 0, 0, 0.5)',
     }),
     colors: {
       ...colors,
-      sherlockBlue: '#053170'
+      sherlockBlue: '#053170',
     },
-    extend: {}
+    extend: {},
   },
   variants: {
-    opacity: ['group-hover']
-  }
+    opacity: ['group-hover'],
+  },
 };
