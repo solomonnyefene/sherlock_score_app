@@ -517,5 +517,14 @@ RSpec.describe Alert do
       expect(alert.errors[:limit])
         .to eq(['has been reached. Please upgrade your plan'])
     end
+
+    describe 'with a paused alert' do
+      it "doesn't raise an error on create" do
+        alert = build(:alert, live: false, product: product)
+        build(:target, alert: alert)
+        alert.valid?
+        expect(alert.errors[:limit]).to be_empty
+      end
+    end
   end
 end
