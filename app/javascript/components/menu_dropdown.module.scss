@@ -40,7 +40,6 @@
     min-width: 200px;
     text-overflow: ellipsis;
     text-decoration: none;
-    overflow: hidden;
 
     &.active {
       left: 0;
@@ -63,7 +62,6 @@
       text-overflow: ellipsis;
       text-decoration: none;
       text-align: left;
-      overflow: hidden;
       margin: 12px 0;
       padding: 4px 0;
     }
