@@ -6,6 +6,7 @@ class Activation < ApplicationRecord
 
   belongs_to :score, touch: true
 
+  has_many :activation_blocks, dependent: :destroy
   has_many :alerts, :dependent => :destroy
 
   delegate :product, to: :score
