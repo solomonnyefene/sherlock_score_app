@@ -72,7 +72,7 @@ Rails.application.routes.draw do
     end
 
     resources :activations, only: [] do
-      resources :activation_blocks, only: %i(index)
+      resource :activation_blocks, only: %i(show update)
     end
 
     resources :email_signatures, only: %i(destroy index update)

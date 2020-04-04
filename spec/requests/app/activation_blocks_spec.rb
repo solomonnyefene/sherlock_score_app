@@ -33,4 +33,33 @@ RSpec.describe '/app/activations/:id/activation_blocks' do
       it { should include(a_hash_including(filter: activation.steps[0].symbolize_keys )) }
     end
   end
+
+  describe 'PUT' do
+    let(:content) do
+      {
+        'blocks' => [
+          {
+            'key' => 'bok04',
+            'text' => 'Updated',
+            'type' => 'unstyled',
+            'depth' => 0,
+            'inlineStyleRanges' => [],
+            'entityRanges' => [],
+            'data' => {}
+          },
+        ],
+        'entityMap' => {}
+      }
+    end
+
+    before { put url, params: { steps: [content] } }
+
+    it 'renders successfully' do
+      expect(response.status).to eq 200
+    end
+
+    it 'updates the content' do
+      expect(json[:steps][0][:content][:blocks][0][:text]).to eq 'Updated'
+    end
+  end
 end
