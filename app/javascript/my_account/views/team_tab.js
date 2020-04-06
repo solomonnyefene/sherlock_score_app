@@ -5,12 +5,46 @@ import Dialog from '../components/dialog';
 import Header from '../components/header';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
 import Notice from 'components/core/notice';
+import Select from 'components/select';
 import SelectButton from 'features/emails/components/index/button';
 import Table from 'components/new_table';
 import api from 'api';
 import to from 'util/to';
 import { UserContext } from '../../lib/context';
+import { useRole } from 'lib/hooks/useRole';
 import { lastActive } from 'util/format';
+
+const OPTIONS = [
+  { children: 'Make manager', to: '/my-account' },
+  { children: 'Make admin', to: '/my-account' },
+  { children: 'Remove from team', to: '/my-account' },
+];
+
+// Public: A component that provides a select to show the options
+//         to manage the team members. Check the ACL permissions to
+//         hide the select component.
+//
+// label - A string that represents the original row value to be
+//         wrapped by the select component.
+//
+// Returns <React.Node />
+const StatusSelect = ({ label }) => {
+  const user = React.useContext(UserContext);
+  const { checkPermission } = useRole();
+  const hasPermissions = checkPermission('team:update');
+  const children = label;
+
+  return hasPermissions && user.features.acl ? (
+    <Select
+      actions={OPTIONS}
+      dropdownArrowColor="#4d556a"
+      dropdownLabel={label}
+      key="Score Profiles"
+    />
+  ) : (
+    children
+  );
+};
 
 const COLUMNS = ({ showActions, update, destroy }) => [
   {
@@ -24,6 +58,7 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     name: 'Status',
     type: 'normal',
     accessor: (row) => row.role,
+    render: ({ value }) => <StatusSelect label={value} />,
   },
   {
     id: 'last_sign_in_at',
