@@ -1,0 +1,45 @@
+import React from 'react';
+import renderer from 'react-test-renderer';
+import { EmailModule } from '../../app/javascript/components/email_module';
+
+jest.mock('../../app/javascript/api', () => 'api');
+jest.mock(
+  '../../app/javascript/components/button_with_icon',
+  () => 'ButtonWithIcon'
+);
+jest.mock(
+  '../../app/javascript/components/email_module_card',
+  () => 'EmailModuleCard'
+);
+jest.mock(
+  '../../app/javascript/components/title_subtitle',
+  () => 'TitleSubtitle'
+);
+jest.mock(
+  '../../app/javascript/features/humanize/components/activation_criteria',
+  () => 'Humanize'
+);
+jest.mock(
+  '../../app/javascript/features/emails/components/show/content/text_editor',
+  () => 'TextEditor'
+);
+jest.mock('../../app/javascript/components/email_settings_header', () => ({
+  EmailSettingsHeader: () => 'Header',
+}));
+jest.mock('../../app/javascript/lib/stores', () => ({
+  injectStores: () => () => 'stores',
+}));
+
+const defaultProps = {
+  name: 'Test Profile',
+  steps: [],
+};
+
+describe('EmailModule', () => {
+  it('renders successfully', () => {
+    const component = renderer
+      .create(<EmailModule {...defaultProps} />)
+      .toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});

@@ -33,7 +33,7 @@ const defaultProps = {
 
 describe('ActionsList', () => {
   describe('when loading is true', () => {
-    it('renders the table a loading state', () => {
+    it('renders a loading state', () => {
       const component = renderer
         .create(<ActionsList {...{ ...defaultProps, loading: true }} />)
         .toJSON();
@@ -50,10 +50,12 @@ describe('ActionsList', () => {
     });
   });
 
-  it('renders the table with data and loading state equal to false', () => {
-    const component = renderer
-      .create(<ActionsList {...defaultProps} />)
-      .toJSON();
-    expect(component).toMatchSnapshot();
+  describe('when loading is false and there is data', () => {
+    it('renders the table', () => {
+      const component = renderer
+        .create(<ActionsList {...defaultProps} />)
+        .toJSON();
+      expect(component).toMatchSnapshot();
+    });
   });
 });

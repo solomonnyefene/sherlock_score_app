@@ -1,0 +1,89 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`EmailModule renders successfully 1`] = `
+Array [
+  "Header",
+  <div
+    className="flex flex-col items-center w-full pb-16"
+  >
+    <div
+      className="flex flex-col w-11/12"
+    >
+      <div
+        className="flex items-end justify-between w-full mb-5"
+      >
+        <TitleSubtitle
+          link="/"
+          moduleName="Increase activation rate"
+          subtitle="Include a helpful message to people who haven't met activation conditions"
+          title="Dynamic email modules"
+          titleLink="/emails/settings/modules"
+        />
+        <ButtonWithIcon
+          variant="primary"
+        >
+          Save changes
+        </ButtonWithIcon>
+      </div>
+      <div
+        className="flex items-start justify-between shadow-md border border-solid border-gray-400 bg-white w-full"
+      >
+        <div
+          className="flex flex-col flex-grow-0 flex-shrink-0 justify-start box-border border-r border-solid border-gray-400 px-8 w-3/5"
+        >
+          <span
+            className="text-base font-bold mt-8 mb-4"
+          >
+            Intro text
+          </span>
+          <TextEditor
+            className="h-24"
+            noTitle={true}
+            onChange={[Function]}
+          />
+          <span
+            className="text-base font-bold mt-12 mb-3"
+          >
+            Select the activation conditions you'd like to help recipients meet
+          </span>
+          <p
+            className="text-sm"
+          >
+            For emails sent from 
+            <strong>
+              Trial Accounts
+            </strong>
+             score profile
+          </p>
+          <div>
+            <h1
+              className="my-8 text-base"
+            >
+              No conditions found.
+            </h1>
+          </div>
+        </div>
+        <div
+          className="flex flex-col flex-1 justify-start box-border px-8"
+        >
+          <span
+            className="text-base font-bold mt-8 mb-4"
+          >
+            Email Preview
+          </span>
+          <p
+            className="text-base mb-4"
+          >
+            Preview how the module will look in an email
+          </p>
+          <p
+            className="text-base mb-6"
+          >
+            Recipients will only see the task text for any conditions they have NOT yet met
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>,
+]
+`;

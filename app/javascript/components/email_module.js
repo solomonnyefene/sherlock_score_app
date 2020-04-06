@@ -1,20 +1,23 @@
-import api from 'api';
-import Button from 'components/button_with_icon';
+import api from '../api';
+import Button from './button_with_icon';
 import Card from './email_module_card';
-import Humanize from 'features/humanize/components/activation_criteria';
+import Humanize from '../features/humanize/components/activation_criteria';
 import React, { useState } from 'react';
-import TextEditor from 'features/emails/components/show/content/text_editor';
+import TextEditor from '../features/emails/components/show/content/text_editor';
 import TitleSubtitle from './title_subtitle';
-import { _css } from 'components/styling';
-import { EmailSettingsHeader } from 'components/email_settings_header';
+import { EmailSettingsHeader } from './email_settings_header';
 import { useQuery, useMutation } from 'react-query';
-import { injectStores } from 'lib/stores';
+import { injectStores } from '../lib/stores';
 
 const stores = {
   scoresStore: 'scoresStore',
 };
 
-const Index = ({ activations = [], onUpdatePreview, scoreProfile }) => {
+export const EmailModule = ({
+  activations = [],
+  onUpdatePreview,
+  scoreProfile,
+}) => {
   const [contents, setContents] = useState({});
   const updateContent = (id) => (content) => {
     setContents((prev) => ({ ...prev, [id]: content }));
@@ -118,7 +121,7 @@ const WithData = ({ id, scoresStore }) => {
   const scoreProfile = scoresStore.scores.getScore(id);
 
   return (
-    <Index
+    <EmailModule
       activations={mappedSteps}
       onUpdatePreview={mutate}
       scoreProfile={scoreProfile.name}

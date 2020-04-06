@@ -17,7 +17,7 @@ import EmailsIndex from 'features/emails/components/index';
 import EmailSignatures from '../components/email_signatures';
 import EmailModules from '../components/email_dynamic_modules';
 import EmailsDetails from 'features/emails/components/show/details';
-import EmailModuleDetail from '../components/email_module_details';
+import EmailModule from '../components/email_module';
 import Score from 'features/score/containers/index';
 import SherlockSettingsAccount from '../components/sherlock_settings_account';
 import SherlockSettingsOwner from '../components/sherlock_settings_owner';
@@ -263,7 +263,7 @@ class Router extends Component {
           exact
           path="/emails/settings/modules/:id"
           render={(props) => (
-            <EmailModuleDetail
+            <EmailModule
               id={props.match.params.id}
               {...routeProps}
               {...props}
