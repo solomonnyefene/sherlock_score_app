@@ -115,7 +115,7 @@ GEM
       safe_yaml (~> 1.0.0)
     crass (1.0.6)
     dalli (2.7.10)
-    database_cleaner (1.8.3)
+    database_cleaner (1.8.4)
     datetime_picker_rails (0.0.7)
       momentjs-rails (>= 2.8.1)
     declarative (0.0.10)
