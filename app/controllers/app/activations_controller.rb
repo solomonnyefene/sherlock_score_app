@@ -46,7 +46,13 @@ module App
     end
 
     def update_params
-      params.permit(:scope, steps: FilterTree::Filter::FILTERS.keys.push(:type))
+      params.permit(
+        :scope,
+        activation_steps_attributes: [
+          :id, :_destroy, filter: FilterTree::Filter::FILTERS.keys.push(:type)
+        ],
+        steps: FilterTree::Filter::FILTERS.keys.push(:type)
+      )
     end
   end
 end

@@ -10,22 +10,22 @@ module FilterTree
     SCOPES = %w[user account].freeze
 
     FILTERS = {
+      account_member: 'FilterTree::AccountMemberFilter',
+      activation_rate: 'FilterTree::ActivationRateFilter',
       and: 'FilterTree::LogicalOperator',
-      or: 'FilterTree::LogicalOperator',
-      xor: 'FilterTree::LogicalOperator',
+      count: 'FilterTree::CountFilter',
       engagement_score: 'FilterTree::EngagementScoreFilter',
-      score: 'FilterTree::ScoreFilter',
-      score_trend: 'FilterTree::ScoreTrendFilter',
       event: 'FilterTree::EventFilter',
-      trait: 'FilterTree::TraitFilter',
+      group_trait: 'FilterTree::GroupTraitFilter',
+      last_active: 'FilterTree::LastActiveFilter',
+      or: 'FilterTree::LogicalOperator',
       # FIXME: trait is known as "property" for legacy reasons:
       property: 'FilterTree::TraitFilter',
+      score: 'FilterTree::ScoreFilter',
+      score_trend: 'FilterTree::ScoreTrendFilter',
       signed_up_at: 'FilterTree::SignedUpAtFilter',
-      last_active: 'FilterTree::LastActiveFilter',
-      group_trait: 'FilterTree::GroupTraitFilter',
-      count: 'FilterTree::CountFilter',
-      activation_rate: 'FilterTree::ActivationRateFilter',
-      account_member: 'FilterTree::AccountMemberFilter'
+      trait: 'FilterTree::TraitFilter',
+      xor: 'FilterTree::LogicalOperator'
     }.freeze
 
     INTERNAL_FILTER_TYPES = %w[account_member].freeze

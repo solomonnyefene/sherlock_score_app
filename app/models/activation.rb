@@ -6,9 +6,11 @@ class Activation < ApplicationRecord
 
   belongs_to :score, touch: true
 
-  has_many :activation_steps
+  has_many :activation_steps, dependent: :destroy
   has_many :alerts, :dependent => :destroy
   has_one :activation_block, dependent: :destroy
+
+  accepts_nested_attributes_for :activation_steps, allow_destroy: true
 
   delegate :product, to: :score
   delegate :account, to: :product
@@ -24,26 +26,46 @@ class Activation < ApplicationRecord
     @step_filters ||= steps.map do |step|
       FilterTree::Filter.from_type(
         **step.deep_symbolize_keys,
-        timezone: product.timezone,
         profile_id: score_id,
-        scope: scope
+        scope: scope,
+        timezone: product.timezone
       )
     end
+  end
+
+  def steps
+    activation_steps.map(&:filter)
+  end
+
+  def steps=(values)
+    return unless values&.respond_to?(:map)
+
+    current_steps_to_remove = activation_steps.map do |step|
+      { id: step.id, _destroy: '1' }
+    end
+
+    new_steps = values.map do |value|
+      return unless value.is_a?(Hash)
+
+      { filter: value }
+    end.compact
+
+    self.activation_steps_attributes = current_steps_to_remove + new_steps
   end
 
   private
 
   def steps_conform_to_spec
-    if !steps.is_a?(Array) || steps.empty? || steps.any? { |s| !s.is_a?(Hash) }
-      errors.add(:base, 'Steps must be a non-empty array of filters')
-    elsif steps.length > MAX_STEPS
-      errors.add(:base, "Steps must be an array with at most #{MAX_STEPS} filters")
+    if activation_steps.length.zero?
+      errors.add(:activation_steps, 'must have at least 1 filter')
+    elsif activation_steps.length > MAX_STEPS
+      errors.add(:activation_steps, "can have at most #{MAX_STEPS} filters")
     else
       step_filters.each do |filter_tree|
         next unless filter_tree.invalid?
 
         filter_tree.errors.full_messages.each do |message|
-          errors.add(:base, message)
+          errors.add(:activation_steps, message)
         end
       end
     end

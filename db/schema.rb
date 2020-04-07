@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_07_001858) do
+ActiveRecord::Schema.define(version: 2020_04_07_233850) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -60,7 +60,7 @@ ActiveRecord::Schema.define(version: 2020_04_07_001858) do
     t.index ["alert_id"], name: "index_action_histories_on_alert_id"
   end
 
-  create_table "activation_blocks", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "activation_blocks", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci", force: :cascade do |t|
     t.json "content"
     t.bigint "activation_id", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -68,7 +68,7 @@ ActiveRecord::Schema.define(version: 2020_04_07_001858) do
     t.index ["activation_id"], name: "index_activation_blocks_on_activation_id"
   end
 
-  create_table "activation_steps", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "activation_steps", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci", force: :cascade do |t|
     t.json "filter"
     t.bigint "activation_id", null: false
     t.json "description"
@@ -80,7 +80,7 @@ ActiveRecord::Schema.define(version: 2020_04_07_001858) do
   create_table "activations", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "score_id"
     t.string "scope", null: false
-    t.json "steps", null: false
+    t.json "steps"
     t.index ["score_id", "scope"], name: "index_activations_on_score_id_and_scope", unique: true
     t.index ["score_id"], name: "index_activations_on_score_id"
   end
@@ -167,7 +167,7 @@ ActiveRecord::Schema.define(version: 2020_04_07_001858) do
     t.index ["user_id"], name: "index_default_scores_on_user_id"
   end
 
-  create_table "email_signatures", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8", force: :cascade do |t|
+  create_table "email_signatures", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.json "content"
     t.datetime "created_at", precision: 6, null: false

@@ -3,78 +3,89 @@ require 'rails_helper'
 RSpec.describe Activation do
   before { fixtures.event('visited site') }
 
-  describe 'associations' do
-    it { expect(subject).to belong_to :score }
-  end
+  it { should belong_to :score }
+  it { should validate_inclusion_of(:scope).in_array %w[user account] }
 
-  describe 'validations' do
-    it { expect(subject).to validate_inclusion_of(:scope).in_array %w[user account] }
+  describe 'when validating steps' do
+    let(:score) { build_stubbed(:score) }
 
-    context 'when validating steps' do
-      let(:score) { create(:score) }
+    subject { build(:activation, **params) }
 
-      subject { Activation.create(params) }
+    describe 'when steps are missing' do
+      let(:params) { { score: score, scope: 'user', steps: nil } }
 
-      context 'when steps are missing' do
-        let(:params) { {score: score, scope: 'user'} }
+      it { should be_invalid }
 
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ['Steps must be a non-empty array of filters']
-        end
+      it 'displays the correct error message' do
+        subject.valid?
+        expect(subject.errors.full_messages)
+          .to eq ['Activation steps must have at least 1 filter']
+      end
+    end
+
+    describe 'when steps is an invalid type' do
+      let(:params) { { score: score, scope: 'user', steps: 'foo' } }
+
+      it { should be_invalid }
+
+      it 'displays the correct error message' do
+        subject.valid?
+        expect(subject.errors.full_messages)
+          .to eq ['Activation steps must have at least 1 filter']
+      end
+    end
+
+    describe 'when steps is an empty array' do
+      let(:params) { { score: score, scope: 'user', steps: [] } }
+
+      it { should be_invalid }
+
+      it 'displays the correct error message' do
+        subject.valid?
+        expect(subject.errors.full_messages)
+          .to eq ['Activation steps must have at least 1 filter']
+      end
+    end
+
+    describe 'when steps has an item with an invalid type' do
+      let(:params) { { score: score, scope: 'user', steps: ['foo'] } }
+
+      it { should be_invalid }
+
+      it 'displays the correct error message' do
+        subject.valid?
+        expect(subject.errors.full_messages)
+          .to eq ['Activation steps must have at least 1 filter']
+      end
+    end
+
+    describe 'when steps has an item with an invalid filter' do
+      let(:params) { { score: score, scope: 'user', steps: [{ type: 'hmm' }] } }
+
+      it { should be_invalid }
+
+      it 'displays the correct error message' do
+        subject.valid?
+        expect(subject.errors[:activation_steps].first)
+          .to start_with('Type must be one of ')
+      end
+    end
+
+    describe 'when there are too many steps' do
+      let(:params) do
+        {
+          score: score,
+          scope: 'user',
+          steps: [{ type: 'event', event: 'visited site' }] * 9
+        }
       end
 
-      context 'when steps is an invalid type' do
-        let(:params) { {score: score, scope: 'user', steps: 'foo'} }
+      it { should be_invalid }
 
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ['Steps must be a non-empty array of filters']
-        end
-      end
-
-      context 'when steps is an empty array' do
-        let(:params) { {score: score, scope: 'user', steps: []} }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ['Steps must be a non-empty array of filters']
-        end
-      end
-
-      context 'when steps has an item with an invalid type' do
-        let(:params) { {score: score, scope: 'user', steps: ['foo']} }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ['Steps must be a non-empty array of filters']
-        end
-      end
-
-      context 'when steps has an item with an invalid filter' do
-        let(:params) { {score: score, scope: 'user', steps: [{type: 'hmm'}]} }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages.first).to start_with 'Type must be one of '
-        end
-      end
-
-      context 'when there are too many steps' do
-        let(:params) { {score: score, scope: 'user', steps: [{type: 'event', event: 'visited site'}] * 9} }
-
-        it 'is invalid' do
-          expect(subject).to be_invalid
-          expect(subject.errors.full_messages).to eq ['Steps must be an array with at most 8 filters']
-        end
-      end
-
-      context 'when steps is valid' do
-        let(:params) { {score: score, scope: 'user', steps: [{type: 'event', event: 'visited site'}]} }
-
-        it 'is invalid' do
-          expect(subject).to be_valid
-        end
+      it 'displays the correct error message' do
+        subject.valid?
+        expect(subject.errors.full_messages)
+          .to eq ['Activation steps can have at most 8 filters']
       end
     end
   end

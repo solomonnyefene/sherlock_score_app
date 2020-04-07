@@ -1,84 +1,137 @@
 require 'rails_helper'
 
 RSpec.describe '/app/scores/:score_id/activations' do
-  let(:json) { Oj.load(response.body, symbol_keys: true) }
-
-  let!(:visited_site) { fixtures.event('visited site', 1) }
+  let!(:activation) do
+    create(:activation, score: score, scope: 'user', steps: [step1, step2])
+  end
   let!(:ran_report) { fixtures.event('ran report', 2) }
-
-  let!(:user) { create(:user, :registered) }
   let!(:score) { create(:score, product: user.products.first) }
+  let!(:user) { create(:user, :registered) }
+  let!(:visited_site) { fixtures.event('visited site', 1) }
+  let(:json) { Oj.load(response.body, symbol_keys: true) }
+  let(:url) { "/app/scores/#{score.id}/activations" }
+  let(:step1) { { type: 'event', event: visited_site.name } }
+  let(:step2) { { type: 'event', event: ran_report.name } }
 
-  let(:step1) { {type: 'event', event: visited_site.name} }
-  let(:step2) { {type: 'event', event: ran_report.name} }
-
-  let!(:activation) { create(:activation, score: score, scope: 'user', steps: [step1, step2]) }
-
-  let(:prefix) { "/app/scores/#{score.id}" }
-
-  context 'when signed in' do
+  describe 'when signed in' do
     before { sign_in(user) }
 
-    context 'index' do
-      it 'renders' do
-        get "#{prefix}/activations"
+    describe 'GET index' do
+      before { get url }
 
+      it 'renders successfully' do
         expect(response.status).to eq 200
-        expect(json).to_not be_empty
-        expect(json[0].keys).to eq %i[id score_id scope steps]
-      end
-    end
-
-    context 'create' do
-      it 'renders' do
-        post "/#{prefix}/activations", params: { scope: 'account', steps: [step1] }
-
-        expect(response.status).to eq 200
-        expect(Activation.find_by(id: json[:id])).to_not be_nil
       end
 
-      context 'when steps are empty' do
-        it 'is a bad request' do
-          post "/#{prefix}/activations", params: { scope: 'account', steps: [] }
+      describe 'the response body' do
+        subject { json }
 
-          expect(response.status).to eq 400
-          expect(json).to eq(status: 400, messages: ['Steps must be a non-empty array of filters'])
-        end
-      end
+        it { should_not be_empty }
 
-      context 'when an activation already exists with the (score_id, scope)' do
-        it 'is a bad request' do
-          post "/#{prefix}/activations", params: { scope: 'user', steps: [step1] }
-
-          expect(response.status).to eq 400
-          expect(json).to eq(status: 400, messages: ['The record is not unique'])
+        it 'has the correct keys' do
+          expect(json[0].keys).to eq %i[id score_id scope steps]
         end
       end
     end
 
-    context 'update' do
-      it 'renders' do
-        put "/#{prefix}/activations/#{activation.id}", params: { steps: [step2] }
+    describe 'POST' do
+      let(:params) { { scope: 'account', steps: [step1] } }
 
+      before { post url, params: params }
+
+      it 'renders successfully' do
         expect(response.status).to eq 200
-        expect(activation.reload.steps.map(&:symbolize_keys)).to eq [step2]
+      end
+
+      describe 'the response keys' do
+        subject { json.keys }
+
+        it { should include :id }
+        it { should include :scope }
+        it { should include :score_id }
+        it { should include :steps }
+      end
+
+      describe 'when steps are empty' do
+        let(:params) { { scope: 'account', steps: [] } }
+
+        it 'renders an error' do
+          expect(response.status).to eq 400
+        end
+
+        it 'returns an error message' do
+          expect(json[:messages])
+            .to eq(['Activation steps must have at least 1 filter'])
+        end
+      end
+
+      describe 'when an activation already exists with the (score_id, scope)' do
+        let(:params) { { scope: 'user', steps: [step1] } }
+
+        it 'renders an error' do
+          expect(response.status).to eq 400
+        end
+
+        it 'returns an error message' do
+          expect(json[:messages]).to eq(['The record is not unique'])
+        end
       end
     end
 
-    context 'delete' do
-      it 'renders' do
-        delete "/#{prefix}/activations/#{activation.id}"
+    describe 'PUT' do
+      before do
+        put "#{url}/#{activation.id}", params: params
+      end
 
+      describe 'replacing existing steps' do
+        let(:params) { { steps: [step2] } }
+
+        it 'renders successfully' do
+          expect(response.status).to eq 200
+        end
+
+        it 'returns the steps' do
+          expect(json[:steps]).to eq([step2])
+        end
+      end
+
+      describe 'updating existing steps' do
+        let(:params) do
+          {
+            activation_steps_attributes: [
+              { id: activation.activation_steps.first.id, _destroy: '1' },
+              { id: activation.activation_steps.last.id, filter: step2 }
+            ]
+          }
+        end
+
+        it 'renders successfully' do
+          expect(response.status).to eq 200
+        end
+
+        it 'returns the steps' do
+          expect(json[:steps]).to eq([step2])
+        end
+      end
+    end
+
+    describe 'DELETE' do
+      before { delete "#{url}/#{activation.id}" }
+
+      it 'renders successfully' do
         expect(response.status).to eq 200
+      end
+
+      it 'deletes the activation' do
         expect { activation.reload }.to raise_error ActiveRecord::RecordNotFound
       end
     end
   end
 
-  context 'when not signed in' do
-    context 'index' do
+  describe 'when not signed in' do
+    describe 'GET index' do
       it 'renders an error' do
-        get "/#{prefix}/activations"
+        get url
 
         expect(response.status).to eq 401
       end
