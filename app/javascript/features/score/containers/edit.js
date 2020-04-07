@@ -28,7 +28,9 @@ const stores = {
 @observer
 class EditContainer extends Component {
   static propTypes = {
+    account: PropTypes.object,
     eventsStore: MobxTypes.observableObject.isRequired,
+    hasAcl: PropTypes.bool.isRequired,
     history: PropTypes.object.isRequired,
     id: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
@@ -177,7 +179,7 @@ class EditContainer extends Component {
   };
 
   render() {
-    const { scoresStore, id, history, product } = this.props;
+    const { account, scoresStore, id, hasAcl, history, product } = this.props;
     const { loading, error } = this.state;
     const score = scoresStore.scores.get(id);
 
@@ -191,11 +193,13 @@ class EditContainer extends Component {
 
     return (
       <Edit
+        account={account}
         error={error}
+        hasAcl={hasAcl}
         loading={loading}
         name={score.name}
         onCancel={this._handleCancel}
-        onChange={attrs => score.set(attrs)}
+        onChange={(attrs) => score.set(attrs)}
         onChangeDefault={this._handleSetDefault}
         onDelete={this._handleDelete}
         onSave={this._handleSave}

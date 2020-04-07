@@ -77,7 +77,16 @@ class Router extends Component {
           exact
           path="/scores/:id/edit"
           render={(props) => (
-            <EditScore id={props.match.params.id} product={product} />
+            <UserContext.Consumer>
+              {({ features }) => (
+                <EditScore
+                  account={account}
+                  hasAcl={Boolean(features.acl)}
+                  id={props.match.params.id}
+                  product={product}
+                />
+              )}
+            </UserContext.Consumer>
           )}
         />
         <Redirect from="/dashboard" to={`/scores/${scoreId}/dashboard`} />
