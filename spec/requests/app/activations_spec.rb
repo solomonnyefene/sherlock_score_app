@@ -28,8 +28,19 @@ RSpec.describe '/app/scores/:score_id/activations' do
 
         it { should_not be_empty }
 
-        it 'has the correct keys' do
-          expect(json[0].keys).to eq %i[id score_id scope steps]
+        describe 'keys' do
+          subject { json[0].keys }
+
+          it { should include :id }
+          it { should include :scope }
+          it { should include :score_id }
+          it { should include :steps }
+        end
+
+        describe '-> steps' do
+          subject { json[0][:steps][0] }
+
+          it { should include({ id: activation.activation_steps.first.id }) }
         end
       end
     end
@@ -91,7 +102,8 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'returns the steps' do
-          expect(json[:steps]).to eq([step2])
+          expect(json[:steps])
+            .to eq([step2.merge(id: activation.activation_steps.last.id + 1)])
         end
       end
 
@@ -110,7 +122,8 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'returns the steps' do
-          expect(json[:steps]).to eq([step2])
+          expect(json[:steps])
+            .to eq([step2.merge(id: activation.activation_steps.last.id)])
         end
       end
     end
