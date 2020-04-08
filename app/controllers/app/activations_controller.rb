@@ -46,16 +46,7 @@ module App
     end
 
     def update_params
-      steps = params.require(:steps)
-
-      # bypass key whitelisting, as the filter trees are nested recursively
-      steps = if steps.any? { |step| !step.is_a?(ActionController::Parameters) }
-                nil
-              else
-                steps.map(&:permit!)
-              end
-
-      params.permit(:scope).merge(steps: steps)
+      params.permit(:scope, steps: FilterTree::Filter::FILTERS.keys.push(:type))
     end
   end
 end
