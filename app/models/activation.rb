@@ -8,7 +8,6 @@ class Activation < ApplicationRecord
 
   has_many :activation_steps, dependent: :destroy
   has_many :alerts, :dependent => :destroy
-  has_one :activation_block, dependent: :destroy
 
   accepts_nested_attributes_for :activation_steps, allow_destroy: true
 

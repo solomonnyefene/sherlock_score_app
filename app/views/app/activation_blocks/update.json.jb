@@ -1,9 +1,0 @@
-{
-  id: @activation.id,
-  steps: @activation.steps.each_with_index.map do |step, index|
-    {
-      content: @activation_block.content[index],
-      filter: step
-    }
-  end
-}
