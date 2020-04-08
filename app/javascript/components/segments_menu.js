@@ -12,10 +12,11 @@ export default ({
   totalCount,
   totalActiveCount,
   hasActivation = false,
-  onAdd = () => {}
+  onAdd = () => {},
+  onDelete = () => {},
 }) => {
   const prioritySegments = segments
-    ? segments.filter(segment => {
+    ? segments.filter((segment) => {
         const hideActivation =
           !hasActivation &&
           (segment.name === 'Activated accounts' ||
@@ -46,17 +47,18 @@ export default ({
       <FilterSection
         filterOptions={prioritySegments}
         sectionTitle={'Priority segments'}
-        onClick={id => onSelectSegment(id)}
+        onClick={(id) => onSelectSegment(id)}
         selectedFilter={selectedSegmentId}
       />
       <FilterSection
         filterOptions={
-          segments ? segments.filter(segment => !segment.default) : []
+          segments ? segments.filter((segment) => !segment.default) : []
         }
         sectionTitle={'Custom segments'}
-        onClick={id => onSelectSegment(id)}
+        onClick={(id) => onSelectSegment(id)}
         selectedFilter={selectedSegmentId}
         onAdd={onAdd}
+        onDelete={onDelete}
       />
     </div>
   );

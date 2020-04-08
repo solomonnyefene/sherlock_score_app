@@ -11,6 +11,7 @@ jest.mock('../../app/javascript/components/card', () => 'Card');
 jest.mock('../../app/javascript/components/configure_profile_button', () => ({
   ConfigureProfileButton: 'ConfigureProfileButton'
 }));
+jest.mock('../../app/javascript/components/dialog', () => 'Dialog');
 jest.mock('../../app/javascript/components/loading', () => 'Loading');
 jest.mock(
   '../../app/javascript/components/menu_dropdown',

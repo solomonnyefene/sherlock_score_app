@@ -5,6 +5,7 @@ import { observer } from 'mobx-react';
 
 import ActivityTable from '../../../../components/activity_table/containers/activity_table';
 import Card from '../../../../components/card';
+import Dialog from '../../../../components/dialog';
 import Dropdown from '../../../../components/menu_dropdown';
 import Edit from '../../../segments/containers/edit/edit';
 import GlobalSearch from '../../../global_search/containers/index';
@@ -33,14 +34,16 @@ export class Index extends React.Component {
     nameSegment: undefined,
     showCreateSegment: false,
     showFilters: false,
-    showUpgradeModal: false
+    showUpgradeModal: false,
+    segmentToDelete: false,
   };
 
   resetState() {
     this.setState({
       nameSegment: undefined,
       showCreateSegment: false,
-      showFilters: false
+      showFilters: false,
+      segmentToDelete: false,
     });
   }
 
@@ -76,7 +79,7 @@ export class Index extends React.Component {
         {
           key: 'delete',
           label: 'Delete',
-          onPress: this.props.onDeleteSegment
+          onPress: this.handleSegmentDelete,
         }
       ];
 
@@ -163,10 +166,17 @@ export class Index extends React.Component {
     this.setState(prevState => ({ menuOpen: !prevState.menuOpen }));
   };
 
+  handleSegmentDelete = (id) => {
+    const { selectedSegmentId } = this.props;
+    const idToDelete = id || selectedSegmentId;
+
+    this.setState({ segmentToDelete: idToDelete });
+  };
+
   renderEdit() {
     const { selectedSegmentId } = this.props;
 
-    const { showFilters, nameSegment } = this.state;
+    const { nameSegment } = this.state;
 
     return (
       <Edit
@@ -192,7 +202,7 @@ export class Index extends React.Component {
   }
 
   renderContent() {
-    const { showFilters, showCreateSegment } = this.state;
+    const { segmentToDelete, showFilters, showCreateSegment } = this.state;
 
     const {
       by,
@@ -200,7 +210,8 @@ export class Index extends React.Component {
       segments,
       selectedSegmentId,
       totalActiveCount,
-      totalCount
+      totalCount,
+      onDeleteSegment,
     } = this.props;
 
     if (!totalActiveCount || !totalCount) {
@@ -217,6 +228,18 @@ export class Index extends React.Component {
 
     return (
       <>
+        <Dialog
+          title="Confirm"
+          message="You sure you want to delete this segment?"
+          opened={segmentToDelete}
+          onConfirm={() => {
+            onDeleteSegment(segmentToDelete);
+            this.setState({ segmentToDelete: false });
+          }}
+          onClose={() => {
+            this.setState({ segmentToDelete: false });
+          }}
+        />
         <ToggleMenu
           menuOpen={this.state.menuOpen}
           toggleMenu={this.toggleMenu}
@@ -264,7 +287,7 @@ export class Index extends React.Component {
       segments,
       selectedSegmentId,
       totalActiveCount,
-      totalCount
+      totalCount,
     } = this.props;
 
     return (
@@ -282,6 +305,7 @@ export class Index extends React.Component {
             <SegmentsMenu
               hasActivation={hasActivation}
               onAdd={this.onAddSegment}
+              onDelete={this.handleSegmentDelete}
               onSelectSegment={this.onSelectSegment}
               scope="users"
               segments={segments}

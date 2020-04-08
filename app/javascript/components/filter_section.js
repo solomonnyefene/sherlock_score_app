@@ -8,7 +8,7 @@ import styles from './filter_section.module.scss';
 
 class FilterSection extends React.Component {
   state = {
-    expanded: true
+    expanded: true,
   };
 
   render() {
@@ -17,7 +17,8 @@ class FilterSection extends React.Component {
       filterOptions,
       selectedFilter,
       onClick,
-      onAdd
+      onAdd,
+      onDelete,
     } = this.props;
     const { expanded } = this.state;
 
@@ -30,6 +31,7 @@ class FilterSection extends React.Component {
             count={count}
             active={id === selectedFilter}
             onClick={onClick}
+            onDelete={onDelete}
           />
         </React.Fragment>
       );
@@ -37,11 +39,11 @@ class FilterSection extends React.Component {
 
     const iconClass = classnames(styles.iconContainer, {
       [styles.hidden]: expanded,
-      [styles.disabled]: filterOptions.length === 0
+      [styles.disabled]: filterOptions.length === 0,
     });
 
     const sectionTitleClass = classnames(styles.sectionTitle, {
-      [styles.disabled]: filterOptions.length === 0
+      [styles.disabled]: filterOptions.length === 0,
     });
 
     return (
@@ -73,13 +75,14 @@ FilterSection.propTypes = {
     PropTypes.shape({
       id: PropTypes.number.isRequired,
       name: PropTypes.string.isRequired,
-      count: PropTypes.number.isRequired
+      count: PropTypes.number.isRequired,
     })
   ),
   sectionTitle: PropTypes.string.isRequired,
   selectedFilter: PropTypes.number,
   onClick: PropTypes.func,
-  onAdd: PropTypes.func
+  onAdd: PropTypes.func,
+  onDelete: PropTypes.func,
 };
 
 export default FilterSection;
