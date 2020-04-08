@@ -70,7 +70,7 @@
     "font-awesome": "^4.7.0",
     "fuse.js": "^5.1.0",
     "identity-obj-proxy": "^3.0.0",
-    "jest": "^25.2.7",
+    "jest": "^25.3.0",
     "jest-fetch-mock": "^3.0.3",
     "jquery": "3.4.1",
     "jquery-ujs": "^1.2.2",
