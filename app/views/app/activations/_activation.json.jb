@@ -3,6 +3,6 @@
   score_id: activation.score_id,
   scope: activation.scope,
   steps: activation.activation_steps.map do |step|
-    step.filter.merge(id: step.id)
+    step.filter.merge(description: step.description, id: step.id)
   end
 }

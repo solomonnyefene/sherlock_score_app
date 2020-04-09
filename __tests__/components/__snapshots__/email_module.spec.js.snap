@@ -15,6 +15,7 @@ Array [
         <TitleSubtitle
           link="/"
           moduleName="Increase activation rate"
+          scoreProfile="Test Profile"
           subtitle="Include a helpful message to people who haven't met activation conditions"
           title="Dynamic email modules"
           titleLink="/emails/settings/modules"
@@ -26,7 +27,7 @@ Array [
         </ButtonWithIcon>
       </div>
       <div
-        className="flex items-start justify-between shadow-md border border-solid border-gray-400 bg-white w-full"
+        className="bg-white shadow-md w-full border border-solid border-gray-400 flex items-start justify-between"
       >
         <div
           className="flex flex-col flex-grow-0 flex-shrink-0 justify-start box-border border-r border-solid border-gray-400 px-8 w-3/5"
@@ -51,7 +52,7 @@ Array [
           >
             For emails sent from 
             <strong>
-              Trial Accounts
+              Test Profile
             </strong>
              score profile
           </p>
@@ -59,7 +60,7 @@ Array [
             <h1
               className="my-8 text-base"
             >
-              No conditions found.
+              No activation steps found.
             </h1>
           </div>
         </div>

@@ -31,7 +31,7 @@ jest.mock('../../app/javascript/lib/stores', () => ({
 }));
 
 const defaultProps = {
-  name: 'Test Profile',
+  scoreName: 'Test Profile',
   steps: [],
 };
 

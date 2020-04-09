@@ -1,1 +1,1 @@
-render partial: 'app/activations/activation', locals: { activation: @activation }
+render 'app/activations/activation', activation: @activation

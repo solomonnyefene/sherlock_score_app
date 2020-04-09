@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Toggle from 'react-toggle';
 import TextEditor from 'features/emails/components/show/content/text_editor';
 
-const Card = ({ title, onContentChange }) => {
+const Card = ({ description, onContentChange, title }) => {
   const [opened, setOpened] = useState(false);
   const handleChange = (content) => onContentChange(content);
 
@@ -15,13 +15,14 @@ const Card = ({ title, onContentChange }) => {
       {opened && (
         <div className="flex flex-col p-6 justify-between border-t border-solid border-gray-400">
           <span className="mb-4 self-start">
-            Show this message if an account had NOT met the activation condition
+            Show this message if an account has NOT met the activation condition
           </span>
           <TextEditor
+            className="h-20"
+            content={description}
+            height="100px"
             noTitle
             onChange={handleChange}
-            height="100px"
-            className="h-20"
           />
         </div>
       )}

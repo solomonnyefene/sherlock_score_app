@@ -2,7 +2,7 @@ import api from '../api';
 import Button from './button_with_icon';
 import Card from './email_module_card';
 import Humanize from '../features/humanize/components/activation_criteria';
-import React, { useState } from 'react';
+import React from 'react';
 import TextEditor from '../features/emails/components/show/content/text_editor';
 import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
@@ -14,13 +14,15 @@ const stores = {
 };
 
 export const EmailModule = ({
-  activations = [],
-  onUpdatePreview,
-  scoreProfile,
+  onUpdatePreview = () => {},
+  scoreName,
+  steps: initialSteps = [],
 }) => {
-  const [contents, setContents] = useState({});
-  const updateContent = (id) => (content) => {
-    setContents((prev) => ({ ...prev, [id]: content }));
+  const [intro, setIntro] = React.useState();
+  let steps = initialSteps;
+  const updateStep = (id) => (content) => {
+    const step = steps.get(id);
+    steps.set(id, { ...step, description: content });
   };
   const updatePreview = () => {
     const emailData = Object.values(contents);
@@ -34,19 +36,20 @@ export const EmailModule = ({
         <div className="flex flex-col w-11/12">
           <div className="flex items-end justify-between w-full mb-5">
             <TitleSubtitle
+              link="/"
+              moduleName="Increase activation rate"
+              scoreProfile={scoreName}
+              subtitle="Include a helpful message to people who haven't met activation conditions"
               title="Dynamic email modules"
               titleLink="/emails/settings/modules"
-              moduleName="Increase activation rate"
-              subtitle="Include a helpful message to people who haven't met activation conditions"
-              link="/"
-              scoreProfile={scoreProfile}
             />
             <Button variant="primary">Save changes</Button>
           </div>
           <div
             className={[
+              'bg-white shadow-md w-full',
+              'border border-solid border-gray-400',
               'flex items-start justify-between',
-              'shadow-md border border-solid border-gray-400 bg-white w-full',
             ].join(' ')}
           >
             <div
@@ -56,32 +59,27 @@ export const EmailModule = ({
               ].join(' ')}
             >
               <span className="text-base font-bold mt-8 mb-4">Intro text</span>
-              <TextEditor
-                className="h-24"
-                noTitle
-                onChange={updateContent('intro')}
-              />
+              <TextEditor className="h-24" noTitle onChange={setIntro} />
               <span className="text-base font-bold mt-12 mb-3">
                 Select the activation conditions you'd like to help recipients
                 meet
               </span>
               <p className="text-sm">
-                For emails sent from <strong>Trial Accounts</strong> score
-                profile
+                For emails sent from <strong>{scoreName}</strong> score profile
               </p>
               <div>
-                {activations.length ? (
-                  activations.map((item) => (
-                    <div className="my-4">
-                      <Card
-                        title={<Humanize value={item} scope={'account'} />}
-                        onContentChange={updateContent(item[item.type])}
-                      />
-                    </div>
-                  ))
-                ) : (
-                  <h1 className="my-8 text-base">No conditions found.</h1>
+                {steps.length === 0 && (
+                  <h1 className="my-8 text-base">No activation steps found.</h1>
                 )}
+                {[...steps.values()].map((step) => (
+                  <div className="my-4">
+                    <Card
+                      description={step.description}
+                      onContentChange={updateStep(step.id)}
+                      title={<Humanize scope={'account'} value={step} />}
+                    />
+                  </div>
+                ))}
               </div>
             </div>
             <div className="flex flex-col flex-1 justify-start box-border px-8">
@@ -104,29 +102,16 @@ export const EmailModule = ({
 };
 
 const WithData = ({ id, scoresStore }) => {
-  const { data = [], status } = useQuery('email_activations', () =>
-    api.get(`/app/scores/${id}/activations`)
+  const { data, status } = useQuery('email_activations', () =>
+    api.get(`/app/scores/${id}/activations/account`)
   );
-
-  const updatePreview = (params) => api.put('/app/product', params);
-  const [mutate] = useMutation(updatePreview);
 
   if (status === 'loading') return null;
 
-  const accountSteps = data.find((item) => item.scope === 'account');
-  const mappedSteps = accountSteps?.steps.map((item, index) => ({
-    ...item,
-    position: index,
-  }));
-  const scoreProfile = scoresStore.scores.getScore(id);
+  const steps = new Map(data.steps.map((step) => [step.id, step]));
+  const { name } = scoresStore.scores.getScore(id);
 
-  return (
-    <EmailModule
-      activations={mappedSteps}
-      onUpdatePreview={mutate}
-      scoreProfile={scoreProfile.name}
-    />
-  );
+  return <EmailModule scoreName={name} steps={steps} />;
 };
 
 export default injectStores(stores)(WithData);
