@@ -13,8 +13,31 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
+// Public: Display the account activation steps for a given score
+//         and provide a way to edit their descriptions.
+//
+// onUpdatePreview - A Function that returns the HTML preview of all the
+//                   steps` current content.
+// save            - A Function that saves the activation and all the
+//                   associated steps.
+// scoreName       - String of the name of the score related to the activation
+//                   we are editing.
+// steps           - Map of the steps associated to the current activation.
+//                   It is keyed on the step ID and the expected format of
+//                   the value is:
+//
+//                   :description - Object in the DraftJS expected format to
+//                                  render the WYSIWYG correctly.
+//                   :id          - String of the ID of the step.
+//                   :type        - String of the type of filter.
+//
+//                   Other keys that are acceptable are listed in
+//                   FilterTree::Filter::FILTERS
+//
+// Returns React.Node
 export const EmailModule = ({
   onUpdatePreview = () => {},
+  save = () => {},
   scoreName,
   steps: initialSteps = [],
 }) => {
@@ -43,7 +66,22 @@ export const EmailModule = ({
               title="Dynamic email modules"
               titleLink="/emails/settings/modules"
             />
-            <Button variant="primary">Save changes</Button>
+            <Button
+              onClick={() =>
+                save({
+                  activation_steps_attributes: [...steps.values()].map(
+                    ({ description, id, ...step }) => ({
+                      description,
+                      id,
+                      filter: step,
+                    })
+                  ),
+                })
+              }
+              variant="primary"
+            >
+              Save changes
+            </Button>
           </div>
           <div
             className={[
@@ -106,12 +144,16 @@ const WithData = ({ id, scoresStore }) => {
     api.get(`/app/scores/${id}/activations/account`)
   );
 
+  const [updateActivation] = useMutation((activation) =>
+    api.put(`/app/activations/${data?.id}`, activation)
+  );
+
   if (status === 'loading') return null;
 
   const steps = new Map(data.steps.map((step) => [step.id, step]));
   const { name } = scoresStore.scores.getScore(id);
 
-  return <EmailModule scoreName={name} steps={steps} />;
+  return <EmailModule save={updateActivation} scoreName={name} steps={steps} />;
 };
 
 export default injectStores(stores)(WithData);

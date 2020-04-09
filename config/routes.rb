@@ -71,6 +71,7 @@ Rails.application.routes.draw do
       resource :owner, only: %i(update)
     end
 
+    resources :activations, only: %i(destroy update)
     resources :email_signatures, only: %i(destroy index update)
     resources :sherlock_users, only: :index
     resources :traits, only: :index

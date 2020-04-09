@@ -21,6 +21,7 @@ Array [
           titleLink="/emails/settings/modules"
         />
         <ButtonWithIcon
+          onClick={[Function]}
           variant="primary"
         >
           Save changes
