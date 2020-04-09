@@ -141,7 +141,7 @@ Rails.application.routes.draw do
       resources :globosearches, only: :show, constraints: { id: %r{[^/]+} }
       resources :previews, only: :index
       resources :segments, only: %i[index create update destroy]
-      resources :activations, only: %i[index create update destroy]
+      resources :activations
       resource :dashboards, only: :show
 
       get '/activity/:id/adoption', to: 'activity#adoption'

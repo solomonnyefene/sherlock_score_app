@@ -1,12 +1,16 @@
 module App
   class ActivationsController < KmAuthenticatedController
     load_and_authorize_resource :score, parent: true
-    load_and_authorize_resource :activation, except: %i(index)
+    load_and_authorize_resource :activation, except: %i(index show)
 
-    after_action :refresh_activation_segments, except: :index
+    after_action :refresh_activation_segments, except: %i(index show)
 
     def index
       @activations = @score.activations
+    end
+
+    def show
+      @activation = @score.activations.find_by(scope: params[:id])
     end
 
     def create

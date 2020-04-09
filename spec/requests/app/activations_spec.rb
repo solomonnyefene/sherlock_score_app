@@ -45,6 +45,29 @@ RSpec.describe '/app/scores/:score_id/activations' do
       end
     end
 
+    describe 'GET show' do
+      before { get "#{url}/user" }
+
+      it 'renders successfully' do
+        expect(response.status).to eq 200
+      end
+
+      describe 'the response body' do
+        subject { json }
+
+        it { should_not be_empty }
+
+        describe 'keys' do
+          subject { json.keys }
+
+          it { should include :id }
+          it { should include :scope }
+          it { should include :score_id }
+          it { should include :steps }
+        end
+      end
+    end
+
     describe 'POST' do
       let(:params) { { scope: 'account', steps: [step1] } }
 
