@@ -62,6 +62,8 @@ class ActivationDetails extends React.Component {
       sort: {
         id: 'activation_rate',
         desc: true,
+        by: 'activation_rate',
+        order: 'desc',
       },
     };
   }
