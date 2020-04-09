@@ -42,12 +42,25 @@ module App
     end
 
     def update_params
+      step_params = [
+        :first_ever,
+        :frequency_occurrence,
+        :frequency_value,
+        :negate,
+        :type,
+        :with_property,
+        date_range: {}
+      ].concat(FilterTree::Filter::FILTERS.keys)
+
       params.permit(
         :scope,
         activation_steps_attributes: [
-          :id, :_destroy, filter: FilterTree::Filter::FILTERS.keys.push(:type)
+          :_destroy,
+          :description,
+          :id,
+          filter: step_params
         ],
-        steps: FilterTree::Filter::FILTERS.keys.push(:type)
+        steps: step_params
       )
     end
   end

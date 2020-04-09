@@ -57,7 +57,7 @@ class Activation < ApplicationRecord
   def steps_conform_to_spec
     if activation_steps.length.zero?
       errors.add(:activation_steps, 'must have at least 1 filter')
-    elsif activation_steps.length > MAX_STEPS
+    elsif activation_steps.length > (id ? MAX_STEPS * 2 : MAX_STEPS)
       errors.add(:activation_steps, "can have at most #{MAX_STEPS} filters")
     else
       step_filters.each do |filter_tree|
