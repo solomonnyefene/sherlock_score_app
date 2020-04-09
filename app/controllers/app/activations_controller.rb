@@ -1,19 +1,15 @@
 module App
   class ActivationsController < KmAuthenticatedController
-    load_resource :score, parent: true
-    load_resource :activation
+    load_and_authorize_resource :score, parent: true
+    load_and_authorize_resource :activation, except: %i(index)
 
     after_action :refresh_activation_segments, except: :index
 
     def index
-      authorize! :read, @score
-
       @activations = @score.activations
     end
 
     def create
-      authorize! :create, @activation
-
       if @activation.invalid?
         render_error(status: 400, messages: @activation.errors.full_messages)
       else
@@ -22,14 +18,10 @@ module App
     end
 
     def update
-      authorize! :update, @activation
-
       @activation.update(update_params)
     end
 
     def destroy
-      authorize! :destroy, @activation
-
       @activation.destroy
     end
 
