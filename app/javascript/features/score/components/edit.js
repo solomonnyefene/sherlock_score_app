@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
+import AccessWarning from 'components/access_warning';
 import AccountActivation from 'features/activation/containers/index/account_activation';
 import Button from 'components/button_with_icon';
 import Dialog from 'components/dialog';
@@ -14,6 +15,7 @@ import PageTitle from 'components/page_title';
 import Tabs from 'components/tabs';
 import UserActivation from 'features/activation/containers/index/user_activation';
 import style from './edit.module.scss';
+import { withUseRole } from 'lib/hooks/useRole';
 
 const CONFIRMATION_MESSAGE =
   'Are you sure you want to delete this scoring profile?';
@@ -87,14 +89,36 @@ class Edit extends Component {
     }
   };
 
+  getSaveButton = () => {
+    const { checkPermission } = this.props;
+
+    const hasPermissions = checkPermission('score:create');
+    const children = (
+      <Button
+        disabled={!hasPermissions}
+        variant="primary"
+        key="edit-score-save"
+        onClick={hasPermissions && this.handleSave}
+      >
+        Save profile
+      </Button>
+    );
+
+    return hasPermissions ? (
+      children
+    ) : (
+      <AccessWarning
+        action="create new score profiles"
+        position="end"
+        children={children}
+      />
+    );
+  };
+
   getHeaderActions = () => {
     const { onCancel, onDelete } = this.props;
 
-    const actions = [
-      <Button variant="primary" key="edit-score-save" onClick={this.handleSave}>
-        Save profile
-      </Button>,
-    ];
+    const actions = [this.getSaveButton()];
 
     if (onCancel) {
       actions.unshift(
@@ -239,4 +263,4 @@ class Edit extends Component {
   }
 }
 
-export default Edit;
+export default withUseRole(Edit);

@@ -1,11 +1,13 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { observer } from 'mobx-react';
 import classnames from 'classnames';
+import PropTypes from 'prop-types';
+import React, { Component } from 'react';
 import { noop } from 'lodash';
+import { observer } from 'mobx-react';
 
+import AccessWarning from 'components/access_warning';
 import Select from 'components/select';
 import styles from 'features/score/components/score_selector.module.scss';
+import { withUseRole } from 'lib/hooks/useRole';
 
 @observer
 class ScoreSelector extends Component {
@@ -17,24 +19,25 @@ class ScoreSelector extends Component {
     currentName: PropTypes.string.isRequired,
     editLink: PropTypes.string.isRequired,
     onNew: PropTypes.func,
-    active: PropTypes.bool
+    active: PropTypes.bool,
   };
 
   static defaultProps = {
     onClickLabel: noop,
     onChange: noop,
     onNew: noop,
-    active: true
+    active: true,
   };
 
   render() {
     const {
-      value,
-      options,
-      onNew,
+      active,
+      checkPermission,
       onChange,
       onClickLabel,
-      active
+      onNew,
+      options,
+      value,
     } = this.props;
 
     if (!options.length) {
@@ -42,19 +45,21 @@ class ScoreSelector extends Component {
     }
 
     const labelClassnames = classnames(styles.selectLabel, {
-      [styles.active]: active
+      [styles.active]: active,
     });
 
     const label = <span className={labelClassnames}>Score Profiles</span>;
+
+    const hasPermissions = checkPermission('score:create');
 
     return (
       <div className={styles.score}>
         <Select
           key="Score Profiles"
-          action="+ New Score Profile"
+          action={<NewScoreOption disabled={!hasPermissions} />}
           value={value}
           options={options}
-          onAction={onNew}
+          onAction={hasPermissions && onNew}
           onChange={onChange}
           dropdownLabel={label}
           containerClass={styles.selectContainer}
@@ -66,4 +71,14 @@ class ScoreSelector extends Component {
   }
 }
 
-export default ScoreSelector;
+const NewScoreOption = ({ disabled }) => {
+  return disabled ? (
+    <AccessWarning action="create new score profiles">
+      <span className="text-gray-600">+ New Score Profile</span>
+    </AccessWarning>
+  ) : (
+    '+ New Score Profile'
+  );
+};
+
+export default withUseRole(ScoreSelector);
