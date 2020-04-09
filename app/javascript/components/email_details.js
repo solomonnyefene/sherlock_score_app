@@ -309,6 +309,8 @@ export const Details = memo(
               onUpdateScore={updateScore}
               progress={state.steps[1].done}
               scope={state.email.alert.scope}
+              scoreId={state.email.alert.score_id}
+              stepData={state.email.alert.custom_filter}
             />
             <EmailSenderRecipient
               isEdit={isEdit}

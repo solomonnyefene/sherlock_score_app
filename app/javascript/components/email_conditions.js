@@ -12,23 +12,34 @@ import {
   SectionTitle,
 } from '../features/actions/components/show/step';
 
+const createSegment = ({ operands, scope, type = 'and' }) => {
+  const segment = {
+    scope,
+    name: '',
+    filter_definition: { type, operands },
+  };
+
+  return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
+};
+
 export const EmailConditions = ({
   isEdit,
   onUpdate,
   onUpdateScore,
   progress = false,
   scope: originalScope,
+  scoreId,
   scores,
+  stepData,
 }) => {
   const scope = originalScope === 'account' ? 'group' : originalScope;
-  const [segment] = React.useState(
-    new Segment(null, { ...DEFAULT_SEGMENT, scope })
-  );
+  const [segment] = React.useState(createSegment({ ...stepData, scope }));
 
   const profiles = scores.items.map((score) => ({
     label: score.name,
     value: score.id,
   }));
+  const selectedProfile = profiles.find(({ value }) => value === scoreId);
 
   const handleUpdate = () => {
     onUpdate({
@@ -58,6 +69,7 @@ export const EmailConditions = ({
             className="max-w-sm"
             onChange={onUpdateScore}
             options={profiles}
+            value={selectedProfile}
           />
         </SectionContent>
       </Section>
