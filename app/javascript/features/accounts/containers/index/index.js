@@ -10,6 +10,7 @@ import { withRouter } from 'react-router-dom';
 import AccountsTable from 'features/accounts/containers/index/accounts_table';
 import ActivityTable from 'components/activity_table/containers/activity_table';
 import Card from 'components/card';
+import Dialog from 'components/dialog';
 import Dropdown from 'components/menu_dropdown';
 import Edit from 'features/segments/containers/edit/edit';
 import GlobalSearch from 'features/global_search/containers/index';
@@ -61,6 +62,7 @@ class Accounts extends React.Component {
       menuOpen: true,
       showCreateSegment: false,
       showFilters: false,
+      segmentToDelete: false,
     };
 
     if (
@@ -139,10 +141,11 @@ class Accounts extends React.Component {
     this.setState({ showFilters: false });
   };
 
-  onDeleteSegment = () => {
+  onDeleteSegment = (id) => {
     const { segmentsStore } = this.props;
+    const segmentId = id || this.selectedSegmentId;
 
-    segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
+    segmentsStore.segments.deleteSegment(segmentId).then(() => {
       track('Account segment deleted');
       this.onSelectSegment(null);
       this.reloadData();
@@ -184,7 +187,7 @@ class Accounts extends React.Component {
       options.unshift({
         key: 'delete',
         label: 'Delete',
-        onPress: this.onDeleteSegment,
+        onPress: this.handleSegmentDelete,
       });
     }
 
@@ -273,8 +276,20 @@ class Accounts extends React.Component {
     return this.props.reload().then(() => this.setState({ loading: false }));
   };
 
+  handleSegmentDelete = (id) => {
+    const idToDelete = id || this.selectedSegmentId;
+
+    this.setState({ segmentToDelete: idToDelete });
+  };
+
   renderContent = () => {
-    const { loading, menuOpen, showCreateSegment, showFilters } = this.state;
+    const {
+      loading,
+      menuOpen,
+      segmentToDelete,
+      showCreateSegment,
+      showFilters,
+    } = this.state;
 
     const {
       lookup,
@@ -326,6 +341,18 @@ class Accounts extends React.Component {
 
     return (
       <>
+        <Dialog
+          title="Confirm"
+          message="You sure you want to delete this segment?"
+          opened={segmentToDelete}
+          onConfirm={() => {
+            this.onDeleteSegment(segmentToDelete);
+            this.setState({ segmentToDelete: false });
+          }}
+          onClose={() => {
+            this.setState({ segmentToDelete: false });
+          }}
+        />
         <ToggleMenu menuOpen={menuOpen} toggleMenu={this.toggleMenu} />
         <SegmentTitle
           actions={this.getActions()}
@@ -392,6 +419,7 @@ class Accounts extends React.Component {
           activationsStore={activationsStore}
           menuOpen={menuOpen}
           onAddSegment={this.onAddSegment}
+          onDelete={this.handleSegmentDelete}
           onSelectSegment={this.onSelectSegment}
           renderContent={this.renderContent}
           segments={segments}
@@ -408,6 +436,7 @@ const SegmentResults = ({
   activationsStore,
   menuOpen,
   onAddSegment,
+  onDelete,
   onSelectSegment,
   renderContent,
   segments,
@@ -425,6 +454,7 @@ const SegmentResults = ({
         <SegmentsMenu
           hasActivation={hasActivation}
           onAdd={onAddSegment}
+          onDelete={onDelete}
           onSelectSegment={onSelectSegment}
           scope="accounts"
           segments={segments}

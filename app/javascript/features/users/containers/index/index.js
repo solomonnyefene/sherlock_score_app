@@ -102,10 +102,11 @@ class Users extends React.Component {
     this.reloadData();
   };
 
-  onDeleteSegment = () => {
+  onDeleteSegment = (id) => {
     const { segmentsStore } = this.props;
+    const segmentId = id || this.selectedSegmentId;
 
-    segmentsStore.segments.deleteSegment(this.selectedSegmentId).then(() => {
+    segmentsStore.segments.deleteSegment(segmentId).then(() => {
       track('User segment deleted');
       this.onSelectSegment(null);
       this.reloadData();

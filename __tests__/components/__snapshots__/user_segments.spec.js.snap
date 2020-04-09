@@ -22,6 +22,7 @@ Array [
       <SegmentsMenu
         hasActivation={false}
         onAdd={[Function]}
+        onDelete={[Function]}
         onSelectSegment={[Function]}
         scope="users"
         segments={
