@@ -316,6 +316,7 @@ export const Details = memo(
               isEdit={isEdit}
               onUpdate={updatePeople}
               progress={state.steps[2].done}
+              stepData={state.email.target.detail}
               to={state.email.alert.scope !== 'user'}
             />
             <Content
