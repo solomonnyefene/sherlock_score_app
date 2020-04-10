@@ -64,8 +64,14 @@ module App
           :id,
           filter: step_params
         ],
+        intro: {},
         steps: step_params
-      )
+      ).tap do |permitted|
+        permitted[:intro] &&
+          permitted[:intro][:blocks].each do |block|
+            block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
+          end
+      end
     end
   end
 end

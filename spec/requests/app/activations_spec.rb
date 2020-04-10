@@ -189,6 +189,35 @@ RSpec.describe '/app/scores/:score_id/activations' do
           ])
         end
       end
+
+      describe 'updating the intro' do
+        let(:intro) do
+          {
+            'blocks' => [
+              {
+                'key' => 'bok04',
+                'text' => 'Updated',
+                'type' => 'unstyled',
+                'depth' => 0,
+                'inlineStyleRanges' => [],
+                'entityRanges' => [],
+                'data' => {}
+              },
+            ],
+            'entityMap' => {}
+          }
+        end
+        let(:params) { { intro: intro } }
+
+        it 'renders successfully' do
+          expect(response.status).to eq 200
+        end
+
+        it 'sets the intro attribute' do
+          expect(json[:intro_html]).to eq %(<p>Updated</p>)
+        end
+
+      end
     end
 
     describe 'DELETE' do

@@ -78,6 +78,7 @@ export const EmailModule = ({
                       filter: step,
                     })
                   ),
+                  intro,
                 })
               }
               variant="primary"
