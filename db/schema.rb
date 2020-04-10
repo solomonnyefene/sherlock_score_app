@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_08_224941) do
+ActiveRecord::Schema.define(version: 2020_04_10_005038) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -73,6 +73,7 @@ ActiveRecord::Schema.define(version: 2020_04_08_224941) do
     t.bigint "score_id"
     t.string "scope", null: false
     t.json "steps"
+    t.json "intro"
     t.index ["score_id", "scope"], name: "index_activations_on_score_id_and_scope", unique: true
     t.index ["score_id"], name: "index_activations_on_score_id"
   end
