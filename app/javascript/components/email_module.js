@@ -16,6 +16,7 @@ const stores = {
 // Public: Display the account activation steps for a given score
 //         and provide a way to edit their descriptions.
 //
+// intro           - An Object representing the raw DraftJS EditorState.
 // onUpdatePreview - A Function that returns the HTML preview of all the
 //                   steps` current content.
 // save            - A Function that saves the activation and all the
@@ -36,12 +37,13 @@ const stores = {
 //
 // Returns React.Node
 export const EmailModule = ({
+  intro: initialIntro,
   onUpdatePreview = () => {},
   save = () => {},
   scoreName,
   steps: initialSteps = [],
 }) => {
-  const [intro, setIntro] = React.useState();
+  const [intro, setIntro] = React.useState(initialIntro);
   let steps = initialSteps;
   const updateStep = (id) => (content) => {
     const step = steps.get(id);
@@ -97,7 +99,12 @@ export const EmailModule = ({
               ].join(' ')}
             >
               <span className="text-base font-bold mt-8 mb-4">Intro text</span>
-              <TextEditor className="h-24" noTitle onChange={setIntro} />
+              <TextEditor
+                content={intro}
+                className="h-24"
+                noTitle
+                onChange={setIntro}
+              />
               <span className="text-base font-bold mt-12 mb-3">
                 Select the activation conditions you'd like to help recipients
                 meet
@@ -140,8 +147,9 @@ export const EmailModule = ({
 };
 
 const WithData = ({ id, scoresStore }) => {
-  const { data, status } = useQuery('email_activations', () =>
-    api.get(`/app/scores/${id}/activations/account`)
+  const { data, status } = useQuery(
+    ['activations', { scope: 'account' }],
+    (key, { scope }) => api.get(`/app/scores/${id}/activations/${scope}`)
   );
 
   const [updateActivation] = useMutation((activation) =>
@@ -153,7 +161,14 @@ const WithData = ({ id, scoresStore }) => {
   const steps = new Map(data.steps.map((step) => [step.id, step]));
   const { name } = scoresStore.scores.getScore(id);
 
-  return <EmailModule save={updateActivation} scoreName={name} steps={steps} />;
+  return (
+    <EmailModule
+      intro={data.intro}
+      save={updateActivation}
+      scoreName={name}
+      steps={steps}
+    />
+  );
 };
 
 export default injectStores(stores)(WithData);
