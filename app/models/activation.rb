@@ -21,6 +21,10 @@ class Activation < ApplicationRecord
   scope :user, -> { where(scope: 'user') }
   scope :account, -> { where(scope: 'account') }
 
+  def intro_html
+    WysiwygFormatter.new(intro).to_html
+  end
+
   def step_filters
     @step_filters ||= steps.map do |step|
       FilterTree::Filter.from_type(

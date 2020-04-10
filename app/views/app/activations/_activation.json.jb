@@ -1,8 +1,13 @@
 {
   id: activation.id,
+  intro: activation.intro,
+  intro_html: activation.intro_html,
   score_id: activation.score_id,
   scope: activation.scope,
   steps: activation.activation_steps.map do |step|
-    step.filter.merge(description: step.description, id: step.id)
+    step.filter.merge(
+      description: step.description,
+      id: step.id
+    )
   end
 }

@@ -9,9 +9,9 @@ RSpec.describe '/app/scores/:score_id/activations' do
   let!(:user) { create(:user, :registered) }
   let!(:visited_site) { fixtures.event('visited site', 1) }
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:url) { "/app/scores/#{score.id}/activations" }
   let(:step1) { { type: 'event', event: visited_site.name } }
   let(:step2) { { type: 'event', event: ran_report.name } }
+  let(:url) { "/app/scores/#{score.id}/activations" }
 
   describe 'when signed in' do
     before { sign_in(user) }
@@ -32,6 +32,8 @@ RSpec.describe '/app/scores/:score_id/activations' do
           subject { json[0].keys }
 
           it { should include :id }
+          it { should include :intro }
+          it { should include :intro_html }
           it { should include :scope }
           it { should include :score_id }
           it { should include :steps }
@@ -61,9 +63,37 @@ RSpec.describe '/app/scores/:score_id/activations' do
           subject { json.keys }
 
           it { should include :id }
+          it { should include :intro }
+          it { should include :intro_html }
           it { should include :scope }
           it { should include :score_id }
           it { should include :steps }
+        end
+      end
+
+      describe 'when the activation has intro text' do
+        let!(:activation) do
+          create(:activation, intro: intro, score: score, scope: 'user', steps: [step1, step2])
+        end
+        let(:intro) do
+          {
+            'blocks' => [
+              {
+                'key' => 'bok04',
+                'text' => 'Intro Text',
+                'type' => 'unstyled',
+                'depth' => 0,
+                'inlineStyleRanges' => [],
+                'entityRanges' => [],
+                'data' => {}
+              },
+            ],
+            'entityMap' => {}
+          }
+        end
+
+        it 'returns the rendered HTML' do
+          expect(json[:intro_html]).to eq %(<p>Intro Text</p>)
         end
       end
     end
@@ -131,7 +161,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
                 description: nil,
                 id: activation.activation_steps.last.id + 1
               )
-            ])
+          ])
         end
       end
 
@@ -156,7 +186,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
                 description: nil,
                 id: activation.activation_steps.last.id
               )
-            ])
+          ])
         end
       end
     end
