@@ -47,10 +47,14 @@ module App
 
     def update_params
       step_params = [
+        :ambit,
+        :comparison_mode,
+        :comparison_string,
         :first_ever,
         :frequency_occurrence,
         :frequency_value,
         :negate,
+        :score_id,
         :type,
         :with_property,
         date_range: {}

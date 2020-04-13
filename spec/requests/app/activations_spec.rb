@@ -73,7 +73,10 @@ RSpec.describe '/app/scores/:score_id/activations' do
 
       describe 'when the activation has intro text' do
         let!(:activation) do
-          create(:activation, intro: intro, score: score, scope: 'user', steps: [step1, step2])
+          create(
+            :activation,
+            intro: intro, score: score, scope: 'user', steps: [step1, step2]
+          )
         end
         let(:intro) do
           {
@@ -86,14 +89,14 @@ RSpec.describe '/app/scores/:score_id/activations' do
                 'inlineStyleRanges' => [],
                 'entityRanges' => [],
                 'data' => {}
-              },
+              }
             ],
             'entityMap' => {}
           }
         end
 
         it 'returns the rendered HTML' do
-          expect(json[:intro_html]).to eq %(<p>Intro Text</p>)
+          expect(json[:intro_html]).to eq '<p>Intro Text</p>'
         end
       end
     end
@@ -124,8 +127,9 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'returns an error message' do
-          expect(json[:messages])
-            .to eq(['Activation steps must have at least 1 filter'])
+          expect(json[:messages]).to eq(
+            ['Activation steps must have at least 1 filter']
+          )
         end
       end
 
@@ -140,12 +144,43 @@ RSpec.describe '/app/scores/:score_id/activations' do
           expect(json[:messages]).to eq(['The record is not unique'])
         end
       end
+
+      describe 'with a Users filter' do
+        let(:params) do
+          {
+            scope: 'account',
+            steps: [
+              {
+                ambit: 'total',
+                comparison_mode: 'equals',
+                comparison_string: '10',
+                score_id: score.id,
+                type: 'count'
+              }
+            ]
+          }
+        end
+
+        it 'renders successfully' do
+          expect(response.status).to eq 200
+        end
+
+        it 'saves the filter' do
+          expect(json[:steps]).to include(
+            a_hash_including(
+              ambit: 'total',
+              comparison_mode: 'equals',
+              comparison_string: '10',
+              description: nil,
+              type: 'count'
+            )
+          )
+        end
+      end
     end
 
     describe 'PUT' do
-      before do
-        put "#{url}/#{activation.id}", params: params
-      end
+      before { put "#{url}/#{activation.id}", params: params }
 
       describe 'replacing existing steps' do
         let(:params) { { steps: [step2] } }
@@ -155,13 +190,13 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'returns the steps' do
-          expect(json[:steps])
-            .to eq([
+          expect(json[:steps]).to eq(
+            [
               step2.merge(
-                description: nil,
-                id: activation.activation_steps.last.id + 1
+                description: nil, id: activation.activation_steps.last.id + 1
               )
-          ])
+            ]
+          )
         end
       end
 
@@ -180,13 +215,13 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'returns the steps' do
-          expect(json[:steps])
-            .to eq([
+          expect(json[:steps]).to eq(
+            [
               step2.merge(
-                description: nil,
-                id: activation.activation_steps.last.id
+                description: nil, id: activation.activation_steps.last.id
               )
-          ])
+            ]
+          )
         end
       end
 
@@ -202,7 +237,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
                 'inlineStyleRanges' => [],
                 'entityRanges' => [],
                 'data' => {}
-              },
+              }
             ],
             'entityMap' => {}
           }
@@ -214,9 +249,8 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'sets the intro attribute' do
-          expect(json[:intro_html]).to eq %(<p>Updated</p>)
+          expect(json[:intro_html]).to eq '<p>Updated</p>'
         end
-
       end
     end
 
