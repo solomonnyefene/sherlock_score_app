@@ -193,7 +193,9 @@ RSpec.describe '/app/scores/:score_id/activations' do
           expect(json[:steps]).to eq(
             [
               step2.merge(
-                description: nil, id: activation.activation_steps.last.id + 1
+                description: nil,
+                description_html: '',
+                id: activation.activation_steps.last.id + 1
               )
             ]
           )
@@ -218,7 +220,9 @@ RSpec.describe '/app/scores/:score_id/activations' do
           expect(json[:steps]).to eq(
             [
               step2.merge(
-                description: nil, id: activation.activation_steps.last.id
+                description: nil,
+                description_html: '',
+                id: activation.activation_steps.last.id
               )
             ]
           )
