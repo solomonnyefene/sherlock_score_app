@@ -22,11 +22,11 @@ class User < ApplicationRecord
 
   has_many :accounts_users
   has_many :accounts, through: :accounts_users
-  has_many :connection_authorizations
+  has_many :connection_authorizations, dependent: :destroy
   has_many :products, through: :accounts
 
-  has_one :default_score
-  has_one :email_signature
+  has_one :default_score, dependent: :destroy
+  has_one :email_signature, dependent: :destroy
 
   validates :email, presence: true
 
