@@ -7,6 +7,7 @@ import Conditions from './email_conditions';
 import Content from './email_content';
 import DropdownButton from '../features/emails/components/index/button';
 import EmailSenderRecipient from './email_sender_recipient';
+import Loading from './loading';
 import PageHeader from './page_header';
 import PageTitle from './page_title';
 import Preview from './email_preview';
@@ -435,7 +436,11 @@ export default ({ history, id, location }) => {
   );
 
   if (isFetching) {
-    return null;
+    return (
+      <div className="flex justify-center flex-1 pt-8">
+        <Loading />
+      </div>
+    );
   }
 
   return (
