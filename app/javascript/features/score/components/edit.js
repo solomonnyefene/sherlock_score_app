@@ -13,6 +13,7 @@ import Notice from 'components/core/notice';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Tabs from 'components/tabs';
+import ScorePermissions from 'components/score_permissions';
 import UserActivation from 'features/activation/containers/index/user_activation';
 import style from './edit.module.scss';
 import { withUseRole } from 'lib/hooks/useRole';
@@ -23,7 +24,9 @@ const CONFIRMATION_MESSAGE =
 @observer
 class Edit extends Component {
   static propTypes = {
+    account: PropTypes.object,
     error: PropTypes.string,
+    hasAcl: PropTypes.bool.isRequired,
     loading: PropTypes.bool,
     name: PropTypes.string,
     onCancel: PropTypes.func,
@@ -190,8 +193,17 @@ class Edit extends Component {
   };
 
   renderTabs = () => {
-    const { score, openActivationTab, registerActivationPersist } = this.props;
+    const {
+      account,
+      checkPermission,
+      hasAcl,
+      score,
+      openActivationTab,
+      registerActivationPersist,
+    } = this.props;
 
+    const hasPermissions = checkPermission('score:permissions');
+    const showMenu = hasPermissions && hasAcl;
     const activeIndex = this.getActiveIndex(openActivationTab);
 
     const tabs = [
@@ -219,6 +231,12 @@ class Edit extends Component {
             registerSave={registerActivationPersist}
           />
         ),
+      },
+      showMenu && {
+        key: 'permissions',
+        name: 'Permissions',
+        render: () => <ScorePermissions account={account} />,
+        side: 'right',
       },
       {
         key: 'filter',
