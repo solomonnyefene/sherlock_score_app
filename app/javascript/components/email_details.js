@@ -14,6 +14,35 @@ import Sidebar from './sidebar';
 import UserAccount from '../features/emails/components/show/user_account';
 import api from '../api';
 
+const getSteps = (state) => [
+  {
+    done: true,
+    name: 'Account or User',
+  },
+  {
+    done: Boolean(state.email.alert.score_id),
+    name: 'Entry conditions',
+  },
+  {
+    done:
+      state.email.alert.score === 'user'
+        ? Boolean(state.email.target.detail.sender_id)
+        : Boolean(state.email.target.detail.recipient_id) &&
+          Boolean(state.email.target.detail.sender_id),
+    name: 'Sender and Recipient',
+  },
+  {
+    done:
+      Boolean(state.email.target.detail.content) &&
+      Boolean(state.email.target.detail.subject),
+    name: 'Content',
+  },
+  {
+    done: true,
+    name: 'Preview and status',
+  },
+];
+
 const initialState = (email) => ({
   disabled: true,
   email: email || {
@@ -38,28 +67,6 @@ const initialState = (email) => ({
       },
     },
   },
-  steps: [
-    {
-      done: true,
-      name: 'Account or User',
-    },
-    {
-      done: false,
-      name: 'Entry conditions',
-    },
-    {
-      done: false,
-      name: 'Sender and Recipient',
-    },
-    {
-      done: false,
-      name: 'Content',
-    },
-    {
-      done: true,
-      name: 'Preview and status',
-    },
-  ],
 });
 
 const reducer = (prevState, action) => {
@@ -80,10 +87,6 @@ const reducer = (prevState, action) => {
       };
     }
     case 'UPDATE_CONDITIONS': {
-      let steps = [...prevState.steps];
-      if (Boolean(prevState.email.alert.score_id)) {
-        steps[1].done = true;
-      }
       return {
         ...prevState,
         email: {
@@ -93,14 +96,9 @@ const reducer = (prevState, action) => {
             custom_filter: action.conditions,
           },
         },
-        steps,
       };
     }
     case 'UPDATE_CONTENT': {
-      let steps = [...prevState.steps];
-      if (Boolean(prevState.email.target.detail.subject)) {
-        steps[3].done = true;
-      }
       return {
         ...prevState,
         email: {
@@ -113,7 +111,6 @@ const reducer = (prevState, action) => {
             },
           },
         },
-        steps,
       };
     }
     case 'UPDATE_NAME': {
@@ -129,14 +126,6 @@ const reducer = (prevState, action) => {
       };
     }
     case 'UPDATE_PEOPLE': {
-      let steps = [...prevState.steps];
-      const otherScope =
-        action.scope === 'recipient_id' ? 'sender_id' : action.scope;
-
-      steps[2].done =
-        prevState.email.alert.scope === 'user' ||
-        Boolean(prevState.email.target.detail[otherScope]);
-
       return {
         ...prevState,
         email: {
@@ -149,17 +138,9 @@ const reducer = (prevState, action) => {
             },
           },
         },
-        steps,
       };
     }
     case 'UPDATE_SCOPE': {
-      let steps = [...prevState.steps];
-      steps[2].done =
-        (action.scope === 'user' &&
-          Boolean(prevState.email.target.detail.sender_id)) ||
-        (action.scope === 'account' &&
-          Boolean(prevState.email.target.detail.recipient_id) &&
-          Boolean(prevState.email.target.detail.sender_id));
       return {
         ...prevState,
         email: {
@@ -172,10 +153,6 @@ const reducer = (prevState, action) => {
       };
     }
     case 'UPDATE_SCORE_ID': {
-      let steps = [...prevState.steps];
-      if (Boolean(prevState.email.alert.custom_filter)) {
-        steps[1].done = true;
-      }
       return {
         ...prevState,
         email: {
@@ -185,15 +162,9 @@ const reducer = (prevState, action) => {
             score_id: action.id,
           },
         },
-        steps,
       };
     }
     case 'UPDATE_SUBJECT': {
-      let steps = [...prevState.steps];
-      steps[3].done =
-        Boolean(prevState.email.target.detail.content) &&
-        Boolean(action.subject.length);
-
       return {
         ...prevState,
         email: {
@@ -206,7 +177,6 @@ const reducer = (prevState, action) => {
             },
           },
         },
-        steps,
       };
     }
   }
@@ -235,7 +205,8 @@ export const Details = memo(
     });
 
     const isLive = isNew;
-    const disabled = Boolean(state.steps.filter((step) => !step.done).length);
+    const steps = getSteps(state);
+    const disabled = steps.some((step) => !step.done);
 
     const updateAction = (action) =>
       dispatch({ type: 'UPDATE_ACTION', action });
@@ -295,7 +266,7 @@ export const Details = memo(
         />
         <div className="flex flex-auto m-8">
           <div className="flex flex-1 pr-4">
-            <Sidebar items={state.steps} />
+            <Sidebar items={steps} />
           </div>
           <div css={{ flex: 3 }}>
             <UserAccount
@@ -307,7 +278,7 @@ export const Details = memo(
               isEdit={isEdit}
               onUpdate={updateConditions}
               onUpdateScore={updateScore}
-              progress={state.steps[1].done}
+              progress={steps[1].done}
               scope={state.email.alert.scope}
               scoreId={state.email.alert.score_id}
               stepData={state.email.alert.custom_filter}
@@ -315,7 +286,7 @@ export const Details = memo(
             <EmailSenderRecipient
               isEdit={isEdit}
               onUpdate={updatePeople}
-              progress={state.steps[2].done}
+              progress={steps[2].done}
               stepData={state.email.target.detail}
               to={state.email.alert.scope !== 'user'}
             />
@@ -327,14 +298,12 @@ export const Details = memo(
               onUpdateAction={updateAction}
               onUpdateContent={updateContent}
               onUpdateSubject={updateSubject}
-              progress={state.steps[3].done}
+              progress={steps[3].done}
             />
             <Preview
               email={state.email}
               isEdit={isEdit}
-              progress={
-                state.steps.filter((step) => !Boolean(step.done)).length === 0
-              }
+              progress={steps.every((step) => Boolean(step.done))}
             />
           </div>
         </div>
