@@ -34,7 +34,7 @@ Array [
           className="flex flex-col flex-grow-0 flex-shrink-0 justify-start box-border border-r border-solid border-gray-400 px-8 w-3/5"
         >
           <span
-            className="text-base font-bold mt-8 mb-4"
+            className="mt-8 mb-4 text-base font-bold"
           >
             Intro text
           </span>
@@ -44,7 +44,7 @@ Array [
             onChange={[Function]}
           />
           <span
-            className="text-base font-bold mt-12 mb-3"
+            className="mt-12 mb-3 text-base font-bold"
           >
             Select the activation conditions you'd like to help recipients meet
           </span>
@@ -66,23 +66,50 @@ Array [
           </div>
         </div>
         <div
-          className="flex flex-col flex-1 justify-start box-border px-8"
+          className="flex flex-col justify-start flex-1 px-8 box-border"
         >
           <span
-            className="text-base font-bold mt-8 mb-4"
+            className="mt-8 mb-4 text-base font-bold"
           >
             Email Preview
           </span>
           <p
-            className="text-base mb-4"
+            className="mb-4 text-base"
           >
             Preview how the module will look in an email
           </p>
           <p
-            className="text-base mb-6"
+            className="mb-6 text-base"
           >
             Recipients will only see the task text for any conditions they have NOT yet met
           </p>
+          <div
+            className="p-4 leading-snug border border-gray-400 border-solid"
+          >
+            <div
+              className="w-full h-3 mb-2 bg-gray-200 rounded"
+            />
+            <div
+              className="w-4/5 h-3 mb-2 bg-gray-200 rounded"
+            />
+            <div
+              className="pl-2 my-4"
+              dangerouslySetInnerHTML={
+                Object {
+                  "__html": undefined,
+                }
+              }
+            />
+            <ul
+              className="pl-8 list-disc"
+            />
+            <div
+              className="w-full h-3 mb-2 bg-gray-200 rounded"
+            />
+            <div
+              className="w-1/3 h-3 mb-2 bg-gray-200 rounded"
+            />
+          </div>
         </div>
       </div>
     </div>

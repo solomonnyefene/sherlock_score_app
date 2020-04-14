@@ -1,6 +1,7 @@
 import api from '../api';
 import Button from './button_with_icon';
 import Card from './email_module_card';
+import debounce from 'lodash/debounce';
 import Humanize from '../features/humanize/components/activation_criteria';
 import React from 'react';
 import TextEditor from '../features/emails/components/show/content/text_editor';
@@ -12,6 +13,17 @@ import { injectStores } from '../lib/stores';
 const stores = {
   scoresStore: 'scoresStore',
 };
+
+const getPayload = (steps, intro) => ({
+  activation_steps_attributes: [...steps.values()].map(
+    ({ description, id, ...step }) => ({
+      description,
+      id,
+      filter: step,
+    })
+  ),
+  intro,
+});
 
 // Public: Display the account activation steps for a given score
 //         and provide a way to edit their descriptions.
@@ -39,20 +51,25 @@ const stores = {
 export const EmailModule = ({
   intro: initialIntro,
   onUpdatePreview = () => {},
+  preview,
   save = () => {},
   scoreName,
-  steps: initialSteps = [],
+  steps: initialSteps,
 }) => {
   const [intro, setIntro] = React.useState(initialIntro);
-  let steps = initialSteps;
+  const [steps, setSteps] = React.useState(initialSteps);
+
+  const handleSave = () => save(getPayload(steps, intro));
   const updateStep = (id) => (content) => {
-    const step = steps.get(id);
-    steps.set(id, { ...step, description: content });
+    const prevSteps = new Map(steps);
+    const step = prevSteps.get(id);
+    prevSteps.set(id, { ...step, description: content });
+    setSteps(prevSteps);
   };
-  const updatePreview = () => {
-    const emailData = Object.values(contents);
-    onUpdatePreview(emailData);
-  };
+
+  React.useEffect(() => {
+    onUpdatePreview(getPayload(steps, intro));
+  }, [onUpdatePreview, steps, intro]);
 
   return (
     <>
@@ -68,21 +85,7 @@ export const EmailModule = ({
               title="Dynamic email modules"
               titleLink="/emails/settings/modules"
             />
-            <Button
-              onClick={() =>
-                save({
-                  activation_steps_attributes: [...steps.values()].map(
-                    ({ description, id, ...step }) => ({
-                      description,
-                      id,
-                      filter: step,
-                    })
-                  ),
-                  intro,
-                })
-              }
-              variant="primary"
-            >
+            <Button onClick={handleSave} variant="primary">
               Save changes
             </Button>
           </div>
@@ -99,14 +102,14 @@ export const EmailModule = ({
                 'box-border border-r border-solid border-gray-400 px-8 w-3/5',
               ].join(' ')}
             >
-              <span className="text-base font-bold mt-8 mb-4">Intro text</span>
+              <span className="mt-8 mb-4 text-base font-bold">Intro text</span>
               <TextEditor
                 content={intro}
                 className="h-24"
                 noTitle
                 onChange={setIntro}
               />
-              <span className="text-base font-bold mt-12 mb-3">
+              <span className="mt-12 mb-3 text-base font-bold">
                 Select the activation conditions you'd like to help recipients
                 meet
               </span>
@@ -128,17 +131,42 @@ export const EmailModule = ({
                 ))}
               </div>
             </div>
-            <div className="flex flex-col flex-1 justify-start box-border px-8">
-              <span className="text-base font-bold mt-8 mb-4">
+            <div className="flex flex-col justify-start flex-1 px-8 box-border">
+              <span className="mt-8 mb-4 text-base font-bold">
                 Email Preview
               </span>
-              <p className="text-base mb-4">
+              <p className="mb-4 text-base">
                 Preview how the module will look in an email
               </p>
-              <p className="text-base mb-6">
+              <p className="mb-6 text-base">
                 Recipients will only see the task text for any conditions they
                 have NOT yet met
               </p>
+              <div className="p-4 leading-snug border border-gray-400 border-solid">
+                <div className="w-full h-3 mb-2 bg-gray-200 rounded" />
+                <div className="w-4/5 h-3 mb-2 bg-gray-200 rounded" />
+                <div
+                  className="pl-2 my-4"
+                  dangerouslySetInnerHTML={{
+                    __html: preview?.intro_html,
+                  }}
+                />
+                <ul className="pl-8 list-disc">
+                  {preview?.steps.map(
+                    ({ description_html }) =>
+                      description_html && (
+                        <li
+                          className="mb-2"
+                          dangerouslySetInnerHTML={{
+                            __html: description_html,
+                          }}
+                        />
+                      )
+                  )}
+                </ul>
+                <div className="w-full h-3 mb-2 bg-gray-200 rounded" />
+                <div className="w-1/3 h-3 mb-2 bg-gray-200 rounded" />
+              </div>
             </div>
           </div>
         </div>
@@ -150,12 +178,17 @@ export const EmailModule = ({
 const WithData = ({ id, scoresStore }) => {
   const { data, status } = useQuery(
     ['activations', { scope: 'account' }],
-    (key, { scope }) => api.get(`/app/scores/${id}/activations/${scope}`)
+    (_key, { scope }) => api.get(`/app/scores/${id}/activations/${scope}`)
   );
 
   const [updateActivation] = useMutation((activation) =>
     api.put(`/app/activations/${data?.id}`, activation)
   );
+
+  const [updatePreview, { data: preview }] = useMutation((activation) =>
+    api.post(`/app/activations/${data?.id}/preview`, activation)
+  );
+  const onUpdatePreview = React.useCallback(debounce(updatePreview, 500), []);
 
   if (status === 'loading') return null;
 
@@ -165,6 +198,8 @@ const WithData = ({ id, scoresStore }) => {
   return (
     <EmailModule
       intro={data.intro}
+      onUpdatePreview={onUpdatePreview}
+      preview={preview}
       save={updateActivation}
       scoreName={name}
       steps={steps}
