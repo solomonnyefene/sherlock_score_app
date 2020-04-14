@@ -244,7 +244,7 @@ class Edit extends Component {
         render: () => <GlobalFilter score={score} />,
         side: 'right',
       },
-    ];
+    ].filter(Boolean);
 
     return <Tabs tabs={tabs} activeIndex={activeIndex} />;
   };
