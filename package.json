@@ -113,7 +113,7 @@
     "sass-loader": "^8.0.2",
     "stylelint": "^13.3.2",
     "stylelint-config-recommended-scss": "^4.2.0",
-    "stylelint-scss": "^3.16.1",
+    "stylelint-scss": "^3.17.0",
     "tailwindcss": "^1.2.0",
     "uglify-js": "3.9.0",
     "uglifyjs-webpack-plugin": "^2.2.0",
