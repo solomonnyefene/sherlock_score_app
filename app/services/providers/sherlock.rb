@@ -14,6 +14,24 @@ module Providers
       self.api_key = api_key
     end
 
+    # Public: Record an event in the Sherlock reporting DB with the supplied
+    #         name and user.
+    #
+    # event_name  - A String of the event name.
+    #
+    # tracking_id - A String representing the ID of the user who triggered
+    #               the event.
+    #
+    # Returns a Faraday::Response
+    def send_event(event_name, tracking_id)
+      post '/v1/events', {
+        api_key: api_key,
+        event: event_name,
+        timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
+        user_id: tracking_id
+      }
+    end
+
     # Public: Update a group in the Sherlock reporting DB with the provided
     #         traits.
     #
