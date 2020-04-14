@@ -12,7 +12,7 @@ import {
   StepBoxHeader,
   Section,
   SectionTitle,
-  SectionContent
+  SectionContent,
 } from 'features/alerts/components/show/step';
 import styles from './preview_status.module.scss';
 import Badge from 'components/badge';
@@ -40,13 +40,13 @@ export default class PreviewStatus extends React.Component {
   state = {
     slackMessage: {},
     isError: false,
-    nonFirstLoad: undefined
+    nonFirstLoad: undefined,
   };
 
   getScope() {
     const {
       alert: { scope },
-      stepData: { trigger }
+      stepData: { trigger },
     } = this.props;
 
     return (
@@ -64,12 +64,12 @@ export default class PreviewStatus extends React.Component {
   getPayloadTrigger(trigger) {
     const base = {
       filter_type: trigger.key,
-      score_id: trigger.scoreProfile.value
+      score_id: trigger.scoreProfile.value,
     };
 
     return {
       ...base,
-      ...Triggers[trigger.key].mapToRequest(trigger)
+      ...Triggers[trigger.key].mapToRequest(trigger),
     };
   }
 
@@ -82,15 +82,15 @@ export default class PreviewStatus extends React.Component {
         value: {
           key: channel,
           slackChannel: { value: slack_channel_id },
-          connectionAuthorizationId: connection_authorization_id
-        }
+          connectionAuthorizationId: connection_authorization_id,
+        },
       },
       frequency: {
-        value: { key: frequency }
+        value: { key: frequency },
       },
       traits: {
-        value: { display }
-      }
+        value: { display },
+      },
     } = stepData;
 
     if (newTraits) {
@@ -108,7 +108,7 @@ export default class PreviewStatus extends React.Component {
       display_traits,
       slack_channel_id,
       connection_authorization_id,
-      ...this.getPayloadTrigger(stepData.trigger.value)
+      ...this.getPayloadTrigger(stepData.trigger.value),
     };
 
     return prePayload;
@@ -119,7 +119,7 @@ export default class PreviewStatus extends React.Component {
 
     return (
       every(stepProgress, { value: true }) &&
-      every(stepData, step => Boolean(step && step.value && step.value.key))
+      every(stepData, (step) => Boolean(step && step.value && step.value.key))
     );
   }
 
@@ -139,24 +139,24 @@ export default class PreviewStatus extends React.Component {
     this.setNonFirstLoad();
 
     if (showPreview) {
-      this.setState(state => ({
+      this.setState((state) => ({
         ...state,
-        isError: false
+        isError: false,
       }));
       const [slackMessage = {}, err] = await to(this.fetchPreview(newTraits));
       const hasError =
         !!err || (slackMessage.status && slackMessage.status === 400);
       if (hasError) {
-        this.setState(state => ({
+        this.setState((state) => ({
           ...state,
-          isError: true
+          isError: true,
         }));
         return;
       }
-      this.setState(state => ({
+      this.setState((state) => ({
         ...state,
         isError: false,
-        slackMessage
+        slackMessage,
       }));
     }
   }
@@ -173,15 +173,15 @@ export default class PreviewStatus extends React.Component {
 
   getCustomTraits() {
     const {
-      traits: { items = [] }
+      traits: { items = [] },
     } = traitsStore;
 
     const scope = this.getScope();
     const scoppedTraits = filter(items, { scope });
 
-    return map(scoppedTraits, trait => ({
+    return map(scoppedTraits, (trait) => ({
       value: `${scope}_trait_${trait.id}`,
-      label: trait.name
+      label: trait.name,
     }));
   }
 
@@ -199,8 +199,8 @@ export default class PreviewStatus extends React.Component {
 
     const {
       traits: {
-        value: { display }
-      }
+        value: { display },
+      },
     } = stepData;
 
     const scope = this.getScope();
@@ -218,15 +218,15 @@ export default class PreviewStatus extends React.Component {
 
   setNonFirstLoad() {
     setTimeout(() => {
-      this.setState(state => ({ ...state, nonFirstLoad: true }));
+      this.setState((state) => ({ ...state, nonFirstLoad: true }));
     }, 400);
   }
 
   handleTraitsUpdate(traits) {
     const {
       stepData: {
-        traits: { value, setValue }
-      }
+        traits: { value, setValue },
+      },
     } = this.props;
 
     const scope = this.getScope();
@@ -235,7 +235,7 @@ export default class PreviewStatus extends React.Component {
 
     setValue({
       ...value,
-      display: newTraits
+      display: newTraits,
     });
     this.loadPreview(newTraits);
   }
@@ -283,7 +283,9 @@ export default class PreviewStatus extends React.Component {
                       isEdit={showEditTraits}
                       traits={traits}
                       displayTraits={displayTraits}
-                      onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                      onChangeTraits={(traits) =>
+                        this.handleTraitsUpdate(traits)
+                      }
                       analyticsTrack={analyticsTrack}
                     />
                   )}

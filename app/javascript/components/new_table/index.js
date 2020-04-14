@@ -23,26 +23,26 @@ export default class Table extends React.Component {
     sortable: PropTypes.bool,
     total: PropTypes.number,
     cleanHeader: PropTypes.bool,
-    borderless: PropTypes.bool
+    borderless: PropTypes.bool,
   };
 
   static defaultProps = {
     onChangeColumnSelection: noop,
     sortable: true,
     cleanHeader: false,
-    borderless: false
+    borderless: false,
   };
 
   state = {
     columns: this.props.columns,
     columnsMapped: false,
-    exportMenu: false
+    exportMenu: false,
   };
 
   componentDidMount() {
     this.setState(
       {
-        columns: this.mapColumns(this.state.columns)
+        columns: this.mapColumns(this.state.columns),
       },
       () => this.setState({ columnsMapped: true })
     );
@@ -53,22 +53,22 @@ export default class Table extends React.Component {
 
     if (prevProps.columns !== columns) {
       this.setState({
-        columns: this.mapColumns(columns)
+        columns: this.mapColumns(columns),
       });
     }
   }
 
   mapColumns(columns) {
     this.setState({ columnsMapped: false });
-    return columns.map(column => ({
+    return columns.map((column) => ({
       ...column,
       Cell: column.render,
       accessor: column.accessor,
-      Header: this.renderHeader(column)
+      Header: this.renderHeader(column),
     }));
   }
 
-  toggleColumns = selectedCol => {
+  toggleColumns = (selectedCol) => {
     const { columns } = this.state;
 
     const cols = columns.map((col, index) => {
@@ -122,7 +122,7 @@ export default class Table extends React.Component {
       return (
         <ColumnSelector
           options={columns}
-          onChange={option => this.toggleColumns(option)}
+          onChange={(option) => this.toggleColumns(option)}
         />
       );
     }
@@ -130,7 +130,7 @@ export default class Table extends React.Component {
     const lists = [
       {
         header: 'Sherlock Traits',
-        options: filter(columns, column => {
+        options: filter(columns, (column) => {
           return (
             column.group === 'sherlock' &&
             column.id !== 'name' &&
@@ -138,28 +138,28 @@ export default class Table extends React.Component {
             column.id !== 'score_change' &&
             column.id !== 'display_name'
           );
-        })
+        }),
       },
       {
         header: 'Custom Traits',
-        options: filter(columns, { group: 'custom' })
-      }
+        options: filter(columns, { group: 'custom' }),
+      },
     ];
 
     return (
       <ColumnSelector
         lists={lists}
-        onChange={option => this.toggleColumns(option)}
+        onChange={(option) => this.toggleColumns(option)}
       />
     );
   };
 
-  exportTable = currentOnly => {
+  exportTable = (currentOnly) => {
     this.setState({ exportMenu: false });
 
     const { columns } = this.state;
     const filteredTable = currentOnly
-      ? columns.filter(col => col.show)
+      ? columns.filter((col) => col.show)
       : columns;
     this.props.exportTable(filteredTable, currentOnly);
   };
@@ -174,7 +174,7 @@ export default class Table extends React.Component {
       exportTable,
       title,
       cleanHeader,
-      borderless
+      borderless,
     } = this.props;
 
     const empty = !loading && !data.length;
@@ -220,19 +220,19 @@ export default class Table extends React.Component {
           getProps={() => ({ className: styles.wrapper })}
           getTableProps={() => ({
             className: classNames(styles.table, {
-              [styles.tableBorderless]: borderless
-            })
+              [styles.tableBorderless]: borderless,
+            }),
           })}
           getTheadProps={() => ({ className: styles.thead })}
           getTheadTrProps={() => ({
             className: classNames({
               [styles.theadTr]: !cleanHeader,
-              [styles.theadTrClean]: cleanHeader
-            })
+              [styles.theadTrClean]: cleanHeader,
+            }),
           })}
           getTheadThProps={(state, rowInfo, column) => {
             const { sorted } = state;
-            const sort = sorted && sorted.find(col => col.id === column.id);
+            const sort = sorted && sorted.find((col) => col.id === column.id);
 
             return {
               className: classNames({
@@ -241,8 +241,8 @@ export default class Table extends React.Component {
                 [styles.centeredTh]: column.centered,
                 [styles.pointer]: state.sortable && column.sortable !== false,
                 [styles.desc]: sort && sort.desc,
-                [styles.asc]: sort && !sort.desc
-              })
+                [styles.asc]: sort && !sort.desc,
+              }),
             };
           }}
           getTbodyProps={() => ({ className: styles.tbody })}
@@ -250,17 +250,17 @@ export default class Table extends React.Component {
           getTrProps={() => ({ className: styles.tr })}
           getThProps={() => ({ className: styles.th })}
           getTdProps={() => ({
-            className: this.props.fixedColumn ? styles.fixedTd : styles.td
+            className: this.props.fixedColumn ? styles.fixedTd : styles.td,
           })}
           getLoadingProps={() => ({
-            className: loading ? styles.loadingActive : styles.loading
+            className: loading ? styles.loadingActive : styles.loading,
           })}
           getNoDataProps={() => ({
             className: classNames({
               [styles.noData]: !empty,
               [styles.noDataActive]: empty,
-              [styles.hideNoData]: hideNoData
-            })
+              [styles.hideNoData]: hideNoData,
+            }),
           })}
           {...this.props}
           data={data}

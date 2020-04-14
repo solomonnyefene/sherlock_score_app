@@ -10,21 +10,21 @@ const CriteriaList = ({
   activationsStore: { activations },
   breakdown,
   scope,
-  score
+  score,
 }) => {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    activations.loadActivations(score.id).then(response => {
-      const { steps } = response.find(item => item.scope === scope);
+    activations.loadActivations(score.id).then((response) => {
+      const { steps } = response.find((item) => item.scope === scope);
       const mappedSteps = toJS(steps).map((item, index) => ({
         percentage: breakdown
           ? percentage(breakdown[`avg_activation_step_${index}`])
           : '-',
         info: {
           filter: item,
-          type: 'activation_criteria'
-        }
+          type: 'activation_criteria',
+        },
       }));
 
       setData(mappedSteps);
@@ -42,14 +42,14 @@ const CriteriaList = ({
   );
 };
 
-const Header = props => (
+const Header = (props) => (
   <Subheading
     css={{
       borderBottomColor: '#ddd',
       borderBottomStyle: 'solid',
       borderBottomWidth: 2,
       marginBottom: '1rem',
-      padding: '1.1rem 0'
+      padding: '1.1rem 0',
     }}
     {...props}
   />

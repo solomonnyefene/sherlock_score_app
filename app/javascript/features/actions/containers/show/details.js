@@ -20,13 +20,13 @@ export default ({ id, history, location }) => {
     })();
   }, [id]);
 
-  const deleteAction = async id => {
+  const deleteAction = async (id) => {
     await api.delete(actionsPath(id));
     const bodyTrack = {
       'Action name': action.name,
       'Delivery type': action.channel,
       'Action type': action.type,
-      Frequency: action.frequency
+      Frequency: action.frequency,
     };
 
     track('Action deleted', bodyTrack);
@@ -37,7 +37,7 @@ export default ({ id, history, location }) => {
     const method = newAction.alert.id ? api.put : api.post;
     const promise = method(actionsPath(newAction.alert.id), newAction);
 
-    return promise.then(res => {
+    return promise.then((res) => {
       if ((res || {}).status && res.status !== 200) {
         throw new Error(res.messages[0]);
       } else if (redirect) {

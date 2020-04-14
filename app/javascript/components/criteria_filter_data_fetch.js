@@ -7,16 +7,16 @@ const Component = ({
   onChangeCriteria,
   scope,
   score,
-  steps = []
+  steps = [],
 }) => {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    activations.loadActivations(score.id).then(response => {
-      const { steps } = response.find(item => item.scope === scope);
+    activations.loadActivations(score.id).then((response) => {
+      const { steps } = response.find((item) => item.scope === scope);
       const mappedSteps = steps.map((item, index) => ({
         ...item,
-        position: index
+        position: index,
       }));
 
       setData(mappedSteps);

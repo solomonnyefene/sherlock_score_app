@@ -12,7 +12,7 @@ import {
   Tooltip,
   CartesianGrid,
   ReferenceLine,
-  ResponsiveContainer
+  ResponsiveContainer,
 } from 'recharts';
 
 import styles from './events_graph_bar.module.scss';
@@ -28,21 +28,21 @@ const LOOKBACK_OPTIONS = [
     name: 'Last 7 days',
     comparer: 'in the last 7 days',
     ago: '7 days ago',
-    key: 7
+    key: 7,
   },
   {
     name: 'Last 30 days',
     comparer: 'in the last 30 days',
     ago: '30 days ago',
-    key: 30
+    key: 30,
   },
   {
     name: 'Last 90 days',
     comparer: 'in the last 90 days',
     ago: '90 days ago',
-    key: 90
+    key: 90,
   },
-  { name: 'Ever', comparer: 'ever', ago: 'ever', key: -1 }
+  { name: 'Ever', comparer: 'ever', ago: 'ever', key: -1 },
 ];
 
 export default class GraphBar extends React.Component {
@@ -50,11 +50,11 @@ export default class GraphBar extends React.Component {
     this.setState({ activeKpi });
   }
 
-  getLookbackText = lookback => {
+  getLookbackText = (lookback) => {
     return find(LOOKBACK_OPTIONS, { key: lookback });
   };
 
-  getTooltipOffset = length => {
+  getTooltipOffset = (length) => {
     if (length <= 7) {
       return 90;
     } else if (length <= 8) {
@@ -83,7 +83,7 @@ export default class GraphBar extends React.Component {
       condition = () => true,
       onClickBar = () => {},
       referenceLineStrokeWidth = 1,
-      tickFormatter = value => value
+      tickFormatter = (value) => value,
     } = this.props;
 
     const tooltipOffset = this.getTooltipOffset(data.length);
@@ -92,7 +92,7 @@ export default class GraphBar extends React.Component {
       ? { top: 5, right: 50, left: 20, bottom: 5 }
       : {};
 
-    const CustomTooltip = props => {
+    const CustomTooltip = (props) => {
       if (!props.payload || !props.payload.length) {
         return null;
       }
@@ -106,9 +106,9 @@ export default class GraphBar extends React.Component {
             adoption_rate_growth,
             group_adoption_rate_growth,
             avg_user_score,
-            avg_group_score
-          }
-        }
+            avg_group_score,
+          },
+        },
       ] = props.payload;
 
       const lookbackText = this.getLookbackText(lookback);
@@ -131,7 +131,7 @@ export default class GraphBar extends React.Component {
           subtitle: `
             of your active ${scope === 'group' ? 'accounts' : scope}
             have done this event ${lookbackText.comparer}.
-          `
+          `,
         },
         {
           data:
@@ -142,8 +142,8 @@ export default class GraphBar extends React.Component {
           subtitle: `Adoption rate increased by ${adoptionRateGrowth} vs ${lookbackText.ago}.`,
           dataClassname: classnames(styles.sectionData, {
             [styles.dataNegative]: adoptionRateGrowthAcessor < 0,
-            [styles.dataPositive]: adoptionRateGrowthAcessor >= 0
-          })
+            [styles.dataPositive]: adoptionRateGrowthAcessor >= 0,
+          }),
         },
         {
           data: (
@@ -162,8 +162,8 @@ export default class GraphBar extends React.Component {
           subtitle: `
             ${scope === 'group' ? 'Accounts' : 'Users'} that did this
             event at least 1 time have an average score of ${avgScore}.
-          `
-        }
+          `,
+        },
       ];
 
       return (
@@ -172,7 +172,7 @@ export default class GraphBar extends React.Component {
             <h5>{`EVENT: ${titleize(name)}`}</h5>
           </div>
           <div className={styles.tooltipContent}>
-            {sections.map(section => (
+            {sections.map((section) => (
               <div key={section.title} className={styles.tooltipSection}>
                 <div className={styles.sectionTitle}>{section.title}</div>
                 <div className={section.dataClassname || styles.sectionData}>
@@ -211,7 +211,7 @@ export default class GraphBar extends React.Component {
                       axisLine={false}
                       tickLine={false}
                       dataKey={xAxisDataAcessor}
-                      tickFormatter={value =>
+                      tickFormatter={(value) =>
                         value.length > 15
                           ? `${value.substring(0, 12)}...`
                           : value
@@ -229,7 +229,7 @@ export default class GraphBar extends React.Component {
                       y={!isNil(baseline) && baseline}
                       label={{
                         position: 'left',
-                        value: baselineLabel || baseline
+                        value: baselineLabel || baseline,
                       }}
                     />
                     <Tooltip
@@ -238,7 +238,7 @@ export default class GraphBar extends React.Component {
                       content={CustomTooltip}
                     />
                     <Bar onClick={onClickBar} dataKey={yAxisDataAcessor}>
-                      {data.map(entry => {
+                      {data.map((entry) => {
                         const item = entry[yAxisDataAcessor];
                         const comparer = (isArray(item) && item[0]) || item;
                         const isNegative =

@@ -20,7 +20,7 @@ const shouldUpdate = (prevProps, props) =>
 
 const stores = {
   segmentsStore: 'segmentsStore',
-  activationsStore: 'activationsStore'
+  activationsStore: 'activationsStore',
 };
 
 @withRouter
@@ -29,7 +29,7 @@ const stores = {
 @observer
 class Users extends React.Component {
   state = {
-    loading: false
+    loading: false,
   };
 
   constructor(props) {
@@ -41,7 +41,7 @@ class Users extends React.Component {
     ) {
       this.props.history.push({
         pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
-        search: `?segment=active`
+        search: `?segment=active`,
       });
     }
   }
@@ -72,14 +72,14 @@ class Users extends React.Component {
     return parseInt(query.segment);
   }
 
-  onSelectSegment = id => {
+  onSelectSegment = (id) => {
     if (this.resetPagination) {
       this.resetPagination();
     }
 
     this.setState({
       showFilters: false,
-      showCreateSegment: false
+      showCreateSegment: false,
     });
 
     let parsedId = id;
@@ -93,11 +93,11 @@ class Users extends React.Component {
 
     this.props.history.push({
       pathname: `/scores/${this.props.scoresStore.currentScoreId}/users`,
-      search: `?segment=${parsedId}`
+      search: `?segment=${parsedId}`,
     });
   };
 
-  onCreateSegment = id => {
+  onCreateSegment = (id) => {
     this.onSelectSegment(id);
     this.reloadData();
   };
@@ -116,7 +116,7 @@ class Users extends React.Component {
   onClickActivationSettings = () => {
     const {
       history,
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     history.push(`/scores/${currentScoreId}/users/activation`);
@@ -125,13 +125,13 @@ class Users extends React.Component {
   onEditClick = () => {
     const {
       history,
-      scoresStore: { currentScoreId }
+      scoresStore: { currentScoreId },
     } = this.props;
 
     return history.push(`/scores/${currentScoreId}/edit`);
   };
 
-  registerResetFn = fn => {
+  registerResetFn = (fn) => {
     this.resetPagination = fn;
   };
 
@@ -152,12 +152,12 @@ class Users extends React.Component {
       activationsStore,
       scoresStore: {
         currentScoreId,
-        currentScore: { name }
-      }
+        currentScore: { name },
+      },
     } = this.props;
 
     const hasActivation = Boolean(
-      find(activationsStore.activations.items, item => item.scope === 'user')
+      find(activationsStore.activations.items, (item) => item.scope === 'user')
     );
 
     return (

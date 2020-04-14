@@ -7,12 +7,12 @@ const Index = ({ history }) => {
   const links = [
     {
       label: 'Owner Assignment',
-      to: `/`
+      to: `/`,
     },
     {
       label: 'Dynamic Email Modules',
-      to: `/`
-    }
+      to: `/`,
+    },
   ];
 
   return (
@@ -22,18 +22,18 @@ const Index = ({ history }) => {
         showNavigation
         links={links}
       />
-      <Wrapper></Wrapper>
+      <Wrapper />
     </>
   );
 };
 
-const Wrapper = props => (
+const Wrapper = (props) => (
   <div
     css={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      width: '100%'
+      width: '100%',
     }}
     {...props}
   />

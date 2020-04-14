@@ -16,7 +16,7 @@ const Component = ({ accountId, scoreId }) => (
     fallback={<p>Unable to load stories. Please try again later</p>}
   >
     <UserContext.Consumer>
-      {user => <StoriesSummary {...{ accountId, scoreId }} user={user} />}
+      {(user) => <StoriesSummary {...{ accountId, scoreId }} user={user} />}
     </UserContext.Consumer>
   </ErrorBoundary>
 );
@@ -35,14 +35,14 @@ const Component = ({ accountId, scoreId }) => (
 const StoriesSummary = ({
   accountId,
   scoreId,
-  user: { features: { stories = false } = {} }
+  user: { features: { stories = false } = {} },
 }) => {
   const [data, setData] = useState({});
   useEffect(() => {
     if (!stories) return;
     API.get(
       `/app/scores/${scoreId}/account_stories/${accountId}`
-    ).then(response => setData(response));
+    ).then((response) => setData(response));
   }, [accountId, scoreId, stories]);
   if (!stories || isEmpty(data)) return null;
   return (
@@ -73,7 +73,7 @@ const StoriesSummary = ({
         scoreChange7d: data.score_change_7d,
         scoreLookback: data.lookback,
         topEvents90Days: data.top_events_90_days,
-        topEventsAllTime: data.top_events_all_time
+        topEventsAllTime: data.top_events_all_time,
       }}
     />
   );
@@ -82,13 +82,13 @@ const StoriesSummary = ({
 class ErrorBoundary extends React.Component {
   state = {
     error: null,
-    hasError: false
+    hasError: false,
   };
 
   static getDerivedStateFromError(error) {
     return {
       error,
-      hasError: true
+      hasError: true,
     };
   }
 

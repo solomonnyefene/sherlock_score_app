@@ -1,6 +1,6 @@
 import React from 'react';
 
-const listWithCommas = steps => {
+const listWithCommas = (steps) => {
   switch (steps.length) {
     case 0:
       return null;
@@ -16,14 +16,14 @@ const listWithCommas = steps => {
       );
     default:
       return [
-        ...steps.slice(0, -1).map(step => (
+        ...steps.slice(0, -1).map((step) => (
           <>
             {step}
             {', '}
           </>
         )),
         ' and ',
-        steps.slice(-1)
+        steps.slice(-1),
       ];
   }
 };
@@ -31,7 +31,7 @@ const listWithCommas = steps => {
 export const Steps = ({ steps = [], parser = listWithCommas }) => (
   <>
     {parser(
-      steps.map(text =>
+      steps.map((text) =>
         text.url ? (
           <a href={text.url}>{text.text}</a>
         ) : (

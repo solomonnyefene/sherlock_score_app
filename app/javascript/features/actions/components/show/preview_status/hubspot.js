@@ -31,7 +31,7 @@ const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
                 css={{
                   borderBottom: '2px solid #dcdcdc',
                   marginBottom: 10,
-                  paddingBottom: 10
+                  paddingBottom: 10,
                 }}
               >
                 <TitleInfo
@@ -60,7 +60,7 @@ const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {
   );
 };
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       display: 'flex',
@@ -69,46 +69,46 @@ const Container = props => (
       backgroundColor: '#ffffff',
       padding: 32,
       width: '100%',
-      boxSizing: 'border-box'
+      boxSizing: 'border-box',
     }}
     {...props}
   />
 );
 
-const Content = props => (
+const Content = (props) => (
   <div
     css={{
       display: 'flex',
-      flexDirection: 'column'
+      flexDirection: 'column',
     }}
     {...props}
   />
 );
 
-const Row = props => (
+const Row = (props) => (
   <div
     css={{
       display: 'grid',
       gridTemplateColumns: '150px 150px',
-      gridColumnGap: 20
+      gridColumnGap: 20,
     }}
     {...props}
   />
 );
 
-const Icon = props => (
+const Icon = (props) => (
   <div
     css={{
       display: 'flex',
       height: '100%',
       alignItems: 'flex-start',
-      marginRight: 10
+      marginRight: 10,
     }}
     {...props}
   />
 );
 
-const Circle = props => (
+const Circle = (props) => (
   <div
     css={{
       display: 'inline-block',
@@ -116,7 +116,7 @@ const Circle = props => (
       height: '20px',
       width: '20px',
       backgroundColor: '#F2E335',
-      marginRight: '5px'
+      marginRight: '5px',
     }}
     {...props}
   />

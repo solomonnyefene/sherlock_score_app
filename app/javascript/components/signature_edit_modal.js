@@ -49,7 +49,10 @@ export const SignatureEditModal = ({
       onRequestClose={onClose}
       overlayClassName="fixed flex justify-center items-center inset-0 bg-black-transparent"
     >
-      <h1 className="text-base font-bold mb-4">Editing {email}'s signature</h1>
+      <h1 className="text-base font-bold mb-4">
+        Editing {email}
+        's signature
+      </h1>
       <TextEditor content={content_raw} noTitle onChange={setContent} />
       <div className="flex items-end justify-end mt-4">
         <Button className="mr-4" onClick={onClose} variant="grey">

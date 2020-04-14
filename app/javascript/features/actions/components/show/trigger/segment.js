@@ -13,12 +13,12 @@ import isValid from 'lib/is_valid';
 import {
   Section,
   SectionContent,
-  SectionTitle
+  SectionTitle,
 } from 'features/alerts/components/show/step';
 import styles from './segment.module.scss';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-export const mapToRequest = trigger => {
+export const mapToRequest = (trigger) => {
   const scope = trigger.segment.scope.value;
   const segment = trigger.segment[scope];
   const triggerObj = {
@@ -30,33 +30,33 @@ export const mapToRequest = trigger => {
         ? null
         : {
             type: segment.filterType.value,
-            operands: segment.operands
-          }
+            operands: segment.operands,
+          },
   };
 
   const schemaValidate = [
     {
       key: 'segment_id',
-      message: 'Please select a segment'
+      message: 'Please select a segment',
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for filter alert',
       validate: (filter = { operands: [] }) =>
-        filter !== null && !filter.operands.length
-    }
+        filter !== null && !filter.operands.length,
+    },
   ];
 
   return isValid(schemaValidate, triggerObj);
 };
 
-export const isDone = trigger => trigger.segment.value;
+export const isDone = (trigger) => trigger.segment.value;
 
 const createSegment = (operands, scope, type) => {
   const segment = {
     scope,
     name: '',
-    filter_definition: { type, operands }
+    filter_definition: { type, operands },
   };
 
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
@@ -66,7 +66,7 @@ const SegmentComponent = ({
   stepData,
   completeStep,
   segmentsStore,
-  scoresStore
+  scoresStore,
 }) => {
   const { segment, scoreProfile } = stepData.value;
   const scope = segment.scope.value;
@@ -83,9 +83,9 @@ const SegmentComponent = ({
     );
   }
 
-  const filterTypeOptions = LIST_TYPES.map(type => ({
+  const filterTypeOptions = LIST_TYPES.map((type) => ({
     ...type,
-    value: type.key
+    value: type.key,
   }));
 
   const onUpdateFilter = () => {
@@ -98,9 +98,9 @@ const SegmentComponent = ({
         ...stepData.value.segment,
         [scope]: {
           ...stepData.value.segment[scope],
-          operands: newOperands
-        }
-      }
+          operands: newOperands,
+        },
+      },
     });
   };
 
@@ -112,13 +112,13 @@ const SegmentComponent = ({
         ...stepData.value.segment,
         [scope]: {
           ...stepData.value.segment[scope],
-          operands: segment.operands ? null : []
-        }
-      }
+          operands: segment.operands ? null : [],
+        },
+      },
     });
   };
 
-  const setSegment = newSegment => {
+  const setSegment = (newSegment) => {
     const newStepData = {
       ...stepData.value,
       key: 'segment',
@@ -126,19 +126,19 @@ const SegmentComponent = ({
         ...newSegment,
         ...stepData.value.segment,
         scope: {
-          value: newSegment.scope === 'account' ? 'group' : newSegment.scope
+          value: newSegment.scope === 'account' ? 'group' : newSegment.scope,
         },
         name: newSegment.name,
         label: newSegment.label,
-        value: newSegment.value
-      }
+        value: newSegment.value,
+      },
     };
 
     stepData.setValue(newStepData);
     completeStep();
   };
 
-  const setFilterType = newType => {
+  const setFilterType = (newType) => {
     stepData.setValue({
       ...stepData.value,
       key: 'segment',
@@ -146,9 +146,9 @@ const SegmentComponent = ({
         ...stepData.value.segment,
         [scope]: {
           ...stepData.value.segment[scope],
-          filterType: newType
-        }
-      }
+          filterType: newType,
+        },
+      },
     });
   };
 
@@ -168,9 +168,9 @@ const SegmentComponent = ({
 
     segmentsStore.segments
       .loadSegments(newScoreProfileId)
-      .then(data =>
+      .then((data) =>
         segments.setValue(
-          data.map(segment =>
+          data.map((segment) =>
             pick(segment, ['id', 'name', 'scope', 'score_id', 'default'])
           )
         )
@@ -180,14 +180,14 @@ const SegmentComponent = ({
     scoreProfile,
     segments,
     segmentsStore.segments,
-    stepData.value
+    stepData.value,
   ]);
 
-  const filteredSegments = segments.value.map(segment => ({
+  const filteredSegments = segments.value.map((segment) => ({
     ...segment,
     value: segment.id,
     label: segment.name,
-    group: `${capitalize(segment.scope)} segments`
+    group: `${capitalize(segment.scope)} segments`,
   }));
 
   if (segment && segment.value && !segment.label && scoreProfile) {
@@ -208,12 +208,12 @@ const SegmentComponent = ({
   const options = [
     {
       label: 'User segments',
-      options: filteredSegments.filter(({ scope }) => scope === 'user')
+      options: filteredSegments.filter(({ scope }) => scope === 'user'),
     },
     {
       label: 'Account segments',
-      options: filteredSegments.filter(({ scope }) => scope === 'account')
-    }
+      options: filteredSegments.filter(({ scope }) => scope === 'account'),
+    },
   ];
 
   if (!scoreProfile) {
@@ -272,7 +272,7 @@ const SegmentComponent = ({
 
 const stores = {
   segmentsStore: 'segmentsStore',
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 export default injectStores(stores)(SegmentComponent);

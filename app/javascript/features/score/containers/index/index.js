@@ -40,7 +40,7 @@ export default () => {
         empty={$loading}
         scores={$scores}
         scope={$scope}
-        setScope={_score => {
+        setScope={(_score) => {
           setLoading(() => true);
           setScores(() => window.Score.scores);
           setScope(() => _score);

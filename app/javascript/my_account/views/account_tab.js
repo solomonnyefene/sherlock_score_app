@@ -22,7 +22,7 @@ const AccountTab = ({ product, subscription, account }) => {
     <div className={styles.category}>
       <h2 className={styles.header}>{category}</h2>
       <ul>
-        {fields.map(field => (
+        {fields.map((field) => (
           <Field {...field} />
         ))}
       </ul>
@@ -77,38 +77,38 @@ const AccountTab = ({ product, subscription, account }) => {
       field: 'Team name',
       value: $name,
       isEditable: true,
-      onSave: name => updateProduct({ name })
+      onSave: (name) => updateProduct({ name }),
     },
     {
       key: 'owner',
       field: 'Account owners',
-      value: product.get('owners').join(', ')
+      value: product.get('owners').join(', '),
     },
     {
       key: 'created_at',
       field: 'Sign up date',
-      value: moment(product.get('created_at')).format('ll')
-    }
+      value: moment(product.get('created_at')).format('ll'),
+    },
   ];
 
   const usageFields = [
     {
       key: 'plan',
       field: 'Current plan',
-      value: renderPlanInfo()
+      value: renderPlanInfo(),
     },
     {
       key: 'mau',
       field: 'Monthly active users',
       value: `${numeric(account.data.usage.monthly_active_users)} of ${numeric(
         account.data.usage.monthly_active_users_allowed
-      )}`
+      )}`,
     },
     {
       key: 'apiKey',
       field: 'API Key',
-      value: product.get('km_key') || 'none'
-    }
+      value: product.get('km_key') || 'none',
+    },
   ];
 
   return (
@@ -120,14 +120,14 @@ const AccountTab = ({ product, subscription, account }) => {
   );
 };
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       background: '#ffffff',
       border: '1px solid #dddddd',
       borderRadius: '5px',
       margin: '25px',
-      padding: '20px 50px 50px'
+      padding: '20px 50px 50px',
     }}
     {...props}
   />
@@ -143,12 +143,12 @@ AccountTab.propTypes = {
     seats: PropTypes.number.isRequired,
     seats_allowed: PropTypes.number.isRequired,
     custom_segments: PropTypes.number.isRequired,
-    custom_segments_allowed: PropTypes.number.isRequired
-  }).isRequired
+    custom_segments_allowed: PropTypes.number.isRequired,
+  }).isRequired,
 };
 
 export default lookup({
   id: 'account',
   loader: 'Loading...',
-  path: ({ product }) => `/products/${product.id}/usage`
+  path: ({ product }) => `/products/${product.id}/usage`,
 })(AccountTab);

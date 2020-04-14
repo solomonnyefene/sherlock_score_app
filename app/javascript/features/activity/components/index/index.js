@@ -12,7 +12,7 @@ import lookup from 'decorators/simple_lookup';
 const GROUP = 'group';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 const path = ({ scoresStore, lookback, eventsScope }) => {
@@ -27,14 +27,15 @@ const shouldUpdate = (prevProps, props) =>
   prevProps.eventsScope !== props.eventsScope ||
   prevProps.lookback !== props.lookback;
 
+export default
 @injectStores(stores)
 @lookup({ path, shouldUpdate })
 @observer
-export default class ActivityIndexComponent extends React.Component {
+class ActivityIndexComponent extends React.Component {
   static propTypes = {
     lookup: PropTypes.object,
     lookback: PropTypes.number,
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   getColumns() {
@@ -42,8 +43,8 @@ export default class ActivityIndexComponent extends React.Component {
       scope,
       lookbackText,
       scoresStore: {
-        currentScore: { id: scoreId }
-      }
+        currentScore: { id: scoreId },
+      },
     } = this.props;
 
     const adoptionRateAcessor =
@@ -64,7 +65,7 @@ export default class ActivityIndexComponent extends React.Component {
             {titleize(name)}
           </Link>
         ),
-        accessor: row => row.name
+        accessor: (row) => row.name,
       },
       {
         id: 'adoption_rate',
@@ -75,7 +76,7 @@ export default class ActivityIndexComponent extends React.Component {
             <NumberCell value={value ? percentage(value / 100) : 0} />
           </div>
         ),
-        accessor: row => row[adoptionRateAcessor]
+        accessor: (row) => row[adoptionRateAcessor],
       },
       {
         id: 'adoption_rate_growth',
@@ -87,28 +88,28 @@ export default class ActivityIndexComponent extends React.Component {
             <div
               style={{
                 fontWeight: 'bold',
-                color: value < 0 ? '#E6455A' : '#5ec29f'
+                color: value < 0 ? '#E6455A' : '#5ec29f',
               }}
             >
               {value > 0 ? `+${finalValue}` : finalValue}
             </div>
           );
         },
-        accessor: row => row[adoptionRateGrowthAcessor]
+        accessor: (row) => row[adoptionRateGrowthAcessor],
       },
       {
         id: 'total_users',
         name: 'Users',
         show: scope === 'users',
         render: ({ value }) => <NumberCell value={numeric(value)} />,
-        accessor: row => row.total_users
+        accessor: (row) => row.total_users,
       },
       {
         id: `total_groups`,
         name: 'Accounts',
         show: scope === 'group',
         render: ({ value }) => <NumberCell value={numeric(value)} />,
-        accessor: row => row.total_groups
+        accessor: (row) => row.total_groups,
       },
       {
         id: 'total_events',
@@ -116,7 +117,7 @@ export default class ActivityIndexComponent extends React.Component {
         render: ({ value }) => (
           <NumberCell value={value ? numeric(value) : null} />
         ),
-        accessor: row => row.total_events
+        accessor: (row) => row.total_events,
       },
       {
         id: 'avg_times_per_user',
@@ -126,7 +127,7 @@ export default class ActivityIndexComponent extends React.Component {
         render: ({ value }) => (
           <NumberCell value={value ? numeric(round(value, 1)) : null} />
         ),
-        accessor: row => row.avg_times_per_user
+        accessor: (row) => row.avg_times_per_user,
       },
       {
         id: 'avg_times_per_group',
@@ -136,7 +137,7 @@ export default class ActivityIndexComponent extends React.Component {
         render: ({ value }) => (
           <NumberCell value={value ? numeric(round(value, 1)) : null} />
         ),
-        accessor: row => row.avg_times_per_group
+        accessor: (row) => row.avg_times_per_group,
       },
       {
         id: 'score',
@@ -144,8 +145,9 @@ export default class ActivityIndexComponent extends React.Component {
         render: ({ value }) => (
           <Donut value={value ? round(value * 100, 1) : 0} />
         ),
-        accessor: row => row[`avg_${scope === 'users' ? 'user' : scope}_score`]
-      }
+        accessor: (row) =>
+          row[`avg_${scope === 'users' ? 'user' : scope}_score`],
+      },
     ];
   }
 
@@ -175,8 +177,8 @@ export default class ActivityIndexComponent extends React.Component {
           defaultSorted={[
             {
               id: 'adoption_rate',
-              desc: true
-            }
+              desc: true,
+            },
           ]}
         />
       </React.Fragment>

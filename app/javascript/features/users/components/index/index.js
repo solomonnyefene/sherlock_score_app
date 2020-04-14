@@ -47,9 +47,9 @@ export class Index extends React.Component {
     });
   }
 
-  onChangeName = value => {
+  onChangeName = (value) => {
     this.setState({
-      nameSegment: value
+      nameSegment: value,
     });
   };
 
@@ -80,7 +80,7 @@ export class Index extends React.Component {
           key: 'delete',
           label: 'Delete',
           onPress: this.handleSegmentDelete,
-        }
+        },
       ];
 
       actions.push(<Dropdown openLeft key="dropdown" options={options} />);
@@ -94,7 +94,7 @@ export class Index extends React.Component {
 
     return [
       <GlobalSearch key="users-global-search" product={product} />,
-      <ConfigureProfileButton />
+      <ConfigureProfileButton />,
     ];
   };
 
@@ -117,7 +117,7 @@ export class Index extends React.Component {
     }
   };
 
-  onSelectSegment = id => {
+  onSelectSegment = (id) => {
     const { onSelectSegment } = this.props;
 
     this.resetState();
@@ -131,7 +131,7 @@ export class Index extends React.Component {
     const { onSelectSegment, segments } = this.props;
 
     this.setState({
-      showCreateSegment: true
+      showCreateSegment: true,
     });
 
     if (isFunction(onSelectSegment)) {
@@ -144,7 +144,7 @@ export class Index extends React.Component {
     const { showCreateSegment } = this.state;
 
     track(`User segment ${showCreateSegment ? 'created' : 'saved'}`, {
-      'Segment name': name
+      'Segment name': name,
     });
 
     this.resetState();
@@ -159,11 +159,11 @@ export class Index extends React.Component {
   };
 
   onShowFiltersClick = () => {
-    this.setState(prevState => ({ showFilters: !prevState.showFilters }));
+    this.setState((prevState) => ({ showFilters: !prevState.showFilters }));
   };
 
   toggleMenu = () => {
-    this.setState(prevState => ({ menuOpen: !prevState.menuOpen }));
+    this.setState((prevState) => ({ menuOpen: !prevState.menuOpen }));
   };
 
   handleSegmentDelete = (id) => {

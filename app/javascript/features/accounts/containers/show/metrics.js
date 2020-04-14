@@ -16,7 +16,7 @@ import { track } from 'util/track';
 import { round } from 'util/format';
 import {
   accountAdoptionsPath,
-  accountFrequenciesPath
+  accountFrequenciesPath,
 } from 'features/accounts/routes/helpers';
 import ScoresStore from 'features/score/stores/stores';
 
@@ -27,24 +27,24 @@ const LOOKBACK_OPTIONS = [
     ago: 'yesterday',
     short: 'yesterday',
     score: 'Daily',
-    key: 1
+    key: 1,
   },
   {
     name: 'Last 7 days',
     ago: '7 days ago',
     short: '7-days',
     score: 'Weekly',
-    key: 7
+    key: 7,
   },
   {
     name: 'Last 30 days',
     ago: '30 days ago',
     short: '30-days',
     score: 'Monthly',
-    key: 30
+    key: 30,
   },
   { name: 'Last 60 days', ago: '60 days ago', short: '60-days', key: 60 },
-  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 }
+  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 },
 ];
 
 export default ({
@@ -53,7 +53,7 @@ export default ({
   currentFrequency = {},
   scoreOverTime = [],
   setLookback = () => {},
-  lookback
+  lookback,
 }) => {
   const firstUpdate = useRef(true);
 
@@ -65,7 +65,7 @@ export default ({
 
   const [request, setRequest] = useState({
     url: null,
-    callback: null
+    callback: null,
   });
 
   useEffect(() => {
@@ -107,12 +107,10 @@ export default ({
   }, [id, lookback]);
 
   const buildGraph = ({ title, data, dataKey, domain }) => {
-    const mapData = data =>
-      map(data, item => ({
+    const mapData = (data) =>
+      map(data, (item) => ({
         ...item,
-        date: moment()
-          .subtract(item.days_ago, 'days')
-          .format('ll')
+        date: moment().subtract(item.days_ago, 'days').format('ll'),
       }));
 
     const mappedData = mapData(data);
@@ -165,7 +163,7 @@ export default ({
 
     const {
       name: scoreLookbackName,
-      score: scoreLookbackRelative
+      score: scoreLookbackRelative,
     } = scoreLookback;
 
     const currentScore = lastScore ? lastScore.score : 0;
@@ -202,7 +200,7 @@ export default ({
             scoreOverTime={scoreOverTime}
             onChangeLookback={setLookback}
           />
-        )
+        ),
       },
       {
         key: 'adoption',
@@ -220,7 +218,7 @@ export default ({
               callback: ({ over_time }) => {
                 setAdoptionRate(over_time);
                 setAdoptionRateFetched(true);
-              }
+              },
             });
           }
         },
@@ -229,8 +227,8 @@ export default ({
             data: adoptionRate,
             dataKey: 'adoption_rate',
             title: 'Adoption Rate',
-            domain: [0, 100]
-          })
+            domain: [0, 100],
+          }),
       },
       {
         key: 'frequency',
@@ -248,7 +246,7 @@ export default ({
               callback: ({ over_time }) => {
                 setFrequency(over_time);
                 setFrequencyFetched(true);
-              }
+              },
             });
           }
         },
@@ -257,8 +255,8 @@ export default ({
             data: frequency,
             dataKey: 'days_active',
             title: 'Frequency',
-            domain: [0, storeScore.lookback]
-          })
+            domain: [0, storeScore.lookback],
+          }),
       },
       {
         key: 'activeUsers',
@@ -273,9 +271,9 @@ export default ({
             data: activeUsers,
             dataKey: 'active_users',
             title: 'Active users',
-            domain: activeUsersDomain
-          })
-      }
+            domain: activeUsersDomain,
+          }),
+      },
     ];
   };
 

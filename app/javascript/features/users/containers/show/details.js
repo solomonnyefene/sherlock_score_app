@@ -38,15 +38,15 @@ export default
 class UserDetails extends Component {
   static propTypes = {
     lookup: PropTypes.object,
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   static defaultProps = {
-    lookup: {}
+    lookup: {},
   };
 
   state = {
-    lookback: 7
+    lookback: 7,
   };
 
   componentDidMount() {
@@ -62,7 +62,7 @@ class UserDetails extends Component {
 
     return [
       <GlobalSearch key="user-global-search" product={product} />,
-      <ConfigureProfileButton />
+      <ConfigureProfileButton />,
     ];
   };
 
@@ -70,7 +70,7 @@ class UserDetails extends Component {
     const { id, scoresStore } = this.props;
     const {
       currentScoreId: scoreId,
-      currentScore: { lookback, name: scoreName }
+      currentScore: { lookback, name: scoreName },
     } = scoresStore;
 
     const {
@@ -92,7 +92,7 @@ class UserDetails extends Component {
       segments,
       status,
       tracking_id,
-      traits
+      traits,
     } = this.props.lookup;
 
     if (status && status === 404) {

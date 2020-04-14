@@ -20,7 +20,7 @@ const GENERAL_ERROR = 'There was a problem updating your score.';
 const stores = {
   eventsStore: 'eventsStore',
   scoresStore: 'scoresStore',
-  traitsStore: 'traitsStore'
+  traitsStore: 'traitsStore',
 };
 
 @withRouter
@@ -35,13 +35,13 @@ class EditContainer extends Component {
     id: PropTypes.string.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
-    traitsStore: MobxTypes.observableObject.isRequired
+    traitsStore: MobxTypes.observableObject.isRequired,
   };
 
   state = {
     activationPersistance: {},
     error: null,
-    loading: false
+    loading: false,
   };
 
   componentDidMount() {
@@ -57,12 +57,12 @@ class EditContainer extends Component {
   _load(fn, onSuccess = noop) {
     this.setState({ loading: true, error: null }, () => {
       fn()
-        .then(response => {
+        .then((response) => {
           this.setState({ loading: false, error: null }, () =>
             onSuccess(response)
           );
         })
-        .catch(message => {
+        .catch((message) => {
           this.setState({ loading: false, error: message });
         });
     });
@@ -72,21 +72,21 @@ class EditContainer extends Component {
     this.setState(({ activationPersistance }) => ({
       activationPersistance: {
         ...activationPersistance,
-        [key]: fn
-      }
+        [key]: fn,
+      },
     }));
   };
 
   _handleCancel = () => {
-    this._handleChange(score => score.load());
+    this._handleChange((score) => score.load());
   };
 
   _handleDelete = () => {
     const { scoresStore, history } = this.props;
 
-    this._handleChange(score => {
+    this._handleChange((score) => {
       const anotherScore = scoresStore.scores.items.find(
-        item => item.id !== score.id
+        (item) => item.id !== score.id
       );
 
       if (anotherScore) {
@@ -106,14 +106,14 @@ class EditContainer extends Component {
 
     const promises = [];
 
-    forOwn(activationPersistance, fn => {
+    forOwn(activationPersistance, (fn) => {
       if (isFunction(fn)) {
         promises.push(fn());
       }
     });
 
     return Promise.all(promises).then(() => {
-      this._handleChange(score => {
+      this._handleChange((score) => {
         score.cullUnweighted();
 
         if (score.isValid) {
@@ -122,7 +122,7 @@ class EditContainer extends Component {
             config: score.config,
             filter: score.globalFilter
               ? score.globalFilter.toObject
-              : score.filter
+              : score.filter,
           });
         } else {
           return Promise.reject(score.errorMessage);
@@ -131,7 +131,7 @@ class EditContainer extends Component {
     });
   };
 
-  _handleChange = callback => {
+  _handleChange = (callback) => {
     const { history, scoresStore, id } = this.props;
     const score = scoresStore.scores.get(id);
 
@@ -154,7 +154,7 @@ class EditContainer extends Component {
 
     this._handleChange(({ id }) =>
       api.patch(scoresPath(id), { default: true }).then(() =>
-        each(scoresStore.scores.items, score => {
+        each(scoresStore.scores.items, (score) => {
           const isDefault = score.id === id;
           const windowScore = find(window.Score.scores, { id: score.id });
 
@@ -163,7 +163,7 @@ class EditContainer extends Component {
 
           if (isDefault) {
             track('Default profile selected', {
-              'Score name': score.name
+              'Score name': score.name,
             });
           }
         })
@@ -171,10 +171,10 @@ class EditContainer extends Component {
     );
   };
 
-  _handleError = errorMessage => {
+  _handleError = (errorMessage) => {
     this.setState({
       loading: false,
-      error: errorMessage || GENERAL_ERROR
+      error: errorMessage || GENERAL_ERROR,
     });
   };
 
@@ -188,7 +188,7 @@ class EditContainer extends Component {
     }
 
     const {
-      location: { state: { openActivationTab = null } = {} }
+      location: { state: { openActivationTab = null } = {} },
     } = history;
 
     return (

@@ -3,7 +3,7 @@ export default (schemaError, objToValid) => {
     throw new Error('is not object');
   }
 
-  const itemError = schemaError.find(item =>
+  const itemError = schemaError.find((item) =>
     item.validate
       ? item.validate(objToValid[item.key])
       : objToValid[item.key] === undefined

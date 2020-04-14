@@ -246,9 +246,9 @@ const CloseIcon = () => (
 const Overage = ({ count, seatCount }) => (
   <Body>
     Your plan has {seatCount} seats included. Adding the following users will
-    require {count} additional seat{count > 1 && 's'} at{' '}
-    <strong>$35/mo/seat</strong>, totaling ${count * 35}/mo extra. The extra
-    amount will be pro-rated onto your current invoice.
+    require {count} additional seat
+    {count > 1 && 's'} at <strong>$35/mo/seat</strong>, totaling ${count * 35}
+    /mo extra. The extra amount will be pro-rated onto your current invoice.
   </Body>
 );
 

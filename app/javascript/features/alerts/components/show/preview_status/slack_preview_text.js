@@ -9,12 +9,12 @@ import styles from './slack_preview.module.scss';
 
 export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
   const [state, setState] = useState({
-    selectedTraits: displayTraits || []
+    selectedTraits: displayTraits || [],
   });
 
   useEffect(() => {
     setState({
-      selectedTraits: displayTraits || []
+      selectedTraits: displayTraits || [],
     });
   }, [displayTraits]);
 
@@ -26,20 +26,20 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
         ...selectedTraits,
         {
           label: '',
-          value: ''
-        }
-      ]
+          value: '',
+        },
+      ],
     });
   };
 
-  const deleteTrait = id => {
+  const deleteTrait = (id) => {
     const { selectedTraits } = state;
 
     const newTraits = [...selectedTraits];
     pullAt(newTraits, [id]);
 
     setState({
-      selectedTraits: newTraits
+      selectedTraits: newTraits,
     });
 
     onChangeTraits(newTraits);
@@ -53,7 +53,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     newTraits[index] = selectedTrait;
 
     setState({
-      selectedTraits: newTraits
+      selectedTraits: newTraits,
     });
 
     onChangeTraits(newTraits);
@@ -67,7 +67,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     }
 
     const filteredTraits = differenceBy(traits, displayTraits, 'value');
-    const allTraitsValid = selectedTraits.every(trait => trait.value);
+    const allTraitsValid = selectedTraits.every((trait) => trait.value);
 
     return (
       <div className={styles.traitsContainer}>
@@ -100,7 +100,7 @@ export default ({ text, edit, traits = [], displayTraits, onChangeTraits }) => {
     <div
       className={styles.text}
       dangerouslySetInnerHTML={{
-        __html: text
+        __html: text,
       }}
     />
   );

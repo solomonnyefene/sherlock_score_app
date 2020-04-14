@@ -8,7 +8,7 @@ import api from 'api';
 import equal from 'deep-equal';
 import {
   SectionContent,
-  SectionTitle
+  SectionTitle,
 } from 'features/actions/components/show/step';
 import { previewPath } from './../../../routes/helpers';
 
@@ -16,13 +16,13 @@ export default class SlackPreview extends React.Component {
   state = {
     isLoading: false,
     nonFirstLoad: undefined,
-    slackMessage: {}
+    slackMessage: {},
   };
 
   getScope() {
     const {
       action: { scope },
-      stepData: { trigger }
+      stepData: { trigger },
     } = this.props;
 
     return (
@@ -40,12 +40,12 @@ export default class SlackPreview extends React.Component {
   getPayloadTrigger(trigger) {
     const base = {
       filter_type: trigger.key,
-      score_id: trigger.scoreProfile.value
+      score_id: trigger.scoreProfile.value,
     };
 
     return {
       ...base,
-      ...Triggers[trigger.key].mapToRequest(trigger)
+      ...Triggers[trigger.key].mapToRequest(trigger),
     };
   }
 
@@ -54,18 +54,18 @@ export default class SlackPreview extends React.Component {
 
     let {
       action: {
-        value: { key: frequency }
+        value: { key: frequency },
       },
       channel: {
         value: {
           connectionAuthorizationId: connection_authorization_id,
           key: channel,
-          slackChannel: { value: slack_channel_id }
-        }
+          slackChannel: { value: slack_channel_id },
+        },
       },
       traits: {
-        value: { display }
-      }
+        value: { display },
+      },
     } = stepData;
 
     if (newTraits) {
@@ -83,16 +83,16 @@ export default class SlackPreview extends React.Component {
           display_traits,
           frequency,
           name: actionTitle.value || 'Preview Action',
-          ...this.getPayloadTrigger(stepData.trigger.value)
+          ...this.getPayloadTrigger(stepData.trigger.value),
         },
         target: {
           connection_authorization_id,
           detail: {
-            channel_id: slack_channel_id
+            channel_id: slack_channel_id,
           },
-          name: channel
-        }
-      }
+          name: channel,
+        },
+      },
     };
   }
 
@@ -113,7 +113,7 @@ export default class SlackPreview extends React.Component {
 
     if (showPreview) {
       setIsError(false);
-      this.setState(state => ({ ...state, isLoading: true }));
+      this.setState((state) => ({ ...state, isLoading: true }));
 
       const [slackMessage = {}, err] = await to(this.fetchPreview(newTraits));
       const hasError =
@@ -124,10 +124,10 @@ export default class SlackPreview extends React.Component {
       }
 
       setIsError(false);
-      this.setState(state => ({
+      this.setState((state) => ({
         ...state,
         slackMessage,
-        isLoading: false
+        isLoading: false,
       }));
     }
   }
@@ -137,8 +137,8 @@ export default class SlackPreview extends React.Component {
 
     const {
       traits: {
-        value: { display }
-      }
+        value: { display },
+      },
     } = stepData;
 
     const scope = this.getScope();
@@ -156,15 +156,15 @@ export default class SlackPreview extends React.Component {
 
   setNonFirstLoad() {
     setTimeout(() => {
-      this.setState(state => ({ ...state, nonFirstLoad: true }));
+      this.setState((state) => ({ ...state, nonFirstLoad: true }));
     }, 400);
   }
 
   handleTraitsUpdate(traits) {
     const {
       stepData: {
-        traits: { value, setValue }
-      }
+        traits: { value, setValue },
+      },
     } = this.props;
 
     const scope = this.getScope();
@@ -173,7 +173,7 @@ export default class SlackPreview extends React.Component {
 
     setValue({
       ...value,
-      display: newTraits
+      display: newTraits,
     });
     this.loadPreview(newTraits);
   }
@@ -215,7 +215,7 @@ export default class SlackPreview extends React.Component {
                   displayTraits={displayTraits}
                   isEdit={showEditTraits}
                   message={slackMessage.message}
-                  onChangeTraits={traits => this.handleTraitsUpdate(traits)}
+                  onChangeTraits={(traits) => this.handleTraitsUpdate(traits)}
                   scope={scope}
                 />
               )}

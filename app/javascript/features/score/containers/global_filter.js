@@ -11,21 +11,21 @@ import { track } from 'util/track';
 const OPTIONS = {
   allowDelete: true,
   listHeader: GlobalFilterListHeader,
-  filterTypes: ['event', 'property', 'signed_up_at', 'group_trait']
+  filterTypes: ['event', 'property', 'signed_up_at', 'group_trait'],
 };
 
 @observer
 class GlobalFilterContainer extends Component {
   static propTypes = {
     score: MobxTypes.observableObject.isRequired,
-    filter: MobxTypes.observableObject
+    filter: MobxTypes.observableObject,
   };
 
   constructor(props) {
     super(props);
 
     this.state = {
-      hasFilter: !!props.score.globalFilter
+      hasFilter: !!props.score.globalFilter,
     };
   }
 
@@ -45,7 +45,7 @@ class GlobalFilterContainer extends Component {
 
   _handleUpdate(node) {
     track('Score filter updated', {
-      'Filter type': node.type
+      'Filter type': node.type,
     });
   }
 

@@ -9,7 +9,7 @@ import Webhook from './webhook';
 import {
   Section,
   StepBox,
-  StepBoxHeader
+  StepBoxHeader,
 } from 'features/actions/components/show/step';
 
 const PreviewStatus = ({
@@ -22,13 +22,13 @@ const PreviewStatus = ({
   stepData,
   stepProgress,
   premiumChannel,
-  action
+  action,
 }) => {
   const [isError, setIsError] = useState(false);
 
   const hasPreview =
     every(stepProgress, { value: true }) &&
-    every(stepData, step => Boolean(step && step.value && step.value.key));
+    every(stepData, (step) => Boolean(step && step.value && step.value.key));
 
   const renderPreview = {
     slack: (
@@ -58,7 +58,7 @@ const PreviewStatus = ({
         stepData={stepData}
         action={action}
       />
-    )
+    ),
   };
 
   return (

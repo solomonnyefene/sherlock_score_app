@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
   XAxis,
   YAxis,
-  CartesianGrid
+  CartesianGrid,
 } from 'recharts';
 
 import api from 'api';
@@ -30,7 +30,7 @@ const LOOKBACK_OPTIONS = [
   { name: 'Last 7 days', ago: '7 days ago', short: '7-days', key: 7 },
   { name: 'Last 30 days', ago: '30 days ago', short: '30-days', key: 30 },
   { name: 'Last 60 days', ago: '60 days ago', short: '60-days', key: 60 },
-  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 }
+  { name: 'Last 90 days', ago: '90 days ago', short: '90-days', key: 90 },
 ];
 
 export default ({ id, lookback }) => {
@@ -52,15 +52,15 @@ export default ({ id, lookback }) => {
     doFetch();
   }, [id, lookback]);
 
-  const CustomTooltip = props => {
+  const CustomTooltip = (props) => {
     if (!props.payload || !props.payload.length) {
       return null;
     }
 
     const [
       {
-        payload: { count, emails, days_ago }
-      }
+        payload: { count, emails, days_ago },
+      },
     ] = props.payload;
 
     const emailsList = emails ? emails.split(',') : [];
@@ -73,7 +73,7 @@ export default ({ id, lookback }) => {
         <p className={styles.tooltipDescription}>
           {`${count} user${count > 1 ? 's' : ''} active`}
         </p>
-        {map(displayedEmails, email => (
+        {map(displayedEmails, (email) => (
           <div key={email} className={styles.user}>
             <Avatar email={email} />
             <span>{email}</span>
@@ -88,14 +88,14 @@ export default ({ id, lookback }) => {
     );
   };
 
-  const parseData = _item => {
+  const parseData = (_item) => {
     const days_ago = moment(new Date())
       .subtract(_item.days_ago, 'days')
       .format('MMM DD');
 
     return {
       ..._item,
-      days_ago
+      days_ago,
     };
   };
 
@@ -191,10 +191,10 @@ export default ({ id, lookback }) => {
       </div>
       <div>
         <UsersTable
-          users={users.map(_user => ({
+          users={users.map((_user) => ({
             ..._user,
             display_name: _user.email,
-            tracking_id: _user.email
+            tracking_id: _user.email,
           }))}
           title={<TitleUsers />}
           perPage={users.length}

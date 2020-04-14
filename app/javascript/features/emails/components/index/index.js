@@ -40,7 +40,8 @@ const Index = () => {
           ) : (
             <>
               <Title>
-                {emails.length} email{emails.length !== 1 ? 's' : ''}
+                {emails.length} email
+                {emails.length !== 1 ? 's' : ''}
               </Title>
               {emails.map((email) => (
                 <Card className="m-y-4" key={email.id} {...email} />

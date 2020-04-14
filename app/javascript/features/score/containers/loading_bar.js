@@ -49,8 +49,8 @@ const LoadingBarContainer = (props) => {
         </>
       ) : (
         <>
-          <strong>Update complete!</strong>&nbsp; Please refresh to view the
-          most up-to-date data.
+          <strong>Update complete!</strong>
+          &nbsp; Please refresh to view the most up-to-date data.
           <Button variant="outline" onClick={() => window.location.reload()}>
             Refresh
           </Button>

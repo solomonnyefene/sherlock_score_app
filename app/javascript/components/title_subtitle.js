@@ -24,7 +24,8 @@ const TitleSubtitle = ({
               {title}
             </Link>
             <h2 className="font-bold no-underline text-black text-xl">
-              &nbsp;/&nbsp;{moduleName}
+              &nbsp;/&nbsp;
+              {moduleName}
             </h2>
           </>
         )}

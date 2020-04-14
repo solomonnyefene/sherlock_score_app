@@ -16,15 +16,15 @@ export const Identity = ({
     email,
     id,
     name,
-    tracking_id: trackingId
-  } = {}
+    tracking_id: trackingId,
+  } = {},
 }) => (
   <div
     className="flex items-center justify-center"
     css={{
       '&:hover .externalLink': {
-        display: 'flex'
-      }
+        display: 'flex',
+      },
     }}
   >
     <Link

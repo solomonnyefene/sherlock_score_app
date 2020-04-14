@@ -9,7 +9,7 @@ import LoadingTable from 'components/loading/table';
 import styles from './activation_table.module.scss';
 import { Company, Donut } from 'components/new_table/cells';
 
-const ActivationTable = props => {
+const ActivationTable = (props) => {
   const {
     accounts,
     isLoading,
@@ -22,14 +22,14 @@ const ActivationTable = props => {
     onChangeColumnSelection,
     handleSort,
     handleOffset,
-    sort
+    sort,
   } = props;
 
   const onHandleSort = ([{ id, desc }]) => {
     handleSort({ id, desc, by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
-  const onPageChange = page => {
+  const onPageChange = (page) => {
     handleOffset((page - 1) * props.perPage);
   };
 
@@ -44,8 +44,8 @@ const ActivationTable = props => {
         width: 280,
         show: true,
         group: 'sherlock',
-        accessor: row => row.name,
-        render: ({ row }) => <Company value={row._original} />
+        accessor: (row) => row.name,
+        render: ({ row }) => <Company value={row._original} />,
       },
       {
         id: 'activation_rate',
@@ -54,10 +54,10 @@ const ActivationTable = props => {
         width: 120,
         show: !cols || cols.indexOf('activation_rate') !== -1,
         group: 'sherlock',
-        accessor: row => row.activation_rate,
+        accessor: (row) => row.activation_rate,
         render: ({ row }) => (
           <span>{round((row.activation_rate || 0) * 100, 1)}%</span>
-        )
+        ),
       },
       {
         id: 'score',
@@ -67,9 +67,9 @@ const ActivationTable = props => {
         width: 120,
         show: true,
         group: 'sherlock',
-        accessor: row => row.score,
-        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
-      }
+        accessor: (row) => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />,
+      },
     ];
   };
 
@@ -90,7 +90,9 @@ const ActivationTable = props => {
           {total} {`${label}${total > 1 ? 's' : ''}`}
         </Bold>
         &nbsp;&nbsp;
-        <Bar> | </Bar>&nbsp;&nbsp;<Bold>{accountPercentage}%</Bold>
+        <Bar> | </Bar>
+        &nbsp;&nbsp;
+        <Bold>{accountPercentage}%</Bold>
         &nbsp;&nbsp;of {label}s
       </Header>
       <Table
@@ -117,7 +119,7 @@ const ActivationTable = props => {
   );
 };
 
-const Header = props => (
+const Header = (props) => (
   <h4
     css={{
       fontSize: '0.9em',
@@ -127,22 +129,22 @@ const Header = props => (
       borderBottomColor: '#dddddd',
       borderBottomStyle: 'solid',
       marginBottom: '1em',
-      padding: '1.5em 0'
+      padding: '1.5em 0',
     }}
     {...props}
   />
 );
 
-const Bold = props => (
+const Bold = (props) => (
   <strong
     css={{
-      fontSize: '1.5em'
+      fontSize: '1.5em',
     }}
     {...props}
   />
 );
 
-const Bar = props => <span css={{ fontSize: '1.5em' }} {...props} />;
+const Bar = (props) => <span css={{ fontSize: '1.5em' }} {...props} />;
 
 ActivationTable.propTypes = {
   accounts: PropTypes.array,
@@ -156,13 +158,13 @@ ActivationTable.propTypes = {
   handleOffset: PropTypes.func,
   customTraits: PropTypes.array,
   onChangeColumnSelection: PropTypes.func,
-  sort: PropTypes.object
+  sort: PropTypes.object,
 };
 
 ActivationTable.defaultProps = {
   handleSort: noop,
   onChangeColumnSelection: noop,
-  isLoading: false
+  isLoading: false,
 };
 
 export default observer(ActivationTable);

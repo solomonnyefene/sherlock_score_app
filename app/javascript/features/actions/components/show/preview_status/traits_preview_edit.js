@@ -12,25 +12,25 @@ import { DISPLAY_TRAITS } from '../../../constants';
 
 export default ({ displayTraits, onChangeTraits, scope }) => {
   const [state, setState] = useState({
-    selectedTraits: displayTraits || []
+    selectedTraits: displayTraits || [],
   });
 
   useEffect(() => {
     setState({
-      selectedTraits: displayTraits || []
+      selectedTraits: displayTraits || [],
     });
   }, [displayTraits]);
 
   const getCustomTraits = () => {
     const {
-      traits: { items = [] }
+      traits: { items = [] },
     } = traitsStore;
 
     const scopedTraits = filter(items, { scope });
 
-    return map(scopedTraits, trait => ({
+    return map(scopedTraits, (trait) => ({
       label: trait.name,
-      value: `${scope}_trait_${trait.id}`
+      value: `${scope}_trait_${trait.id}`,
     }));
   };
 
@@ -44,20 +44,20 @@ export default ({ displayTraits, onChangeTraits, scope }) => {
         ...selectedTraits,
         {
           label: '',
-          value: ''
-        }
-      ]
+          value: '',
+        },
+      ],
     });
   };
 
-  const deleteTrait = id => {
+  const deleteTrait = (id) => {
     const { selectedTraits } = state;
 
     const newTraits = [...selectedTraits];
     pullAt(newTraits, [id]);
 
     setState({
-      selectedTraits: newTraits
+      selectedTraits: newTraits,
     });
 
     onChangeTraits(newTraits);
@@ -71,7 +71,7 @@ export default ({ displayTraits, onChangeTraits, scope }) => {
     newTraits[index] = selectedTrait;
 
     setState({
-      selectedTraits: newTraits
+      selectedTraits: newTraits,
     });
 
     onChangeTraits(newTraits);
@@ -85,7 +85,7 @@ export default ({ displayTraits, onChangeTraits, scope }) => {
     }
 
     const filteredTraits = differenceBy(traits, displayTraits, 'value');
-    const allTraitsValid = selectedTraits.every(trait => trait.value);
+    const allTraitsValid = selectedTraits.every((trait) => trait.value);
 
     return (
       <div className={styles.traitsContainer}>

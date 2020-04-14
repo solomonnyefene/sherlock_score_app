@@ -11,15 +11,16 @@ import TextInput from 'components/core/text_input';
 import Popup from 'components/popup';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
+export default
 @injectStores(stores)
 @observer
-export default class GlobalSearchContainer extends React.Component {
+class GlobalSearchContainer extends React.Component {
   state = {
     loading: false,
-    results: null
+    results: null,
   };
 
   search(query) {
@@ -32,16 +33,18 @@ export default class GlobalSearchContainer extends React.Component {
     const url = `/app/scores/${currentScoreId}/globosearches/${escapedQuery}`;
 
     this.setState({ loading: true });
-    api
-      .get(url)
-      .then(results =>
-        this.setState({ results, loading: false, open: some(results, 'length') })
-      );
+    api.get(url).then((results) =>
+      this.setState({
+        results,
+        loading: false,
+        open: some(results, 'length'),
+      })
+    );
   }
 
   debouncedSearch = debounce(this.search, 500);
 
-  updateQuery = query => this.debouncedSearch(query);
+  updateQuery = (query) => this.debouncedSearch(query);
 
   openResults = () => {
     this.setState({ open: true });

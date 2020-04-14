@@ -8,7 +8,7 @@ import {
   YAxis,
   Line,
   CartesianGrid,
-  Tooltip
+  Tooltip,
 } from 'recharts';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import OutsideClickHandler from 'react-outside-click-handler';
@@ -27,17 +27,18 @@ import LoadingDots from 'components/loading_dots';
 
 const RANGE_BUFFER = 0.1;
 const RANGE = [
-  dataMin => Math.floor(dataMin - dataMin * RANGE_BUFFER),
-  dataMax => Math.ceil(dataMax + dataMax * RANGE_BUFFER)
+  (dataMin) => Math.floor(dataMin - dataMin * RANGE_BUFFER),
+  (dataMax) => Math.ceil(dataMax + dataMax * RANGE_BUFFER),
 ];
-const DEFAULT_X_AXIS_FORMATTER = payload => moment(payload.value).format('ll');
+const DEFAULT_X_AXIS_FORMATTER = (payload) =>
+  moment(payload.value).format('ll');
 
 const XAxisTick = ({
   x,
   y,
   stroke,
   payload,
-  xAxisFormatter = DEFAULT_X_AXIS_FORMATTER
+  xAxisFormatter = DEFAULT_X_AXIS_FORMATTER,
 }) => {
   return (
     <g transform={`translate(${x},${y})`}>
@@ -65,17 +66,18 @@ const YAxisTick = ({ x, y, stroke, payload, formatter }) => {
   );
 };
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 const HUMANIZE_DELTA = {
   1: 'yesterday',
   7: '7 days ago',
-  30: '30 days ago'
+  30: '30 days ago',
 };
 
+export default
 @injectStores(stores)
-export default class Kpi extends React.Component {
+class Kpi extends React.Component {
   static propTypes = {
     className: PropTypes.string,
     kpis: PropTypes.arrayOf(
@@ -91,9 +93,9 @@ export default class Kpi extends React.Component {
         description: PropTypes.string,
         color: PropTypes.string,
         formatter: PropTypes.func,
-        xAxisFormatter: PropTypes.func
+        xAxisFormatter: PropTypes.func,
       })
-    )
+    ),
   };
 
   constructor(props) {
@@ -102,7 +104,7 @@ export default class Kpi extends React.Component {
     this.state = {
       activeKpi: props.activeKpi || 0,
       hover: false,
-      open: false
+      open: false,
     };
   }
 
@@ -118,7 +120,7 @@ export default class Kpi extends React.Component {
       modal,
       color,
       condition = () => true,
-      labelCondition
+      labelCondition,
     } = this.props;
     const { activeKpi, hover, open } = this.state;
     const { lookback } = scoresStore.currentScore;
@@ -136,7 +138,7 @@ export default class Kpi extends React.Component {
       const final = Math.ceil(max + max * RANGE_BUFFER);
 
       const delta = final - initial;
-      const round = num => Math.trunc(Math.round(num * 10) / 10);
+      const round = (num) => Math.trunc(Math.round(num * 10) / 10);
       const tick = delta / 4;
 
       ticks = [
@@ -144,7 +146,7 @@ export default class Kpi extends React.Component {
         round(initial + tick),
         round(initial + tick * 2),
         round(initial + tick * 3),
-        final
+        final,
       ];
     }
 
@@ -205,7 +207,7 @@ export default class Kpi extends React.Component {
               <IconToggle
                 icons={kpis}
                 active={activeKpi}
-                onClick={index => this.handleChangeActiveKpi(index)}
+                onClick={(index) => this.handleChangeActiveKpi(index)}
               />
             </div>
           )}

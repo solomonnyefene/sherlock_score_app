@@ -16,9 +16,8 @@ const FILTER_TYPES = ['event', 'property', 'signed_up_at', 'last_active'];
 
 const ACTIVATION_STEPS_LIMIT = 8;
 
-export default
 @observer
-class Activation extends React.Component {
+export default class Activation extends React.Component {
   static propTypes = {
     disableFilterTypes: PropTypes.array,
     isCreate: PropTypes.bool,

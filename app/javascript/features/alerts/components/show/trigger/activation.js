@@ -7,7 +7,7 @@ import Segment from 'features/segments/stores/models/segment';
 import {
   Section,
   SectionTitle,
-  SectionContent
+  SectionContent,
 } from 'features/alerts/components/show/step';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { SCOPES, LIST_TYPES } from 'features/filters/constants';
@@ -19,13 +19,13 @@ import { faTimes } from 'start_up/FontAwesome';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   getActivationsByScoreId,
-  activationsCreate
+  activationsCreate,
 } from 'features/alerts/routes/helpers';
 import api from 'api';
 import to from 'util/to';
 import { isNumber } from 'lodash';
 
-export const mapToRequest = trigger => {
+export const mapToRequest = (trigger) => {
   const scope = trigger.activation_rate.scope.value;
   const activation = trigger.activation_rate[scope];
 
@@ -35,40 +35,40 @@ export const mapToRequest = trigger => {
     activation_filter: {
       comparison_string: activation.amount,
       type: 'activation_rate',
-      comparison_mode: 'greater_than_or_equal_to'
+      comparison_mode: 'greater_than_or_equal_to',
     },
     custom_filter:
       !activation.operands || !activation.operands.length
         ? null
         : {
             type: activation.filterType.value,
-            operands: activation.operands
-          }
+            operands: activation.operands,
+          },
   };
 
   const customSchemaValidate = [
     {
       key: 'activation_id',
-      message: 'Please create a activation'
+      message: 'Please create a activation',
     },
     {
       key: 'activation_filter',
       message: 'Please input amount comparison',
       validate: (filter = {}) =>
-        isNaN(filter.comparison_string) || !isNumber(filter.comparison_string)
+        isNaN(filter.comparison_string) || !isNumber(filter.comparison_string),
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for filter alert',
       validate: (filter = { operands: [] }) =>
-        filter !== null && !filter.operands.length
-    }
+        filter !== null && !filter.operands.length,
+    },
   ];
 
   return isValid(customSchemaValidate, triggerObj);
 };
 
-export const isDone = trigger => {
+export const isDone = (trigger) => {
   const scope = trigger.activation_rate.scope.value;
   const activation = trigger.activation_rate[scope];
   return Boolean(activation && activation.type && !isNil(activation.amount));
@@ -78,7 +78,7 @@ const createSegment = (operands, scope, type) => {
   const segment = {
     scope,
     name: '',
-    filter_definition: { type, operands }
+    filter_definition: { type, operands },
   };
 
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
@@ -102,9 +102,9 @@ const Activation = ({ stepData, completeStep }) => {
     segment = createSegment(operands, scope, filterType);
   }
 
-  const updateActivations = activations => {
+  const updateActivations = (activations) => {
     const activation = activations.find(
-      _activation => _activation.scope === scopeObj.label
+      (_activation) => _activation.scope === scopeObj.label
     );
 
     const id = (activation || {}).id || 'toCreate';
@@ -121,9 +121,9 @@ const Activation = ({ stepData, completeStep }) => {
         score_id,
         [scope]: {
           ...stepData.value.activation_rate[scope],
-          id
-        }
-      }
+          id,
+        },
+      },
     });
   };
 
@@ -159,36 +159,36 @@ const Activation = ({ stepData, completeStep }) => {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
-          operands: operands ? null : []
-        }
-      }
+          operands: operands ? null : [],
+        },
+      },
     });
   };
 
-  const scopeOptions = SCOPES.map(scopeName => ({
+  const scopeOptions = SCOPES.map((scopeName) => ({
     value: scopeName,
-    label: scopeName === 'group' ? 'account' : scopeName
+    label: scopeName === 'group' ? 'account' : scopeName,
   }));
 
-  const setScope = newScope => {
+  const setScope = (newScope) => {
     stepData.setValue({
       ...stepData.value,
       key: 'activation_rate',
       activation_rate: {
         ...stepData.value.activation_rate,
-        scope: newScope
-      }
+        scope: newScope,
+      },
     });
 
     fetchActivations();
   };
 
-  const filterTypeOptions = LIST_TYPES.map(type => ({
+  const filterTypeOptions = LIST_TYPES.map((type) => ({
     ...type,
-    value: type.key
+    value: type.key,
   }));
 
-  const setFilterType = newType => {
+  const setFilterType = (newType) => {
     stepData.setValue({
       ...stepData.value,
       key: 'activation_rate',
@@ -196,9 +196,9 @@ const Activation = ({ stepData, completeStep }) => {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
-          filterType: newType
-        }
-      }
+          filterType: newType,
+        },
+      },
     });
   };
 
@@ -212,13 +212,13 @@ const Activation = ({ stepData, completeStep }) => {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
-          operands: newOperands
-        }
-      }
+          operands: newOperands,
+        },
+      },
     });
   };
 
-  const setAmount = event => {
+  const setAmount = (event) => {
     const value = event.target.value;
 
     stepData.setValue({
@@ -228,9 +228,9 @@ const Activation = ({ stepData, completeStep }) => {
         ...stepData.value.activation_rate,
         [scope]: {
           ...stepData.value.activation_rate[scope],
-          amount: parseInt(value)
-        }
-      }
+          amount: parseInt(value),
+        },
+      },
     });
   };
 
@@ -244,7 +244,7 @@ const Activation = ({ stepData, completeStep }) => {
         <Link
           to={{
             pathname: activationsCreate(score_id),
-            state: { openActivationTab: scope }
+            state: { openActivationTab: scope },
           }}
         >
           Activation is required, please create here

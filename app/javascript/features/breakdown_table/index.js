@@ -10,7 +10,7 @@ import Select from 'components/km_select';
 import Table from 'components/new_table';
 import styles from './styles.module.scss';
 
-const useFetch = url => {
+const useFetch = (url) => {
   const [data, setData] = useState({ rows: [] });
   const [loading, setLoading] = useState(true);
 
@@ -26,15 +26,15 @@ const useFetch = url => {
   return { data, loading };
 };
 
-const mapResults = results => {
+const mapResults = (results) => {
   return {
     columns: results.columns,
     rows: results.events_by_group.map(([id, result]) => ({
       id,
       name: result[0].group_name || result[0].display_name_with_group,
       email: result[0].email,
-      result
-    }))
+      result,
+    })),
   };
 };
 
@@ -74,7 +74,7 @@ const header = ({ lookback, setLookback, url }) => () => (
       <Select
         options={LOOKBACK_OPTIONS}
         value={lookback}
-        onChange={value => setLookback(value.key)}
+        onChange={(value) => setLookback(value.key)}
       />
     </div>
   </div>
@@ -85,20 +85,20 @@ const LOOKBACK_OPTIONS = [
   { name: 'Yesterday', key: 1 },
   { name: 'Last 7 days', key: 7 },
   { name: 'Last 30 days', key: 30 },
-  { name: 'Ever', key: -1 }
+  { name: 'Ever', key: -1 },
 ];
 
 const identityColumn = {
   group: {
     name: 'Account',
     render: ({ row }) => <Company value={row._original} />,
-    type: 'company'
+    type: 'company',
   },
   user: {
     name: 'User',
     render: ({ row }) => <Identity value={row._original} />,
-    type: 'identity'
-  }
+    type: 'identity',
+  },
 };
 
 const getColumns = ({ data = [], scope }) => {
@@ -111,14 +111,14 @@ const getColumns = ({ data = [], scope }) => {
       show: true,
       minWidth: 320,
       maxWidth: 400,
-      ...identityColumn[scope]
+      ...identityColumn[scope],
     },
 
-    ...data.map(event => ({
+    ...data.map((event) => ({
       id: event,
-      accessor: row => {
+      accessor: (row) => {
         const matchingEvent = row.result.find(
-          groupEvent => groupEvent.name === event
+          (groupEvent) => groupEvent.name === event
         );
         return matchingEvent ? matchingEvent.count : 0;
       },
@@ -127,7 +127,7 @@ const getColumns = ({ data = [], scope }) => {
       render: ({ row }) => numeric(row[event]),
       show: true,
       type: 'number',
-      width: event.length * 10
-    }))
+      width: event.length * 10,
+    })),
   ];
 };

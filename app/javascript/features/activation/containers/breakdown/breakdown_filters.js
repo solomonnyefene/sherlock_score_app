@@ -18,16 +18,16 @@ const Filter = ({
   scope,
   score,
   onClickApply,
-  onClickClear
+  onClickClear,
 }) => {
   const [collapseOpened, setCollapseOpened] = useState(false);
   const [filter, setFilter] = useState({
     operands: [],
-    type: ''
+    type: '',
   });
   const [steps, setSteps] = useState({
     include: [],
-    exclude: []
+    exclude: [],
   });
   const [filterSegment, setFilterSegment] = useState(segment);
   const [filterCount, setFilterCount] = useState(count);
@@ -49,7 +49,7 @@ const Filter = ({
     setFilterSegment(_segment);
   };
 
-  const handleCriteriaChange = _steps => {
+  const handleCriteriaChange = (_steps) => {
     const newFilterCount =
       filter.operands.length + _steps.include.length + _steps.exclude.length;
 
@@ -60,7 +60,7 @@ const Filter = ({
   const handleOnClickApply = () => {
     const filters = {
       filter,
-      steps
+      steps,
     };
 
     track('Activation Detail Filter added');
@@ -72,14 +72,14 @@ const Filter = ({
     setFilterCount(0);
     setFilter({
       operands: [],
-      type: ''
+      type: '',
     });
     setFilterSegment(
       new Segment(null, extend({ filterValues: [] }, DEFAULT_SEGMENT))
     );
     setSteps({
       include: [],
-      exclude: []
+      exclude: [],
     });
   };
 
@@ -99,7 +99,7 @@ const Filter = ({
       score={score}
       onChangeCriteria={handleCriteriaChange}
       steps={steps}
-    />
+    />,
   ];
 
   const FilterTitle = () => (
@@ -161,18 +161,18 @@ const Container = ({ alignItems = 'stretch', ...props }) => (
   <div css={{ display: 'flex', alignItems: alignItems }} {...props} />
 );
 
-const Title = props => (
+const Title = (props) => (
   <h4
     css={{
       fontSize: '1.2em',
       color: 'black',
-      margin: '0 0 0 1em'
+      margin: '0 0 0 1em',
     }}
     {...props}
   />
 );
 
-const Counter = props => (
+const Counter = (props) => (
   <span
     css={{
       fontSize: '1em',
@@ -180,7 +180,7 @@ const Counter = props => (
       backgroundColor: '#3D3D3D',
       padding: '5px 10px',
       borderRadius: '25%',
-      marginLeft: '15px'
+      marginLeft: '15px',
     }}
     {...props}
   />

@@ -16,7 +16,7 @@ import { injectStores } from 'lib/stores';
 import { track } from 'util/track';
 
 const stores = {
-  activationsStore: 'activationsStore'
+  activationsStore: 'activationsStore',
 };
 
 export default
@@ -27,7 +27,7 @@ class IndexContainer extends React.Component {
   static propTypes = {
     activationsStore: MobxTypes.observableObject.isRequired,
     history: PropTypes.object.isRequired,
-    scope: PropTypes.oneOf(SCOPES).isRequired
+    scope: PropTypes.oneOf(SCOPES).isRequired,
   };
 
   constructor(props) {
@@ -37,7 +37,7 @@ class IndexContainer extends React.Component {
       activationId: null,
       isCreate: false,
       loading: true,
-      scopeName: ''
+      scopeName: '',
     };
   }
 
@@ -61,8 +61,8 @@ class IndexContainer extends React.Component {
 
     const {
       activationsStore: {
-        activations: { setOperands }
-      }
+        activations: { setOperands },
+      },
     } = this.props;
 
     const segment = this._segment;
@@ -77,28 +77,28 @@ class IndexContainer extends React.Component {
     const scopeName = scope === 'group' ? 'account' : scope;
 
     this.setState({
-      scopeName
+      scopeName,
     });
 
     this.loadActivations(scopeName);
   };
 
-  loadActivations = async scopeName => {
+  loadActivations = async (scopeName) => {
     const {
       activationsStore,
       scope,
-      score: { id }
+      score: { id },
     } = this.props;
 
     const segment = {
       scope,
-      name: 'Null segment'
+      name: 'Null segment',
     };
 
     const activation = await fetchActivation({
       activationsStore,
       id,
-      scope: scopeName
+      scope: scopeName,
     });
     const isCreate = isEmpty(activation) || isNil(id);
 
@@ -113,14 +113,14 @@ class IndexContainer extends React.Component {
 
       segment.filter_definition = {
         operands,
-        type: 'and'
+        type: 'and',
       };
 
       activationsStore.activations.setOperands(operands, scopeName);
     } else {
       segment.filter_definition = {
         operands: persistedOperands,
-        type: 'and'
+        type: 'and',
       };
     }
 
@@ -129,7 +129,7 @@ class IndexContainer extends React.Component {
     this.setState({
       activationId: activation ? activation.id : null,
       isCreate,
-      loading: false
+      loading: false,
     });
   };
 
@@ -138,7 +138,7 @@ class IndexContainer extends React.Component {
 
     const {
       activationsStore: { activations },
-      score: { id: scoreId }
+      score: { id: scoreId },
     } = this.props;
 
     const segment = this._segment;
@@ -149,7 +149,7 @@ class IndexContainer extends React.Component {
     }
 
     const body = {
-      steps: filters.operands
+      steps: filters.operands,
     };
 
     if (isCreate) {
@@ -168,12 +168,12 @@ class IndexContainer extends React.Component {
     const { activationId } = this.state;
 
     const {
-      activationsStore: { activations }
+      activationsStore: { activations },
     } = this.props;
 
     return activationId
       ? activations.delete(activationId)
-      : new Promise(resolve => resolve());
+      : new Promise((resolve) => resolve());
   };
 
   handlePersist = () => {
@@ -229,7 +229,9 @@ const fetchActivation = async ({ activationsStore, id, scope }) => {
     const existingActivations = await activationsStore.activations.loadActivations(
       id
     );
-    activation = existingActivations.find(existing => existing.scope === scope);
+    activation = existingActivations.find(
+      (existing) => existing.scope === scope
+    );
   }
   return activation;
 };
