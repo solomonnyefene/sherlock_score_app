@@ -14,16 +14,21 @@ module Targets
     #
     # Returns nil
     def perform(alert_id, message)
-      alert = Alert.find(alert_id)
+      self.alert = Alert.find(alert_id)
       self.target = alert.target
       self.message = message
       send_message
+      track_events
       alert.touch(:delivered_at)
     end
 
     private
 
-    attr_accessor :message, :target
+    attr_accessor :alert, :message, :target
+
+    def api_key
+      alert.product.api_key
+    end
 
     def client
       @client ||= Providers::Gmail.new(**tokens)
@@ -36,6 +41,16 @@ module Targets
 
     def tokens
       Auth0User.new(user_id).tokens('google-oauth2')
+    end
+
+    def track_events
+      sherlock_tracker = Providers::Sherlock.new(api_key)
+      sherlock_tracker.send_event('sherlock_email_sent', tracking_id)
+      sherlock_tracker.send_event("sherlock_email_sent:#{alert.id}", tracking_id)
+    end
+
+    def tracking_id
+      message[:tracking_id]
     end
 
     def user_id

@@ -22,7 +22,8 @@ module Alerts
           body: body(name: subject[:display_name]),
           from: from,
           subject: email_subject,
-          to: subject[:contact_email].presence || subject[:email]
+          to: subject[:contact_email].presence || subject[:email],
+          tracking_id: subject[:tracking_id]
         }
       end
     end
