@@ -71,7 +71,9 @@ Rails.application.routes.draw do
       resource :owner, only: %i(update)
     end
 
-    resources :activations, only: %i(destroy update)
+    resources :activations, only: %i(destroy update) do
+      resource :preview, controller: 'activation_previews'
+    end
     resources :email_signatures, only: %i(destroy index update)
     resources :sherlock_users, only: :index
     resources :traits, only: :index
