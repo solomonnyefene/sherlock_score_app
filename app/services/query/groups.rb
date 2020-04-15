@@ -42,6 +42,7 @@ module Query
       active_users
       active_users_last_period
       active_users_yesterday
+      email_sent,
       first_seen
       new_users
       profile_users
@@ -725,6 +726,7 @@ module Query
       end
       joins << owner_name_trait_join if include?(:owner_name)
       joins << contact_email_join if include?(:contact_email)
+      joins << email_sent_join if @options[:email_sent]
 
       joins
     end
@@ -825,6 +827,7 @@ module Query
           '
         end
       end
+      where << email_sent_where if @options[:email_sent]
 
       where
     end
@@ -1083,6 +1086,24 @@ module Query
       Array.new(activation.steps.length) do |i|
         "activation_step_#{i}.group_id IS NOT NULL"
       end
+    end
+
+    def email_sent_join
+      @args << @options[:profile_id]
+      %[LEFT JOIN (
+          SELECT group_id, COUNT(*) AS count
+          FROM user_event_counts_all_time
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN user_groups USING (user_id)
+            INNER JOIN events ON event_id = events.id
+          WHERE name = 'email_sent:#{@options[:email_sent]}'
+            AND profile_id = ?
+          GROUP BY group_id
+       ) AS email_sent ON email_sent.group_id = groups.id]
+    end
+
+    def email_sent_where
+      %[email_sent.count IS NULL OR email_sent.count = 0]
     end
 
     def frequency_join

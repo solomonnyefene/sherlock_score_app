@@ -3331,4 +3331,61 @@ RSpec.describe Query::Groups do
       it { should eq 'last@example.com' }
     end
   end
+
+  describe 'when a user has triggered email_sent' do
+    let!(:alert) do
+      create :alert,
+             custom_filter: custom_filter,
+             filter_type: 'custom',
+             name: 'Email',
+             product: score.product,
+             scope: 'user',
+             score_id: score.id
+    end
+    let!(:first_user) do
+      fixtures
+        .user('first', 1)
+        .events_all_time("email_sent:#{alert.id}" => 1)
+        .group(group)
+        .profiles(profile)
+    end
+    let!(:other_user) do
+      fixtures
+        .user('other', 2)
+        .events_all_time(event: 1)
+        .group(other_group)
+        .profiles(profile)
+    end
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:target) { create(:target, alert: alert,  name: :email) }
+    let!(:user_first_group) do
+      fixtures
+        .user('same-group', 3)
+        .group(group)
+        .profiles(profile)
+    end
+    let(:custom_filter) do
+      {
+        operands: [
+          { event: 'event name', frequency_value: 1, type: 'event' }
+        ],
+        type: 'and'
+      }
+    end
+    let(:group) { fixtures.group('test') }
+    let(:other_group) { fixtures.group('other_test') }
+    let(:product) { create(:product) }
+
+    subject do
+      factory.groups(
+        email_sent: alert.id,
+        profile_id: profile.id,
+        include: {
+          id: true
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    it { should eq [{ id: other_group.id }] }
+  end
 end
