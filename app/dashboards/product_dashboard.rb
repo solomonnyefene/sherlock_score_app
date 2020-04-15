@@ -14,8 +14,6 @@ class ProductDashboard < Administrate::BaseDashboard
     connections: Field::HasMany,
     segments: Field::HasMany,
     id: Field::Number,
-    km_product_id: Field::Number,
-    km_auth_token: Field::String,
     created_at: Field::DateTime,
     updated_at: Field::DateTime,
     reporting_database: Field::String,
@@ -46,8 +44,6 @@ class ProductDashboard < Administrate::BaseDashboard
     :account,
     :scores,
     :connection_authorizations,
-    :km_product_id,
-    :km_auth_token,
     :created_at,
     :reporting_database,
     :km_key,
@@ -61,8 +57,6 @@ class ProductDashboard < Administrate::BaseDashboard
   # on the model's form (`new` and `edit`) pages.
   FORM_ATTRIBUTES = [
     :account,
-    :km_product_id,
-    :km_auth_token,
     :reporting_database,
     :km_key,
     :timezone,

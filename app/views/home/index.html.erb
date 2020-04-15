@@ -12,7 +12,6 @@
     id: <%= @product.id %>,
     integrated_segment: <%= @account&.integrated_segment? ? "true" : "false" %>,
     km_key: "<%= @product.km_key %>",
-    km_product_id: <%= ENV['MOCK_PRODUCT_ID'] || @product.km_product_id %>,
     name: "<%= @product.name %>",
     owners: <%= raw @owners.pluck(:email).to_json %>,
     ownerEmailTrait: "<%= current_product.owner_email_trait %>",

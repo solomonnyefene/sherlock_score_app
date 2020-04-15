@@ -38,8 +38,7 @@ RSpec.describe ProductsController do
                 name: product.name,
                 owner_email_trait: product.owner_email_trait,
                 owner_name_trait: product.owner_name_trait,
-                owners: [user.email],
-                token: product.km_auth_token,
+                owners: [user.email]
               }
             ]
           )

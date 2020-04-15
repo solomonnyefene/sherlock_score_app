@@ -16,9 +16,7 @@ class Product < ApplicationRecord
   has_many :segments, dependent: :destroy
 
   validates :account_id, presence: true
-  validates :km_auth_token, presence: true
   validates :km_key, presence: true
-  validates :km_product_id, presence: true
   validates :reporting_database, presence: true
   validates :timezone, presence: true, timezone: true
 

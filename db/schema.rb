@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_10_005038) do
+ActiveRecord::Schema.define(version: 2020_04_15_223650) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -60,7 +60,15 @@ ActiveRecord::Schema.define(version: 2020_04_10_005038) do
     t.index ["alert_id"], name: "index_action_histories_on_alert_id"
   end
 
-  create_table "activation_steps", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci", force: :cascade do |t|
+  create_table "activation_blocks", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
+    t.json "content"
+    t.bigint "activation_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["activation_id"], name: "index_activation_blocks_on_activation_id"
+  end
+
+  create_table "activation_steps", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.json "filter"
     t.bigint "activation_id", null: false
     t.json "description"
@@ -250,8 +258,6 @@ ActiveRecord::Schema.define(version: 2020_04_10_005038) do
 
   create_table "products", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.integer "km_product_id", null: false
-    t.string "km_auth_token", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "reporting_database"
@@ -263,7 +269,6 @@ ActiveRecord::Schema.define(version: 2020_04_10_005038) do
     t.string "owner_name_trait", default: "owner_name"
     t.string "owner_email_trait", default: "owner_email"
     t.index ["account_id"], name: "index_products_on_account_id"
-    t.index ["km_product_id"], name: "index_products_on_km_product_id"
   end
 
   create_table "scores", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
@@ -380,6 +385,7 @@ ActiveRecord::Schema.define(version: 2020_04_10_005038) do
 
   add_foreign_key "account_limits", "accounts"
   add_foreign_key "action_histories", "alerts"
+  add_foreign_key "activation_blocks", "activations"
   add_foreign_key "activation_steps", "activations"
   add_foreign_key "email_signatures", "users"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
