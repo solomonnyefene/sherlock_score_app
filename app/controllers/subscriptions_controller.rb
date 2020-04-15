@@ -24,11 +24,11 @@ class SubscriptionsController < KmAuthenticatedController
     account_limit = account.account_limit || account.build_account_limit
     account_limit.update!(
       actions: subscription.pricing_plan.plan.plan_limits.where(name: :actions).first&.value || 5,
-      mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 3,
+      mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 5,
       premium_actions: subscription.pricing_plan.plan.plan_limits.where(name: :premium_actions).first&.value || 0,
       premium_connections: subscription.pricing_plan.plan.plan_limits.where(name: :premium_connections).first&.value || 0,
       scores: subscription.pricing_plan.plan.plan_limits.where(name: :scores).first&.value || 2,
-      seats: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%seats%'").first&.threshold || 5,
+      seats: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%seats%'").first&.threshold || 3,
       segments: subscription.pricing_plan.plan.plan_limits.where(name: :segments).first&.value || 5,
       stories: subscription.pricing_plan.plan.plan_limits.where(name: :stories).first&.value || 0
     )
@@ -61,11 +61,11 @@ class SubscriptionsController < KmAuthenticatedController
     account_limit = account.account_limit || account.build_account_limit
     account_limit.update!(
       actions: subscription.pricing_plan.plan.plan_limits.where(name: :actions).first&.value || 5,
-      mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 3,
+      mtu: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%mau%'").first&.threshold || 5,
       premium_actions: subscription.pricing_plan.plan.plan_limits.where(name: :premium_actions).first&.value || false,
       premium_connections: subscription.pricing_plan.plan.plan_limits.where(name: :premium_connections).first&.value || 0,
       scores: subscription.pricing_plan.plan.plan_limits.where(name: :scores).first&.value || 2,
-      seats: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%seats%'").first&.threshold || 5,
+      seats: subscription.pricing_plan.plan_licenses.where("stripe_plan_id LIKE '%seats%'").first&.threshold || 3,
       segments: subscription.pricing_plan.plan.plan_limits.where(name: :segments).first&.value || 5,
       stories: subscription.pricing_plan.plan.plan_limits.where(name: :stories).first&.value || false
     )
