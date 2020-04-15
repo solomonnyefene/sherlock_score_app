@@ -13,7 +13,11 @@ jobs:
           MYSQL_ROOT_PASSWORD: root
         ports:
         - 3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
 
       redis:
         image: redis
@@ -21,6 +25,9 @@ jobs:
         - 6379/tcp
 
     steps:
+    - name: Start MySQL
+      run: |
+        docker run -d mysql:8.0 --max-prepared-stmt-count=32000
     - uses: actions/checkout@v1
     - name: Set up Ruby 2.6
       uses: ruby/setup-ruby@v1
