@@ -45,4 +45,14 @@ namespace :reporting_db do
     rescue StandardError
     end
   end
+
+  desc "Drop inactive reporting databases"
+  task drop_inactive: :environment do
+    active_ids = Product.active.pluck(:id)
+    Product.where.not(id: active_ids).pluck(:reporting_database).each do |name|
+      ::Query::Connection.open(nil) do |connection|
+        connection.query("DROP DATABASE IF EXISTS #{name}")
+      end
+    end
+  end
 end
