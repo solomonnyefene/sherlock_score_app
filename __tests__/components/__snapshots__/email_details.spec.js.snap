@@ -78,28 +78,6 @@ Array [
                   "name": "email",
                 },
               },
-              "steps": Array [
-                Object {
-                  "done": true,
-                  "name": "Account or User",
-                },
-                Object {
-                  "done": false,
-                  "name": "Entry conditions",
-                },
-                Object {
-                  "done": false,
-                  "name": "Sender and Recipient",
-                },
-                Object {
-                  "done": false,
-                  "name": "Content",
-                },
-                Object {
-                  "done": true,
-                  "name": "Preview and status",
-                },
-              ],
             }
           }
         />,
@@ -136,7 +114,7 @@ Array [
               "name": "Account or User",
             },
             Object {
-              "done": false,
+              "done": true,
               "name": "Entry conditions",
             },
             Object {
@@ -144,7 +122,7 @@ Array [
               "name": "Sender and Recipient",
             },
             Object {
-              "done": false,
+              "done": true,
               "name": "Content",
             },
             Object {
@@ -175,7 +153,7 @@ Array [
         isEdit={true}
         onUpdate={[Function]}
         onUpdateScore={[Function]}
-        progress={false}
+        progress={true}
         scope="account"
         scoreId={1}
         stepData={
@@ -251,7 +229,7 @@ Array [
         onUpdateAction={[Function]}
         onUpdateContent={[Function]}
         onUpdateSubject={[Function]}
-        progress={false}
+        progress={true}
         subject="Subject test"
       />
       <Preview
@@ -364,28 +342,6 @@ Array [
                   "name": "email",
                 },
               },
-              "steps": Array [
-                Object {
-                  "done": true,
-                  "name": "Account or User",
-                },
-                Object {
-                  "done": false,
-                  "name": "Entry conditions",
-                },
-                Object {
-                  "done": false,
-                  "name": "Sender and Recipient",
-                },
-                Object {
-                  "done": false,
-                  "name": "Content",
-                },
-                Object {
-                  "done": true,
-                  "name": "Preview and status",
-                },
-              ],
             }
           }
         />,
