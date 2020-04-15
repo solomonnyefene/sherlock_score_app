@@ -3,13 +3,13 @@ import Toggle from 'react-toggle';
 import TextEditor from 'features/emails/components/show/content/text_editor';
 
 const Card = ({ description, onContentChange, title }) => {
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(Boolean(description));
   const handleChange = (content) => onContentChange(content);
 
   return (
     <div className="flex flex-col border border-solid border-gray-400 justify-between shadow-md">
       <div className="flex items-center justify-start p-6">
-        <Toggle onChange={() => setOpened(!opened)} />
+        <Toggle checked={opened} onChange={() => setOpened(!opened)} />
         <div className="ml-4">{title}</div>
       </div>
       {opened && (
