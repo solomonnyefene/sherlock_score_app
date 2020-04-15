@@ -14,7 +14,7 @@ jest.mock(
   () => ({})
 );
 
-const IdentityCell = props => (
+const IdentityCell = (props) => (
   <MemoryRouter>
     <Identity {...props} />
   </MemoryRouter>
@@ -23,12 +23,12 @@ const IdentityCell = props => (
 describe('IdentityCell', () => {
   const defaultProps = {
     scoresStore: {
-      currentScoreId: 1
+      currentScoreId: 1,
     },
     value: {
       email: 'derek@sherlockscore.com',
-      id: 1
-    }
+      id: 1,
+    },
   };
 
   it('renders correctly', () => {
@@ -45,7 +45,7 @@ describe('IdentityCell', () => {
           <IdentityCell
             {...{
               ...defaultProps,
-              value: { ...defaultProps.value, displayName: 'Display' }
+              value: { ...defaultProps.value, displayName: 'Display' },
             }}
           />
         )
@@ -63,8 +63,8 @@ describe('IdentityCell', () => {
               ...defaultProps,
               value: {
                 ...defaultProps.value,
-                displayNameWithGroup: 'Display (Account)'
-              }
+                display_name_with_group: 'Display (Account)',
+              },
             }}
           />
         )
@@ -83,8 +83,8 @@ describe('IdentityCell', () => {
               value: {
                 ...defaultProps.value,
                 email: null,
-                tracking_id: 'tracking_id'
-              }
+                tracking_id: 'tracking_id',
+              },
             }}
           />
         )
@@ -100,7 +100,7 @@ describe('IdentityCell', () => {
           <IdentityCell
             {...{
               ...defaultProps,
-              value: { ...defaultProps.value, email: null }
+              value: { ...defaultProps.value, email: null },
             }}
           />
         )

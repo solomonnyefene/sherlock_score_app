@@ -8,7 +8,7 @@ import lookup from 'decorators/simple_lookup';
 import Dashboard from 'features/dashboard/components/dashboard';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 const path = ({ scoresStore }) => {
@@ -26,7 +26,7 @@ const shouldUpdate = (prevProps, props) =>
 @observer
 class DashboardContainer extends Component {
   static propTypes = {
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   componentDidMount() {

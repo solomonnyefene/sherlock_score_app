@@ -14,7 +14,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center truncate"
+      className="flex items-center flex-1 truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -22,7 +22,7 @@ Array [
         email="derek@sherlockscore.com"
       />
       <p
-        className="m-0 text-gray-600 text-sm truncate"
+        className="m-0 text-sm text-gray-600 truncate"
       >
         derek@sherlockscore.com
       </p>
@@ -45,7 +45,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center truncate"
+      className="flex items-center flex-1 truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -53,7 +53,7 @@ Array [
         email="derek@sherlockscore.com"
       />
       <p
-        className="m-0 text-gray-600 text-sm truncate"
+        className="m-0 text-sm text-gray-600 truncate"
       >
         Display (Account)
       </p>
@@ -76,7 +76,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center truncate"
+      className="flex items-center flex-1 truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -84,7 +84,7 @@ Array [
         email="derek@sherlockscore.com"
       />
       <p
-        className="m-0 text-gray-600 text-sm truncate"
+        className="m-0 text-sm text-gray-600 truncate"
       >
         Display
       </p>
@@ -107,7 +107,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center truncate"
+      className="flex items-center flex-1 truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -115,7 +115,7 @@ Array [
         email={null}
       />
       <p
-        className="m-0 text-gray-600 text-sm truncate"
+        className="m-0 text-sm text-gray-600 truncate"
       >
         tracking_id
       </p>
@@ -138,7 +138,7 @@ Array [
     className="flex items-center justify-center css-14fprd6-Identity"
   >
     <a
-      className="flex flex-1 items-center truncate"
+      className="flex items-center flex-1 truncate"
       href="/scores/1/users/1"
       onClick={[Function]}
     >
@@ -146,7 +146,7 @@ Array [
         email={null}
       />
       <p
-        className="m-0 text-gray-600 text-sm truncate"
+        className="m-0 text-sm text-gray-600 truncate"
       >
         <em>
           No email trait
