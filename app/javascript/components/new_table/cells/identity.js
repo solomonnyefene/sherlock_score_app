@@ -18,6 +18,7 @@ export const Identity = ({
     name,
     tracking_id: trackingId,
   } = {},
+  showGroup = true,
 }) => (
   <div
     className="flex items-center justify-center"
@@ -34,9 +35,11 @@ export const Identity = ({
     >
       <Avatar email={email} />
       <p className="m-0 text-sm text-gray-600 truncate">
-        {displayNameWithGroup || displayName || name || email || trackingId || (
-          <em>No email trait</em>
-        )}
+        {(showGroup && displayNameWithGroup) ||
+          displayName ||
+          name ||
+          email ||
+          trackingId || <em>No email trait</em>}
       </p>
     </Link>
     {connectedUrls && (

@@ -186,7 +186,7 @@ class AccountDetails extends Component {
             <Card css={{ margin: '2rem 0 5rem' }}>
               <TabbedView>
                 <TabbedView.View tab="users" label="Users">
-                  <UsersTable account={id} />
+                  <UsersTable account={id} showGroup={false} />
                 </TabbedView.View>
                 <TabbedView.View tab="activity" label="Activity">
                   <ActivityTable
