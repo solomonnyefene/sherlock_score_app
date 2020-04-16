@@ -19,7 +19,7 @@ module Alerts
     def format_messages(subjects)
       subjects.map do |subject|
         {
-          body: body(name: subject[:display_name]),
+          body: content(name: subject[:display_name]),
           from: from,
           subject: email_subject,
           to: subject[:contact_email].presence || subject[:email],
@@ -32,12 +32,11 @@ module Alerts
 
     attr_accessor :target
 
-    def body(name: '')
-      content.presence&.sub('{{name}}', name || '')&.concat(signature)
-    end
-
-    def content
-      @content ||= WysiwygFormatter.new(target.detail['content']).to_html
+    def content(name: '')
+      @content ||= WysiwygFormatter.new(
+        target.detail['content'],
+        { name: name }
+      ).to_html&.concat(signature)
     end
 
     def email_subject
