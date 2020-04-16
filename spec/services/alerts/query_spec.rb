@@ -155,6 +155,14 @@ RSpec.describe Alerts::Query do
       it 'fetches the correct recipient email address' do
         is_expected.to match(array_including(hash_including(contact_email: 'score@example.com')))
       end
+
+      describe 'when an email has been sent' do
+        let!(:email_sent) { score_user.events_all_time("email_sent:#{alert.id}" => 1) }
+
+        it 'does not send another email' do
+          should eq []
+        end
+      end
     end
   end
 end

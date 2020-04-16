@@ -36,7 +36,7 @@ module Alerts
     delegate :activation_alert?, :new_user_alert?, :product, :score, :target,
              to: :alert
 
-    def account_email_required?
+    def email?
       target.name.to_sym == :email
     end
 
@@ -58,10 +58,11 @@ module Alerts
         active_users: display_traits_mask.include?(:active_users),
         total_users: display_traits_mask.include?(:total_users)
       )
-      include_attributes[:contact_email] = recipient_id if account_email_required?
+      include_attributes[:contact_email] = recipient_id if email?
 
       query.groups(
         common_attributes.merge(
+          email_sent: email? ? alert.id : nil,
           group_id: ids,
           include: include_attributes,
           traits: customer_traits(:group)
