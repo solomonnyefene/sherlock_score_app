@@ -12,7 +12,7 @@ export const Identity = ({
   value: {
     connected_urls: connectedUrls,
     displayName,
-    displayNameWithGroup,
+    display_name_with_group: displayNameWithGroup,
     email,
     id,
     name,
@@ -28,12 +28,12 @@ export const Identity = ({
     }}
   >
     <Link
-      className="flex flex-1 items-center truncate"
+      className="flex items-center flex-1 truncate"
       to={`/scores/${scoresStore.currentScoreId}/users/${id}`}
       onClick={onClick}
     >
       <Avatar email={email} />
-      <p className="m-0 text-gray-600 text-sm truncate">
+      <p className="m-0 text-sm text-gray-600 truncate">
         {displayNameWithGroup || displayName || name || email || trackingId || (
           <em>No email trait</em>
         )}
