@@ -18,7 +18,7 @@ const primaryColumns = [
   'display_name',
   'display_name_with_group',
   'score',
-  'score_change'
+  'score_change',
 ];
 
 const defaultColumns = ['activation_rate', 'first_seen', 'last_seen'];
@@ -32,7 +32,7 @@ const path = ({
   segment,
   account,
   columns,
-  format
+  format,
 }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
 
@@ -67,7 +67,7 @@ const path = ({
     query.push(`offset=${offset}`);
   }
 
-  columns.forEach(column => {
+  columns.forEach((column) => {
     if (startsWith(column, 'user_trait_')) {
       query.push(`traits[]=${column.split('user_trait_')[1]}`);
     } else {
@@ -91,12 +91,12 @@ const defaults = () => ({
   order: 'DESC',
   by: 'score',
   limit: 50,
-  offset: 0
+  offset: 0,
 });
 
 const stores = {
   traitsStore: 'traitsStore',
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -113,7 +113,8 @@ class UsersTableContainer extends React.Component {
     order: PropTypes.string,
     by: PropTypes.string,
     handleSort: PropTypes.func.isRequired,
-    handleOffset: PropTypes.func.isRequired
+    handleOffset: PropTypes.func.isRequired,
+    showGroup: PropTypes.bool,
   };
 
   constructor(props) {
@@ -125,11 +126,11 @@ class UsersTableContainer extends React.Component {
   getCustomTraits = () => {
     const {
       traitsStore: {
-        traits: { items }
-      }
+        traits: { items },
+      },
     } = this.props;
 
-    const traits = filter(items, trait => {
+    const traits = filter(items, (trait) => {
       const { name, scope } = trait;
 
       return (
@@ -142,7 +143,7 @@ class UsersTableContainer extends React.Component {
 
     const shownCols = JSON.parse(localStorage.getItem('user_traits'));
 
-    return map(traits, trait => {
+    return map(traits, (trait) => {
       const { id, name } = trait;
 
       const row_id = `user_trait_${id}`;
@@ -155,7 +156,7 @@ class UsersTableContainer extends React.Component {
         type: 'normal',
         show: shownCols && shownCols.indexOf(row_id) !== -1,
         group: 'custom',
-        accessor: row => row[row_id],
+        accessor: (row) => row[row_id],
         render: ({ row }) => {
           const data = row[row_id];
           return name === 'created_at' ? (
@@ -163,24 +164,24 @@ class UsersTableContainer extends React.Component {
           ) : (
             <Normal cellData={data} />
           );
-        }
+        },
       };
     });
   };
 
-  saveColumns = cols => {
+  saveColumns = (cols) => {
     const columns = map(
-      filter(cols, col => {
+      filter(cols, (col) => {
         return col.show;
       }),
-      col => col.id
+      (col) => col.id
     );
 
     localStorage.setItem('user_traits', JSON.stringify(columns));
   };
 
   onChangeColumnSelection = (cols, selectedCol) => {
-    const columns = filter(cols, col => {
+    const columns = filter(cols, (col) => {
       return col.show && startsWith(col.id, 'user_trait_');
     });
 
@@ -196,15 +197,15 @@ class UsersTableContainer extends React.Component {
     const { scoresStore, segment, account } = this.props;
 
     track('Data export - user', {
-      'Export type': currentOnly ? 'Selected traits' : 'All traits'
+      'Export type': currentOnly ? 'Selected traits' : 'All traits',
     });
 
     window.location.href = path({
       scoresStore,
       segment,
       account,
-      columns: columns.map(col => col.id),
-      format: 'csv'
+      columns: columns.map((col) => col.id),
+      format: 'csv',
     });
   };
 
@@ -215,9 +216,10 @@ class UsersTableContainer extends React.Component {
       handleSort,
       handleOffset,
       scoresStore: {
-        currentScore: { lookback }
+        currentScore: { lookback },
       },
-      traitsStore
+      traitsStore,
+      showGroup,
     } = this.props;
 
     if (traitsStore.traits.syncing) {
@@ -252,6 +254,7 @@ class UsersTableContainer extends React.Component {
         customTraits={this.getCustomTraits()}
         onChangeColumnSelection={this.onChangeColumnSelection}
         exportTable={this.exportTable}
+        showGroup={showGroup}
       />
     );
   }
