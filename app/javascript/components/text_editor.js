@@ -14,7 +14,7 @@ import {
   getDefaultKeyBinding,
 } from 'draft-js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { _css, cx } from 'components/styling';
+import { _css, cx } from './styling';
 
 // The order of this array is significant. The icons are rendered
 // in this order.

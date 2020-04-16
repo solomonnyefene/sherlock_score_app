@@ -19,10 +19,7 @@ jest.mock(
   '../../app/javascript/features/humanize/components/activation_criteria',
   () => 'Humanize'
 );
-jest.mock(
-  '../../app/javascript/features/emails/components/show/content/text_editor',
-  () => 'TextEditor'
-);
+jest.mock('../../app/javascript/components/text_editor', () => 'TextEditor');
 jest.mock('../../app/javascript/components/email_settings_header', () => ({
   EmailSettingsHeader: () => 'Header',
 }));

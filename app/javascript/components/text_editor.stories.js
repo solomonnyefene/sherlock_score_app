@@ -11,5 +11,5 @@ export const TextEditor = () => (
 );
 
 export default {
-  title: 'System|Organisms|TextEditor'
+  title: 'System|Organisms|TextEditor',
 };

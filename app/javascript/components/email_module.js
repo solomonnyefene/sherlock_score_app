@@ -4,7 +4,7 @@ import Card from './email_module_card';
 import debounce from 'lodash/debounce';
 import Humanize from '../features/humanize/components/activation_criteria';
 import React from 'react';
-import TextEditor from '../features/emails/components/show/content/text_editor';
+import TextEditor from './text_editor';
 import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
 import { useQuery, useMutation } from 'react-query';

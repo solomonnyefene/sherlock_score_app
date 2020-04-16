@@ -1,7 +1,7 @@
 import Button from './button_with_icon';
 import Modal from 'react-modal';
 import React from 'react';
-import TextEditor from '../features/emails/components/show/content/text_editor';
+import TextEditor from './text_editor';
 
 // Public: Display the form to edit an email signature in a modal.
 //

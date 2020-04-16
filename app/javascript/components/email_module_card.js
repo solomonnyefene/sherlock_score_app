@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Toggle from 'react-toggle';
-import TextEditor from 'features/emails/components/show/content/text_editor';
+import TextEditor from './text_editor';
 
 const Card = ({ description, onContentChange, title }) => {
   const [opened, setOpened] = useState(Boolean(description));

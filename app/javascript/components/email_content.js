@@ -1,6 +1,6 @@
 import React from 'react';
 import Step from '../features/emails/components/show/step';
-import TextEditor from '../features/emails/components/show/content/text_editor';
+import TextEditor from './text_editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Section } from '../features/alerts/components/show/step';
 

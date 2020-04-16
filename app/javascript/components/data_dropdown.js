@@ -19,8 +19,8 @@ const Button = ({ label, options, onClick }) => {
     );
   };
 
-  const renderCategory = options => {
-    return Object.keys(options).map(category => (
+  const renderCategory = (options) => {
+    return Object.keys(options).map((category) => (
       <>
         <h1 className="text-sm my-2 uppercase text-gray-500 font-bold cursor-default">
           {category}
@@ -40,7 +40,7 @@ const Button = ({ label, options, onClick }) => {
       {options && (
         <div
           className={cx(dropdown, {
-            [dropdown_active]: expanded
+            [dropdown_active]: expanded,
           })}
         >
           {renderCategory(options)}
@@ -56,15 +56,15 @@ Button.propTypes = {
     PropTypes.arrayOf(
       PropTypes.shape({
         label: PropTypes.string.isRequired,
-        name: PropTypes.string
+        name: PropTypes.string,
       })
     )
   ).isRequired,
-  onClick: PropTypes.func.isRequired
+  onClick: PropTypes.func.isRequired,
 };
 
 Button.defaultProps = {
-  label: ''
+  label: '',
 };
 
 const button = _css`
@@ -128,7 +128,7 @@ const dropdown_active = _css`
   max-height: 300px;
 `;
 
-const DropdownOptions = props => (
+const DropdownOptions = (props) => (
   <li
     css={css`
       color: #767c8c;
