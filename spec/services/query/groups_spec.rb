@@ -3345,7 +3345,7 @@ RSpec.describe Query::Groups do
     let!(:first_user) do
       fixtures
         .user('first', 1)
-        .events_all_time("email_sent:#{alert.id}" => 1)
+        .events_all_time("sherlock_email_sent:#{alert.id}" => 1)
         .group(group)
         .profiles(profile)
     end
@@ -3379,10 +3379,7 @@ RSpec.describe Query::Groups do
     subject do
       factory.groups(
         email_sent: alert.id,
-        profile_id: profile.id,
-        include: {
-          id: true
-        }
+        profile_id: profile.id
       ).map(&:symbolize_keys)
     end
 

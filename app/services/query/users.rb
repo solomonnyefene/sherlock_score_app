@@ -646,7 +646,7 @@ module Query
           FROM user_event_counts_all_time
             INNER JOIN profile_users USING (user_id)
             INNER JOIN events ON event_id = events.id
-          WHERE name = 'email_sent:#{@options[:email_sent]}'
+          WHERE name = 'sherlock_email_sent:#{@options[:email_sent]}'
             AND profile_id = ?
           GROUP BY user_id
        ) AS email_sent ON email_sent.user_id = users.id]

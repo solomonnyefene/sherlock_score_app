@@ -2540,7 +2540,7 @@ RSpec.describe Query::Users do
     let!(:first_user) do
       fixtures
         .user('first', 1)
-        .events_all_time("email_sent:#{alert.id}" => 1)
+        .events_all_time("sherlock_email_sent:#{alert.id}" => 1)
         .profiles(profile)
     end
     let!(:other_user) do

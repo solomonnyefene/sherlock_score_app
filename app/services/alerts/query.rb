@@ -62,7 +62,6 @@ module Alerts
 
       query.groups(
         common_attributes.merge(
-          email_sent: email? ? alert.id : nil,
           group_id: ids,
           include: include_attributes,
           traits: customer_traits(:group)
@@ -87,6 +86,7 @@ module Alerts
     def common_attributes
       {
         adoption_lookback: score.lookback,
+        email_sent: email? ? alert.id : nil,
         profile_id: score.id,
         profile_only: true
       }

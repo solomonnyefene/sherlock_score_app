@@ -89,6 +89,27 @@ RSpec.describe Alerts::Query do
           end
         end
       end
+
+      describe 'with an email target' do
+        let!(:target) do
+          create :target,
+                 alert: alert,
+                 detail: {
+                   sender_id: sender.id,
+                   subject: 'Example Email'
+                 },
+                 name: :email
+        end
+        let!(:user) do
+          fixtures
+            .user('user', 1)
+            .events_all_time("sherlock_email_sent:#{alert.id}" => 1)
+            .profiles(profile)
+        end
+        let!(:sender) { create :user, :registered }
+
+        it { should eq [] }
+      end
     end
 
     describe 'when a group matches the alert' do
@@ -157,7 +178,7 @@ RSpec.describe Alerts::Query do
       end
 
       describe 'when an email has been sent' do
-        let!(:email_sent) { score_user.events_all_time("email_sent:#{alert.id}" => 1) }
+        let!(:email_sent) { score_user.events_all_time("sherlock_email_sent:#{alert.id}" => 1) }
 
         it 'does not send another email' do
           should eq []
