@@ -2526,4 +2526,48 @@ RSpec.describe Query::Users do
       it { should eq({ 'owner_name_trait' => 'owner_name' }) }
     end
   end
+
+  describe 'when a user has triggered email_sent' do
+    let!(:alert) do
+      create :alert,
+             custom_filter: custom_filter,
+             filter_type: 'custom',
+             name: 'Email',
+             product: score.product,
+             scope: 'user',
+             score_id: score.id
+    end
+    let!(:first_user) do
+      fixtures
+        .user('first', 1)
+        .events_all_time("email_sent:#{alert.id}" => 1)
+        .profiles(profile)
+    end
+    let!(:other_user) do
+      fixtures
+        .user('other', 2)
+        .events_all_time(event: 1)
+        .profiles(profile)
+    end
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:target) { create(:target, alert: alert,  name: :email) }
+    let(:custom_filter) do
+      {
+        operands: [
+          { event: 'event name', frequency_value: 1, type: 'event' }
+        ],
+        type: 'and'
+      }
+    end
+    let(:product) { create(:product) }
+
+    subject do
+      factory.users(
+        email_sent: alert.id,
+        profile_id: profile.id
+      ).map(&:symbolize_keys)
+    end
+
+    it { should eq [{ id: other_user.id }] }
+  end
 end

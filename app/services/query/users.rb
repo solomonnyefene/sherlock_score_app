@@ -6,6 +6,7 @@ module Query
       active
       adoption_rate_overall
       adoption_rate_recent
+      email_sent,
       frequency
       group_url
       last_seen
@@ -450,6 +451,7 @@ module Query
       joins << profile_list_join if include?(:profile_list)
       joins << owner_name_trait_join if include?(:owner_name, :owner_name_trait)
       joins << account_owner_name_trait_join if include?(:owner_name)
+      joins << email_sent_join if @options[:email_sent]
 
       joins
     end
@@ -549,6 +551,7 @@ module Query
           ]
         end
       end
+      where << email_sent_where if @options[:email_sent]
 
       where
     end
@@ -635,6 +638,24 @@ module Query
     def email
       'email_trait.value AS email'
     end
+
+    def email_sent_join
+      @args << @options[:profile_id]
+      %[LEFT JOIN (
+          SELECT user_id, COUNT(*) AS count
+          FROM user_event_counts_all_time
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN events ON event_id = events.id
+          WHERE name = 'email_sent:#{@options[:email_sent]}'
+            AND profile_id = ?
+          GROUP BY user_id
+       ) AS email_sent ON email_sent.user_id = users.id]
+    end
+
+    def email_sent_where
+      %[email_sent.count IS NULL OR email_sent.count = 0]
+    end
+
 
     def event_count
       'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'
