@@ -230,7 +230,7 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
   const handleEditorStyle = cx(editorStyle, className || 'h-48');
 
   return (
-    <div className="border border-solid border-gray-400 rounded-b">
+    <div className="border border-gray-400 border-solid rounded-b">
       <div className={handleEditorStyle}>
         <Editor
           className="bg-black"
@@ -243,7 +243,7 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
           keyBindingFn={mapKeyToEditorCommand}
         />
       </div>
-      <div className="bg-gray-100 border-t border-solid border-gray-300 flex items-center p-2 rounded-b">
+      <div className="flex items-center p-2 bg-gray-100 border-t border-gray-300 border-solid rounded-b">
         {controls.map(({ icon, style, type }, index) =>
           type === 'inline'
             ? renderInlineController({ icon, style, index })
@@ -272,7 +272,7 @@ const Link = ({ contentState, entityKey, ...other }) => {
 const EmailData = ({ contentState, entityKey, ...other }) => {
   return (
     <span
-      className="text-sm rounded-sm py-1 border border-solid border-gray-300 bg-gray-100"
+      className="py-1 text-sm bg-gray-100 border border-gray-300 border-solid rounded-sm"
       {...other}
     />
   );

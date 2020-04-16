@@ -4,17 +4,21 @@ import TextEditor from './text_editor';
 
 const Card = ({ description, onContentChange, title }) => {
   const [opened, setOpened] = useState(Boolean(description));
-  const handleChange = (content) => onContentChange(content);
+  const clearTextOnClose = () => onContentChange(null);
+  const handleToggle = () => {
+    setOpened(!opened);
+    opened && clearTextOnClose();
+  };
 
   return (
-    <div className="flex flex-col border border-solid border-gray-400 justify-between shadow-md">
+    <div className="flex flex-col justify-between border border-gray-400 border-solid shadow-md">
       <div className="flex items-center justify-start p-6">
-        <Toggle checked={opened} onChange={() => setOpened(!opened)} />
+        <Toggle checked={opened} onChange={handleToggle} />
         <div className="ml-4">{title}</div>
       </div>
       {opened && (
-        <div className="flex flex-col p-6 justify-between border-t border-solid border-gray-400">
-          <span className="mb-4 self-start">
+        <div className="flex flex-col justify-between p-6 border-t border-gray-400 border-solid">
+          <span className="self-start mb-4">
             Show this message if an account has NOT met the activation condition
           </span>
           <TextEditor
@@ -22,7 +26,7 @@ const Card = ({ description, onContentChange, title }) => {
             content={description}
             height="100px"
             noTitle
-            onChange={handleChange}
+            onChange={onContentChange}
           />
         </div>
       )}
