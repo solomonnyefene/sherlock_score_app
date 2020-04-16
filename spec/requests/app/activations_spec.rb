@@ -193,6 +193,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
           expect(json[:steps]).to eq(
             [
               step2.merge(
+                active: false,
                 description: nil,
                 description_html: '',
                 id: activation.activation_steps.last.id + 1
@@ -207,7 +208,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
           {
             activation_steps_attributes: [
               { id: activation.activation_steps.first.id, _destroy: '1' },
-              { id: activation.activation_steps.last.id, filter: step2 }
+              { id: activation.activation_steps.last.id, active: true, filter: step2 }
             ]
           }
         end
@@ -220,6 +221,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
           expect(json[:steps]).to eq(
             [
               step2.merge(
+                active: true,
                 description: nil,
                 description_html: '',
                 id: activation.activation_steps.last.id

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_15_223650) do
+ActiveRecord::Schema.define(version: 2020_04_16_030455) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -74,6 +74,7 @@ ActiveRecord::Schema.define(version: 2020_04_15_223650) do
     t.json "description"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "active_at"
     t.index ["activation_id"], name: "index_activation_steps_on_activation_id"
   end
 

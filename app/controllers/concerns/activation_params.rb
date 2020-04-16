@@ -22,6 +22,7 @@ module ActivationParams
       :scope,
       activation_steps_attributes: [
         :_destroy,
+        :active,
         :id,
         description: {},
         filter: step_params

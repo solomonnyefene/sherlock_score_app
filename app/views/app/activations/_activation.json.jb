@@ -6,6 +6,7 @@
   scope: activation.scope,
   steps: activation.activation_steps.map do |step|
     step.filter.merge(
+      active: step.active?,
       description: step.description,
       description_html: step.description_html,
       id: step.id
