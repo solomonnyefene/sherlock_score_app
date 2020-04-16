@@ -12093,10 +12093,10 @@ react-popper@^1.3.3:
     typed-styles "^0.0.7"
     warning "^4.0.2"
 
-react-query@^1.2.4:
-  version "1.2.4"
-  resolved "https://registry.yarnpkg.com/react-query/-/react-query-1.2.4.tgz#3de46c12250423f16e131a7b3841da03d7351bd7"
-  integrity sha512-NCy35GiXbiLUarjj6xtA8vxJo9W29bFB7t40GpwPRH/aIqFu3tJz/KpD+IvVUUuMKWOpeVMEgprSpgLAd/Ft3Q==
+react-query@^1.2.5:
+  version "1.2.5"
+  resolved "https://registry.yarnpkg.com/react-query/-/react-query-1.2.5.tgz#6bb4cca93d842f823559eedc1abbc8129965df87"
+  integrity sha512-QNm5BciCx/vN+3pbHVRuzTrKjuFzlhf1l6FMSejQVMiwbJLiQB+TsKWWA0U6gP1+kcINxXassUsL1ibvtMsCGA==
   dependencies:
     "@scarf/scarf" "^0.1.3"
 
