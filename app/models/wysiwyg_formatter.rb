@@ -3,13 +3,14 @@ require 'draftjs_exporter/entities/link'
 # Public: Responsible for handling transformations of the WYSIWYG fields
 #         into suitable output formats, eg. HTML.
 class WysiwygFormatter
-  def initialize(content)
+  def initialize(content, params = {})
     self.content = content&.deep_symbolize_keys.tap do |c|
       c&.key?(:blocks) && c[:blocks].each do |block|
         block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
         block[:entityRanges] = [] if block[:entityRanges]&.first == ""
       end
     end
+    self.params = params
   end
 
   # Public: Output the DraftJS WYSIWYG content as HTML.
@@ -17,12 +18,25 @@ class WysiwygFormatter
   # Returns String
   def to_html
     return '' if content.nil?
-    formatter.call(content)
+    content_with_params
   end
 
   private
 
-  attr_accessor :content
+  attr_accessor :content, :params
+
+  def content_as_html
+    @content_as_html ||= formatter.call(content)
+  end
+
+  def content_with_params
+    return content_as_html if params.keys.length.zero?
+    @content_with_params = content_as_html
+    params.each do |key, value|
+      @content_with_params.sub!("{{#{key}}}", value || '')
+    end
+    @content_with_params
+  end
 
   def formatter
     @formatter ||= DraftjsExporter::HTML.new(config)
