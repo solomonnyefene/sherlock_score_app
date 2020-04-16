@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_16_030455) do
+ActiveRecord::Schema.define(version: 2020_04_16_214559) do
 
   create_table "account_limits", options: "ENGINE=InnoDB DEFAULT CHARSET=latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -28,7 +28,6 @@ ActiveRecord::Schema.define(version: 2020_04_16_030455) do
   end
 
   create_table "accounts", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
-    t.integer "km_account_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "monthly_active_users_allowed", default: 10000, null: false
@@ -38,7 +37,6 @@ ActiveRecord::Schema.define(version: 2020_04_16_030455) do
     t.boolean "integrated_segment"
     t.boolean "received_data", default: false, null: false
     t.datetime "received_data_at"
-    t.index ["km_account_id"], name: "index_accounts_on_km_account_id"
   end
 
   create_table "accounts_users", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|

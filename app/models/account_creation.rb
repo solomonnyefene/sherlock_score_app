@@ -28,7 +28,7 @@ class AccountCreation
   attr_accessor :user
 
   def account
-    @account ||= user.accounts.create
+    @account ||= user.accounts.create!
   end
 
   def account_limits

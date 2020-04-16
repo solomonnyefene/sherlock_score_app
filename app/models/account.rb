@@ -5,8 +5,6 @@ class Account < ApplicationRecord
   has_one :account_limit
   has_one :subscription
 
-  validates :km_account_id, presence: true
-
   scope :active, lambda {
     includes(:subscription)
       .where(subscriptions: { status: :trialing })
