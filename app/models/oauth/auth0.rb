@@ -30,24 +30,8 @@ module Oauth
       @auth ||= request.env['omniauth.auth']
     end
 
-    def auth0_user
-      @auth0_user ||= Auth0User.new(user_id)
-    end
-
     def update_identities
-      auth0_user.identities.each do |identity|
-        product.connection_authorizations.find_or_create_by(
-          integration: identity['provider'],
-          product_id: product.id,
-          user_id: user.id
-        ).update(
-          credentials: identity.slice('access_token', 'expires_in', 'expires_at', 'refresh_token')
-        )
-      end
-    end
-
-    def user_id
-      auth['extra']['raw_info']['sub']
+      UpdateIdentitiesWorker.perform_async(user.id)
     end
   end
 end

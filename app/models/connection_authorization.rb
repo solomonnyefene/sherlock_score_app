@@ -15,7 +15,7 @@ class ConnectionAuthorization < ApplicationRecord
   validates :integration, presence: true
   validates :product, presence: true
   validates :user, presence: true
-  validate :google_auth_unique
+  validate :google_auth_unique, on: :create
 
   scope :salesforce, -> { where(integration: 'salesforce') }
   scope :slack, -> { where(integration: 'slack') }

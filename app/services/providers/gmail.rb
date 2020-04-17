@@ -33,7 +33,6 @@ module Providers
                     service = Google::Apis::GmailV1::GmailService.new
                     service.client_options.application_name = 'Sherlock'
                     service.authorization = secrets.to_authorization
-                    service.authorization.scope = "https://www.googleapis.com/auth/gmail.compose"
                     service.authorization.refresh!
                     service
                   end
@@ -59,7 +58,8 @@ module Providers
           access_token: access_token,
           client_id: ENV['GOOGLE_OAUTH_CLIENT_ID'],
           client_secret: ENV['GOOGLE_OAUTH_CLIENT_SECRET'],
-          refresh_token: refresh_token
+          refresh_token: refresh_token,
+          scope: 'https://www.googleapis.com/auth/gmail.compose'
         }
       )
     end
