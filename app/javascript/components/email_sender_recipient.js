@@ -107,12 +107,10 @@ const WithData = (props) => {
     fetchFrom
   );
 
-  const from = connectedUsers
-    .filter((user) => user.email_scope)
-    .map((user) => ({
-      label: user.email,
-      value: user.id,
-    }));
+  const from = connectedUsers.map((user) => ({
+    label: user.email,
+    value: user.id,
+  }));
 
   return <EmailSenderRecipient {...props} from={from} />;
 };
