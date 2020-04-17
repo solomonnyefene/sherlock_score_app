@@ -26,14 +26,14 @@ module App
     end
 
     def tokens
-      Auth0User.new(user_id).tokens('google-oauth2')
-    end
-
-    def user_id
-      user = User.find(target.detail['sender_id'])
-      connection =
-        user.connection_authorizations.where(integration: 'auth0').first
-      connection.metadata.dig('raw_info', 'sub')
+      User
+        .find(target.detail['sender_id'])
+        .connection_authorizations
+        .where(integration: 'google-oauth2')
+        .first
+        .credentials
+        .slice('access_token', 'refresh_token')
+        .symbolize_keys
     end
   end
 end
