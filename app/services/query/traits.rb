@@ -6,25 +6,19 @@ module Query
       {
         # A required scope, either 'user' or 'group'
         scope: nil,
-
         # Only include rows where the trait name is equal to this
         name: nil,
-
         # Only include rows from the following users/groups (depending on the scope)
         id: nil,
-
         # Only include rows where the trait value contains the following (case-insensitive)
         matches: nil,
-
         # Optional pagination options
         limit: nil,
         offset: nil,
-
         # Whether to select distinct rows
         distinct: false,
-
-        # Fields to include in the output
         include: {
+          # Fields to include in the output
           id: true,
           user_id: false,
           group_id: false,
@@ -64,8 +58,11 @@ module Query
       joins = []
 
       if include?(:user_id, :group_id, :value) || options?(:matches)
-        joins << "INNER JOIN #{scope}_trait_values ON #{scope}_trait_values.trait_id = #{from}.id"
-        joins << "INNER JOIN trait_values ON trait_values.id = last_value_id"
+        joins <<
+          "INNER JOIN #{scope}_trait_values ON #{
+            scope
+          }_trait_values.trait_id = #{from}.id"
+        joins << 'INNER JOIN trait_values ON trait_values.id = last_value_id'
       end
 
       joins
@@ -79,9 +76,7 @@ module Query
         where << 'name = ?'
       end
 
-      if @options[:id]
-        where << "#{scope}_id #{is_in(@options[:id])}"
-      end
+      where << "#{scope}_id #{is_in(@options[:id])}" if @options[:id]
 
       if @options[:matches]
         @args << @options[:matches]
@@ -94,7 +89,8 @@ module Query
     def order
       order = []
       if @options[:order_by]
-        order << "#{@options[:order_by]} #{@options[:order_direction] || 'DESC'}"
+        order <<
+          "#{@options[:order_by]} #{@options[:order_direction] || 'DESC'}"
       end
       order
     end
@@ -102,13 +98,12 @@ module Query
     private
 
     def scope
-      @scope ||= begin
-        scope = @options[:scope] ? @options[:scope].to_sym : nil
-        if scope == :account
-          scope = :group
+      @scope ||=
+        begin
+          scope = @options[:scope] ? @options[:scope].to_sym : nil
+          scope = :group if scope == :account
+          scope
         end
-        scope
-      end
     end
   end
 end

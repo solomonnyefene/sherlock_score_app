@@ -20,19 +20,21 @@ module FilterTree
     def build_query
       scope = user_segment? ? :user : :group
 
-      query = ::Query::Traits.new(
-        scope: scope,
-        name: trait,
-        include: { value: true }.merge("#{scope}_id".to_sym => true)
-      )
+      query =
+        ::Query::Traits.new(
+          scope: scope,
+          name: trait,
+          include: { value: true }.merge("#{scope}_id".to_sym => true)
+        )
 
       @args = query.args
 
-      matches = %(
+      matches =
+        "
         SELECT #{scope}_id
         FROM (#{query.sql}) trait_list
         WHERE #{coerce('value')} #{comparison_sql || 'IS NOT NULL'}
-      )
+      "
 
       if negate
         "SELECT id AS #{scope}_id FROM `#{scope}s` WHERE id NOT IN (#{matches})"
