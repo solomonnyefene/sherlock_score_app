@@ -9,8 +9,6 @@ import { useQuery } from 'react-query';
 // Public: Display a list of users who have authorized us to access their
 //         Gmail account.
 //
-// connected - Boolean representing if the current user has authorized
-//             access to their Gmail account.
 // loading   - Boolean for the loading state of the API request.
 // users     - Array of users who have authorized access to their Gmail
 //             account.
@@ -26,33 +24,8 @@ export const GmailConnection = ({ connected, loading, users = [] }) => (
         <GmailConnectionCard key={index} {...user} />
       ))}
     </div>
-    {!loading && !connected && <Connect />}
   </>
 );
-
-const Connect = () => {
-  const token = document
-    .querySelector('[name=csrf-token]')
-    .getAttribute('content');
-  const emailScope = encodeURIComponent(
-    'https://www.googleapis.com/auth/gmail.compose'
-  );
-  const url = `/destinations/auth/auth0?connection=google-oauth2&connection_scope=${emailScope}`;
-
-  return (
-    <>
-      <form action={url} method="post">
-        <input name="authenticity_token" type="hidden" value={token} />
-        <button>
-          <img
-            className="h-12"
-            src="/btn_google_signin_dark_normal_web@2x.png"
-          />
-        </button>
-      </form>
-    </>
-  );
-};
 
 const WithData = () => {
   const {
@@ -62,17 +35,8 @@ const WithData = () => {
     api.get('/app/connection_authorizations/google-oauth2/connected_users')
   );
   const { id: currentUserId } = React.useContext(UserContext);
-  const matched = data.connected_users.filter(
-    (user) => user.id === currentUserId
-  );
   const loading = status === 'loading';
-  return (
-    <GmailConnection
-      connected={matched.length > 0}
-      loading={loading}
-      users={data.connected_users}
-    />
-  );
+  return <GmailConnection loading={loading} users={data.connected_users} />;
 };
 
 export default WithData;
