@@ -153,7 +153,8 @@ Rails.application.routes.draw do
       get '/users-stats', to: 'users#stats'
       get '/users-segments', to: 'users#segments'
       get '/traits/:trait(/:query)',
-          to: 'traits#search', constraints: { query: %r{[^/]+} }
+          constraints: { query: %r{[^/]+}, trait: %r{[^\/]+} },
+          to: 'traits#search'
     end
   end
 
