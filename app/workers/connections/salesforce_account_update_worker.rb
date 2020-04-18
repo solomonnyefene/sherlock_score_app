@@ -16,30 +16,35 @@ module Connections
       response = salesforce.accounts_by_group_id(tracking_id)
 
       if !response.success?
-        return logfmt(
-          level: :error,
-          msg: 'Error fetching accounts by group ID',
-          tracking_id: tracking_id,
-          status: response.status,
-          response: response.body.to_json,
+        return(
+          logfmt(
+            level: :error,
+            msg: 'Error fetching accounts by group ID',
+            tracking_id: tracking_id,
+            status: response.status,
+            response: response.body.to_json
+          )
         )
       elsif response.body['records'].empty?
-        return logfmt(
-          level: :error,
-          msg: 'No accounts found matching this group ID',
-          tracking_id: tracking_id,
-          status: response.status,
-          response: response.body.to_json,
+        return(
+          logfmt(
+            level: :error,
+            msg: 'No accounts found matching this group ID',
+            tracking_id: tracking_id,
+            status: response.status,
+            response: response.body.to_json
+          )
         )
       end
 
       response.body['records'].each do |account|
         logfmt(msg: 'Updating account…', account: account.to_json)
 
-        response = salesforce.update_account(
-          account['Id'],
-          custom_attributes_for(params['score_name'], params, 40)
-        )
+        response =
+          salesforce.update_account(
+            account['Id'],
+            custom_attributes_for(params['score_name'], params, 40)
+          )
 
         next if response.success?
         logfmt(
@@ -63,7 +68,8 @@ module Connections
     end
 
     def connection_authorization
-      @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
+      @connection_authorization ||=
+        ConnectionAuthorization.find(connection_authorization_id)
     end
 
     def salesforce
@@ -75,9 +81,10 @@ module Connections
     end
 
     def logfmt(level: DEFAULT_LEVEL, **pairs)
-      messages = default_log_params.merge(pairs).map do |key, value|
-        "#{key}=#{value.inspect}"
-      end
+      messages =
+        default_log_params.merge(pairs).map do |key, value|
+          "#{key}=#{value.inspect}"
+        end
 
       logger.send(level, messages.join(' '))
     end

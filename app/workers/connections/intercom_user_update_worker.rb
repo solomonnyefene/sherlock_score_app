@@ -32,24 +32,30 @@ module Connections
         reset_at = response.headers['x-ratelimit-reset'].to_i
         reset_in = (reset_at - Time.now.to_i).seconds.from_now
 
-        log([
-          'msg="Rate limit exceeded. Rescheduling."',
-          "status=#{response.status}",
-          "limit=#{response.headers['x-ratelimit-limit']}",
-          "remaining=#{response.headers['x-ratelimit-remaining']}",
-          "reset=#{response.headers['x-ratelimit-reset']}",
-          "body=#{response.body.to_json}"
-        ].join(' '))
+        log(
+          [
+            'msg="Rate limit exceeded. Rescheduling."',
+            "status=#{response.status}",
+            "limit=#{response.headers['x-ratelimit-limit']}",
+            "remaining=#{response.headers['x-ratelimit-remaining']}",
+            "reset=#{response.headers['x-ratelimit-reset']}",
+            "body=#{response.body.to_json}"
+          ].join(' ')
+        )
 
         IntercomUserUpdateWorker.perform_at(
-          reset_in.to_f, connection_authorization_id, user
+          reset_in.to_f,
+          connection_authorization_id,
+          user
         )
       elsif !response.success?
-        log([
-          'msg="Unable to update intercom user."',
-          "status=#{response.status}",
-          "body=#{response.body.to_json}"
-        ].join(' '))
+        log(
+          [
+            'msg="Unable to update intercom user."',
+            "status=#{response.status}",
+            "body=#{response.body.to_json}"
+          ].join(' ')
+        )
       end
     end
 

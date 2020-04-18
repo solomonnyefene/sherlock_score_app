@@ -37,20 +37,19 @@ module Connections
     #
     # Returns an Array of Integers
     def score_ids
-      product
-        .scores
-        .includes(:connections)
-        .where(connections: { active: true, integration: :intercom })
-        .map(&:id)
+      product.scores.includes(:connections).where(
+        connections: { active: true, integration: :intercom }
+      ).map(&:id)
     end
 
     # Private: Fetch a de-duplicated list of users for all the active scores.
     #
     # Returns an Array of Hashes { email,  tracking_id }
     def users
-      @users ||= product.query do |query|
-        TrackedUserWithEmailQuery.new(query: query, score_ids: score_ids).all
-      end
+      @users ||=
+        product.query do |query|
+          TrackedUserWithEmailQuery.new(query: query, score_ids: score_ids).all
+        end
     end
   end
 end

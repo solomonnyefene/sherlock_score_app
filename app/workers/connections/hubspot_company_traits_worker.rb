@@ -14,9 +14,7 @@ module Connections
 
     sidekiq_options queue: :background
 
-    sidekiq_throttle({
-      threshold: { limit: 100, period: 10.seconds }
-    })
+    sidekiq_throttle({ threshold: { limit: 100, period: 10.seconds } })
 
     # Public: Fetch companies from Hubspot by first querying the Contact to
     #         retrieve the Hubspot Company ID, then send the relevant traits
@@ -35,7 +33,10 @@ module Connections
     #
     # Returns nil
     def perform(params)
-      self.api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
+      self.api =
+        Providers::Hubspot::Connection.new(
+          **params['credentials'].symbolize_keys
+        )
       self.user = api.find_by_email(params['email'])
       return unless user && company
       tracker = Providers::Sherlock.new(params['api_key'])
@@ -58,9 +59,11 @@ module Connections
 
     def lifecycle
       return {} unless company['properties']&.key?('lifecyclestage')
-      @lifecycle ||= {
-        hubspot_lifecycle_stage: company['properties']['lifecyclestage']['value']
-      }
+      @lifecycle ||=
+        {
+          hubspot_lifecycle_stage:
+            company['properties']['lifecyclestage']['value']
+        }
     end
 
     def owner
@@ -84,18 +87,17 @@ module Connections
     def profile_url
       return {} unless company.key?('portalId') && company_id
       {
-        hubspot_profile_url: "https://app.hubspot.com/contacts/#{company['portalId']}/company/#{company_id}"
+        hubspot_profile_url:
+          "https://app.hubspot.com/contacts/#{company['portalId']}/company/#{
+            company_id
+          }"
       }
     end
 
     def traits
-      {
-        hubspot_id: company_id,
-        hubspot_portal_id: company['portalId'],
-      }
-        .merge(owner_traits)
-        .merge(profile_url)
-        .merge(lifecycle)
+      { hubspot_id: company_id, hubspot_portal_id: company['portalId'] }.merge(
+        owner_traits
+      ).merge(profile_url).merge(lifecycle)
     end
   end
 end

@@ -20,12 +20,16 @@ module Connections
       self.score_id = params[:score_id]
 
       unless authorized?
-        return log([
-          'msg="Unauthorized run."',
-          "score_id=#{score_id}",
-          "subscription=#{subscription&.id}",
-          "is_in_good_standing=#{subscription&.in_good_standing?}",
-        ].join(' '))
+        return(
+          log(
+            [
+              'msg="Unauthorized run."',
+              "score_id=#{score_id}",
+              "subscription=#{subscription&.id}",
+              "is_in_good_standing=#{subscription&.in_good_standing?}"
+            ].join(' ')
+          )
+        )
       end
 
       log(['msg="Authorized run"', "score_id=#{score_id}"].join(' '), :info)
@@ -33,7 +37,8 @@ module Connections
       product.query do |query|
         @query = query # FIXME
 
-        score.connections.where(integration: integrations).active.connectable.each do |connection|
+        score.connections.where(integration: integrations).active.connectable
+          .each do |connection|
           @integration = connection.integration.to_sym
           worker = WORKERS[@integration]
           next unless worker
@@ -41,21 +46,27 @@ module Connections
           deliver_at = schedule_delivery_for(@integration)
 
           if should_deliver?(@integration, deliver_at)
-            log([
-              'msg="Delivering to downstream worker."',
-              "score_id=#{score_id}",
-              "integration=#{@integration}",
-              "worker=#{worker}",
-              "deliver_at=#{deliver_at}",
-            ].join(' '), :info)
+            log(
+              [
+                'msg="Delivering to downstream worker."',
+                "score_id=#{score_id}",
+                "integration=#{@integration}",
+                "worker=#{worker}",
+                "deliver_at=#{deliver_at}"
+              ].join(' '),
+              :info
+            )
 
             worker.perform_at(deliver_at.to_f, enrich_params_for(connection))
           else
-            log([
-              'msg="Delivery is aready scheduled. Skipping."',
-              "score_id=#{score_id}",
-              "integration=#{@integration}",
-            ].join(' '), :info)
+            log(
+              [
+                'msg="Delivery is aready scheduled. Skipping."',
+                "score_id=#{score_id}",
+                "integration=#{@integration}"
+              ].join(' '),
+              :info
+            )
           end
         end
       end
@@ -125,64 +136,70 @@ module Connections
 
     concerning :DownstreamWorkerParameterEnrichment do
       def all_users
-        @all_users ||= @query.users(
-          adoption_lookback: score.lookback,
-          order_by: :id,
-          profile_id: score.id,
-          profile_only: true,
-          score_changed: changes_only,
-          include: {
-            activation_rate: true,
-            adoption_rate_overall: true,
-            adoption_rate_recent: true,
-            email: true,
-            group_id: true,
-            id: true,
-            last_seen: true,
-            score: true,
-            score_change: true,
-            score_last_period: true,
-            score_yesterday: true,
-            segments: true,
-            tracking_id: true
-          }
-        ).all
+        @all_users ||=
+          @query.users(
+            adoption_lookback: score.lookback,
+            order_by: :id,
+            profile_id: score.id,
+            profile_only: true,
+            score_changed: changes_only,
+            include: {
+              activation_rate: true,
+              adoption_rate_overall: true,
+              adoption_rate_recent: true,
+              email: true,
+              group_id: true,
+              id: true,
+              last_seen: true,
+              score: true,
+              score_change: true,
+              score_last_period: true,
+              score_yesterday: true,
+              segments: true,
+              tracking_id: true
+            }
+          ).all
       end
 
       def all_groups
-        @all_groups ||= @query.groups(
-          adoption_lookback: score.lookback,
-          order_by: :id,
-          profile_id: score.id,
-          profile_only: true,
-          score_changed: changes_only,
-          include: {
-            activation_rate: true,
-            active_user_percentage: true,
-            active_users: true,
-            adoption_rate_overall: true,
-            adoption_rate_recent: true,
-            id: true,
-            last_seen: true,
-            name: true,
-            score: true,
-            score_change: true,
-            score_last_period: true,
-            score_yesterday: true,
-            segments: true,
-            total_users: true,
-            tracking_id: true
-          }
-        ).all
+        @all_groups ||=
+          @query.groups(
+            adoption_lookback: score.lookback,
+            order_by: :id,
+            profile_id: score.id,
+            profile_only: true,
+            score_changed: changes_only,
+            include: {
+              activation_rate: true,
+              active_user_percentage: true,
+              active_users: true,
+              adoption_rate_overall: true,
+              adoption_rate_recent: true,
+              id: true,
+              last_seen: true,
+              name: true,
+              score: true,
+              score_change: true,
+              score_last_period: true,
+              score_yesterday: true,
+              segments: true,
+              total_users: true,
+              tracking_id: true
+            }
+          ).all
       end
 
       def enrich_with_segment_names(subjects)
-        segment_names = score.segments.pluck(:id, :name).each_with_object({}) do |(id, name), memo|
-          memo[id] = name
-        end
+        segment_names =
+          score.segments.pluck(:id, :name).each_with_object(
+            {}
+          ) { |(id, name), memo| memo[id] = name }
 
         subjects.map do |subject|
-          names = subject['segments'].to_s.split(',').map { |id| segment_names[id.to_i] }
+          names =
+            subject['segments'].to_s.split(',').map do |id|
+              segment_names[id.to_i]
+            end
           subject.merge('segments' => names)
         end
       end
@@ -193,9 +210,12 @@ module Connections
           groups: enrich_with_segment_names(all_groups),
           score_id: score_id,
           score_name: score.name,
-          # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
-          #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
-          users: enrich_with_segment_names(all_users)
+          users:
+            enrich_with_segment_names(
+              # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
+              #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
+              all_users
+            )
         }
       end
 

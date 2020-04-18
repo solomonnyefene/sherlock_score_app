@@ -35,7 +35,10 @@ module Connections
     # Returns nil
     def perform(params)
       return unless params['email']
-      self.api = Providers::Hubspot::Connection.new(**params['credentials'].symbolize_keys)
+      self.api =
+        Providers::Hubspot::Connection.new(
+          **params['credentials'].symbolize_keys
+        )
       return unless params['email'] =~ EmailRegex::EMAIL_ADDRESS_REGEX
       self.user = api.find_by_email(URI.escape(params['email']))
       return unless user
@@ -49,9 +52,10 @@ module Connections
 
     def lifecycle
       return {} unless user['properties']&.key?('lifecyclestage')
-      @lifecycle ||= {
-        hubspot_lifecycle_stage: user['properties']['lifecyclestage']['value']
-      }
+      @lifecycle ||=
+        {
+          hubspot_lifecycle_stage: user['properties']['lifecyclestage']['value']
+        }
     end
 
     def owner_id?
@@ -61,13 +65,13 @@ module Connections
 
     def owner
       return {} unless owner_id?
-      @owner ||= api.find_owner_by_id(user['properties']['hubspot_owner_id']['value'])
+      @owner ||=
+        api.find_owner_by_id(user['properties']['hubspot_owner_id']['value'])
     end
 
     def traits
       @traits = {
-        hubspot_id: user['vid'],
-        hubspot_profile_url: user['profile-url']
+        hubspot_id: user['vid'], hubspot_profile_url: user['profile-url']
       }
       unless owner.empty?
         @traits.merge!(

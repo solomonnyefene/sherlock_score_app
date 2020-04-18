@@ -17,28 +17,33 @@ module Connections
       response = salesforce.contacts_by_email(email)
 
       if !response.success?
-        return logfmt(
-          level: :error,
-          msg: 'Error fetching users by email',
-          email: email,
-          status: response.status,
-          response: response.body.to_json,
+        return(
+          logfmt(
+            level: :error,
+            msg: 'Error fetching users by email',
+            email: email,
+            status: response.status,
+            response: response.body.to_json
+          )
         )
       elsif response.body['records'].empty?
-        return logfmt(
-          level: :error,
-          msg: 'No contacts found matching this email',
-          email: email,
-          status: response.status,
-          response: response.body.to_json,
+        return(
+          logfmt(
+            level: :error,
+            msg: 'No contacts found matching this email',
+            email: email,
+            status: response.status,
+            response: response.body.to_json
+          )
         )
       end
 
       response.body['records'].each do |contact|
-        response = salesforce.update_contact(
-          contact['Id'],
-          custom_attributes_for(params['score_name'], params, 40)
-        )
+        response =
+          salesforce.update_contact(
+            contact['Id'],
+            custom_attributes_for(params['score_name'], params, 40)
+          )
 
         next if response.success?
         logfmt(
@@ -62,7 +67,8 @@ module Connections
     end
 
     def connection_authorization
-      @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
+      @connection_authorization ||=
+        ConnectionAuthorization.find(connection_authorization_id)
     end
 
     def salesforce
@@ -74,9 +80,10 @@ module Connections
     end
 
     def logfmt(level: DEFAULT_LEVEL, **pairs)
-      messages = default_log_params.merge(pairs).map do |key, value|
-        "#{key}=#{value.inspect}"
-      end
+      messages =
+        default_log_params.merge(pairs).map do |key, value|
+          "#{key}=#{value.inspect}"
+        end
 
       logger.send(level, messages.join(' '))
     end

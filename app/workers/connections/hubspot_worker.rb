@@ -26,18 +26,15 @@ module Connections
 
     def create_client
       credentials =
-        ConnectionAuthorization
-        .find(result['connection_authorization_id'])
-        .credentials
-      self.client = Providers::Hubspot::Connection.new(
-        **credentials.symbolize_keys
-      )
+        ConnectionAuthorization.find(result['connection_authorization_id'])
+          .credentials
+      self.client =
+        Providers::Hubspot::Connection.new(**credentials.symbolize_keys)
     end
 
     def check_hubspot_setup
       Providers::Hubspot::CheckSetup.run(
-        client: client,
-        score_name: result['score_name']
+        client: client, score_name: result['score_name']
       )
     end
 
@@ -46,32 +43,31 @@ module Connections
         begin
           ids = {}
           users_by_group_id.each_slice(100) do |users|
-            client
-              .find_contacts_by_email(users.map(&:last))
-              .each do |result|
-                properties = result.last['properties']
-                next if properties['associatedcompanyid'].nil?
-                ids[properties['email']['value']] =
-                  properties['associatedcompanyid']['value']
-              end
+            client.find_contacts_by_email(users.map(&:last)).each do |result|
+              properties = result.last['properties']
+              next if properties['associatedcompanyid'].nil?
+              ids[properties['email']['value']] =
+                properties['associatedcompanyid']['value']
+            end
           end
           ids
         end
     end
 
     def existing_emails
-      @existing_emails ||= begin
-                             hubspot_emails = {}
-                             users.each_slice(100) do |users_slice|
-                               emails = users_slice.map { |user| user['email'] }
-                               client.find_contacts_by_email(emails).map do |contact|
-                                 properties = contact.last['properties']
-                                 next if properties['email'].nil?
-                                 hubspot_emails[properties['email']['value']] = true
-                               end
-                             end
-                             hubspot_emails.keys
-                           end
+      @existing_emails ||=
+        begin
+          hubspot_emails = {}
+          users.each_slice(100) do |users_slice|
+            emails = users_slice.map { |user| user['email'] }
+            client.find_contacts_by_email(emails).map do |contact|
+              properties = contact.last['properties']
+              next if properties['email'].nil?
+              hubspot_emails[properties['email']['value']] = true
+            end
+          end
+          hubspot_emails.keys
+        end
     end
 
     def groups
@@ -79,10 +75,10 @@ module Connections
     end
 
     def groups_by_email
-      @groups_by_email ||= users.each_with_object({}) do |user, memo|
-        user['email'] &&
-          memo[user['email']] = user['group_id']
-      end
+      @groups_by_email ||=
+        users.each_with_object({}) do |user, memo|
+          user['email'] && memo[user['email']] = user['group_id']
+        end
     end
 
     def groups_by_id
@@ -98,40 +94,43 @@ module Connections
     end
 
     def update_companies
-      companies = company_ids_by_email.map do |email, hubspot_id|
-        group_id = groups_by_email[email]
-        group = groups_by_id[group_id]&.first
-        next if [hubspot_id, group_id, group].any?(&:nil?)
-        Providers::Hubspot::GroupToCompany.new(
-          group: group,
-          hubspot_id: hubspot_id,
-          score_name: score_name
-        ).call
-      end.compact
-      log([
-        'msg="Hubspot company matching"',
-        "total_accounts=#{groups.size}",
-        "hubspot_companies=#{company_ids_by_email.values.uniq.size}",
-        "matches=#{companies.size}"
-      ].join(' '))
+      companies =
+        company_ids_by_email.map do |email, hubspot_id|
+          group_id = groups_by_email[email]
+          group = groups_by_id[group_id]&.first
+          next if [hubspot_id, group_id, group].any?(&:nil?)
+          Providers::Hubspot::GroupToCompany.new(
+            group: group, hubspot_id: hubspot_id, score_name: score_name
+          ).call
+        end.compact
+      log(
+        [
+          'msg="Hubspot company matching"',
+          "total_accounts=#{groups.size}",
+          "hubspot_companies=#{company_ids_by_email.values.uniq.size}",
+          "matches=#{companies.size}"
+        ].join(' ')
+      )
       companies.each_slice(100) { |batch| client.update_companies(batch) }
     end
 
     def update_users
-      contacts = users.map do |user|
-        next unless user['email'] && existing_emails&.include?(user['email'])
+      contacts =
+        users.map do |user|
+          next unless user['email'] && existing_emails&.include?(user['email'])
 
-        Providers::Hubspot::UserToContact.new(
-          score_name: score_name,
-          user: user
-        ).call
-      end.compact
+          Providers::Hubspot::UserToContact.new(
+            score_name: score_name, user: user
+          ).call
+        end.compact
       contacts.each_slice(100) { |batch| client.update_contacts(batch) }
-      log([
-        'msg="Hubspot user matching"',
-        "total_users=#{users.size}",
-        "matches=#{contacts.size}"
-      ].join(' '))
+      log(
+        [
+          'msg="Hubspot user matching"',
+          "total_users=#{users.size}",
+          "matches=#{contacts.size}"
+        ].join(' ')
+      )
     end
 
     def users
@@ -139,11 +138,11 @@ module Connections
     end
 
     def users_by_group_id
-      @users_by_group_id ||= users.each_with_object({}) do |user, memo|
-        user['email'] &&
-          user['group_id'].present? &&
-          memo[user['group_id']] = user['email']
-      end
+      @users_by_group_id ||=
+        users.each_with_object({}) do |user, memo|
+          user['email'] && user['group_id'].present? &&
+            memo[user['group_id']] = user['email']
+        end
     end
   end
 end

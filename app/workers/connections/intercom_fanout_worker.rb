@@ -14,11 +14,14 @@ module Connections
         # skip users without an email address
         next if user['email'].nil?
 
-        IntercomUserUpdateWorker.perform_async(connection_authorization_id, {
-          email: user['email'],
-          custom_attributes: custom_attributes_for(score_name, user),
-          companies: companies.any? ? companies : nil
-        }.compact)
+        IntercomUserUpdateWorker.perform_async(
+          connection_authorization_id,
+          {
+            email: user['email'],
+            custom_attributes: custom_attributes_for(score_name, user),
+            companies: companies.any? ? companies : nil
+          }.compact
+        )
       end
     end
 
@@ -31,18 +34,21 @@ module Connections
         group = groups_by_id[group_id.to_i]
 
         next unless group
-        memo.push({
-          company_id: group['tracking_id'],
-          name: group['name'],
-          custom_attributes: custom_attributes_for(score_name, group)
-        })
+        memo.push(
+          {
+            company_id: group['tracking_id'],
+            name: group['name'],
+            custom_attributes: custom_attributes_for(score_name, group)
+          }
+        )
       end
     end
 
     def groups_by_id
-      @groups_by_id ||= groups.each_with_object({}) do |group, memo|
-        memo[group['id'].to_i] = group
-      end
+      @groups_by_id ||=
+        groups.each_with_object({}) do |group, memo|
+          memo[group['id'].to_i] = group
+        end
     end
 
     def users
