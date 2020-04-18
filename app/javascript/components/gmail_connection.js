@@ -61,9 +61,7 @@ const WithData = () => {
     api.get('/app/connection_authorizations/google-oauth2/connected_users')
   );
   const { id: currentUserId } = React.useContext(UserContext);
-  const connected = connectedUsers.find(
-    (user) => user.id === currentUserId && user.email_scope
-  );
+  const connected = connectedUsers.find((user) => user.id === currentUserId);
   const loading = status === 'loading';
   return (
     <GmailConnection
