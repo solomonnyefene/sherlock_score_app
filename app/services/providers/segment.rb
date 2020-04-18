@@ -60,7 +60,7 @@ module Providers
         conn.basic_auth(write_key, '')
         conn.use FaradayMiddleware::Mashify
         conn.use Faraday::Response::ParseJson
-        #conn.response :logger, ::Logger.new(STDOUT), bodies: true
+        conn.response :logger, ::Logger.new(STDOUT), bodies: true
         conn.adapter Faraday.default_adapter
       end
     end
