@@ -7,9 +7,7 @@ Rails.application.routes.draw do
   # TODO: Remove and move segment callbacks into onboarding namespace
   root to: 'marketing#home'
 
-  if Gatekeeper.enabled?(:auth0)
-    get 'users/sign_in', to: 'marketing#home'
-  end
+  get 'users/sign_in', to: 'marketing#home' if Gatekeeper.enabled?(:auth0)
 
   devise_for :users, controllers: { registrations: 'registrations' }
   devise_scope :user do
@@ -44,14 +42,20 @@ Rails.application.routes.draw do
 
   # TODO: Remove or move into app namespace
   resources :products, only: %i[index update], defaults: { format: :json } do
-    get 'slack_channels', to: 'connection_authorizations#slack_channels', member: true
-    resources :connection_authorizations, only: %i[index show create destroy], defaults: { format: :json }
+    get 'slack_channels',
+        to: 'connection_authorizations#slack_channels', member: true
+    resources :connection_authorizations,
+              only: %i[index show create destroy], defaults: { format: :json }
     resources :events, only: :index
 
-    resources :scores, except: %i[new edit destroy], defaults: { format: :json } do
-      resources :connection_authorizations, only: :show, defaults: { format: :json } do
-        patch 'mapping', to: 'connection_authorizations#update_mapping', member: true
-        resources :connections, only: %i[create update], defaults: { format: :json }
+    resources :scores,
+              except: %i[new edit destroy], defaults: { format: :json } do
+      resources :connection_authorizations,
+                only: :show, defaults: { format: :json } do
+        patch 'mapping',
+              to: 'connection_authorizations#update_mapping', member: true
+        resources :connections,
+                  only: %i[create update], defaults: { format: :json }
       end
     end
     resources :segments, except: %i[new edit], defaults: { format: :json }
@@ -68,19 +72,19 @@ Rails.application.routes.draw do
     resource :product, only: :update, controller: '/products'
 
     resources :accounts, only: [] do
-      resource :owner, only: %i(update)
+      resource :owner, only: %i[update]
     end
 
-    resources :activations, only: %i(destroy update) do
+    resources :activations, only: %i[destroy update] do
       resource :preview, controller: 'activation_previews'
     end
-    resources :email_signatures, only: %i(destroy index update)
+    resources :email_signatures, only: %i[destroy index update]
     resources :sherlock_users, only: :index
     resources :traits, only: :index
 
     resources :users, only: [] do
       resource :email_signatures, only: :create
-      resource :owner, only: %i(update)
+      resource :owner, only: %i[update]
     end
 
     resources :connection_authorizations, only: [] do
@@ -95,9 +99,7 @@ Rails.application.routes.draw do
       get '/slack/channels', to: 'slack#channels'
 
       resources :alerts do
-        collection do
-          post :preview
-        end
+        collection { post :preview }
       end
 
       resources :scores, only: :index
@@ -130,16 +132,14 @@ Rails.application.routes.draw do
         resources :events, only: %i[index show]
         resource :frequencies, only: :show
 
-        member do
-          get :insights
-        end
+        member { get :insights }
       end
 
       resources :account_stories, only: :show
       resources :events, only: :index
       resources :event_names, only: :index
       resources :breakdowns, only: :index
-      resources :active_user_breakdowns, only: [:show]
+      resources :active_user_breakdowns, only: %i[show]
       resources :activity, only: :show
       resources :globosearches, only: :show, constraints: { id: %r{[^/]+} }
       resources :previews, only: :index
@@ -152,7 +152,8 @@ Rails.application.routes.draw do
       get '/accounts-segments', to: 'accounts#segments'
       get '/users-stats', to: 'users#stats'
       get '/users-segments', to: 'users#segments'
-      get '/traits/:trait(/:query)', to: 'traits#search', constraints: { query: %r{[^/]+} }
+      get '/traits/:trait(/:query)',
+          to: 'traits#search', constraints: { query: %r{[^/]+} }
     end
   end
 
@@ -174,14 +175,13 @@ Rails.application.routes.draw do
   end
 
   get '/admin/users/:id/impersonate',
-    to: 'users#impersonate',
-    as: :impersonate_admin_user
+      to: 'users#impersonate', as: :impersonate_admin_user
 
   namespace :admin do
     resources :account_limits
     resources :accounts, except: %i[new create]
     resources :activations
-    resources :action_histories, only: %i(index show)
+    resources :action_histories, only: %i[index show]
     resources :alerts
     resources :connection_authorizations, except: %i[new create]
     resources :connections, except: %i[new create]
@@ -195,15 +195,11 @@ Rails.application.routes.draw do
     resources :subscriptions, except: %i[new create]
     resources :targets
     resources :users, except: %i[new create] do
-      member do
-        get 'impersonate'
-      end
+      member { get 'impersonate' }
     end
 
     resources :products, except: %i[new create] do
-      member do
-        get 'reporting_db'
-      end
+      member { get 'reporting_db' }
     end
 
     root to: 'users#index'
@@ -229,11 +225,17 @@ Rails.application.routes.draw do
       # - See https://thisdata.com/blog/timing-attacks-against-string-comparison/
       # - Use & (do not use &&) so that it doesn't short circuit.
       # - Use digests to stop length information leaking (see also ActiveSupport::SecurityUtils.variable_size_secure_compare)
-      ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(username), ::Digest::SHA256.hexdigest(ENV["ADMIN_USER"])) &
-        ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(password), ::Digest::SHA256.hexdigest(ENV["ADMIN_PASSWORD"]))
+      ActiveSupport::SecurityUtils.secure_compare(
+        ::Digest::SHA256.hexdigest(username),
+        ::Digest::SHA256.hexdigest(ENV['ADMIN_USER'])
+      ) &
+        ActiveSupport::SecurityUtils.secure_compare(
+          ::Digest::SHA256.hexdigest(password),
+          ::Digest::SHA256.hexdigest(ENV['ADMIN_PASSWORD'])
+        )
     end
   end
-  mount Sidekiq::Web, at: "/sidekiq"
+  mount Sidekiq::Web, at: '/sidekiq'
 
   constraints IsGatekeeper do
     mount Flipper::UI.app(FLIPPER) => '/gatekeeper'
