@@ -4,6 +4,8 @@ class Activation < ApplicationRecord
   # totally arbitrary limit for now. We can raise this in future if necessary
   MAX_STEPS = 8
 
+  audited
+
   belongs_to :score, touch: true
 
   has_many :activation_steps, dependent: :destroy

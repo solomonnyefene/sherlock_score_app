@@ -1,4 +1,6 @@
 class ActivationStep < ApplicationRecord
+  audited
+
   belongs_to :activation
 
   validates :filter, presence: true
