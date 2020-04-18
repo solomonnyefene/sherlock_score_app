@@ -23,7 +23,7 @@ module App
     def send_email
       return client.send_email(email) if target.detail['action'] == 'send'
       client.create_draft(email)
-      alert.action_histories.create(payload: email, subject_ids: subjects.first.id)
+      alert.action_histories.create(payload: email, subject_ids: subjects.first[:id])
     end
 
     def tokens
