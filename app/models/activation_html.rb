@@ -4,6 +4,7 @@ class ActivationHtml
   end
 
   def call
+    return '' unless activation
     [activation.intro_html]
       .concat(activation_steps.active.map(&:description_html))
       .join("\n")

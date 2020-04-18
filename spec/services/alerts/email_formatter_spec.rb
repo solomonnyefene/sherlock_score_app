@@ -1,7 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Alerts::EmailFormatter do
-  let(:alert) { double :alert, scope: :user, target: target }
+  let!(:activation_html_instance) { double call: 'activation' }
+  let!(:activation_html) do
+    stub_const('ActivationHtml', double(new: activation_html_instance))
+  end
+  let(:alert) do
+    double :alert, activation: double, scope: :user, target: target
+  end
   let(:instance) { described_class.new(alert) }
   let(:target) do
     double :target,
@@ -100,7 +106,9 @@ RSpec.describe Alerts::EmailFormatter do
       }
     end
 
-    let(:users) { [{ id: 1, display_name: 'Derek', email: 'recipient@example.com' }] }
+    let(:users) do
+      [{ id: 1, display_name: 'Derek', email: 'recipient@example.com' }]
+    end
 
     let(:email) { instance.format_messages(users)[0] }
 
@@ -109,7 +117,9 @@ RSpec.describe Alerts::EmailFormatter do
     end
 
     it 'sets the body' do
-      expect(email[:body]).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p>)
+      expect(
+        email[:body]
+      ).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p>)
     end
 
     it 'sets the from email address' do
@@ -121,7 +131,9 @@ RSpec.describe Alerts::EmailFormatter do
     end
 
     describe 'with a signature' do
-      let!(:email_signature) { create :email_signature, content: signature_content, user: user }
+      let!(:email_signature) do
+        create :email_signature, content: signature_content, user: user
+      end
       let(:signature_content) do
         {
           'blocks' => [
@@ -133,21 +145,21 @@ RSpec.describe Alerts::EmailFormatter do
               'inlineStyleRanges' => [],
               'entityRanges' => [],
               'data' => {}
-            },
+            }
           ],
           'entityMap' => {}
         }
       end
 
       it 'adds the signature to the end of the body' do
-        expect(email[:body]).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p><p>Bye</p>)
+        expect(
+          email[:body]
+        ).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p><p>Bye</p>)
       end
     end
 
     describe 'formatting accounts' do
-      let(:accounts) do
-        [{ id: 1, contact_email: 'user@example.com' }]
-      end
+      let(:accounts) { [{ id: 1, contact_email: 'user@example.com' }] }
       let(:email) { instance.format_messages(accounts)[0] }
 
       it 'sets the correct `to` address' do

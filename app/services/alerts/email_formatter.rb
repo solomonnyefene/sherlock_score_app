@@ -2,6 +2,7 @@ module Alerts
   # Public: Convert objects into a format for emails.
   class EmailFormatter
     def initialize(alert)
+      self.alert = alert
       self.target = alert.target
     end
 
@@ -30,12 +31,19 @@ module Alerts
 
     private
 
-    attr_accessor :target
+    attr_accessor :alert, :target
+
+    def activation_html
+      @activation_html ||= ActivationHtml.new(alert.activation).call
+    end
 
     def content(name: '')
       @content ||= WysiwygFormatter.new(
         target.detail['content'],
-        { name: name }
+        {
+          activation: activation_html,
+          name: name
+        }
       ).to_html&.concat(signature)
     end
 
