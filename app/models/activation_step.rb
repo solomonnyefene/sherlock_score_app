@@ -6,6 +6,8 @@ class ActivationStep < ApplicationRecord
   validates :filter, presence: true
   validates :activation, presence: true
 
+  scope :active, -> { where.not(active_at: nil) }
+
   def active=(value)
     time = if value == "true" || value == 1
              Time.zone.now
