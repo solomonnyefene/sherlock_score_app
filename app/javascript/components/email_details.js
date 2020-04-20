@@ -234,6 +234,17 @@ export const Details = memo(
     return (
       <>
         <PageHeader
+          links={[
+            {
+              label: 'Insights',
+              to: `/emails/${id}/insights`,
+            },
+            {
+              label: 'Sequence',
+              to: `/emails/${id}/sequence`,
+            },
+          ]}
+          showNavigation
           actions={[
             <ReturnButton
               id={state.email.alert?.id}
@@ -352,7 +363,7 @@ const MoreActionsButton = () => {
 
 const ReturnButton = ({ id, isEdit, isNew }) =>
   isEdit ? (
-    <Link to={isNew ? '/emails' : `/emails/${id}`}>
+    <Link to={isNew ? '/emails' : `/emails/${id}/sequence`}>
       <Button text="Cancel" variant="normal" />
     </Link>
   ) : (
