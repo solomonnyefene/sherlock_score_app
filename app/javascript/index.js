@@ -2,16 +2,17 @@ import * as Sentry from '@sentry/browser';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { BrowserRouter } from 'react-router-dom';
+import { ReactQueryConfigProvider } from 'react-query';
 
 import App from 'start_up/App';
 import AppProvider from 'start_up/AppProvider';
-import ScrollToTop from 'start_up/ScrollToTop';
 import Product from 'models/product';
+import ScrollToTop from 'start_up/ScrollToTop';
 import {
   AccountContext,
   ProductContext,
   SubscriptionContext,
-  UserContext
+  UserContext,
 } from './lib/context';
 
 Sentry.init({ dsn: `${process.env.SENTRY_FRONTEND_KEY || ''}` });
@@ -25,6 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const subscriptionJSON = window.Score.subscription || {};
   const timezonesJSON = window.timezones || [];
   const userJSON = window.Score.user || {};
+  const queryConfig = {
+    refetchAllOnWindowFocus: false,
+    refetchOnMount: false,
+  };
 
   ReactDOM.render(
     <AppProvider
@@ -39,16 +44,18 @@ document.addEventListener('DOMContentLoaded', () => {
             <ProductContext.Provider value={window.Score.product}>
               <SubscriptionContext.Provider value={subscriptionJSON}>
                 <UserContext.Provider value={userJSON}>
-                  <App
-                    account={accountJSON}
-                    hasData={hasData}
-                    lastExport={lastExport}
-                    product={product}
-                    scores={scoresJSON}
-                    subscription={subscriptionJSON}
-                    timezones={timezonesJSON}
-                    user={userJSON}
-                  />
+                  <ReactQueryConfigProvider config={queryConfig}>
+                    <App
+                      account={accountJSON}
+                      hasData={hasData}
+                      lastExport={lastExport}
+                      product={product}
+                      scores={scoresJSON}
+                      subscription={subscriptionJSON}
+                      timezones={timezonesJSON}
+                      user={userJSON}
+                    />
+                  </ReactQueryConfigProvider>
                 </UserContext.Provider>
               </SubscriptionContext.Provider>
             </ProductContext.Provider>
