@@ -53,6 +53,7 @@ export const EmailConditions = ({
       <Section>
         <SectionContent>
           <ExpressionTree
+            allEvents
             editable
             expressionTree={segment.filter}
             onOperatorChange={handleUpdate}

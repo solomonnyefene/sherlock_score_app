@@ -315,6 +315,7 @@ const Score = ({ stepData }) => {
               <span> conditions</span>
             </div>
             <ConditionActivate
+              allEvents
               scope={scope}
               segment={segment}
               onUpdate={onUpdateFilter}

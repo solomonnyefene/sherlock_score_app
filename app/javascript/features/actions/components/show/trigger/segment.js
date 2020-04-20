@@ -256,6 +256,7 @@ const SegmentComponent = ({
               <span> conditions</span>
             </div>
             <ConditionActivate
+              allEvents
               scope={scope}
               segment={_segment}
               onUpdate={onUpdateFilter}
