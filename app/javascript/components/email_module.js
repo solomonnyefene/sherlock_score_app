@@ -16,7 +16,8 @@ const stores = {
 
 const getPayload = (steps, intro) => ({
   activation_steps_attributes: [...steps.values()].map(
-    ({ description, id, ...step }) => ({
+    ({ active, description, id, ...step }) => ({
+      active,
       description,
       id,
       filter: step,
@@ -61,9 +62,10 @@ export const EmailModule = ({
 
   const handleSave = () => save(getPayload(steps, intro));
   const updateStep = (id) => (content) => {
+    const isActive = Boolean(content);
     const prevSteps = new Map(steps);
     const step = prevSteps.get(id);
-    prevSteps.set(id, { ...step, description: content });
+    prevSteps.set(id, { ...step, description: content, active: isActive });
     setSteps(prevSteps);
   };
 
@@ -123,6 +125,7 @@ export const EmailModule = ({
                 {[...steps.values()].map((step) => (
                   <div className="my-4">
                     <Card
+                      active={step.active}
                       description={step.description}
                       onContentChange={updateStep(step.id)}
                       title={<Humanize scope={'account'} value={step} />}
@@ -153,7 +156,8 @@ export const EmailModule = ({
                 />
                 <ul className="pl-8 list-disc">
                   {preview?.steps.map(
-                    ({ description_html }) =>
+                    ({ active, description_html }) =>
+                      active &&
                       description_html && (
                         <li
                           className="mb-2"
