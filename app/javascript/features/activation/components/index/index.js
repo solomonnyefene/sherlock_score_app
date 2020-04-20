@@ -19,6 +19,7 @@ const ACTIVATION_STEPS_LIMIT = 8;
 @observer
 export default class Activation extends React.Component {
   static propTypes = {
+    allEvents: PropTypes.bool,
     disableFilterTypes: PropTypes.array,
     isCreate: PropTypes.bool,
     onDelete: PropTypes.func,
@@ -29,6 +30,7 @@ export default class Activation extends React.Component {
   };
 
   static defaultProps = {
+    allEvents: false,
     disableFilterTypes: [],
     isCreate: false,
     onDelete: noop,
@@ -101,6 +103,7 @@ export default class Activation extends React.Component {
 
   renderConditions = () => {
     const {
+      allEvents,
       disableFilterTypes,
       filtersToAdd = [],
       scope,
@@ -118,6 +121,7 @@ export default class Activation extends React.Component {
     return (
       <div className={styles.conditions}>
         <ExpressionTree
+          allEvents={allEvents}
           editable
           expressionTree={segment.filter}
           onUpdate={this.handleUpdate}

@@ -309,6 +309,7 @@ const Activation = ({ stepData, completeStep }) => {
               <span> conditions</span>
             </div>
             <ConditionActivate
+              allEvents
               scope={scope}
               segment={segment}
               onUpdate={onUpdateFilter}

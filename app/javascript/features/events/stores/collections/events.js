@@ -1,3 +1,4 @@
+import api from 'api';
 import { action, computed } from 'mobx';
 import { orderBy } from 'lodash';
 import { Collection } from 'lib/stores';
@@ -15,19 +16,35 @@ class Events extends Collection {
     load += '/event_list';
 
     const endpoints = {
-      load
+      load,
     };
 
     super(Object.assign(config, { endpoints }));
   }
 
   @action.bound
-  loadEvents(cached = false) {
-    return cached ? this.items || this.load() : this.load();
+  loadEvents({ cached = false, loadAll = false } = {}) {
+    if (loadAll) {
+      return this.loadAll();
+    }
+    return cached
+      ? (this.items.length && this.items) || this.load()
+      : this.load();
+  }
+
+  @action
+  loadAll() {
+    this.reset();
+    this.syncing = true;
+
+    return api
+      .get('/app/event_list')
+      .then(this.loadSuccess)
+      .catch(this.syncError);
   }
 
   findByName(name) {
-    return this.items.find(event => event.name === name);
+    return this.items.find((event) => event.name === name);
   }
 
   getEvent(id) {
@@ -35,12 +52,12 @@ class Events extends Collection {
   }
 
   getUnweighted(weighted) {
-    return this.items.filter(event => !weighted.includes(event));
+    return this.items.filter((event) => !weighted.includes(event));
   }
 
   @computed
   get alphabetize() {
-    return orderBy(this.items, event => event.name.toLowerCase(), 'asc');
+    return orderBy(this.items, (event) => event.name.toLowerCase(), 'asc');
   }
 }
 

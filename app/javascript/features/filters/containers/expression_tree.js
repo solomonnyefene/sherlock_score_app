@@ -74,11 +74,9 @@ class ExpressionTree extends Component {
   };
 
   componentDidMount() {
-    const { eventsStore, traitsStore } = this.props;
+    const { eventsStore, traitsStore, allEvents } = this.props;
 
-    if (!eventsStore.events.items.length) {
-      eventsStore.events.loadEvents();
-    }
+    eventsStore.events.loadEvents({ cached: true, loadAll: allEvents });
 
     if (!traitsStore.traits.items.length) {
       traitsStore.traits.loadTraits();
