@@ -6598,10 +6598,10 @@ fuse.js@^3.4.6:
   resolved "https://registry.yarnpkg.com/fuse.js/-/fuse.js-3.6.1.tgz#7de85fdd6e1b3377c23ce010892656385fd9b10c"
   integrity sha512-hT9yh/tiinkmirKrlv4KWOjztdoZo1mx9Qh4KvWqC7isoXwdUY3PNWUxceF4/qO9R6riA2C29jdTOeQOIROjgw==
 
-fuse.js@^5.1.0:
-  version "5.1.0"
-  resolved "https://registry.yarnpkg.com/fuse.js/-/fuse.js-5.1.0.tgz#192a670e48bc3ac0247cf9a61590714ab991f7a8"
-  integrity sha512-R8nPr9tQx0HdjRJsqkESimL7o/2Xe0/Lw0cMBrBjkAKAJFq6D6u/o3obteqxkvOJNEgS4xPP78dxoNMaCWNoGg==
+fuse.js@^5.2.2:
+  version "5.2.2"
+  resolved "https://registry.yarnpkg.com/fuse.js/-/fuse.js-5.2.2.tgz#dad3d91d2e903321a5f83709f7739d398ce6c79c"
+  integrity sha512-7XLQHr/Dc3BXYWvATrlsXZXfIUIZD5XieKqwdGfXr5pDEd3GG+C6hbZHjKUuqlflVFxIiylH4MsbIxSGfX6NiA==
 
 gauge@~2.7.3:
   version "2.7.4"
