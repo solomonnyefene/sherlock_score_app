@@ -1,0 +1,226 @@
+import api from '../api';
+import Button from './button_with_icon';
+import DropdownButton from '../features/emails/components/index/button';
+import Loading from './loading';
+import PageHeader from './page_header';
+import PageTitle from './page_title';
+import React from 'react';
+import Table from 'components/new_table';
+import { Identity } from 'components/new_table/cells';
+import { Link } from 'react-router-dom';
+import { useQuery } from 'react-query';
+
+const tempData = [
+  {
+    email: 'example@email.com',
+    sender: 'derek@sherlock.com',
+    sent: 'March 10',
+    opened: 'March 10',
+    clicked: '--',
+    replied: null,
+  },
+  {
+    email: 'example@email.com',
+    sender: 'derek@sherlock.com',
+    sent: 'March 10',
+    opened: 'March 10',
+    clicked: '--',
+    replied: null,
+  },
+  {
+    email: 'example@email.com',
+    sender: 'derek@sherlock.com',
+    sent: 'March 10',
+    opened: 'March 10',
+    clicked: '--',
+    replied: null,
+  },
+];
+
+const COLUMNS = [
+  {
+    id: 'email',
+    name: 'Contact',
+    type: 'normal',
+    accessor: (row) => row.email,
+    width: 300,
+    render: ({ row: { _original } }) => <Identity value={_original} />,
+  },
+  {
+    id: 'sender',
+    name: 'Sender',
+    type: 'normal',
+    accessor: (row) => row.sender,
+  },
+  {
+    id: 'sent',
+    name: 'Sent',
+    type: 'normal',
+    accessor: (row) => row.sent,
+  },
+  {
+    id: 'opened',
+    name: 'Opened',
+    type: 'normal',
+    accessor: (row) => row.opened,
+  },
+  {
+    id: 'clicked',
+    name: 'Clicked',
+    type: 'normal',
+    accessor: (row) => row.clicked,
+  },
+  {
+    id: 'replied',
+    name: 'Replied',
+    type: 'normal',
+    accessor: (row) => row.replied,
+  },
+];
+
+const links = (id) => [
+  {
+    label: 'Insights',
+    to: `/emails/${id}/insights`,
+  },
+  {
+    label: 'Sequence',
+    to: `/emails/${id}/sequence`,
+  },
+];
+
+// Public: Page component that renders a contact list with some detailed informations
+//         about the email.
+//
+// contacts  - Array of objects that represents the contact list.
+// emailName - String representing the email name.
+// id        - String ID of the email.
+// isLive    - A boolean representing if the email is live or paused.
+//
+// Returns React.Node
+const EmailInsights = ({ contacts, emailName, id, isLive }) => {
+  return (
+    <>
+      <PageHeader
+        links={links(id)}
+        showNavigation
+        actions={[
+          <Link to="/emails">
+            <Button text="Back" variant="normal" />
+          </Link>,
+          <MoreActionsButton key="more-actions-button" />,
+          <LiveButton isLive={isLive} key="live-button" />,
+          <EditButton key="edit-button" id={id} />,
+        ]}
+        title={
+          <PageTitle
+            badges={pageTitleBadge(isLive)}
+            placeholder="Name your email"
+            value={emailName}
+          />
+        }
+      />
+      <div className="flex flex-col items-center justify-center m-8 bg-white border border-gray-400 border-solid shadow-md">
+        <div className="flex w-full text-center">
+          <div className="w-48 py-10 border-r border-gray-400 border-solid">
+            <label className="text-gray-600">Sent</label>
+            <h1 className="mt-2 text-3xl font-bold">488</h1>
+          </div>
+          <div className="w-48 py-10 border-r border-gray-400 border-solid">
+            <label className="text-gray-600">Opened</label>
+            <h1 className="mt-2 text-3xl font-bold">45%</h1>
+          </div>
+          <div className="w-48 py-10 border-r border-gray-400 border-solid">
+            <label className="text-gray-600">Clicked</label>
+            <h1 className="mt-2 text-3xl font-bold">N/A</h1>
+          </div>
+          <div className="w-48 py-10 border-r border-gray-400 border-solid">
+            <label className="text-gray-600">Replied</label>
+            <h1 className="mt-2 text-3xl font-bold">5%</h1>
+          </div>
+          <div className="py-12">
+          </div>
+        </div>
+        <div className="w-full">
+          <Table
+            getTableProps={() => ({
+              style: { overflow: 'visible' },
+            })}
+            data={contacts}
+            columns={COLUMNS}
+            pageSize={tempData.length}
+            showPagination={false}
+            loading={false}
+          />
+        </div>
+      </div>
+    </>
+  );
+};
+
+const pageTitleBadge = (isLive) => {
+  return isLive
+    ? [{ text: 'Live', type: 'active' }]
+    : [{ text: 'Paused', type: 'inactive' }];
+};
+
+const EditButton = ({ id }) => (
+  <Link to={`/emails/${id}/edit`}>
+    <Button key="edit" variant="outline" text="Edit email" />
+  </Link>
+);
+
+const MoreActionsButton = () => {
+  const options = [
+    {
+      id: 'act_1',
+      label: 'Delete',
+      key: 'delete-action',
+      onPress: () => {},
+    },
+  ];
+
+  return <DropdownButton key="more" label="More" options={options} />;
+};
+
+const LiveButton = ({ isLive }) =>
+  isLive ? (
+    <Button
+      icon="pause-circle"
+      iconColor="#000"
+      onClick={() => {}}
+      text="Pause"
+      variant="outline"
+    />
+  ) : (
+    <Button
+      icon="play-circle"
+      iconColor="#fff"
+      onClick={() => {}}
+      text="Set Live"
+      variant="second"
+    />
+  );
+
+export default ({ id }) => {
+  const { data = {}, status } = useQuery(['emailDetails', id], () =>
+    api.get(`/app/emails/${id}`)
+  );
+
+  if (status === 'loading') {
+    return (
+      <div className="flex justify-center flex-1 pt-8">
+        <Loading />
+      </div>
+    );
+  }
+
+  return (
+    <EmailInsights
+      id={id}
+      emailName={data.alert?.name}
+      isLive={data.alert?.live}
+      contacts={tempData}
+    />
+  );
+};

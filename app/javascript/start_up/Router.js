@@ -14,6 +14,7 @@ import Alerts from 'features/alerts/containers/index';
 import Actions from 'features/actions/containers/index';
 import ActionDetails from 'features/actions/containers/show/details';
 import EmailsIndex from 'features/emails/components/index';
+import EmailInsights from '../components/email_insights';
 import EmailSignatures from '../components/email_signatures';
 import EmailModules from '../components/email_dynamic_modules';
 import EmailModule from '../components/email_module';
@@ -286,6 +287,17 @@ class Router extends Component {
             <EmailsDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
+              {...props}
+              {...routeProps}
+            />
+          )}
+        />
+        <GatekeeperRoute
+          condition="insights"
+          path="/emails/:id/insights"
+          render={(props) => (
+            <EmailInsights
+              id={props.match.params.id}
               {...props}
               {...routeProps}
             />
