@@ -1,0 +1,37 @@
+require 'omniauth'
+
+module OmniAuth
+  module Strategies
+    class Hubspot < OmniAuth::Strategies::OAuth2
+      option :name, "hubspot"
+
+      args [:client_id, :client_secret]
+
+      option :client_options, {
+        site: 'https://api.hubapi.com',
+        authorize_url: 'https://app.hubspot.com/oauth/authorize',
+        token_url: 'oauth/v1/token'
+      }
+
+      # Public: Declares the callback URL that is passed to the OAuth2
+      #         provider and also used to verify the response.
+      #
+      #         The OAuth2 spec says that the query_params should be the
+      #         same in the response as in the original request. There
+      #         appears to be an issue with this for Hubspot.
+      #
+      #         The library we use, omniauth-oauth2, to define the base
+      #         strategy made the change to adhere to the spec in 2015.
+      #         See https://github.com/omniauth/omniauth-oauth2/issues/81
+      #         for more context on that.
+      #
+      #         As a result, we need to override the callback_url to ignore
+      #         the query params.
+      #
+      # Returns String
+      def callback_url
+        full_host + script_name + callback_path
+      end
+    end
+  end
+end

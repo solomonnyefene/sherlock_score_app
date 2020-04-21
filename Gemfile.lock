@@ -1,13 +1,4 @@
 GIT
-  remote: https://github.com/advocately/omniauth-hubspot.git
-  revision: 19c29210a6d5b16908df5b4c9319c295237dd4b8
-  specs:
-    omniauth-hubspot (0.1.0)
-      oauth2
-      omniauth
-      omniauth-oauth2
-
-GIT
   remote: https://github.com/auth0/omniauth-auth0.git
   revision: ed9f4e4905d351c54a653b27804be08068ed7f6c
   specs:
@@ -515,7 +506,6 @@ DEPENDENCIES
   oj
   omniauth
   omniauth-auth0!
-  omniauth-hubspot!
   omniauth-intercom
   omniauth-rails_csrf_protection (~> 0.1.2)
   omniauth-salesforce
