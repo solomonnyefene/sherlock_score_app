@@ -20,7 +20,7 @@ module Alerts
     def format_messages(subjects)
       subjects.map do |subject|
         {
-          body: content(name: subject[:display_name]),
+          body: content(id: subject[:id]),
           from: from,
           subject: email_subject,
           to: subject[:contact_email].presence || subject[:email],
@@ -37,14 +37,12 @@ module Alerts
       @activation_html ||= ActivationHtml.new(alert.activation).call
     end
 
-    def content(name: '')
-      @content ||= WysiwygFormatter.new(
-        target.detail['content'],
-        {
-          activation: activation_html,
-          name: name
-        }
-      ).to_html&.concat(signature)
+    def content(id:)
+      @content ||=
+        WysiwygFormatter.new(
+          target.detail['content'],
+          { activation: activation_html }.merge(params(id))
+        ).to_html&.concat(signature)
     end
 
     def email_subject
@@ -55,13 +53,25 @@ module Alerts
       sender.email
     end
 
+    def params(id)
+      alert.product.query do |query|
+        query.traits(
+          id: id, include: { name: true, value: true }, scope: alert.scope
+        ).all
+      end.each_with_object({}) do |trait, hash|
+        trait.symbolize_keys!
+        hash[trait[:name].to_sym] = trait[:value]
+      end
+    end
+
     def sender
       @sender ||= User.find(target.detail['sender_id'])
     end
 
     def signature
       return '' unless sender.email_signature
-      @signature ||= WysiwygFormatter.new(sender.email_signature.content).to_html
+      @signature ||=
+        WysiwygFormatter.new(sender.email_signature.content).to_html
     end
   end
 end

@@ -6,7 +6,11 @@ RSpec.describe Alerts::EmailFormatter do
     stub_const('ActivationHtml', double(new: activation_html_instance))
   end
   let(:alert) do
-    double :alert, activation: double, scope: :user, target: target
+    double :alert,
+           activation: double,
+           product: double(query: [{ 'name': 'name', 'value': 'Derek' }]),
+           scope: :user,
+           target: target
   end
   let(:instance) { described_class.new(alert) }
   let(:target) do
