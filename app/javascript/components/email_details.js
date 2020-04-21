@@ -292,14 +292,15 @@ export const Details = memo(
               to={state.email.alert.scope !== 'user'}
             />
             <Content
-              content={state.email.target.detail.content}
-              subject={state.email.target.detail.subject}
               action={state.email.target.detail.action}
+              content={state.email.target.detail.content}
               isEdit={isEdit}
               onUpdateAction={updateAction}
               onUpdateContent={updateContent}
               onUpdateSubject={updateSubject}
               progress={steps[3].done}
+              scope={state.email.alert.scope}
+              subject={state.email.target.detail.subject}
             />
             <Preview
               email={state.email}

@@ -1,28 +1,43 @@
 import React from 'react';
 import Step from '../features/emails/components/show/step';
 import TextEditor from './text_editor';
+import api from '../api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Section } from '../features/alerts/components/show/step';
+import { useQuery } from 'react-query';
 
-const dataOptions = {
-  'dynamic blocks': [{ label: 'activation', name: 'Activation Steps' }],
-  traits: [
-    { label: 'first_name' },
-    { label: 'company' },
-    { label: 'owner_name' },
-    { label: 'subscription_plan' },
-  ],
-};
-
+// Public: Display the WYSIWYG editor for emails.
+//
+// action          - String for email action, the value is either 'draft' or
+//                   'send'.
+// content         - An object containing the EditorState from DraftJS. This
+//                   is used to rehydrate the editor component's state.
+// isEdit          - Boolean to flag if the content is editable or not.
+// onUpdateAction  - Function that is called when the `action` attribute is
+//                   changed.
+// onUpdateContent - Function that is called when the content of the editor is
+//                   changed.
+// onUpdateSubject - Function that is called when the subject field is changed.
+// progress        - Boolean repesenting if this step is complete or not.
+// subject         - String for the subject of the email.
+// traits          - Object containing the traits formatted for the dropdown
+//                   used to insert the placeholder variables for traits. The
+//                   expected format is
+//
+//                   :label - String to display and insert into the content as
+//                            the placeholder.
+//
+// Returns <React.Node>
 const EmailContent = ({
   action,
+  content,
   isEdit,
   onUpdateAction,
   onUpdateContent,
   onUpdateSubject,
   progress,
-  content,
   subject,
+  traits,
 }) => {
   const [title, setTitle] = React.useState(subject);
   const updateAction = (event) => onUpdateAction(event.target.value);
@@ -82,7 +97,7 @@ const EmailContent = ({
                 </div>
                 <TextEditor
                   content={content}
-                  dataOptions={dataOptions}
+                  dataOptions={traits}
                   hasData
                   onChange={onUpdateContent}
                 />
@@ -101,4 +116,17 @@ const EmailContent = ({
   );
 };
 
-export default EmailContent;
+const WithData = (props) => {
+  const { data = [] } = useQuery(
+    ['traits', { scope: props.scope }],
+    (key, { scope }) => api.get(`/app/traits?scope=${scope}`)
+  );
+  const traits = {
+    'dynamic blocks': [{ label: 'activation', name: 'Activation Steps' }],
+    traits: data.map((trait) => ({ label: trait.name })),
+  };
+
+  return <EmailContent traits={traits} {...props} />;
+};
+
+export default WithData;

@@ -230,6 +230,7 @@ Array [
         onUpdateContent={[Function]}
         onUpdateSubject={[Function]}
         progress={true}
+        scope="account"
         subject="Subject test"
       />
       <Preview
@@ -443,6 +444,7 @@ Array [
         onUpdateContent={[Function]}
         onUpdateSubject={[Function]}
         progress={false}
+        scope="account"
       />
       <Preview
         email={

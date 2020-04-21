@@ -13,43 +13,51 @@ module App
     load_resource :score, parent: true
 
     def index
-      @traits = cache current_product do
-        current_product.query do |query|
-          %w[user group].flat_map do |scope|
-            query.traits(
-              include: { id: true, name: true },
-              order_by: :name,
-              order_direction: 'ASC',
-              scope: scope
-            ).all
+      @traits =
+        cache current_product do
+          current_product.query do |query|
+            scope.flat_map do |scope|
+              query.traits(
+                include: { id: true, name: true },
+                order_by: :name,
+                order_direction: 'ASC',
+                scope: scope
+              ).all
+            end
           end
         end
-      end
     end
 
     def search
       authorize! :read, @score
 
       if params[:scope] && params[:trait]
-        @results = @score.product.query do |query|
-          query.traits(
-            scope: params[:scope],
-            distinct: true,
-            name: params[:trait],
-            matches: params[:query],
-            include: {
-              value: true
-            },
-            limit: 10
-          ).pluck('value')
-        end
+        @results =
+          @score.product.query do |query|
+            query.traits(
+              scope: params[:scope],
+              distinct: true,
+              name: params[:trait],
+              matches: params[:query],
+              include: { value: true },
+              limit: 10
+            ).pluck('value')
+          end
 
         if @results.empty?
-          render_error status: 404, messages: ['Unable to find trait values for query']
+          render_error status: 404,
+                       messages: ['Unable to find trait values for query']
         end
       else
         render_error status: 400, messages: ['Missing required params']
       end
+    end
+
+    private
+
+    def scope
+      @scope ||=
+        params[:scope].present? ? params[:scope].split(',') : %w[user group]
     end
   end
 end
