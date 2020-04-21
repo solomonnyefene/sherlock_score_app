@@ -12096,10 +12096,10 @@ react-popper@^1.3.3:
     typed-styles "^0.0.7"
     warning "^4.0.2"
 
-react-query@^1.2.8:
-  version "1.2.8"
-  resolved "https://registry.yarnpkg.com/react-query/-/react-query-1.2.8.tgz#e72e052f2b127f163b67a7194c7c59c50332d6df"
-  integrity sha512-+y5AjuphFXvGM4ZAyvq+LazFc2KaeGZPJmnWijs3b6/vBTx1Ce8Cu8w5sHfiOxzku92c8Rtvzds3jGiQpOnkJA==
+react-query@^1.2.9:
+  version "1.2.9"
+  resolved "https://registry.yarnpkg.com/react-query/-/react-query-1.2.9.tgz#a1804224e6e3c51b018f73355b6904662e10e3c7"
+  integrity sha512-f4o9USEuWNIfQblWjWHXUvTTTRvvoEVKv++ZDLTSKGFzicxeEXSmQtEzIeT9l7z4VptJ6nQB8ypga6aTrKqYYw==
   dependencies:
     "@scarf/scarf" "^1.0.0"
     ts-toolbelt "^6.4.2"
