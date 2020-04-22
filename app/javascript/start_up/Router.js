@@ -282,22 +282,22 @@ class Router extends Component {
         />
         <GatekeeperRoute
           condition="emails"
-          path="/emails/:id"
+          path="/emails/:id/insights"
           render={(props) => (
-            <EmailsDetails
+            <EmailInsights
               id={props.match.params.id}
-              updateKey={props.match.params.id}
               {...props}
               {...routeProps}
             />
           )}
         />
         <GatekeeperRoute
-          condition="insights"
-          path="/emails/:id/insights"
+          condition="emails"
+          path="/emails/:id"
           render={(props) => (
-            <EmailInsights
+            <EmailsDetails
               id={props.match.params.id}
+              updateKey={props.match.params.id}
               {...props}
               {...routeProps}
             />

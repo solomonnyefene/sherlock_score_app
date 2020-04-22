@@ -10,33 +10,6 @@ import { Identity } from 'components/new_table/cells';
 import { Link } from 'react-router-dom';
 import { useQuery } from 'react-query';
 
-const tempData = [
-  {
-    email: 'example@email.com',
-    sender: 'derek@sherlock.com',
-    sent: 'March 10',
-    opened: 'March 10',
-    clicked: '--',
-    replied: null,
-  },
-  {
-    email: 'example@email.com',
-    sender: 'derek@sherlock.com',
-    sent: 'March 10',
-    opened: 'March 10',
-    clicked: '--',
-    replied: null,
-  },
-  {
-    email: 'example@email.com',
-    sender: 'derek@sherlock.com',
-    sent: 'March 10',
-    opened: 'March 10',
-    clicked: '--',
-    replied: null,
-  },
-];
-
 const COLUMNS = [
   {
     id: 'email',
@@ -98,7 +71,7 @@ const links = (id) => [
 // isLive    - A boolean representing if the email is live or paused.
 //
 // Returns React.Node
-const EmailInsights = ({ contacts, emailName, id, isLive }) => {
+export const EmailInsights = ({ contacts = [], emailName, id, isLive }) => {
   return (
     <>
       <PageHeader
@@ -138,8 +111,7 @@ const EmailInsights = ({ contacts, emailName, id, isLive }) => {
             <label className="text-gray-600">Replied</label>
             <h1 className="mt-2 text-3xl font-bold">5%</h1>
           </div>
-          <div className="py-12">
-          </div>
+          <div className="py-12"></div>
         </div>
         <div className="w-full">
           <Table
@@ -148,7 +120,7 @@ const EmailInsights = ({ contacts, emailName, id, isLive }) => {
             })}
             data={contacts}
             columns={COLUMNS}
-            pageSize={tempData.length}
+            pageSize={contacts.length}
             showPagination={false}
             loading={false}
           />
@@ -220,7 +192,6 @@ export default ({ id }) => {
       id={id}
       emailName={data.alert?.name}
       isLive={data.alert?.live}
-      contacts={tempData}
     />
   );
 };
