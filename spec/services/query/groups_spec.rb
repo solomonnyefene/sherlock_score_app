@@ -3155,7 +3155,7 @@ RSpec.describe Query::Groups do
 
     subject { factory.groups(include: { owner_email: true }).first }
 
-    it { should eq({ 'owner_email' => 'No Owner' }) }
+    it { should eq({ 'owner_email' => nil }) }
 
     describe 'when an email trait is present' do
       let!(:group) do

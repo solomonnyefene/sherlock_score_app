@@ -111,6 +111,7 @@ class AlertSubjects
       group_name: 'Example account',
       id: 1,
       last_seen: 1,
+      owner_email: 'owner@example.com',
       score: 0.235,
       score_change: 0.111
     },
@@ -141,6 +142,7 @@ class AlertSubjects
       contact_email: 'user@example.com',
       display_name: 'Example account 1',
       id: 1,
+      owner_email: 'owner@example.com',
       score: 0.235,
       score_change: 0.111,
       total_users: 5

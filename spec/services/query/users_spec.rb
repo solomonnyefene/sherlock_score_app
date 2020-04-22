@@ -2532,7 +2532,7 @@ RSpec.describe Query::Users do
 
     subject { factory.users(include: { owner_email: true }).first }
 
-    it { should eq({ 'owner_email' => 'No Owner' }) }
+    it { should eq({ 'owner_email' => nil }) }
 
     describe 'when an email trait is present' do
       let!(:user) do

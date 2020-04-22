@@ -101,6 +101,7 @@ module Alerts
         first_seen: display_traits_mask.include?(:first_seen),
         id: true,
         last_seen: display_traits_mask.include?(:last_seen),
+        owner_email: true,
         score: true,
         score_change: true,
         segments: display_traits_mask.include?(:segments),
@@ -119,8 +120,7 @@ module Alerts
       traits.push(hubspot_id) if hubspot_id
       hubspot_owner_id = hubspot_owner_id(scope)
       traits.push(hubspot_owner_id) if hubspot_owner_id
-      traits.uniq
-    end
+      traits.uniq end
 
     def display_traits_mask
       @display_traits_mask ||= display_traits.map { |trait| [trait.to_sym, true] }.to_h

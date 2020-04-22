@@ -107,10 +107,12 @@ const WithData = (props) => {
     fetchFrom
   );
 
-  const from = connectedUsers.map((user) => ({
-    label: user.email,
-    value: user.id,
-  }));
+  const from = [{ label: 'Owner', value: 'owner' }].concat(
+    connectedUsers.map((user) => ({
+      label: user.email,
+      value: user.id,
+    }))
+  );
 
   return <EmailSenderRecipient {...props} from={from} />;
 };

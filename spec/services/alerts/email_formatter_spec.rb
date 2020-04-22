@@ -171,5 +171,17 @@ RSpec.describe Alerts::EmailFormatter do
         expect(email[:to]).to eq 'user@example.com'
       end
     end
+
+    describe 'when the sender is the owner' do
+      let(:sender_id) { 'owner' }
+      let(:users) do
+        [{ id: 1, display_name: 'Derek', email: 'recipient@example.com', owner_email: 'owner@example.com' }]
+      end
+      let!(:user) { create :user, email: 'owner@example.com' }
+
+      it 'sets the correct `from` address' do
+        expect(email[:from]).to eq 'owner@example.com'
+      end
+    end
   end
 end

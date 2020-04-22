@@ -19,9 +19,10 @@ module Alerts
     # Returns Array of Hashes
     def format_messages(subjects)
       subjects.map do |subject|
+        self.sender = subject[:owner_email]
         {
           body: content(id: subject[:id]),
-          from: from,
+          from: sender&.email,
           subject: email_subject,
           to: subject[:contact_email].presence || subject[:email],
           tracking_id: subject[:tracking_id]
@@ -32,6 +33,7 @@ module Alerts
     private
 
     attr_accessor :alert, :target
+    attr_reader :sender
 
     def activation_html
       @activation_html ||= ActivationHtml.new(alert.activation).call
@@ -49,10 +51,6 @@ module Alerts
       target.detail['subject']
     end
 
-    def from
-      sender.email
-    end
-
     def params(id)
       alert.product.query do |query|
         query.traits(
@@ -64,12 +62,23 @@ module Alerts
       end
     end
 
-    def sender
-      @sender ||= User.find(target.detail['sender_id'])
+    def sender=(owner_email)
+      @sender =
+        begin
+          if sender_id == 'owner'
+            User.find_by(email: owner_email)
+          else
+            User.find(sender_id)
+          end
+        end
+    end
+
+    def sender_id
+      target.detail['sender_id']
     end
 
     def signature
-      return '' unless sender.email_signature
+      return '' unless sender&.email_signature
       @signature ||=
         WysiwygFormatter.new(sender.email_signature.content).to_html
     end

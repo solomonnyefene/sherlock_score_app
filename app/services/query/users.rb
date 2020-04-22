@@ -741,7 +741,7 @@ module Query
     end
 
     def owner_email
-      "COALESCE(owner_email_trait.value, account_owner_email.value, 'No Owner') AS owner_email"
+      "COALESCE(owner_email_trait.value, account_owner_email.value) AS owner_email"
     end
 
     def owner_email_trait
