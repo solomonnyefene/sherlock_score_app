@@ -27,7 +27,6 @@ class Event extends Property {
   @computed
   get isValid() {
     return (
-      this.hasValidEvent &&
       this.hasValidNegate &&
       this.hasValidFrequencyOccurrence &&
       this.hasValidFrequencyValue &&
@@ -99,7 +98,7 @@ class Event extends Property {
       frequency_occurrence: this.frequencyOccurrence,
       first_ever: this.firstEver,
       with_property: this.withProperty,
-      date_range: this.dateRange.toObject
+      date_range: this.dateRange.toObject,
     };
 
     if (!this.firstEver) {
@@ -112,7 +111,7 @@ class Event extends Property {
   }
 
   @action
-  update = attributes => {
+  update = (attributes) => {
     const updatedAttributes = attributes;
     const { dateRange } = updatedAttributes || {};
 

@@ -1,19 +1,20 @@
-import React from 'react';
-import PropTypes from 'prop-types';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { noop, find } from 'lodash';
-import Select from 'react-select';
+import AsyncSelect from 'react-select/async';
 import DatePicker from 'features/date_picker/containers/date_picker';
+import PropTypes from 'prop-types';
+import React from 'react';
+import Select from 'react-select';
+import { noop, find } from 'lodash';
+import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { pluralize } from 'util/format';
 
 import styles from 'features/filters/components/edit/event_editor.module.scss';
 
 const NEGATES = [
   { label: 'Did event', value: false },
-  { label: 'Did not do event', value: true }
+  { label: 'Did not do event', value: true },
 ];
 
-const EventEditor = props => {
+const EventEditor = (props) => {
   const {
     events,
     event,
@@ -25,9 +26,9 @@ const EventEditor = props => {
     onChangeFrequencyOccurrence,
     dateRange,
     negate,
-    onChangeNegate
+    onChangeNegate,
   } = props;
-  const value = find(events, { value: event });
+  const value = { label: event, value: event };
   const frequency = find(frequencies, { value: frequencyOccurrence });
   const negateValue = find(NEGATES, { value: negate });
 
@@ -41,7 +42,13 @@ const EventEditor = props => {
         />
       </div>
       <div className={styles.field}>
-        <Select options={events} value={value} onChange={onChangeEvent} />
+        <AsyncSelect
+          cacheOptions
+          defaultOptions
+          loadOptions={events}
+          defaultValue={value}
+          onChange={onChangeEvent}
+        />
       </div>
       <div className={styles.field}>
         <Select
@@ -66,12 +73,7 @@ const EventEditor = props => {
 };
 
 EventEditor.propTypes = {
-  events: PropTypes.arrayOf(
-    PropTypes.shape({
-      value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
-    })
-  ),
+  events: PropTypes.func.isRequired,
   event: PropTypes.string.isRequired,
   negate: PropTypes.bool,
   onChangeNegate: PropTypes.func,
@@ -79,14 +81,14 @@ EventEditor.propTypes = {
   frequencies: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
+      label: PropTypes.string.isRequired,
     })
   ),
   frequencyOccurrence: PropTypes.string.isRequired,
   frequencyValue: PropTypes.number.isRequired,
   onChangeFrequencyValue: PropTypes.func,
   onChangeFrequencyOccurrence: PropTypes.func,
-  dateRange: MobxTypes.observableObject.isRequired
+  dateRange: MobxTypes.observableObject.isRequired,
 };
 
 EventEditor.defaultProps = {
@@ -94,7 +96,7 @@ EventEditor.defaultProps = {
   onChangeNegate: noop,
   onChangeEvent: noop,
   onChangeFrequencyOccurrence: noop,
-  onChangeFrequencyValue: noop
+  onChangeFrequencyValue: noop,
 };
 
 export default observer(EventEditor);

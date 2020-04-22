@@ -1,21 +1,15 @@
+import api from 'api';
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import { noop, curry } from 'lodash';
+import { curry, orderBy, debounce } from 'lodash';
 import EventEditor from 'features/filters/components/edit/event_editor';
-import { NUMERIC_MODES, FREQUENCIES } from 'features/filters/constants/index';
+import { FREQUENCIES } from 'features/filters/constants/index';
 
-const stores = {
-  eventsStore: 'eventsStore'
-};
-
-@injectStores(stores)
 @observer
 class EventEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
-    eventsStore: MobxTypes.observableObject.isRequired
   };
 
   static defaultProps = {};
@@ -34,17 +28,30 @@ class EventEditorContainer extends Component {
     filter.update({ frequencyValue: bounded });
   };
 
+  _alphabetize = (items) =>
+    orderBy(items, (event) => event.name.toLowerCase(), 'asc');
+
+  _fetchEvents = debounce((inputText, callback) => {
+    let url = '/app/event_list';
+    if (inputText) url += `?q=${inputText}`;
+
+    api.get(url).then((events) =>
+      callback(
+        this._alphabetize(events).map((event) => ({
+          value: event.name,
+          label: event.name,
+        }))
+      )
+    );
+  }, 500);
+
   render() {
-    const { filter, eventsStore } = this.props;
+    const { filter } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
-    const events = eventsStore.events.alphabetize.map(event => ({
-      value: event.name,
-      label: event.name
-    }));
 
     return (
       <EventEditor
-        events={events}
+        events={this._fetchEvents}
         frequencies={FREQUENCIES}
         event={filter.event}
         negate={filter.negate}
