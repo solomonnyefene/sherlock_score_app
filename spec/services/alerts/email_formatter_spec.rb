@@ -12,12 +12,15 @@ RSpec.describe Alerts::EmailFormatter do
            scope: :user,
            target: target
   end
+  let(:fallback_id) { fallback.id }
+  let(:fallback) { create :user, email: 'fallback@example.com' }
   let(:instance) { described_class.new(alert) }
   let(:sender_id) { user.id }
   let(:target) do
     double :target,
            detail: {
              'content' => content,
+             'sender_fallback_id' => fallback_id,
              'sender_id' => sender_id,
              'subject' => 'Subject'
            }
@@ -181,6 +184,16 @@ RSpec.describe Alerts::EmailFormatter do
 
       it 'sets the correct `from` address' do
         expect(email[:from]).to eq 'owner@example.com'
+      end
+
+      describe 'but the owner_email is not set' do
+        let(:users) do
+          [{ id: 1, display_name: 'Derek', email: 'recipient@example.com', owner_email: nil }]
+        end
+
+        it 'uses the fallback sender ID for the `from` address' do
+          expect(email[:from]).to eq 'fallback@example.com'
+        end
       end
     end
   end

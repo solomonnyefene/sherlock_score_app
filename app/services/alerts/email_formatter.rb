@@ -66,7 +66,14 @@ module Alerts
       @sender =
         begin
           if sender_id == 'owner'
-            User.find_by(email: owner_email)
+            options =
+              if owner_email
+                { email: owner_email }
+              else
+                { id: target.detail['sender_fallback_id'] }
+              end
+
+            User.find_by(options)
           else
             User.find(sender_id)
           end
