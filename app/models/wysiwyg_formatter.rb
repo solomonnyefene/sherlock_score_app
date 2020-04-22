@@ -4,12 +4,16 @@ require 'draftjs_exporter/entities/link'
 #         into suitable output formats, eg. HTML.
 class WysiwygFormatter
   def initialize(content, params = {})
-    self.content = content&.deep_symbolize_keys.tap do |c|
-      c&.key?(:blocks) && c[:blocks].each do |block|
-        block[:inlineStyleRanges] = [] if block[:inlineStyleRanges].first == ""
-        block[:entityRanges] = [] if block[:entityRanges]&.first == ""
+    self.content =
+      content&.deep_symbolize_keys.tap do |c|
+        c&.key?(:blocks) &&
+          c[:blocks].each do |block|
+            if block[:inlineStyleRanges].first == ''
+              block[:inlineStyleRanges] = []
+            end
+            block[:entityRanges] = [] if block[:entityRanges]&.first == ''
+          end
       end
-    end
     self.params = params
   end
 
@@ -46,16 +50,17 @@ class WysiwygFormatter
     {
       entity_decorators: {
         'EMAIL-DATA' => Proc.new { |parent, _| parent },
-        'LINK' => DraftjsExporter::Entities::Link.new(className: 'link')
+        'LINK' =>
+          DraftjsExporter::Entities::Link.new(
+            className: 'text-sherlockBlue underline'
+          )
       },
       block_map: {
         'ordered-list-item' => {
-          element: 'li',
-          wrapper: ['ol', { className: 'list-decimal' }]
+          element: 'li', wrapper: ['ol', { className: 'list-decimal' }]
         },
         'unordered-list-item' => {
-          element: 'li',
-          wrapper: ['ul', { className: 'list-disc' }]
+          element: 'li', wrapper: ['ul', { className: 'list-disc' }]
         },
         'unstyled' => { element: 'p' }
       },

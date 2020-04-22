@@ -127,7 +127,7 @@ RSpec.describe Alerts::EmailFormatter do
     it 'sets the body' do
       expect(
         email[:body]
-      ).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p>)
+      ).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p>)
     end
 
     it 'sets the from email address' do
@@ -162,7 +162,7 @@ RSpec.describe Alerts::EmailFormatter do
       it 'adds the signature to the end of the body' do
         expect(
           email[:body]
-        ).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="link">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p><p>Bye</p>)
+        ).to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Derek, welcome to Sherlock.</p><p>Bye</p>)
       end
     end
 
