@@ -6,6 +6,7 @@ RSpec.describe 'Email Previews' do
   let(:user) { create(:user, :registered) }
 
   describe 'POST /app/email_preview' do
+    let(:content) { nil }
     let(:email_params) do
       {
         alert: {
@@ -19,7 +20,11 @@ RSpec.describe 'Email Previews' do
           scope: 'user',
           score_id: score.id
         },
-        target: { detail: { 'content' => {}, 'sender_id' => user.id, 'subject' => 'Subject' } }
+        target: {
+          detail: {
+            'content' => content, 'sender_id' => user.id, 'subject' => 'Subject'
+          }
+        }
       }
     end
 
