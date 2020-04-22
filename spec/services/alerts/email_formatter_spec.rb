@@ -13,11 +13,12 @@ RSpec.describe Alerts::EmailFormatter do
            target: target
   end
   let(:instance) { described_class.new(alert) }
+  let(:sender_id) { user.id }
   let(:target) do
     double :target,
            detail: {
              'content' => content,
-             'sender_id' => user.id,
+             'sender_id' => sender_id,
              'subject' => 'Subject'
            }
   end

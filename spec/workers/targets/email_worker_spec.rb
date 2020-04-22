@@ -32,10 +32,10 @@ RSpec.describe Targets::EmailWorker, type: :integration do
   let!(:target) do
     create :target,
            alert: alert,
-           detail: { action: :send, sender_id: user.id },
+           detail: { action: :send },
            name: :email
   end
-  let(:user) { create :user, :registered }
+  let(:user) { create :user, :registered, email: message[:from] }
   let(:worker) { described_class.new }
 
   before do
