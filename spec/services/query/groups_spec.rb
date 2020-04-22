@@ -3150,6 +3150,38 @@ RSpec.describe Query::Groups do
     end
   end
 
+  describe '#owner_email' do
+    let!(:group) { fixtures.group('test') }
+
+    subject { factory.groups(include: { owner_email: true }).first }
+
+    it { should eq({ 'owner_email' => 'No Owner' }) }
+
+    describe 'when an email trait is present' do
+      let!(:group) do
+        fixtures.group('test').traits(owner_email: 'test@example.com')
+      end
+
+      it { should eq({ 'owner_email' => 'test@example.com' }) }
+    end
+
+    describe 'with a custom email trait' do
+      let!(:group) do
+        fixtures.group('test').traits(hubspot_owner_email: 'hubspot@example.com')
+      end
+
+      subject do
+        factory.groups(
+          owner_email_trait: :hubspot_owner_email,
+          include: { owner_email: true }
+        )
+          .first
+      end
+
+      it { should eq({ 'owner_email' => 'hubspot@example.com' }) }
+    end
+  end
+
   describe 'contact_email' do
     describe 'by highest score' do
       let!(:high_score_user) do

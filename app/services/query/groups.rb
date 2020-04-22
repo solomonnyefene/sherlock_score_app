@@ -195,6 +195,10 @@ module Query
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
       end
 
+      if include?(:owner_email)
+        raise 'missing owner email trait' unless owner_email_trait
+      end
+
       if include?(:owner_name)
         raise 'missing owner name trait' unless owner_name_trait
       end
@@ -493,6 +497,7 @@ module Query
       select << 'event_usage_increased' if include?(:event_usage_increased)
       select << url if include?(:url)
       select << owner_name if include?(:owner_name)
+      select << owner_email if include?(:owner_email)
       select << contact_email if include?(:contact_email)
 
       select
@@ -725,6 +730,7 @@ module Query
         joins << most_engaging_events_not_used
       end
       joins << owner_name_trait_join if include?(:owner_name)
+      joins << owner_email_trait_join if include?(:owner_email)
       joins << contact_email_join if include?(:contact_email)
       joins << email_sent_join if @options[:email_sent]
 
@@ -917,6 +923,18 @@ module Query
         sql
       }) most_engaging_events
         ON most_engaging_events.group_id = groups.id"
+    end
+
+    def owner_email
+      "COALESCE(owner_email_trait.value, 'No Owner') AS owner_email"
+    end
+
+    def owner_email_trait
+      @options[:owner_email_trait].to_sym
+    end
+
+    def owner_email_trait_join
+      trait_join(:group, owner_email_trait, as: :owner_email_trait)
     end
 
     def owner_name
