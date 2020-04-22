@@ -118,7 +118,8 @@ module Query
         # Match users with a tracking ID, name or email that matches this search term
         matches: nil,
 
-        owner_name_trait: 'user_owner_name',
+        owner_email_trait: 'owner_email',
+        owner_name_trait: 'owner_name',
 
         # Factory for activations
         activation_factory: nil,
@@ -211,6 +212,10 @@ module Query
         raise 'missing name trait scope' unless @options[:name_trait_scope]
         scope = @options[:name_trait_scope] = @options[:name_trait_scope].to_sym
         raise 'invalid name trait scope' unless %i[user group].include?(scope)
+      end
+
+      if include?(:owner_email)
+        raise 'missing user owner email trait' unless owner_email_trait_value
       end
 
       if include?(:owner_name, :owner_name_trait)
@@ -306,7 +311,7 @@ module Query
       end
 
       if @options[:group_id] ||
-          include?(:group_id, :group_tracking_id, :group_url, :owner_name) ||
+          include?(:group_id, :group_tracking_id, :group_url, :owner_email, :owner_name) ||
           (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
@@ -450,6 +455,10 @@ module Query
 
       joins << profile_list_join if include?(:profile_list)
       joins << owner_name_trait_join if include?(:owner_name, :owner_name_trait)
+      if include?(:owner_email)
+        joins << owner_email_trait_join
+        joins << account_owner_email_trait_join
+      end
       joins << account_owner_name_trait_join if include?(:owner_name)
       joins << email_sent_join if @options[:email_sent]
 
@@ -571,6 +580,16 @@ module Query
     end
 
     private
+
+    def account_owner_email_trait_join
+      @args << @options[:owner_email_trait]
+      %(
+        LEFT JOIN group_trait_values account_owner_email_values
+          ON account_owner_email_values.trait_id = (SELECT id FROM group_traits WHERE name = ? LIMIT 1)
+          AND account_owner_email_values.group_id = user_groups.group_id
+        LEFT JOIN trait_values account_owner_email ON account_owner_email.id = account_owner_email_values.last_value_id
+      )
+    end
 
     def account_owner_name_trait_join
       @args << @options[:owner_name_trait]
@@ -719,6 +738,25 @@ module Query
 
     def overall_scored_event_ids
       'overall_scored_events.event_ids AS overall_scored_event_ids'
+    end
+
+    def owner_email
+      "COALESCE(owner_email_trait.value, account_owner_email.value, 'No Owner') AS owner_email"
+    end
+
+    def owner_email_trait
+      %[IF(owner_email_trait.value IS NULL,
+        '#{@options[:owner_email_trait]}',
+        '#{owner_email_trait_value}'
+      ) AS owner_email_trait]
+    end
+
+    def owner_email_trait_value
+      @options[:owner_email_trait].to_sym
+    end
+
+    def owner_email_trait_join
+      trait_join(:user, owner_email_trait_value, as: :owner_email_trait)
     end
 
     def owner_name

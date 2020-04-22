@@ -2527,6 +2527,50 @@ RSpec.describe Query::Users do
     end
   end
 
+  describe '#owner_email' do
+    let!(:user) { fixtures.user('test') }
+
+    subject { factory.users(include: { owner_email: true }).first }
+
+    it { should eq({ 'owner_email' => 'No Owner' }) }
+
+    describe 'when an email trait is present' do
+      let!(:user) do
+        fixtures.user('test').traits(owner_email: 'test@example.com')
+      end
+
+      it { should eq({ 'owner_email' => 'test@example.com' }) }
+    end
+
+    describe 'with a custom email trait' do
+      let!(:user) do
+        fixtures.user('test').traits(hubspot_owner_email: 'hubspot@example.com')
+      end
+
+      subject do
+        factory.users(
+          owner_email_trait: :hubspot_owner_email,
+          include: { owner_email: true }
+        )
+          .first
+      end
+
+      it { should eq({ 'owner_email' => 'hubspot@example.com' }) }
+    end
+
+    describe 'with a group trait set' do
+      let!(:group) do
+        fixtures
+          .group('acme')
+          .traits(owner_email: 'group.owner@example.com')
+          .users(user)
+      end
+      let(:user) { fixtures.user('test') }
+
+      it { should eq({ 'owner_email' => 'group.owner@example.com' }) }
+    end
+  end
+
   describe 'when a user has triggered email_sent' do
     let!(:alert) do
       create :alert,
