@@ -93,7 +93,7 @@ RSpec.describe WysiwygFormatter do
     subject { instance.to_html }
 
     it 'returns HTML' do
-      is_expected.to eq %(<p>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</p><p><a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></p><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><p>Hi Sally, welcome to Sherlock.</p>)
+      is_expected.to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Sally, welcome to Sherlock.</div>)
     end
   end
 end

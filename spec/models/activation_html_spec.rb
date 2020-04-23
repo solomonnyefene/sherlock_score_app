@@ -57,7 +57,7 @@ RSpec.describe ActivationHtml do
     subject { described_class.new(activation).call }
 
     it 'returns the HTML as a String' do
-      is_expected.to eq %(<p>Intro</p>\n<p>Step 1</p>)
+      is_expected.to eq %(<div>Intro</div>\n<div>Step 1</div>)
     end
   end
 end

@@ -52,6 +52,13 @@ export const EmailPreview = ({
             <p className="text-sm">{subject}</p>
           </div>
           <div
+            css={{
+              '& > div': {
+                fontSize: 16,
+                lineHeight: '1.4rem',
+                paddingBottom: '.5rem',
+              },
+            }}
             className="p-4 text-sm"
             dangerouslySetInnerHTML={{ __html: body }}
           />

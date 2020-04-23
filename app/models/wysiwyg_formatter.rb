@@ -59,10 +59,11 @@ class WysiwygFormatter
         'ordered-list-item' => {
           element: 'li', wrapper: ['ol', { className: 'list-decimal' }]
         },
+        'paragraph' => { element: 'p' },
         'unordered-list-item' => {
           element: 'li', wrapper: ['ul', { className: 'list-disc' }]
         },
-        'unstyled' => { element: 'p' }
+        'unstyled' => { element: 'div' }
       },
       style_map: {
         'BOLD' => { fontWeight: 'bold' },

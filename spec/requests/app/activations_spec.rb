@@ -96,7 +96,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'returns the rendered HTML' do
-          expect(json[:intro_html]).to eq '<p>Intro Text</p>'
+          expect(json[:intro_html]).to eq '<div>Intro Text</div>'
         end
       end
     end
@@ -255,7 +255,7 @@ RSpec.describe '/app/scores/:score_id/activations' do
         end
 
         it 'sets the intro attribute' do
-          expect(json[:intro_html]).to eq '<p>Updated</p>'
+          expect(json[:intro_html]).to eq '<div>Updated</div>'
         end
       end
     end

@@ -48,12 +48,12 @@ RSpec.describe '/app/activations/:id/preview' do
 
     it 'returns the rendered HTML for each step' do
       expect(json[:activation][:steps]).to include(
-        a_hash_including(description_html: '<p>This is a step.</p>')
+        a_hash_including(description_html: '<div>This is a step.</div>')
       )
     end
 
     it 'returns the preview as HTML' do
-      expect(json[:html]).to eq %(<p>This is a step.</p>)
+      expect(json[:html]).to eq %(<div>This is a step.</div>)
     end
   end
 end

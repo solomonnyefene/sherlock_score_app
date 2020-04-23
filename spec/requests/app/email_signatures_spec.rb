@@ -73,7 +73,7 @@ RSpec.describe '/app/email_signatures' do
         it 'includes an item for each connected user' do
           is_expected.to eq(signatures: [
             {
-              content_html: "<p>This is a <span style=\"font-weight: bold;\">bold</span>.</p>",
+              content_html: "<div>This is a <span style=\"font-weight: bold;\">bold</span>.</div>",
               content_raw: content.deep_symbolize_keys,
               id: user_signature.id,
               user: {
@@ -126,7 +126,7 @@ RSpec.describe '/app/email_signatures' do
       end
 
       it 'sets the email signature' do
-        expect(json[:content_html]).to eq '<p>This is new.</p>'
+        expect(json[:content_html]).to eq '<div>This is new.</div>'
       end
     end
 
@@ -162,7 +162,7 @@ RSpec.describe '/app/email_signatures' do
       end
 
       it 'updates the email signature' do
-        expect(json[:content_html]).to eq '<p>This is different.</p>'
+        expect(json[:content_html]).to eq '<div>This is different.</div>'
       end
     end
 
