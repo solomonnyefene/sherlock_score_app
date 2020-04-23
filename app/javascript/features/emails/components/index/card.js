@@ -13,13 +13,14 @@ export default ({
   name,
   opened,
   replied,
-  sent
+  score_name: scoreName,
+  sent,
 }) => {
   const badges = [
     {
       text: live ? 'Live' : 'Paused',
-      type: `${live ? '' : 'in'}active`
-    }
+      type: `${live ? '' : 'in'}active`,
+    },
   ];
 
   const moreActions = [
@@ -27,13 +28,13 @@ export default ({
       id: 'act_1',
       key: 'delete-action',
       label: 'Delete',
-      onPress: () => deleteAlert(id)
-    }
+      onPress: () => deleteAlert(id),
+    },
   ];
 
-  const deleteAlert = id => {};
+  const deleteAlert = (id) => {};
 
-  const handlePercentage = value => (value ? percentage(value) : 'N/A');
+  const handlePercentage = (value) => (value ? percentage(value) : 'N/A');
 
   return (
     <Container className={className}>
@@ -42,7 +43,7 @@ export default ({
           <Link to={`/emails/${id}`}>
             <PageTitle clickable value={name} badges={badges} />
           </Link>
-          <Subtitle>Score Profile: Trial accounts</Subtitle>
+          <Subtitle>Score Profile: {scoreName}</Subtitle>
         </div>
         <InfoContainer>
           <Info title="Sent" value={sent || 'N/A'} />
@@ -56,7 +57,7 @@ export default ({
   );
 };
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={{
       alignItems: 'center',
@@ -66,43 +67,43 @@ const Container = props => (
       display: 'flex',
       justifyContent: 'space-between',
       padding: '1rem',
-      width: '100%'
+      width: '100%',
     }}
     {...props}
   />
 );
 
-const MainContainer = props => (
+const MainContainer = (props) => (
   <div
     css={{
       alignItems: 'center',
       display: 'flex',
       justifyContent: 'space-between',
-      width: '65%'
+      width: '65%',
     }}
     {...props}
   />
 );
 
-const InfoContainer = props => (
+const InfoContainer = (props) => (
   <div
     css={{
       alignItems: 'center',
       display: 'flex',
 
       '*': {
-        margin: '0 0.5rem'
-      }
+        margin: '0 0.5rem',
+      },
     }}
     {...props}
   />
 );
 
-const Subtitle = props => (
+const Subtitle = (props) => (
   <span
     css={{
       fontSize: '14px',
-      padding: '8px'
+      padding: '8px',
     }}
     {...props}
   />

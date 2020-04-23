@@ -1,3 +1,5 @@
 emails.map do |email|
-  email.attributes.symbolize_keys.slice(:id, :name)
+  email.attributes.symbolize_keys.slice(:id, :live, :name).merge(
+    score_name: email.score.name
+  )
 end
