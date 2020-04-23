@@ -243,15 +243,18 @@ export const Details = memo(
             />,
             !isNew && <MoreActionsButton key="more-actions-button" />,
             !isNew && !isEdit && (
-              <LiveButton isLive={isLive.value} key="live-button" />
+              <LiveButton
+                isLive={isLive.value}
+                key="live-button"
+                save={() => save(state)}
+              />
             ),
             <SaveButton
               disabled={disabled}
               isEdit={isEdit}
               isNew={isNew}
               key="save-button"
-              save={save}
-              state={state}
+              save={() => save(state)}
               id={id}
             />,
           ]}
@@ -305,6 +308,7 @@ export const Details = memo(
             <Preview
               email={state.email}
               isEdit={isEdit}
+              handleSetLive={() => save(state)}
               progress={steps.every((step) => Boolean(step.done))}
             />
           </div>
@@ -314,7 +318,7 @@ export const Details = memo(
   }
 );
 
-const LiveButton = ({ isLive }) =>
+const LiveButton = ({ isLive, save }) =>
   isLive ? (
     <Button
       icon="pause-circle"
@@ -327,7 +331,7 @@ const LiveButton = ({ isLive }) =>
     <Button
       icon="play-circle"
       iconColor="#fff"
-      onClick={() => {}}
+      onClick={save}
       text="Set Live"
       variant="second"
     />
@@ -357,12 +361,12 @@ const ReturnButton = ({ id, isEdit, isNew }) =>
     </Link>
   );
 
-const SaveButton = ({ id, disabled, isEdit, isNew, save, state }) =>
+const SaveButton = ({ id, disabled, isEdit, isNew, save }) =>
   isEdit ? (
     <Button
       disabled={disabled}
       key="save"
-      onClick={() => save(state)}
+      onClick={save}
       text={isNew ? 'Save and exit' : 'Save changes'}
       variant={disabled ? 'outline' : 'primary'}
     />

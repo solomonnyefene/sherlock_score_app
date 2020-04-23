@@ -18,68 +18,6 @@ Array [
           isEdit={true}
           isNew={false}
           save={[Function]}
-          state={
-            Object {
-              "disabled": true,
-              "email": Object {
-                "alert": Object {
-                  "activation_filter": null,
-                  "activation_id": null,
-                  "custom_filter": Object {
-                    "operands": Array [
-                      Object {
-                        "comparison_mode": "greater_than",
-                        "comparison_string": 1,
-                        "negate": false,
-                        "score_id": 1,
-                        "type": "activation_rate",
-                      },
-                    ],
-                    "type": "and",
-                  },
-                  "display_traits": null,
-                  "filter_type": "custom",
-                  "frequency": "realtime",
-                  "id": 1,
-                  "live": true,
-                  "name": "Almost activated account",
-                  "new_user_action": null,
-                  "product_id": 1,
-                  "scope": "account",
-                  "score_filter": null,
-                  "score_id": 1,
-                  "segment_id": null,
-                },
-                "target": Object {
-                  "connection_authorization_id": null,
-                  "detail": Object {
-                    "content": Object {
-                      "blocks": Array [
-                        Object {
-                          "data": Object {},
-                          "depth": 0,
-                          "entityRanges": Array [],
-                          "inlineStyleRanges": Array [],
-                          "key": "e199v",
-                          "text": "Test block!",
-                          "type": "unstyled",
-                        },
-                      ],
-                      "entityMap": Object {
-                        "0": Object {
-                          "data": Object {},
-                          "mutability": "IMMUTABLE",
-                          "type": "EMAIL-DATA",
-                        },
-                      },
-                    },
-                    "subject": "Subject test",
-                  },
-                  "name": "email",
-                },
-              },
-            }
-          }
         />,
       ]
     }
@@ -293,6 +231,7 @@ Array [
             },
           }
         }
+        handleSetLive={[Function]}
         isEdit={true}
         progress={false}
       />
@@ -318,33 +257,6 @@ Array [
           isEdit={true}
           isNew={true}
           save={[Function]}
-          state={
-            Object {
-              "disabled": true,
-              "email": Object {
-                "alert": Object {
-                  "custom_filter": Object {},
-                  "filter_type": "custom",
-                  "frequency": "realtime",
-                  "id": undefined,
-                  "live": true,
-                  "name": "Unnamed email",
-                  "scope": "account",
-                  "score_id": undefined,
-                },
-                "target": Object {
-                  "detail": Object {
-                    "action": "send",
-                    "content": undefined,
-                    "recipient_id": undefined,
-                    "sender_id": undefined,
-                    "subject": undefined,
-                  },
-                  "name": "email",
-                },
-              },
-            }
-          }
         />,
       ]
     }
@@ -471,6 +383,7 @@ Array [
             },
           }
         }
+        handleSetLive={[Function]}
         isEdit={true}
         progress={false}
       />
