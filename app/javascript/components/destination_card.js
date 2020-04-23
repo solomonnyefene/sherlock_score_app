@@ -1,93 +1,78 @@
-import React from 'react';
-import { groupBy } from 'lodash';
-import { Link } from 'react-router-dom';
-
 import Body from './body';
+import React from 'react';
 import Title from './title';
-import theme from '../theme';
 import { ExternalLink } from './external_link';
+import { Link } from 'react-router-dom';
+import { groupBy } from 'lodash';
 import { inject } from 'mobx-react';
 
 export const DestinationCard = ({
-  authorization: { connections, id },
+  authorization: { connections = [], id },
   provider: { name, icon, readableName, description },
-  scoreId
+  scoreId,
 }) => {
   const clickable = name !== 'sherlock_chrome_extension';
+  const STATUS = {
+    slack: <Synced text="Slack synced" />,
+    'google-oauth2': (
+      <Synced active={!!id} text={`${!id ? 'Not ' : ''}Connected`} />
+    ),
+  };
 
-  const withLink = children =>
-    clickable ? (
-      <Link
-        css={{
-          color: theme.colors.darkText
-        }}
-        to={{
-          pathname: `/scores/${scoreId}/destinations/${name}`,
-          state: { connected: !!id }
-        }}
-        children={children}
-      />
-    ) : (
-      children
-    );
-
-  return withLink(
-    <div
-      css={{
-        backgroundColor: theme.colors.backgroundColor,
-        border: `1px solid ${theme.colors.borderColor}`,
-        boxShadow: '0 0 4px rgba(0, 0, 0, 0.075)',
-        display: 'flex',
-        flex: '1 1 0',
-        flexDirection: 'column',
-        minWidth: '25%',
-        padding: 25,
-        transition: 'all .2s ease-in-out'
-      }}
+  return (
+    <WithLink
+      clickable={clickable}
+      connected={Boolean(id)}
+      name={name}
+      scoreId={scoreId}
     >
-      <div
-        css={{
-          alignItems: 'flex-start',
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginBottom: 15
-        }}
-      >
-        <div
-          css={{
-            backgroundImage: `url(${icon})`,
-            backgroundPosition: '50%',
-            backgroundRepeat: 'no-repeat',
-            backgroundSize: 'contain',
-            display: 'inline-block',
-            height: 50,
-            marginBottom: 10,
-            verticalAlign: 'middle',
-            width: 50
-          }}
-        />
-        {name === 'sherlock_chrome_extension' && <Extension />}
-        {!!id &&
-          (name === 'slack' ? (
-            <Synced text="Slack synced" />
-          ) : (
-            <ScoreCount connections={connections} />
-          ))}
+      <div className="flex flex-col flex-1 p-6 border border-gray-300 border-solid shadow-xs">
+        <div className="flex items-start justify-between mb-4">
+          <div
+            className="inline-block w-12 h-12 mb-3 align-middle bg-no-repeat bg-contain"
+            style={{ backgroundImage: `url(${icon})` }}
+          />
+          {name === 'sherlock_chrome_extension' && <Extension />}
+          {Boolean(id) &&
+            (STATUS[name] || <ScoreCount connections={connections} />)}
+        </div>
+        <div>
+          <Title>{readableName}</Title>
+          <Body>{description}</Body>
+        </div>
       </div>
-      <div>
-        <Title>{readableName}</Title>
-        <Body>{description}</Body>
-      </div>
-    </div>
+    </WithLink>
   );
 };
 
-const ScoreCount = ({ connections = [] }) => {
-  const activeConnections = connections.filter(c => c.active);
+const WithLink = ({ children, clickable, connected, name, scoreId }) =>
+  clickable ? (
+    <Link
+      to={{
+        pathname: `/scores/${scoreId}/destinations/${name}`,
+        state: { connected },
+      }}
+      children={children}
+    />
+  ) : (
+    children
+  );
+
+const ScoreCount = ({
+  connections = [],
+  showStatus = false,
+  text = () => {},
+}) => {
+  const activeConnections = connections.filter((c) => c.active);
   const connectionsByScore = groupBy(activeConnections, 'score_id');
   const count = Object.keys(connectionsByScore).length;
 
-  return <Synced text={`${count} score profiles synced`} />;
+  return (
+    <Synced
+      active={showStatus ? count : true}
+      text={text(count) || `${count} score profiles synced`}
+    />
+  );
 };
 
 const Extension = () => (
@@ -96,25 +81,14 @@ const Extension = () => (
   </ExternalLink>
 );
 
-const Synced = ({ text }) => (
-  <div
-    css={{
-      alignItems: 'center',
-      display: 'flex',
-      height: '1rem',
-      justifyContent: 'flex-end'
-    }}
-  >
+const Synced = ({ active = true, text }) => (
+  <div className="flex items-center justify-end h-4">
     <div
-      css={{
-        backgroundColor: theme.colors.bulletColor,
-        borderRadius: '50%',
-        height: 12,
-        marginRight: 4,
-        width: 12
-      }}
+      className={`${
+        active ? 'bg-green-500' : 'bg-gray-400'
+      } w-3 h-3 mr-2 rounded-full`}
     />
-    <em css={{ fontSize: 14, lineHeight: 14 }}>{text}</em>
+    <em className="text-sm">{text}</em>
   </div>
 );
 

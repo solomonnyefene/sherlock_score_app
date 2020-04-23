@@ -15,25 +15,25 @@ import { AccountContext } from '../../../lib/context';
 const ERROR_MESSAGES = {
   invalid_permissions:
     'You have insufficient permissions. An admin of your destination needs to integrate Sherlock.',
-  invalid_plan: 'You can only connect to Segment with your plan.'
+  invalid_plan: 'You can only connect to Segment with your plan.',
 };
 
 export const DestinationList = ({
   authorizationsByIntegration = {},
   hasGmailConnection,
-  location: { search = '' } = {}
+  location: { search = '' } = {},
 }) => {
   const {
     limits: { premium_connections: { limited } = {} } = {
-      premiumConnections: {}
-    }
+      premiumConnections: {},
+    },
   } = React.useContext(AccountContext);
   const queryParams = qs.parse(search.substring(1));
   const error = queryParams.error;
 
   const destinations = allProviders({
     hasGmailConnection,
-    premiumConnections: !limited
+    premiumConnections: !limited,
   }).map((provider, index) => {
     const authorization = authorizationsByIntegration[provider.name] || {};
     return (
@@ -51,7 +51,7 @@ export const DestinationList = ({
       {error && (
         <Failure
           css={{
-            margin: '32px 32px 0'
+            margin: '32px 32px 0',
           }}
           message={
             ERROR_MESSAGES[error] ||
@@ -67,7 +67,7 @@ export const DestinationList = ({
             display: 'grid',
             gridGap: '2rem',
             gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))',
-            padding: 32
+            padding: 32,
           }}
         >
           {destinations}
@@ -77,7 +77,7 @@ export const DestinationList = ({
   );
 };
 
-const WithData = props => {
+const WithData = (props) => {
   const { data = [] } = useQuery(['connection_authorizations'], () =>
     api.get(`/products/${currentProductStore.id}/connection_authorizations`)
   );
