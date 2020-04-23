@@ -25,6 +25,7 @@ export const EmailSenderRecipient = ({
   to = false,
 }) => {
   const [visible, setVisible] = React.useState(false);
+  const advancedOptions = from.filter(({ value }) => value !== 'owner');
   const selectedSender = from.find(({ value }) => value === stepData.sender_id);
   const selectedRecipient = toOptions.find(
     ({ value }) => value === stepData.recipient_id
@@ -75,7 +76,7 @@ export const EmailSenderRecipient = ({
                 <Select
                   options={[
                     { label: 'Do not send', value: 'do_not_send' },
-                    ...from,
+                    ...advancedOptions,
                   ]}
                 />
               </div>
