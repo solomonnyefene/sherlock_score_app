@@ -61,12 +61,11 @@ export const EmailModule = ({
   const [steps, setSteps] = React.useState(initialSteps);
 
   const handleSave = () => save(getPayload(steps, intro));
-  const updateStep = (id) => (content) => {
-    const isActive = Boolean(content);
-    const prevSteps = new Map(steps);
-    const step = prevSteps.get(id);
-    prevSteps.set(id, { ...step, description: content, active: isActive });
-    setSteps(prevSteps);
+  const updateStep = (id) => ({ active, description }) => {
+    const newSteps = new Map(steps);
+    const step = newSteps.get(id);
+    newSteps.set(id, { ...step, active, description });
+    setSteps(newSteps);
   };
 
   React.useEffect(() => {
@@ -154,20 +153,18 @@ export const EmailModule = ({
                     __html: preview?.intro_html,
                   }}
                 />
-                <ul className="pl-8 list-disc">
-                  {preview?.steps.map(
-                    ({ active, description_html }) =>
-                      active &&
-                      description_html && (
-                        <li
-                          className="mb-2"
-                          dangerouslySetInnerHTML={{
-                            __html: description_html,
-                          }}
-                        />
-                      )
-                  )}
-                </ul>
+                {preview?.steps.map(
+                  ({ active, description_html }) =>
+                    active &&
+                    description_html && (
+                      <div
+                        className="pl-2 mb-2"
+                        dangerouslySetInnerHTML={{
+                          __html: description_html,
+                        }}
+                      />
+                    )
+                )}
                 <div className="w-full h-3 mb-2 bg-gray-200 rounded" />
                 <div className="w-1/3 h-3 mb-2 bg-gray-200 rounded" />
               </div>

@@ -31,7 +31,7 @@ RSpec.describe '/app/activations/:id/preview' do
       {
         scope: 'account',
         activation_steps_attributes: [
-          { description: content, id: activation_step.id }
+          { active: true, description: content, id: activation_step.id }
         ]
       }
     end
@@ -40,6 +40,10 @@ RSpec.describe '/app/activations/:id/preview' do
 
     it 'returns successfully' do
       expect(response.status).to eq(200)
+    end
+
+    it 'sets the active attribute' do
+      expect(json[:steps]).to include(a_hash_including(active: true))
     end
 
     it 'returns the rendered HTML for each step' do

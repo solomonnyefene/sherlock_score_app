@@ -100,9 +100,6 @@ Array [
                 }
               }
             />
-            <ul
-              className="pl-8 list-disc"
-            />
             <div
               className="w-full h-3 mb-2 bg-gray-200 rounded"
             />

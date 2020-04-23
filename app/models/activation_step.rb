@@ -9,7 +9,7 @@ class ActivationStep < ApplicationRecord
   scope :active, -> { where.not(active_at: nil) }
 
   def active=(value)
-    time = if value == "true" || value == 1
+    time = if value || value == 1
              Time.zone.now
            else
              nil
