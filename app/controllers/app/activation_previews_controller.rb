@@ -6,6 +6,7 @@ module App
 
     def create
       @activation.attributes = activation_params
+      @html = ActivationHtml.new(@activation).call
     end
   end
 end

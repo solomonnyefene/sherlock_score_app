@@ -6,7 +6,8 @@ class ActivationHtml
   def call
     return '' unless activation
     [activation.intro_html]
-      .concat(activation_steps.active.map(&:description_html))
+      .concat(active_steps.map(&:description_html))
+      .reject(&:blank?)
       .join("\n")
   end
 
@@ -15,4 +16,8 @@ class ActivationHtml
   attr_accessor :activation
 
   delegate :activation_steps, to: :activation
+
+  def active_steps
+    activation_steps.select(&:active?)
+  end
 end

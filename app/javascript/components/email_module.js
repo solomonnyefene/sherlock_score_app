@@ -150,21 +150,9 @@ export const EmailModule = ({
                 <div
                   className="pl-2 my-4"
                   dangerouslySetInnerHTML={{
-                    __html: preview?.intro_html,
+                    __html: preview?.html,
                   }}
                 />
-                {preview?.steps.map(
-                  ({ active, description_html }) =>
-                    active &&
-                    description_html && (
-                      <div
-                        className="pl-2 mb-2"
-                        dangerouslySetInnerHTML={{
-                          __html: description_html,
-                        }}
-                      />
-                    )
-                )}
                 <div className="w-full h-3 mb-2 bg-gray-200 rounded" />
                 <div className="w-1/3 h-3 mb-2 bg-gray-200 rounded" />
               </div>

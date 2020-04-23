@@ -1,1 +1,4 @@
-render 'app/activations/activation', activation: @activation
+{
+  activation: render('app/activations/activation', activation: @activation),
+  html: @html
+}
