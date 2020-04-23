@@ -40,7 +40,7 @@ export default ({
     <Container className={className}>
       <MainContainer>
         <div>
-          <Link to={`/emails/${id}`}>
+          <Link to={`/emails/${id}/insights`}>
             <PageTitle clickable value={name} badges={badges} />
           </Link>
           <Subtitle>Score Profile: {scoreName}</Subtitle>

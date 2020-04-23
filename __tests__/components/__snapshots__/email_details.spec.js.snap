@@ -21,6 +21,19 @@ Array [
         />,
       ]
     }
+    links={
+      Array [
+        Object {
+          "label": "Insights",
+          "to": "/emails/1/insights",
+        },
+        Object {
+          "label": "Sequence",
+          "to": "/emails/1/sequence",
+        },
+      ]
+    }
+    showNavigation={true}
     title={
       <PageTitle
         badges={
@@ -260,6 +273,19 @@ Array [
         />,
       ]
     }
+    links={
+      Array [
+        Object {
+          "label": "Insights",
+          "to": "/emails/new/insights",
+        },
+        Object {
+          "label": "Sequence",
+          "to": "/emails/new/sequence",
+        },
+      ]
+    }
+    showNavigation={true}
     title={
       <PageTitle
         badges={
