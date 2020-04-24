@@ -102,20 +102,21 @@ export const EmailSenderRecipient = ({
 const fetchFrom = () =>
   api.get('/app/connection_authorizations/google-oauth2/connected_users');
 
-const WithData = (props) => {
+const WithData = ({ to, ...props }) => {
   const { data: { connected_users: connectedUsers = [] } = {} } = useQuery(
     'connected_users/google-oauth2',
     fetchFrom
   );
 
-  const from = [{ label: 'Owner', value: 'owner' }].concat(
+  const ownerType = to ? 'Account' : 'User';
+  const from = [{ label: `${ownerType} Owner`, value: 'owner' }].concat(
     connectedUsers.map((user) => ({
       label: user.email,
       value: user.id,
     }))
   );
 
-  return <EmailSenderRecipient {...props} from={from} />;
+  return <EmailSenderRecipient {...props} from={from} to={to} />;
 };
 
 export default WithData;
