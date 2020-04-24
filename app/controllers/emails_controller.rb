@@ -4,7 +4,7 @@ class EmailsController < AuthenticatedController
   def create
     Alert.transaction do
       alert.save
-      target.save!
+      target.save
     end
   end
 
@@ -25,19 +25,23 @@ class EmailsController < AuthenticatedController
   private
 
   def current_user_gmail_connection?
-    current_product
-      .connection_authorizations
-      .exists?(integration: 'google-oauth2', user_id: current_user.id)
+    current_product.connection_authorizations.exists?(
+      integration: 'google-oauth2', user_id: current_user.id
+    )
   end
   helper_method :current_user_gmail_connection?
 
   def emails
-    @emails = current_product.alerts.includes(:target).where(targets: { name: :email })
+    @emails =
+      current_product.alerts.includes(:target).where(targets: { name: :email })
+        .order('alerts.created_at DESC')
   end
   helper_method :emails
 
   def gmail_connection
-    current_product.connection_authorizations.where(integration: 'google-oauth2').first
+    current_product.connection_authorizations.where(
+      integration: 'google-oauth2'
+    ).first
   end
   helper_method :gmail_connection
 end
