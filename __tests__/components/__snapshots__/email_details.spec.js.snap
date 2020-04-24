@@ -39,8 +39,8 @@ Array [
         badges={
           Array [
             Object {
-              "text": "Paused",
-              "type": "inactive",
+              "text": "Live",
+              "type": "active",
             },
           ]
         }
@@ -246,6 +246,7 @@ Array [
         }
         handleSetLive={[Function]}
         isEdit={true}
+        isLive={true}
         progress={false}
       />
     </div>
@@ -411,6 +412,7 @@ Array [
         }
         handleSetLive={[Function]}
         isEdit={true}
+        isLive={true}
         progress={false}
       />
     </div>

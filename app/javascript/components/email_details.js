@@ -183,8 +183,7 @@ const reducer = (prevState, action) => {
   }
 };
 
-// Public: Display a form to edit or create an email. The component uses React.memo
-//         to prevent unnecessary rendering caused by the useQuery hook on window-refocus.
+// Public: Display a form to edit or create an email.
 //
 // email  - In case of editing an email, It's an object with the data to be updated.
 //          Will be undefined if the user is creating a new email.
@@ -199,135 +198,133 @@ const reducer = (prevState, action) => {
 //          email object.
 //
 // Returns React.Node
-export const Details = memo(
-  ({ email, id, isEdit = false, isNew = false, save }) => {
-    const [state, dispatch] = React.useReducer(reducer, {
-      ...initialState(email),
-    });
+export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
+  const [state, dispatch] = React.useReducer(reducer, {
+    ...initialState(email),
+  });
 
-    const isLive = isNew;
-    const steps = getSteps(state);
-    const disabled = steps.some((step) => !step.done);
+  const isLive = state.email?.alert?.live;
+  const steps = getSteps(state);
+  const disabled = steps.some((step) => !step.done);
 
-    const updateAction = (action) =>
-      dispatch({ type: 'UPDATE_ACTION', action });
+  const updateAction = (action) => dispatch({ type: 'UPDATE_ACTION', action });
 
-    const updateConditions = (conditions) =>
-      dispatch({ type: 'UPDATE_CONDITIONS', conditions });
+  const updateConditions = (conditions) =>
+    dispatch({ type: 'UPDATE_CONDITIONS', conditions });
 
-    const updateContent = (content) =>
-      dispatch({ type: 'UPDATE_CONTENT', content });
+  const updateContent = (content) =>
+    dispatch({ type: 'UPDATE_CONTENT', content });
 
-    const updateName = (name) => dispatch({ type: 'UPDATE_NAME', name });
+  const updateName = (name) => dispatch({ type: 'UPDATE_NAME', name });
 
-    const updatePeople = (scope) => ({ value }) =>
-      dispatch({ type: 'UPDATE_PEOPLE', scope, value });
+  const updatePeople = (scope) => ({ value }) =>
+    dispatch({ type: 'UPDATE_PEOPLE', scope, value });
 
-    const updateScope = (scope) => dispatch({ type: 'UPDATE_SCOPE', scope });
+  const updateScope = (scope) => dispatch({ type: 'UPDATE_SCOPE', scope });
 
-    const updateScore = ({ value }) =>
-      dispatch({ type: 'UPDATE_SCORE_ID', id: value });
+  const updateScore = ({ value }) =>
+    dispatch({ type: 'UPDATE_SCORE_ID', id: value });
 
-    const updateSubject = (subject) =>
-      dispatch({ type: 'UPDATE_SUBJECT', subject });
+  const updateSubject = (subject) =>
+    dispatch({ type: 'UPDATE_SUBJECT', subject });
 
-    return (
-      <>
-        <PageHeader
-          links={[
-            {
-              label: 'Insights',
-              to: `/emails/${id}/insights`,
-            },
-            {
-              label: 'Sequence',
-              to: `/emails/${id}/sequence`,
-            },
-          ]}
-          showNavigation
-          actions={[
-            <ReturnButton
-              id={state.email.alert?.id}
-              isEdit={isEdit}
-              isNew={isNew}
-              key="return-button"
-            />,
-            !isNew && <MoreActionsButton key="more-actions-button" />,
-            !isNew && !isEdit && (
-              <LiveButton
-                isLive={isLive.value}
-                key="live-button"
-                save={() => save(state)}
-              />
-            ),
-            <SaveButton
-              disabled={disabled}
-              isEdit={isEdit}
-              isNew={isNew}
-              key="save-button"
+  return (
+    <>
+      <PageHeader
+        links={[
+          {
+            label: 'Insights',
+            to: `/emails/${id}/insights`,
+          },
+          {
+            label: 'Sequence',
+            to: `/emails/${id}/sequence`,
+          },
+        ]}
+        showNavigation
+        actions={[
+          <ReturnButton
+            id={state.email.alert?.id}
+            isEdit={isEdit}
+            isNew={isNew}
+            key="return-button"
+          />,
+          !isNew && <MoreActionsButton key="more-actions-button" />,
+          !isNew && !isEdit && (
+            <LiveButton
+              isLive={isLive}
+              key="live-button"
               save={() => save(state)}
-              id={id}
-            />,
-          ]}
-          title={
-            <PageTitle
-              badges={pageTitleBadge({ isEdit, isNew })}
-              editable
-              onChange={updateName}
-              placeholder="Name your email"
-              value={state.email.alert.name}
             />
-          }
-        />
-        <div className="flex flex-auto m-8">
-          <div className="flex flex-1 pr-4">
-            <Sidebar items={steps} />
-          </div>
-          <div css={{ flex: 3 }}>
-            <UserAccount
-              isEdit={isEdit}
-              onUpdate={updateScope}
-              value={state.email.alert.scope}
-            />
-            <Conditions
-              isEdit={isEdit}
-              onUpdate={updateConditions}
-              onUpdateScore={updateScore}
-              progress={steps[1].done}
-              scope={state.email.alert.scope}
-              scoreId={state.email.alert.score_id}
-              stepData={state.email.alert.custom_filter}
-            />
-            <EmailSenderRecipient
-              isEdit={isEdit}
-              onUpdate={updatePeople}
-              progress={steps[2].done}
-              stepData={state.email.target.detail}
-              to={state.email.alert.scope !== 'user'}
-            />
-            <Content
-              action={state.email.target.detail.action}
-              content={state.email.target.detail.content}
-              isEdit={isEdit}
-              onUpdateAction={updateAction}
-              onUpdateContent={updateContent}
-              onUpdateSubject={updateSubject}
-              progress={steps[3].done}
-              scope={state.email.alert.scope}
-              subject={state.email.target.detail.subject}
-            />
-            <Preview
-              email={state.email}
-              isEdit={isEdit}
-              handleSetLive={() => save(state)}
-              progress={steps.every((step) => Boolean(step.done))}
-            />
-          </div>
+          ),
+          <SaveButton
+            disabled={disabled}
+            isEdit={isEdit}
+            isNew={isNew}
+            key="save-button"
+            save={() => save(state)}
+            id={id}
+          />,
+        ]}
+        title={
+          <PageTitle
+            badges={pageTitleBadge({ isLive, isNew })}
+            editable
+            onChange={updateName}
+            placeholder="Name your email"
+            value={state.email.alert.name}
+          />
+        }
+      />
+      <div className="flex flex-auto m-8">
+        <div className="flex flex-1 pr-4">
+          <Sidebar items={steps} />
         </div>
-      </>
-    );
-  }
-);
+        <div css={{ flex: 3 }}>
+          <UserAccount
+            isEdit={isEdit}
+            onUpdate={updateScope}
+            value={state.email.alert.scope}
+          />
+          <Conditions
+            isEdit={isEdit}
+            onUpdate={updateConditions}
+            onUpdateScore={updateScore}
+            progress={steps[1].done}
+            scope={state.email.alert.scope}
+            scoreId={state.email.alert.score_id}
+            stepData={state.email.alert.custom_filter}
+          />
+          <EmailSenderRecipient
+            isEdit={isEdit}
+            onUpdate={updatePeople}
+            progress={steps[2].done}
+            stepData={state.email.target.detail}
+            to={state.email.alert.scope !== 'user'}
+          />
+          <Content
+            action={state.email.target.detail.action}
+            content={state.email.target.detail.content}
+            isEdit={isEdit}
+            onUpdateAction={updateAction}
+            onUpdateContent={updateContent}
+            onUpdateSubject={updateSubject}
+            progress={steps[3].done}
+            scope={state.email.alert.scope}
+            subject={state.email.target.detail.subject}
+          />
+          <Preview
+            email={state.email}
+            isEdit={isEdit}
+            isLive={isLive}
+            handleSetLive={() => save(state)}
+            progress={steps.every((step) => Boolean(step.done))}
+          />
+        </div>
+      </div>
+    </>
+  );
+};
 
 const LiveButton = ({ isLive, save }) =>
   isLive ? (
@@ -416,11 +413,11 @@ export default ({ history, id, location }) => {
     );
   }
 
-  const { data, isFetching } = useQuery(['emailDetails', id], () =>
+  const { data, loading } = useQuery(['emailDetails', id], () =>
     api.get(`/app/emails/${id}`)
   );
 
-  if (isFetching) {
+  if (loading) {
     return (
       <div className="flex justify-center flex-1 pt-8">
         <Loading />
