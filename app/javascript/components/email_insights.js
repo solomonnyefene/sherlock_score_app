@@ -6,9 +6,11 @@ import PageHeader from './page_header';
 import PageTitle from './page_title';
 import React from 'react';
 import Table from 'components/new_table';
+import { getSteps } from './email_details';
 import { Identity } from 'components/new_table/cells';
 import { Link } from 'react-router-dom';
-import { useQuery } from 'react-query';
+import { LiveButton } from './live_button';
+import { queryCache, useMutation, useQuery } from 'react-query';
 
 const COLUMNS = [
   {
@@ -66,12 +68,39 @@ const links = (id) => [
 //         about the email.
 //
 // contacts  - Array of objects that represents the contact list.
+// email     - Object with the email data.
 // emailName - String representing the email name.
 // id        - String ID of the email.
 // isLive    - A boolean representing if the email is live or paused.
+// save      - Function to be called to update the email. It receives the whole
+//             email object.
 //
 // Returns React.Node
-export const EmailInsights = ({ contacts = [], emailName, id, isLive }) => {
+export const EmailInsights = ({
+  contacts = [],
+  email,
+  emailName,
+  id,
+  isLive,
+  save,
+}) => {
+  const isEmailComplete = getSteps({ email }).every((step) =>
+    Boolean(step.done)
+  );
+  const pause = () =>
+    isEmailComplete &&
+    save({
+      ...email,
+      alert: { ...email.alert, live: false },
+    });
+
+  const setLive = () =>
+    isEmailComplete &&
+    save({
+      ...email,
+      alert: { ...email.alert, live: true },
+    });
+
   return (
     <>
       <PageHeader
@@ -82,7 +111,13 @@ export const EmailInsights = ({ contacts = [], emailName, id, isLive }) => {
             <Button text="Back" variant="normal" />
           </Link>,
           <MoreActionsButton key="more-actions-button" />,
-          <LiveButton isLive={isLive} key="live-button" />,
+          <LiveButton
+            disabled={!isEmailComplete}
+            isLive={isLive}
+            key="live-button"
+            pause={pause}
+            setLive={setLive}
+          />,
           <EditButton key="edit-button" id={id} />,
         ]}
         title={
@@ -155,29 +190,17 @@ const MoreActionsButton = () => {
   return <DropdownButton key="more" label="More" options={options} />;
 };
 
-const LiveButton = ({ isLive }) =>
-  isLive ? (
-    <Button
-      icon="pause-circle"
-      iconColor="#000"
-      onClick={() => {}}
-      text="Pause"
-      variant="outline"
-    />
-  ) : (
-    <Button
-      icon="play-circle"
-      iconColor="#fff"
-      onClick={() => {}}
-      text="Set Live"
-      variant="second"
-    />
-  );
-
 export default ({ id }) => {
+  const put = async (email) => api.put(`/app/emails/${id}`, email);
   const { data = {}, status } = useQuery(['emailDetails', id], () =>
     api.get(`/app/emails/${id}`)
   );
+  const [mutate] = useMutation(put, {
+    onSuccess: () => {
+      queryCache.refetchQueries('emails');
+      queryCache.refetchQueries('emailDetails');
+    },
+  });
 
   if (status === 'loading') {
     return (
@@ -190,8 +213,10 @@ export default ({ id }) => {
   return (
     <EmailInsights
       id={id}
+      email={data}
       emailName={data.alert?.name}
       isLive={data.alert?.live}
+      save={mutate}
     />
   );
 };

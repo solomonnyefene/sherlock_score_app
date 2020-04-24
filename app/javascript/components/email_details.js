@@ -16,7 +16,7 @@ import UserAccount from '../features/emails/components/show/user_account';
 import api from '../api';
 import { LiveButton } from './live_button';
 
-const getSteps = (state) => [
+export const getSteps = (state) => [
   {
     done: true,
     name: 'Account or User',
