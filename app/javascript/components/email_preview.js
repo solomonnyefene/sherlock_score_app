@@ -41,7 +41,10 @@ export const EmailPreview = ({
             Outreach email will be saved as draft...
           </h1>
           <button
-            className="text-gray-600 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0"
+            className={[
+              'text-gray-700 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0',
+              'hover:bg-yellow-400 active:bg-green-500',
+            ].join(' ')}
             onClick={progress && sendTest}
           >
             Send test email
