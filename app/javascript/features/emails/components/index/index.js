@@ -34,7 +34,7 @@ const Index = () => {
         title={<PageTitle value="Emails" />}
       />
       {!loading && (
-        <Wrapper>
+        <div className="items-center border-box flex flex-col px-8 w-full mb-12">
           {emails.length === 0 ? (
             <EmptyState />
           ) : (
@@ -48,7 +48,7 @@ const Index = () => {
               ))}
             </>
           )}
-        </Wrapper>
+        </div>
       )}
     </>
   );
@@ -60,20 +60,6 @@ const EmptyState = () => (
     <Body className="pb-4">Get started by creating your first email!</Body>
     <NewButton />
   </div>
-);
-
-const Wrapper = (props) => (
-  <div
-    css={{
-      alignItems: 'center',
-      boxSizing: 'border-box',
-      display: 'flex',
-      flexDirection: 'column',
-      padding: '0 5%',
-      width: '100%',
-    }}
-    {...props}
-  />
 );
 
 const Container = (props) => (
