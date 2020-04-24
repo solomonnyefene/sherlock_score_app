@@ -2,8 +2,8 @@ class Account < ApplicationRecord
   has_many :accounts_users
   has_many :users, through: :accounts_users
   has_many :products
-  has_one :account_limit
-  has_one :subscription
+  has_one :account_limit, dependent: :destroy
+  has_one :subscription, dependent: :destroy
 
   scope :active, lambda {
     includes(:subscription)
