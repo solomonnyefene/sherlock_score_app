@@ -244,10 +244,12 @@ Array [
             },
           }
         }
-        handleSetLive={[Function]}
         isEdit={true}
         isLive={true}
+        pause={[Function]}
         progress={false}
+        save={[Function]}
+        setLive={[Function]}
       />
     </div>
   </div>,
@@ -393,7 +395,7 @@ Array [
               "filter_type": "custom",
               "frequency": "realtime",
               "id": undefined,
-              "live": true,
+              "live": false,
               "name": "Unnamed email",
               "scope": "account",
               "score_id": undefined,
@@ -410,10 +412,12 @@ Array [
             },
           }
         }
-        handleSetLive={[Function]}
         isEdit={true}
-        isLive={true}
+        isLive={false}
+        pause={[Function]}
         progress={false}
+        save={[Function]}
+        setLive={[Function]}
       />
     </div>
   </div>,

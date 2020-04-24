@@ -1,7 +1,7 @@
-import ButtonWithIcon from './button_with_icon';
 import React from 'react';
 import Step from '../features/emails/components/show/step';
 import api from '../api';
+import { LiveButton } from './live_button';
 import { useMutation } from 'react-query';
 
 // Public: Display a preview of the email content
@@ -9,17 +9,26 @@ import { useMutation } from 'react-query';
 //         We want a way of sending the current email data to the server
 //         and then rendering the response as the preview of the email.
 //
-//         This will insert variables into the body using example data.
-//
-// handleSetLive - Function to call when the Live button is pressed.
-// progress      - Boolean to mark the section as complete or not.
+// body     - String containing the HTML version of the body.
+// from     - String representing the email address of the sender.
+// isLive   - Boolean representing if the email is live or not.
+// pause    - Function to call when the Live button is pressed to pause
+//            the email.
+// progress - Boolean to mark the section as complete or not.
+// save     - Function to call to save the object as it.
+// setLive  - Function to call to make the object live.
+// sendTest - Function to call to send a test email.
+// subject  - String for the subject line of the email.
 //
 // Return React.Node
 export const EmailPreview = ({
   body = 'Write your email',
   from = 'Account owner',
-  handleSetLive = () => {},
+  isLive,
+  pause,
   progress,
+  save = () => {},
+  setLive = () => {},
   sendTest = () => {},
   subject = 'Subject',
 }) => (
@@ -32,7 +41,7 @@ export const EmailPreview = ({
           </h1>
           <button
             className="text-gray-600 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0"
-            onClick={sendTest}
+            onClick={progress && sendTest}
           >
             Send test email
           </button>
@@ -71,15 +80,15 @@ export const EmailPreview = ({
             Please finish setting up your Outreach email
           </p>
         )}
-        <ButtonWithIcon
-          icon="play-circle"
-          iconColor="#FFF"
-          onClick={handleSetLive}
-          variant="second"
-        >
-          Set Live
-        </ButtonWithIcon>
-        <p className="text-sm mt-4">Or Save and exit</p>
+        <LiveButton
+          disabled={!progress}
+          isLive={isLive}
+          pause={pause}
+          setLive={setLive}
+        />
+        <button className="text-sm mt-4" onClick={save}>
+          Or Save and exit
+        </button>
       </div>
     </div>
   </Step>

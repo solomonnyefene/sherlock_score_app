@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { queryCache, useMutation, useQuery } from 'react-query';
 
@@ -14,6 +14,7 @@ import Preview from './email_preview';
 import Sidebar from './sidebar';
 import UserAccount from '../features/emails/components/show/user_account';
 import api from '../api';
+import { LiveButton } from './live_button';
 
 const getSteps = (state) => [
   {
@@ -52,7 +53,7 @@ const initialState = (email) => ({
       filter_type: 'custom',
       frequency: 'realtime',
       id: undefined,
-      live: true,
+      live: false,
       name: 'Unnamed email',
       scope: 'account',
       score_id: undefined,
@@ -194,7 +195,7 @@ const reducer = (prevState, action) => {
 //
 // isNew  - Boolean representing if It's a new email to be created.
 //
-// save   - Function to be called to save or update the email. It recieves the whole
+// save   - Function to be called to save or update the email. It receives the whole
 //          email object.
 //
 // Returns React.Node
@@ -228,6 +229,24 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
   const updateSubject = (subject) =>
     dispatch({ type: 'UPDATE_SUBJECT', subject });
 
+  const pause = () =>
+    save({
+      ...state,
+      email: {
+        ...state.email,
+        alert: { ...state.email.alert, live: false },
+      },
+    });
+
+  const setLive = () =>
+    save({
+      ...state,
+      email: {
+        ...state.email,
+        alert: { ...state.email.alert, live: true },
+      },
+    });
+
   return (
     <>
       <PageHeader
@@ -254,7 +273,8 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             <LiveButton
               isLive={isLive}
               key="live-button"
-              save={() => save(state)}
+              pause={pause}
+              setLive={setLive}
             />
           ),
           <SaveButton
@@ -316,34 +336,17 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
           <Preview
             email={state.email}
             isEdit={isEdit}
-            isLive={isLive}
-            handleSetLive={() => save(state)}
+            isLive={!isNew && isLive}
+            pause={pause}
             progress={steps.every((step) => Boolean(step.done))}
+            save={() => save(state)}
+            setLive={setLive}
           />
         </div>
       </div>
     </>
   );
 };
-
-const LiveButton = ({ isLive, save }) =>
-  isLive ? (
-    <Button
-      icon="pause-circle"
-      iconColor="#000"
-      onClick={() => {}}
-      text="Pause"
-      variant="outline"
-    />
-  ) : (
-    <Button
-      icon="play-circle"
-      iconColor="#fff"
-      onClick={save}
-      text="Set Live"
-      variant="second"
-    />
-  );
 
 const MoreActionsButton = () => {
   const options = [

@@ -174,7 +174,7 @@ RSpec.describe 'AlertsController' do
 
       context 'when updating a filter definition' do
         before do
-          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', custom_filter: filter }
+          put "#{prefix}/alerts/#{alert.id}", params: { name: 'Cool alert', custom_filter: filter, live: true }
         end
 
         context 'when the filter is valid' do

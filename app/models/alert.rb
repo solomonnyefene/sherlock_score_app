@@ -71,7 +71,7 @@ class Alert < ApplicationRecord
 
   validate :account_limit?
   validate :valid_activation_filter, if: [:product, :activation_filter]
-  validate :valid_custom_filter, if: [:product, :custom_filter]
+  validate :valid_custom_filter, if: [:live, :product, :custom_filter]
   validate :valid_display_traits, if: [:product, :display_traits]
   validate :valid_parent_references
   validate :valid_scope
@@ -100,10 +100,10 @@ class Alert < ApplicationRecord
             allow_nil: true
   validates_presence_of :activation, if: :activation_alert?
   validates_presence_of :activation_filter, if: :activation_alert?
-  validates_presence_of :custom_filter, if: :custom_alert?
+  validates_presence_of :custom_filter, if: [:live, :custom_alert?]
   validates_presence_of :name
   validates_presence_of :new_user_action, if: :new_user_alert?
-  validates_presence_of :score, if: :requires_score?
+  validates_presence_of :score, if: [:live, :requires_score?]
   validates_presence_of :score_filter, if: :score_alert?
   validates_presence_of :segment, if: :segment_alert?
 
