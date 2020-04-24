@@ -39,6 +39,7 @@ module Providers
     end
 
     def mail(email)
+      email.symbolize_keys!
       message = Mail.new do
         from email[:from]
         subject email[:subject]
