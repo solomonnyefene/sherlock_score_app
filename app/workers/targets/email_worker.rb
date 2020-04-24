@@ -50,11 +50,11 @@ module Targets
     end
 
     def tracking_id
-      message[:tracking_id]
+      message['tracking_id']
     end
 
     def user_id
-      user = User.find_by(email: message[:from])
+      user = User.find_by(email: message['from'])
       connection =
         user.connection_authorizations.where(integration: 'auth0').first
       connection.metadata.dig('raw_info', 'sub')
