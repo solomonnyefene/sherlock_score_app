@@ -1,6 +1,7 @@
+import api from '../api';
+import Notification from 'components/notification';
 import React from 'react';
 import Step from '../features/emails/components/show/step';
-import api from '../api';
 import { LiveButton } from './live_button';
 import { useMutation } from 'react-query';
 
@@ -28,8 +29,8 @@ export const EmailPreview = ({
   pause,
   progress,
   save = () => {},
-  setLive = () => {},
   sendTest = () => {},
+  setLive = () => {},
   subject = 'Subject',
 }) => (
   <Step done={progress} isEdit number={5} title="Preview and Status">
@@ -95,6 +96,7 @@ export const EmailPreview = ({
 );
 
 const WithData = ({ email, ...props }) => {
+  const notification = Notification.useNotification();
   const [formattedEmail, setFormattedEmail] = React.useState();
   const fetchPreview = (email) => api.post('/app/email_preview', { email });
   const [mutate] = useMutation(fetchPreview);
@@ -104,7 +106,13 @@ const WithData = ({ email, ...props }) => {
   }, [props.progress, email, mutate]);
 
   const emailTest = (email) => api.post('/app/email_test', { email });
-  const [sendTest] = useMutation(emailTest);
+  const [sendTest] = useMutation(emailTest, {
+    onSuccess: () => {
+      notification.success(
+        `Congrats! A test email has been sent to ${formattedEmail?.email?.to}`
+      );
+    },
+  });
 
   return (
     <EmailPreview
