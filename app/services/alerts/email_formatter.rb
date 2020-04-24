@@ -44,7 +44,9 @@ module Alerts
         WysiwygFormatter.new(
           target.detail['content'],
           { activation: activation_html }.merge(params(id))
-        ).to_html&.concat(signature)
+        ).to_html
+        &.concat('<br /><br />')
+        &.concat(%(<div>#{signature}</div>))
     end
 
     def email_subject

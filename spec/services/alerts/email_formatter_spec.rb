@@ -127,7 +127,7 @@ RSpec.describe Alerts::EmailFormatter do
     it 'sets the body' do
       expect(
         email[:body]
-      ).to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Derek, welcome to Sherlock.</div>)
+      ).to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Derek, welcome to Sherlock.</div><br /><br /><div></div>)
     end
 
     it 'sets the from email address' do
@@ -162,7 +162,7 @@ RSpec.describe Alerts::EmailFormatter do
       it 'adds the signature to the end of the body' do
         expect(
           email[:body]
-        ).to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Derek, welcome to Sherlock.</div><div>Bye</div>)
+        ).to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Derek, welcome to Sherlock.</div><br /><br /><div><div>Bye</div></div>)
       end
     end
 
