@@ -87,9 +87,12 @@ export const EmailPreview = ({
           pause={pause}
           setLive={setLive}
         />
-        <button className="text-sm mt-4" onClick={save}>
-          Or Save and exit
-        </button>
+        <span className="mr-1 text-sm">
+          Or{' '}
+          <button className="mt-4 text-blue-600 underline" onClick={save}>
+            Save and exit
+          </button>
+        </span>
       </div>
     </div>
   </Step>
