@@ -27,6 +27,7 @@ jest.mock(
   '../../app/javascript/components/email_conditions',
   () => 'Conditions'
 );
+jest.mock('react-router-dom', () => ({ useHistory: () => {} }));
 
 const defaultEmail = {
   alert: {

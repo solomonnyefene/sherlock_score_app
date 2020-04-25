@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { queryCache, useMutation, useQuery } from 'react-query';
+import { useHistory } from 'react-router-dom';
 
 import Button from './button_with_icon';
 import Conditions from './email_conditions';
@@ -247,6 +248,14 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
       },
     });
 
+  const history = useHistory();
+  const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
+    onSuccess: () => {
+      queryCache.refetchQueries('emails');
+      history.push('/emails');
+    },
+  });
+
   return (
     <>
       <PageHeader
@@ -257,7 +266,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
           },
           {
             label: 'Sequence',
-            to: `/emails/${id}/sequence`,
+            to: `/emails/${id}`,
           },
         ]}
         showNavigation
@@ -268,7 +277,13 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             isNew={isNew}
             key="return-button"
           />,
-          !isNew && <MoreActionsButton key="more-actions-button" />,
+          !isNew && (
+            <MoreActionsButton
+              deleteEmail={deleteEmail}
+              id={id}
+              key="more-actions-button"
+            />
+          ),
           !isNew && !isEdit && (
             <LiveButton
               isLive={isLive}
@@ -348,13 +363,13 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
   );
 };
 
-const MoreActionsButton = () => {
+const MoreActionsButton = ({ deleteEmail, id }) => {
   const options = [
     {
       id: 'act_1',
       label: 'Delete',
       key: 'delete-action',
-      onPress: () => {},
+      onPress: () => deleteEmail(id),
     },
   ];
 
@@ -363,7 +378,7 @@ const MoreActionsButton = () => {
 
 const ReturnButton = ({ id, isEdit, isNew }) =>
   isEdit ? (
-    <Link to={isNew ? '/emails' : `/emails/${id}/sequence`}>
+    <Link to={isNew ? '/emails' : `/emails/${id}`}>
       <Button text="Cancel" variant="normal" />
     </Link>
   ) : (

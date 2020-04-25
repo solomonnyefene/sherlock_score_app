@@ -37,7 +37,7 @@ class EmailsController < AuthenticatedController
   end
 
   def destroy
-    @alert = Alert.find(params[:id])
+    @alert = current_product.alerts.find(params[:id])
     authorize! :destroy, @alert
     @alert.destroy
   end

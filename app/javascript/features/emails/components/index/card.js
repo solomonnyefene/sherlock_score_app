@@ -2,8 +2,10 @@ import Button from './button';
 import Info from './info';
 import PageTitle from 'components/page_title';
 import React from 'react';
+import api from '../../../../api';
 import { Link } from 'react-router-dom';
 import { percentage } from 'util/format';
+import { queryCache, useMutation } from 'react-query';
 
 export default ({
   className,
@@ -17,6 +19,11 @@ export default ({
   score_name: scoreName,
   sent,
 }) => {
+  const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
+    onSuccess: () => {
+      queryCache.refetchQueries('emails');
+    },
+  });
   const badges = [
     {
       text: live ? 'Live' : 'Paused',
@@ -29,11 +36,9 @@ export default ({
       id: 'act_1',
       key: 'delete-action',
       label: 'Delete',
-      onPress: () => deleteAlert(id),
+      onPress: () => deleteEmail(id),
     },
   ];
-
-  const deleteAlert = (id) => {};
 
   return (
     <Container className={className}>

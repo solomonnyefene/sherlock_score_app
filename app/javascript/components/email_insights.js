@@ -11,6 +11,7 @@ import { Identity } from 'components/new_table/cells';
 import { Link } from 'react-router-dom';
 import { LiveButton } from './live_button';
 import { queryCache, useMutation, useQuery } from 'react-query';
+import { useHistory } from 'react-router-dom';
 
 const COLUMNS = [
   {
@@ -60,7 +61,7 @@ const links = (id) => [
   },
   {
     label: 'Sequence',
-    to: `/emails/${id}/sequence`,
+    to: `/emails/${id}`,
   },
 ];
 
@@ -94,9 +95,18 @@ export const EmailInsights = ({
   isLive,
   save,
 }) => {
+  const history = useHistory();
+  const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
+    onSuccess: () => {
+      queryCache.refetchQueries('emails');
+      history.push('/emails');
+    },
+  });
+
   const isEmailComplete = getSteps({ email }).every((step) =>
     Boolean(step.done)
   );
+
   const pause = () =>
     isEmailComplete &&
     save({
@@ -120,7 +130,11 @@ export const EmailInsights = ({
           <Link to="/emails">
             <Button text="Back" variant="normal" />
           </Link>,
-          <MoreActionsButton key="more-actions-button" />,
+          <MoreActionsButton
+            deleteEmail={deleteEmail}
+            id={id}
+            key="more-actions-button"
+          />,
           <LiveButton
             disabled={!isEmailComplete}
             isLive={isLive}
@@ -187,13 +201,13 @@ const EditButton = ({ id }) => (
   </Link>
 );
 
-const MoreActionsButton = () => {
+const MoreActionsButton = ({ deleteEmail, id }) => {
   const options = [
     {
       id: 'act_1',
       label: 'Delete',
       key: 'delete-action',
-      onPress: () => {},
+      onPress: () => deleteEmail(id),
     },
   ];
 
