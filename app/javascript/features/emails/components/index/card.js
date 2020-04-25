@@ -9,6 +9,7 @@ export default ({
   className,
   clicked,
   id,
+  insights,
   live,
   name,
   opened,
@@ -34,8 +35,6 @@ export default ({
 
   const deleteAlert = (id) => {};
 
-  const handlePercentage = (value) => (value ? percentage(value) : 'N/A');
-
   return (
     <Container className={className}>
       <MainContainer>
@@ -46,10 +45,10 @@ export default ({
           <Subtitle>Score Profile: {scoreName}</Subtitle>
         </div>
         <InfoContainer>
-          <Info title="Sent" value={sent || 'N/A'} />
-          <Info title="Opened" value={handlePercentage(opened)} />
-          <Info title="Clicked" value={handlePercentage(clicked)} />
-          <Info title="Replied" value={handlePercentage(replied)} />
+          <Info title="Sent" value={insights?.sent} />
+          <Info title="Opened" value={insights?.opened} />
+          <Info title="Clicked" value={insights?.clicked} />
+          <Info title="Replied" value={insights?.replied} />
         </InfoContainer>
       </MainContainer>
       <Button label="More" options={moreActions} />
@@ -75,12 +74,7 @@ const Container = (props) => (
 
 const MainContainer = (props) => (
   <div
-    css={{
-      alignItems: 'center',
-      display: 'flex',
-      justifyContent: 'space-between',
-      width: '65%',
-    }}
+    className="flex flex-initial w-3/4 items-center justify-between"
     {...props}
   />
 );

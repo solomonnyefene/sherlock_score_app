@@ -71,6 +71,15 @@ const links = (id) => [
 // email     - Object with the email data.
 // emailName - String representing the email name.
 // id        - String ID of the email.
+// insights  - An Object with the stats related to the email. Expected format
+//             is:
+//
+//             :clicked - String of the percentage of emails that had a click
+//                        on any link it contained.
+//             :opened  - String of the percentage of emails opened.
+//             :replied - String of the percentage of emails that got a reply.
+//             :sent    - Number of emails sent in total.
+//
 // isLive    - A boolean representing if the email is live or paused.
 // save      - Function to be called to update the email. It receives the whole
 //             email object.
@@ -81,6 +90,7 @@ export const EmailInsights = ({
   email,
   emailName,
   id,
+  insights,
   isLive,
   save,
 }) => {
@@ -132,19 +142,19 @@ export const EmailInsights = ({
         <div className="flex w-full text-center">
           <div className="w-48 py-10 border-r border-gray-400 border-solid">
             <label className="text-gray-600">Sent</label>
-            <h1 className="mt-2 text-3xl font-bold">488</h1>
+            <h1 className="mt-2 text-3xl font-bold">{insights?.sent}</h1>
           </div>
           <div className="w-48 py-10 border-r border-gray-400 border-solid">
             <label className="text-gray-600">Opened</label>
-            <h1 className="mt-2 text-3xl font-bold">45%</h1>
+            <h1 className="mt-2 text-3xl font-bold">{insights?.opened}</h1>
           </div>
           <div className="w-48 py-10 border-r border-gray-400 border-solid">
             <label className="text-gray-600">Clicked</label>
-            <h1 className="mt-2 text-3xl font-bold">N/A</h1>
+            <h1 className="mt-2 text-3xl font-bold">{insights?.clicked}</h1>
           </div>
           <div className="w-48 py-10 border-r border-gray-400 border-solid">
             <label className="text-gray-600">Replied</label>
-            <h1 className="mt-2 text-3xl font-bold">5%</h1>
+            <h1 className="mt-2 text-3xl font-bold">{insights?.replied}</h1>
           </div>
           <div className="py-12"></div>
         </div>
@@ -215,6 +225,7 @@ export default ({ id }) => {
       id={id}
       email={data}
       emailName={data.alert?.name}
+      insights={data.insights}
       isLive={data.alert?.live}
       save={mutate}
     />
