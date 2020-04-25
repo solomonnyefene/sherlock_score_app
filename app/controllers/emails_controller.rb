@@ -1,6 +1,20 @@
 class EmailsController < AuthenticatedController
   include Emails
 
+  def index
+    @all_insights = current_product.query do |query|
+      query.events(
+        matches: 'sherlock_email_sent:',
+        include: {
+          count: true,
+          name: true
+        }
+      ).all
+    end.each_with_object({}) do |event, hash|
+      hash[event['name']] = event['count']
+    end
+  end
+
   def create
     Alert.transaction do
       alert.save

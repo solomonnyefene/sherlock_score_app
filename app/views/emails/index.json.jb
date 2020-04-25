@@ -1,5 +1,11 @@
 emails.map do |email|
   email.attributes.symbolize_keys.slice(:id, :live, :name).merge(
+    insights: {
+      clicked: 'N/A',
+      opened: 'N/A',
+      replied: 'N/A',
+      sent: @all_insights["sherlock_email_sent:#{email.id}"] || 0
+    },
     score_name: email.score&.name || 'Not set'
   )
 end
