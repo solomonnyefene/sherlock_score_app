@@ -1,7 +1,8 @@
 {
   email: {
     body: @email[:body],
-    from: @email[:from],
+    from: from,
+    recipient_type: recipient_type,
     subject: @email[:subject],
     to: @email[:to]
   }

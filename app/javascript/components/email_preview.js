@@ -10,16 +10,19 @@ import { useMutation } from 'react-query';
 //         We want a way of sending the current email data to the server
 //         and then rendering the response as the preview of the email.
 //
-// body     - String containing the HTML version of the body.
-// from     - String representing the email address of the sender.
-// isLive   - Boolean representing if the email is live or not.
-// pause    - Function to call when the Live button is pressed to pause
-//            the email.
-// progress - Boolean to mark the section as complete or not.
-// save     - Function to call to save the object as it.
-// setLive  - Function to call to make the object live.
-// sendTest - Function to call to send a test email.
-// subject  - String for the subject line of the email.
+// body          - String containing the HTML version of the body.
+// from          - String representing the email address of the sender.
+// isLive        - Boolean representing if the email is live or not.
+// pause         - Function to call when the Live button is pressed to pause
+//                 the email.
+// progress      - Boolean to mark the section as complete or not.
+// recipientType - String representing the rule for determining which
+//                 recipient to send the email to for account scoped
+//                 triggers.
+// save          - Function to call to save the object as it.
+// setLive       - Function to call to make the object live.
+// sendTest      - Function to call to send a test email.
+// subject       - String for the subject line of the email.
 //
 // Return React.Node
 export const EmailPreview = ({
@@ -28,6 +31,7 @@ export const EmailPreview = ({
   isLive,
   pause,
   progress,
+  recipient_type: recipientType,
   save = () => {},
   sendTest = () => {},
   setLive = () => {},
@@ -57,7 +61,7 @@ export const EmailPreview = ({
           </p>
           <p>
             <strong>To: </strong>
-            User who matches custom conditions
+            {recipientType}
           </p>
         </div>
         <div className="border border-solid border-gray-400 shadow-md">
