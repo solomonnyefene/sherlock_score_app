@@ -50,4 +50,14 @@ class EmailsController < AuthenticatedController
     ).first
   end
   helper_method :gmail_connection
+
+  def insights
+    current_product.query do |query|
+      query.events(
+        matches: "sherlock_email_sent:#{@alert.id}",
+        include: { id: true, count: true }
+      ).first
+    end
+  end
+  helper_method :insights
 end

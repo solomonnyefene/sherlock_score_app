@@ -1,4 +1,10 @@
 {
   alert: render('app/workflows/alert', alert: @alert),
+  insights: {
+    clicked: 'N/A',
+    opened: 'N/A',
+    replied: 'N/A',
+    sent: insights ? insights['count'] : 0
+  },
   target: render('app/targets/target', target: @alert.target)
 }
