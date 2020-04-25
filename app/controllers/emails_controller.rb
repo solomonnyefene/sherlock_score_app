@@ -22,6 +22,12 @@ class EmailsController < AuthenticatedController
     end
   end
 
+  def destroy
+    @alert = Alert.find(params[:id])
+    authorize! :destroy, @alert
+    @alert.destroy
+  end
+
   private
 
   def current_user_gmail_connection?

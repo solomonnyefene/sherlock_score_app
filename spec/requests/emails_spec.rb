@@ -97,4 +97,18 @@ RSpec.describe '/app/emails' do
       expect(json[:target][:detail][:content][:blocks][0][:text]).to eq 'Updated'
     end
   end
+
+  describe 'DELETE /app/emails/:id' do
+    let(:url) { "/app/emails/#{alert.id}" }
+
+    before { delete url }
+
+    it 'returns a success response' do
+      expect(response.status).to eq 204
+    end
+
+    it 'deletes the email' do
+      expect(Alert.count).to eq 0
+    end
+  end
 end
