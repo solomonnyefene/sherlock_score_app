@@ -46,8 +46,8 @@ export const EmailPreview = ({
           </h1>
           <button
             className={[
-              'text-gray-700 py-2 px-6 border rounded-md border-solid border-gray-500 flex-grow-0',
-              'hover:bg-yellow-400 active:bg-green-500',
+              'flex-grow-0 px-6 py-2 text-gray-700 border border-gray-500 border-solid rounded-md',
+              'hover:bg-yellow-400 active:bg-green-500 focus:outline-none',
             ].join(' ')}
             onClick={progress && sendTest}
           >
