@@ -38,6 +38,12 @@ export const EmailSenderRecipient = ({
       isEdit={isEdit}
       number={3}
       title="Sender and Recipient"
+      preview={
+        <Preview
+          sender={selectedSender?.label}
+          recipient={selectedRecipient?.label}
+        />
+      }
     >
       <Section>
         <SectionContent>
@@ -90,6 +96,21 @@ export const EmailSenderRecipient = ({
     </Step>
   );
 };
+
+const Preview = ({ sender, recipient }) => (
+  <div>
+    {sender && (
+      <p>
+        <strong className="mr-2">From</strong> {sender}
+      </p>
+    )}
+    {recipient && (
+      <p className="mt-2">
+        <strong className="mt-2 mr-2">To</strong> {recipient}
+      </p>
+    )}
+  </div>
+);
 
 const fetchFrom = () =>
   api.get('/app/connection_authorizations/google-oauth2/connected_users');

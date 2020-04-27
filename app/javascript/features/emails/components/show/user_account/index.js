@@ -1,3 +1,4 @@
+import capitalize from 'lodash/capitalize';
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -15,6 +16,7 @@ const UserAccount = ({ isEdit, onUpdate, value }) => (
     isEdit={isEdit}
     number={1}
     onFlowChange={onUpdate}
+    preview={capitalize(value)}
     title="Account or User"
   >
     <StepFlowSwitch>

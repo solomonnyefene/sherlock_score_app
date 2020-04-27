@@ -49,7 +49,22 @@ export const EmailConditions = ({
   };
 
   return (
-    <Step done={progress} isEdit={isEdit} number={2} title="Entry Conditions">
+    <Step
+      done={progress}
+      isEdit={isEdit}
+      number={2}
+      title="Entry Conditions"
+      preview={
+        <ExpressionTree
+          expressionTree={segment.filter}
+          operandsLimit={8}
+          scope={scope}
+          options={{
+            listHeader: () => <div />,
+          }}
+        />
+      }
+    >
       <Section>
         <SectionContent>
           <ExpressionTree
