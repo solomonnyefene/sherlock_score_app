@@ -151,12 +151,12 @@ RSpec.describe 'intercom/start' do
 
     it 'displays total users' do
       expect(subject[:items][1])
-        .to match(a_hash_including(field: 'Total Users', value: 1))
+        .to match(a_hash_including(field: 'Total Users', value: '1'))
     end
 
     it 'displays active users' do
       expect(subject[:items][2])
-        .to match(a_hash_including(field: 'Active Users', value: 0))
+        .to match(a_hash_including(field: 'Active Users', value: '0'))
     end
 
     it 'displays the account score' do

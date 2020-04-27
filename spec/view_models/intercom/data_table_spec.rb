@@ -32,7 +32,7 @@ RSpec.describe Intercom::DataTable do
           expect(result[:items][0]).to eq({
             type: 'field-value',
             field: 'Score',
-            value: 1
+            value: '1'
           })
         end
       end

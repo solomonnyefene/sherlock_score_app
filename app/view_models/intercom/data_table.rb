@@ -47,7 +47,7 @@ module Intercom
       {
         type: 'field-value',
         field: key,
-        value: value
+        value: value.to_s
       }
     end
 
