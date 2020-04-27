@@ -391,6 +391,7 @@ Array [
         scope="account"
       />
       <Preview
+        action="send"
         email={
           Object {
             "alert": Object {

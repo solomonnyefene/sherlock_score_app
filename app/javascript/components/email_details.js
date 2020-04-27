@@ -349,6 +349,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             subject={state.email.target.detail.subject}
           />
           <Preview
+            action={state.email.target.detail.action}
             email={state.email}
             isEdit={isEdit}
             isLive={!isNew && isLive}
