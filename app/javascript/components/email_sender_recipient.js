@@ -1,3 +1,4 @@
+import Modal from 'react-modal';
 import React from 'react';
 import Select from 'react-select';
 import Step from '../features/emails/components/show/step';
@@ -40,7 +41,7 @@ export const EmailSenderRecipient = ({
     >
       <Section>
         <SectionContent>
-          <div className="flex flex-auto w-4/5 items-center my-4 relative">
+          <div className="relative flex items-center flex-auto w-4/5 my-4">
             <label className="flex-none w-16 font-bold">From</label>
             <Select
               className="w-3/4"
@@ -55,22 +56,13 @@ export const EmailSenderRecipient = ({
               >
                 Advanced
               </span>
-              <div
-                className={[
-                  !visible
-                    ? 'opacity-0 pointer-events-none'
-                    : 'opacity-100  pointer-events-auto',
-                  'absolute right-0',
-                  'bg-white',
-                  'border border-gray-400 border-solid rounded',
-                  'mr-1 p-4 mt-2',
-                  'transform translate-x-24',
-                  'shadow-lg',
-                  'transition-opacity ease-in-out duration-300',
-                  'z-50',
-                ].join(' ')}
+              <Modal
+                className="p-4 mt-2 mr-1 bg-white border border-gray-400 border-solid rounded shadow-lg"
+                isOpen={visible}
+                onRequestClose={() => setVisible(false)}
+                overlayClassName="fixed flex justify-center items-center inset-0 bg-black-transparent"
               >
-                <p className="text-base font-bold mb-3">
+                <p className="mb-3 text-base font-bold">
                   IF an account does not have an owner, then send from...
                 </p>
                 <Select
@@ -79,11 +71,11 @@ export const EmailSenderRecipient = ({
                     ...advancedOptions,
                   ]}
                 />
-              </div>
+              </Modal>
             </div>
           </div>
           {to && (
-            <div className="flex flex-auto w-4/5 items-center my-4">
+            <div className="flex items-center flex-auto w-4/5 my-4">
               <label className="flex-none w-16 font-bold">To</label>
               <Select
                 className="w-3/4"
