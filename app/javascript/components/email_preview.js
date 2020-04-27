@@ -117,10 +117,8 @@ const WithData = ({ email, ...props }) => {
 
   const emailTest = (email) => api.post('/app/email_test', { email });
   const [sendTest] = useMutation(emailTest, {
-    onSuccess: () => {
-      notification.success(
-        `Congrats! A test email has been sent to ${formattedEmail?.email?.to}`
-      );
+    onSuccess: ({ to }) => {
+      notification.success(`Congrats! A test email has been sent to ${to}`);
     },
   });
 
