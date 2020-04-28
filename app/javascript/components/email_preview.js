@@ -44,7 +44,7 @@ export const EmailPreview = ({
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-xl font-bold">
             Outreach email will be{' '}
-            {action === 'send' ? 'send to recipient' : 'saved as draft'}...
+            {action === 'send' ? 'sent to recipient' : 'saved as draft'}...
           </h1>
           <button
             className={[
