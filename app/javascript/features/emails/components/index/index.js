@@ -18,7 +18,7 @@ const NewButton = () => (
 
 const SettingsButton = () => (
   <Link to="/emails/settings/signatures">
-    <Button variant="outline">Email settings</Button>
+    <Button variant="outline">Outreach settings</Button>
   </Link>
 );
 
@@ -31,10 +31,10 @@ const Index = () => {
     <>
       <PageHeader
         actions={[<SettingsButton />, <NewButton />]}
-        title={<PageTitle value="Emails" />}
+        title={<PageTitle value="Outreach emails" />}
       />
       {!loading && (
-        <div className="items-center border-box flex flex-col px-8 w-full mb-12">
+        <div className="flex flex-col items-center w-full px-8 mb-12 border-box">
           {emails.length === 0 ? (
             <EmptyState />
           ) : (

@@ -10,7 +10,7 @@ import logo from '../../../assets/images/sherlock.png';
 import { injectStores } from 'lib/stores';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -20,17 +20,17 @@ class Header extends Component {
   static propTypes = {
     history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired,
-    scoresStore: MobxTypes.observableObject.isRequired
+    scoresStore: MobxTypes.observableObject.isRequired,
   };
 
   render() {
     const {
       scoresStore,
       history: {
-        location: { pathname }
+        location: { pathname },
       },
       hasEmail,
-      hasWorkflows
+      hasWorkflows,
     } = this.props;
 
     const id = scoresStore.currentScoreId;
@@ -40,28 +40,28 @@ class Header extends Component {
     const links = [
       {
         name: 'Connections',
-        to: `/scores/${id}/destinations`
-      }
+        to: `/scores/${id}/destinations`,
+      },
     ];
+
+    if (hasEmail) {
+      links.unshift({
+        name: 'Outreach',
+        to: '/emails',
+      });
+    }
 
     if (!hasWorkflows) {
       links.unshift({
         name: 'Alerts',
-        to: '/alerts'
+        to: '/alerts',
       });
     }
 
     if (hasWorkflows) {
       links.unshift({
         name: 'Actions',
-        to: '/actions'
-      });
-    }
-
-    if (hasEmail) {
-      links.push({
-        name: 'Emails',
-        to: '/emails'
+        to: '/actions',
       });
     }
 
