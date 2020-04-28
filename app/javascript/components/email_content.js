@@ -42,7 +42,20 @@ const EmailContent = ({
   const [title, setTitle] = React.useState(subject);
   const updateAction = (event) => onUpdateAction(event.target.value);
   return (
-    <Step done={progress} isEdit={isEdit} number={4} title="Content">
+    <Step
+      done={progress}
+      isEdit={isEdit}
+      number={4}
+      title="Content"
+      preview={
+        subject && (
+          <p>
+            <strong className="mr-2">Subject</strong>
+            {subject}
+          </p>
+        )
+      }
+    >
       <Section>
         <div className="flex flex-auto flex-col min-h-full mb-4">
           <h3 className="text-lg font-bold mb-4">Outreach email will be...</h3>
