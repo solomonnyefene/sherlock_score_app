@@ -23,6 +23,7 @@ module Connections
     # Returns nil
     def perform(params)
       api = Providers::Intercom.new(params['access_token'])
+      return unless params['email']
       begin
         user = api.find_user_by_email(params['email'])
         return unless user
