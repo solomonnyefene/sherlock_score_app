@@ -13,7 +13,6 @@ import Title from 'components/title';
 import allProviders from '../providers';
 import api from '../../../api';
 import currentProductStore from 'features/current_product/store';
-import styles from './index.module.scss';
 import GmailConnection from '../../../components/gmail_connection';
 import { injectStores } from 'lib/stores';
 
@@ -173,15 +172,15 @@ class ConfigureDestination extends Component {
         <PageHeader title={title} />
         {showSuccess && (
           <Notification.Success
-            className={styles.success}
+            className="mx-12 mt-12 mb-0"
             message={`Congratulations! You are now connected with ${provider.readableName}!`}
           />
         )}
-        <div className={styles.container}>
-          <div className={styles.content}>
-            <div className={styles.connectionTitle}>
+        <div className="p-8">
+          <div className="bg-white border border-solid border-gray-300">
+            <div className="px-8 py-4 flex items-center">
               <div
-                className={styles.icon}
+                className="h-12 w-12 mr-8 bg-contain bg-no-repeat bg-center"
                 style={{ backgroundImage: `url(${provider.icon})` }}
               />
               <div>
@@ -189,9 +188,11 @@ class ConfigureDestination extends Component {
                 <Body>{provider.description}</Body>
               </div>
             </div>
-            <div className={styles.flexContainer}>
-              <div className={styles.card}>{provider.details}</div>
-              <div className={styles.card}>
+            <div className="flex border-t border-solid border-gray-300">
+              <div className="flex p-8 border-r border-solid border-gray-300">
+                {provider.details}
+              </div>
+              <div className="flex flex-col w-3/4 p-8">
                 {provider.name === 'google-oauth2' ? (
                   <GmailConnection />
                 ) : connected ? (
