@@ -1,4 +1,4 @@
-require "administrate/base_dashboard"
+require 'administrate/base_dashboard'
 
 class TargetDashboard < Administrate::BaseDashboard
   # ATTRIBUTE_TYPES
@@ -14,7 +14,7 @@ class TargetDashboard < Administrate::BaseDashboard
     name: Field::String,
     detail: Field::String.with_options(searchable: false),
     created_at: Field::DateTime,
-    updated_at: Field::DateTime,
+    updated_at: Field::DateTime
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -22,34 +22,24 @@ class TargetDashboard < Administrate::BaseDashboard
   #
   # By default, it's limited to four items to reduce clutter on index pages.
   # Feel free to add, remove, or rearrange items.
-  COLLECTION_ATTRIBUTES = %i[
-  alert
-  connection_authorization
-  id
-  name
-  ].freeze
+  COLLECTION_ATTRIBUTES = %i[alert connection_authorization id name].freeze
 
   # SHOW_PAGE_ATTRIBUTES
   # an array of attributes that will be displayed on the model's show page.
   SHOW_PAGE_ATTRIBUTES = %i[
-  alert
-  connection_authorization
-  id
-  name
-  detail
-  created_at
-  updated_at
+    alert
+    connection_authorization
+    id
+    name
+    detail
+    created_at
+    updated_at
   ].freeze
 
   # FORM_ATTRIBUTES
   # an array of attributes that will be displayed
   # on the model's form (`new` and `edit`) pages.
-  FORM_ATTRIBUTES = %i[
-  alert
-  connection_authorization
-  name
-  detail
-  ].freeze
+  FORM_ATTRIBUTES = %i[alert connection_authorization name detail].freeze
 
   # COLLECTION_FILTERS
   # a hash that defines filters that can be used while searching via the search
@@ -66,7 +56,7 @@ class TargetDashboard < Administrate::BaseDashboard
   # Overwrite this method to customize how targets are displayed
   # across all pages of the admin dashboard.
   #
-  # def display_resource(target)
-  #   "Target ##{target.id}"
-  # end
+  def display_resource(target)
+    "Target ##{target.id} (#{target.name})"
+  end
 end
