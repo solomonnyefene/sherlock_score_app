@@ -513,8 +513,8 @@ module Query
       end
 
       where << 'score_change != 0' if @options[:score_changed]
-      where << where_steps_include if @options[:steps_include]
-      where << where_steps_exclude if @options[:steps_exclude]
+      where << where_steps_include if @options[:steps_include]&.any?
+      where << where_steps_exclude if @options[:steps_exclude]&.any?
       where << activation_filter if @options[:activation_filter]
       where << newly_active if options?(:newly_active)
       where << newly_inactive if options?(:newly_inactive)
@@ -560,7 +560,7 @@ module Query
           ]
         end
       end
-      where << email_sent_where if @options[:email_sent]
+      where << email_sent_where if options?(:email_sent)
 
       where
     end
