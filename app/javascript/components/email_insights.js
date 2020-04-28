@@ -1,10 +1,11 @@
 import api from '../api';
 import Button from './button_with_icon';
+import Dialog from './dialog';
 import DropdownButton from '../features/emails/components/index/button';
 import Loading from './loading';
 import PageHeader from './page_header';
 import PageTitle from './page_title';
-import React from 'react';
+import React, { useState } from 'react';
 import Table from 'components/new_table';
 import { getSteps } from './email_details';
 import { Identity } from 'components/new_table/cells';
@@ -96,12 +97,15 @@ export const EmailInsights = ({
   save,
 }) => {
   const history = useHistory();
-  const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
+  const [showDelete, setShowDelete] = useState(null);
+  const [deleteEmail] = useMutation(() => api.delete(`/app/emails/${id}`), {
     onSuccess: () => {
       queryCache.refetchQueries('emails');
       history.push('/emails');
     },
   });
+
+  const confirmDelete = () => deleteEmail();
 
   const isEmailComplete = getSteps({ email }).every((step) =>
     Boolean(step.done)
@@ -131,8 +135,7 @@ export const EmailInsights = ({
             <Button text="Back" variant="normal" />
           </Link>,
           <MoreActionsButton
-            deleteEmail={deleteEmail}
-            id={id}
+            deleteEmail={() => setShowDelete(true)}
             key="more-actions-button"
           />,
           <LiveButton
@@ -151,6 +154,13 @@ export const EmailInsights = ({
             value={emailName}
           />
         }
+      />
+      <Dialog
+        message="Are you sure you want to delete this email?"
+        onConfirm={confirmDelete}
+        onClose={() => setShowDelete(false)}
+        opened={showDelete}
+        title="Confirm"
       />
       <div className="flex flex-col items-center justify-center m-8 bg-white border border-gray-400 border-solid shadow-md">
         <div className="flex w-full text-center">
@@ -201,13 +211,13 @@ const EditButton = ({ id }) => (
   </Link>
 );
 
-const MoreActionsButton = ({ deleteEmail, id }) => {
+const MoreActionsButton = ({ deleteEmail }) => {
   const options = [
     {
       id: 'act_1',
       label: 'Delete',
       key: 'delete-action',
-      onPress: () => deleteEmail(id),
+      onPress: () => deleteEmail(),
     },
   ];
 
