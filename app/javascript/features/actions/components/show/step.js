@@ -103,7 +103,7 @@ export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
         {number}
       </div>
-      <Title css={{ paddingLeft: '1rem' }}>{title}</Title>
+      <h1 className="pl-4 mt-2 mb-2 text-xl font-bold leading-6">{title}</h1>
     </div>
     {!isEdit && preview}
   </div>

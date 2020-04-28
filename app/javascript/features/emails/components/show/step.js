@@ -1,5 +1,5 @@
 import React from 'react';
-import { StepBox, StepBoxHeader } from 'features/alerts/components/show/step';
+import { StepBox, StepBoxHeader } from 'features/actions/components/show/step';
 
 const Step = ({ children, title, number, done, isEdit, preview }) => {
   return (
