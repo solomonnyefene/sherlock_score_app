@@ -33,6 +33,7 @@ module Connections
     #
     # Returns nil
     def perform(params)
+      return unless params['email']
       self.api =
         Providers::Hubspot::Connection.new(
           **params['credentials'].symbolize_keys
