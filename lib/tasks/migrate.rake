@@ -7,4 +7,13 @@ namespace :migrate do
       end
     end
   end
+
+  desc "Move write key out of access token and into a field"
+  task write_key: :environment do
+    ConnectionAuthorization.where(integration: :segment, metadata: nil).each do |connection|
+      connection.metadata = {}
+      connection.metadata['write_key'] = connection.credentials['access_token']
+      connection.save
+    end
+  end
 end
