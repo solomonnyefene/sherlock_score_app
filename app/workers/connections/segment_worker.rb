@@ -9,10 +9,10 @@ module Connections
       connection_authorization =
         ConnectionAuthorization.find(result['connection_authorization_id'])
 
+      return unless connection_authorization.metadata['write_key']
+
       api =
-        Providers::Segment.new(
-          connection_authorization.credentials['access_token']
-        )
+        Providers::Segment.new(connection_authorization.metadata['write_key'])
 
       score_name = result['score_name']
 
