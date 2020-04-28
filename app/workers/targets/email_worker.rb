@@ -39,10 +39,6 @@ module Targets
       client.create_draft(message)
     end
 
-    def tokens
-      Auth0User.new(user_id).tokens('google-oauth2')
-    end
-
     def track_events
       sherlock_tracker = Providers::Sherlock.new(api_key)
       sherlock_tracker.send_event('sherlock_email_sent', tracking_id)
@@ -53,11 +49,11 @@ module Targets
       message['tracking_id']
     end
 
-    def user_id
+    def tokens
       user = User.find_by(email: message['from'])
       connection =
-        user.connection_authorizations.where(integration: 'auth0').first
-      connection.metadata.dig('raw_info', 'sub')
+        user.connection_authorizations.where(integration: 'google-oauth2').first
+      connection.credentials.slice('access_token', 'refresh_token').symbolize_keys
     end
   end
 end

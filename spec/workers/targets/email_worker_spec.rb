@@ -1,6 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe Targets::EmailWorker, type: :integration do
+  let!(:connection_authorization) do
+    create :connection_authorization,
+           credentials: {
+             'access_token' => 'abc',
+             'refresh_token' => '123'
+           },
+           integration: 'google-oauth2',
+           product: score.product,
+           user: user
+  end
   let(:alert) do
     create :alert,
            custom_filter: custom_filter,
@@ -19,11 +29,11 @@ RSpec.describe Targets::EmailWorker, type: :integration do
   let(:gmail_instance) { double :gmail_instance, send_email: true }
   let(:message) do
     {
-      body: 'This is the body',
-      from: 'sender@example.com',
-      subject: 'Subject',
-      to: 'recipient@example.com',
-      tracking_id: '123'
+      'body' => 'This is the body',
+      'from' => 'sender@example.com',
+      'subject' => 'Subject',
+      'to' => 'recipient@example.com',
+      'tracking_id' => '123'
     }
   end
   let(:score) { create(:score, product: user.products.first) }
@@ -35,7 +45,7 @@ RSpec.describe Targets::EmailWorker, type: :integration do
            detail: { action: :send },
            name: :email
   end
-  let(:user) { create :user, :registered, email: message[:from] }
+  let(:user) { create :user, :registered, email: message['from'] }
   let(:worker) { described_class.new }
 
   before do
@@ -48,16 +58,7 @@ RSpec.describe Targets::EmailWorker, type: :integration do
 
   describe '#perform' do
     before do
-      allow(worker).to receive(:tokens).and_return(
-        { access_token: 'google_access_token', refresh_token: 'refresh' }
-      )
       worker.perform(alert.id, message)
-    end
-
-    it 'fetches the token from the Auth0 user ' do
-      expect(gmail).to have_received(:new).with(
-        access_token: 'google_access_token', refresh_token: 'refresh'
-      )
     end
 
     it 'sends the email via Gmail' do
