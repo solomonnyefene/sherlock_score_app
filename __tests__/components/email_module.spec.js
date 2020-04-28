@@ -26,6 +26,7 @@ jest.mock('../../app/javascript/components/email_settings_header', () => ({
 jest.mock('../../app/javascript/lib/stores', () => ({
   injectStores: () => () => 'stores',
 }));
+jest.mock('../../app/javascript/components/notification', () => 'Notification');
 
 const defaultProps = {
   scoreName: 'Test Profile',

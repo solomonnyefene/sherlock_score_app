@@ -3,6 +3,7 @@ import Button from './button_with_icon';
 import Card from './email_module_card';
 import debounce from 'lodash/debounce';
 import Humanize from '../features/humanize/components/activation_criteria';
+import Notification from './notification';
 import React from 'react';
 import TextEditor from './text_editor';
 import TitleSubtitle from './title_subtitle';
@@ -165,13 +166,18 @@ export const EmailModule = ({
 };
 
 const WithData = ({ id, scoresStore }) => {
+  const notification = Notification.useNotification();
   const { data, status } = useQuery(
     ['activations', { scope: 'account' }],
     (_key, { scope }) => api.get(`/app/scores/${id}/activations/${scope}`)
   );
 
-  const [updateActivation] = useMutation((activation) =>
-    api.put(`/app/activations/${data?.id}`, activation)
+  const [updateActivation] = useMutation(
+    (activation) => api.put(`/app/activations/${data?.id}`, activation),
+    {
+      onSuccess: () =>
+        notification.success('Congrats! Your criteria has been saved.'),
+    }
   );
 
   const [updatePreview, { data: preview }] = useMutation((activation) =>
