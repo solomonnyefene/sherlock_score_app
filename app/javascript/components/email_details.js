@@ -16,6 +16,7 @@ import Sidebar from './sidebar';
 import UserAccount from '../features/emails/components/show/user_account';
 import api from '../api';
 import { LiveButton } from './live_button';
+import { track } from '../util/track';
 
 export const getSteps = (state) => [
   {
@@ -230,7 +231,8 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
   const updateSubject = (subject) =>
     dispatch({ type: 'UPDATE_SUBJECT', subject });
 
-  const pause = () =>
+  const pause = () => {
+    track('Email paused');
     save({
       ...state,
       email: {
@@ -238,8 +240,24 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
         alert: { ...state.email.alert, live: false },
       },
     });
+  }
 
-  const setLive = () =>
+  const setLive = () => {
+    const {
+      email: {
+        alert,
+        target: { detail },
+      },
+    } = state;
+
+    track('Email Set live', {
+      title: alert.name,
+      filter: alert.scope,
+      from: detail.sender_id,
+      to: detail.recipient_id,
+      delivery: detail.action,
+    });
+
     save({
       ...state,
       email: {
@@ -247,10 +265,31 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
         alert: { ...state.email.alert, live: true },
       },
     });
+  };
+
+  const handleSave = () => {
+    const {
+      email: {
+        alert,
+        target: { detail },
+      },
+    } = state;
+
+    track('Email saved', {
+      title: alert.name,
+      filter: alert.scope,
+      from: detail.sender_id,
+      to: detail.recipient_id,
+      delivery: detail.action,
+    });
+
+    save(state);
+  };
 
   const history = useHistory();
   const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
     onSuccess: () => {
+      track('Email deleted');
       queryCache.refetchQueries('emails');
       history.push('/emails');
     },
@@ -297,7 +336,8 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             isEdit={isEdit}
             isNew={isNew}
             key="save-button"
-            save={() => save(state)}
+            save={handleSave}
+            track={track}
             id={id}
           />,
         ]}
@@ -355,7 +395,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             isLive={!isNew && isLive}
             pause={pause}
             progress={steps.every((step) => Boolean(step.done))}
-            save={() => save(state)}
+            save={handleSave}
             setLive={setLive}
           />
         </div>
@@ -388,7 +428,7 @@ const ReturnButton = ({ id, isEdit, isNew }) =>
     </Link>
   );
 
-const SaveButton = ({ id, disabled, isEdit, isNew, save }) =>
+const SaveButton = ({ id, disabled, isEdit, isNew, save, track }) =>
   isEdit ? (
     <Button
       disabled={disabled}
@@ -398,7 +438,7 @@ const SaveButton = ({ id, disabled, isEdit, isNew, save }) =>
       variant={disabled ? 'outline' : 'primary'}
     />
   ) : (
-    <Link to={`/emails/${id}/edit`}>
+    <Link to={`/emails/${id}/edit`} onClick={() => track('Email edited')}>
       <Button key="edit" variant="outline" text="Edit email" />
     </Link>
   );

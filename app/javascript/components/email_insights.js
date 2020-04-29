@@ -11,6 +11,7 @@ import { Identity } from 'components/new_table/cells';
 import { Link } from 'react-router-dom';
 import { LiveButton } from './live_button';
 import { queryCache, useMutation, useQuery } from 'react-query';
+import { track } from '../util/track';
 import { useHistory } from 'react-router-dom';
 
 const COLUMNS = [
@@ -98,6 +99,7 @@ export const EmailInsights = ({
   const history = useHistory();
   const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
     onSuccess: () => {
+      track('Email deleted');
       queryCache.refetchQueries('emails');
       history.push('/emails');
     },
@@ -107,19 +109,37 @@ export const EmailInsights = ({
     Boolean(step.done)
   );
 
-  const pause = () =>
-    isEmailComplete &&
-    save({
-      ...email,
-      alert: { ...email.alert, live: false },
-    });
+  const pause = () => {
+    if (isEmailComplete) {
+      track('Email paused');
+      save({
+        ...email,
+        alert: { ...email.alert, live: false },
+      });
+    }
+  }
 
-  const setLive = () =>
-    isEmailComplete &&
-    save({
-      ...email,
-      alert: { ...email.alert, live: true },
-    });
+  const setLive = () => {
+    if (isEmailComplete) {
+      const {
+        alert,
+        target: { detail },
+      } = email;
+
+      track('Email Set live', {
+        title: alert.name,
+        filter: alert.scope,
+        from: detail.sender_id,
+        to: detail.recipient_id,
+        delivery: detail.action,
+      });
+
+      save({
+        ...email,
+        alert: { ...email.alert, live: true },
+      });
+    }
+  }
 
   return (
     <>
@@ -196,7 +216,7 @@ const pageTitleBadge = (isLive) => {
 };
 
 const EditButton = ({ id }) => (
-  <Link to={`/emails/${id}/edit`}>
+  <Link to={`/emails/${id}/edit`} onClick={() => track('Email edited')}>
     <Button key="edit" variant="outline" text="Edit email" />
   </Link>
 );

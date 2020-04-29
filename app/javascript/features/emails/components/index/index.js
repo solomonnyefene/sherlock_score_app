@@ -9,9 +9,10 @@ import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Subheading from 'components/subheading';
 import api from '../../../../api';
+import { track } from '../../../../util/track';
 
 const NewButton = () => (
-  <Link to="/emails/new">
+  <Link to="/emails/new" onClick={() => track('Email created')}>
     <Button variant="primary">+ New Email</Button>
   </Link>
 );
@@ -26,6 +27,10 @@ const fetchEmails = () => api.get('/app/emails');
 
 const Index = () => {
   const { data: emails = [], loading } = useQuery('emails', fetchEmails);
+
+  React.useEffect(() => {
+    track('Outreach viewed');
+  }, []);
 
   return (
     <>
