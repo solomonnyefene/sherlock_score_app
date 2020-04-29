@@ -1,5 +1,5 @@
 class ConnectionAuthorizationsController < AuthenticatedController
-  load_and_authorize_resource :product
+  load_and_authorize_resource :product, only: %i(index show destroy)
   skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
   attr_reader :connection_authorization
@@ -20,6 +20,11 @@ class ConnectionAuthorizationsController < AuthenticatedController
     head :no_content
   end
 
+  def update
+    @connection_authorization = current_product.connection_authorizations.find(params[:id])
+    @connection_authorization.update(connection_authorization_params)
+  end
+
   private
 
   def update_mapping_params
@@ -34,4 +39,8 @@ class ConnectionAuthorizationsController < AuthenticatedController
       .find_by!(integration: params[:connection_authorization_id] || params[:id], product_id: params[:product_id])
   end
   helper_method :connection_authorization
+
+  def connection_authorization_params
+    params.permit(metadata: {})
+  end
 end

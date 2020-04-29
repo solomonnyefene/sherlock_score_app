@@ -2,6 +2,7 @@ import React, { Fragment, Component } from 'react';
 import qs from 'qs';
 import { Link } from 'react-router-dom';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { useMutation } from 'react-query';
 
 import Body from 'components/body';
 import Button from 'components/button_with_icon';
@@ -105,12 +106,15 @@ class ConfigureDestination extends Component {
   };
 
   renderConfigure = (provider) => {
-    const { authorization: { id } = {} } = this.state;
-
+    const { authorization, authorization: { id } = {} } = this.state;
     const isSlack = provider.name === 'slack';
+
     return (
       <>
         <Title>Configure {provider.readableName}</Title>
+        {provider.name === 'segment' && id && (
+          <WriteKeyEdit id={id} writeKey={authorization?.metadata?.write_key} />
+        )}
         <Body>
           {isSlack ? (
             <SlackText />
@@ -233,3 +237,31 @@ const SlackText = () => (
     Please create Slack alerts in <Link to="/actions">Actions</Link>.
   </>
 );
+
+const WriteKeyEdit = ({ id, writeKey: value = '' }) => {
+  const [writeKey, setWriteKey] = React.useState(value);
+  const [save] = useMutation((body) =>
+    api.put(`/app/connection_authorizations/${id}`, body)
+  );
+
+  const onChange = (event) => {
+    setWriteKey(event.target.value);
+    save({ metadata: { write_key: event.target.value } });
+  };
+
+  return (
+    <div className="flex flex-col mb-4">
+      <form>
+        <label className="flex flex-col font-bold my-2 text-gray-500 text-xs uppercase">
+          Write Key
+          <input
+            className="border border-solid border-gray-300 my-1 min-w-full p-2 text-black text-base"
+            onChange={onChange}
+            type="text"
+            value={writeKey}
+          />
+        </label>
+      </form>
+    </div>
+  );
+};

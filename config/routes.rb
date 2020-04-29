@@ -87,7 +87,7 @@ Rails.application.routes.draw do
       resource :owner, only: %i[update]
     end
 
-    resources :connection_authorizations, only: [] do
+    resources :connection_authorizations, controller: '/connection_authorizations', only: %i(update) do
       resource :connected_users, only: :show
     end
 

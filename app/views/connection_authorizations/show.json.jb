@@ -1,11 +1,1 @@
-{
-  id: connection_authorization.id,
-  product_id: connection_authorization.product_id,
-  user_id: connection_authorization.user_id,
-  integration: connection_authorization.integration,
-  credentials: {
-    expires_at: connection_authorization.credentials && connection_authorization.credentials['expires_at'].presence || false
-  },
-  metadata: connection_authorization.metadata,
-  connections: connection_authorization.connections
-}
+render connection_authorization
