@@ -6,6 +6,7 @@ import { useHistory } from 'react-router-dom';
 import Button from './button_with_icon';
 import Conditions from './email_conditions';
 import Content from './email_content';
+import Dialog from './dialog';
 import DropdownButton from '../features/emails/components/index/button';
 import EmailSenderRecipient from './email_sender_recipient';
 import Loading from './loading';
@@ -205,6 +206,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
     ...initialState(email),
   });
 
+  const [showDelete, setShowDelete] = React.useState(false);
   const isLive = state.email?.alert?.live;
   const steps = getSteps(state);
   const disabled = steps.some((step) => !step.done);
@@ -249,7 +251,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
     });
 
   const history = useHistory();
-  const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
+  const [deleteEmail] = useMutation(() => api.delete(`/app/emails/${id}`), {
     onSuccess: () => {
       queryCache.refetchQueries('emails');
       history.push('/emails');
@@ -279,8 +281,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
           />,
           !isNew && (
             <MoreActionsButton
-              deleteEmail={deleteEmail}
-              id={id}
+              deleteEmail={() => setShowDelete(true)}
               key="more-actions-button"
             />
           ),
@@ -310,6 +311,13 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             value={state.email.alert.name}
           />
         }
+      />
+      <Dialog
+        message="Are you sure you want to delete this email?"
+        onConfirm={deleteEmail}
+        onClose={() => setShowDelete(false)}
+        opened={showDelete}
+        title="Confirm"
       />
       <div className="flex flex-auto m-8">
         <div className="flex flex-1 pr-4">
@@ -364,13 +372,13 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
   );
 };
 
-const MoreActionsButton = ({ deleteEmail, id }) => {
+const MoreActionsButton = ({ deleteEmail }) => {
   const options = [
     {
       id: 'act_1',
       label: 'Delete',
       key: 'delete-action',
-      onPress: () => deleteEmail(id),
+      onPress: () => deleteEmail(),
     },
   ];
 

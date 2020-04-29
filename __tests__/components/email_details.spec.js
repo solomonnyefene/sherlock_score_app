@@ -15,6 +15,7 @@ jest.mock('../../app/javascript/components/email_preview', () => 'Preview');
 jest.mock('../../app/javascript/components/email_content', () => 'Content');
 jest.mock('../../app/javascript/components/sidebar', () => 'Sidebar');
 jest.mock('../../app/javascript/components/loading', () => 'Loading');
+jest.mock('../../app/javascript/components/dialog', () => 'Dialog');
 jest.mock(
   '../../app/javascript/components/email_sender_recipient',
   () => 'EmailSenderRecipient'
