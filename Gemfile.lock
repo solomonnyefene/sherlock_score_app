@@ -85,7 +85,7 @@ GEM
     ast (2.4.0)
     audited (4.9.0)
       activerecord (>= 4.2, < 6.1)
-    auth0 (4.9.0)
+    auth0 (4.10.0)
       rest-client (~> 2.0.0)
     autoprefixer-rails (9.7.5)
       execjs
@@ -241,7 +241,7 @@ GEM
     method_source (1.0.0)
     mime-types (3.3.1)
       mime-types-data (~> 3.2015)
-    mime-types-data (3.2019.1009)
+    mime-types-data (3.2020.0425)
     mimemagic (0.3.4)
     mini_mime (1.0.2)
     mini_portile2 (2.4.0)
@@ -469,7 +469,7 @@ DEPENDENCIES
   anbt-sql-formatter
   api-ai-ruby
   audited (~> 4.9)
-  auth0 (~> 4.9)
+  auth0 (~> 4.10)
   bootsnap
   cancancan
   colorize

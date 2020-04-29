@@ -12,7 +12,7 @@ gem 'administrate'
 gem 'anbt-sql-formatter'
 gem 'api-ai-ruby'
 gem 'audited', '~> 4.9'
-gem 'auth0', '~> 4.9'
+gem 'auth0', '~> 4.10'
 gem 'bootsnap', require: false
 gem 'cancancan'
 gem 'colorize'
