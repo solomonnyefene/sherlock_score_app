@@ -1,24 +1,21 @@
 import Button from './button';
+import Dialog from 'components/dialog';
 import Info from './info';
 import PageTitle from 'components/page_title';
-import React from 'react';
+import React, { useState } from 'react';
 import api from '../../../../api';
 import { Link } from 'react-router-dom';
-import { percentage } from 'util/format';
 import { queryCache, useMutation } from 'react-query';
 
 export default ({
   className,
-  clicked,
   id,
   insights,
   live,
   name,
-  opened,
-  replied,
   score_name: scoreName,
-  sent,
 }) => {
+  const [showDelete, setShowDelete] = useState(false);
   const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
     onSuccess: () => {
       queryCache.refetchQueries('emails');
@@ -36,28 +33,39 @@ export default ({
       id: 'act_1',
       key: 'delete-action',
       label: 'Delete',
-      onPress: () => deleteEmail(id),
+      onPress: () => setShowDelete(true),
     },
   ];
 
+  const confirmDelete = () => deleteEmail(id);
+
   return (
-    <Container className={className}>
-      <MainContainer>
-        <div>
-          <Link to={`/emails/${id}/insights`}>
-            <PageTitle clickable value={name} badges={badges} />
-          </Link>
-          <Subtitle>Score Profile: {scoreName}</Subtitle>
-        </div>
-        <InfoContainer>
-          <Info title="Sent" value={insights?.sent} />
-          <Info title="Opened" value={insights?.opened} />
-          <Info title="Clicked" value={insights?.clicked} />
-          <Info title="Replied" value={insights?.replied} />
-        </InfoContainer>
-      </MainContainer>
-      <Button label="More" options={moreActions} />
-    </Container>
+    <>
+      <Dialog
+        message="Are you sure you want to delete this email?"
+        onConfirm={confirmDelete}
+        onClose={() => setShowDelete(false)}
+        opened={showDelete}
+        title="Confirm"
+      />
+      <Container className={className}>
+        <MainContainer>
+          <div>
+            <Link to={`/emails/${id}/insights`}>
+              <PageTitle clickable value={name} badges={badges} />
+            </Link>
+            <Subtitle>Score Profile: {scoreName}</Subtitle>
+          </div>
+          <InfoContainer>
+            <Info title="Sent" value={insights?.sent} />
+            <Info title="Opened" value={insights?.opened} />
+            <Info title="Clicked" value={insights?.clicked} />
+            <Info title="Replied" value={insights?.replied} />
+          </InfoContainer>
+        </MainContainer>
+        <Button label="More" options={moreActions} />
+      </Container>
+    </>
   );
 };
 
