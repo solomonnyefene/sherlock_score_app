@@ -13,9 +13,7 @@ RSpec.describe '/app/emails' do
   end
   let(:custom_filter) do
     {
-      operands: [
-        { event: 'event name', frequency_value: 1, type: 'event' }
-      ],
+      operands: [{ event: 'event name', frequency_value: 1, type: 'event' }],
       type: 'and'
     }
   end
@@ -46,6 +44,11 @@ RSpec.describe '/app/emails' do
   end
 
   describe 'GET /app/emails/:id' do
+    let!(:tracked_user) do
+      fixtures.user('1', 1).events_all_time(
+        "sherlock_email_sent:#{alert.id}" => 1
+      ).traits(email: 'user1@example.com', name: 'Example')
+    end
     let(:url) { "/app/emails/#{alert.id}" }
 
     before { get url }
@@ -66,6 +69,25 @@ RSpec.describe '/app/emails' do
 
       it { should match(a_hash_including(name: 'email')) }
     end
+
+    describe 'body[:insights]' do
+      subject { json[:insights] }
+
+      it { should match(a_hash_including(sent: 1)) }
+      it do
+        should match(
+                 a_hash_including(
+                   recipients: [
+                     {
+                       id: tracked_user.id,
+                       email: 'user1@example.com',
+                       display_name: 'Example'
+                     }
+                   ]
+                 )
+               )
+      end
+    end
   end
 
   describe 'PATCH /app/emails/:id' do
@@ -80,21 +102,25 @@ RSpec.describe '/app/emails' do
             'inlineStyleRanges' => [],
             'entityRanges' => [],
             'data' => {}
-          },
+          }
         ],
         'entityMap' => {}
       }
     end
     let(:url) { "/app/emails/#{alert.id}" }
 
-    before { patch url, params: { email: { target: { detail: { content: content } } } } }
+    before do
+      patch url, params: { email: { target: { detail: { content: content } } } }
+    end
 
     it 'renders successfully' do
       expect(response.status).to eq 200
     end
 
     it 'updates the email body' do
-      expect(json[:target][:detail][:content][:blocks][0][:text]).to eq 'Updated'
+      expect(
+        json[:target][:detail][:content][:blocks][0][:text]
+      ).to eq 'Updated'
     end
   end
 

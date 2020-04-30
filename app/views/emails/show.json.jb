@@ -3,6 +3,7 @@
   insights: {
     clicked: 'N/A',
     opened: 'N/A',
+    recipients: recipients,
     replied: 'N/A',
     sent: insights ? insights['count'] : 0
   },

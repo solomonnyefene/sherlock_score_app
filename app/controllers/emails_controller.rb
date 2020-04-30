@@ -74,4 +74,14 @@ class EmailsController < AuthenticatedController
     end
   end
   helper_method :insights
+
+  def recipients
+    current_product.query do |query|
+      query.users(
+        email_sent: @alert.id,
+        include: { id: true, email: true, display_name: true }
+      ).all
+    end
+  end
+  helper_method :recipients
 end
