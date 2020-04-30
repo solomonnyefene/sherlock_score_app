@@ -65,7 +65,7 @@ RSpec.describe 'activation details' do
           subject { json[:results].first }
 
           it { should include(activation_rate: '1.0') }
-          it { should include(name: 'Test') }
+          it { should include(display_name: 'Test') }
           it { should include(score: 1.0) }
         end
       end
@@ -146,7 +146,7 @@ RSpec.describe 'activation details' do
                 activation_step_1: 0,
                 activation_total: 0,
                 id: inactive_group.id,
-                name: 'Inactive',
+                display_name: 'Inactive',
                 score: 0.0
               }]
           end
@@ -164,7 +164,7 @@ RSpec.describe 'activation details' do
                   activation_step_1: 0,
                   activation_total: 1,
                   id: group.id,
-                  name: 'Test',
+                  display_name: 'Test',
                   score: 1.0
                 },
                 {
@@ -173,7 +173,7 @@ RSpec.describe 'activation details' do
                   activation_step_1: 0,
                   activation_total: 0,
                   id: inactive_group.id,
-                  name: 'Inactive',
+                  display_name: 'Inactive',
                   score: 0.0
                 }
               ]
@@ -191,8 +191,9 @@ RSpec.describe 'activation details' do
                 activation_rate: "0.0",
                 activation_step_0: 0,
                 activation_total: 0,
+                display_name: 'Inactive User',
+                email: nil,
                 id: inactive_user.id,
-                name: 'Inactive User',
                 score: nil
               }]
           end
@@ -208,16 +209,16 @@ RSpec.describe 'activation details' do
                   activation_rate: "0.5",
                   activation_step_0: 1,
                   activation_step_1: 0,
+                  display_name: 'Test',
                   id: group.id,
-                  name: 'Test',
                   score: 1.0
                 },
                 {
                   activation_rate: "1.0",
                   activation_step_0: 1,
                   activation_step_1: 1,
+                  display_name: 'Another',
                   id: another_group.id,
-                  name: 'Another',
                   score: 0.5
                 }
               ]
@@ -243,7 +244,7 @@ RSpec.describe 'activation details' do
                   activation_step_0: 0,
                   activation_step_1: 0,
                   id: inactive_group.id,
-                  name: 'Inactive',
+                  display_name: 'Inactive',
                   score: 0.0
                 }
               ]
@@ -308,8 +309,8 @@ RSpec.describe 'activation details' do
                 activation_rate: '1.0',
                 activation_step_0: 1,
                 activation_step_1: 1,
+                display_name: 'Another',
                 id: another_group.id,
-                name: 'Another',
                 score: 0.5
               }]
           end
@@ -339,8 +340,9 @@ RSpec.describe 'activation details' do
             .to eq [{
               activation_rate: "1.0",
               activation_step_0: 1,
+              display_name: 'User',
+              email: nil,
               id: tracked_user.id,
-              name: 'User',
               score: 1.0
             }]
         end
@@ -417,8 +419,8 @@ RSpec.describe 'activation details' do
             .to eq [{
               activation_rate: "1.0",
               activation_step_0: 1,
+              display_name: 'Test',
               id: group.id,
-              name: 'Test',
               score: 1.0
             }]
         end
@@ -465,8 +467,9 @@ RSpec.describe 'activation details' do
             .to eq [{
               activation_rate: "1.0",
               activation_step_0: 1,
+              display_name: 'User',
+              email: nil,
               id: tracked_user.id,
-              name: 'User',
               score: 1.0
             }]
         end

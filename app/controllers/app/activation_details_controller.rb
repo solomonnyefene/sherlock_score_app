@@ -41,7 +41,8 @@ module App
               activation_steps: true,
               activation_total: activation_rate_filter.present?,
               id: true,
-              name: true,
+              display_name: true,
+              email: true,
               score: true
             }
           )

@@ -19,11 +19,13 @@ class Company extends Component {
   };
 
   render() {
-    const {
+    let {
       value: { display_name, id, name } = {},
       scoresStore,
       onClick,
     } = this.props;
+
+    name = display_name || name;
 
     return (
       <div className="flex items-center justify-center">
