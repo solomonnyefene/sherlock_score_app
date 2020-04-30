@@ -40,7 +40,7 @@ module Query
     def select
       "SELECT
           GROUP_CONCAT(
-            name ORDER BY movement #{decreased? ? 'ASC' : 'DESC'}
+            name ORDER BY movement #{decreased? ? 'ASC' : 'DESC'}, name
           ) AS event_usage_#{direction},
           group_id"
     end
@@ -105,7 +105,8 @@ module Query
             LEFT JOIN events ON event_id = events.id
           WHERE profile_id = ?
             AND days_since_epoch between ? and ?
-          GROUP BY group_id, name'
+          GROUP BY group_id, name
+          ORDER BY 1'
     end
 
     def previous_period_start

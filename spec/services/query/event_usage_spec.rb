@@ -23,7 +23,7 @@ RSpec.describe Query::EventUsage do
     describe 'decreased' do
       let!(:user) do
         fixtures.user('1').events_by_day(
-          visited_site: [0, -7, -8], page_view: [-7]
+          visited_site: [0, -7, -8, -9], page_view: [-7]
         ).group(group).profiles(profile)
       end
       let(:direction) { :decreased }
@@ -41,7 +41,7 @@ RSpec.describe Query::EventUsage do
     describe 'increased' do
       let!(:user) do
         fixtures.user('1').events_by_day(
-          visited_site: [0, -6, -8], page_view: [0]
+          visited_site: [0, -6, -8], page_view: [0, -1]
         ).group(group).profiles(profile)
       end
       let(:direction) { :increased }

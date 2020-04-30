@@ -100,7 +100,7 @@ RSpec.describe Refreshers::GroupScore do
       let!(:user) do
         fixtures
           .user('1')
-          .events_by_day(visited_site: [0, -6, -8], page_view: [0])
+          .events_by_day(visited_site: [0, -6, -8], page_view: [0, -1])
           .group(group)
           .profiles(profile)
       end
