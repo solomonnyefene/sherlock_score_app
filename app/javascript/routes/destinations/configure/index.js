@@ -252,8 +252,21 @@ const WriteKeyEdit = ({ id, writeKey: value = '' }) => {
   return (
     <div className="flex flex-col mb-4">
       <form>
-        <label className="flex flex-col font-bold my-2 text-gray-500 text-xs uppercase">
-          Write Key
+        <label className="flex flex-col">
+          <span className="font-bold my-2 text-gray-500 text-xs uppercase">
+            Enter Write Key
+          </span>
+          <Body>
+            Enter your Segment write key to send data from Sherlock to Segment.
+            Learn more{' '}
+            <a
+              className="text-blue-600"
+              href="https://docs.segment.com/https://app.intercom.com/a/apps/td3tta5m/articles/articles/3973376/show"
+            >
+              here
+            </a>
+            .
+          </Body>
           <input
             className="border border-solid border-gray-300 my-1 min-w-full p-2 text-black text-base"
             onChange={onChange}
