@@ -130,13 +130,24 @@ const EmailContent = ({
 };
 
 const WithData = (props) => {
-  const { data = [] } = useQuery(
-    ['traits', { scope: props.scope }],
-    (key, { scope }) => api.get(`/app/traits?scope=${scope}`)
-  );
+  const { data = [] } = useQuery(['traits'], () => api.get(`/app/traits`));
+
+  const mappedTraits = data.reduce((acc, item) => {
+    const scope = item.scope === 'user' ? 'user' : 'account';
+    const key = `${scope} traits`;
+
+    return {
+      ...acc,
+      [key]: [
+        ...(acc[key] || []),
+        { label: `${scope}.${item.name}`, name: item.name },
+      ],
+    };
+  }, {});
+
   const traits = {
     'dynamic blocks': [{ label: 'activation', name: 'Activation Steps' }],
-    traits: data.map((trait) => ({ label: trait.name })),
+    ...mappedTraits,
   };
 
   return <EmailContent traits={traits} {...props} />;
