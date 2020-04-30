@@ -7,7 +7,7 @@ import Table from 'components/new_table';
 import { round } from 'util/format';
 import LoadingTable from 'components/loading/table';
 import styles from './activation_table.module.scss';
-import { Company, Donut } from 'components/new_table/cells';
+import { Company, Donut, Identity } from 'components/new_table/cells';
 
 const ActivationTable = (props) => {
   const {
@@ -35,17 +35,19 @@ const ActivationTable = (props) => {
 
   const getColumns = () => {
     const cols = JSON.parse(localStorage.getItem('account_traits'));
+    const isAccount = scope === 'account';
+    const Info = isAccount ? Company : Identity;
 
     return [
       {
         id: 'name',
-        name: 'Company',
+        name: isAccount ? 'Company' : 'Users',
         type: 'company',
         width: 280,
         show: true,
         group: 'sherlock',
         accessor: (row) => row.name,
-        render: ({ row }) => <Company value={row._original} />,
+        render: ({ row }) => <Info value={row._original} />,
       },
       {
         id: 'activation_rate',
