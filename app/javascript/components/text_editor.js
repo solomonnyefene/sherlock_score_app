@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react';
+import React, { useState } from 'react';
 import 'draft-js/dist/Draft.css';
 import DataButton from './data_dropdown';
 import LinkInput from './link_input';
@@ -81,18 +81,18 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
   const handleKeyCommand = (command, editorState) => {
     const newState = RichUtils.handleKeyCommand(editorState, command);
     if (newState) {
-      setEditorState(newState);
+      change(newState);
       return true;
     }
     return false;
   };
 
   const onChangeInlineStyle = (style) => {
-    setEditorState(RichUtils.toggleInlineStyle(editorState, style));
+    change(RichUtils.toggleInlineStyle(editorState, style));
   };
 
   const onChangeBlockStyle = (style) => {
-    setEditorState(RichUtils.toggleBlockType(editorState, style));
+    change(RichUtils.toggleBlockType(editorState, style));
   };
 
   const onChangeLink = () => {
@@ -137,7 +137,7 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
       );
     }
 
-    setEditorState(nextEditorState);
+    change(nextEditorState);
   };
 
   const confirmLink = (value) => {
@@ -152,7 +152,7 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
       currentContent: contentStateWithEntity,
     });
 
-    setEditorState(
+    change(
       RichUtils.toggleLink(
         newEditorState,
         newEditorState.getSelection(),
@@ -167,7 +167,7 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
     if (e.keyCode === 9) {
       const newEditorState = RichUtils.onTab(e, editorState, 4);
       if (newEditorState !== editorState) {
-        setEditorState(newEditorState);
+        change(newEditorState);
       }
       return;
     }
@@ -229,16 +229,23 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
 
   const handleEditorStyle = cx(editorStyle, className || 'h-48');
 
+  const change = (newState) => {
+    const oldRawState = convertToRaw(editorState.getCurrentContent());
+    const newRawState = convertToRaw(newState.getCurrentContent());
+    setEditorState(newState);
+
+    if (oldRawState === newRawState) return;
+
+    onChange(newRawState);
+  };
+
   return (
     <div className="border border-gray-400 border-solid rounded-b">
       <div className={handleEditorStyle}>
         <Editor
           className="bg-black"
           editorState={editorState}
-          onChange={(state) => {
-            onChange(convertToRaw(state.getCurrentContent()));
-            setEditorState(state);
-          }}
+          onChange={change}
           handleKeyCommand={handleKeyCommand}
           keyBindingFn={mapKeyToEditorCommand}
         />
@@ -310,4 +317,4 @@ const editorStyle = _css`
   }
 `;
 
-export default memo(TextEditor);
+export default TextEditor;
