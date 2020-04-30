@@ -20,6 +20,7 @@ Array [
           isEdit={true}
           isNew={false}
           save={[Function]}
+          track={[Function]}
         />,
       ]
     }
@@ -282,6 +283,7 @@ Array [
           isEdit={true}
           isNew={true}
           save={[Function]}
+          track={[Function]}
         />,
       ]
     }

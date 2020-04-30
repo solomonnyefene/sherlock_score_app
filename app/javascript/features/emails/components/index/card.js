@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import api from '../../../../api';
 import { Link } from 'react-router-dom';
 import { queryCache, useMutation } from 'react-query';
+import { track } from 'util/track';
 
 export default ({
   className,
@@ -18,6 +19,7 @@ export default ({
   const [showDelete, setShowDelete] = useState(false);
   const [deleteEmail] = useMutation((id) => api.delete(`/app/emails/${id}`), {
     onSuccess: () => {
+      track('Email deleted');
       queryCache.refetchQueries('emails');
     },
   });
