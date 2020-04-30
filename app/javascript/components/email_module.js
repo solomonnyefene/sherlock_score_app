@@ -168,7 +168,7 @@ export const EmailModule = ({
 const WithData = ({ id, scoresStore }) => {
   const notification = Notification.useNotification();
   const { data, status } = useQuery(
-    ['activations', { scope: 'account' }],
+    ['activations', { id, scope: 'account' }],
     (_key, { scope }) => api.get(`/app/scores/${id}/activations/${scope}`)
   );
 
