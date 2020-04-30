@@ -3,11 +3,7 @@ require 'rails_helper'
 RSpec.describe Query::EventUsage do
   let(:instance) { described_class.new(params) }
   let(:params) do
-    {
-      direction: direction,
-      lookback: score.lookback,
-      profile_id: profile.id
-    }
+    { direction: direction, lookback: score.lookback, profile_id: profile.id }
   end
   let(:profile) { fixtures.profile(score.id) }
   let(:score) { create(:score) }
@@ -26,28 +22,38 @@ RSpec.describe Query::EventUsage do
 
     describe 'decreased' do
       let!(:user) do
-        fixtures
-          .user('1')
-          .events_by_day(visited_site: [0, -7, -8], page_view: [-7])
-          .group(group)
-          .profiles(profile)
+        fixtures.user('1').events_by_day(
+          visited_site: [0, -7, -8], page_view: [-7]
+        ).group(group).profiles(profile)
       end
       let(:direction) { :decreased }
 
-      it { should eq [{ 'event_usage_decreased' => 'page_view,visited_site', "group_id" => group.id }] }
+      it do
+        should eq [
+                    {
+                      'event_usage_decreased' => 'page_view,visited_site',
+                      'group_id' => group.id
+                    }
+                  ]
+      end
     end
 
     describe 'increased' do
       let!(:user) do
-        fixtures
-          .user('1')
-          .events_by_day(visited_site: [0, -6, -8], page_view: [0])
-          .group(group)
-          .profiles(profile)
+        fixtures.user('1').events_by_day(
+          visited_site: [0, -6, -8], page_view: [0]
+        ).group(group).profiles(profile)
       end
       let(:direction) { :increased }
 
-      it { should eq [{ 'event_usage_increased' => 'page_view,visited_site', "group_id" => group.id }] }
+      it do
+        should eq [
+                    {
+                      'event_usage_increased' => 'page_view,visited_site',
+                      'group_id' => group.id
+                    }
+                  ]
+      end
     end
   end
 end

@@ -38,15 +38,15 @@ module Query
     end
 
     def select
-      %[SELECT
+      "SELECT
           GROUP_CONCAT(
             name ORDER BY movement #{decreased? ? 'ASC' : 'DESC'}
           ) AS event_usage_#{direction},
-          group_id]
+          group_id"
     end
 
     def from
-      %[FROM (SELECT
+      "FROM (SELECT
           IF(
             IFNULL(previous.total, 0) = 0 AND current.total > 0,
             1,
@@ -59,28 +59,32 @@ module Query
           IFNULL(current.name, previous.name) name,
           IFNULL(current.group_id, previous.group_id) group_id
         FROM (
-          #{events_between(
-            finish: current_period_end,
-            profile_id: profile_id,
-            start: current_period_start
-          )}
+          #{
+        events_between(
+          finish: current_period_end,
+          profile_id: profile_id,
+          start: current_period_start
+        )
+      }
         ) AS current
         #{decreased? ? 'RIGHT' : 'LEFT'} JOIN (
-          #{events_between(
-            finish: previous_period_end,
-            profile_id: profile_id,
-            start: previous_period_start
-          )}
+          #{
+        events_between(
+          finish: previous_period_end,
+          profile_id: profile_id,
+          start: previous_period_start
+        )
+      }
         ) AS previous USING (group_id, name)
-      ) event_usage]
+      ) event_usage"
     end
 
     def where
-      %(WHERE movement IS NOT NULL AND movement #{decreased? ? '< -' : '> '}0.3)
+      "WHERE movement IS NOT NULL AND movement #{decreased? ? '< -' : '> '}0.3"
     end
 
     def group_by
-      %(GROUP BY group_id)
+      'GROUP BY group_id'
     end
 
     def current_period_start
@@ -94,14 +98,14 @@ module Query
     def events_between(finish:, profile_id:, start:)
       args.concat([profile_id, start, finish])
 
-      %[SELECT IFNULL(sum(count), 0) total, name, group_id
+      'SELECT IFNULL(sum(count), 0) total, name, group_id
           FROM user_event_counts_by_day
             INNER JOIN profile_users USING (user_id)
             INNER JOIN user_groups USING (user_id)
             LEFT JOIN events ON event_id = events.id
           WHERE profile_id = ?
             AND days_since_epoch between ? and ?
-          GROUP BY group_id, name]
+          GROUP BY group_id, name'
     end
 
     def previous_period_start
