@@ -15,9 +15,13 @@ module App
     end
 
     def email
-      @email ||= formatter.format_messages(
-        [subjects.first.merge(contact_email: current_user.email)]
-      ).first
+      @email ||= begin
+                   email = formatter.format_messages(
+                     [subjects.first.merge(contact_email: current_user.email)]
+                   ).first
+                   email[:subject] = "[SHERLOCK TEST] #{email[:subject]}"
+                   email
+                 end
     end
 
     def send_email
