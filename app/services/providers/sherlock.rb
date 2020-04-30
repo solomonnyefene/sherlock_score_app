@@ -80,6 +80,7 @@ module Providers
         connection.request :json
         connection.use :instrumentation
         connection.use Faraday::Response::ParseJson
+        conn.response :logger, ::Logger.new(STDOUT), bodies: true
 
         # Adapter needs to be set after all middleware
         connection.adapter Faraday.default_adapter
