@@ -66,6 +66,7 @@ class ActivityIndexComponent extends React.Component {
           </Link>
         ),
         accessor: (row) => row.name,
+        className: 'overflow-hidden',
       },
       {
         id: 'adoption_rate',
