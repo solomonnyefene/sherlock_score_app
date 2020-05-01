@@ -37,7 +37,11 @@ const TitleSubtitle = ({
       </div>
       <span className="text-sm">{subtitle}</span>
       {link && (
-        <a className="cursor-pointer font-bold text-sm" href={link}>
+        <a
+          className="cursor-pointer font-bold text-sm"
+          href={link}
+          target="_blank"
+        >
           &nbsp;Learn more
         </a>
       )}
