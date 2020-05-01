@@ -150,6 +150,19 @@ export const EmailModule = ({
                 <div className="w-full h-3 mb-2 bg-gray-200 rounded" />
                 <div className="w-4/5 h-3 mb-2 bg-gray-200 rounded" />
                 <div
+                  css={{
+                    '& > div': {
+                      marginBottom: '.5rem',
+                    },
+                    '& > div, ul, ol': {
+                      fontSize: 16,
+                      lineHeight: '1.4rem',
+                    },
+                    'ul, ol': {
+                      paddingLeft: 20,
+                      margin: '16px 0px',
+                    },
+                  }}
                   className="pl-2 my-4"
                   dangerouslySetInnerHTML={{
                     __html: preview?.html,
