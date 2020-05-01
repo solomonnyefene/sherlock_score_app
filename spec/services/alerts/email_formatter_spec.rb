@@ -8,7 +8,7 @@ RSpec.describe Alerts::EmailFormatter do
   let(:alert) do
     double :alert,
            activation: double,
-           product: double(query: [{ 'name': 'name', 'value': 'Derek' }]),
+           product: double(query: [{ 'user' => [{ 'name': 'name', 'value': 'Derek' }]}]),
            scope: :user,
            target: target
   end
@@ -91,7 +91,7 @@ RSpec.describe Alerts::EmailFormatter do
           },
           {
             'key' => '24o0b',
-            'text' => 'Hi {{name}}, welcome to Sherlock.',
+            'text' => 'Hi {{user.name}}, welcome to Sherlock.',
             'type' => 'unstyled',
             'depth' => 0,
             'inlineStyleRanges' => [],

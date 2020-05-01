@@ -1,6 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe 'Email Previews' do
+  let!(:traits) do
+    fixtures.group_trait('name')
+  end
   let!(:score) { create(:score, product: user.products.first) }
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user, :registered) }

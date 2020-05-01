@@ -55,12 +55,20 @@ module Alerts
 
     def params(id)
       alert.product.query do |query|
-        query.traits(
-          id: id, include: { name: true, value: true }, scope: alert.scope
-        ).all
-      end.each_with_object({}) do |trait, hash|
-        trait.symbolize_keys!
-        hash[trait[:name].to_sym] = trait[:value]
+        %w(group user).map do |scope|
+          {
+            scope => query.traits(
+              id: id, include: { name: true, value: true }, scope: scope
+            ).all
+          }
+        end
+      end.each_with_object({}) do |scoped_traits, hash|
+        scoped_traits.each do |key, traits|
+          traits.each do |trait|
+            trait.symbolize_keys!
+            hash["#{key == 'group' ? 'account' : key}.#{trait[:name]}"] = trait[:value]
+          end
+        end
       end
     end
 
