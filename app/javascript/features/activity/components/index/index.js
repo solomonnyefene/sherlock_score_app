@@ -59,6 +59,7 @@ class ActivityIndexComponent extends React.Component {
         width: 300,
         render: ({ row: { id, name, _original } }) => (
           <Link
+            title={titleize(name)}
             value={name}
             to={`/scores/${scoreId}/events/${id || _original.id}`}
           >
