@@ -1,13 +1,14 @@
 import React, { Suspense } from 'react';
 
 import Details from 'features/actions/components/show/details';
+import Loading from 'components/loading';
 import Subheading from 'components/subheading';
 import api from '../../../../api';
 import isEmpty from 'lodash/isEmpty';
 import traitsStore from '../../../traits/stores/traits';
 import { actionsPath } from 'features/actions/routes/helpers';
 import { track } from 'util/track';
-import { useMutation, useQuery } from 'react-query';
+import { queryCache, useMutation, useQuery } from 'react-query';
 
 const ActionNotFound = () => <Subheading>Action not found</Subheading>;
 
@@ -62,14 +63,20 @@ export default ({ id, history, location }) => {
   }
 
   const fetchAction = (key, { id }) => api.get(actionsPath(id));
-  const { data: action, loading, error } = useQuery(
+  const { data: action, status, error, isFetching } = useQuery(
     ['actions', { id }],
     fetchAction
   );
 
   if (error) return <ActionNotFound />;
 
-  if (loading && !traitsLoaded) return null;
+  if (status === 'loading' || isFetching || !traitsLoaded) {
+    return (
+      <div className="flex justify-center flex-1 pt-8">
+        <Loading />
+      </div>
+    );
+  }
 
   return (
     !isEmpty(action) && (
@@ -79,7 +86,7 @@ export default ({ id, history, location }) => {
           history={history}
           id={id}
           isEdit={location.pathname.match(/edit/)}
-          saveAction={saveAction}
+          saveAction={mutate}
           action={action}
         />
       </Suspense>
