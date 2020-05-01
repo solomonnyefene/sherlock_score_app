@@ -142,11 +142,11 @@ const TeamTab = ({ account }) => {
   };
 
   const deleteMember = async () => {
-    const { userId, role, userEmail } = userToRemove;
+    const { userId, role, email } = userToRemove;
     const owners = accountsUsers.filter((account) => account.role === 'owner');
-    handleCloseConfirmModal();
 
     if (role === 'owner' && owners.length === 1) {
+      handleCloseConfirmModal();
       return alert('Cannot remove the only owner on this account.');
     }
 
@@ -156,10 +156,12 @@ const TeamTab = ({ account }) => {
 
     if (err) {
       console.error(err);
-      setUserToRemove(null);
+      setUserToRemove({});
       return alert("There was an error updating the user's role.");
     }
-    displayMessage(MESSAGES.removedTeam, userEmail);
+
+    handleCloseConfirmModal();
+    displayMessage(MESSAGES.removedTeam, email);
     fetchData();
   };
 
@@ -195,7 +197,7 @@ const TeamTab = ({ account }) => {
   };
 
   const handleCloseConfirmModal = () => {
-    setUserToRemove(null);
+    setUserToRemove({});
     setShowConfirmModal(false);
   };
 
