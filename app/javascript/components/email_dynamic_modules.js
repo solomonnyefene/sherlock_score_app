@@ -47,28 +47,19 @@ export const EmailModules = ({ scoreProfiles }) => {
               <div className="w-full flex flex-wrap justify-start p-6 pb-40">
                 <Card
                   className="mr-8 mb-6"
-                  title="Increase activation rate"
-                  text="Include a helpful message to people who haven't met activation conditions"
+                  title="Activation steps"
+                  text="Dynamically create a list of any Activation steps that an account has not completed to insert into an email. Learn more."
                   emoji="🚀"
                   linkLabel="Configure →"
                   link={`/emails/settings/modules/${scoreId}`}
                 />
                 <Card
                   className="mr-8 mb-6"
-                  title="Another module"
-                  text="Include a helpful message to people who haven't met activation conditions"
-                  emoji="🚀"
-                  linkLabel="Coming soon"
-                  link="/"
-                  disabled
-                />
-                <Card
-                  className="mr-8 mb-6"
-                  title="Have an idea?"
-                  text="What else would you like to see?"
+                  title="Have an idea for a new module?"
+                  text="Want to insert something else into your emails?"
                   emoji="🤔"
                   linkLabel="Let us know!"
-                  link="/"
+                  href="mailto:support@sherlockscore.com"
                   secondary
                 />
               </div>
