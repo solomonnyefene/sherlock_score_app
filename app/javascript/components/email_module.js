@@ -152,7 +152,7 @@ export const EmailModule = ({
                 <div
                   css={{
                     '& > div': {
-                      marginBottom: '.5rem',
+                      margin: '.5rem 0px',
                     },
                     '& > div, ul, ol': {
                       fontSize: 16,
@@ -160,7 +160,6 @@ export const EmailModule = ({
                     },
                     'ul, ol': {
                       paddingLeft: 20,
-                      margin: '16px 0px',
                     },
                   }}
                   className="pl-2 my-4"
