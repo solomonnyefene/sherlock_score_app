@@ -72,10 +72,13 @@ export const EmailPreview = ({
           </div>
           <div
             css={{
-              '& > div': {
+              '& > div, ul, ol, li': {
                 fontSize: 16,
                 lineHeight: '1.4rem',
                 paddingBottom: '.5rem',
+              },
+              'ul, ol': {
+                paddingLeft: 20,
               },
             }}
             className="p-4 text-sm"
