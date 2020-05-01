@@ -23,7 +23,7 @@ export const EmailModules = ({ scoreProfiles }) => {
             <TitleSubtitle
               title="Dynamic email modules"
               subtitle="Set up modules with dynamic data you can insert in emails."
-              link="/modules"
+              link="https://support.sherlockscore.com/en/articles/3975721-creating-dynamic-content-blocks-for-outreach-emails"
             />
           </div>
           <div

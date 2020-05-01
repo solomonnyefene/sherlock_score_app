@@ -80,7 +80,7 @@ export const EmailModule = ({
         <div className="flex flex-col w-11/12">
           <div className="flex items-end justify-between w-full mb-5">
             <TitleSubtitle
-              link="/"
+              link="https://support.sherlockscore.com/en/articles/3975721-creating-dynamic-content-blocks-for-outreach-emails"
               moduleName="Increase activation rate"
               scoreProfile={scoreName}
               subtitle="Include a helpful message to people who haven't met activation conditions"
