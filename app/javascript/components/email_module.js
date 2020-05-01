@@ -10,6 +10,7 @@ import TitleSubtitle from './title_subtitle';
 import { EmailSettingsHeader } from './email_settings_header';
 import { useQuery, useMutation } from 'react-query';
 import { injectStores } from '../lib/stores';
+import { track } from '../util/track';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -175,8 +176,10 @@ const WithData = ({ id, scoresStore }) => {
   const [updateActivation] = useMutation(
     (activation) => api.put(`/app/activations/${data?.id}`, activation),
     {
-      onSuccess: () =>
-        notification.success('Congrats! Your criteria has been saved.'),
+      onSuccess: () => {
+        track('Dynamic module saved', { type: 'Activation rate' });
+        notification.success('Congrats! Your criteria has been saved.');
+      },
     }
   );
 

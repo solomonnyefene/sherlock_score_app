@@ -4,6 +4,7 @@ import api from '../api';
 import { EmailSettingsHeader } from './email_settings_header';
 import { SignatureEditModal } from './signature_edit_modal';
 import { queryCache, useQuery, useMutation } from 'react-query';
+import { track } from '../util/track';
 
 // Public: Display a table with all Gmail connected users and their
 //         signatures.
@@ -113,7 +114,12 @@ const WithData = (props) => {
         ? api.put(`/app/email_signatures/${id}`, payload)
         : api.post(`/app/users/${userId}/email_signatures`, payload);
     },
-    { onSuccess: () => queryCache.refetchQueries('emailSignatures') }
+    {
+      onSuccess: () => {
+        track('Email signature saved');
+        queryCache.refetchQueries('emailSignatures');
+      },
+    }
   );
 
   return <Signatures {...props} onSave={save} signatures={signatures} />;
