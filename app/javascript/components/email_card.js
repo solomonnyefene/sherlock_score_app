@@ -10,13 +10,19 @@ const Card = ({
   link,
   disabled,
   secondary,
+  href,
   ...props
 }) => (
   <Container disabled={disabled} secondary={secondary} {...props}>
     <EmojiContainer>{emoji}</EmojiContainer>
     <Title>{title}</Title>
     <Text>{text}</Text>
-    <Link to={link} disabled={disabled}>
+    <Link
+      Component={href ? 'a' : Url}
+      href={href}
+      to={link}
+      disabled={disabled}
+    >
       {linkLabel}
     </Link>
   </Container>
@@ -79,15 +85,15 @@ const Text = props => (
       fontSize: '14px',
       marginBottom: '20px',
       lineHeight: '1.5rem',
-      height: '3rem'
     }}
     {...props}
   />
 );
 
-const Link = props => (
-  <Url
+const Link = ({ Component = Url, ...props }) => (
+  <Component
     css={css`
+      margin-top: auto;
       font-size: 14px;
       font-weight: bold;
       ${!props.disabled ? 'cursor: pointer;' : 'cursor: not-allowed;'}
