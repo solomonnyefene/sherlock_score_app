@@ -2,6 +2,7 @@ import api from '../api';
 import Notification from 'components/notification';
 import React from 'react';
 import Step from '../features/emails/components/show/step';
+import { debounce } from 'lodash';
 import { LiveButton } from './live_button';
 import { useMutation } from 'react-query';
 
@@ -111,11 +112,15 @@ const WithData = ({ email, ...props }) => {
   const notification = Notification.useNotification();
   const [formattedEmail, setFormattedEmail] = React.useState();
   const fetchPreview = (email) => api.post('/app/email_preview', { email });
-  const [mutate] = useMutation(fetchPreview);
+  const [mutate] = useMutation(fetchPreview, {
+    onSuccess: (data) => setFormattedEmail(data),
+  });
+  const updatePreview = React.useCallback(debounce(mutate, 500), []);
+
   React.useEffect(() => {
     if (!props.progress) return;
-    mutate(email, { onSuccess: (data) => setFormattedEmail(data) });
-  }, [props.progress, email, mutate]);
+    updatePreview(email);
+  }, [props.progress, email, updatePreview]);
 
   const emailTest = (email) => api.post('/app/email_test', { email });
   const [sendTest] = useMutation(emailTest, {
