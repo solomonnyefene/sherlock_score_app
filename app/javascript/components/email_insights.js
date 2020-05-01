@@ -21,7 +21,7 @@ const COLUMNS = [
     name: 'Contact',
     type: 'normal',
     accessor: (row) => row.email,
-    width: 300,
+    width: 400,
     render: ({ row: { _original } }) => <Identity value={_original} />,
   },
   {
@@ -209,8 +209,9 @@ export const EmailInsights = ({
             })}
             data={contacts}
             columns={COLUMNS}
-            pageSize={contacts.length}
-            showPagination={false}
+            pageSize={10}
+            showPagination
+            total={contacts.length}
             loading={false}
           />
         </div>
@@ -266,9 +267,10 @@ export default ({ id }) => {
 
   return (
     <EmailInsights
-      id={id}
+      contacts={data.insights?.recipients}
       email={data}
       emailName={data.alert?.name}
+      id={id}
       insights={data.insights}
       isLive={data.alert?.live}
       save={mutate}
