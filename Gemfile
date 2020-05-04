@@ -22,7 +22,7 @@ gem 'devise-argon2'
 gem 'devise-doorkeeper', '~> 1.1.2'
 gem 'devise-encryptable'
 gem 'devise_invitable'
-gem 'doorkeeper', '~> 5.3.1'
+gem 'doorkeeper', '~> 5.3.2'
 gem 'dotenv-rails'
 gem 'draftjs_exporter', '~> 0.0.7'
 gem 'email_regex', '~> 0.0.1', require: false
