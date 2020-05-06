@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import moment from 'moment';
+import { useMutation } from 'react-query';
 
-import Header from '../components/header';
 import Body from 'components/body';
 import Dialog from 'components/dialog';
+import Header from '../components/header';
 import Notice from 'components/core/notice';
 import StripeModal from 'modals/stripe_modal';
 import Table from 'components/table/simple';
-import { humanize, numeric, titleize } from 'util/format';
-import to from 'util/to';
 import api from 'api';
+import to from 'util/to';
+import { humanize, numeric, titleize } from 'util/format';
 
 const CANCELLATION_ERROR =
   'There was an error cancelling your account.  Please contact us to resolve this issue.';
@@ -37,7 +38,10 @@ const BillingTab = ({ subscription, account }) => {
   const [hasConfirmationToRemove, setHasConfirmationToRemove] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [invoices, setInvoices] = useState([]);
-  const notice = useRef(null);
+  const notice = useRef();
+  const [updateCustomer] = useMutation((body) =>
+    api.put(`/accounts/${account.id}/customer`, body)
+  );
 
   useEffect(() => {
     const fetchData = async () => {
@@ -50,10 +54,10 @@ const BillingTab = ({ subscription, account }) => {
     fetchData();
   }, [account.id]);
 
-  const renderSuccess = (message) => notice.show(message, 'success');
+  const renderSuccess = (message) => notice.current.show(message, 'success');
 
   const renderError = (message = DEFAULT_ERROR) =>
-    notice.show(message, 'error');
+    notice.current.show(message, 'error');
 
   const cancelAccount = async () => {
     if (hasConfirmationToRemove) {
@@ -75,20 +79,23 @@ const BillingTab = ({ subscription, account }) => {
     return status === 'trialing' ? 'Trial' : titleize(humanize(stripe_plan_id));
   };
 
-  const updateCard = async (cardToken, coupon) => {
-    const [res] = await to(
-      api.put(`/accounts/${account.id}/customer`, {
+  const updateCard = (cardToken, coupon) => {
+    updateCustomer(
+      {
         coupon: coupon,
         last_four: cardToken.card.last4,
         stripe_card_id: cardToken.id,
-      })
+      },
+      {
+        onSuccess: () => renderSuccess(SUCCESS_MESSAGE),
+        onError: (error) => {
+          renderError(error.response.data.messages);
+        },
+        onSettled: (data, error) => {
+          setShowModal(false);
+        },
+      }
     );
-    setShowModal(false);
-
-    if (res?.status === 200) {
-      return renderSuccess(SUCCESS_MESSAGE);
-    }
-    renderError();
   };
 
   const handleSubmit = (cardToken, coupon) => {
