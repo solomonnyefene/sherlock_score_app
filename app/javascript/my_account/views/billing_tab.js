@@ -85,7 +85,7 @@ const BillingTab = ({ subscription, account }) => {
     );
     setShowModal(false);
 
-    if (res.status === 200) {
+    if (res?.status === 200) {
       return renderSuccess(SUCCESS_MESSAGE);
     }
     renderError();
