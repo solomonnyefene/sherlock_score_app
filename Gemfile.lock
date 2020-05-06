@@ -127,7 +127,7 @@ GEM
       rails
     devise-encryptable (0.2.0)
       devise (>= 2.1.0)
-    devise_invitable (2.0.1)
+    devise_invitable (2.0.2)
       actionmailer (>= 5.0)
       devise (>= 4.6)
     diff-lcs (1.3)
