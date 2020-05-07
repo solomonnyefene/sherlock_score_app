@@ -85,7 +85,7 @@ GEM
     ast (2.4.0)
     audited (4.9.0)
       activerecord (>= 4.2, < 6.1)
-    auth0 (4.10.0)
+    auth0 (4.11.0)
       rest-client (~> 2.0.0)
     autoprefixer-rails (9.7.5)
       execjs
@@ -469,7 +469,7 @@ DEPENDENCIES
   anbt-sql-formatter
   api-ai-ruby
   audited (~> 4.9)
-  auth0 (~> 4.10)
+  auth0 (~> 4.11)
   bootsnap
   cancancan
   colorize
