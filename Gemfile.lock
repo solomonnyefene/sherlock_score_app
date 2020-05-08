@@ -416,7 +416,7 @@ GEM
       faraday (>= 0.17.3, < 2.0)
       jwt (>= 1.5, < 3.0)
       multi_json (~> 1.10)
-    slim (4.0.1)
+    slim (4.1.0)
       temple (>= 0.7.6, < 0.9)
       tilt (>= 2.0.6, < 2.1)
     spring (2.1.0)
@@ -525,7 +525,7 @@ DEPENDENCIES
   sidekiq
   sidekiq-throttled (~> 0.11.0)
   sidekiq-unique-jobs
-  slim (~> 4.0)
+  slim (~> 4.1)
   spring
   spring-watcher-listen
   stripe
