@@ -19,7 +19,10 @@ import segmentDetails from './details/segment';
 import slackDetails from './details/slack';
 import gmailDetails from './details/gmail';
 
-const providers = ({ hasGmailConnection, premiumConnections }) => {
+const providers = ({
+  hasGmailConnection = false,
+  premiumConnections = false
+} = {}) => {
   const allProviders = [
     {
       name: 'slack',
