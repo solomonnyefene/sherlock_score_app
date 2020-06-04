@@ -158,7 +158,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :tasks, only: :show
+  resources :tasks, only: [:show, :create]
 
   # TODO: Remove or move into app namespace
   namespace :queries do
