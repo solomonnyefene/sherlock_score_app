@@ -1,4 +1,6 @@
 module Tracking
+  # Public: Summarizes metadata about our customer accounts and sends it
+  #         to Sherlock's Segment account.
   class GroupTraitsWorker
     include Sidekiq::Worker
 
