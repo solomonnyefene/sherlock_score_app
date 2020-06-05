@@ -3,7 +3,7 @@ class RefreshSelectIntercomTraitsWorker
 
   def perform(product_ids)
     Product.active.with_connection(:intercom).each do |product|
-      next unless product_ids.include?(prodict.id)
+      next unless product_ids.include?(product.id)
 
       credentials =
         product.connection_authorizations.active_credentials(:intercom)
