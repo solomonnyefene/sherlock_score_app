@@ -499,7 +499,7 @@ module Query
       select << owner_name if include?(:owner_name)
       select << owner_email if include?(:owner_email)
       select << contact_email if include?(:contact_email)
-      select << 'user_groups' if include?(:user_groups)
+      select << 'user_groups.user_ids' if include?(:user_groups)
 
       select
     end
@@ -1328,13 +1328,11 @@ module Query
     end
 
     def user_groups_join
-      @args << @options[:group_id]
       'LEFT JOIN (
-          SELECT GROUP_CONCAT(DISTINCT user_id) user_groups, group_id
+          SELECT GROUP_CONCAT(DISTINCT user_id) user_ids, group_id
           FROM user_groups
-          WHERE group_id = ?
           GROUP BY group_id
-        ) user_groups ON groups.id = user_groups.group_id
+        ) user_groups ON user_groups.group_id = groups.id
       '
     end
   end
