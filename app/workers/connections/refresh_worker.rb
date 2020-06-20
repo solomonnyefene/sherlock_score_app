@@ -208,7 +208,7 @@ module Connections
       def parse_user_ids(groups)
         groups.map do |group|
           ids = group['user_ids'].to_s.split(',')
-          subject.merge('user_ids' => ids)
+          group.merge('user_ids' => ids)
         end
       end
 
