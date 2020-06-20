@@ -31,10 +31,10 @@ module Connections
 
       group_requests =
         result['groups'].map do |group|
-          group['user_ids'].map do |user_id|
+          group['user_tracking_ids'].map do |user_tracking_id|
             {
               type: 'group',
-              userId: user_id,
+              userId: user_tracking_id,
               groupId: group['tracking_id'],
               traits: custom_attributes_for(score_name, group)
             }

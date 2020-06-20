@@ -205,17 +205,17 @@ module Connections
         end
       end
 
-      def parse_user_ids(groups)
+      def parse_user_tracking_ids(groups)
         groups.map do |group|
-          ids = group['user_ids'].to_s.split(',')
-          group.merge('user_ids' => ids)
+          ids = group['user_tracking_ids'].to_s.split(',')
+          group.merge('user_tracking_ids' => ids)
         end
       end
 
       def shared_params(connection)
         {
           connection_authorization_id: connection.connection_authorization_id,
-          groups: enrich_with_segment_names(parse_user_ids(all_groups)),
+          groups: enrich_with_segment_names(parse_user_tracking_ids(all_groups)),
           score_id: score_id,
           score_name: score.name,
           users:
