@@ -48,4 +48,9 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            authorize_params: { access_type: 'offline' },
            callback_path: '/auth/auth0/callback',
            scope: 'openid email profile offline_access'
+  provider :google_oauth2,
+           ENV['GOOGLE_OAUTH_CLIENT_ID'],
+           ENV['GOOGLE_OAUTH_CLIENT_SECRET'],
+           skip_jwt: true, # per https://github.com/zquestz/omniauth-google-oauth2/issues/197
+           scope: 'userinfo.email, https://www.googleapis.com/auth/gmail.compose'
 end
