@@ -53,11 +53,11 @@ RSpec.describe Connections::SegmentWorker do
           score: 0.3125,
           segments: %w[Foo Bar],
           tracking_id: '12',
-          user_tracking_ids: '1,2,3'
+          user_tracking_ids: ['1', '2', '3']
         },
-        { tracking_id: '45', segments: [], score: 0.5, user_tracking_ids: '' },
-        { tracking_id: '78', segments: [], score: 0.75, user_tracking_ids: '' },
-        { tracking_id: '00', segments: [], score: 1.0, user_tracking_ids: '' }
+        { tracking_id: '45', segments: [], score: 0.5, user_tracking_ids: [] },
+        { tracking_id: '78', segments: [], score: 0.75, user_tracking_ids: [] },
+        { tracking_id: '00', segments: [], score: 1.0, user_tracking_ids: [] }
       ]
     end
 
