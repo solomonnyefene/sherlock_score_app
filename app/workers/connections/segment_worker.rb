@@ -31,15 +31,18 @@ module Connections
 
       group_requests =
         result['groups'].map do |group|
-          {
-            type: 'group',
-            groupId: group['tracking_id'],
-            traits: custom_attributes_for(score_name, group)
-          }
+          group['user_tracking_ids'].map do |user_tracking_id|
+            {
+              type: 'group',
+              userId: user_tracking_id,
+              groupId: group['tracking_id'],
+              traits: custom_attributes_for(score_name, group)
+            }
+          end
         end
 
       api.batch(user_requests)
-      api.batch(group_requests)
+      api.batch(group_requests.flatten)
     end
   end
 end

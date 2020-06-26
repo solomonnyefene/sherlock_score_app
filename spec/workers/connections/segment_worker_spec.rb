@@ -52,11 +52,12 @@ RSpec.describe Connections::SegmentWorker do
           last_seen: '2019-01-19',
           score: 0.3125,
           segments: %w[Foo Bar],
-          tracking_id: '12'
+          tracking_id: '12',
+          user_tracking_ids: ['1', '2', '3']
         },
-        { tracking_id: '45', segments: [], score: 0.5 },
-        { tracking_id: '78', segments: [], score: 0.75 },
-        { tracking_id: '00', segments: [], score: 1.0 }
+        { tracking_id: '45', segments: [], score: 0.5, user_tracking_ids: ['4'] },
+        { tracking_id: '78', segments: [], score: 0.75, user_tracking_ids: ['5'] },
+        { tracking_id: '00', segments: [], score: 1.0, user_tracking_ids: [] }
       ]
     end
 
@@ -123,6 +124,7 @@ RSpec.describe Connections::SegmentWorker do
         [
           {
             type: 'group',
+            userId: '1',
             groupId: '12',
             traits: {
               'Sherlock_AllUsers_Segments' => 'Foo, Bar',
@@ -135,6 +137,33 @@ RSpec.describe Connections::SegmentWorker do
           },
           {
             type: 'group',
+            userId: '2',
+            groupId: '12',
+            traits: {
+              'Sherlock_AllUsers_Segments' => 'Foo, Bar',
+              'Sherlock_AllUsers_Score' => 31.3,
+              'Sherlock_AllUsers_LastActive' => '2019-01-19',
+              'Sherlock_AllUsers_Activation' => 30.0,
+              'Sherlock_AllUsers_Adoption_Recent' => 25.0,
+              'Sherlock_AllUsers_Adoption_Ever' => 75.0
+            }
+          },
+          {
+            type: 'group',
+            userId: '3',
+            groupId: '12',
+            traits: {
+              'Sherlock_AllUsers_Segments' => 'Foo, Bar',
+              'Sherlock_AllUsers_Score' => 31.3,
+              'Sherlock_AllUsers_LastActive' => '2019-01-19',
+              'Sherlock_AllUsers_Activation' => 30.0,
+              'Sherlock_AllUsers_Adoption_Recent' => 25.0,
+              'Sherlock_AllUsers_Adoption_Ever' => 75.0
+            }
+          },
+          {
+            type: 'group',
+            userId: '4',
             groupId: '45',
             traits: {
               'Sherlock_AllUsers_Segments' => '',
@@ -147,22 +176,11 @@ RSpec.describe Connections::SegmentWorker do
           },
           {
             type: 'group',
+            userId: '5',
             groupId: '78',
             traits: {
               'Sherlock_AllUsers_Segments' => '',
               'Sherlock_AllUsers_Score' => 75.0,
-              'Sherlock_AllUsers_LastActive' => '',
-              'Sherlock_AllUsers_Activation' => 0.0,
-              'Sherlock_AllUsers_Adoption_Recent' => 0.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 0.0
-            }
-          },
-          {
-            type: 'group',
-            groupId: '00',
-            traits: {
-              'Sherlock_AllUsers_Segments' => '',
-              'Sherlock_AllUsers_Score' => 100.0,
               'Sherlock_AllUsers_LastActive' => '',
               'Sherlock_AllUsers_Activation' => 0.0,
               'Sherlock_AllUsers_Adoption_Recent' => 0.0,
