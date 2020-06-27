@@ -186,7 +186,7 @@ export default ({
     return [
       {
         key: 'score',
-        name: 'Score',
+        name: 'Engagement Score',
         percentage: Number(currentScore),
         metric: round(currentScore * 100, 1),
         current: round(currentScore * 100, 1),
