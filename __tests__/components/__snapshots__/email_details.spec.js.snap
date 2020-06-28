@@ -136,6 +136,7 @@ Array [
         isEdit={true}
         onUpdate={[Function]}
         progress={false}
+        scope="account"
         stepData={
           Object {
             "content": Object {
@@ -385,10 +386,12 @@ Array [
         isEdit={true}
         onUpdate={[Function]}
         progress={false}
+        scope="account"
         stepData={
           Object {
             "action": "send",
             "content": undefined,
+            "recipient_filter": undefined,
             "recipient_id": undefined,
             "sender_id": undefined,
             "subject": undefined,
@@ -423,6 +426,7 @@ Array [
               "detail": Object {
                 "action": "send",
                 "content": undefined,
+                "recipient_filter": undefined,
                 "recipient_id": undefined,
                 "sender_id": undefined,
                 "subject": undefined,

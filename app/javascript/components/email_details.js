@@ -67,6 +67,7 @@ const initialState = (email) => ({
         action: 'send',
         content: undefined,
         recipient_id: undefined,
+        recipient_filter: undefined,
         sender_id: undefined,
         subject: undefined,
       },
@@ -242,7 +243,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
         alert: { ...state.email.alert, live: false },
       },
     });
-  }
+  };
 
   const setLive = () => {
     const {
@@ -383,6 +384,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
             onUpdate={updatePeople}
             progress={steps[2].done}
             stepData={state.email.target.detail}
+            scope={state.email.alert.scope}
             to={state.email.alert.scope !== 'user'}
           />
           <Content

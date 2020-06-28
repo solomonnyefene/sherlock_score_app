@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import { noop } from 'lodash';
 
 const Component = ({
   label,
@@ -23,20 +24,22 @@ Component.propTypes = {
   label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
   children: PropTypes.node.isRequired,
   containerProps: PropTypes.object,
-  visible: PropTypes.bool.isRequired,
-  setVisible: PropTypes.func.isRequired
+  visible: PropTypes.bool,
+  setVisible: PropTypes.func,
 };
 
 Component.defaultProps = {
-  containerProps: {}
+  containerProps: {},
+  visible: false,
+  setVisible: noop,
 };
 
 export default Component;
 
-const Wrapper = props => (
+const Wrapper = (props) => (
   <div
     css={{
-      position: 'relative'
+      position: 'relative',
     }}
     {...props}
   />
@@ -58,7 +61,7 @@ const DropDownMenu = ({ visible, ...props }) => (
       textDecoration: 'none',
       textOverflow: 'ellipsis',
       top: '150%',
-      zIndex: 999
+      zIndex: 999,
     }}
     {...props}
   />

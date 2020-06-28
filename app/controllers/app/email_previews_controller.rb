@@ -33,7 +33,8 @@ module App
         first_created: 'First user who signed up',
         first_seen: 'Last user who signed up',
         last_seen: 'Last active user',
-        score: 'User with the highest score'
+        score: 'User with the highest score',
+        custom: 'User who matches custom conditions',
       }
     end
   end

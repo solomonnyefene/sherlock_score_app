@@ -12,6 +12,7 @@ Array [
   />,
   <div
     className="css-u5vvcv-Wrapper"
+    onClick={[Function]}
   >
     Example label
     <style

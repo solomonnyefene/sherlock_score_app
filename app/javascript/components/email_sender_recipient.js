@@ -1,6 +1,9 @@
 import Modal from 'react-modal';
 import React from 'react';
 import Select from 'react-select';
+import { _css } from 'components/styling';
+import Subheading from 'components/subheading';
+import styles from 'features/filters/components/list_header.module.scss';
 import Step from '../features/emails/components/show/step';
 import api from '../api';
 import {
@@ -8,29 +11,59 @@ import {
   SectionContent,
 } from '../features/actions/components/show/step';
 import { useQuery } from 'react-query';
+import ExpressionTree from '../features/filters/containers/expression_tree';
+import Segment from '../features/segments/stores/models/segment';
+import { DEFAULT_SEGMENT } from '../features/segments/constants/defaults';
 
+const createSegment = ({ operands, scope, type = 'and' }) => {
+  const segment = {
+    scope,
+    name: '',
+    filter_definition: { type, operands },
+  };
+
+  return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
+};
+
+const customMatchedUsersValue = 'custom';
 const toOptions = [
   { label: 'User with the highest score', value: 'score' },
   { label: 'User with the highest activation', value: 'activation_rate' },
   { label: 'Last active user', value: 'last_seen' },
   { label: 'First user who signed up', value: 'first_created' },
   { label: 'Last user who signed up', value: 'first_seen' },
+  {
+    label: 'User who matches custom conditions',
+    value: customMatchedUsersValue,
+  },
 ];
 
 export const EmailSenderRecipient = ({
   from,
   isEdit,
   onUpdate,
+  scope: originalScope,
   progress = false,
   stepData = {},
   to = false,
 }) => {
+  const scope = originalScope === 'account' ? 'group' : originalScope;
+  const [segment] = React.useState(createSegment({ ...stepData, scope }));
   const [visible, setVisible] = React.useState(false);
   const advancedOptions = from.filter(({ value }) => value !== 'owner');
   const selectedSender = from.find(({ value }) => value === stepData.sender_id);
   const selectedRecipient = toOptions.find(
     ({ value }) => value === stepData.recipient_id
   );
+
+  const handleExpressionTreeUpdate = () => {
+    onUpdate('recipient_filter')({
+      value: {
+        operands: segment.filter.toObject.operands,
+        type: segment.filter.type,
+      },
+    });
+  };
 
   return (
     <Step
@@ -91,9 +124,43 @@ export const EmailSenderRecipient = ({
               />
             </div>
           )}
+
+          {selectedRecipient &&
+            selectedRecipient.value === customMatchedUsersValue && (
+              <>
+                <div className={customMatchedUsersOptions}>
+                  <ExpressionTree
+                    allEvents
+                    editable
+                    expressionTree={segment.filter}
+                    operandsLimit={8}
+                    scope={scope}
+                    onOperatorChange={handleExpressionTreeUpdate}
+                    onUpdate={handleExpressionTreeUpdate}
+                    options={{
+                      listHeader: ExpressionTreeHeader,
+                    }}
+                  />
+                </div>
+                <p className="mt-3 text-base">
+                  * Note: This email could be sent to more than one user on this
+                  account.
+                </p>
+              </>
+            )}
         </SectionContent>
       </Section>
     </Step>
+  );
+};
+
+const ExpressionTreeHeader = ({ children }) => {
+  return (
+    <div className={expressionHeaderStyles}>
+      <Subheading>Matches &nbsp;</Subheading>
+      <span className={styles.select}>{children}</span>
+      <Subheading>&nbsp; conditions</Subheading>
+    </div>
   );
 };
 
@@ -131,5 +198,16 @@ const WithData = ({ to, ...props }) => {
 
   return <EmailSenderRecipient {...props} from={from} to={to} />;
 };
+
+const customMatchedUsersOptions = _css`
+  border: 1px solid #dddddd;
+  border-radius: 5px;
+  padding: 15px;
+`;
+
+const expressionHeaderStyles = _css`
+  display: flex;
+  align-items: center;
+`;
 
 export default WithData;
