@@ -29,7 +29,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   provider :hubspot,
            ENV['HUBSPOT_KEY'],
            ENV['HUBSPOT_SECRET'],
-           scope: %w[contacts oauth].join(' ')
+           scope: %w[contacts oauth timeline].join(' ')
   provider :intercom, ENV['INTERCOM_KEY'], ENV['INTERCOM_SECRET']
   provider :salesforce, ENV['SALESFORCE_KEY'], ENV['SALESFORCE_SECRET']
   provider :segment,
