@@ -15,9 +15,9 @@ import ExpressionTree from '../features/filters/containers/expression_tree';
 import Segment from '../features/segments/stores/models/segment';
 import { DEFAULT_SEGMENT } from '../features/segments/constants/defaults';
 
-const createSegment = ({ operands, scope, type = 'and' }) => {
+const createSegment = ({ operands, type = 'and' }) => {
   const segment = {
-    scope,
+    scope: 'user',
     name: '',
     filter_definition: { type, operands },
   };
@@ -49,7 +49,7 @@ export const EmailSenderRecipient = ({
 }) => {
   const scope = originalScope === 'account' ? 'group' : originalScope;
   const [segment] = React.useState(
-    createSegment({ ...stepData.recipient_filter, scope })
+    createSegment({ ...stepData.recipient_filter })
   );
   const [visible, setVisible] = React.useState(false);
   const advancedOptions = from.filter(({ value }) => value !== 'owner');
@@ -150,11 +150,11 @@ export const EmailSenderRecipient = ({
                     editable
                     expressionTree={segment.filter}
                     operandsLimit={8}
-                    scope={scope}
                     onOperatorChange={handleExpressionTreeUpdate}
                     onUpdate={handleExpressionTreeUpdate}
                     options={{
                       listHeader: ExpressionTreeHeader,
+                      allowDelete: true,
                     }}
                   />
                 </div>

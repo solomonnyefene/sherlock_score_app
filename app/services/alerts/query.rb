@@ -58,6 +58,12 @@ module Alerts
         active_users: display_traits_mask.include?(:active_users),
         total_users: display_traits_mask.include?(:total_users)
       )
+
+      # @TODO chris
+      # if the target.name is email
+      # set the contact_email as the recipient_id 
+      # then...how does the code take `first_seen` or xxx to the query...
+      # find that spot and inject if (xxx === custom) run custom query w/ recipient_filter...
       include_attributes[:contact_email] = recipient_id if email?
 
       query.groups(
