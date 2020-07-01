@@ -1,5 +1,5 @@
 import Modal from 'react-modal';
-import React from 'react';
+import React, { useEffect } from 'react';
 import Select from 'react-select';
 import { _css } from 'components/styling';
 import Subheading from 'components/subheading';
@@ -48,13 +48,29 @@ export const EmailSenderRecipient = ({
   to = false,
 }) => {
   const scope = originalScope === 'account' ? 'group' : originalScope;
-  const [segment] = React.useState(createSegment({ ...stepData, scope }));
+  const [segment] = React.useState(
+    createSegment({ ...stepData.recipient_filter, scope })
+  );
   const [visible, setVisible] = React.useState(false);
   const advancedOptions = from.filter(({ value }) => value !== 'owner');
   const selectedSender = from.find(({ value }) => value === stepData.sender_id);
   const selectedRecipient = toOptions.find(
     ({ value }) => value === stepData.recipient_id
   );
+
+  useEffect(() => {
+    if (selectedRecipient) {
+      const isCustom = selectedRecipient.value === customMatchedUsersValue;
+      const value = isCustom
+        ? {
+            operands: segment.filter.toObject.operands,
+            type: segment.filter.type,
+          }
+        : undefined;
+
+      onUpdate('recipient_filter')({ value });
+    }
+  }, [selectedRecipient]);
 
   const handleExpressionTreeUpdate = () => {
     onUpdate('recipient_filter')({
