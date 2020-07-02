@@ -42,12 +42,10 @@ export const EmailSenderRecipient = ({
   from,
   isEdit,
   onUpdate,
-  scope: originalScope,
   progress = false,
   stepData = {},
   to = false,
 }) => {
-  const scope = originalScope === 'account' ? 'group' : originalScope;
   const [segment] = React.useState(
     createSegment({ ...stepData.recipient_filter })
   );
