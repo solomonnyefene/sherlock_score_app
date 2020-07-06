@@ -1,3 +1,5 @@
+require_relative '../../../lib/redlock/lock_manager'
+
 module Targets
   # Public: Manage the process of sending a message as an email.
   #
@@ -35,8 +37,21 @@ module Targets
     end
 
     def send_message
-      return client.send_email(message) if target.detail['action'] == 'send'
-      client.create_draft(message)
+      redlock_client = ::Redlock::LockManager.client
+
+      # Lock sending an email to user for 1 hr
+      email_lock = redlock_client.lock("#{alert.id}-#{message['to']}", 3600000)
+      begin 
+        if email_lock
+          return client.send_email(message) if target.detail['action'] == 'send'
+          client.create_draft(message)
+        else
+          Rails.logger.debug("Repeat email attempted for user #{user.id}")
+        end
+      rescue StandardError => error
+        redlock_client.unlock(email_lock)
+        raise error
+      end
     end
 
     def track_events
@@ -49,8 +64,11 @@ module Targets
       message['tracking_id']
     end
 
+    def user
+      @user ||= User.find_by(email: message['from'])
+    end
+
     def tokens
-      user = User.find_by(email: message['from'])
       connection =
         user.connection_authorizations.where(integration: 'google-oauth2').first
       connection.credentials.slice('access_token', 'refresh_token').symbolize_keys

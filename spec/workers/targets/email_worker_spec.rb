@@ -47,6 +47,7 @@ RSpec.describe Targets::EmailWorker, type: :integration do
   end
   let(:user) { create :user, :registered, email: message['from'] }
   let(:worker) { described_class.new }
+  let(:redlock) { double(Redlock::Client) }
 
   before do
     Timecop.freeze
@@ -58,11 +59,19 @@ RSpec.describe Targets::EmailWorker, type: :integration do
 
   describe '#perform' do
     before do
+      allow(Redlock::LockManager).to receive(:client).and_return(redlock)
+      redlock_resource = "#{alert.id}-#{message['to']}"
+      allow(redlock).to receive(:lock).with(redlock_resource, 3600000).and_return({:validity=>3563998, :resource=> redlock_resource, :value=>"foobar"}, false)
       worker.perform(alert.id, message)
     end
 
     it 'sends the email via Gmail' do
       expect(gmail_instance).to have_received(:send_email).with(message)
+    end
+
+    it 'sends the email only once' do
+      worker.perform(alert.id, message)
+      expect(gmail_instance).to have_received(:send_email).with(message).once
     end
 
     it 'updates Alert#delivered_at' do
