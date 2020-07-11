@@ -12,7 +12,10 @@ module Connections
         "Sherlock_#{score_name}_Adoption_Recent" =>
           percentage(subject['adoption_rate_recent']),
         "Sherlock_#{score_name}_Adoption_Ever" =>
-          percentage(subject['adoption_rate_overall'])
+          percentage(subject['adoption_rate_overall']),
+        "Sherlock_#{score_name}_Frequency" => subject['frequency'].to_i,
+        "Sherlock_#{score_name}_ActiveUsers" => subject['active_users'].to_i,
+        "Sherlock_#{score_name}_TotalUsers" => subject['total_users'].to_i
       }
     end
 

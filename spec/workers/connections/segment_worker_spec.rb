@@ -72,6 +72,9 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_Score' => 31.3,
               'Sherlock_AllUsers_LastActive' => '2019-01-19',
               'Sherlock_AllUsers_Activation' => 30.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
               'Sherlock_AllUsers_Adoption_Recent' => 25.0,
               'Sherlock_AllUsers_Adoption_Ever' => 75.0,
               'email' => 'foo@bar.com'
@@ -87,7 +90,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '',
               'Sherlock_AllUsers_Activation' => 0.0,
               'Sherlock_AllUsers_Adoption_Recent' => 0.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 0.0
+              'Sherlock_AllUsers_Adoption_Ever' => 0.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             },
             context: { active: false }
           },
@@ -100,7 +106,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '',
               'Sherlock_AllUsers_Activation' => 0.0,
               'Sherlock_AllUsers_Adoption_Recent' => 0.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 0.0
+              'Sherlock_AllUsers_Adoption_Ever' => 0.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             },
             context: { active: false }
           },
@@ -113,7 +122,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '',
               'Sherlock_AllUsers_Activation' => 0.0,
               'Sherlock_AllUsers_Adoption_Recent' => 0.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 0.0
+              'Sherlock_AllUsers_Adoption_Ever' => 0.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             },
             context: { active: false }
           }
@@ -132,7 +144,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '2019-01-19',
               'Sherlock_AllUsers_Activation' => 30.0,
               'Sherlock_AllUsers_Adoption_Recent' => 25.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 75.0
+              'Sherlock_AllUsers_Adoption_Ever' => 75.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             }
           },
           {
@@ -145,7 +160,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '2019-01-19',
               'Sherlock_AllUsers_Activation' => 30.0,
               'Sherlock_AllUsers_Adoption_Recent' => 25.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 75.0
+              'Sherlock_AllUsers_Adoption_Ever' => 75.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             }
           },
           {
@@ -158,7 +176,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '2019-01-19',
               'Sherlock_AllUsers_Activation' => 30.0,
               'Sherlock_AllUsers_Adoption_Recent' => 25.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 75.0
+              'Sherlock_AllUsers_Adoption_Ever' => 75.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             }
           },
           {
@@ -171,7 +192,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '',
               'Sherlock_AllUsers_Activation' => 0.0,
               'Sherlock_AllUsers_Adoption_Recent' => 0.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 0.0
+              'Sherlock_AllUsers_Adoption_Ever' => 0.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             }
           },
           {
@@ -184,7 +208,10 @@ RSpec.describe Connections::SegmentWorker do
               'Sherlock_AllUsers_LastActive' => '',
               'Sherlock_AllUsers_Activation' => 0.0,
               'Sherlock_AllUsers_Adoption_Recent' => 0.0,
-              'Sherlock_AllUsers_Adoption_Ever' => 0.0
+              'Sherlock_AllUsers_Adoption_Ever' => 0.0,
+              "Sherlock_AllUsers_ActiveUsers" => 0,
+              "Sherlock_AllUsers_TotalUsers" => 0,
+              "Sherlock_AllUsers_Frequency" => 0,
             }
           }
         ]

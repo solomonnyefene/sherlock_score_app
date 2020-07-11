@@ -143,6 +143,7 @@ module Connections
             profile_id: score.id,
             profile_only: true,
             score_changed: changes_only,
+            lookback: score.lookback,
             include: {
               activation_rate: true,
               adoption_rate_overall: true,
@@ -156,7 +157,8 @@ module Connections
               score_last_period: true,
               score_yesterday: true,
               segments: true,
-              tracking_id: true
+              tracking_id: true,
+              frequency: true
             }
           ).all
       end
@@ -212,17 +214,39 @@ module Connections
         end
       end
 
+      def enrich_groups_with_frequency(groups)
+        groups.map do |group|
+          frequency_change = @query.frequency_change(
+            group_id: group['id'],
+            profile_id: score.id,
+            lookback: score.lookback
+          ).first || {}
+
+          group.merge('frequency' => frequency_change['days_active'])
+        end
+      end
+
+      # The users query returns stringified frequency fraction (e.g.; 7/7)
+      # so we must narrow it down to only the numerator to be inline with groups.
+      def reformat_frequency(users)
+        users.map do |user|
+          user.merge('frequency' => user['frequency'].split('/')[0])
+        end
+      end
+
       def shared_params(connection)
         {
           connection_authorization_id: connection.connection_authorization_id,
-          groups: enrich_with_segment_names(parse_user_tracking_ids(all_groups)),
+          groups: enrich_groups_with_frequency(enrich_with_segment_names(parse_user_tracking_ids(all_groups))),
           score_id: score_id,
           score_name: score.name,
           users:
-            enrich_with_segment_names(
-              # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
-              #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
-              all_users
+            reformat_frequency(
+              enrich_with_segment_names(
+                # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
+                #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
+                all_users
+              )
             )
         }
       end
