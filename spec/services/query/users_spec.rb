@@ -2614,4 +2614,58 @@ RSpec.describe Query::Users do
 
     it { should eq [{ id: other_user.id }] }
   end
+
+  describe '#custom filter' do
+    let!(:score) { create(:score, product: product, id: profile.id) }
+    let!(:user1) do
+      fixtures
+        .user('123', 1)
+        .traits(city: 'San Francisco', email: 'foo2@bar.com')
+        .profiles(profile)
+    end
+    let!(:user2) do
+      fixtures
+        .user('456', 2)
+        .profiles(profile)
+        .traits(city: 'Marin', email: 'foo3@bar.com')
+
+    end
+    let!(:user3) do
+      fixtures
+        .user('789', 3)
+        .traits(city: 'San Diego', email: 'foo1@bar.com')
+        .profiles(profile)
+    end
+    let(:product) { create(:product) }
+
+    subject do
+      factory.users(
+        desc: false,
+        profile_id: profile.id,
+        include: {
+          id: true,
+          email: true,
+        },
+        custom_filter: {
+          operands: [
+            {
+              comparison_mode: "contains",
+              comparison_string: "san",
+              negate: false,
+              property: "city",
+              type: "property"
+            },
+          ],
+          type: 'or'
+        }
+      ).map(&:symbolize_keys)
+    end
+
+    it do
+      should eq [
+        { id: user1.id, email: 'foo2@bar.com' },
+        { id: user3.id, email: 'foo1@bar.com' }
+      ]
+    end
+  end
 end

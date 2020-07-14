@@ -858,6 +858,7 @@ module Query
 
     def contact_email_target
       return :first_seen if @options[:include][:contact_email].to_sym == :first_created
+      return :email if @options[:include][:contact_email].to_sym == :custom
       @options[:include][:contact_email]
     end
 
@@ -873,12 +874,13 @@ module Query
           include: {
             email: true,
             group_id: true,
-            contact_email_target.to_sym => true
+            contact_email_target.to_sym => true,
           },
           order_by: contact_email_target,
           profile_id: @options[:profile_id],
           profile_only: @options[:profile_only],
-          timezone: @options[:timezone]
+          timezone: @options[:timezone],
+          custom_filter: @options[:contact_email_filter]
         )
 
       @args.concat(users.args)

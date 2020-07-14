@@ -66,12 +66,14 @@ module Alerts
       # find that spot and inject if (xxx === custom) run custom query w/ recipient_filter...
       include_attributes[:contact_email] = recipient_id if email?
 
+      attributes = {
+        group_id: ids,
+        include: include_attributes,
+        traits: customer_traits(:group)
+      }
+      attributes[:contact_email_filter] = recipient_filter if recipient_id == 'custom'
       query.groups(
-        common_attributes.merge(
-          group_id: ids,
-          include: include_attributes,
-          traits: customer_traits(:group)
-        )
+        common_attributes.merge(attributes)
       )
     end
 
@@ -154,6 +156,10 @@ module Alerts
 
     def recipient_id
       target.detail['recipient_id']
+    end
+
+    def recipient_filter
+      target.detail['recipient_filter']
     end
 
     def traits

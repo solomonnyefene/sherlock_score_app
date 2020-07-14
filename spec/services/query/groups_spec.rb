@@ -3183,6 +3183,54 @@ RSpec.describe Query::Groups do
   end
 
   describe 'contact_email' do
+    describe 'by custom filter' do
+      let!(:high_score_user) do
+        fixtures
+          .user(1)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'hawaiian@example.com', city: 'Honolulu')
+      end
+      let!(:low_score_user) do
+        fixtures
+          .user(2)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'candian@example.com', city: 'Toronto')
+      end
+      let!(:low_score_user) do
+        fixtures
+          .user(3)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'californian@example.com', city: 'San Diego')
+      end
+      let(:group) { fixtures.group('test') }
+
+      subject do
+        factory.groups(
+          group_id: group.id,
+          profile_id: profile.id,
+          include: {
+            contact_email: :custom
+          },
+          contact_email_filter: {
+            operands: [
+              {
+                comparison_mode: "contains",
+                comparison_string: "san",
+                negate: false,
+                property: "city",
+                type: "property"
+              },
+            ],
+            type: 'or'
+          }
+        ).map(&:symbolize_keys).first[:contact_email]
+      end
+
+      it { should eq 'californian@example.com' }
+    end
     describe 'by highest score' do
       let!(:high_score_user) do
         fixtures

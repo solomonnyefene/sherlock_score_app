@@ -188,5 +188,77 @@ RSpec.describe Alerts::Query do
         end
       end
     end
+
+    describe 'with a custom filter' do
+      let!(:target) do
+        create :target,
+               alert: alert,
+               detail: {
+                  recipient_id: :custom,
+                  sender_id: user.id,
+                  subject: 'Example Email',
+                  recipient_filter: {
+                    operands: [
+                      {
+                        comparison_mode: "contains",
+                        comparison_string: "el",
+                        negate: false,
+                        property: "city",
+                        type: "property"
+                      },
+                      {
+                        comparison_mode: "greater_than",
+                        comparison_string: 1,
+                        negate: false,
+                        score_id: 1,
+                        type: "score"
+                      }
+                    ],
+                    type: 'and'
+                  }
+               },
+               name: :email
+      end
+      let!(:score_user_1) do
+        fixtures
+          .user('score', 1)
+          .calculations(profile, score: 0.5)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'score1@example.com', city: 'El Aaiún')
+      end
+      let!(:score_user_2) do
+        fixtures
+          .user('score', 2)
+          .calculations(profile, score: 1.5)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'score2@example.com', city: 'Atlantis')
+      end
+      let!(:score_user_3) do
+        fixtures
+          .user('score', 3)
+          .calculations(profile, score: 1.5)
+          .group(group)
+          .profiles(profile)
+          .traits(email: 'score3@example.com', city: 'El Dorado')
+      end
+      let!(:user) { create :user, :registered }
+      let(:group) { fixtures.group('test') }
+      let(:scope) { 'account' }
+      let(:subject_ids) { [group.id] }
+
+      it 'fetches the correct recipient email address' do
+        is_expected.to match(array_including(hash_including(contact_email: 'score3@example.com')))
+      end
+
+      describe 'when an email has been sent' do
+        let!(:email_sent) { score_user_3.events_all_time("sherlock_email_sent:#{alert.id}" => 1) }
+
+        it 'does not send another email' do
+          should eq []
+        end
+      end
+    end
   end
 end

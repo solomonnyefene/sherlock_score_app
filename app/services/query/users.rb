@@ -133,6 +133,8 @@ module Query
         segmentation_trait_id: nil,
         segmentation_trait_value_id: nil,
         segmentation_limit: 9,
+        
+        custom_filter: nil,
 
         # Fields to include in the output
         include: {
@@ -512,6 +514,18 @@ module Query
         where << "(#{clauses.join(' OR ')})"
       end
 
+      if @options[:custom_filter] 
+        filter_tree = custom_filter
+
+        @args.concat(filter_tree.args)
+
+        # Simplest way to get the custom filter to work
+        # most likely not the most effecient...
+        # might be better to add this as a join
+        # or possibly use the filter tree only 
+        where << "users.id IN (#{filter_tree.sql})"
+      end
+
       where << 'score_change != 0' if @options[:score_changed]
       where << where_steps_include if @options[:steps_include]&.any?
       where << where_steps_exclude if @options[:steps_exclude]&.any?
@@ -682,6 +696,15 @@ module Query
 
     def first_seen
       "#{tenure('created_at_trait.value')} AS first_seen"
+    end
+
+    def custom_filter
+      ::FilterTree::Filter.from_type(
+        scope: 'user',
+        timezone: @timezone,
+        profile_id: @options[:profile_id],
+        **@options[:custom_filter].deep_symbolize_keys,
+      )
     end
 
     def frequency
