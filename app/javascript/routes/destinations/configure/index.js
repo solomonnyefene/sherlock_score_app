@@ -261,7 +261,7 @@ const WriteKeyEdit = ({ id, writeKey: value = '' }) => {
             Learn more{' '}
             <a
               className="text-blue-600"
-              href="https://docs.segment.com/https://app.intercom.com/a/apps/td3tta5m/articles/articles/3973376/show"
+              href="https://segment.com/docs/connections/find-writekey/"
             >
               here
             </a>

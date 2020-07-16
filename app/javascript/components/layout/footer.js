@@ -26,9 +26,7 @@ const Footer = () => (
     <div className={styles.column}>
       <ul>
         <li>
-          <a href="https://www.spacepencil.com">
-            Space Pencil Inc. &copy; 2018
-          </a>
+            Baker Street Studios Inc. &copy; 2020
         </li>
         <li>
           <a href="mailto:support@sherlockscore.com">Contact</a>
