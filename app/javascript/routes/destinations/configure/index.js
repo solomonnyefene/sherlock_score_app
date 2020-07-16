@@ -261,6 +261,7 @@ const WriteKeyEdit = ({ id, writeKey: value = '' }) => {
             Learn more{' '}
             <a
               className="text-blue-600"
+              target="_blank"
               href="https://segment.com/docs/connections/find-writekey/"
             >
               here
