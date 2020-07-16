@@ -883,6 +883,9 @@ module Query
           custom_filter: @options[:contact_email_filter]
         )
 
+      # @TODO chris
+      # allow for multiple users to be selected
+      # update the consuming code to take more than one person
       @args.concat(users.args)
       %[LEFT JOIN (
           SELECT
