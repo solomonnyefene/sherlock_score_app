@@ -32,7 +32,12 @@ module Targets
     def perform(alert_id, message)
       self.target = Target.where(alert_id: alert_id).first
       self.message = message
-      create_task
+      case target.details['action']
+      when 'timeline_event'
+        create_timeline_event
+      else
+        create_task
+      end
     end
 
     private
@@ -49,6 +54,13 @@ module Targets
 
     def create_task
       result = api.create_engagement_note(**message.symbolize_keys)
+      return unless result['status'] == 'error'
+      error = Raven::Event.from_message(result['message'])
+      Raven.send_event(error)
+    end
+
+    def create_timeline_event
+      result = api.create_timeline_event(**message.symbolize_keys)
       return unless result['status'] == 'error'
       error = Raven::Event.from_message(result['message'])
       Raven.send_event(error)

@@ -27,6 +27,7 @@ class TasksController < ApplicationController
       'select-intercom-traits' => RefreshSelectIntercomTraitsWorker,
       'received-data' => Tracking::ReceivedDataWorker,
       'refresh-alerts' => RefreshAllAlertsWorker,
+      'refresh-select-alerts' => RefreshSelectAlertsWorker,
       'refresh-connections' => RefreshAllConnectionsWorker,
       'refresh-select-connections' => RefreshSelectConnectionsWorker,
       'refresh-scores' => RefreshAllScoresWorker,

@@ -1,4 +1,6 @@
 module Alerts
+  NO_VALUE = '_no value found_'.freeze
+
   # Public: Convert objects into a format expected by the Hubspot
   #         engagement API.
   class HubspotTaskFormatter
@@ -22,11 +24,18 @@ module Alerts
       return [] if subjects.empty?
 
       subjects.map do |subject|
-        {
-          description: description,
-          hubspot_owner_id: subject[:hubspot_owner_id],
-          title: title
-        }.merge(hubspot_id(subject[:hubspot_id]))
+        case action
+        when "timeline_event"
+          format_timeline_event(subject)
+        when "task"
+          format_task(subject)
+        # Before the HubSpot target supported an action field, it
+        # was assumed that it was an action of the type task.
+        # We must default to task when no action field is defined since
+        # a migration was not executed.
+        else
+          format_task(subject)
+        end
       end
     end
 
@@ -35,6 +44,33 @@ module Alerts
     attr_accessor :alert
 
     delegate :target, to: :alert
+
+    def format_timeline_event(subject)
+      msg = {
+        eventTypeId: "1005390",
+        objectId: subject[:hubspot_id],
+        actionName: alert.name,
+        extraData: timeline_event_traits(subject)
+      }
+
+      if alert.scope === 'account'
+        msg['subjectName'] = subject[:group_name] || subject[:display_name]
+        msg['subjectLink'] = subject[:group_url]
+      else
+        msg['subjectName'] = subject[:display_name]
+        msg['subjectLink'] = subject[:url]
+      end
+
+      msg
+    end
+
+    def format_task(subject)
+      {
+        description: description,
+        hubspot_owner_id: subject[:hubspot_owner_id],
+        title: title,
+      }.merge(hubspot_id(subject[:hubspot_id]))
+    end
 
     def hubspot_id(id)
       {
@@ -53,5 +89,93 @@ module Alerts
     def title
       target.detail['title']
     end
+
+    def action
+      target.detail['action']
+    end
+
+    def timeline_event_traits(subject)
+      lines = display_traits.map do |trait|
+        case trait
+        when 'score'
+          ["User score", "#{score_summary(subject)}"]
+        when 'activation_rate'
+          ["Activation", " #{percentage(subject[:activation_rate])}"]
+        when 'email'
+          next unless subject[:email]
+          ["Email address", " #{subject[:email]}"]
+        when 'group_name'
+          next unless subject[:group_name]
+          ["Account name", " #{subject_group_link(subject)}"]
+        when 'adoption_rate_recent'
+          ["Adoption rate (recent)", " #{percentage(subject[:adoption_rate_recent])}"]
+        when 'adoption_rate_overall'
+          ["Adoption rate (overall)", " #{percentage(subject[:adoption_rate_overall])}"]
+        when 'segments'
+          next unless alert.score
+          segments = alert.score.segments.where(id: subject[:segments].to_s.split(','))
+          next unless segments.present?
+          ["Segments", " #{segments.map(&:name).join(', ')}"]
+        when 'first_seen'
+          ["Tenure", " #{tenure(subject[:first_seen])}"]
+        when 'last_seen'
+          ["Last active", " #{days_ago(subject[:last_seen])}"]
+        when /^user_trait_(\d+)$/
+          name = user_traits[Regexp.last_match(1).to_i] || ''
+          field = "user_trait_#{Regexp.last_match(1)}".to_sym
+          ["#{name.capitalize}", " #{subject[field] || NO_VALUE}"]
+        else
+          raise NotImplementedError, "can't format trait: #{trait}"
+        end
+      end
+
+      lines.compact.to_h
+    end
+
+    def display_traits
+      alert.display_traits || alert.default_display_traits
+    end
+
+    def score_summary(subject)
+      "#{score(subject[:score])} #{score_change(subject[:score_change])}"
+    end
+
+    def score_change(value)
+      "(#{value.to_f >= 0.0 ? '⬆︎' : '⬇︎'}#{score(value.to_f.abs)} vs #{alert.score.lookback}d ago)"
+    end
+
+    def score(value)
+      (value.to_f * 100).round(1)
+    end
+
+    def percentage(value)
+      "#{(value.to_f * 100).round}%"
+    end
+
+    def tenure(first_seen)
+      if first_seen.nil?
+        NO_VALUE
+      else
+        distance_of_time_in_words_to_now(Time.at(first_seen / 1000))
+      end
+    end
+
+    def days_ago(days_ago)
+      if days_ago.nil?
+        NO_VALUE
+      elsif days_ago == 0
+        'today'
+      else
+        date = days_ago.is_a?(Integer) ? days_ago.days.ago : days_ago
+        "#{distance_of_time_in_words_to_now(date)} ago"
+      end
+    end
+
+    def subject_group_link(subject)
+      return NO_VALUE unless subject[:group_url]
+
+      "<#{subject[:group_url]}|#{subject[:group_name] || subject[:display_name]}>"
+    end
+
   end
 end

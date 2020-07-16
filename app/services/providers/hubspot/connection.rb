@@ -10,6 +10,10 @@ module Providers
     #         so a 3rd party library with coverage for the whole
     #         API seems overkill for our purpose.
     class Connection
+      # The App ID of the Sherlock integration.
+      # https://app.hubspot.com/developer/5915864/application/198375
+      APP_ID = '198375'.freeze
+
       def initialize(access_token:, expires_at: nil, refresh_token:)
         self.access_token = access_token
         self.expires_at = expires_at
@@ -119,6 +123,15 @@ module Providers
                  subject: title,
                }
              }).body
+      end
+
+      # Public: Create or update a timeline event for an object.
+      #
+      #         https://legacydocs.hubspot.com/docs/methods/timeline/create-or-update-event
+      #
+      # Returns a Hash representing the API response
+      def create_or_update_timeline_event(event)
+        post("integrations/v1/#{APP_ID}/timeline/event", event).body
       end
 
       # Public: Create a property group in Hubspot.

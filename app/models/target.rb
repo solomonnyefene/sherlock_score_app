@@ -16,6 +16,10 @@ class Target < ApplicationRecord
     name&.to_sym == :slack
   end
 
+  def hubspot?
+    name&.to_sym == :hubspot
+  end
+
   private
 
   def valid_authorization
