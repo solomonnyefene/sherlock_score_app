@@ -32,7 +32,7 @@ module Targets
     def perform(alert_id, message)
       self.target = Target.where(alert_id: alert_id).first
       self.message = message
-      case target.detail['action']
+      case target.detail['key']
       when 'timeline_event'
         create_timeline_event
       else
