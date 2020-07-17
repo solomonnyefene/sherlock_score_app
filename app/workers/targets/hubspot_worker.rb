@@ -60,7 +60,7 @@ module Targets
     end
 
     def create_timeline_event
-      result = api.create_timeline_event(**message.symbolize_keys)
+      result = api.create_or_update_timeline_event(**message.symbolize_keys)
       return unless result['status'] == 'error'
       error = Raven::Event.from_message(result['message'])
       Raven.send_event(error)
