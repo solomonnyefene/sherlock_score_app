@@ -1,3 +1,4 @@
+# https://github.com/ignitionworks/draftjs_exporter
 require 'draftjs_exporter/entities/link'
 
 # Public: Responsible for handling transformations of the WYSIWYG fields
@@ -10,6 +11,9 @@ class WysiwygFormatter
           c[:blocks].each do |block|
             if block[:inlineStyleRanges].first == ''
               block[:inlineStyleRanges] = []
+            end
+            if block[:text] == '' && block[:depth] == 0
+              block[:type] = 'line-break'
             end
             block[:entityRanges] = [] if block[:entityRanges]&.first == ''
           end
@@ -63,7 +67,8 @@ class WysiwygFormatter
         'unordered-list-item' => {
           element: 'li', wrapper: ['ul', { className: 'list-disc' }]
         },
-        'unstyled' => { element: 'div' }
+        'unstyled' => { element: 'div' },
+        'line-break' => { element: 'br' },
       },
       style_map: {
         'BOLD' => { fontWeight: 'bold' },
