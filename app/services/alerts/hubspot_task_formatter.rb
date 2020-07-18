@@ -91,7 +91,7 @@ module Alerts
     end
 
     def action
-      target.detail['action']
+      target.detail['key']
     end
 
     def timeline_event_traits(subject)
