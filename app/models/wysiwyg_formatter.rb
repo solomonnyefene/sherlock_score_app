@@ -38,12 +38,22 @@ class WysiwygFormatter
   end
 
   def content_with_params
-    return content_as_html if params.keys.length.zero?
-    @content_with_params = content_as_html
-    params.each do |key, value|
-      @content_with_params.sub!("{{#{key}}}", value || '')
+    @content_with_params = content_as_html 
+    templates = @content_with_params.scan(/\{\{(.*?)\}\}/)
+    templates.each do |t|
+      template = t[0]
+      key, fallback = process_raw_template(template)
+      value = params[key] || params[key.to_sym]
+      if (value || fallback || params.keys.length > 0)
+        @content_with_params.sub!("{{#{template}}}", value || fallback || '')
+      end
     end
     @content_with_params
+  end
+
+  def process_raw_template(template)
+    split_data = template.split('|')
+    split_data.map { |s| s.strip }
   end
 
   def formatter

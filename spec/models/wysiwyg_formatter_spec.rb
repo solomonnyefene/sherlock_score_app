@@ -64,7 +64,7 @@ RSpec.describe WysiwygFormatter do
         },
         {
           'key' => '24o0b',
-          'text' => 'Hi {{name}}, welcome to Sherlock.',
+          'text' => 'Hi {{prefix}}{{firstName}} {{ lastName | friend }}, welcome to {{company | Sherlock}}.',
           'type' => 'unstyled',
           'depth' => 0,
           'inlineStyleRanges' => [],
@@ -87,13 +87,13 @@ RSpec.describe WysiwygFormatter do
     }
   end
   let(:instance) { described_class.new(content, params) }
-  let(:params) { { name: 'Sally' } }
+  let(:params) { { firstName: 'Sally', lastName: 'Smith' } }
 
   describe '#to_html' do
     subject { instance.to_html }
 
     it 'returns HTML' do
-      is_expected.to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Sally, welcome to Sherlock.</div>)
+      is_expected.to eq %(<div>This is a <span style="font-weight: bold;">bold</span>, <span style="text-decoration: underline;">underlined</span>, <span style="font-style: italic;">italic</span>.</div><div>\n<a href="https://google.com/" class="text-sherlockBlue underline">Linked</a></div><ul class="list-disc">\n<li>List</li>\n<li>Two</li>\n</ul><ol class="list-decimal">\n<li>Ordered</li>\n<li>And</li>\n</ol><div>Hi Sally Smith, welcome to Sherlock.</div>)
     end
   end
 end
