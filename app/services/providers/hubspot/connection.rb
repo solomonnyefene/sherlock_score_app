@@ -131,7 +131,7 @@ module Providers
       #
       # Returns a Hash representing the API response
       def create_or_update_timeline_event(event)
-        post("integrations/v1/#{APP_ID}/timeline/event", event).body
+        put("integrations/v1/#{APP_ID}/timeline/event", event).body
       end
 
       # Public: Create a property group in Hubspot.
@@ -319,7 +319,7 @@ module Providers
 
       attr_accessor :access_token, :expires_at, :refresh_token
 
-      delegate :get, :post, to: :client
+      delegate :get, :post, :put, to: :client
 
       def client
         @client ||= begin
