@@ -48,6 +48,7 @@ module Alerts
     def format_timeline_event(subject)
       msg = {
         eventTypeId: "1005390",
+        email: subject[:email],
         objectId: subject[:hubspot_id],
         actionName: alert.name,
         extraData: timeline_event_traits(subject)
