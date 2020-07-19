@@ -47,7 +47,7 @@ module Alerts
 
     def format_timeline_event(subject)
       msg = {
-        id: subject[:id] + "-" + Time.now.to_i.to_s,
+        id: subject[:id].to_s + "-" + Time.now.to_i.to_s,
         eventTypeId: "1005390",
         email: subject[:email],
         objectId: subject[:hubspot_id],
