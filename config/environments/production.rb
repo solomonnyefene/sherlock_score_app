@@ -51,6 +51,14 @@ Rails.application.configure do
   # when problems arise.
   config.log_level = :debug
 
+  # Enable lograge
+  # https://github.com/roidrage/lograge
+  config.lograge.enabled = true
+
+  # Ignore logs for the Intercom widget endpoint as they send us
+  # the entire conversation as a payload. It bloats our logs.
+  config.lograge.ignore_actions = ['StartsController#create']
+
   # Prepend all log lines with the following tags.
   config.log_tags = [:request_id]
 

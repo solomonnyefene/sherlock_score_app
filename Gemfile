@@ -39,6 +39,7 @@ gem 'iso8601'
 gem 'jb'
 gem 'jquery-rails'
 gem 'jwt', "~> 2.2"
+gem "lograge"
 gem 'mail', '~> 2.7'
 gem 'oauth2'
 gem 'oj'
