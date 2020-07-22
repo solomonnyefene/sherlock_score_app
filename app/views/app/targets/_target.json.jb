@@ -1,6 +1,7 @@
 Rails.cache.fetch [target] do
   {
     connection_authorization_id: target.connection_authorization_id,
+    connection_authorization_scopes: target.connection_authorization.scopes,
     detail: target.detail,
     name: target.name
   }

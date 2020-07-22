@@ -1,0 +1,31 @@
+@import "../../../../../lib/ui_common/score_theme.module.scss";
+
+.sections {
+  display: flex;
+  justify-content: space-between;
+  height: 100%;
+  margin: -32px;
+
+  > div {
+    padding: 32px;
+
+    &:first-child {
+      flex: 0 1 60%;
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 1px;
+        border-right: 1px solid #dddddd;
+      }
+    }
+
+    &:last-child {
+      flex: 0 1 40%;
+    }
+  }
+}

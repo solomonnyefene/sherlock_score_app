@@ -6,6 +6,7 @@ class Gatekeeper
     auth0
     emails
     workflows
+    workflows_beta
     slow_queries
     stories
   ].freeze

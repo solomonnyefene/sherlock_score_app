@@ -1,0 +1,15 @@
+@import "../../../../lib/ui_common/score_theme.module.scss";
+
+.container {
+  display: flex;
+  margin: 30px;
+}
+
+.sidebar {
+  flex: 1;
+  padding-right: 30px;
+}
+
+.steps {
+  flex: 3;
+}

@@ -20,6 +20,13 @@ module Providers
         self.refresh_token = refresh_token
       end
 
+      def get_credential_info
+        refresh_access_token!
+        res = get('/oauth/v1/access-tokens/' + access_token)
+        raise "failed to get credential info: #{res.status}" if res.status != 200
+        res.body
+      end
+
       # Public: Create a company property in Hubspot
       #
       #         A property is a field that is associated with a company

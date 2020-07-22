@@ -52,6 +52,22 @@ class ConnectionAuthorization < ApplicationRecord
     )
   end
 
+  def hubspot_api
+    @hubspot_api ||= Providers::Hubspot::Connection.new(
+      credentials.symbolize_keys
+    )
+  end
+
+  # Return the scopes permitted for this set of credentials.
+  def scopes
+    case integration
+    when "hubspot"
+      hubspot_api.get_credential_info['scopes']
+    else
+      []
+    end
+  end
+
   private
 
   def google_auth_unique
