@@ -99,6 +99,7 @@ export default ({ id, history, location }) => {
           isEdit={location.pathname.match(/edit/)}
           saveAction={mutate}
           action={action}
+          connections={connections}
         />
       </Suspense>
     )
