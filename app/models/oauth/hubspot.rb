@@ -14,7 +14,8 @@ module Oauth
         credentials: {
           access_token: auth['credentials']['token'],
           expires_at: auth['credentials']['expires_at'],
-          refresh_token: auth['credentials']['refresh_token']
+          refresh_token: auth['credentials']['refresh_token'],
+          user_id: user.id
         },
         metadata: auth['extra']
       )
