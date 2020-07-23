@@ -40,8 +40,7 @@ module Oauth
     def salesforce_connection_authorization
       ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        integration: SALESFORCE_INTEGRATION,
-        user_id: @user.id
+        integration: SALESFORCE_INTEGRATION
       )
     end
   end

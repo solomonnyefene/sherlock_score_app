@@ -39,8 +39,7 @@ module Oauth
     def slack_connection_authorization
       ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        integration: SLACK_INTEGRATION,
-        user_id: @user.id
+        integration: SLACK_INTEGRATION
       )
     end
   end

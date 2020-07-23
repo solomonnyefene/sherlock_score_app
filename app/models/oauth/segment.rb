@@ -37,8 +37,7 @@ module Oauth
     def segment_connection_authorization
       ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        integration: SEGMENT_INTEGRATION,
-        user_id: @user.id
+        integration: SEGMENT_INTEGRATION
       )
     end
 

@@ -28,8 +28,7 @@ module Oauth
     def appcues_connection_authorization
       ConnectionAuthorization.find_or_initialize_by(
         product_id: @product.id,
-        integration: APPCUES_INTEGRATION,
-        user_id: @user.id
+        integration: APPCUES_INTEGRATION
       )
     end
   end

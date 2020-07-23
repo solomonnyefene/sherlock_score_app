@@ -3,8 +3,7 @@ module Oauth
     def connection_authorization
       @connection_authorization ||= ConnectionAuthorization.find_or_initialize_by(
         integration: :hubspot,
-        product_id: product.id,
-        user_id: user.id
+        product_id: product.id
       )
     end
 
