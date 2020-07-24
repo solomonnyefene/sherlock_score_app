@@ -6,13 +6,14 @@ import TraitsPreviewEdit from '../traits_preview_edit';
 import to from 'util/to'
 import map from 'lodash/map'
 import * as Triggers from 'features/actions-beta/components/show/trigger';
-
+import Button from 'components/button_with_icon';
 import api from 'api';
 import equal from 'deep-equal';
 import { previewPath } from '../../../../routes/helpers';
 
 export default class TimelineEvent extends React.Component {
   state = {
+    edit: false,
     isLoading: false,
     nonFirstLoad: undefined,
     formatted: {},
@@ -137,7 +138,7 @@ export default class TimelineEvent extends React.Component {
         target: {
           connection_authorization_id,
           detail: {
-            action: 'timeline_event',
+            key: 'timeline_event',
           },
           name: channel
         },
@@ -193,13 +194,40 @@ export default class TimelineEvent extends React.Component {
     return isEdit && isRealTime;
   }
 
+  handleButtonClick = () => {
+    const { edit } = this.state;
+
+    this.setState({ edit: !edit });
+  };
+
+  renderEditButton = () => {
+    const { edit } = this.state;
+
+    return this.props.isEdit ? (
+      <Button
+        style={{
+          marginTop: '12px',
+          fontSize: '12px',
+          padding: '10px',
+          minWidth: 'initial',
+          minHeight: 'initial'
+        }}
+        variant={edit ? 'primary' : 'grey'}
+        onClick={this.handleButtonClick}
+      >
+        {`${edit ? 'Save' : 'Edit'} fields`}
+      </Button>
+    ) : null;
+  };
+
+
 
   render() {
     const {
       isError,
       showPreview
     } = this.props
-    const { formatted, isLoading } = this.state
+    const { formatted, isLoading, edit } = this.state
 
     const displayTraits = this.getDisplayTraits()
     const scope = this.getScope()
@@ -239,23 +267,26 @@ export default class TimelineEvent extends React.Component {
                     paddingBottom: 16,
                   }}
                 >
-                  <p>User triggered Sherlock Action: New User</p>
+                  <p><a target="_blank" href={formatted.message.userLink || formatted.message.accountLink}>{ formatted.message.userName || formatted.message.accountName }</a> triggered Sherlock Action: { formatted.message.actionName }</p>
                 </div>
                 <div>
                   <div css={{ marginBottom: 16 }}>
                     <Icon icon={Icon.CHEVRON_DOWN} size={1} css={{ marginRight: 16, fontWeight: 300 }} />
                     Details
                   </div>
-                  <ul css={{ paddingLeft: 30}}>
-                    { map(formatted.message.extraData, (v, k) => (
-                      <li css={{ marginBottom: 16 }}><strong>{k}: </strong> {v}</li>
-                    )) }
-                  </ul>
-                  <TraitsPreviewEdit
-                    displayTraits={displayTraits}
-                    onChangeTraits={(traits) => this.handleTraitsUpdate(traits)}
-                    scope={scope}
-                  />
+                  {edit ? (
+                    <TraitsPreviewEdit
+                      displayTraits={displayTraits}
+                      onChangeTraits={(traits) => this.handleTraitsUpdate(traits)}
+                      scope={scope} />
+                  ) : (
+                    <ul css={{ paddingLeft: 30}}>
+                      { map(formatted.message.extraData.traits, (v, k) => (
+                        <li css={{ marginBottom: 16 }}><strong>{k}: </strong> {v}</li>
+                      )) }
+                    </ul>
+                  )}
+                  {this.renderEditButton()}
                 </div>
               </Content>
             </Container>

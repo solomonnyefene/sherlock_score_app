@@ -4,6 +4,8 @@ module Alerts
   # Public: Convert objects into a format expected by the Hubspot
   #         engagement API.
   class HubspotTaskFormatter
+    include ActionView::Helpers::DateHelper
+
     def initialize(alert)
       self.alert = alert
     end
@@ -48,19 +50,28 @@ module Alerts
     def format_timeline_event(subject)
       msg = {
         id: subject[:id].to_s + "-" + Time.now.to_i.to_s,
-        eventTypeId: "1005390",
-        email: subject[:email],
         objectId: subject[:hubspot_id],
         actionName: alert.name,
-        extraData: timeline_event_traits(subject)
+        extraData: {
+          traits: {}
+        }
       }
 
       if alert.scope === 'account'
-        msg['subjectName'] = subject[:group_name] || subject[:display_name]
-        msg['subjectLink'] = subject[:group_url]
+        msg['eventTypeId'] = '1005840'
+        msg['accountName'] = subject[:group_name] || subject[:display_name]
+        msg['accountLink'] = subject[:group_url]
+        msg['extraData'] = {
+          traits: timeline_event_account_traits(subject)
+        }
       else
-        msg['subjectName'] = subject[:display_name]
-        msg['subjectLink'] = subject[:url]
+        msg['eventTypeId'] = '1005841'
+        msg['email'] = subject[:email]
+        msg['userName'] = subject[:display_name]
+        msg['userLink'] = subject[:url]
+        msg['extraData'] = {
+          traits: timeline_event_user_traits(subject)
+        }
       end
 
       msg
@@ -96,36 +107,74 @@ module Alerts
       target.detail['key']
     end
 
-    def timeline_event_traits(subject)
+    def timeline_event_user_traits(subject)
       lines = display_traits.map do |trait|
         case trait
         when 'score'
-          ["User score", "#{score_summary(subject)}"]
+          ['User score', score_summary(subject)]
         when 'activation_rate'
-          ["Activation", " #{percentage(subject[:activation_rate])}"]
+          ['Activation', percentage(subject[:activation_rate])]
         when 'email'
           next unless subject[:email]
-          ["Email address", " #{subject[:email]}"]
+          ['Email address', subject[:email]]
         when 'group_name'
           next unless subject[:group_name]
-          ["Account name", " #{subject_group_link(subject)}"]
+          ['Account name', (subject[:group_name] || subject[:display_name])]
         when 'adoption_rate_recent'
-          ["Adoption rate (recent)", " #{percentage(subject[:adoption_rate_recent])}"]
+          ['Adoption rate (recent)', percentage(subject[:adoption_rate_recent])]
         when 'adoption_rate_overall'
-          ["Adoption rate (overall)", " #{percentage(subject[:adoption_rate_overall])}"]
+          ['Adoption rate (overall)', percentage(subject[:adoption_rate_overall])]
         when 'segments'
           next unless alert.score
           segments = alert.score.segments.where(id: subject[:segments].to_s.split(','))
           next unless segments.present?
-          ["Segments", " #{segments.map(&:name).join(', ')}"]
+          ['Segments', segments.map(&:name).join(', ')]
         when 'first_seen'
-          ["Tenure", " #{tenure(subject[:first_seen])}"]
+          ['Tenure', tenure(subject[:first_seen])]
         when 'last_seen'
-          ["Last active", " #{days_ago(subject[:last_seen])}"]
+          ['Last active', days_ago(subject[:last_seen])]
         when /^user_trait_(\d+)$/
           name = user_traits[Regexp.last_match(1).to_i] || ''
           field = "user_trait_#{Regexp.last_match(1)}".to_sym
-          ["#{name.capitalize}", " #{subject[field] || NO_VALUE}"]
+          [name.capitalize, (subject[field] || NO_VALUE)]
+        else
+          raise NotImplementedError, "can't format trait: #{trait}"
+        end
+      end
+
+      lines.compact.to_h
+    end
+
+    def timeline_event_account_traits(subject)
+      lines = display_traits.map do |trait|
+        case trait
+        when 'score'
+          ['Account score', score_summary(subject)]
+        when 'activation_rate'
+          ['Activation', percentage(subject[:activation_rate])]
+        when 'active_users'
+          ['Active users', subject[:active_users]]
+        when 'total_users'
+          ['Total users', subject[:total_users]]
+        when 'adoption_rate_recent'
+          ['Adoption rate (recent)', percentage(subject[:adoption_rate_recent])]
+        when 'adoption_rate_overall'
+          ['Adoption rate (overall)', percentage(subject[:adoption_rate_overall])]
+        when 'active_user_percentage'
+          ['Active user percentage', percentage(subject[:active_user_percentage])]
+        when 'segments'
+          next unless @alert.score
+          segments = @alert.score.segments.where(id: subject[:segments].to_s.split(','))
+          next unless segments.present?
+          ['Segments', segments.map(&:name).join(', ')]
+        when 'first_seen'
+          ['Tenure', tenure(subject[:first_seen])]
+        when 'last_seen'
+          ['Last active', days_ago(subject[:last_seen])]
+        when /^group_trait_(\d+)$/
+          name = group_traits[Regexp.last_match(1).to_i] || ''
+          field = "group_trait_#{Regexp.last_match(1)}".to_sym
+          [name.capitalize, (subject[field] || NO_VALUE)]
         else
           raise NotImplementedError, "can't format trait: #{trait}"
         end
@@ -172,12 +221,5 @@ module Alerts
         "#{distance_of_time_in_words_to_now(date)} ago"
       end
     end
-
-    def subject_group_link(subject)
-      return NO_VALUE unless subject[:group_url]
-
-      "<#{subject[:group_url]}|#{subject[:group_name] || subject[:display_name]}>"
-    end
-
   end
 end

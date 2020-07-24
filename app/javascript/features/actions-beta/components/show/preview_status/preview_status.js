@@ -44,6 +44,7 @@ const PreviewStatus = ({
     ),
     hubspot: (
       <Hubspot
+        isEdit={isEdit}
         isError={isError}
         setIsError={setIsError}
         showPreview={hasPreview}
