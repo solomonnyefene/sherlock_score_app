@@ -161,7 +161,7 @@ module Alerts
       @traits ||= begin
                     traits = {}
                     query.traits(include: { id: true, name: true }, scope: scope).all.each do |trait|
-                      traits["user_trait_#{trait['id']}".to_sym] = trait['name']
+                      traits["#{scope}_trait_#{trait['id']}".to_sym] = trait['name']
                     end
                     traits
                   end
