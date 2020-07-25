@@ -187,6 +187,14 @@ module Alerts
       alert.display_traits || alert.default_display_traits
     end
 
+    def user_traits
+      @user_traits ||= traits_by_scope(:user)
+    end
+
+    def group_traits
+      @group_traits ||= traits_by_scope(:group)
+    end
+
     def score_summary(subject)
       "#{score(subject[:score])} #{score_change(subject[:score_change])}"
     end
