@@ -195,6 +195,15 @@ module Alerts
       @group_traits ||= traits_by_scope(:group)
     end
 
+    def traits_by_scope(scope)
+      @alert.product.query do |query|
+        query
+          .traits(scope: scope, include: { id: true, name: true })
+          .map { |row| [row['id'], row['name']] }
+          .to_h
+      end
+    end
+
     def score_summary(subject)
       "#{score(subject[:score])} #{score_change(subject[:score_change])}"
     end
