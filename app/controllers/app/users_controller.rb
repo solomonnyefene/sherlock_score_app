@@ -132,7 +132,8 @@ module App
             score_change: true,
             scoring_profile_events: true,
             segments: true,
-            tracking_id: true
+            tracking_id: true,
+            deleted_at: true
           }
         ).first&.symbolize_keys
 
@@ -189,6 +190,15 @@ module App
       else
         render_error(status: 404, messages: ['User not found.'])
       end
+    end
+
+    # Destroying a user schedules a user deletion job.
+    def destroy
+      user_id = params.require(:id).to_i
+      current_product.query do |query|
+        query.privacy.create_user_deletion(user_id)
+      end
+      UserDeletionWorker.perform_in(48.hours, current_product.id, user_id)
     end
 
     def stats

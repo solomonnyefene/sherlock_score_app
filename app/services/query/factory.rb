@@ -78,6 +78,10 @@ module Query
       wrap(SegmentationSherlock, options)
     end
 
+    def privacy
+      Privacy.new(@connection, **@defaults)
+    end
+
     private
 
     def wrap(klass, options)

@@ -211,3 +211,10 @@ CREATE TABLE `alert_history` (
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, start_timestamp, event, subject_id)
 ) ENGINE=MyISAM;
+
+
+CREATE TABLE `user_deletions` (
+  user_id INT NOT NULL,
+  tracking_id VARCHAR(250) NOT NULL  PRIMARY KEY,
+  created_at INT NOT NULL
+) ENGINE=MyISAM;

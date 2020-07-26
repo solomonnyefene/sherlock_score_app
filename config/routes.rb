@@ -82,7 +82,7 @@ Rails.application.routes.draw do
     resources :sherlock_users, only: :index
     resources :traits, only: :index
 
-    resources :users, only: [] do
+    resources :users, only: [:destroy] do
       resource :email_signatures, only: :create
       resource :owner, only: %i[update]
     end
@@ -159,6 +159,8 @@ Rails.application.routes.draw do
   end
 
   resources :tasks, only: [:show, :create]
+
+  resources :user_deletions, only: [:index]
 
   # TODO: Remove or move into app namespace
   namespace :queries do

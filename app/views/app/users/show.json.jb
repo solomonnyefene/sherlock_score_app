@@ -39,5 +39,6 @@
     }
   end,
   tracking_id: @user[:tracking_id],
-  traits: @traits
+  traits: @traits,
+  deleted_at: @user[:deleted_at]
 }

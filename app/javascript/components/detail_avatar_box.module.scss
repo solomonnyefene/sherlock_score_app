@@ -20,3 +20,16 @@
     display: none;
   }
 }
+
+.deleteUserBtn {
+  color: $danger;
+  background: $mandy;
+
+  &:after {
+    content: 'Delete from Sherlock';
+  }
+
+  span {
+    display: none;
+  }
+}

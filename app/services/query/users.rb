@@ -133,7 +133,6 @@ module Query
         segmentation_trait_id: nil,
         segmentation_trait_value_id: nil,
         segmentation_limit: 9,
-        
         custom_filter: nil,
 
         # Fields to include in the output
@@ -175,6 +174,10 @@ module Query
           recently_scored_events: false,
           score: false,
           score_change: false,
+
+          # This field indicates whether the user has a row in the user_deletions table.
+          # It is the created_at timestamp of the user_deletions row.
+          deleted_at: false,
 
           # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
           score_change_1d: false,
@@ -463,6 +466,7 @@ module Query
       end
       joins << account_owner_name_trait_join if include?(:owner_name)
       joins << email_sent_join if @options[:email_sent]
+      joins << user_deletion_join if include?(:deleted_at)
 
       joins
     end
@@ -514,7 +518,7 @@ module Query
         where << "(#{clauses.join(' OR ')})"
       end
 
-      if @options[:custom_filter] 
+      if @options[:custom_filter]
         filter_tree = custom_filter
 
         @args.concat(filter_tree.args)
@@ -522,7 +526,7 @@ module Query
         # Simplest way to get the custom filter to work
         # most likely not the most effecient...
         # might be better to add this as a join
-        # or possibly use the filter tree only 
+        # or possibly use the filter tree only
         where << "users.id IN (#{filter_tree.sql})"
       end
 
@@ -741,6 +745,10 @@ module Query
           )
         ) AS last_seen
       )
+    end
+
+    def deleted_at
+      'user_deletions.created_at AS deleted_at'
     end
 
     def last_seen_days_ago
@@ -1002,6 +1010,11 @@ module Query
           #{'AND user_id = ?' if user_id?}
         GROUP BY user_id
       ) user_frequency ON user_frequency.user_id = users.id]
+    end
+
+    def user_deletion_join
+      %[LEFT JOIN user_deletions
+        ON user_deletions.user_id = users.id]
     end
 
     def lookback
