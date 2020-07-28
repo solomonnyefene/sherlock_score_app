@@ -63,7 +63,7 @@ module Targets
 
     def create_timeline_event
       Rails.logger.info("create_timeline_event executed")
-      result = api.create_or_update_timeline_event(**message.symbolize_keys)
+      entries = api.create_or_update_timeline_event(**message.symbolize_keys)
       Rails.logger.info(result)
       Rails.logger.info("create_timeline_event executed end")
       # return unless result['status'] == 'error'

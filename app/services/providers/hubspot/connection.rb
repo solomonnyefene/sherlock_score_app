@@ -1,3 +1,5 @@
+require 'faraday/logging/formatter'
+
 module Providers
   module Hubspot
     # Public: Provides an interface to the Hubspot API.
@@ -14,10 +16,19 @@ module Providers
       # https://app.hubspot.com/developer/5915864/application/198375
       APP_ID = '198375'.freeze
 
+
+      private
+
+      attr_accessor :access_token, :expires_at, :refresh_token, :entries
+
+      public
+
       def initialize(access_token:, expires_at: nil, refresh_token:)
         self.access_token = access_token
         self.expires_at = expires_at
         self.refresh_token = refresh_token
+
+        @entries = []
       end
 
       def get_credential_info
@@ -138,7 +149,8 @@ module Providers
       #
       # Returns a Hash representing the API response
       def create_or_update_timeline_event(event)
-        put("integrations/v1/#{APP_ID}/timeline/event", event).body
+        put("integrations/v1/#{APP_ID}/timeline/event", event)
+        entries
       end
 
       # Public: Create a property group in Hubspot.
@@ -324,8 +336,6 @@ module Providers
 
       private
 
-      attr_accessor :access_token, :expires_at, :refresh_token
-
       delegate :get, :post, :put, to: :client
 
       def client
@@ -337,6 +347,7 @@ module Providers
                         connection.options.params_encoder = Faraday::FlatParamsEncoder
                         connection.use :instrumentation
                         connection.use Faraday::Response::ParseJson
+                        connection.use RecorderMiddleware, entries
 
                         # Adapter needs to be set after all middleware
                         connection.adapter Faraday.default_adapter
@@ -379,6 +390,7 @@ module Providers
           connection.request :url_encoded
           connection.use Faraday::Response::ParseJson
           connection.adapter Faraday.default_adapter
+          connection.use RecorderMiddleware, entries
         end
       end
 
