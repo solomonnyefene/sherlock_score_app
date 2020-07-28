@@ -7,66 +7,60 @@ import styles from './index.module.scss';
 import { getPost } from 'util/wordpress_helpers';
 import ExternalResourceList from 'components/external_resource/components/external_resource_list';
 
-const BASE_POSTS = [
-  {
-    type: 'wordpress',
-    label: 'Support',
-    buttonLabel: 'Read the article',
-    id: 43
-  },
-  {
-    id: 1,
-    type: 'support',
-    label: 'Support',
-    buttonLabel: 'Read the article',
-    link:
-      'https://support.sherlockscore.com/en/articles/3028039-setting-up-sherlock-alerts',
-    title: 'Setting up Sherlock Alerts'
-  }
-];
-
 const CS_POSTS = [
   {
-    type: 'wordpress',
-    label: 'Blog',
-    buttonLabel: 'Read the blog post',
-    id: 1222
+    type: 'support',
+    label: 'Support',
+    buttonLabel: 'Read post',
+    id: 1,
+    title: 'Take action with Sherlock',
+    link: 'https://support.sherlockscore.com/en/articles/3691022-sherlock-actions'
   },
   {
-    type: 'wordpress',
-    label: 'Blog',
-    buttonLabel: 'Read the blog post',
-    id: 1225
+    type: 'support',
+    label: 'Support',
+    buttonLabel: 'Read post',
+    id: 2,
+    title: 'Conecting Sherlock to other tools',
+    link: 'https://support.sherlockscore.com/en/articles/3028028-connecting-your-sherlock-data-to-other-tools'
   }
 ];
 
 const SALES_POSTS = [
   {
-    type: 'wordpress',
+    type: 'blog',
     label: 'Blog',
-    buttonLabel: 'Read the blog post',
-    id: 339
+    buttonLabel: 'Read post',
+    id: 3,
+    title: 'Finding PQLs with Sherlock',
+    link: 'https://www.sherlockscore.com/blog/how-to-identify-your-product-qualified-leads-with-sherlock'
   },
   {
-    type: 'wordpress',
+    type: 'blog',
     label: 'Blog',
-    buttonLabel: 'Read the blog post',
-    id: 49
+    buttonLabel: 'Read post',
+    id: 4,
+    title: 'Activation vs Engagement',
+    link: 'https://www.sherlockscore.com/blog/difference-between-activation-engagement'
   }
 ];
 
 const OTHER_POSTS = [
   {
-    type: 'wordpress',
-    label: 'Blog',
+    type: 'support',
+    label: 'Support',
     buttonLabel: 'Read the blog post',
-    id: 1224
+    id: 5,
+    title: 'Getting started with your Sherlock account',
+    link: 'https://support.sherlockscore.com/en/articles/3028034-getting-started-with-your-sherlock-account'
   },
   {
-    type: 'wordpress',
-    label: 'Blog',
+    type: 'support',
+    label: 'Support',
     buttonLabel: 'Read the blog post',
-    id: 1225
+    id: 6,
+    title: 'Best practices for creating engagment score',
+    link: 'https://support.sherlockscore.com/en/articles/3028027-best-practices-for-creating-engagement-score-in-sherlock'
   }
 ];
 
@@ -112,11 +106,11 @@ class ExternalResourceContainer extends React.Component {
 
     switch (userRole) {
       case 'Customer Success':
-        return [...BASE_POSTS, ...CS_POSTS];
+        return CS_POSTS
       case 'Sales':
-        return [...BASE_POSTS, ...SALES_POSTS];
+        return SALES_POSTS
       default:
-        return [...BASE_POSTS, ...OTHER_POSTS];
+        return OTHER_POSTS
     }
   };
 
