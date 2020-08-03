@@ -51,16 +51,20 @@ module Tracking
     end
 
     def update_stripe(account, mtu)
-      mau_subscription = account
-        .subscription
-        .subscription_items
-        .where('stripe_plan_id LIKE ?', '%mau%')
-        .last
-      return unless mau_subscription
-      Stripe::SubscriptionItem.update(
-        mau_subscription.stripe_id,
-        quantity: mtu / 100
-      )
+      begin
+        mau_subscription = account
+          .subscription
+          .subscription_items
+          .where('stripe_plan_id LIKE ?', '%mau%')
+          .last
+        return unless mau_subscription
+        Stripe::SubscriptionItem.update(
+          mau_subscription.stripe_id,
+          quantity: mtu / 100
+        )
+      rescue => err
+        logger.error("failed to update stripe subscription '#{mau_subscription.stripe_id}' for account #{account.id}: #{err}")
+      end
     end
   end
 end
