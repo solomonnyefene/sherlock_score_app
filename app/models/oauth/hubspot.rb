@@ -11,6 +11,7 @@ module Oauth
 
     def update_connection_authorization(_)
       connection_authorization.update(
+        user_id: @user.id,
         credentials: {
           access_token: auth['credentials']['token'],
           expires_at: auth['credentials']['expires_at'],
