@@ -11,12 +11,11 @@ module Oauth
 
     def update_connection_authorization(_)
       connection_authorization.update(
-        user_id: @user.id,
+        user_id: user.id,
         credentials: {
           access_token: auth['credentials']['token'],
           expires_at: auth['credentials']['expires_at'],
-          refresh_token: auth['credentials']['refresh_token'],
-          user_id: user.id
+          refresh_token: auth['credentials']['refresh_token']
         },
         metadata: auth['extra']
       )
