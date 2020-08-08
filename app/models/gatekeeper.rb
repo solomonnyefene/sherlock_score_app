@@ -9,6 +9,7 @@ class Gatekeeper
     workflows_beta
     slow_queries
     stories
+    connections_service
   ].freeze
 
   def self.disable(feature_name, *args)

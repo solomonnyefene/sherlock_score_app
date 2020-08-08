@@ -75,6 +75,10 @@ class Product < ApplicationRecord
     ::Query::Connection.open(reporting_database, &block)
   end
 
+  def flipper_id
+    "Product:#{id}"
+  end
+
   private
 
   def reporting_db_state

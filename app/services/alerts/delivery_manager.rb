@@ -9,6 +9,7 @@ module Alerts
   #         target. Then we queue a job to handle the process of delivering
   #         the message to the target.
   class DeliveryManager
+    include DisplayTraits
     # Public: Create an instance of the DeliveryManager
     #
     # alert      - An Alert that has been triggered by recent events.
@@ -35,6 +36,9 @@ module Alerts
     # Returns Integer
     def deliver
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
+      if Gatekeeper.enabled?(:connections_service, alert.product)
+        send_to_connections_service
+      end
       delivered_count = messages.each do |message|
         worker.perform_async(alert.id, message)
       end.length
@@ -56,6 +60,37 @@ module Alerts
         connection: connection,
         ids: ids
       ).run
+    end
+
+    def subjects_with_display_traits
+      subjects.map do |subject|
+        if alert.scope === 'account'
+          subject.merge(displayTraits: account_display_traits(subject))
+        else
+          subject.merge(displayTraits: user_display_traits(subject))
+        end
+      end
+    end
+
+    def send_to_connections_service
+      res = Faraday.post(
+        ENV['CONNECTIONS_SERVICE_ADDR'] + '/actions/deliver',
+        connection_service_payload,
+        "Content-Type" => "application/json",
+        "Authrorization" => "Basic #{ENV['CONNECTIONS_SERVICE_BASIC_AUTH_TOKEN']}"
+      )
+      if res.status != 200
+        Rails.logger.error "failed to send subjects to connections service for Alert##{alert.id}"
+      end
+    end
+
+    def connection_service_payload
+      {
+        alertId: alert.id,
+        targetId: alert.target.id,
+        connectionAuthorizationId: alert.target.connection_authorization.id,
+        subjects: subjects_with_display_traits
+      }.to_json
     end
   end
 end
