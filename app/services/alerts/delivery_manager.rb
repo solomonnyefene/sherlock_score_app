@@ -77,7 +77,7 @@ module Alerts
         ENV['CONNECTIONS_SERVICE_ADDR'] + '/actions/deliver',
         connection_service_payload,
         "Content-Type" => "application/json",
-        "Authrorization" => "Basic #{ENV['CONNECTIONS_SERVICE_BASIC_AUTH_TOKEN']}"
+        "Authorization" => "Basic #{ENV['CONNECTIONS_SERVICE_BASIC_AUTH_TOKEN']}"
       )
       if res.status != 200
         Rails.logger.error "failed to send subjects to connections service for Alert##{alert.id}"
