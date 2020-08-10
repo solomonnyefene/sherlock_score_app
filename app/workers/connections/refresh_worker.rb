@@ -4,6 +4,7 @@
 module Connections
   class RefreshWorker
     include Sidekiq::Worker
+    include Enrichment
 
     WORKERS = {
       appcues: AppcuesWorker,
@@ -12,6 +13,10 @@ module Connections
       salesforce: SalesforceFanoutWorker,
       segment: SegmentWorker
     }.freeze
+
+    CONNECTION_SERVICE_COMPAT = [
+      :intercom
+    ]
 
     def perform(params)
       params.symbolize_keys!
@@ -57,7 +62,13 @@ module Connections
               :info
             )
 
-            worker.perform_at(deliver_at.to_f, enrich_params_for(connection))
+            connections_service_enabled = Gatekeeper.enabled?(:connections_service, product)
+            connections_service_compatible = CONNECTION_SERVICE_COMPAT.include?(@integration)
+            if connections_service_enabled and connections_service_compatible
+              send_to_connections_service(connection)
+            else
+              worker.perform_at(deliver_at.to_f, enrich_params_for(connection))
+            end
           else
             log(
               [
@@ -102,6 +113,31 @@ module Connections
 
     def authorized?
       subscription&.in_good_standing?
+    end
+
+    def send_to_connections_service(connection)
+      res = Faraday.post(
+        ENV['CONNECTIONS_SERVICE_ADDR'] + '/connection',
+        connection_service_payload(connection),
+        "Content-Type" => "application/json",
+        "Authorization" => "Basic #{ENV['CONNECTIONS_SERVICE_BASIC_AUTH_TOKEN']}"
+      )
+      if res.status != 200
+        Rails.logger.error "failed to send subjects to connections service for Connection##{connection.id}"
+      end
+    end
+
+    def connection_service_payload(connection)
+      payload = enrich_params_for(connection)
+      payload[:users] = payload[:users].map do |u|
+        u[:custom_attributes] =  custom_attributes_for(score.name, u)
+        u
+      end
+      payload[:groups] = payload[:groups].map do |g|
+        g[:custom_attributes] =  custom_attributes_for(score.name, g)
+        g
+      end
+      payload.to_json
     end
 
     concerning :IntegrationScheduling do
