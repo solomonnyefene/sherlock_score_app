@@ -101,7 +101,7 @@ components = if @user
                  Intercom::Button.new(
                    id: 'help',
                    label: 'Unexpected? Find more info here',
-                   url: 'https://support.sherlockscore.com/en/articles/3282327-why-am-i-getting-an-error-with-my-intercom-inbox-integration'
+                   url: 'https://support.sherlockscore.com/en/articles/4320164-why-am-i-getting-an-error-with-my-intercom-inbox-integration'
                  ).render
                ]
              end
