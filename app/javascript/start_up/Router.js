@@ -13,8 +13,6 @@ import AlertDetails from 'features/alerts/containers/show/details';
 import Alerts from 'features/alerts/containers/index';
 import Actions from 'features/actions/containers/index';
 import ActionDetails from 'features/actions/containers/show/details';
-import BetaActions from 'features/actions-beta/containers/index';
-import BetaActionDetails from 'features/actions-beta/containers/show/details';
 import EmailsIndex from 'features/emails/components/index';
 import EmailInsights from '../components/email_insights';
 import EmailSignatures from '../components/email_signatures';
@@ -214,26 +212,6 @@ class Router extends Component {
           path="/actions/:id"
           render={(props) => (
             <ActionDetails
-              id={props.match.params.id}
-              updateKey={props.match.params.id}
-              {...routeProps}
-              {...props}
-            />
-          )}
-        />
-        <GatekeeperRoute
-          condition="workflows_beta"
-          exact
-          path="/beta/actions"
-          redirect="/actions"
-          render={(props) => <BetaActions {...routeProps} {...props} />}
-        />
-        <GatekeeperRoute
-          condition="workflows_beta"
-          path="/beta/actions/:id"
-          redirect="/actions/:id"
-          render={(props) => (
-            <BetaActionDetails
               id={props.match.params.id}
               updateKey={props.match.params.id}
               {...routeProps}

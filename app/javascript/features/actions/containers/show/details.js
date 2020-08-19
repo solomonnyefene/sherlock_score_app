@@ -6,11 +6,12 @@ import Subheading from 'components/subheading';
 import api from '../../../../api';
 import isEmpty from 'lodash/isEmpty';
 import traitsStore from '../../../traits/stores/traits';
-import { actionsPath } from 'features/actions/routes/helpers';
+import { actionsPath, connectionsPath } from 'features/actions/routes/helpers';
 import { track } from 'util/track';
 import { queryCache, useMutation, useQuery } from 'react-query';
 
 const ActionNotFound = () => <Subheading>Action not found</Subheading>;
+const ConnectionsErr = () => <Subheading>Connections could not be loaded</Subheading>;
 
 export default ({ id, history, location }) => {
   const [traitsLoaded, setTraitsLoaded] = React.useState(false);
@@ -50,6 +51,15 @@ export default ({ id, history, location }) => {
 
   const [mutate] = useMutation(saveAction);
 
+  const fetchConnections = () => api.get(connectionsPath());
+  const { data: connections, ...connectionRes } = useQuery(
+    'connections',
+    fetchConnections
+  );
+  if (connectionRes.error) {
+    return <ConnectionsErr />
+  }
+
   if (id === 'new') {
     return (
       <Details
@@ -58,6 +68,7 @@ export default ({ id, history, location }) => {
         id={id}
         isEdit
         saveAction={mutate}
+        connections={connections}
       />
     );
   }
@@ -88,6 +99,7 @@ export default ({ id, history, location }) => {
           isEdit={location.pathname.match(/edit/)}
           saveAction={mutate}
           action={action}
+          connections={connections}
         />
       </Suspense>
     )

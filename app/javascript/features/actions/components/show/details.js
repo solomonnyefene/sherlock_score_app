@@ -2,10 +2,11 @@ import React from 'react';
 import isNil from 'lodash/isNil';
 import map from 'lodash/map';
 import some from 'lodash/some';
+import get from 'lodash/get';
 import { Link } from 'react-router-dom';
 import { useBoolean, useInput } from 'react-hanger';
 
-import * as Triggers from 'features/actions/components/show/trigger/index';
+import * as Triggers from 'features/actions/components/show/trigger';
 import AccessWarning from 'components/access_warning';
 import Action from 'features/actions/components/show/action';
 import Button from 'components/button_with_icon';
@@ -33,6 +34,9 @@ import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import { track } from 'util/track';
 import { useRole } from 'lib/hooks/useRole';
+import Authenticate from './Authenticate'
+import qs from 'qs'
+
 const STEPS = [
   {
     key: 'trigger',
@@ -59,6 +63,7 @@ const Details = ({
   scoresStore,
   traitsStore,
   action,
+  connections
 }) => {
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
@@ -89,7 +94,11 @@ const Details = ({
 
   const isLive = useBoolean(action && action.alert.live && !isNewAction);
 
-  const steps = loadSteps(action, scoresStore, traitsStore);
+  // Look for state which may be persisted after re-auth.
+  const searchParams = qs.parse(window.location.search.slice(1));
+  const hasPresetAction = !!searchParams.action
+  const presetAction = hasPresetAction ? JSON.parse(window.atob(searchParams.action)) : {alert: {}, target: {detail: {}}}
+  const steps = loadSteps(hasPresetAction ? presetAction : action, scoresStore, traitsStore);
 
   const getBodyTrack = () => ({
     'Action name': actionTitle.value,
@@ -113,9 +122,9 @@ const Details = ({
   };
 
   const stepProgress = {
-    trigger: useBoolean(!isNewAction),
-    connection: useBoolean(!isNewAction),
-    action: useBoolean(!isNewAction),
+    trigger: useBoolean(!isNewAction || !!presetAction.alert.filter_type),
+    connection: useBoolean(!isNewAction || !!presetAction.target.connection_authorization_id),
+    action: useBoolean(!isNewAction || !!presetAction.target.detail.key),
   };
 
   const sidebarItems = STEPS.map((step) => ({
@@ -137,35 +146,34 @@ const Details = ({
     saveError = 'Give your action a name';
   }
 
+  const trigger = steps.trigger.value;
   const save = (toggle) => {
-    const trigger = steps.trigger.value;
-    try {
-      const actionToSave = {
-        alert: {
-          ...normalizeDefault({
-            id: id,
-            isNewAction,
-            live: toggle ? !isLive.value : isLive.value,
-            title: actionTitle.value,
-          }),
-          ...normalizeTrigger(steps.trigger.value),
-          ...normalizeFrequency(steps.action.value),
-          ...normalizeTraits({
-            scope:
-              trigger[trigger.key].scope.value ||
-              trigger[trigger.key].scope ||
-              action.alert.scope,
-            traits: steps.traits.value,
-          }),
-        },
-        target: {
-          ...normalizeConnection(
-            steps.channel.value,
-            steps.action.value.detail
-          ),
-        },
-      };
-
+      try {
+        const actionToSave = {
+          alert: {
+            ...normalizeDefault({
+              id: id,
+              isNewAction,
+              live: toggle ? !isLive.value : isLive.value,
+              title: actionTitle.value,
+            }),
+            ...normalizeTrigger(steps.trigger.value),
+            ...normalizeFrequency(steps.action.value),
+            ...normalizeTraits({
+              scope:
+                trigger[trigger.key].scope.value ||
+                trigger[trigger.key].scope ||
+                action.alert.scope,
+              traits: steps.traits.value,
+            }),
+          },
+          target: {
+            ...normalizeConnection(
+              steps.channel.value,
+              steps.action.value.detail
+            ),
+          },
+        }
       return saveAction(actionToSave, isNewAction || isNil(toggle))
         .then(genericNotification.success(notification))
         .then((res) => {
@@ -248,17 +256,69 @@ const Details = ({
     return hasEditPermission ? (
       <Link to={`/actions/${id}/edit`} children={children} />
     ) : (
-      <AccessWarning
-        position="left"
-        message="edit actions"
-        children={children}
-      />
-    );
+        <AccessWarning
+          position="left"
+          message="edit actions"
+          children={children}
+        />
+      );
   };
 
   const confirmDeleteDialog = () => {
     deleteAction(id);
   };
+
+  const selectedConnection = get(steps, 'channel.value.key')
+
+  let stepFour = (
+    <PreviewStatus
+      stepNumber={4}
+      SaveButton={SaveButton}
+      isEdit={isEdit}
+      isLive={isLive}
+      isNewAction={isNewAction}
+      onClickLiveButton={toggleLive}
+      onSaveAction={save}
+      premiumChannel={channelLimited}
+      stepData={steps}
+      stepProgress={stepProgress}
+      action={action ? action.alert : {}} />)
+
+  const scopes = get(connections, `${selectedConnection}.scopes`, [])
+  if (selectedConnection === 'hubspot' && get(steps, 'action.value.detail.key') === 'timeline_event' && !scopes.includes('timeline')) {
+    stepFour = <Authenticate
+      done={true}
+      isEdit={true}
+      stepNumber={4}
+      connection="Hubspot"
+      connectionKey={selectedConnection}
+      requiredScope="timeline"
+      actionToSave={{
+        alert: {
+          ...normalizeDefault({
+            id: id,
+            isNewAction,
+            live: false,
+            title: actionTitle.value,
+          }),
+          ...normalizeTrigger(steps.trigger.value),
+          ...normalizeFrequency(steps.action.value),
+          ...normalizeTraits({
+            scope:
+              trigger[trigger.key].scope.value ||
+              trigger[trigger.key].scope ||
+              action.alert.scope,
+            traits: steps.traits.value,
+          }),
+        },
+        target: {
+          ...normalizeConnection(
+            steps.channel.value,
+            steps.action.value.detail
+          ),
+        },
+      }} />
+  }
 
   return (
     <>
@@ -323,22 +383,13 @@ const Details = ({
             <>
               <Action
                 isEdit={isEdit}
-                selectedConnection={steps.channel.value.key}
+                selectedConnection={selectedConnection}
                 stepData={steps.action}
                 stepProgress={stepProgress.action}
+                scopes={get(action, 'target.connection_authorization_scopes', [])}
+
               />
-              <PreviewStatus
-                SaveButton={SaveButton}
-                isEdit={isEdit}
-                isLive={isLive}
-                isNewAction={isNewAction}
-                onClickLiveButton={toggleLive}
-                onSaveAction={save}
-                premiumChannel={channelLimited}
-                stepData={steps}
-                stepProgress={stepProgress}
-                action={action ? action.alert : {}}
-              />
+              {stepFour}
             </>
           )}
         </div>
@@ -376,8 +427,8 @@ const LiveButton = ({ disabled, isLive, onClick }) => {
   return disabled ? (
     <AccessWarning message="set actions live" children={children} />
   ) : (
-    children
-  );
+      children
+    );
 };
 
 const DeleteButton = ({ disabled = false }) =>
@@ -386,8 +437,8 @@ const DeleteButton = ({ disabled = false }) =>
       <span className="text-gray-400">Delete</span>
     </AccessWarning>
   ) : (
-    'Delete'
-  );
+      'Delete'
+    );
 
 const normalizeFrequency = ({ key = 'realtime' }) => {
   const _frequency = {
@@ -401,7 +452,7 @@ const normalizeFrequency = ({ key = 'realtime' }) => {
     },
   ];
 
-  if (key === 'create_task' || key === 'url') {
+  if (key === 'create_task' || key === 'url' || key === 'timeline_event') {
     _frequency.frequency = 'realtime';
   }
 

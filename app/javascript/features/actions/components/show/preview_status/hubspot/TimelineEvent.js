@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import logo from '../../../../../../../assets/images/yellowbug.png';
 import Icon from 'components/core/icon';
-import { SectionTitle } from 'features/actions-beta/components/show/step';
+import { SectionTitle } from 'features/actions/components/show/step';
 import TraitsPreviewEdit from '../traits_preview_edit';
 import to from 'util/to'
 import map from 'lodash/map'
-import * as Triggers from 'features/actions-beta/components/show/trigger';
+import * as Triggers from 'features/actions/components/show/trigger';
 import Button from 'components/button_with_icon';
 import api from 'api';
 import equal from 'deep-equal';

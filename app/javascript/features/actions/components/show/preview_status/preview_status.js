@@ -13,6 +13,7 @@ import {
 } from 'features/actions/components/show/step';
 
 const PreviewStatus = ({
+  stepNumber,
   SaveButton,
   isEdit,
   isLive,
@@ -43,10 +44,12 @@ const PreviewStatus = ({
     ),
     hubspot: (
       <Hubspot
+        isEdit={isEdit}
         isError={isError}
         setIsError={setIsError}
         showPreview={hasPreview}
         stepData={stepData}
+        action={action}
       />
     ),
     webhook: (
@@ -63,7 +66,7 @@ const PreviewStatus = ({
 
   return (
     <StepBox>
-      <StepBoxHeader title="Preview & Status" number={4} done={hasPreview} />
+      <StepBoxHeader title="Preview & Status" number={stepNumber} done={hasPreview} />
       <Section>
         <div className={styles.sections}>
           {renderPreview[stepData.channel.value.key]}

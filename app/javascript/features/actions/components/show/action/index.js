@@ -27,7 +27,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   };
 
   const label = {
-    add_event: 'Add Event',
+    timeline_event: 'Add Event',
     create_task: 'Create Task',
     daily: 'Action',
     default: 'Action',
@@ -71,9 +71,8 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
           <Task stepData={stepData} />
         </StepFlow>
         <StepFlow
-          badge="coming-soon"
           description="Add an event to the timeline of a contact or company"
-          flow="add_event"
+          flow="timeline_event"
           title="Add event"
         />
       </StepFlowSwitch>

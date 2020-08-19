@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBookAlt } from '@fortawesome/pro-solid-svg-icons';
 
 import Body from 'components/body';
-import TitleInfo from './title_info';
+import TitleInfo from '../title_info';
 import { SectionTitle } from 'features/actions/components/show/step';
 
 const Hubspot = ({ isError, setIsError, showPreview, stepData }) => {

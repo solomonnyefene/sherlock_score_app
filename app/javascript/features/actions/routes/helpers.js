@@ -15,3 +15,5 @@ export const webhookTestPath = () =>
   `/app/products/${currentProductStore.id}/webhook_preview`;
 export const actionsPath = (id = '') =>
   `/app/products/${currentProductStore.id}/workflows${id && '/' + id}`;
+export const connectionsPath = () =>
+  `/products/${currentProductStore.id}/connection_authorizations`

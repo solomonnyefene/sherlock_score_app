@@ -1,4 +1,4 @@
-import * as Triggers from 'features/actions/components/show/trigger/index';
+import * as Triggers from 'features/actions/components/show/trigger';
 import React from 'react';
 import map from 'lodash/map';
 import to from 'util/to';
@@ -10,7 +10,7 @@ import {
   SectionContent,
   SectionTitle,
 } from 'features/actions/components/show/step';
-import { previewPath } from './../../../routes/helpers';
+import { previewPath } from '../../../routes/helpers';
 
 export default class SlackPreview extends React.Component {
   state = {

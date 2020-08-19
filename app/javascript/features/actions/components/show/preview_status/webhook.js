@@ -5,8 +5,8 @@ import {
   SectionContent,
   SectionTitle,
 } from 'features/actions/components/show/step';
-import * as Triggers from 'features/actions/components/show/trigger/index';
-import { previewPath, webhookTestPath } from './../../../routes/helpers';
+import * as Triggers from 'features/actions/components/show/trigger';
+import { previewPath, webhookTestPath } from '../../../routes/helpers';
 import api from 'api';
 import Button from 'components/button_with_icon';
 import Notification from 'components/notification';
