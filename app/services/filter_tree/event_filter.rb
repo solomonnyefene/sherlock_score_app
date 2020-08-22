@@ -60,6 +60,7 @@ module FilterTree
               #{event_counts_by_user}
             ) matching_users USING (user_id)
             WHERE user_id NOT IN (#{blacklisted_users})
+              #{user_in_profile}
             GROUP BY group_id
           ) matching_groups ON groups.id = matching_groups.group_id
           WHERE #{negate ? 'NOT' : ''} (
@@ -112,6 +113,7 @@ module FilterTree
         INNER JOIN user_groups USING (user_id)
         WHERE event_id = (SELECT id FROM events WHERE name = ?)
           AND user_id NOT IN (#{blacklisted_users})
+          #{user_in_profile}
           #{date_range_sql}
       ]
     end
@@ -131,6 +133,20 @@ module FilterTree
           #{date_range_sql}
         GROUP BY user_id
       ]
+    end
+
+    def user_in_profile
+      if profile_filter?
+        @args << profile_id
+
+        return %[
+          AND user_id IN (
+            SELECT user_id
+            FROM profile_users
+            WHERE profile_id = ?
+          )
+        ]
+      end
     end
 
     def frequency_sql
