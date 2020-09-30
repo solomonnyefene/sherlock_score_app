@@ -19,6 +19,7 @@ class ConnectionAuthorization < ApplicationRecord
 
   scope :salesforce, -> { where(integration: 'salesforce') }
   scope :slack, -> { where(integration: 'slack') }
+  scope :pipedrive, -> { where(integration: 'pipedrive') }
 
   delegate :account, to: :product
 
@@ -39,6 +40,10 @@ class ConnectionAuthorization < ApplicationRecord
 
   def self.for_team_id(team_id)
     where('JSON_EXTRACT(metadata, "$.team_id") = ?', team_id)
+  end
+
+  def self.for_pipedrive_company_id(id)
+    where('integration = ? AND metadata->"$.company_id" = ?', 'pipedrive', id)
   end
 
   def salesforce_api

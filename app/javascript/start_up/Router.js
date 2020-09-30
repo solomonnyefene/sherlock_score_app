@@ -179,6 +179,11 @@ class Router extends Component {
           component={ConnectDestination}
         />
         <Route
+          path="/destinations/:provider"
+          render={(props => (
+            <Redirect to={`/scores/${scoreId}/destinations/${props.match.params.provider}`} />
+          ))}/>
+        <Route
           exact
           path="/scores/:id/destinations/:provider"
           render={(props) => (

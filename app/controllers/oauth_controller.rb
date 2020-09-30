@@ -15,7 +15,7 @@ class OauthController < AuthenticatedController
 
     redirect_to redirect_url
   rescue StandardError => e
-    redirect_to "#{ENV['APP_ROOT']}/destinations?error=#{e.message}&provider=#{auth.provider}"
+    redirect_to "#{request.env['omniauth.origin']}?error=#{e.message}&provider=#{auth.provider}"
   end
 
   # Redirects the user back the the connection screen with params
@@ -29,7 +29,7 @@ class OauthController < AuthenticatedController
     strategy = request.env['omniauth.error.strategy']
     provider = strategy.class.name.demodulize.downcase
 
-    redirect_to "#{ENV['APP_ROOT']}/destinations?error=#{error_type}&provider=#{provider}"
+    redirect_to "#{request.env['omniauth.origin']}/destinations/#{provider}?error=#{error_type}&provider=#{provider}"
   end
 
   private

@@ -1,0 +1,19 @@
+{
+  data: scores.map do |score|
+    {
+      header: "Profile - #{score[:score_name]}",
+      score: percentage(score[:score]),
+      scoreTrend: "#{score[:score_change] >= 0.0 ? '⬆︎' : '⬇︎'}#{percentage(score[:score_change]).abs} vs #{score[:score_lookback]}d ago",
+      lastActive: score[:last_seen] ? time_ago_in_words(score[:last_seen]) + ' ago' : 'Unknown',
+      activation: "#{percentage(score[:activation_rate])}%",
+      adoptionRecent: "#{percentage(score[:adoption_rate_recent])}%",
+      adoptionEver: "#{percentage(score[:adoption_rate_overall])}%",
+      frequency: score[:frequency],
+      segments: score[:segments],
+    }
+  end,
+  external_link: default_score.present? ? {
+    label: 'View user in Sherlock',
+    url: "http://sherlockscore.com/scores/#{default_score.id}/users/#{scores.first[:id]}"
+  } : nil
+}.compact

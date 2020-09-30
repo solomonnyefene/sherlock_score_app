@@ -217,6 +217,13 @@ Rails.application.routes.draw do
     resource :start, only: :create
   end
 
+  namespace :pipedrive do
+    namespace :panels do
+      resource :person, only: :show, defaults: { format: :json }
+      resource :organization, only: :show, defaults: { format: :json }
+    end
+  end
+
   namespace 'billing' do
     resources :events, only: :create
   end

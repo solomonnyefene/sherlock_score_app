@@ -10,6 +10,7 @@ import segmentIcon from './assets/segment.png';
 import sherlockIcon from '../../../../assets/images/yellow_circle_bug.png';
 import slackIcon from './assets/slack.png';
 import gmailIcon from './assets/gmail.svg';
+import pipedriveIcon from './assets/pipedrive.png';
 
 import appcuesDetails from './details/appcues';
 import hubspotDetails from './details/hubspot';
@@ -18,6 +19,8 @@ import salesforceDetails from './details/salesforce';
 import segmentDetails from './details/segment';
 import slackDetails from './details/slack';
 import gmailDetails from './details/gmail';
+import pipedriveDetails from './details/pipedrive'
+import pipedrive from './details/pipedrive';
 
 const providers = ({
   hasGmailConnection = false,
@@ -69,6 +72,13 @@ const providers = ({
       description:
         'Lookup Sherlock scores of customers directly from your Chrome browser.',
       icon: sherlockIcon
+    },
+    {
+      name: 'pipedrive',
+      readableName: 'Pipedrive',
+      description: 'Send Sherlock data to Pipedrive to close more deals.',
+      icon: pipedriveIcon,
+      details: pipedriveDetails
     }
   ];
 

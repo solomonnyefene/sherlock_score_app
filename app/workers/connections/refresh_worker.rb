@@ -2,6 +2,7 @@
 # with all required information. Querying for all data now prevents the underlying
 # data from changing between now and when the downstream worker runs.
 module Connections
+  class NilWorker; end
   class RefreshWorker
     include Sidekiq::Worker
     include Enrichment
@@ -11,12 +12,11 @@ module Connections
       hubspot: HubspotWorker,
       intercom: IntercomFanoutWorker,
       salesforce: SalesforceFanoutWorker,
-      segment: SegmentWorker
+      segment: SegmentWorker,
+      pipedrive: PipedriveWorker
     }.freeze
 
-    CONNECTION_SERVICE_COMPAT = [
-      :intercom
-    ]
+    CONNECTION_SERVICE_COMPAT = []
 
     def perform(params)
       params.symbolize_keys!
@@ -129,6 +129,7 @@ module Connections
 
     def connection_service_payload(connection)
       payload = enrich_params_for(connection)
+      payload[:score_id] = score.id
       payload[:users] = payload[:users].map do |u|
         u[:custom_attributes] =  custom_attributes_for(score.name, u)
         u

@@ -71,6 +71,7 @@ class ConfigureDestination extends Component {
         this.setState({
           authorization,
           connections: authorization.connections,
+          connected: !!authorization
         });
       })
       .catch((error) => {
@@ -137,7 +138,7 @@ class ConfigureDestination extends Component {
   };
 
   render() {
-    const { authorization, connected } = this.state;
+    const { authorization, connected, connections } = this.state;
     const {
       location: { search },
       match: {

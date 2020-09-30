@@ -16,7 +16,12 @@ class ConnectionAuthorizationsController < AuthenticatedController
   end
 
   def destroy
-    @product.connection_authorizations.find(params[:id]).destroy
+    auth = @product.connection_authorizations.find(params[:id])
+    if auth.integration == 'pipedrive'
+      PipedriveDisconnectWorker.perform_async(auth.credentials['refresh_token'])
+    end
+
+    auth.destroy
     head :no_content
   end
 

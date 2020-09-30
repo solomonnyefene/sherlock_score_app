@@ -22,9 +22,12 @@ class TasksController < ApplicationController
     {
       'group-traits' => Tracking::GroupTraitsWorker,
       'hubspot-traits' => RefreshAllHubspotTraitsWorker,
+      'pipedrive-traits' => RefreshAllPipedriveTraitsWorker,
       'select-hubspot-traits' => RefreshSelectHubspotTraitsWorker,
       'intercom-traits' => RefreshAllIntercomTraitsWorker,
       'select-intercom-traits' => RefreshSelectIntercomTraitsWorker,
+      'pipedrive-traits' => RefreshAllPipedriveTraitsWorker,
+      'select-pipedrive-traits' => RefreshSelectPipedriveTraitsWorker,
       'received-data' => Tracking::ReceivedDataWorker,
       'refresh-alerts' => RefreshAllAlertsWorker,
       'refresh-select-alerts' => RefreshSelectAlertsWorker,

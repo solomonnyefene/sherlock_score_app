@@ -304,6 +304,9 @@ module App
           traits_by_key[:intercom_id]
         ].join
       end
+      if traits_by_key.key?(:pipedrive_profile_url)
+        urls[:pipedrive] = traits_by_key[:pipedrive_profile_url]
+      end
       urls
     end
     helper_method :connected_urls

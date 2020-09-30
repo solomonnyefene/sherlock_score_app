@@ -4,6 +4,8 @@ module OmniAuth
              Rails.root.join('lib', 'omniauth', 'strategies', 'appcues')
     autoload :Hubspot,
              Rails.root.join('lib', 'omniauth', 'strategies', 'hubspot')
+    autoload :Pipedrive,
+             Rails.root.join('lib', 'omniauth', 'strategies', 'pipedrive')
     autoload :Segment,
              Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
 
@@ -32,6 +34,9 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            scope: %w[contacts oauth timeline].join(' ')
   provider :intercom, ENV['INTERCOM_KEY'], ENV['INTERCOM_SECRET']
   provider :salesforce, ENV['SALESFORCE_KEY'], ENV['SALESFORCE_SECRET']
+  provider :pipedrive,
+           ENV['PIPEDRIVE_CLIENT_ID'],
+           ENV['PIPEDRIVE_CLIENT_SECRET'], origin_param: false
   provider :segment,
            ENV['SEGMENT_CLIENT_ID'],
            ENV['SEGMENT_CLIENT_SECRET'],

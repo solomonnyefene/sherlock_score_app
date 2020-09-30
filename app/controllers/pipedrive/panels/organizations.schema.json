@@ -1,0 +1,58 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "score",
+      "scoreTrend",
+      "lastActive",
+      "activeUsers",
+      "activation",
+      "adoptionRecent",
+      "adoptionEver",
+      "frequency",
+      "segments"
+    ],
+    "properties": {
+      "header": {
+        "$ref": "#/definitions/text"
+      },
+      "score": {
+        "label": "Engagement Score",
+        "$ref": "#/definitions/numerical"
+      },
+      "scoreTrend": {
+        "label": "Engagement trend",
+        "$ref": "#/definitions/text"
+      },
+      "lastActive": {
+        "label": "Last Active",
+        "$ref": "#/definitions/text"
+      },
+      "activeUsers": {
+        "label": "Active Users",
+        "$ref": "#/definitions/text"
+      },
+      "activation": {
+        "label": "Activation rate",
+        "$ref": "#/definitions/text"
+      },
+      "adoptionRecent": {
+        "label": "Adoption (recent)",
+        "$ref": "#/definitions/text"
+      },
+      "adoptionEver": {
+        "label": "Adoption (ever)",
+        "$ref": "#/definitions/text"
+      },
+      "frequency": {
+        "label": "Frequency",
+        "$ref": "#/definitions/text"
+      },
+      "segments": {
+        "label": "Segment",
+        "$ref": "#/definitions/text"
+      }
+    }
+  }
+}

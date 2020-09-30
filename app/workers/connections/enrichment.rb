@@ -28,7 +28,10 @@ module Connections
         "Sherlock_#{score_name}_LastActive" => String,
         "Sherlock_#{score_name}_Activation" => Float,
         "Sherlock_#{score_name}_Adoption_Recent" => Float,
-        "Sherlock_#{score_name}_Adoption_Ever" => Float
+        "Sherlock_#{score_name}_Adoption_Ever" => Float,
+        "Sherlock_#{score_name}_Frequency" => Float,
+        "Sherlock_#{score_name}_ActiveUsers" => Float,
+        "Sherlock_#{score_name}_TotalUsers" => Float
       }
     end
 

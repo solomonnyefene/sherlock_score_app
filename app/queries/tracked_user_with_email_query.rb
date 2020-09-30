@@ -27,8 +27,11 @@ class TrackedUserWithEmailQuery
             profile_id: id,
             profile_only: true,
             include: {
+              id: true,
               email: true,
               group_tracking_id: true,
+              group_name: true,
+              group_id: true,
               tracking_id: true
             }
           )
