@@ -12,7 +12,7 @@ module Connections
       connection_authorization =
         ConnectionAuthorization.find(result['connection_authorization_id'])
 
-      connection = connection_authorization.connections.where(score_id: score_id)
+      connection = connection_authorization.connections.where(score_id: score_id).first
 
       # Use the connection-level write key if it exists. Otherwise, default to the
       # authorization-level write key. Customers must request connection-level write keys
