@@ -6,15 +6,27 @@ module Connections
     sidekiq_options queue: 'background'
 
     def perform(result)
+      score_name = result['score_name']
+      score_id = result['score_id']
+
       connection_authorization =
         ConnectionAuthorization.find(result['connection_authorization_id'])
 
-      return unless connection_authorization.metadata['write_key']
+      connection = connection_authorization.connections.where(score_id: score_id)
+
+      # Use the connection-level write key if it exists. Otherwise, default to the
+      # authorization-level write key. Customers must request connection-level write keys
+      # thought support at the time of writing this so only a handful of customers exercise this path.
+      write_key = if connection.present? && connection.config['write_key']
+                    connection.config['write_key']
+                  else
+                    connection_authorization.metadata['write_key']
+                  end
+
+      return unless write_key
 
       api =
-        Providers::Segment.new(connection_authorization.metadata['write_key'])
-
-      score_name = result['score_name']
+        Providers::Segment.new(write_key)
 
       user_requests =
         result['users'].map do |user|

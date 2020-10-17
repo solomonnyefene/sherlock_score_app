@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import Toggle from 'react-toggle';
 import styles from './score.module.scss';
+import { get } from 'lodash'
 
 class Score extends Component {
   createOrUpdateConnection = ({ active, config }) => {
@@ -39,6 +40,9 @@ class Score extends Component {
 
     const active = !!connection ? connection.active : false;
 
+    const isSegment = get(connection, 'integration') === 'segment'
+    const writeKey = get(connection, 'config.write_key')
+
     return (
       <div className={styles.score}>
         <div className={styles.header}>
@@ -49,6 +53,14 @@ class Score extends Component {
             onChange={this.onToggle}
           />
         </div>
+        {isSegment && writeKey && (
+          <div className={styles.writeKey}>
+            <div><b>Write key: </b><pre className="inline-block">{writeKey}</pre></div>
+            <span className="font-bold block mt-2 text-gray-500 text-xs uppercase">
+              This write key will override the write key configured at the top of this section.
+            </span>
+          </div>
+        )}
       </div>
     );
   }
