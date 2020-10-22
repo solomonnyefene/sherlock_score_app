@@ -61,7 +61,6 @@ module Connections
         updates(group, organization_fields)
       )
     rescue => e
-      raise e
       log("failed to update organization in pipedrive - group_id=#{group['id']} pipedrive_id=#{org.present? && org['id']} err=#{e.message}")
     end
 
@@ -74,7 +73,6 @@ module Connections
         updates(user, person_fields)
       )
     rescue => e
-      raise e
       log("failed to update person in pipedrive - user_id=#{user['id']} pipedrive_id=#{person.present? && person['id']} err=#{e.message}")
     end
 
