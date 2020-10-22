@@ -62,7 +62,7 @@ module Connections
             emails = users_slice.map { |user| user['email'] }
             client.find_contacts_by_email(emails).map do |contact|
               properties = contact.last['properties']
-              next if properties['email'].nil?
+              next if properties.nil? || properties['email'].nil?
               hubspot_emails[properties['email']['value']] = true
             end
           end
