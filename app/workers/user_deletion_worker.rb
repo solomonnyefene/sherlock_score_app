@@ -14,7 +14,7 @@ class UserDeletionWorker
     product = Product.find(product_id)
     @database = "sherlock_state_#{product.api_key}"
 
-    suffixed_user_id = user_id.to_s + "-"
+    suffixed_user_id = user_id.to_s + "-%"
 
     # Delete user's event counts from state DB
     statedb.prepare('DELETE FROM count_events WHERE id LIKE ?').execute(suffixed_user_id)
