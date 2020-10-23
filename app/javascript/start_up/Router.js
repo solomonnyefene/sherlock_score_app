@@ -192,6 +192,7 @@ class Router extends Component {
                 return (
                   <ConfigureDestination
                     hasGmailConnection={features.emails}
+                    premiumConnections={!account.limits.premium_connections.limited}
                     {...props}
                     {...routeProps}
                   />

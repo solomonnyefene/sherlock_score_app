@@ -37,6 +37,7 @@ class ConfigureDestination extends Component {
       const providerParam = props.match.params.provider;
       const provider = allProviders({
         hasGmailConnection: this.props.hasGmailConnection,
+        premiumConnections: this.props.premiumConnections
       }).find((i) => i.name === providerParam);
 
       analytics.track('Destination integrated', {
@@ -145,10 +146,14 @@ class ConfigureDestination extends Component {
         params: { provider: providerParam },
       },
       hasGmailConnection,
+      premiumConnections,
       scoresStore,
     } = this.props;
 
-    const provider = allProviders({ hasGmailConnection }).find(
+    const provider = allProviders({
+      hasGmailConnection,
+      premiumConnections
+    }).find(
       (i) => i.name === providerParam
     );
 
