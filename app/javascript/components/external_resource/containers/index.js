@@ -52,7 +52,7 @@ const OTHER_POSTS = [
     buttonLabel: 'Read the blog post',
     id: 5,
     title: 'Getting started with your Sherlock account',
-    link: 'https://support.sherlockscore.com/en/articles/3028034-getting-started-with-your-sherlock-account'
+    link: 'https://support.sherlockscore.com/en/articles/4318258-getting-started-with-your-sherlock-account'
   },
   {
     type: 'support',
@@ -60,7 +60,7 @@ const OTHER_POSTS = [
     buttonLabel: 'Read the blog post',
     id: 6,
     title: 'Best practices for creating engagment score',
-    link: 'https://support.sherlockscore.com/en/articles/3028027-best-practices-for-creating-engagement-score-in-sherlock'
+    link: 'https://support.sherlockscore.com/en/articles/4318268-best-practices-for-creating-engagement-score-in-sherlock'
   }
 ];
 
