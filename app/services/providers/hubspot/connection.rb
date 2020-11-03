@@ -184,7 +184,7 @@ module Providers
         has_more = true
         offset = nil
         while has_more
-          get("/companies/v2/companies/paged?properties=name&offset=#{offset}").body.tap do |response|
+          get("/companies/v2/companies/paged?properties=name&properties=hubspot_owner_id&offset=#{offset}").body.tap do |response|
             companies.push(response['companies'])
             offset = response['offset']
             has_more = response['has-more']
@@ -269,6 +269,25 @@ module Providers
         end.body
       end
 
+      # Public: Makes a batch request for Hubspot Contacts for up to
+      #         100 email addresses using their API v3.
+      #
+      # NOTE The endpoint also return a list of errors but most callers
+      # are only concerned with the matched contacts returned in the results
+      # response property, so we don't return the list of errors or any other
+      # response properties.
+      #
+      # Returns an Array of contact records
+      def find_contacts_by_email_v3(emails)
+        res = post("crm/v3/objects/contacts/batch/read", {
+          idProperty: "email",
+          inputs: emails,
+          properties: ["email", "hubspot_owner_id", "lifecyclestage"]
+        }).body
+
+        res['results'] || []
+      end
+
       # Public: Makes a request for a Hubspot Contact record based on
       #         an email address.
       #
@@ -291,6 +310,14 @@ module Providers
         raise ArgumentError, 'ID is required' unless id.present?
         get("owners/v2/owners/#{id}").body
       end
+
+      # Public: Fetch all owner records in hubspo.
+      #
+      # Returns an Array of Hashes representing an owner
+      def find_all_owners
+        get("owners/v2/owners").body
+      end
+
 
       # Public: Make a request to batch update a collection of Company
       #         records.
@@ -332,6 +359,13 @@ module Providers
       # Returns a Hash representing the API response
       def update_contacts(contacts)
         post('contacts/v1/contact/batch', contacts).body
+      end
+
+      # Public: Fetches the Hubspot account details.
+      #
+      # Returns a Hash representing the Account.
+      def account
+        get("integrations/v1/me").body
       end
 
       private

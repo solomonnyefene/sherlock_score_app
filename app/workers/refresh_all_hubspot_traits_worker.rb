@@ -6,7 +6,8 @@ class RefreshAllHubspotTraitsWorker
       credentials =
         product.connection_authorizations.active_credentials(:hubspot)
       return unless credentials
-      Connections::HubspotAllUsersTraitsWorker.perform_async(
+
+      Connections::HubspotAllTraitsWorker.perform_async(
         credentials: credentials,
         product_id: product.id
       )

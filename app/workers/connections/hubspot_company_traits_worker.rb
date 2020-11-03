@@ -2,103 +2,119 @@ module Connections
   # Public: A worker responsible for fetching company properties from the
   #         Hubspot API and then sending them as traits to the group in
   #         our reporting DB.
-  #
-  #         This worker is throttled to comply with the Hubspot API rate
-  #         limit.
-  #
-  #         There is a burst limit of 100 calls per 10 seconds. The daily
-  #         limit is 500k calls.
   class HubspotCompanyTraitsWorker
     include Sidekiq::Worker
-    include Sidekiq::Throttled::Worker
 
     sidekiq_options queue: :background
 
-    sidekiq_throttle({ threshold: { limit: 100, period: 10.seconds } })
-
-    # Public: Fetch companies from Hubspot by first querying the Contact to
-    #         retrieve the Hubspot Company ID, then send the relevant traits
-    #         to our API.
+    # Public: Fetch companies from Hubspot by fetching all companies from Hubspot,
+    #         matching them to Sherlock accounts by name, then send the relevant traits
+    #         to our tracking API.
     #
     # params - The Hash of options that define the target of this worker:
     #          :api_key           - The String API key for the `Product`
-    #                               connected to Intercom.
+    #                               connected to Hubspot.
     #          :credentials       - The Hash containing the access and refresh
     #                               token strings for connecting to the Hubspot
     #                               API.
-    #          :email             - The String email address of the user we want
-    #                               to use to fetch the company.
-    #          :group_tracking_id - The String tracking ID of the group we want
+    #          :name              - The String name trait that should be used to
+    #                               match the group to a Hubspot company.
+    #          :tracking_id       - The String tracking ID of the group we want
     #                               to send traits to.
     #
     # Returns nil
     def perform(params)
-      return unless params['email']
+      self.groups = params['groups']
+      self.tracker = Providers::Sherlock.new(params['api_key'])
       self.api =
         Providers::Hubspot::Connection.new(
           **params['credentials'].symbolize_keys
         )
-      self.user = api.find_by_email(params['email'])
-      return unless user && company
-      tracker = Providers::Sherlock.new(params['api_key'])
-      tracker.update_group(params['group_tracking_id'], traits)
+
+      groups.each do |group|
+        company = companies_by_name[group['name']]
+        traits = if group['name'].blank?
+          { hubspot_match_message: 'missing name' }
+        elsif company.blank?
+          { hubspot_match_message: 'company not matched by name' }
+        else
+          company_traits(company)
+        end
+
+        traits[:hubspot_match_timestamp] = Time.now.to_i
+
+        tracker.update_group(group['tracking_id'], traits)
+      end
     end
 
     private
 
-    attr_accessor :api, :user
+    attr_accessor :api, :groups, :tracker
 
-    def company
-      return {} if company_id.blank?
-      @company ||= api.find_company(company_id)
+    def companies
+      @companies ||= api.find_all_companies
     end
 
-    def company_id
-      user['properties']&.key?('associatedcompanyid') &&
-        user['properties']['associatedcompanyid']['value']
+    def companies_by_name
+      @company_ids_by_name ||=
+        companies.each_with_object({}) do |company, hash|
+          name = company.dig('properties', 'name', 'value')
+          next unless name.present?
+
+          hash[name] = company
+        end
     end
 
-    def lifecycle
-      return {} unless company['properties']&.key?('lifecyclestage')
-      @lifecycle ||=
-        {
-          hubspot_lifecycle_stage:
-            company['properties']['lifecyclestage']['value']
-        }
+    def company_traits(company)
+      {
+        hubspot_id: company['companyId'],
+        hubspot_portal_id: company['portalId']
+      }
+      .merge(owner_traits(company))
+      .merge(profile_url(company))
+      .merge(lifecycle(company))
     end
 
-    def owner
-      return {} if owner_id.blank?
-      @owner ||= api.find_owner_by_id(owner_id)
+    def lifecycle(company)
+      lcs = company.dig('properties', 'properties', 'lifecyclestage', 'value')
+      return {} unless lcs.present?
+
+      {
+        hubspot_lifecycle_stage: lcs
+      }
     end
 
-    def owner_id
-      company['properties']&.key?('hubspot_owner_id') &&
-        company['properties']['hubspot_owner_id']['value']
-    end
+    def owner_traits(company)
+      id = company.dig('properties', 'hubspot_owner_id', 'value')
+      owner = owners_by_id[id]
+      return {} if owner.blank?
 
-    def owner_traits
-      return {} if owner.empty?
       {
         hubspot_owner_email: owner['email'],
         hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' ')
       }
     end
 
-    def profile_url
-      return {} unless company.key?('portalId') && company_id
+    def profile_url(company)
+      return {} unless company.key?('portalId') && company.key?('companyId')
+
       {
         hubspot_profile_url:
           "https://app.hubspot.com/contacts/#{company['portalId']}/company/#{
-            company_id
+            company['companyId']
           }"
       }
     end
 
-    def traits
-      { hubspot_id: company_id, hubspot_portal_id: company['portalId'] }.merge(
-        owner_traits
-      ).merge(profile_url).merge(lifecycle)
+    def owners
+      @owners ||= api.find_all_owners
+    end
+
+    def owners_by_id
+      @owners_by_id ||=
+        owners.each_with_object({}) do |owner, hash|
+          hash[owner['ownerId']] = owner
+        end
     end
   end
 end

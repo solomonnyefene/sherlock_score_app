@@ -131,6 +131,7 @@ module Query
         segmentation_trait_id: nil,
         segmentation_trait_value_id: nil,
         segmentation_limit: 9,
+        custom_filter: nil,
         include: {
           # Fields to include in the output
           # A boolean column for each activation step (e.g.
@@ -837,6 +838,18 @@ module Query
       end
       where << email_sent_where if @options[:email_sent]
 
+      if @options[:custom_filter]
+        filter_tree = custom_filter
+
+        @args.concat(filter_tree.args)
+
+        # Simplest way to get the custom filter to work
+        # most likely not the most effecient...
+        # might be better to add this as a join
+        # or possibly use the filter tree only
+        where << "groups.id IN (#{filter_tree.sql})"
+      end
+
       where
     end
 
@@ -1340,6 +1353,15 @@ module Query
           GROUP BY group_id
         ) user_groups ON user_groups.group_id = groups.id
       '
+    end
+
+    def custom_filter
+      ::FilterTree::Filter.from_type(
+        scope: 'group',
+        timezone: @timezone,
+        profile_id: @options[:profile_id],
+        **@options[:custom_filter].deep_symbolize_keys,
+      )
     end
   end
 end
