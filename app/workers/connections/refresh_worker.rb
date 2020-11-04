@@ -18,6 +18,26 @@ module Connections
 
     CONNECTION_SERVICE_COMPAT = []
 
+    WORKER_USER_TRAITS = {
+      hubspot: [
+        "hubspot_id",
+        "hubspot_portal_id",
+        "hubspot_owner_email",
+        "hubspot_owner_name",
+        "hubspot_profile_url",
+        "hubspot_lifecycle_stage"
+      ]
+    }
+
+    WORKER_GROUP_TRAITS = {
+      hubspot: [
+        "hubspot_id",
+        "hubspot_portal_id",
+        "hubspot_owner_email",
+        "hubspot_owner_name"
+      ]
+    }
+
     def perform(params)
       params.symbolize_keys!
       self.full = params[:full] || false
@@ -181,6 +201,7 @@ module Connections
             profile_only: true,
             score_changed: changes_only,
             lookback: score.lookback,
+            trait_names: user_connection_traits,
             include: {
               activation_rate: true,
               adoption_rate_overall: true,
@@ -197,7 +218,12 @@ module Connections
               tracking_id: true,
               frequency: true
             }
-          ).all
+          ).all.map do |user|
+            user['traits'] = user
+              .select{ |k| k.start_with?('user_trait_') }
+              .transform_keys{ |k| k[11..-1] }
+            user.reject{ |k| k.start_with?('user_trait_') }
+          end
       end
 
       def all_groups
@@ -208,6 +234,7 @@ module Connections
             profile_id: score.id,
             profile_only: true,
             score_changed: changes_only,
+            trait_names: group_connection_traits,
             include: {
               activation_rate: true,
               active_user_percentage: true,
@@ -226,7 +253,26 @@ module Connections
               tracking_id: true,
               user_groups: true
             }
-          ).all
+          ).all.map do |group|
+            group['traits'] = group
+              .select{ |k| k.start_with?('group_trait_') }
+              .transform_keys{ |k| k[12..-1] }
+            group.reject{ |k| k.start_with?('group_trait_') }
+          end
+      end
+
+      def user_connection_traits
+        @user_connection_traits ||=
+          integrations.map do |integration|
+            WORKER_USER_TRAITS[integration.to_sym] || []
+          end.flatten
+      end
+
+      def group_connection_traits
+        @group_connection_traits ||=
+          integrations.map do |integration|
+            traits = WORKER_GROUP_TRAITS[integration.to_sym] || []
+          end.flatten
       end
 
       def enrich_with_segment_names(subjects)

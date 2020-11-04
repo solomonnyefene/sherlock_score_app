@@ -48,7 +48,7 @@ module App
           profile_only: true,
           respect_group_blacklist: group_id.nil?,
           segment_id: @segment_id,
-          traits: params[:traits],
+          trait_ids: params[:traits],
           segmentation_trait_id: params[:segmentation_trait_id],
           segmentation_trait_value_id: params[:segmentation_trait_value_id],
           segmentation_limit: params[:segmentation_limit],

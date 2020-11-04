@@ -93,24 +93,30 @@ module Connections
       result['score_name']
     end
 
+    def score_id
+      result['score_id']
+    end
+
     def update_companies
       companies =
-        company_ids_by_email.map do |email, hubspot_id|
-          group_id = groups_by_email[email]
-          group = groups_by_id[group_id]&.first
-          next if [hubspot_id, group_id, group].any?(&:nil?)
+        groups.map do |group|
+          hubspot_id = group.dig('traits', 'hubspot_id')
+          next unless hubspot_id.present?
+
           Providers::Hubspot::GroupToCompany.new(
             group: group, hubspot_id: hubspot_id, score_name: score_name
           ).call
         end.compact
+
       log(
         [
-          'msg="Hubspot company matching"',
-          "total_accounts=#{groups.size}",
-          "hubspot_companies=#{company_ids_by_email.values.uniq.size}",
-          "matches=#{companies.size}"
+          'msg="Hubspot company sync"',
+          "total_groups=#{groups.size}",
+          "updated_accounts=#{companies.size}",
+          "score_id=#{score_id}"
         ].join(' ')
       )
+
       companies.each_slice(100) { |batch| client.update_companies(batch) }
     end
 
@@ -123,14 +129,17 @@ module Connections
             score_name: score_name, user: user
           ).call
         end.compact
-      contacts.each_slice(100) { |batch| client.update_contacts(batch) }
+
       log(
         [
-          'msg="Hubspot user matching"',
+          'msg="Hubspot contact sync"',
           "total_users=#{users.size}",
-          "matches=#{contacts.size}"
+          "updated_contacts=#{contacts.size}",
+          "score_id=#{score_id}"
         ].join(' ')
       )
+
+      contacts.each_slice(100) { |batch| client.update_contacts(batch) }
     end
 
     def users

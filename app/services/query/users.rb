@@ -135,6 +135,16 @@ module Query
         segmentation_limit: 9,
         custom_filter: nil,
 
+        # Trait IDs of traits to return for each user.
+        # These trait values are returned with columns names formatted
+        # as 'user_trait_{id}'.
+        trait_ids: nil,
+
+        # Trait names of traits to return for each user.
+        # These trait values are returned with columns names formatted
+        # as 'user_trait_{trait_name}'.
+        trait_names: nil,
+
         # Fields to include in the output
         include: {
           # A boolean column for each activation step
@@ -227,9 +237,17 @@ module Query
         raise 'missing user owner name trait' unless owner_name_trait_value
       end
 
-      if @options[:traits]
-        raise 'invalid trait IDs' unless @options[:traits].all? do |t|
+      if @options[:trait_ids]
+        raise 'invalid trait IDs' unless @options[:trait_ids].all? do |t|
                                            t.to_i.positive?
+                                         rescue StandardError
+                                           false
+                                         end
+      end
+
+      if @options[:trait_names]
+        raise 'invalid trait names' unless @options[:trait_names].all? do |t|
+                                           t.present?
                                          rescue StandardError
                                            false
                                          end
@@ -256,7 +274,11 @@ module Query
     def select
       select = includes.keys.flat_map { |field| send(field) }
 
-      @options[:traits]&.each do |trait|
+      @options[:trait_ids]&.each do |trait|
+        select << "user_trait_#{trait}.value AS user_trait_#{trait}"
+      end
+
+      @options[:trait_names]&.each do |trait|
         select << "user_trait_#{trait}.value AS user_trait_#{trait}"
       end
 
@@ -450,8 +472,12 @@ module Query
         end
       end
 
-      @options[:traits]&.each do |trait|
+      @options[:trait_ids]&.each do |trait|
         joins << trait_join_by_id(:user, trait, as: "user_trait_#{trait}")
+      end
+
+      @options[:trait_names]&.each do |trait|
+        joins << trait_join(:user, trait, as: "user_trait_#{trait}")
       end
 
       if include?(:frequency, :frequency_raw)

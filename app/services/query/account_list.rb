@@ -23,7 +23,7 @@ module Query
               adoption_lookback: lookback,
               include: columns,
               lookback: lookback,
-              traits: traits,
+              trait_ids: traits,
               **sort_params
             )
           ).all

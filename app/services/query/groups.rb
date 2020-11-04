@@ -132,6 +132,17 @@ module Query
         segmentation_trait_value_id: nil,
         segmentation_limit: 9,
         custom_filter: nil,
+
+        # Trait IDs of traits to return for each user.
+        # These trait values are returned with columns names formatted
+        # as 'user_trait_{id}'.
+        trait_ids: nil,
+
+        # Trait names of traits to return for each user.
+        # These trait values are returned with columns names formatted
+        # as 'user_trait_{trait_name}'.
+        trait_names: nil,
+
         include: {
           # Fields to include in the output
           # A boolean column for each activation step (e.g.
@@ -216,13 +227,23 @@ module Query
         end
       end
 
-      if @options[:traits]
-        unless @options[:traits].all? do |t|
+      if @options[:trait_ids]
+        unless @options[:trait_ids].all? do |t|
                  t.to_i.positive?
                rescue StandardError
                  false
                end
           raise 'invalid trait IDs'
+        end
+      end
+
+      if @options[:trait_names]
+        unless @options[:trait_names].all? do |t|
+                 t.present?
+               rescue StandardError
+                 false
+               end
+          raise 'invalid trait names'
         end
       end
 
@@ -460,9 +481,14 @@ module Query
         "
       end
 
-      @options[:traits]&.each do |trait|
+      @options[:trait_ids]&.each do |trait|
         select << "group_trait_#{trait}.value AS group_trait_#{trait}"
       end
+
+      @options[:trait_names]&.each do |trait|
+        select << "group_trait_#{trait}.value AS group_trait_#{trait}"
+      end
+
 
       if include?(:frequency)
         select <<
@@ -705,8 +731,12 @@ module Query
         end
       end
 
-      @options[:traits]&.each do |trait|
+      @options[:trait_ids]&.each do |trait|
         joins << trait_join_by_id(:group, trait, as: "group_trait_#{trait}")
+      end
+
+      @options[:trait_names]&.each do |trait|
+        joins << trait_join(:group, trait, as: "group_trait_#{trait}")
       end
 
       joins << frequency_join if include?(:frequency, :frequency_raw)

@@ -64,7 +64,7 @@ module Alerts
       attributes = {
         group_id: ids,
         include: include_attributes,
-        traits: customer_traits(:group)
+        trait_ids: customer_traits(:group)
       }
       attributes[:contact_email_filter] = recipient_filter if recipient_id == 'custom'
       query.groups(
@@ -80,7 +80,7 @@ module Alerts
             group_name: display_traits_mask.include?(:group_name) || new_user_alert?,
             group_url: display_traits_mask.include?(:group_name) || new_user_alert?
           ),
-          traits: customer_traits(:user),
+          trait_ids: customer_traits(:user),
           user_id: ids
         )
       )
