@@ -5,12 +5,14 @@ module Providers
         prefix = ['Sherlock', score_name.titleize.gsub(/[[:space:]]+/, '')].join('_')
         [
           {
+            scope: :all,
             display_name: 'Engagement Score',
             name: 'Score',
             type: :number,
             value: ->(record) { percentage(value_from_record(:score, record)) }
           },
           {
+            scope: :all,
             display_name: 'Activation Rate',
             name: 'Activation',
             type: :number,
@@ -19,6 +21,7 @@ module Providers
             end
           },
           {
+            scope: :all,
             display_name: 'Adoption % - Recent',
             name: 'Adoption_Recent',
             type: :number,
@@ -27,6 +30,7 @@ module Providers
             end
           },
           {
+            scope: :all,
             display_name: 'Adoption % - All-time',
             name: 'Adoption_Ever',
             type: :number,
@@ -35,6 +39,7 @@ module Providers
             end
           },
           {
+            scope: :all,
             display_name: 'Last Active',
             name: 'LastActive',
             type: :string,
@@ -43,13 +48,50 @@ module Providers
             end
           },
           {
+            scope: :all,
             display_name: 'Segments',
             name: 'Segments',
             type: :string,
             value: lambda do |record|
               value_from_record(:segments, record)&.join(', ')
             end
-          }
+          },
+          {
+            scope: :company,
+            display_name: 'Frequency',
+            name: 'Frequency',
+            type: :number,
+            value: lambda do |record|
+              value_from_record(:frequency, record).to_f
+            end
+          },
+          {
+            scope: :company,
+            display_name: 'Active Users',
+            name: 'Active_Users',
+            type: :number,
+            value: lambda do |record|
+              value_from_record(:active_users, record).to_f
+            end
+          },
+          {
+            scope: :company,
+            display_name: 'Total Users',
+            name: 'Total_Users',
+            type: :number,
+            value: lambda do |record|
+              value_from_record(:total_users, record).to_f
+            end
+          },
+          {
+            scope: :company,
+            display_name: 'Active User Percentage',
+            name: 'Active_User_Percentage',
+            type: :number,
+            value: lambda do |record|
+              percentage(value_from_record(:active_user_percentage, record))
+            end
+          },
         ].map do |trait|
           trait[:display_name] = "#{trait[:display_name]} (#{score_name})"
           trait[:name] = [prefix.downcase.gsub(/[^a-z0-9_]+/, ''), trait[:name]].join('_')

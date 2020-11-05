@@ -35,9 +35,9 @@ module Providers
       def create_missing_company_properties
         missing_company_properties.each do |missing_property|
           client.create_company_property(
-            display_name: required_properties[missing_property][:display_name],
+            display_name: required_company_properties[missing_property][:display_name],
             name: missing_property.sub('sherlock_', ''),
-            type: required_properties[missing_property][:type]
+            type: required_company_properties[missing_property][:type]
           )
         end
       end
@@ -49,9 +49,9 @@ module Providers
       def create_missing_properties
         missing_properties.each do |missing_property|
           result = client.create_property(
-            display_name: required_properties[missing_property][:display_name],
+            display_name: required_contact_properties[missing_property][:display_name],
             name: missing_property.sub('sherlock_', ''),
-            type: required_properties[missing_property][:type]
+            type: required_contact_properties[missing_property][:type]
           )
           if (result && result['status'] == 'error')
             Raven.capture_message(result['message'], level: :error)
@@ -68,19 +68,28 @@ module Providers
       end
 
       def missing_company_properties
-        required_properties.keys.reject do |property|
+        required_company_properties.keys.reject do |property|
           existing_company_properties.include?(property)
         end
       end
 
       def missing_properties
-        required_properties.keys.reject do |property|
+        required_contact_properties.keys.reject do |property|
           existing_properties.include?(property)
         end
       end
 
-      def required_properties
+      def required_contact_properties
+        required_properties([:all, :contact])
+      end
+
+      def required_company_properties
+        required_properties([:all, :company])
+      end
+
+      def required_properties(scopes)
         Providers::TraitMapper.traits_for_score(score_name).each_with_object({}) do |trait, traits|
+          next unless scopes.include?(trait[:scope])
           traits[trait[:name].downcase!] = trait
         end
       end

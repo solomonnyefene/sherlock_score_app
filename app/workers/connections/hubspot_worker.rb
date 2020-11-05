@@ -101,7 +101,7 @@ module Connections
       companies =
         groups.map do |group|
           hubspot_id = group.dig('traits', 'hubspot_id')
-          next unless hubspot_id.present?
+          next unless hubspot_id.present? and is_number?(hubspot_id)
 
           Providers::Hubspot::GroupToCompany.new(
             group: group, hubspot_id: hubspot_id, score_name: score_name
@@ -152,6 +152,10 @@ module Connections
           user['email'] && user['group_id'].present? &&
             memo[user['group_id']] = user['email']
         end
+    end
+
+    def is_number?(str)
+      true if Float(str) rescue false
     end
   end
 end
