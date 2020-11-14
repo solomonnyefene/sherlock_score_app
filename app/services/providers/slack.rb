@@ -21,8 +21,7 @@ module Providers
     end
 
     def fetch_channels
-      post("#{API_URL}/api/channels.list", {
-             exclude_members: true,
+      post("#{API_URL}/api/conversations.list", {
              exclude_archived: true,
              token: credentials['access_token']
            }, form_headers)
@@ -48,8 +47,8 @@ module Providers
     private
 
     def open_im(user_id)
-      post("#{API_URL}/api/im.open", {
-             user: user_id,
+      post("#{API_URL}/api/conversations.open", {
+             users: user_id, # comma separated if multiple
              token: credentials['access_token']
            }, form_headers)
     end
