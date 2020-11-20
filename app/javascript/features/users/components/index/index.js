@@ -214,7 +214,7 @@ export class Index extends React.Component {
       onDeleteSegment,
     } = this.props;
 
-    if (!totalActiveCount || !totalCount) {
+    if (isNaN(totalActiveCount) || isNaN(totalCount)) {
       return (
         <div className={styles.loadingContainer}>
           <Loading />
