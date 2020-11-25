@@ -14,6 +14,12 @@ class UserDeletionWorker
     product = Product.find(product_id)
     @database = "sherlock_state_#{product.api_key}"
 
+    # Ensure a deletion record exists for this user before attempting any deletes.
+    # This called query acts as an upsert to the `user_deletions` table.
+    product.query do |query|
+      query.privacy.create_user_deletion(user_id)
+    end
+
     suffixed_user_id = user_id.to_s + "-%"
 
     # Delete user's event counts from state DB
@@ -38,9 +44,6 @@ class UserDeletionWorker
 
     # Delete user's trait value assignments from the state DB.
     statedb.prepare('DELETE FROM last_user_traits WHERE id LIKE ?').execute(suffixed_user_id)
-
-    # Finally, delete the user from the state DB.
-    statedb.prepare('DELETE FROM interned_users WHERE id = ?').execute(user_id)
 
     # Delete from privacy DB
     product.query do |query|
