@@ -30,12 +30,15 @@ module Targets
     #
     # Returns nil
     def perform(alert_id, message)
-      Rails.logger.info("HubspotWorker: alert #{alert_id}")
+      logger.info("HubspotWorker: alert #{alert_id}")
       self.target = Target.where(alert_id: alert_id).first
       self.message = message
+
+      logger.info(target.detail)
+
       case target.detail['key']
       when 'timeline_event'
-        Rails.logger.info("HubspotWorker: timeline_event matched. alert #{alert_id}")
+        logger.info("HubspotWorker: timeline_event matched. alert #{alert_id}")
         create_timeline_event
       else
         create_task
@@ -62,10 +65,9 @@ module Targets
     end
 
     def create_timeline_event
-      Rails.logger.info("create_timeline_event executed")
+      logger.info("create_timeline_event executed")
       entries = api.create_or_update_timeline_event(**message.symbolize_keys)
-      Rails.logger.info(result)
-      Rails.logger.info("create_timeline_event executed end")
+      logger.info("create_timeline_event executed end")
       # return unless result['status'] == 'error'
       # error = Raven::Event.from_message(result['message'])
       # Raven.send_event(error)
