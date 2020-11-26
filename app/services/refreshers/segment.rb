@@ -20,10 +20,16 @@ module Refreshers
     def refresh
       raise RuntimeError, "Segment is invalid: #{@segment.errors.full_messages.join(', ')}" unless @segment.valid?
 
+      start = Time.now
       delete_current_subjects
       refresh_current_subjects
 
-      @segment.update(refreshed_at: Time.now)
+      res = @segment.update(refreshed_at: Time.now)
+      endt = Time.now
+
+      log("segment refreshed id=#{@segment.id} time_ms=#{(endt-start) * 1000}")
+
+      return res
     end
 
     private
@@ -43,6 +49,10 @@ module Refreshers
           SELECT ?, #{@subject}_id, ?
           FROM (#{@filter_tree.sql}) subjects
       ], @segment_id, @profile_id, *@filter_tree.args)
+    end
+
+    def log(message, level = :info)
+      Rails.logger.send(level, "#{self.class}: #{message}")
     end
   end
 end
