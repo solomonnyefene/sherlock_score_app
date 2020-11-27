@@ -150,7 +150,6 @@ module Providers
       # Returns a Hash representing the API response
       def create_or_update_timeline_event(event)
         put("integrations/v1/#{APP_ID}/timeline/event", event)
-        entries
       end
 
       # Public: Create a property group in Hubspot.

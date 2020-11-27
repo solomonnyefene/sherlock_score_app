@@ -30,11 +30,8 @@ module Targets
     #
     # Returns nil
     def perform(alert_id, message)
-      logger.info("HubspotWorker: alert #{alert_id}")
       self.target = Target.where(alert_id: alert_id).first
       self.message = message
-
-      logger.info(target.detail)
 
       case target.detail['key']
       when 'timeline_event'
@@ -66,7 +63,8 @@ module Targets
 
     def create_timeline_event
       logger.info("create_timeline_event executed")
-      entries = api.create_or_update_timeline_event(**message.symbolize_keys)
+      res = api.create_or_update_timeline_event(**message.symbolize_keys)
+      logger.info(res)
       logger.info("create_timeline_event executed end")
       # return unless result['status'] == 'error'
       # error = Raven::Event.from_message(result['message'])
