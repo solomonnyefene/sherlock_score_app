@@ -15,7 +15,7 @@ module Targets
     include Sidekiq::Worker
     include Sidekiq::Throttled::Worker
 
-    sidekiq_options queue: :alert, lock: :until_executed
+    sidekiq_options queue: :alert #, lock: :until_executed
 
     sidekiq_throttle threshold: { limit: 100, period: 10.seconds }
 
