@@ -64,7 +64,8 @@ module Targets
     def create_timeline_event
       logger.info("create_timeline_event executed")
       res = api.create_or_update_timeline_event(**message.symbolize_keys)
-      logger.info(res)
+      logger.info(res.status)
+      logger.info(res.body)
       logger.info("create_timeline_event executed end")
       # return unless result['status'] == 'error'
       # error = Raven::Event.from_message(result['message'])
