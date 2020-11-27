@@ -36,9 +36,6 @@ module Alerts
     # Returns Integer
     def deliver
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
-      if Gatekeeper.enabled?(:connections_service, alert.product)
-        send_to_connections_service
-      end
       delivered_count = messages.each do |message|
         worker.perform_async(alert.id, message)
       end.length
@@ -70,27 +67,6 @@ module Alerts
           subject.merge(displayTraits: user_display_traits(subject))
         end
       end
-    end
-
-    def send_to_connections_service
-      res = Faraday.post(
-        ENV['CONNECTIONS_SERVICE_ADDR'] + '/actions/deliver',
-        connection_service_payload,
-        "Content-Type" => "application/json",
-        "Authorization" => "Basic #{ENV['CONNECTIONS_SERVICE_BASIC_AUTH_TOKEN']}"
-      )
-      if res.status != 200
-        Rails.logger.error "failed to send subjects to connections service for Alert##{alert.id}"
-      end
-    end
-
-    def connection_service_payload
-      {
-        alertId: alert.id,
-        targetId: alert.target.id,
-        connectionAuthorizationId: alert.target.connection_authorization.id,
-        subjects: subjects_with_display_traits
-      }.to_json
     end
   end
 end
