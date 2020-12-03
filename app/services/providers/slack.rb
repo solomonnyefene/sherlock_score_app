@@ -23,7 +23,8 @@ module Providers
     def fetch_channels
       post("#{API_URL}/api/conversations.list", {
              exclude_archived: true,
-             token: credentials['access_token']
+             token: credentials['access_token'],
+             limit: 1000
            }, form_headers)
     end
 
