@@ -1,7 +1,7 @@
 module Providers
   class TraitMapper
     class << self
-      def traits_for_score(score_name)
+      def traits_for_score(score_name, prefix: false)
         prefix = ['Sherlock', score_name.titleize.gsub(/[[:space:]]+/, '')].join('_')
         [
           {
@@ -94,6 +94,9 @@ module Providers
           },
         ].map do |trait|
           trait[:display_name] = "#{trait[:display_name]} (#{score_name})"
+          if prefix
+            trait[:display_name].prepend("Sherlock ")
+          end
           trait[:name] = [prefix.downcase.gsub(/[^a-z0-9_]+/, ''), trait[:name]].join('_')
           trait
         end

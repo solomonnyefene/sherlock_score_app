@@ -8,6 +8,8 @@ module OmniAuth
              Rails.root.join('lib', 'omniauth', 'strategies', 'pipedrive')
     autoload :Segment,
              Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
+    autoload :Copper,
+             Rails.root.join('lib', 'omniauth', 'strategies', 'copper')
 
     class Slack < OmniAuth::Strategies::OAuth2
       private
@@ -28,6 +30,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   on_failure { |env| OauthController.action(:error).call(env) }
 
   provider OmniAuth::Strategies::Appcues
+  provider OmniAuth::Strategies::Copper
   provider :hubspot,
            ENV['HUBSPOT_KEY'],
            ENV['HUBSPOT_SECRET'],

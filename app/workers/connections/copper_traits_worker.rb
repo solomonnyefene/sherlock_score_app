@@ -1,0 +1,123 @@
+module Connections
+  # Public: Find all users and groups for each scoring profile that have
+  #         not been connected with Copper and queue a job to sync
+  #         their values as a custom traits.
+  class CopperTraitsWorker
+    include Sidekiq::Worker
+
+    sidekiq_options queue: :background
+
+    # Public: Trigger jobs to fetch properties from the Person and from the
+    #         Company records on Copper.
+    #
+    # params - The Hash of options for the worker:
+    #          :credentials - The Hash of strings for the access and refresh
+    #                         tokens for connecting to the Copper API.
+    #          :product_id  - The Integer ID for the product that we want to
+    #                         sync data with.
+    #
+    # Return nil
+    def perform(params)
+      self.product = Product.find(params['product_id'])
+      self.client = Providers::Copper::Client.new(
+        api_token: params['credentials']['api_token'],
+        email: params['credentials']['email']
+      )
+
+      groups.each do |group|
+        Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
+          api_key: product.api_key,
+          credentials: params['credentials'],
+          metadata: params['metadata'].merge({
+            account_id: copper_account['id']
+          }),
+          users: users_by_group_id[group[:id]] || [],
+          group: {
+            name: group[:name],
+            tracking_id: group[:tracking_id],
+          }
+        )
+      end
+
+      if users_by_group_id['unknown']
+        Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
+          api_key: product.api_key,
+          credentials: params['credentials'],
+          metadata: params['metadata'].merge({
+            account_id: copper_account['id']
+          }),
+          users: users_by_group_id['unknown']
+        )
+      end
+
+      users_by_group_id['unknown']
+    end
+
+    private
+
+    attr_accessor :product, :client
+
+    def users_by_group_id
+      @users_by_group_id ||=
+        users.each_with_object({}) do |user, memo|
+          next unless user[:email]
+          group_id = user[:group_id] || 'unknown'
+          if !memo[group_id]
+            memo[group_id] = [user]
+          else
+            memo[group_id].push(user)
+          end
+        end
+    end
+
+    # Private: Fetch a list of all users that do not have a `copper_id` trait.
+    #
+    # Returns an Array of Hashes { email, tracking_id }
+    def users
+      @users ||=
+        product.query do |query|
+          query.users(
+            custom_filter: {
+              comparison_mode: 'any_value',
+              negate: true,
+              property: 'copper_id',
+              type: 'trait'
+            },
+            include: {
+              id: true,
+              tracking_id: true,
+              email: true,
+              name: true,
+              group_id: true
+            }
+          ).all.map(&:symbolize_keys)
+        end
+    end
+
+    # Private: Fetch a list of all groups that do not have a `copper_id` trait.
+    #
+    # Returns an Array of Hashes { name, tracking_id }
+    def groups
+      @groups ||=
+        product.query do |query|
+          query.groups(
+            custom_filter: {
+              comparison_mode: 'any_value',
+              negate: true,
+              property: 'copper_id',
+              type: 'trait'
+            },
+            include: {
+              id: true,
+              tracking_id: true,
+              name: true
+            }
+          ).all.map(&:symbolize_keys)
+        end
+    end
+
+    def copper_account
+      client.fetch_account
+    end
+  end
+end

@@ -16,6 +16,7 @@ import api from '../../../api';
 import currentProductStore from 'features/current_product/store';
 import GmailConnection from '../../../components/gmail_connection';
 import { injectStores } from 'lib/stores';
+import CopperEdit from './CopperEdit.jsx'
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -116,6 +117,14 @@ class ConfigureDestination extends Component {
         <Title>Configure {provider.readableName}</Title>
         {provider.name === 'segment' && id && (
           <WriteKeyEdit id={id} writeKey={authorization?.metadata?.write_key} />
+        )}
+        {provider.name === 'copper' && id && (
+          <CopperEdit
+            refresh={this.fetchAuthorizationWithConnections}
+            id={id}
+            apiToken={authorization?.credentials?.api_token}
+            email={authorization?.credentials?.email}
+            createNewRecords={authorization?.metadata?.createNewRecords} />
         )}
         <Body>
           {isSlack ? (

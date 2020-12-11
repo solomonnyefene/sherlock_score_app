@@ -307,6 +307,9 @@ module App
       if traits_by_key.key?(:pipedrive_profile_url)
         urls[:pipedrive] = traits_by_key[:pipedrive_profile_url]
       end
+      if traits_by_key.key?(:copper_profile_url)
+        urls[:copper] = traits_by_key[:copper_profile_url]
+      end
       urls
     end
     helper_method :connected_urls
