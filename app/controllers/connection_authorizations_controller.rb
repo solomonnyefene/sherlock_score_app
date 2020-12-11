@@ -27,17 +27,7 @@ class ConnectionAuthorizationsController < AuthenticatedController
 
   def update
     @connection_authorization = current_product.connection_authorizations.find(params[:id])
-
-    # Partial updates get sent to this endpoint so we must ensure values
-    # get merged instead and not overwritten.
-    @connection_authorization.update(
-      credentials: (@connection_authorization.credentials || {}).merge(
-        connection_authorization_params[:credentials] || {}
-      ),
-      metadata: (@connection_authorization.metadata || {}).merge(
-        connection_authorization_params[:metadata] || {}
-      )
-    )
+    @connection_authorization.update(connection_authorization_params)
   end
 
   private
@@ -56,6 +46,6 @@ class ConnectionAuthorizationsController < AuthenticatedController
   helper_method :connection_authorization
 
   def connection_authorization_params
-    params.permit(credentials: {}, metadata: {})
+    params.permit(metadata: {})
   end
 end

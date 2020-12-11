@@ -13,8 +13,7 @@ module Connections
       intercom: IntercomFanoutWorker,
       salesforce: SalesforceFanoutWorker,
       segment: SegmentWorker,
-      pipedrive: PipedriveWorker,
-      copper: CopperWorker
+      pipedrive: PipedriveWorker
     }.freeze
 
     WORKER_USER_TRAITS = {
@@ -25,10 +24,6 @@ module Connections
         "hubspot_owner_name",
         "hubspot_profile_url",
         "hubspot_lifecycle_stage"
-      ],
-      copper: [
-        "copper_id",
-        "copper_profile_url"
       ]
     }
 
@@ -38,10 +33,6 @@ module Connections
         "hubspot_portal_id",
         "hubspot_owner_email",
         "hubspot_owner_name"
-      ],
-      copper: [
-        "copper_id",
-        "copper_profile_url"
       ]
     }
 

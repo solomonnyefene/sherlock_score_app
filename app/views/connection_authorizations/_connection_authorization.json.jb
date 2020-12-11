@@ -1,9 +1,7 @@
 {
   connections: connection_authorization.connections,
   credentials: {
-    expires_at: connection_authorization.credentials && connection_authorization.credentials['expires_at'].presence || false,
-    api_token: connection_authorization.credentials ? ('●' * (connection_authorization.credentials['api_token'].length-4) +connection_authorization.credentials['api_token'].last(4)) : undefined,
-    email: connection_authorization.credentials && connection_authorization.credentials['email'].presence || undefined
+    expires_at: connection_authorization.credentials && connection_authorization.credentials['expires_at'].presence || false
   },
   id: connection_authorization.id,
   integration: connection_authorization.integration,

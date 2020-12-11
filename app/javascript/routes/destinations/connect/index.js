@@ -2,8 +2,7 @@ import React, { Component } from 'react';
 
 const PROVIDER_COMPONENTS = {
   appcues: () => import('./appcues').then(module => module.default),
-  segment: () => import('./segment').then(module => module.default),
-  copper: () => import('./copper').then(module => module.default)
+  segment: () => import('./segment').then(module => module.default)
 };
 
 class Connect extends Component {
