@@ -1,5 +1,5 @@
 class Connection < ApplicationRecord
-  VALID_INTEGRATIONS = %w[appcues hubspot intercom salesforce segment slack pipedrive].freeze
+  VALID_INTEGRATIONS = %w[appcues hubspot intercom salesforce segment slack pipedrive copper].freeze
 
   belongs_to :connection_authorization
   belongs_to :product

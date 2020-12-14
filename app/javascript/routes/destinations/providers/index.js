@@ -11,6 +11,7 @@ import sherlockIcon from '../../../../assets/images/yellow_circle_bug.png';
 import slackIcon from './assets/slack.png';
 import gmailIcon from './assets/gmail.svg';
 import pipedriveIcon from './assets/pipedrive.png';
+import copperIcon from './assets/copper.png';
 
 import appcuesDetails from './details/appcues';
 import hubspotDetails from './details/hubspot';
@@ -20,7 +21,8 @@ import segmentDetails from './details/segment';
 import slackDetails from './details/slack';
 import gmailDetails from './details/gmail';
 import pipedriveDetails from './details/pipedrive'
-import pipedrive from './details/pipedrive';
+import copperDetails from './details/copper';
+import copper from './details/copper';
 
 const providers = ({
   hasGmailConnection = false,
@@ -79,6 +81,13 @@ const providers = ({
       description: 'Send Sherlock data to Pipedrive to close more deals.',
       icon: pipedriveIcon,
       details: pipedriveDetails
+    },
+    {
+      name: 'copper',
+      readableName: 'Copper',
+      description: 'Send Sherlock data to Copper to close more deals.',
+      icon: copperIcon,
+      details: copperDetails
     }
   ];
 
