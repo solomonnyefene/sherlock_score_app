@@ -18,6 +18,6 @@ export default (
         Create a Product Qualified Lead process to help your sales team focus on the right accounts
       </li>
     </ul>
-    <p>To learn more about this connection, read our <a href="#">support article</a>.</p>
+    <p>To learn more about this connection, read our <a href="https://support.sherlockscore.com/en/articles/4713196-connecting-sherlock-to-copper-crm">support article</a>.</p>
   </article>
 );
