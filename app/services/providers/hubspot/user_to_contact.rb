@@ -4,7 +4,9 @@ module Providers
     #         query to a format specified by the Hubspot API.
     class UserToContact
       def initialize(score_name:, mapper: Providers::TraitMapper, user:)
-        self.traits = mapper.traits_for_score(score_name)
+        self.traits = mapper.traits_for_score(score_name).select do |trait|
+          trait[:scope] == :all || trait[:scope] == :contact
+        end
         self.user = user.symbolize_keys
       end
 

@@ -6,7 +6,9 @@ module Providers
       def initialize(group:, hubspot_id:, score_name:, mapper: Providers::TraitMapper)
         self.group = group.symbolize_keys
         self.hubspot_id = hubspot_id
-        self.traits = mapper.traits_for_score(score_name)
+        self.traits = mapper.traits_for_score(score_name).select do |trait|
+          trait[:scope] == :all || trait[:scope] == :company
+        end
       end
 
       # Public: Convert a tracked group into a format specified by the
