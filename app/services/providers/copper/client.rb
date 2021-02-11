@@ -36,11 +36,36 @@ module Providers
         client.post("/developer_api/v1/people", fields).body
       end
 
+      # This method is used to locate the "Copper ID" custom field
+      # that is configured in Copper's internal 2928 instance.
+      #
+      def fetch_company_by_id(id)
+        #
+        # This value is stored in Copper as a float. For this endpoint,
+        # Copper's Developer API will only accept min/max keys for
+        # floating point values.
+        #
+        companies = client.post("/developer_api/v1/companies/search", {
+          custom_fields: [
+            {
+              custom_field_definition_id: 416619, # hard-coded for 2928
+              minimum_value: id,
+              maximum_value: id,
+            }
+          ]
+        }.compact).body
+        return if companies.blank?
+
+        # This should match only 1 company in Copper.
+        companies.first
+      end
+
       def fetch_company_by_name(name)
         companies = search_companies(name: name)
-        return nil if companies.empty?
+        return if companies.blank?
 
-        companies[0]
+        # todo: companies are not uniquely named in Copper
+        companies.first
       end
 
       def update_company(id, updates)

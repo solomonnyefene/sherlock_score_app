@@ -23,6 +23,12 @@ $ bundle install
 $ yarn
 ```
 
+It seems that the latest version of XCode tools (12 Beta 3) installs a version of Clang (the C compiler used by default on MacOS) that throws an error on implicit functions used on the native extension code of Puma.
+https://stackoverflow.com/questions/63187613/fail-to-bundle-install-puma-4-3-5-or-gem-puma-with-ruby-2-6-6-on-macos-10-15-6
+```console
+$ bundle config build.puma --with-cflags="-Wno-error=implicit-function-declaration"
+```
+
 Configure your local environment:
 
 ```console

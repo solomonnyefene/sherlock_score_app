@@ -104,9 +104,16 @@ module Connections
     # fetch_or_create_company fetches the company or creates one if the
     # Create New Records setting is enabled and a record cannot be found.
     def fetch_or_create_company(group, create)
-      return unless group.present? && group['name'].presence
+      return unless group.present? && group['name'].present?
+
+      company = if group['internal_company_id'].present?
+                  client.fetch_company_by_id(group['internal_company_id'])
+                else
+                  client.fetch_company_by_name(group['name'])
+                end
+
       begin
-        self.company = client.fetch_company_by_name(group['name'])
+        self.company = company
 
         if !company && create
           self.company = client.create_company({
