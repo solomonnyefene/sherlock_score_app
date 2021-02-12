@@ -4,7 +4,7 @@ import api from 'api';
 import { currentProductStore } from 'features/stores';
 
 const ENDPOINTS = {
-  load: '/me'
+  load: '/me',
 };
 
 /**

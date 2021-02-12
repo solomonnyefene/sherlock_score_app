@@ -13,7 +13,8 @@ module.exports = ({ config }) => {
 
   config.resolve.alias = {
     ...config.resolve.alias,
-    ...alias
+    ...alias,
+    api: require('path').resolve(context, 'api.js'),
   };
 
   config.module.rules[0].use[0].options = {

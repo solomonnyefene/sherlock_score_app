@@ -16,7 +16,7 @@ import api from '../../../api';
 import currentProductStore from 'features/current_product/store';
 import GmailConnection from '../../../components/gmail_connection';
 import { injectStores } from 'lib/stores';
-import CopperEdit from './CopperEdit.jsx'
+import CopperEdit from './CopperEdit.jsx';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -124,7 +124,8 @@ class ConfigureDestination extends Component {
             id={id}
             apiToken={authorization?.credentials?.api_token}
             email={authorization?.credentials?.email}
-            createNewRecords={authorization?.metadata?.createNewRecords} />
+            createNewRecords={authorization?.metadata?.createNewRecords}
+            syncLeads={authorization?.metadata?.syncLeads} />
         )}
         <Body>
           {isSlack ? (

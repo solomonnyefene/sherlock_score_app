@@ -9,10 +9,12 @@ const CopperEdit = ({
   id,
   apiToken = '',
   email: baseEmail = '',
-  createNewRecords: baseCreateNewRecords = false
+  createNewRecords: baseCreateNewRecords = false,
+  syncLeads: baseSyncLeads = false
 }) => {
-   const [email, setEmail] = useState(baseEmail)
-   const [createNewRecords, setCreateNewRecords] = useState(baseCreateNewRecords)
+  const [email, setEmail] = useState(baseEmail)
+  const [createNewRecords, setCreateNewRecords] = useState(baseCreateNewRecords)
+  const [syncLeads, setSyncLeads] = useState(baseSyncLeads)
 
   const [save] = useMutation((body) =>
     api.put(`/app/connection_authorizations/${id}`, body)
@@ -31,6 +33,11 @@ const CopperEdit = ({
   const onCreateNewRecordsChange = (event) => {
     setCreateNewRecords(event.target.checked)
     save({ metadata: { createNewRecords: event.target.checked } })
+  }
+
+  const onSyncLeadsChange = (event) => {
+    setSyncLeads(event.target.checked)
+    save({ metadata: { syncLeads: event.target.checked } })
   }
 
   return (
@@ -62,10 +69,18 @@ const CopperEdit = ({
             <span className="font-bold text-gray-500 text-xs uppercase mb-2 block">
               Matching Behavior
             </span>
-            <input className="mr-2" type="checkbox" checked={createNewRecords} onChange={onCreateNewRecordsChange}  />
-            <span>
-              Create new person and company records in Copper when none are matched.
-            </span>
+            <div className="mb-2">
+              <input className="mr-2" type="checkbox" checked={createNewRecords} onChange={onCreateNewRecordsChange}  />
+              <span>
+                Create new person and company records in Copper when none are matched.
+              </span>
+            </div>
+            <div className="mb-2">
+              <input className="mr-2" type="checkbox" checked={syncLeads} onChange={onSyncLeadsChange}  />
+              <span>
+                Sync users in Sherlock with leads in Copper.
+              </span>
+            </div>
           </div>
         </label>
       </form>
