@@ -101,6 +101,7 @@ module Connections
       @groups ||=
         product.query do |query|
           query.groups(
+            trait_names: ['internal_company_id'],
             custom_filter: {
               comparison_mode: 'any_value',
               negate: true,

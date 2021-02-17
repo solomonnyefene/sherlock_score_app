@@ -106,8 +106,8 @@ module Connections
     def fetch_or_create_company(group, create)
       return unless group.present? && group['name'].present?
 
-      company = if group['internal_company_id'].present?
-                  client.fetch_company_by_id(group['internal_company_id'])
+      company = if group['group_trait_internal_company_id'].present?
+                  client.fetch_company_by_id(group['group_trait_internal_company_id'])
                 else
                   client.fetch_company_by_name(group['name'])
                 end
