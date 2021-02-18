@@ -35,6 +35,7 @@ module Connections
           group: {
             name: group[:name],
             tracking_id: group[:tracking_id],
+            internal_company_id: group[:group_trait_internal_company_id],
           }
         )
       end
