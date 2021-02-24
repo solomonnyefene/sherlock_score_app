@@ -36,6 +36,29 @@ module Providers
         client.post("/developer_api/v1/people", fields).body
       end
 
+      def fetch_lead_by_email(email)
+        leads = client.post("/developer_api/v1/leads/search", {
+          emails: email
+        }).body
+
+        return if leads.blank?
+        
+        # TODO: 
+        # Leads in Copper do not have a unique constraint on email.
+        #
+        leads.first
+      rescue Faraday::ResourceNotFound => e
+        return nil
+      end
+
+      def update_lead(id, updates)
+        client.put("/developer_api/v1/leads/#{id}", updates).body
+      end
+
+      def create_lead(id, fields)
+        client.post("/developer_api/v1/leads", fields).body
+      end
+
       # This method is used to locate the "Copper ID" custom field
       # that is configured in Copper's internal 2928 instance.
       #
@@ -97,6 +120,12 @@ module Providers
         fields = fetch_all_custom_fields
         return []
         fields.filter { |f| f['available_on'].include? 'person' }
+      end
+
+      def fetch_all_lead_fields
+        fields = fetch_all_custom_fields
+        return []
+        fields.filter { |f| f['available_on'].include? 'lead' }
       end
 
       def fetch_all_company_fields

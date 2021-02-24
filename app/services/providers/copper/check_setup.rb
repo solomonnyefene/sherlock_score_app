@@ -44,12 +44,12 @@ module Providers
       end
 
       def available_on(scope)
-        if scope.to_s == 'person'
-          ['person']
-        elsif scope.to_s == 'company'
-          ['company']
+        case scope.to_s
+        when 'person' then ['person']
+        when 'lead' then ['lead']
+        when 'company' then ['company']
         else
-          ['person', 'company']
+          ['person', 'lead', 'company']
         end
       end
 

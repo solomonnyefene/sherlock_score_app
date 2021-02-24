@@ -63,9 +63,10 @@ module Connections
 
       users.each do |user|
         person = fetch_or_create_person(user, createNewRecords)
-        next unless person.present?
+        lead   = fetch_or_create_lead(user, createNewRecords)
 
-        tracker.update_user(user['tracking_id'], person_traits(person))
+        tracker.update_user(user['tracking_id'], lead_traits(lead)) if lead.present?
+        tracker.update_user(user['tracking_id'], person_traits(person)) if person.present?
       end
     end
 
@@ -97,6 +98,33 @@ module Connections
         person
       rescue => e
         log("failed to fetch or create person record from copper user_id=#{user['id']} status_code=#{e.response[:status]}")
+        return nil
+      end
+    end
+
+    def fetch_or_create_lead(user, create)
+      begin
+        lead = client.fetch_lead_by_email(user['email'])
+
+        # TODO: Not implemented yet
+        if !lead.present? && create && false
+          fields = {
+            name: user['name'].presence || user['email'].split("@").first,
+            emails: [
+              {
+                email: user['email'],
+                category: 'work'
+              }
+            ],
+          }
+
+          fields[:company_id] = company['id'] if company.present?
+          lead = client.create_lead(fields.compact)
+        end
+
+        lead
+      rescue => e
+        log("failed to fetch or create lead record from copper user_id=#{user['id']} status_code=#{e.response[:status]}")
         return nil
       end
     end
@@ -153,6 +181,21 @@ module Connections
 
       { copper_id: id }.merge(
         person_profile_url(id)
+      )
+    end
+
+    def lead_profile_url(lead_id)
+      return {} if lead_id.nil? || account_id.nil?
+      {
+        copper_profile_url: "https://app.prosperworks.com/companies/#{account_id}/app?p=db#/lead/#{lead_id}"
+      }
+    end
+
+    def lead_traits(lead)
+      id = lead.dig('id')
+
+      { copper_id: id }.merge(
+        lead_profile_url(id)
       )
     end
 
