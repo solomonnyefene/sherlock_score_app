@@ -87,7 +87,7 @@ module Connections
         user: user,
         fields: fields,
       ).call
-      client.update_lead(id, person)
+      client.update_lead(id, lead)
     rescue => e
       log("failed to update person in copper - user_id=#{user['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
     end
