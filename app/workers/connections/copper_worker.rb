@@ -81,13 +81,6 @@ module Connections
       ).call
 
       client.update_person(id, person)
-
-      lead = Providers::Copper::UserToLead.new(
-        score_name: score_name,
-        user: user,
-        fields: fields,
-      ).call
-      client.update_lead(id, lead)
     rescue => e
       log("failed to update person in copper - user_id=#{user['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
     end
