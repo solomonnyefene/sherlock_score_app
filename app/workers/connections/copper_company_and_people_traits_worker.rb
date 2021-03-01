@@ -66,7 +66,7 @@ module Connections
 
         if person.present?
           tracker.update_user(user['tracking_id'], person_traits(person))
-          return
+          next
         end
 
         lead = fetch_or_create_lead(user, createNewRecords)
