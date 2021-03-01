@@ -63,10 +63,14 @@ module Connections
 
       users.each do |user|
         person = fetch_or_create_person(user, createNewRecords)
-        lead   = fetch_or_create_lead(user, createNewRecords)
 
+        if person.present?
+          tracker.update_user(user['tracking_id'], person_traits(person))
+          return
+        end
+
+        lead = fetch_or_create_lead(user, createNewRecords)
         tracker.update_user(user['tracking_id'], lead_traits(lead)) if lead.present?
-        tracker.update_user(user['tracking_id'], person_traits(person)) if person.present?
       end
     end
 
@@ -179,7 +183,10 @@ module Connections
     def person_traits(person)
       id = person.dig('id')
 
-      { copper_id: id }.merge(
+      {
+        copper_id: id,
+        entity_type: 'contact',
+      }.merge(
         person_profile_url(id)
       )
     end
@@ -194,7 +201,10 @@ module Connections
     def lead_traits(lead)
       id = lead.dig('id')
 
-      { copper_id: id }.merge(
+      {
+        copper_id: id,
+        entity_type: 'lead',
+      }.merge(
         lead_profile_url(id)
       )
     end

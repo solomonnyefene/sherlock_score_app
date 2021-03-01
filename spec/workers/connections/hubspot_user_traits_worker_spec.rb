@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Connections::HubspotUserTraitsWorker do
+RSpec.describe Connections::HubspotContactTraitsWorker do
   describe '#perform' do
     let(:owner) do
       {

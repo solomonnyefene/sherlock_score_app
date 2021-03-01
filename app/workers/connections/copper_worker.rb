@@ -73,16 +73,29 @@ module Connections
     def update_user(user)
       id = copper_id(user)
       return unless id
-
-      person = Providers::Copper::UserToPerson.new(
-        score_name: score_name,
-        user: user,
-        fields: fields,
-      ).call
-
-      client.update_person(id, person)
+      update_copper_entity(user)
     rescue => e
       log("failed to update person in copper - user_id=#{user['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
+    end
+
+    def update_copper_entity(user)
+      is_lead = user.dig('traits', 'entity_type') == 'lead'
+
+      if is_lead
+        lead = Providers::Copper::UserToLead.new(
+          score_name: score_name,
+          user: user,
+          fields: fields,
+        ).call
+        client.update_lead(id, lead)
+      else
+        person = Providers::Copper::UserToPerson.new(
+          score_name: score_name,
+          user: user,
+          fields: fields,
+        ).call
+        client.update_person(id, person)
+      end
     end
 
     def copper_id(subject)
