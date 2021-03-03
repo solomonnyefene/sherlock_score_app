@@ -28,7 +28,8 @@ module Connections
       ],
       copper: [
         "copper_id",
-        "copper_profile_url"
+        "copper_profile_url",
+        "copper_entity_type"
       ]
     }
 
@@ -69,8 +70,7 @@ module Connections
       product.query do |query|
         @query = query # FIXME
 
-        score.connections.where(integration: integrations).active.connectable
-          .each do |connection|
+        score.connections.where(integration: integrations).active.connectable.each do |connection|
           @integration = connection.integration.to_sym
           worker = WORKERS[@integration]
           next unless worker
@@ -252,9 +252,9 @@ module Connections
 
       def enrich_with_segment_names(subjects)
         segment_names =
-          score.segments.pluck(:id, :name).each_with_object(
-            {}
-          ) { |(id, name), memo| memo[id] = name }
+          score.segments.pluck(:id, :name).each_with_object({}) do |(id, name), memo|
+            memo[id] = name
+          end
 
         subjects.map do |subject|
           names =

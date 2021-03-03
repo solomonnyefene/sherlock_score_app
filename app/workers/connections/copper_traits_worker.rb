@@ -45,7 +45,7 @@ module Connections
           api_key: product.api_key,
           credentials: params['credentials'],
           metadata: params['metadata'].merge({
-            account_id: copper_account['id']
+            account_id: copper_account['id'],
           }),
           users: users_by_group_id['unknown']
         )
@@ -78,6 +78,7 @@ module Connections
       @users ||=
         product.query do |query|
           query.users(
+            trait_names: ['copper_entity_type'],
             custom_filter: {
               comparison_mode: 'any_value',
               negate: true,

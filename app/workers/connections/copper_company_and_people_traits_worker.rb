@@ -185,7 +185,7 @@ module Connections
 
       {
         copper_id: id,
-        entity_type: 'contact',
+        copper_entity_type: 'contact',
       }.merge(
         person_profile_url(id)
       )
@@ -203,7 +203,7 @@ module Connections
 
       {
         copper_id: id,
-        entity_type: 'lead',
+        copper_entity_type: 'lead',
       }.merge(
         lead_profile_url(id)
       )

@@ -79,7 +79,7 @@ module Connections
     end
 
     def update_copper_entity(user)
-      is_lead = user.dig('traits', 'entity_type') == 'lead'
+      is_lead = user.dig('traits', 'copper_entity_type') == 'lead'
 
       if is_lead
         lead = Providers::Copper::UserToLead.new(
