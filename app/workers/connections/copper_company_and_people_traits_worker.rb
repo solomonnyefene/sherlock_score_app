@@ -62,15 +62,17 @@ module Connections
       end
 
       users.each do |user|
-        person = fetch_or_create_person(user, createNewRecords)
-
-        if person.present?
-          tracker.update_user(user['tracking_id'], person_traits(person))
-          next
+        if (person = fetch_or_create_person(user, createNewRecords))
+          tracker.update_user(
+            user['tracking_id'],
+            user_traits(person, 'contact')
+          )
+        elsif (lead = fetch_or_create_lead(user, createNewRecords))
+          tracker.update_user(
+            user['tracking_id'],
+            user_traits(lead, 'lead')
+          )
         end
-
-        lead = fetch_or_create_lead(user, createNewRecords)
-        tracker.update_user(user['tracking_id'], lead_traits(lead)) if lead.present?
       end
     end
 
@@ -162,51 +164,35 @@ module Connections
       company.dig('id')
     end
 
-    def company_profile_url
-      return {} if company_id.nil? || account_id.nil?
-      {
-        copper_profile_url: "https://app.prosperworks.com/companies/#{account_id}/app?p=db#/organization/#{company_id}"
-      }
-    end
-
     def company_traits
-      { copper_id: company_id }.merge(company_profile_url)
-    end
-
-    def person_profile_url(person_id)
-      return {} if person_id.nil? || account_id.nil?
       {
-        copper_profile_url: "https://app.prosperworks.com/companies/#{account_id}/app?p=db#/contact/#{person_id}"
+        copper_id:          company_id,
+        copper_profile_url: copper_profile_url(account_id, company_id, 'organization'),
+        copper_assignee_id: company.dig('assignee_id'),
       }
     end
 
-    def person_traits(person)
-      id = person.dig('id')
+    def user_traits(entity, entity_type)
+      id          = entity.dig('id')
+      copper_url  = copper_profile_url(account_id, id, entity_type)
 
       {
-        copper_id: id,
-        copper_entity_type: 'contact',
-      }.merge(
-        person_profile_url(id)
-      )
-    end
-
-    def lead_profile_url(lead_id)
-      return {} if lead_id.nil? || account_id.nil?
-      {
-        copper_profile_url: "https://app.prosperworks.com/companies/#{account_id}/app?p=db#/lead/#{lead_id}"
+        copper_id:          id,
+        copper_entity_type: entity_type,
+        copper_profile_url: copper_url,
+        copper_assignee_id: entity.dig('assignee_id'),
       }
     end
 
-    def lead_traits(lead)
-      id = lead.dig('id')
-
-      {
-        copper_id: id,
-        copper_entity_type: 'lead',
-      }.merge(
-        lead_profile_url(id)
+    def copper_profile_url(account_id, entity_id, entity_type)
+      return '' unless account_id && entity_type && entity_id
+      uri = URI::HTTPS.build(
+        host:     'app.prosperworks.com',
+        path:     "/companies/#{account_id}/app",
+        query:    'p=db',
+        fragment: "/#{entity_type}/#{entity_id}"
       )
+      uri.to_s
     end
 
     def log(message)
