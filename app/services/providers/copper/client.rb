@@ -42,8 +42,8 @@ module Providers
         }).body
 
         return if leads.blank?
-        
-        # TODO: 
+
+        # TODO:
         # Leads in Copper do not have a unique constraint on email.
         #
         leads.first

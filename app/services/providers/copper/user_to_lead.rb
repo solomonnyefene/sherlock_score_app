@@ -9,7 +9,7 @@ module Providers
         self.traits = mapper
           .traits_for_score(score_name, prefix: true)
           .filter do |trait|
-            [:all, :lead].include?(trait[:scope])
+            [:all, :lead, :user].include?(trait[:scope])
           end
       end
 

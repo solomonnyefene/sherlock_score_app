@@ -57,6 +57,13 @@ module Providers
             end
           },
           {
+            scope: :user,
+            display_name: 'Profile URL',
+            name: 'ProfileURL',
+            type: :string,
+            value: ->(record) { value_from_record(:url, record).to_s }
+          },
+          {
             scope: :company,
             display_name: 'Frequency',
             name: 'Frequency',

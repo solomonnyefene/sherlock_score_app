@@ -31,7 +31,7 @@ module Connections
 
     private
 
-    attr_accessor :client, :result, :fields, :mapper
+    attr_accessor :client, :result, :fields, :mapper, :api_token
 
     def score_name
       result['score_name']
@@ -46,6 +46,8 @@ module Connections
           api_token: authorization.credentials['api_token'],
           email: authorization.credentials['email']
         )
+
+      self.api_token = authorization.credentials['api_token']
     end
 
     def check_setup
@@ -82,20 +84,38 @@ module Connections
       is_lead = user.dig('traits', 'copper_entity_type') == 'lead'
 
       if is_lead
-        lead = Providers::Copper::UserToLead.new(
-          score_name: score_name,
-          user: user,
-          fields: fields,
-        ).call
-        client.update_lead(id, lead)
+        update_lead(user)
       else
-        person = Providers::Copper::UserToPerson.new(
-          score_name: score_name,
-          user: user,
-          fields: fields,
-        ).call
-        client.update_person(id, person)
+        update_person(user)
       end
+    end
+
+    def update_lead(user)
+      lead = Providers::Copper::UserToLead.new(
+        score_name: score_name,
+        user: user,
+        fields: fields,
+      ).call
+      resp = client.update_lead(id, lead)
+
+      # Faraday::ResourceNotFound suggests the Lead no longer exists, possibly
+      # because it was converted to a Contact (Person). And so we remove the
+      # existing Copper traits which were mapped to the Lead. During next sync
+      # the system will search Copper for a matching Contact.
+      #
+      if resp == Faraday::ResourceNotFound
+        tracker = Providers::Sherlock.new(api_token)
+        tracker.update_user(user['tracking_id'], unset_copper_traits)
+      end
+    end
+
+    def update_person(user)
+      person = Providers::Copper::UserToPerson.new(
+        score_name: score_name,
+        user: user,
+        fields: fields,
+      ).call
+      client.update_person(id, person)
     end
 
     def copper_id(subject)
@@ -134,6 +154,14 @@ module Connections
 
     def is_number?(str)
       true if Float(str) rescue false
+    end
+
+    def unset_copper_traits
+      {
+        copper_id:          nil,
+        copper_entity_type: nil,
+        copper_profile_url: nil
+      }
     end
   end
 end

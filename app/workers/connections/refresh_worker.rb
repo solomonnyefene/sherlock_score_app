@@ -191,7 +191,8 @@ module Connections
               score_yesterday: true,
               segments: true,
               tracking_id: true,
-              frequency: true
+              frequency: true,
+              url: true
             }
           ).all.map do |user|
             user['traits'] = user
