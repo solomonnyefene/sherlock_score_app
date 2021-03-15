@@ -10,6 +10,28 @@ module Connections
 
     sidekiq_options queue: :background
 
+    # Custom field definition IDs from Copper's internal
+    # 2928 instance to be synced as traits in Sherlock.
+    #
+    COPPER_2928_COMPANY_CF_MAPPINGS = {
+      24889  => 'Copper Account Manager',
+      90798  => 'Copper CSM Email',
+      123842 => 'Copper High Value Onboarding',
+      417933 => 'Copper OB Manager',
+      433555 => 'Copper OB Status',
+    }.freeze
+
+    COPPER_2928_LEAD_CF_MAPPINGS = {
+      9482 => 'Copper AE Assignee'
+    }.freeze
+
+    INTERNAL_FIELDS_MAPPING = {
+      'company' => COPPER_2928_COMPANY_CF_MAPPINGS,
+      'lead'    => COPPER_2928_LEAD_CF_MAPPINGS
+    }.freeze
+
+    COPPER_INTERNAL_INSTANCE = 2928
+
     # 30 is some arbitrary limit put in place to stay within Copper's 180 req/min
     # rate limit. At the time of writing this, there is no rate limiting mechanism
     # that can be shared across workers, so the thinking is to give each Copper worker
@@ -165,27 +187,40 @@ module Connections
     end
 
     def company_traits
-      {
-        copper_id:          company_id,
-        copper_profile_url: copper_profile_url(account_id, company_id, 'organization'),
-        copper_assignee_id: company.dig('assignee_id'),
-      }
+      traits = {}
+
+      if copper_internal?
+        custom_field_traits = internal_custom_traits(company, 'company')
+        traits.merge!(custom_field_traits)
+      end
+
+      traits.tap do |trait|
+        trait[:copper_id]          = company_id
+        trait[:copper_profile_url] = copper_profile_url(account_id, company_id, 'organization')
+        trait[:copper_assignee_id] = company.dig('assignee_id')
+      end
     end
 
     def user_traits(entity, entity_type)
       id          = entity.dig('id')
       copper_url  = copper_profile_url(account_id, id, entity_type)
+      traits      = {}
 
-      {
-        copper_id:          id,
-        copper_entity_type: entity_type,
-        copper_profile_url: copper_url,
-        copper_assignee_id: entity.dig('assignee_id'),
-      }
+      if copper_internal? && entity_type == 'lead'
+        custom_field_traits = internal_custom_traits(entity, 'lead')
+        traits.merge!(custom_field_traits)
+      end
+
+      traits.tap do |trait|
+        trait[:copper_id]          = id
+        trait[:copper_entity_type] = entity_type
+        trait[:copper_profile_url] = copper_url
+        trait[:copper_assignee_id] = entity.dig('assignee_id')
+      end
     end
 
     def copper_profile_url(account_id, entity_id, entity_type)
-      return '' unless account_id && entity_type && entity_id
+      return '' unless account_id && entity_id && entity_type
       uri = URI::HTTPS.build(
         host:     'app.prosperworks.com',
         path:     "/companies/#{account_id}/app",
@@ -197,6 +232,27 @@ module Connections
 
     def log(message)
       logger.info("#{self.class}: #{message}")
+    end
+
+    def copper_internal?
+      account_id == COPPER_INTERNAL_INSTANCE
+    end
+
+    # For Copper's internal 2928 instance only, identify the `custom_field`s
+    # that should be synced as traits into Sherlock, and return their values.
+    #
+    def internal_custom_traits(entity, entity_type)
+      mapping = INTERNAL_FIELDS_MAPPING[entity_type]
+
+      fields_to_sync = []
+
+      entity.with_indifferent_access[:custom_fields].each do |custom_field|
+        cfd_id = custom_field[:custom_field_definition_id]
+        next unless mapping[cfd_id]
+        fields_to_sync << [mapping[cfd_id], custom_field[:value].to_s]
+      end
+
+      fields_to_sync.to_h
     end
   end
 end
