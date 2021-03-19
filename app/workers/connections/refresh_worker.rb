@@ -89,7 +89,38 @@ module Connections
               :info
             )
 
-            worker.perform_at(deliver_at.to_f, enrich_params_for(connection))
+            params = enrich_params_for(connection)
+
+            # Since only the Sherlock -> Copper sync is having issues,
+            # for now keep existing behavior for other integrations.
+            #
+            if worker == WORKERS[:copper]
+              params['users']&.each_slice(50) do |users|
+                #
+                # Enqueue 1 new job per 50 users at a time. No groups.
+                #
+                sliced_params = params.dup.tap do |param|
+                  param['users']  = users
+                  param['groups'] = []
+                end
+
+                worker.perform_async(sliced_params)
+              end
+
+              params['groups']&.each_slice(50) do |groups|
+                #
+                # Enqueue 1 new job per 50 groups at a time. No users.
+                #
+                sliced_params = params.dup.tap do |param|
+                  param['groups'] = groups
+                  param['users']  = []
+                end
+
+                worker.perform_async(sliced_params)
+              end
+            else
+              worker.perform_at(deliver_at.to_f, params)
+            end
           else
             log(
               [
@@ -293,21 +324,27 @@ module Connections
         end
       end
 
+      def enriched_groups
+        groups = parse_user_tracking_ids(all_groups)
+        groups = enrich_with_segment_names(groups)
+        enrich_groups_with_frequency(groups)
+      end
+
+      def enriched_users
+        # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
+        #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
+        users = enrich_with_segment_names(all_users)
+        reformat_frequency(users)
+      end
+
       def shared_params(connection)
         {
           connection_authorization_id: connection.connection_authorization_id,
-          groups: enrich_groups_with_frequency(enrich_with_segment_names(parse_user_tracking_ids(all_groups))),
+          groups: enriched_groups,
           score_id: score_id,
           score_name: score.name,
-          users:
-            reformat_frequency(
-              enrich_with_segment_names(
-                # FIXME: passing the full list of users and groups to downstream workers is silly, as these are passed
-                #        through Redis as JSON. The lists might be huge. Each worker should instead select what it needs
-                all_users
-              )
-            )
-        }
+          users: enriched_users
+        }.with_indifferent_access
       end
 
       def slack_params_for(connection)

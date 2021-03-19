@@ -31,6 +31,8 @@ module Connections
           **params['credentials'].symbolize_keys
         )
 
+      return if users.blank?
+
       users.each_slice(100) do |users|
         emails = []
         users.each do |user|

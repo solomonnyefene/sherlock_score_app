@@ -50,10 +50,16 @@ module Connections
       self.api_token = authorization.credentials['api_token']
     end
 
+    # Caching the response from Copper::CheckSetup (it calls the Copper API).
+    # Reducing the number of requests is helpful -- this job runs frequently
+    # and in high volume.
+    #
     def check_setup
-      @fields = Providers::Copper::CheckSetup.run(
-        client: client, score_name: score_name
-      )
+      @fields = Rails.cache.fetch("copper/#{score_name}", skip_nil: true, expires_in: 12.hours) do
+        Providers::Copper::CheckSetup.run(
+          client: client, score_name: score_name
+        )
+      end
     end
 
     def update_group(group)

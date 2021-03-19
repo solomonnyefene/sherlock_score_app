@@ -31,6 +31,8 @@ module Connections
           **params['credentials'].symbolize_keys
         )
 
+      return if groups.blank?
+
       groups.each do |group|
         company = companies_by_name[group['name']]
         traits = if group['name'].blank?
