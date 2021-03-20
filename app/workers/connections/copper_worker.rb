@@ -75,7 +75,7 @@ module Connections
 
       client.update_company(id, company)
     rescue => e
-      log("failed to update company in copper - group_id=#{group['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
+      log("failed to update company - group_id=#{group['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
     end
 
     def update_user(user)
@@ -83,7 +83,7 @@ module Connections
       return unless id
       update_copper_entity(user)
     rescue => e
-      log("failed to update person in copper - user_id=#{user['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
+      log("failed to update person - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
     end
 
     def update_copper_entity(user)
@@ -113,6 +113,8 @@ module Connections
         tracker = Providers::Sherlock.new(api_token)
         tracker.update_user(user['tracking_id'], unset_copper_traits)
       end
+    rescue => e
+      log("failed to update lead - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
     end
 
     def update_person(user)

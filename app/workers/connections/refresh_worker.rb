@@ -29,7 +29,8 @@ module Connections
       copper: [
         "copper_id",
         "copper_profile_url",
-        "copper_entity_type"
+        "copper_entity_type",
+        "copper_assignee_id"
       ]
     }
 
