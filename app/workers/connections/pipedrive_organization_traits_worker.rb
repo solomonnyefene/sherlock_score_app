@@ -56,6 +56,15 @@ module Connections
 
       tracker = Providers::Sherlock.new(params['api_key'])
       tracker.update_group(params['group_tracking_id'], traits)
+
+    rescue PipedriveError => e
+      # dont requeue if the account is not open
+      if e.message == "Company account is not open (possible reason: trial expired, payment details not entered)"
+        log("Pipedrive account is closed params=#{params}")
+        return
+      end
+
+      raise e
     end
 
     private
