@@ -74,8 +74,9 @@ module Connections
       ).call
 
       client.update_company(id, company)
-    rescue => e
-      log("failed to update company - group_id=#{group['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
+    # rescue => e
+    #   log("failed to update company in copper - group_id=#{group['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
+
     end
 
     def update_user(user)
@@ -124,6 +125,9 @@ module Connections
         fields: fields,
       ).call
       client.update_person(id, person)
+    # rescue => e
+    #   log("failed to update person in copper - user_id=#{user['id']} copper_id=#{id} status=#{e.response && e.response[:status]} err=#{e.message}")
+      
     end
 
     def copper_id(subject)
