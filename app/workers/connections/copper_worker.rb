@@ -83,8 +83,8 @@ module Connections
       id = copper_id(user)
       return unless id
       update_copper_entity(user)
-    rescue => e
-      log("failed to update person - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
+    # rescue => e
+    #   log("failed to update person - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
     end
 
     def update_copper_entity(user)
@@ -114,8 +114,8 @@ module Connections
         tracker = Providers::Sherlock.new(api_token)
         tracker.update_user(user['tracking_id'], unset_copper_traits)
       end
-    rescue => e
-      log("failed to update lead - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
+    # rescue => e
+    #   log("failed to update lead - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
     end
 
     def update_person(user)
