@@ -1,37 +1,37 @@
 CREATE TABLE `config` (
   timezone VARCHAR(250) NOT NULL,
   lowercase_identifiers BOOLEAN NOT NULL
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `users` (
   id INT NOT NULL PRIMARY KEY,
   tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `groups` (
   id INT NOT NULL PRIMARY KEY,
   tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `events` (
   id INT NOT NULL PRIMARY KEY,
   name VARCHAR(250) NOT NULL UNIQUE KEY
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `user_traits` (
   id INT NOT NULL PRIMARY KEY,
   name VARCHAR(250) NOT NULL UNIQUE KEY
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `group_traits` (
   id INT NOT NULL PRIMARY KEY,
   name VARCHAR(250) NOT NULL UNIQUE KEY
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `trait_values` (
   id INT NOT NULL PRIMARY KEY,
   value VARCHAR(250) NOT NULL
-) ENGINE MyISAM CHARSET utf8mb4 COLLATE utf8mb4_bin;
+) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `user_trait_values` (
   user_id INT NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE `user_trait_values` (
   last_value_id INT NOT NULL,
   timestamp BIGINT NOT NULL,
   PRIMARY KEY (user_id, trait_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `group_trait_values` (
   group_id INT NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE `group_trait_values` (
   last_value_id INT NOT NULL,
   timestamp BIGINT NOT NULL,
   PRIMARY KEY (group_id, trait_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_event_counts_all_time` (
   user_id  INT NOT NULL,
@@ -55,7 +55,7 @@ CREATE TABLE `user_event_counts_all_time` (
   count    INT NOT NULL,
   PRIMARY KEY (user_id, event_id),
   INDEX (event_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_event_counts_by_day` (
   user_id INT NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE `user_event_counts_by_day` (
   PRIMARY KEY (user_id, event_id, days_since_epoch),
   INDEX (event_id, days_since_epoch),
   INDEX (days_since_epoch, user_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_event_counts_by_week` (
   user_id INT NOT NULL,
@@ -73,7 +73,7 @@ CREATE TABLE `user_event_counts_by_week` (
   weeks_since_epoch INT NOT NULL,
   count INT NOT NULL,
   PRIMARY KEY (user_id, event_id, weeks_since_epoch)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_event_counts_by_month` (
   user_id INT NOT NULL,
@@ -81,7 +81,7 @@ CREATE TABLE `user_event_counts_by_month` (
   months_since_epoch INT NOT NULL,
   count INT NOT NULL,
   PRIMARY KEY (user_id, event_id, months_since_epoch)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_event_counts_by_year` (
   user_id INT NOT NULL,
@@ -89,42 +89,42 @@ CREATE TABLE `user_event_counts_by_year` (
   year INT NOT NULL,
   count INT NOT NULL,
   PRIMARY KEY (user_id, event_id, year)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `profile_users` (
   user_id INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, user_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_groups` (
   user_id   INT NOT NULL,
   group_id  INT NOT NULL,
   PRIMARY KEY (user_id, group_id),
   INDEX (group_id, user_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_blacklist` (
   user_id INT NOT NULL PRIMARY KEY
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `group_blacklist` (
   group_id INT NOT NULL PRIMARY KEY
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `segment_current_users` (
   segment_id INT NOT NULL,
   user_id    INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, segment_id, user_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `segment_current_groups` (
   segment_id INT NOT NULL,
   group_id   INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, segment_id, group_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `event_weights` (
   event_id INT NOT NULL,
@@ -132,7 +132,7 @@ CREATE TABLE `event_weights` (
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, event_id),
   INDEX (event_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_calculations` (
   profile_id INT NOT NULL,
@@ -149,7 +149,7 @@ CREATE TABLE `user_calculations` (
   score_trend_intercept_30d FLOAT DEFAULT NULL,
   events_not_triggered VARCHAR(250) DEFAULT NULL,
   PRIMARY KEY (profile_id, user_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `group_calculations` (
   profile_id INT NOT NULL,
@@ -169,7 +169,7 @@ CREATE TABLE `group_calculations` (
   event_usage_increased VARCHAR(250) DEFAULT NULL,
   top_events_90_days VARCHAR(250) DEFAULT NULL,
   PRIMARY KEY (profile_id, group_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `user_calculations_over_time` (
   profile_id INT NOT NULL,
@@ -179,7 +179,7 @@ CREATE TABLE `user_calculations_over_time` (
   score FLOAT NOT NULL,
   active BOOLEAN DEFAULT FALSE,
   PRIMARY KEY (profile_id, user_id, days_since_epoch)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `group_calculations_over_time` (
   profile_id INT NOT NULL,
@@ -189,19 +189,19 @@ CREATE TABLE `group_calculations_over_time` (
   score FLOAT NOT NULL,
   active BOOLEAN DEFAULT FALSE,
   PRIMARY KEY (profile_id, group_id, days_since_epoch)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `alert_current_subjects` (
   alert_id   INT NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, subject_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `alert_previous_subjects` (
   alert_id   INT NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, subject_id)
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `alert_history` (
   alert_id INT NOT NULL,
@@ -210,11 +210,11 @@ CREATE TABLE `alert_history` (
   event ENUM("entry", "exit") NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, start_timestamp, event, subject_id)
-) ENGINE=MyISAM;
+);
 
 
 CREATE TABLE `user_deletions` (
   user_id INT NOT NULL,
   tracking_id VARCHAR(250) NOT NULL  PRIMARY KEY,
   created_at INT NOT NULL
-) ENGINE=MyISAM;
+);
