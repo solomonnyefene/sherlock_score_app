@@ -82,6 +82,7 @@ module Connections
     def update_user(user)
       id = copper_id(user)
       return unless id
+
       update_copper_entity(user)
     # rescue => e
     #   log("failed to update person - user_id=#{user['id']} copper_id=#{id} status=#{e&.response&.dig(:status)} err=#{e&.message}")
@@ -98,6 +99,9 @@ module Connections
     end
 
     def update_lead(user)
+      id = copper_id(user)
+      return unless id
+
       lead = Providers::Copper::UserToLead.new(
         score_name: score_name,
         user: user,
@@ -119,6 +123,9 @@ module Connections
     end
 
     def update_person(user)
+      id = copper_id(user)
+      return unless id
+
       person = Providers::Copper::UserToPerson.new(
         score_name: score_name,
         user: user,
