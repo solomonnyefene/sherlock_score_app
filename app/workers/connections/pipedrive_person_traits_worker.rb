@@ -95,5 +95,9 @@ module Connections
         owner_traits
       ).merge(profile_url)
     end
+
+    def log(message)
+      logger.info("#{self.class}: #{message}")
+    end
   end
 end
