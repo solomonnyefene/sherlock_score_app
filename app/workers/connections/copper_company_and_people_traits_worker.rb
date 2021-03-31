@@ -8,7 +8,8 @@ module Connections
     include Sidekiq::Worker
     include Sidekiq::Throttled::Worker
 
-    sidekiq_options queue: :background
+    sidekiq_options queue: :background,
+                    retry: 2
 
     # Custom field definition IDs from Copper's internal
     # 2928 instance to be synced as traits in Sherlock.

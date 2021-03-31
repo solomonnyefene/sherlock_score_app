@@ -12,7 +12,8 @@ module Connections
     include Sidekiq::Worker
     include Enrichment
 
-    sidekiq_options queue: :background
+    sidekiq_options queue: :background,
+                    retry: 2
 
     def perform(result)
       self.result = result
@@ -106,19 +107,10 @@ module Connections
         user: user,
         fields: fields,
       ).call
-      resp = client.update_lead(id, lead)
-
-      # Faraday::ResourceNotFound suggests the Lead no longer exists, possibly
-      # because it was converted to a Contact (Person). And so we remove the
-      # existing Copper traits which were mapped to the Lead. During next sync
-      # the system will search Copper for a matching Contact.
-      #
-      if resp == Faraday::ResourceNotFound
-        tracker = Providers::Sherlock.new(api_token)
-        tracker.update_user(user['tracking_id'], unset_copper_traits)
-      end
+      client.update_lead(id, lead)
     rescue ::Faraday::ResourceNotFound
       log("failed to update lead in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+      unset_copper_user(user)
     end
 
     def update_person(user)
@@ -133,6 +125,17 @@ module Connections
       client.update_person(id, person)
     rescue ::Faraday::ResourceNotFound
       log("failed to update person in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+      unset_copper_user(user)
+    end
+
+    def unset_copper_user(user)
+      # Faraday::ResourceNotFound suggests the Lead no longer exists, possibly
+      # because it was converted to a Contact (Person). And so we remove the
+      # existing Copper traits which were mapped to the Lead. During next sync
+      # the system will search Copper for a matching Contact.
+      #
+      tracker = Providers::Sherlock.new(api_token)
+      tracker.update_user(user['tracking_id'], unset_copper_traits)
     end
 
     def copper_id(subject)

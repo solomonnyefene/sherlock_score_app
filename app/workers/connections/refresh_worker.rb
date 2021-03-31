@@ -96,9 +96,9 @@ module Connections
             # for now keep existing behavior for other integrations.
             #
             if worker == WORKERS[:copper]
-              params['users']&.each_slice(50) do |users|
+              params['users']&.each_slice(1) do |users|
                 #
-                # Enqueue 1 new job per 50 users at a time. No groups.
+                # Enqueue 1 new job per 1 users at a time. No groups.
                 #
                 sliced_params = params.dup.tap do |param|
                   param['users']  = users
@@ -108,9 +108,9 @@ module Connections
                 worker.perform_async(sliced_params)
               end
 
-              params['groups']&.each_slice(50) do |groups|
+              params['groups']&.each_slice(1) do |groups|
                 #
-                # Enqueue 1 new job per 50 groups at a time. No users.
+                # Enqueue 1 new job per 1 groups at a time. No users.
                 #
                 sliced_params = params.dup.tap do |param|
                   param['groups'] = groups
