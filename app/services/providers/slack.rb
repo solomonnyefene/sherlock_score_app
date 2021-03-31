@@ -9,10 +9,12 @@ module Providers
     end
 
     def send_message(message)
+      return unless credentials
       post("#{API_URL}/api/chat.postMessage", message.merge(post_params), form_headers)
     end
 
     def respond_with_url(url, message)
+      return unless credentials
       # TODO: Be responsible for stripping `http:` or `https:`
       # instead of the caller.
       post(url, message.merge(post_params), { content_type: 'application/json' })
@@ -21,6 +23,7 @@ module Providers
     end
 
     def fetch_channels
+      return unless credentials
       post("#{API_URL}/api/conversations.list", {
              exclude_archived: true,
              token: credentials['access_token'],
@@ -29,6 +32,7 @@ module Providers
     end
 
     def fetch_users
+      return unless credentials
       post("#{API_URL}/api/users.list", {
              token: credentials['access_token']
            }, form_headers)
@@ -48,6 +52,7 @@ module Providers
     private
 
     def open_im(user_id)
+      return unless credentials
       post("#{API_URL}/api/conversations.open", {
              users: user_id, # comma separated if multiple
              token: credentials['access_token']

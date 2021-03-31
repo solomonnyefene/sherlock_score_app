@@ -251,8 +251,6 @@ module Providers
       end
     rescue Faraday::ParsingError => e
       log("#{method.to_s.upcase} #{path}: #{e}", :error)
-
-      raise
     end
 
     def connection

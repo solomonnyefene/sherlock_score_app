@@ -33,6 +33,8 @@ Configure your local environment:
 
 ```console
 $ cp .env{.sample,}
+
+# set EDITOR if not already.
 $ $EDITOR .env
 ```
 

@@ -52,7 +52,7 @@ module Targets
     end
 
     def api_credentials
-      target.connection_authorization.credentials
+      target.connection_authorization&.credentials
     end
 
     def channel
