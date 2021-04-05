@@ -3,7 +3,7 @@ class DurationValidator < ActiveModel::EachValidator
 
   def validate_each(record, attribute, value)
     unless duration?(value)
-      record.errors[attribute] << (options[:message] || MESSAGE)
+      record.errors.add(attribute, options[:message] || MESSAGE)
     end
   end
 

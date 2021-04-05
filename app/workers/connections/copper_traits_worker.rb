@@ -31,6 +31,7 @@ module Connections
           metadata: params['metadata'].merge({
             account_id: copper_account['id']
           }),
+          product_id: product.id,
           users: users_by_group_id[group[:id]] || [],
           group: {
             name: group[:name],
@@ -40,14 +41,17 @@ module Connections
         )
       end
 
-      if users_by_group_id['unknown']
+      # Enqueue one job per user.
+      #
+      users_by_group_id['unknown']&.each do |user|
         Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
           api_key: product.api_key,
           credentials: params['credentials'],
           metadata: params['metadata'].merge({
             account_id: copper_account['id'],
           }),
-          users: users_by_group_id['unknown']
+          product_id: product.id,
+          users: [user]
         )
       end
 

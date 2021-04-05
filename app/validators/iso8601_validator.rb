@@ -4,7 +4,7 @@ class Iso8601Validator < ActiveModel::EachValidator
 
   def validate_each(record, attribute, value)
     if ambiguous?(value)
-      record.errors[attribute] << (options[:message] || MESSAGE)
+      record.errors.add(attribute, options[:message] || MESSAGE)
     end
   end
 

@@ -10,10 +10,37 @@ module Connections
   #              CopperCompanyAndPeopleTraitsWorker.
   class CopperWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
     include Enrichment
+
+    COPPER_2928_PRODUCT_ID = 974
 
     sidekiq_options queue: :background,
                     retry: 2
+
+    # Allow maximum jobs being processed within 1 minute window.
+    #
+    # The public limit for Copper's API rate limit is 180 req/min
+    # however the internal limit for 2928 is 500 req/min.
+    #
+    # As a starting point, the 2928 limit is arbitrarily being placed
+    # at 50% of the rate limit, for two reasons:
+    #
+    # (1) CopperWorker must share resources with CopperCompanyAndPeopleTraitsWorker.
+    #
+    # (2) There is a hypothesis that every time a record is updated in 2928, which
+    #     triggers a sync to Boomi; if true, updates to 2928 will create 2x the load.
+    #
+    # @key_suffix applies limit at the Sherlock Product level (e.g. throttling is not
+    #   aggregated across all Sherlock customers).
+    #
+    sidekiq_throttle({
+      threshold: {
+        limit:      ->(result) { result['product_id'].to_i == COPPER_2928_PRODUCT_ID ? 250 : 180 },
+        period:     1.minute,
+        key_suffix: ->(result) { result['product_id'] }
+      }
+    })
 
     def perform(result)
       self.result = result

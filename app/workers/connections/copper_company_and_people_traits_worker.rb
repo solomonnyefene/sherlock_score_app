@@ -32,15 +32,37 @@ module Connections
     }.freeze
 
     COPPER_INTERNAL_INSTANCE = 2928
+    COPPER_2928_PRODUCT_ID = 974
 
-    # 30 is some arbitrary limit put in place to stay within Copper's 180 req/min
-    # rate limit. At the time of writing this, there is no rate limiting mechanism
-    # that can be shared across workers, so the thinking is to give each Copper worker
+    # At the time of writing this, there is no rate limiting mechanism that can
+    # be shared across workers, so the thinking is to give each Copper worker
     # a piece of the allowed request rate.
-    # This worker in particular sends several requests per job so the limit is set even lower
-    # to account for a one-to-many relationship between jobs and Copper API requests.
-    # Rate limited requests are retried by the Copper client.
-    sidekiq_throttle({ threshold: { limit: 30, period: 1.minute } })
+    #
+    # Allow maximum jobs being processed within 1 minute window.
+    #
+    # The public limit for Copper's API rate limit is 180 req/min
+    # however the internal limit for 2928 is 500 req/min.
+    #
+    # On 2-April-2021, we made three changes:
+    #
+    # (1) Updated CopperTraitsWorker to enqueue one CopperCompanyAndPeopleTraitsWorker
+    #     per user in the `users_by_group_id['unknown']` category (previously, it would
+    #     pass all users in that group to this job -- currently that's 2,330 records).
+    #
+    # (2) Because of the above, we are increasing the throttle threshold limit to 100 (from 30).
+    #     This is still substantially under the max rate limit to account for the fact that
+    #     CopperCompanyAndPeopleTraitsWorker must share Copper Dev API resources with CopperWorker.
+    #
+    # (3) In addition, we are adding a @key_suffix which will assign the throttling limit at the
+    #     Sherlock Product level (e.g. throttling is not aggregated across all Sherlock customers).
+    #
+    sidekiq_throttle({
+      threshold: {
+        limit:      ->(params) { params['product_id'].to_i == COPPER_2928_PRODUCT_ID ? 100 : 50 },
+        period:     1.minute,
+        key_suffix: ->(params) { params['product_id'] }
+      }
+    })
 
     # Public: Fetch a group and its users from Copper by first querying
     #         the Search endpoints to retrieve the Copper record IDs. If

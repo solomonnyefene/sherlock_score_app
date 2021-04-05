@@ -342,6 +342,7 @@ module Connections
         {
           connection_authorization_id: connection.connection_authorization_id,
           groups: enriched_groups,
+          product_id: product.id,
           score_id: score_id,
           score_name: score.name,
           users: enriched_users
