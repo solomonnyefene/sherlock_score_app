@@ -5,6 +5,9 @@ class RefreshSelectCopperTraitsWorker
     Product.active.with_connection(:copper).each do |product|
       next unless product_ids.include?(product.id)
 
+      # Temp log this job to get visibility on frequency and time of day.
+      log("RefreshSelectCopperTraitsWorker product_id=#{product.id}")
+
       auth =
         product.connection_authorizations
         .includes(:connections)

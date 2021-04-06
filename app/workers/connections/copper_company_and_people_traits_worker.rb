@@ -119,6 +119,9 @@ module Connections
           )
         end
       end
+
+      # Temp log this job to get visibility on frequency and time of day.
+      log("CopperCompanyAndPeopleTraitsWorker product_id=#{params['product_id']} user_id=#{users.first&.dig('id')} group_id=#{group&.dig('id')}")
     end
 
     private

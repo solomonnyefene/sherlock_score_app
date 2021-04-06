@@ -55,6 +55,9 @@ module Connections
       groups.each do |group|
         update_group(group)
       end
+
+      # Temp log this job to get visibility on frequency and time of day.
+      log("CopperWorker product_id=#{result['product_id']} user_id=#{users.first&.dig('id')} group_id=#{groups.first&.dig('id')}")
     end
 
     private
@@ -103,7 +106,7 @@ module Connections
 
       client.update_company(id, company)
     rescue ::Faraday::ResourceNotFound
-      log("failed to update group in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+      log("failed to update group in copper: 404 NOT FOUND company_id=#{company['id']} copper_id=#{id}")
     end
 
     def update_user(user)
