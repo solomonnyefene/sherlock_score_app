@@ -10,14 +10,14 @@ class RefreshAllCopperTraitsWorker
         .last
       next unless auth.present?
 
-      # Temp log this job to get visibility on frequency and time of day.
-      log("RefreshAllCopperTraitsWorker product_id=#{product.id}")
-
       Connections::CopperTraitsWorker.perform_async(
         credentials: auth.credentials,
         metadata: auth.metadata,
         product_id: product.id
       )
+
+      # Temp log this job to get visibility on frequency and time of day.
+      log("RefreshAllCopperTraitsWorker success product_id=#{product.id}")
     end
   end
 end

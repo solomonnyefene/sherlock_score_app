@@ -23,8 +23,8 @@ module Connections
     # The public limit for Copper's API rate limit is 180 req/min
     # however the internal limit for 2928 is 500 req/min.
     #
-    # As a starting point, the 2928 limit is arbitrarily being placed
-    # at 50% of the rate limit, for two reasons:
+    # As a starting point, the 2928 limit is arbitrarily being placed arbitrarily
+    # below the rate limit, for two reasons:
     #
     # (1) CopperWorker must share resources with CopperCompanyAndPeopleTraitsWorker.
     #
@@ -36,7 +36,7 @@ module Connections
     #
     sidekiq_throttle({
       threshold: {
-        limit:      ->(result) { result['product_id'].to_i == COPPER_2928_PRODUCT_ID ? 250 : 180 },
+        limit:      ->(result) { result['product_id'].to_i == COPPER_2928_PRODUCT_ID ? 150 : 100 },
         period:     1.minute,
         key_suffix: ->(result) { result['product_id'] }
       }
@@ -57,7 +57,7 @@ module Connections
       end
 
       # Temp log this job to get visibility on frequency and time of day.
-      log("CopperWorker product_id=#{result['product_id']} user_id=#{users.first&.dig('id')} group_id=#{groups.first&.dig('id')}")
+      log("CopperWorker success product_id=#{result['product_id']} user_id=#{users.first&.dig('id')} group_id=#{groups.first&.dig('id')}")
     end
 
     private
@@ -115,7 +115,7 @@ module Connections
 
       update_copper_entity(user)
     rescue ::Faraday::ResourceNotFound
-      log("failed to update user in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+      log("failed to update user in copper: 404 NOT FOUND copper_id=#{id}")
     end
 
     def update_copper_entity(user)
