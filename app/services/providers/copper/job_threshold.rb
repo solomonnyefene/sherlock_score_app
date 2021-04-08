@@ -26,14 +26,22 @@ module Providers
 
       # increase slowly
       def increase_limit
-        limit = [(current_limit + 10), max_limit].min
-        cache.set(:current_limit, limit)
+        cache.multi do |multi|
+          # need to wrap get in same transaction
+          old_limit = (multi.get(:current_limit) || DEFAULT_LIMIT).to_i
+          new_limit = [(old_limit + 10), max_limit].min
+          multi.set(:current_limit, new_limit)
+        end
       end
 
       # decrease quickly
       def decrease_limit
-        limit = [(current_limit / 2), min_limit].max
-        cache.set(:current_limit, limit)
+        cache.multi do |multi|
+          # need to wrap get in same transaction
+          old_limit = (multi.get(:current_limit) || DEFAULT_LIMIT).to_i
+          new_limit = [(old_limit / 2), min_limit].max
+          multi.set(:current_limit, new_limit)
+        end
       end
 
       private
