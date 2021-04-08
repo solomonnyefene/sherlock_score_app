@@ -31,7 +31,7 @@ module Providers
         old_limit = current_limit
 
         cache.multi do |multi|
-          new_limit = [(old_limit + 10), max_limit].min
+          new_limit = [(old_limit + 1), max_limit].min
           multi.set(:current_limit, new_limit)
         end
       end
