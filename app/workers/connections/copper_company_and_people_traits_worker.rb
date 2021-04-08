@@ -58,7 +58,9 @@ module Connections
     #
     sidekiq_throttle({
       threshold: {
-        limit:      ->(params) { params['product_id'].to_i == COPPER_2928_PRODUCT_ID ? 100 : 50 },
+        limit: ->(params) do
+          Providers::Copper::JobThreshold.new(params['product_id']).current_limit
+        end,
         period:     1.minute,
         key_suffix: ->(params) { params['product_id'] }
       }
@@ -92,6 +94,7 @@ module Connections
         api_token: params['credentials']['api_token'],
         email: params['credentials']['email']
       )
+      self.product_id = params['product_id']
 
       tracker = Providers::Sherlock.new(params['api_key'])
       createNewRecords = params['metadata']['createNewRecords']
@@ -106,6 +109,7 @@ module Connections
         end
       end
 
+      lead, person = nil, nil
       users.each do |user|
         if (person = fetch_or_create_person(user, createNewRecords))
           tracker.update_user(
@@ -120,6 +124,7 @@ module Connections
         end
       end
 
+      increase_throttle_limit if company || lead || person
       # Temp log this job to get visibility on frequency and time of day.
       log("CopperCompanyAndPeopleTraitsWorker product_id=#{params['product_id']} user_id=#{users.first&.dig('id')} group_id=#{group&.dig('id')}")
     end
@@ -151,8 +156,10 @@ module Connections
 
         person
       rescue => e
-        log("failed to fetch or create person record from copper user_id=#{user['id']} status_code=#{e.response[:status]}")
-        return nil
+        status_code = e&.response&.dig(:status)
+        log("failed to fetch or create person record from copper user_id=#{user['id']} status_code=#{status_code}")
+        decrease_throttle_limit if rate_limited?(status_code)
+        nil
       end
     end
 
@@ -178,23 +185,25 @@ module Connections
 
         lead
       rescue => e
-        log("failed to fetch or create lead record from copper user_id=#{user['id']} status_code=#{e.response[:status]}")
-        return nil
+        status_code = e&.response&.dig(:status)
+        log("failed to fetch or create lead record from copper user_id=#{user['id']} status_code=#{status_code}")
+        decrease_throttle_limit if rate_limited?(status_code)
+        nil
       end
     end
 
     # fetch_or_create_company fetches the company or creates one if the
     # Create New Records setting is enabled and a record cannot be found.
     def fetch_or_create_company(group, create)
-      return unless group.present? && group['name'].present?
-
-      company = if group['internal_company_id'].present?
-                  client.fetch_company_by_id(group['internal_company_id'])
-                else
-                  client.fetch_company_by_name(group['name'])
-                end
-
       begin
+        return unless group&.dig('name')
+
+        company = if group['internal_company_id'].present?
+                    client.fetch_company_by_id(group['internal_company_id'])
+                  else
+                    client.fetch_company_by_name(group['name'])
+                  end
+
         self.company = company
 
         if !company && create
@@ -203,9 +212,23 @@ module Connections
           })
         end
       rescue => e
-        log("failed to fetch or create company record from copper group_id=#{group['id']} status_code=#{e.response[:status]}")
-        return nil
+        status_code = e&.response&.dig(:status)
+        log("failed to fetch or create company record from copper group_id=#{group['id']} status_code=#{status_code}")
+        decrease_throttle_limit if rate_limited?(status_code)
+        nil
       end
+    end
+
+    def decrease_throttle_limit
+      Providers::Copper::JobThreshold.new(product_id).decrease_limit
+    end
+
+    def increase_throttle_limit
+      Providers::Copper::JobThreshold.new(product_id).increase_limit
+    end
+
+    def rate_limited?(status_code)
+      status_code.to_i == 429
     end
 
     def company_id

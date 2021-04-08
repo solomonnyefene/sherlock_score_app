@@ -36,7 +36,9 @@ module Connections
     #
     sidekiq_throttle({
       threshold: {
-        limit:      ->(result) { result['product_id'].to_i == COPPER_2928_PRODUCT_ID ? 150 : 100 },
+        limit: ->(result) do
+          Providers::Copper::JobThreshold.new(result['product_id']).current_limit
+        end,
         period:     1.minute,
         key_suffix: ->(result) { result['product_id'] }
       }
@@ -104,18 +106,18 @@ module Connections
         score_name: score_name
       ).call
 
-      client.update_company(id, company)
+      increase_throttle_limit if client.update_company(id, company)
     rescue ::Faraday::ResourceNotFound
       log("failed to update group in copper: 404 NOT FOUND company_id=#{company['id']} copper_id=#{id}")
+    rescue ::Faraday::ClientError
+      log("failed to update group in copper: ClientError company_id=#{company['id']} copper_id=#{id}")
+      decrease_throttle_limit
     end
 
     def update_user(user)
       id = copper_id(user)
       return unless id
-
       update_copper_entity(user)
-    rescue ::Faraday::ResourceNotFound
-      log("failed to update user in copper: 404 NOT FOUND copper_id=#{id}")
     end
 
     def update_copper_entity(user)
@@ -137,10 +139,14 @@ module Connections
         user: user,
         fields: fields,
       ).call
-      client.update_lead(id, lead)
+
+      increase_throttle_limit if client.update_lead(id, lead)
     rescue ::Faraday::ResourceNotFound
       log("failed to update lead in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
       unset_copper_user(user)
+    rescue ::Faraday::ClientError
+      log("failed to update lead in copper: ClientError user_id=#{user['id']} copper_id=#{id}")
+      decrease_throttle_limit
     end
 
     def update_person(user)
@@ -152,10 +158,22 @@ module Connections
         user: user,
         fields: fields,
       ).call
-      client.update_person(id, person)
+
+      increase_throttle_limit if client.update_person(id, person)
     rescue ::Faraday::ResourceNotFound
       log("failed to update person in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
       unset_copper_user(user)
+    rescue ::Faraday::ClientError
+      log("failed to update person in copper: ClientError user_id=#{user['id']} copper_id=#{id}")
+      decrease_throttle_limit
+    end
+
+    def decrease_throttle_limit
+      Providers::Copper::JobThreshold.new(result['product_id']).decrease_limit
+    end
+
+    def increase_throttle_limit
+      Providers::Copper::JobThreshold.new(result['product_id']).increase_limit
     end
 
     def unset_copper_user(user)
