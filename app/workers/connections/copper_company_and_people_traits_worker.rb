@@ -126,12 +126,12 @@ module Connections
 
       increase_throttle_limit if company || lead || person
       # Temp log this job to get visibility on frequency and time of day.
-      log("CopperCompanyAndPeopleTraitsWorker product_id=#{params['product_id']} user_id=#{users.first&.dig('id')} group_id=#{group&.dig('id')}")
+      log("CopperCompanyAndPeopleTraitsWorker product_id=#{product_id} user_id=#{users.first&.dig('id')} group_id=#{group&.dig('id')}")
     end
 
     private
 
-    attr_accessor :client, :account_id, :company
+    attr_accessor :client, :account_id, :company, :product_id
 
     # fetch_or_create_person fetches the person or creates one if the
     # Create New Records setting is enabled and a record cannot be found.
