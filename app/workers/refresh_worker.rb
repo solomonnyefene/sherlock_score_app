@@ -30,7 +30,7 @@ class RefreshWorker
       if (retries += 1) < 5
         retry
       else
-        log("RefreshWorker Mysql2::Error score_id=#{score_id}", :error)
+        logger.warn("RefreshWorker Mysql2::Error score_id=#{score_id}")
         raise
       end
     end
