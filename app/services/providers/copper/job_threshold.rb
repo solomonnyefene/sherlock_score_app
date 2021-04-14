@@ -1,11 +1,11 @@
 module Providers
   module Copper
-  # Public: Tracks throttle and concurrency limits for Copper related jobs.
+    # Tracks throttle and concurrency limits for Copper related jobs.
     #
-    #         The CopperWorker and CopperCompanyAndPeopleTraitsWorker jobs
-    #         are often rate limited by Copper's Developer API. The purpose
-    #         of this class is to get or set (increase/decrease) a threshold
-    #         limit for each job via Sidekiq::Throttled.
+    #   The CopperWorker and CopperCompanyAndPeopleTraitsWorker jobs
+    #   are often rate limited by Copper's Developer API. The purpose
+    #   of this class is to get or set (increase/decrease) a threshold
+    #   limit for each job via Sidekiq::Throttled.
     #
     class JobThreshold
       attr_reader :product_id, :cache

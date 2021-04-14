@@ -13,6 +13,15 @@ module Providers
           },
           {
             scope: :all,
+            display_name: 'Score Change',
+            name: 'Score_Change',
+            type: :number,
+            value: lambda do |record|
+              value_from_record(:score_change, record)
+            end
+          },
+          {
+            scope: :all,
             display_name: 'Activation Rate',
             name: 'Activation',
             type: :number,
