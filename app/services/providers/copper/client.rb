@@ -30,6 +30,8 @@ module Providers
 
       def update_person(id, updates)
         client.put("/developer_api/v1/people/#{id}", updates).body
+      rescue ::Faraday::ServerError
+        logger.info("#{self.class}: Faraday::ServerError #update_person person_id=#{id}")
       end
 
       def create_person(fields)
@@ -53,6 +55,8 @@ module Providers
 
       def update_lead(id, updates)
         client.put("/developer_api/v1/leads/#{id}", updates).body
+      rescue ::Faraday::ServerError
+        logger.info("#{self.class}: Faraday::ServerError #update_lead lead_id=#{id}")
       end
 
       def create_lead(id, fields)
@@ -93,6 +97,8 @@ module Providers
 
       def update_company(id, updates)
         client.put("/developer_api/v1/companies/#{id}", updates).body
+      rescue ::Faraday::ServerError
+        logger.info("#{self.class}: Faraday::ServerError #update_company company_id=#{id}")
       end
 
       def create_company(fields)
@@ -142,6 +148,8 @@ module Providers
           options: options,
           currency: currency,
         }.compact).body
+      rescue ::Faraday::ServerError
+        logger.info("#{self.class}: Faraday::ServerError #create_custom_field name=#{name}")
       end
 
       def fetch_account

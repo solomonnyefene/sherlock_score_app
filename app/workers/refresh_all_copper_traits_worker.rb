@@ -17,7 +17,7 @@ class RefreshAllCopperTraitsWorker
       )
 
       # Temp log this job to get visibility on frequency and time of day.
-      log("RefreshAllCopperTraitsWorker success product_id=#{product.id}")
+      logger.info("RefreshAllCopperTraitsWorker success product_id=#{product.id}")
     end
   end
 end

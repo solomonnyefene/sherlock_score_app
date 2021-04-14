@@ -57,9 +57,9 @@ module Providers
       def max_limit
         case product_id
         when ::Connections::CopperWorker::COPPER_2928_PRODUCT_ID
-          500 # 2928 Dev API limit requests/minute
+          350 # 2928 API requests/minute limit is 750 as of 13-APR-2021
         else
-          180 # default Dev API limit reqs/min
+          180 # default Dev API reqs/min limit
         end
       end
     end

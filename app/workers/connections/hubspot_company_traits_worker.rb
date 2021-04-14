@@ -60,7 +60,7 @@ module Connections
     def companies_by_name
       @company_ids_by_name ||=
         companies.each_with_object({}) do |company, hash|
-          name = company.dig('properties', 'name', 'value')
+          name = company&.dig('properties', 'name', 'value')
           next unless name.present?
 
           hash[name] = company

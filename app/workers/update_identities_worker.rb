@@ -37,8 +37,7 @@ class UpdateIdentitiesWorker
       @metadata = google_oauth2_scope(
         metadata: connection.metadata,
         tokens: identity.slice('access_token', 'refresh_token')
-      ) if identity['provider'] == 'google-oauth2'
-
+      ) if identity['provider'] == 'google-oauth2' && identity['refresh_token']
       connection.update(
         credentials: identity.slice('access_token', 'expires_in', 'expires_at', 'refresh_token'),
         metadata: @metadata

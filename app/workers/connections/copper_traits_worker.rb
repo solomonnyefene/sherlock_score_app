@@ -28,7 +28,7 @@ module Connections
         Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
           api_key: product.api_key,
           credentials: params['credentials'],
-          metadata: params['metadata'].merge({
+          metadata: params['metadata']&.merge({
             account_id: copper_account['id']
           }),
           product_id: product.id,
