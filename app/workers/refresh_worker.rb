@@ -14,7 +14,9 @@ class RefreshWorker
 
   def perform(score_id)
     score = Score.find(score_id)
+    logger.info("RefreshWorker initialized score_id=#{score_id}") # temp for debugging
     return unless score&.account&.subscription&.in_good_standing?
+    logger.info("RefreshWorker running in_good_standing score_id=#{score_id}") # temp for debugging
 
     retries = 0
     begin
@@ -33,6 +35,8 @@ class RefreshWorker
           end
         end
       end
+
+      logger.info("RefreshWorker complete score_id=#{score_id}") # temp for debugging
     rescue Mysql2::Error
       if (retries += 1) < 5
         retry
