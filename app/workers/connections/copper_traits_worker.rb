@@ -19,10 +19,14 @@ module Connections
     # Return nil
     def perform(params)
       self.product = Product.find(params['product_id'])
+      return unless product
+
       self.client = Providers::Copper::Client.new(
         api_token: params['credentials']['api_token'],
         email: params['credentials']['email']
       )
+      copper_account = fetch_copper_account
+      return unless copper_account
 
       groups.each do |group|
         Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
@@ -123,8 +127,14 @@ module Connections
         end
     end
 
-    def copper_account
+    def fetch_copper_account
       client.fetch_account
+    rescue Faraday::ServerError, Faraday::ClientError => e
+      status_code =  e&.response&.dig(:status)
+      logger.error("CopperTraitsWorker error fetching Copper account product_id=#{product.id} status=#{status_code}")
+      nil
+    rescue => e
+      logger.error("CopperTraitsWorker error exception: #{e}")
     end
   end
 end

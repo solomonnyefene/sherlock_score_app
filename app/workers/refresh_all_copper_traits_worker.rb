@@ -8,11 +8,11 @@ class RefreshAllCopperTraitsWorker
         .includes(:connections)
         .where(connections: { active: true }, integration: 'copper')
         .last
-      next unless auth.present?
+      next unless auth&.credentials.present?
 
       Connections::CopperTraitsWorker.perform_async(
         credentials: auth.credentials,
-        metadata: auth.metadata,
+        metadata: auth.metadata || {},
         product_id: product.id
       )
 
