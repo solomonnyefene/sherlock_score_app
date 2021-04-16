@@ -1,9 +1,16 @@
 class RefreshWorker
   include Sidekiq::Worker
+  include Sidekiq::Throttled::Worker
 
   sidekiq_options queue: :interactive,
                   lock: :until_executed,
                   on_conflict: :log
+
+  sidekiq_throttle({
+    concurrency: {
+      limit: 1
+    }
+  })
 
   def perform(score_id)
     score = Score.find(score_id)

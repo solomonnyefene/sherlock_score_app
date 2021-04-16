@@ -105,6 +105,7 @@ module Connections
       if group.present?
         fetch_or_create_company(group, createNewRecords)
         if company
+          log("CopperCompanyAndPeopleTraitsWorker update group with company=#{company&.to_json}")
           tracker.update_group(group['tracking_id'], company_traits)
         end
       end
@@ -112,11 +113,13 @@ module Connections
       lead, person = nil, nil
       users.each do |user|
         if (person = fetch_or_create_person(user, createNewRecords))
+          log("CopperCompanyAndPeopleTraitsWorker update person with company=#{person&.to_json}")
           tracker.update_user(
             user['tracking_id'],
             user_traits(person, 'contact')
           )
         elsif (lead = fetch_or_create_lead(user, createNewRecords))
+          log("CopperCompanyAndPeopleTraitsWorker update lead with company=#{lead&.to_json}")
           tracker.update_user(
             user['tracking_id'],
             user_traits(lead, 'lead')
@@ -198,11 +201,9 @@ module Connections
       begin
         return unless group&.dig('name')
 
-        company = if group['internal_company_id'].present?
-                    client.fetch_company_by_id(group['internal_company_id'])
-                  else
-                    client.fetch_company_by_name(group['name'])
-                  end
+        company = nil
+        company = client.fetch_company_by_id(group['internal_company_id']) if group['internal_company_id']
+        company = client.fetch_company_by_name(group['name']) unless company
 
         self.company = company
 

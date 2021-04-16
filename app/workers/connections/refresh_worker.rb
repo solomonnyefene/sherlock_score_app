@@ -5,6 +5,7 @@ module Connections
   class NilWorker; end
   class RefreshWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
     include Enrichment
 
     WORKERS = {
@@ -46,6 +47,12 @@ module Connections
         "copper_profile_url"
       ]
     }
+
+    sidekiq_throttle({
+      concurrency: {
+        limit: 1
+      }
+    })
 
     def perform(params)
       params.symbolize_keys!
