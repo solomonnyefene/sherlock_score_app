@@ -105,7 +105,7 @@ module Connections
       if group.present?
         fetch_or_create_company(group, createNewRecords)
         if company
-          log("CopperCompanyAndPeopleTraitsWorker update group with company=#{company&.to_json}")
+          log("CopperCompanyAndPeopleTraitsWorker update group company=#{company.slice('id','name')&.to_json}")
           tracker.update_group(group['tracking_id'], company_traits)
         end
       end
@@ -113,13 +113,13 @@ module Connections
       lead, person = nil, nil
       users.each do |user|
         if (person = fetch_or_create_person(user, createNewRecords))
-          log("CopperCompanyAndPeopleTraitsWorker update person with company=#{person&.to_json}")
+          log("CopperCompanyAndPeopleTraitsWorker update person=#{person.slice('id','name')&.to_json}")
           tracker.update_user(
             user['tracking_id'],
             user_traits(person, 'contact')
           )
         elsif (lead = fetch_or_create_lead(user, createNewRecords))
-          log("CopperCompanyAndPeopleTraitsWorker update lead with company=#{lead&.to_json}")
+          log("CopperCompanyAndPeopleTraitsWorker update lead=#{lead.slice('id','name')&.to_json}")
           tracker.update_user(
             user['tracking_id'],
             user_traits(lead, 'lead')
@@ -160,7 +160,7 @@ module Connections
         person
       rescue => e
         status_code = e&.response&.dig(:status)
-        log("failed to fetch or create person record from copper user_id=#{user['id']} status_code=#{status_code}")
+        log("failed to fetch or create person record in copper: ClientError user_id=#{user['id']} status_code=#{status_code}")
         decrease_throttle_limit if rate_limited?(status_code)
         nil
       end
@@ -189,7 +189,7 @@ module Connections
         lead
       rescue => e
         status_code = e&.response&.dig(:status)
-        log("failed to fetch or create lead record from copper user_id=#{user['id']} status_code=#{status_code}")
+        log("failed to fetch or create lead in copper: ClientError user_id=#{user['id']} status_code=#{status_code}")
         decrease_throttle_limit if rate_limited?(status_code)
         nil
       end
@@ -214,7 +214,7 @@ module Connections
         end
       rescue => e
         status_code = e&.response&.dig(:status)
-        log("failed to fetch or create company record from copper group_id=#{group['id']} status_code=#{status_code}")
+        log("failed to fetch or create company record in copper: ClientError group_id=#{group['id']} status_code=#{status_code}")
         decrease_throttle_limit if rate_limited?(status_code)
         nil
       end

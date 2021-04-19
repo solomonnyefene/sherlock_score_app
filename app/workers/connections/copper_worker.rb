@@ -109,8 +109,8 @@ module Connections
       increase_throttle_limit if client.update_company(id, company)
     rescue ::Faraday::ResourceNotFound
       log("failed to update group in copper: 404 NOT FOUND company_id=#{company['id']} copper_id=#{id}")
-    rescue ::Faraday::ClientError
-      log("failed to update group in copper: ClientError company_id=#{company['id']} copper_id=#{id}")
+    rescue ::Faraday::ClientError => e
+      log("failed to update group in copper: ClientError company_id=#{company['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
       decrease_throttle_limit
     end
 
@@ -144,8 +144,8 @@ module Connections
     rescue ::Faraday::ResourceNotFound
       log("failed to update lead in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
       unset_copper_user(user)
-    rescue ::Faraday::ClientError
-      log("failed to update lead in copper: ClientError user_id=#{user['id']} copper_id=#{id}")
+    rescue ::Faraday::ClientError => e
+      log("failed to update lead in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
       decrease_throttle_limit
     end
 
@@ -163,8 +163,8 @@ module Connections
     rescue ::Faraday::ResourceNotFound
       log("failed to update person in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
       unset_copper_user(user)
-    rescue ::Faraday::ClientError
-      log("failed to update person in copper: ClientError user_id=#{user['id']} copper_id=#{id}")
+    rescue ::Faraday::ClientError => e
+      log("failed to update person in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
       decrease_throttle_limit
     end
 

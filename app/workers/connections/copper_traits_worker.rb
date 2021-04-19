@@ -28,13 +28,16 @@ module Connections
       copper_account = fetch_copper_account
       return unless copper_account
 
+      params['metadata'] ||= {}
+      params['metadata'].tap do |metadata|
+        metadata['account_id'] = copper_account['id']
+      end
+
       groups.each do |group|
         Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
           api_key: product.api_key,
           credentials: params['credentials'],
-          metadata: params['metadata']&.merge({
-            account_id: copper_account['id']
-          }),
+          metadata: params['metadata'],
           product_id: product.id,
           users: users_by_group_id[group[:id]] || [],
           group: {
@@ -51,9 +54,7 @@ module Connections
         Connections::CopperCompanyAndPeopleTraitsWorker.perform_async(
           api_key: product.api_key,
           credentials: params['credentials'],
-          metadata: params['metadata'].merge({
-            account_id: copper_account['id'],
-          }),
+          metadata: params['metadata'],
           product_id: product.id,
           users: [user]
         )
