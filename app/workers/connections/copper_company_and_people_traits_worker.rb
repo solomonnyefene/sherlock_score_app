@@ -89,7 +89,12 @@ module Connections
     #
     # Returns nil
     def perform(params)
-      self.account_id = params['metadata']['account_id']
+      self.account_id = params.dig('metadata', 'account_id')
+      if account_id.blank?
+        log("CopperCompanyAndPeopleTraitsWorker no account params=#{params.to_json}")
+        return
+      end
+
       self.client = Providers::Copper::Client.new(
         api_token: params['credentials']['api_token'],
         email: params['credentials']['email']
