@@ -4,11 +4,12 @@ class RefreshWorker
 
   sidekiq_options queue: :interactive,
                   lock: :until_executed,
-                  on_conflict: :log
+                  on_conflict: :log,
+                  retry: 5
 
   sidekiq_throttle({
     concurrency: {
-      limit: 1
+      limit: 4
     }
   })
 
@@ -38,7 +39,8 @@ class RefreshWorker
 
       logger.info("RefreshWorker complete score_id=#{score_id}") # temp for debugging
     rescue Mysql2::Error
-      if (retries += 1) < 5
+      if (retries += 1) < 10
+        sleep retries
         retry
       else
         logger.warn("RefreshWorker Mysql2::Error score_id=#{score_id}")
