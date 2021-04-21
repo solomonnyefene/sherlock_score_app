@@ -66,7 +66,7 @@ module Providers
             end
           },
           {
-            scope: :user,
+            scope: :all,
             display_name: 'Profile URL',
             name: 'ProfileURL',
             type: :string,

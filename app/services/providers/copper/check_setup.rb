@@ -46,7 +46,6 @@ module Providers
       def available_on(scope)
         case scope.to_s
         when 'company', 'lead', 'person' then [scope.to_s]
-        when 'user' then %w[lead person] # `user` scope was created in Providers::TraitMapper
         else %w[company lead person]
         end
       end

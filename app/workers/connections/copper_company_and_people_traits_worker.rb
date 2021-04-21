@@ -20,6 +20,7 @@ module Connections
       123842 => 'Copper High Value Onboarding',
       417933 => 'Copper OB Manager',
       433555 => 'Copper OB Status',
+      2052   => 'Copper CS Manager',
     }.freeze
 
     COPPER_2928_LEAD_CF_MAPPINGS = {
