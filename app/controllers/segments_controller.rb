@@ -33,7 +33,7 @@ class SegmentsController < KmAuthenticatedController
   def queue_segment_runner
     @product.scores.map do |score|
       RefreshWorker.perform_async(
-        score.id
+        [score.id]
       )
     end
   end

@@ -13,12 +13,20 @@ class RefreshWorker
     }
   })
 
-  def perform(score_id)
-    score = Score.find(score_id)
-    logger.info("RefreshWorker initialized score_id=#{score_id}") # temp for debugging
-    return unless score&.account&.subscription&.in_good_standing?
-    logger.info("RefreshWorker running in_good_standing score_id=#{score_id}") # temp for debugging
+  def perform(score_ids)
+    scores = Score.where(id: score_ids)
+    return unless scores.present?
 
+    scores.each do |score|
+      next unless score&.account&.subscription&.in_good_standing?
+      logger.info("RefreshWorker running in_good_standing score_ids=#{score_ids.join(',')}") # temp for debugging
+      execute_refreshes(score)
+    end
+  end
+
+  private
+
+  def execute_refreshes(score)
     retries = 0
     begin
       score.transaction do
@@ -37,13 +45,13 @@ class RefreshWorker
         end
       end
 
-      logger.info("RefreshWorker complete score_id=#{score_id}") # temp for debugging
+      logger.info("RefreshWorker complete score_ids=#{score.id}") # temp for debugging
     rescue Mysql2::Error
       if (retries += 1) < 10
         sleep retries
         retry
       else
-        logger.warn("RefreshWorker Mysql2::Error score_id=#{score_id}")
+        logger.warn("RefreshWorker Mysql2::Error score_ids=#{score.id}")
         raise
       end
     end

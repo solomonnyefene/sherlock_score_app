@@ -87,7 +87,7 @@ You can run a worker one time using the rails console, for example:
 
 ```console
 $ ./bin/rails c
->> RefreshWorker.new.perform(107)
+>> RefreshWorker.new.perform([107])
 ```
 
 ## Tests

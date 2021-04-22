@@ -43,7 +43,7 @@ module App
       if @score.save
         Segment.create_defaults_for(@score)
 
-        RefreshWorker.perform_async(@score.id)
+        RefreshWorker.perform_async([@score.id])
       else
         render_error status: 400, messages: @score.errors.full_messages
       end
@@ -58,7 +58,7 @@ module App
       end
 
       if @score.update(update_params)
-        RefreshWorker.perform_async(@score.id)
+        RefreshWorker.perform_async([@score.id])
       else
         render_error status: 400, messages: @score.errors.full_messages
       end

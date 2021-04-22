@@ -3,9 +3,7 @@ class RefreshSelectScoresWorker
 
   def perform(product_ids)
     Product.active.find(product_ids).each do |product|
-      product.scores.each do |score|
-        RefreshWorker.perform_async(score.id)
-      end
+      RefreshWorker.perform_async(product.scores.ids)
     end
   end
 end
