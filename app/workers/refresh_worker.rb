@@ -14,6 +14,9 @@ class RefreshWorker
   })
 
   def perform(score_ids)
+    # temporary until current queue clears
+    score_ids = score_ids.is_a?(Integer) ? [score_ids] : score_ids
+
     scores = Score.where(id: score_ids)
     return unless scores.present?
 
