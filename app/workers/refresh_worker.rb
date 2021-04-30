@@ -3,13 +3,15 @@ class RefreshWorker
   include Sidekiq::Throttled::Worker
 
   sidekiq_options queue: :interactive,
-                  lock: :until_executed,
-                  on_conflict: :log,
                   retry: 5
 
   sidekiq_throttle({
     concurrency: {
-      limit: 4
+      limit: 1,
+      ttl: 1.hour.to_i,
+      key_suffix: ->(score_ids) do
+        Score.find(score_ids.first)&.product_id
+      end
     }
   })
 
