@@ -18,6 +18,13 @@ module Connections
       copper: CopperWorker
     }.freeze
 
+    # Number of records passed per downstream worker.
+    #
+    UPDATES_PER_WORKER = {
+      copper:  1,   # Copper does not currently offer a batch API.
+      hubspot: 100  # Hubspot's batch API accepts 100 records per update.
+    }.freeze
+
     WORKER_USER_TRAITS = {
       hubspot: [
         "hubspot_id",
@@ -61,83 +68,63 @@ module Connections
       self.score_id = params[:score_id]
 
       unless authorized?
-        return(
-          log(
-            [
-              'msg="Unauthorized run."',
-              "score_id=#{score_id}",
-              "subscription=#{subscription&.id}",
-              "is_in_good_standing=#{subscription&.in_good_standing?}"
-            ].join(' ')
-          )
-        )
+        log("Unauthorized run. score_id=#{score_id} subscription=#{subscription&.id} is_in_good_standing=#{subscription&.in_good_standing?}")
+        return
       end
 
-      log(['msg="Authorized run"', "score_id=#{score_id}"].join(' '), :info)
+      log("Authorized run score_id=#{score_id}", :info)
 
       product.query do |query|
         @query = query # FIXME
 
         score.connections.where(integration: integrations).active.connectable.each do |connection|
-          @integration = connection.integration.to_sym
-          worker = WORKERS[@integration]
+          integration = connection.integration.to_sym
+          worker = WORKERS[integration]
           next unless worker
 
-          deliver_at = schedule_delivery_for(@integration)
+          deliver_at = schedule_delivery_for(integration)
 
-          if should_deliver?(@integration, deliver_at)
-            log(
-              [
-                'msg="Delivering to downstream worker."',
-                "score_id=#{score_id}",
-                "integration=#{@integration}",
-                "worker=#{worker}",
-                "deliver_at=#{deliver_at}"
-              ].join(' '),
-              :info
-            )
+          if !should_deliver?(integration, deliver_at)
+            log("Delivery is aready scheduled. Skipping. score_id=#{score_id} integration=#{integration}")
+            next
+          end
 
-            params = enrich_params_for(connection)
+          log("Delivering to downstream worker score_id=#{score_id} integration=#{integration} worker=#{worker} deliver_at=#{deliver_at}", :info)
 
-            # Since only the Sherlock -> Copper sync is having issues,
-            # for now keep existing behavior for other integrations.
+          params = enrich_params_for(connection)
+
+          # Copper and Hubspot currently get handled differently
+          # in order to avoid persistent rate limits.
+          #
+          unless worker.in?([WORKERS[:copper], WORKERS[:hubspot]])
+            worker.perform_at(deliver_at.to_f, params)
+            next
+          end
+
+          num_updates = UPDATES_PER_WORKER[integration]
+
+          params['users']&.each_slice(num_updates) do |users|
             #
-            if worker == WORKERS[:copper]
-              params['users']&.each_slice(1) do |users|
-                #
-                # Enqueue 1 new job per 1 users at a time. No groups.
-                #
-                sliced_params = params.dup.tap do |param|
-                  param['users']  = users
-                  param['groups'] = []
-                end
-
-                worker.perform_async(sliced_params)
-              end
-
-              params['groups']&.each_slice(1) do |groups|
-                #
-                # Enqueue 1 new job per 1 groups at a time. No users.
-                #
-                sliced_params = params.dup.tap do |param|
-                  param['groups'] = groups
-                  param['users']  = []
-                end
-
-                worker.perform_async(sliced_params)
-              end
-            else
-              worker.perform_at(deliver_at.to_f, params)
+            # Enqueue 1 new job per num_updates users at a time. No groups.
+            #
+            sliced_params = params.dup.tap do |param|
+              param['users']  = users
+              param['groups'] = []
             end
-          else
-            log(
-              [
-                'msg="Delivery is aready scheduled. Skipping."',
-                "score_id=#{score_id}",
-                "integration=#{@integration}"
-              ].join(' '),
-              :info
-            )
+
+            worker.perform_async(sliced_params)
+          end
+
+          params['groups']&.each_slice(num_updates) do |groups|
+            #
+            # Enqueue 1 new job per num_updates groups at a time. No users.
+            #
+            sliced_params = params.dup.tap do |param|
+              param['groups'] = groups
+              param['users']  = []
+            end
+
+            worker.perform_async(sliced_params)
           end
         end
       end

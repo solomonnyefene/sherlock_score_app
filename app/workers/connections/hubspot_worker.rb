@@ -9,8 +9,19 @@ module Connections
   #         API.
   class HubspotWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
 
     sidekiq_options queue: :background
+
+    sidekiq_throttle({
+      threshold: {
+        limit: ->(result) do
+          Providers::Hubspot::JobThreshold.new(result['product_id']).current_limit
+        end,
+        period:     10.seconds,
+        key_suffix: ->(result) { result['product_id'] }
+      }
+    })
 
     def perform(result)
       self.result = result
@@ -108,16 +119,14 @@ module Connections
           ).call
         end.compact
 
-      log(
-        [
-          'msg="Hubspot company sync"',
-          "total_groups=#{groups.size}",
-          "updated_accounts=#{companies.size}",
-          "score_id=#{score_id}"
-        ].join(' ')
-      )
+      log("Hubspot company sync total_groups=#{groups.size} updated_accounts=#{companies.size} score_id=#{score_id}")
 
-      companies.each_slice(100) { |batch| client.update_companies(batch) }
+      companies.each_slice(100) do |batch|
+        increase_throttle_limit if client.update_contacts(batch)
+      end
+    rescue ::Faraday::ClientError => e
+      log("failed to update companies in Hubspot: ClientError status_code=#{e&.response&.dig(:status)} first_company=#{companies&.first}")
+      decrease_throttle_limit
     end
 
     def update_users
@@ -130,16 +139,22 @@ module Connections
           ).call
         end.compact
 
-      log(
-        [
-          'msg="Hubspot contact sync"',
-          "total_users=#{users.size}",
-          "updated_contacts=#{contacts.size}",
-          "score_id=#{score_id}"
-        ].join(' ')
-      )
+      log("Hubspot contact sync total_users=#{users.size} updated_contacts=#{contacts.size} score_id=#{score_id}")
 
-      contacts.each_slice(100) { |batch| client.update_contacts(batch) }
+      contacts.each_slice(100) do |batch|
+        increase_throttle_limit if client.update_contacts(batch)
+      end
+    rescue ::Faraday::ClientError => e
+      log("failed to update contacts in Hubspot: ClientError status_code=#{e&.response&.dig(:status)} first_contact=#{contacts&.first}")
+      decrease_throttle_limit
+    end
+
+    def increase_throttle_limit
+      Providers::Hubspot::JobThreshold.new(result['product_id']).increase_limit
+    end
+
+    def decrease_throttle_limit
+      Providers::Hubspot::JobThreshold.new(result['product_id']).decrease_limit
     end
 
     def users
