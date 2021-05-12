@@ -18,7 +18,7 @@ module Connections
         limit: ->(result) do
           Providers::Hubspot::JobThreshold.new(result['product_id']).current_limit
         end,
-        period:     10.seconds,
+        period:     1.minute,
         key_suffix: ->(result) { result['product_id'] }
       }
     })

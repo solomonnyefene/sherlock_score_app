@@ -5,7 +5,7 @@ module RateLimiter
   class Throttler
     attr_reader :cache
 
-    DEFAULT_LIMIT = 100
+    DEFAULT_LIMIT = 180
     MIN_LIMIT = 1
 
     # @param cache_key String
