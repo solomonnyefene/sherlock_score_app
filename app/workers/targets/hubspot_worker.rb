@@ -17,7 +17,18 @@ module Targets
 
     sidekiq_options queue: :alert #, lock: :until_executed
 
-    sidekiq_throttle threshold: { limit: 100, period: 10.seconds }
+    sidekiq_throttle({
+      threshold: {
+        limit: ->(alert_id, _message) do
+          @product_id ||= Alert.find(alert_id)&.product_id
+          Providers::Hubspot::JobThreshold.new(@product_id).current_limit
+        end,
+        period:     10.seconds,
+        key_suffix: ->(alert_id, _message) do
+          @product_id = Alert.find(alert_id)&.product_id
+        end
+      }
+    })
 
     # Public: Create a task in Hubspot.
     #

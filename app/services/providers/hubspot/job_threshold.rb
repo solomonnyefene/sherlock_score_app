@@ -10,10 +10,18 @@ module Providers
     #
     class JobThreshold < ::RateLimiter::Throttler
 
+      DAILY_LIMIT_PER_10_SECONDS = 30
+
       # @param product_id Threshold limit scoped to a Product ID.
       def initialize(product_id)
         cache_key   = "HubspotJobThreshold:#{product_id}"
         super(cache_key)
+      end
+
+      protected
+
+      def max_limit
+        DAILY_LIMIT_PER_10_SECONDS
       end
     end
   end
