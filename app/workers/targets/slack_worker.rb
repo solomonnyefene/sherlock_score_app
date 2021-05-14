@@ -61,10 +61,10 @@ module Targets
 
     def send_message
       result = api.send_message(payload)
-      if result.body.ok
+      if result&.body&.ok
         track
       else
-        Rails.logger.error("Slack error: #{result.body.error}")
+        Rails.logger.error("Slack error: #{result&.body&.error}")
         Rails.logger.error("Message was: #{message}")
         Rails.logger.error("Payload sent was: #{payload}")
       end

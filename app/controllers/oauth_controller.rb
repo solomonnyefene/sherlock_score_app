@@ -1,6 +1,7 @@
 class OauthController < AuthenticatedController
   def authorize
     auth = request.env['omniauth.auth']
+    Rails.logger.info("OauthController request=#{request} params=#{params} current_user=#{current_user}")
 
     # Validate the plan.
     # TODO Sessionize account and product
@@ -9,8 +10,11 @@ class OauthController < AuthenticatedController
     klass = "Oauth::#{auth.provider.camelize}".safe_constantize
     return unless klass
 
+    Rails.logger.info("OauthController klass=#{klass}")
+
     @oauth_provider = klass.new(request, params, current_user)
     token = @oauth_provider.request_token # Why?
+
     @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
     redirect_to redirect_url
@@ -28,6 +32,8 @@ class OauthController < AuthenticatedController
     # and Nate.
     strategy = request.env['omniauth.error.strategy']
     provider = strategy.class.name.demodulize.downcase
+
+    Rails.logger.info("OauthController error=#{error} strategy=#{strategy} provider=#{provider}")
 
     redirect_to "#{request.env['omniauth.origin']}/destinations/#{provider}?error=#{error_type}&provider=#{provider}"
   end

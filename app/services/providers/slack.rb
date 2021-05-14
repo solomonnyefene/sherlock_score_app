@@ -31,6 +31,7 @@ module Providers
            }, form_headers)
     end
 
+    # TODO is this used?
     def fetch_users
       return unless credentials
       post("#{API_URL}/api/users.list", {
