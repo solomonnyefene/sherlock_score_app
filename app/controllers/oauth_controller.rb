@@ -1,7 +1,7 @@
 class OauthController < AuthenticatedController
   def authorize
     auth = request.env['omniauth.auth']
-    Rails.logger.info("OauthController request=#{request} params=#{params} current_user=#{current_user}")
+    Rails.logger.info("OauthController request=#{request&.to_json} params=#{params} current_user=#{current_user&.id}")
 
     # Validate the plan.
     # TODO Sessionize account and product
