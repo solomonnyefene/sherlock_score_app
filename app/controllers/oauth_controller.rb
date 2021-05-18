@@ -11,15 +11,27 @@ class OauthController < AuthenticatedController
     return unless klass
 
     Rails.logger.info("OauthController klass=#{klass}")
+    Rails.logger.info(
+      [
+        "OauthController auth=#{auth}",
+        "team_url=#{auth.extra.raw_info['url']}",
+        "team_name=#{auth.extra.raw_info['team']}",
+        "user_name=#{auth.extra.raw_info['user']}",
+        "team_id=#{auth.extra.raw_info['team_id']}",
+        "user_id=#{auth.extra.raw_info['user_id']}",
+        "bot_user_id=#{auth.extra.bot_info['bot_user_id'}"
+      ].join(' ')
+    )
 
-    @oauth_provider = klass.new(request, params, current_user)
-    token = @oauth_provider.request_token # Why?
+    oauth_provider = klass.new(request, params, current_user)
+    Rails.logger.info("OauthController oauth_provider=#{oauth_provider}")
 
-    @oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
+    token = oauth_provider.request_token # Why?
+    oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
 
     redirect_to redirect_url
-  rescue StandardError => e
-    redirect_to "#{request.env['omniauth.origin']}?error=#{e.message}&provider=#{auth.provider}"
+  # rescue StandardError => e
+  #   redirect_to "#{request.env['omniauth.origin']}?error=#{e.message}&provider=#{auth.provider}"
   end
 
   # Redirects the user back the the connection screen with params

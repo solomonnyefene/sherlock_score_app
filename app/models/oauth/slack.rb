@@ -9,6 +9,7 @@ module Oauth
     end
 
     def update_connection_authorization(_)
+      Rails.logger.info("Oauth::Slack#update_connection_authorization")
       auth = request.env['omniauth.auth']
 
       connection_authorization.update(
