@@ -17,7 +17,7 @@ module Oauth
       raise NotImplementedError
     end
 
-    def update_connection_authorization(_access_token)
+    def update_connection_authorization
       raise NotImplementedError
     end
   end

@@ -6,7 +6,7 @@ module Oauth
       @connection_authorization ||= copper_connection_authorization
     end
 
-    def update_connection_authorization(_)
+    def update_connection_authorization
       auth = request.env['omniauth.auth']
 
       connection_authorization.update(

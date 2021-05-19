@@ -10,13 +10,13 @@ class OauthController < AuthenticatedController
     klass = "Oauth::#{auth.provider.camelize}".safe_constantize
     return unless klass
 
-    Rails.logger.info("OauthController klass=#{klass}")
+    Rails.logger.info("OauthController klass=#{klass} auth=#{auth} extra=#{auth.extra}")
 
     oauth_provider = klass.new(request, params, current_user)
+
     Rails.logger.info("OauthController oauth_provider=#{oauth_provider}")
 
-    token = oauth_provider.request_token # Why?
-    oauth_provider.update_connection_authorization(token) # Should up date connection with credentials
+    oauth_provider.update_connection_authorization
 
     redirect_to redirect_url
   rescue StandardError => e

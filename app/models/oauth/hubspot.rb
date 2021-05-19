@@ -9,7 +9,7 @@ module Oauth
 
     def request_token; end
 
-    def update_connection_authorization(_)
+    def update_connection_authorization
       connection_authorization.update(
         user_id: user.id,
         credentials: {

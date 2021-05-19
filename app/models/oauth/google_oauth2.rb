@@ -7,10 +7,10 @@ module Oauth
           user_id: user.id
         )
       end
-  
+
       def request_token; end
-  
-      def update_connection_authorization(_)
+
+      def update_connection_authorization
         metadata = auth['extra']
         # Scopes aren't getting passed to omniauth
         # We only use omniauth google connection for outreach
@@ -30,9 +30,9 @@ module Oauth
           metadata: auth['extra']
         )
       end
-  
+
       private
-  
+
       def auth
         @auth ||= request.env['omniauth.auth']
       end

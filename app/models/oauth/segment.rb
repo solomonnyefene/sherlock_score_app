@@ -8,7 +8,7 @@ module Oauth
       @connection_authorization ||= segment_connection_authorization
     end
 
-    def update_connection_authorization(_)
+    def update_connection_authorization
       auth = request.env['omniauth.auth']
 
       connection_authorization.update(
