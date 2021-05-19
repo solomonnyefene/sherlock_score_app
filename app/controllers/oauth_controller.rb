@@ -1,7 +1,7 @@
 class OauthController < AuthenticatedController
   def authorize
     auth = request.env['omniauth.auth']
-    Rails.logger.info("OauthController request=#{request.env} params=#{params} current_user=#{current_user&.id}")
+    Rails.logger.info("OauthController extra=#{auth&.extra} params=#{params} current_user=#{current_user&.id}")
 
     # Validate the plan.
     # TODO Sessionize account and product
@@ -11,18 +11,6 @@ class OauthController < AuthenticatedController
     return unless klass
 
     Rails.logger.info("OauthController klass=#{klass}")
-    Rails.logger.info(
-      [
-        "OauthController auth=#{auth}",
-        "extra=#{auth&.extra}",
-        "team_url=#{auth&.extra&.raw_info&.dig('url')}",
-        "team_name=#{auth&.extra&.raw_info&.dig('team')}",
-        "user_name=#{auth&.extra&.raw_info&.dig('user')}",
-        "team_id=#{auth&.extra&.raw_info&.dig('team_id')}",
-        "user_id=#{auth&.extra&.raw_info&.dig('user_id')}",
-        "bot_user_id=#{auth&.extra&.bot_info&.dig('bot_user_id')}"
-      ].join(' ')
-    )
 
     oauth_provider = klass.new(request, params, current_user)
     Rails.logger.info("OauthController oauth_provider=#{oauth_provider}")
