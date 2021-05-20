@@ -9,44 +9,27 @@ module Oauth
     end
 
     def update_connection_authorization
-      Rails.logger.info("Oauth::Slack#update_connection_authorization response=#{raw_info&.response}")
-      Rails.logger.info("Oauth::Slack#update_connection_authorization methods=#{raw_info&.response&.methods ? (raw_info.response.methods-Object.methods).join(', ') : raw_info}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization auth=#{auth}")
 
-      metadata = (raw_info&.response.present? && raw_info.response.respond_to?(:to_json)) ? raw_info&.response.to_json : raw_info&.response
-      # temporarily store the whole payload
       connection_authorization.update(
         integration: SLACK_INTEGRATION,
         product_id:   @product.id,
         user_id:      @user.id,
-        metadata:     metadata,
+        metadata: {
+          team_url:     team_url,
+          team_name:    team_name,
+          user_name:    user_name,
+          team_id:      team_id,
+          user_id:      user_id,
+          bot_user_id:  bot_user_id
+        },
+        # NOTE These are the bot credentials. We throw the user credentials away.
         credentials: {
           access_token: access_token,
+          # NOTE Slack bot tokens don't expire
           expires_at: false
         }
       )
-
-      # connection_authorization.update(
-      #   integration: SLACK_INTEGRATION,
-      #   product_id:   @product.id,
-      #   user_id:      @user.id,
-      #   metadata: {
-      #     team_url:     team_url,
-      #     team_name:    team_name,
-      #     user_name:    user_name,
-      #     team_id:      team_id,
-      #     user_id:      user_id,
-      #     bot_user_id:  bot_user_id
-      #   },
-      #   # @NOTE These are the bot credentials. We throw the
-      #   # user credentials away.
-      #   credentials: {
-      #     access_token: access_token,
-      #     # NOTE Slack bot tokens don't expire
-      #     expires_at: false
-      #   }
-      # )
-    rescue
-      Rails.logger.info("Oauth::Slack#update_connection_authorization response=#{raw_info&.response}")
     end
 
     private
@@ -63,45 +46,58 @@ module Oauth
       request.env['omniauth.auth']
     end
 
-    def raw_info
-      if auth.extra.raw_info.is_a?(Hashie::Array)
-        Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info.is_a?(Hashie::Array)")
-        auth.extra.raw_info.first
-      elsif auth.extra.raw_info.is_a?(OmniAuth::Slack::AuthHash)
-        Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info.is_a?(OmniAuth::Slack::AuthHash)")
-        auth.extra.raw_info
-      end
+    # On Feb 2021 Slack changed their API for bot scopes. As a result,
+    # the response object changed in format and structure. For future
+    # reference, here is an example of the response object:
+    #
+    # https://www.notion.so/sherlockhq/Slack-integration-084e55d3c76b4c3aacb07146e8b3c870
+    #
+    def response_data
+      auth&.extra&.raw_info&.first&.response&.parsed
     end
 
+    # NOTE `url` is no longer returned in the payload. Leaving this here
+    # until we verify there are no legacy use cases or code paths that
+    # depend on it appearing in ConnectionAuthorization#metadata.
+    #
     def team_url
-      raw_info&.dig('url')
+      response_data&.dig('url')
     end
 
     def team_name
-      raw_info&.dig('team', 'name')
+      response_data&.dig('team', 'name')
     end
 
     def team_id
-      raw_info&.dig('team_id') || raw_info&.dig('team', 'id')
+      response_data&.dig('team', 'id') ||
+        response_data&.dig('team_id') # legacy
     end
 
+    # NOTE `user` is no longer returned in the payload. Leaving this here
+    # until we verify there are no legacy use cases or code paths that
+    # depend on it appearing in ConnectionAuthorization#metadata.
+    #
     def user_name
-      raw_info&.dig('user')
+      response_data&.dig('user')
     end
 
     def user_id
-      raw_info&.dig('user_id') || raw_info&.dig('authed_user', 'id')
+      response_data&.dig('authed_user', 'id') ||
+        response_data&.dig('user_id') # legacy
     end
 
     def bot_user_id
-      auth.extra&.bot_info&.dig('bot_user_id') ||
-        raw_info&.dig('bot_user_id')
+      response_data&.dig('bot_user_id') ||
+        auth.extra&.bot_info&.dig('bot_user_id') # legacy
     end
 
+    # `access_token` appears to be returned in the payload
+    # in two different places, for unknown reasons.
+    #
     def access_token
-      auth.extra&.bot_info&.dig('bot_access_token') ||
+      response_data&.dig('access_token') ||
         auth&.credentials&.token ||
-        raw_info&.dig('access_token')
+        auth.extra&.bot_info&.dig('bot_access_token') # legacy
     end
   end
 end
