@@ -10,7 +10,8 @@ module Oauth
 
     def update_connection_authorization
       Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info=#{raw_info}")
-      Rails.logger.info("Oauth::Slack 1:#{team_url} 2:#{team_name} 3:#{user_name} 4:#{team_id} 5:#{user_id} 6:#{bot_user_id}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization parsed=#{raw_info&.parsed}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization keys=#{raw_info&.keys}")
 
       connection_authorization.update(
         integration: SLACK_INTEGRATION,
