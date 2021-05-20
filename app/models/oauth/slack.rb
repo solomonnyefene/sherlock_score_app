@@ -9,16 +9,16 @@ module Oauth
     end
 
     def update_connection_authorization
-      Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info=#{raw_info}")
       Rails.logger.info("Oauth::Slack#update_connection_authorization response=#{raw_info&.response}")
-      Rails.logger.info("Oauth::Slack#update_connection_authorization keys=#{raw_info&.response&.keys}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization methods=#{raw_info&.response&.methods ? (raw_info.response.methods-Object.methods).join(', ') : raw_info}")
 
+      metadata = (raw_info&.response.present? && raw_info.response.respond_to?(:to_json)) ? raw_info&.response.to_json : raw_info&.response
       # temporarily store the whole payload
       connection_authorization.update(
         integration: SLACK_INTEGRATION,
         product_id:   @product.id,
         user_id:      @user.id,
-        metadata:     raw_info&.response.respond_to?(:to_json) ? raw_info&.response.to_json : raw_info&.response,
+        metadata:     metadata,
         credentials: {
           access_token: access_token,
           expires_at: false
@@ -45,6 +45,8 @@ module Oauth
       #     expires_at: false
       #   }
       # )
+    rescue
+      Rails.logger.info("Oauth::Slack#update_connection_authorization response=#{raw_info&.response}")
     end
 
     private
@@ -63,8 +65,10 @@ module Oauth
 
     def raw_info
       if auth.extra.raw_info.is_a?(Hashie::Array)
+        Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info.is_a?(Hashie::Array)")
         auth.extra.raw_info.first
       elsif auth.extra.raw_info.is_a?(OmniAuth::Slack::AuthHash)
+        Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info.is_a?(OmniAuth::Slack::AuthHash)")
         auth.extra.raw_info
       end
     end
