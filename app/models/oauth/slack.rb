@@ -10,29 +10,41 @@ module Oauth
 
     def update_connection_authorization
       Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info=#{raw_info}")
-      Rails.logger.info("Oauth::Slack#update_connection_authorization parsed=#{raw_info&.parsed}")
-      Rails.logger.info("Oauth::Slack#update_connection_authorization keys=#{raw_info&.keys}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization response=#{raw_info&.response}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization keys=#{raw_info&.response&.keys}")
 
+      # temporarily store the whole payload
       connection_authorization.update(
         integration: SLACK_INTEGRATION,
         product_id:   @product.id,
         user_id:      @user.id,
-        metadata: {
-          team_url:     team_url,
-          team_name:    team_name,
-          user_name:    user_name,
-          team_id:      team_id,
-          user_id:      user_id,
-          bot_user_id:  bot_user_id
-        },
-        # @NOTE These are the bot credentials. We throw the
-        # user credentials away.
+        metadata:     raw_info&.response.respond_to?(:to_json) ? raw_info&.response.to_json : raw_info&.response,
         credentials: {
           access_token: access_token,
-          # NOTE Slack bot tokens don't expire
           expires_at: false
         }
       )
+
+      # connection_authorization.update(
+      #   integration: SLACK_INTEGRATION,
+      #   product_id:   @product.id,
+      #   user_id:      @user.id,
+      #   metadata: {
+      #     team_url:     team_url,
+      #     team_name:    team_name,
+      #     user_name:    user_name,
+      #     team_id:      team_id,
+      #     user_id:      user_id,
+      #     bot_user_id:  bot_user_id
+      #   },
+      #   # @NOTE These are the bot credentials. We throw the
+      #   # user credentials away.
+      #   credentials: {
+      #     access_token: access_token,
+      #     # NOTE Slack bot tokens don't expire
+      #     expires_at: false
+      #   }
+      # )
     end
 
     private
