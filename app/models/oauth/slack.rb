@@ -9,7 +9,8 @@ module Oauth
     end
 
     def update_connection_authorization
-      Rails.logger.info("Oauth::Slack#update_connection_authorization extra=#{auth.extra}")
+      Rails.logger.info("Oauth::Slack#update_connection_authorization raw_info=#{raw_info}")
+      Rails.logger.info("Oauth::Slack 1:#{team_url} 2:#{team_name} 3:#{user_name} 4:#{team_id} 5:#{user_id} 6:#{bot_user_id}")
 
       connection_authorization.update(
         integration: SLACK_INTEGRATION,
@@ -47,36 +48,43 @@ module Oauth
       request.env['omniauth.auth']
     end
 
+    def raw_info
+      if auth.extra.raw_info.is_a?(Hashie::Array)
+        auth.extra.raw_info.first
+      elsif auth.extra.raw_info.is_a?(OmniAuth::Slack::AuthHash)
+        auth.extra.raw_info
+      end
+    end
+
     def team_url
-      auth.extra.raw_info.dig('url')
+      raw_info&.dig('url')
     end
 
     def team_name
-      auth.extra.raw_info.dig('team', 'name')
+      raw_info&.dig('team', 'name')
     end
 
     def team_id
-      auth.extra.raw_info&.dig('team_id')
+      raw_info&.dig('team_id') || raw_info&.dig('team', 'id')
     end
 
     def user_name
-      auth.extra.raw_info.dig('user')
+      raw_info&.dig('user')
     end
 
     def user_id
-      auth.extra.raw_info&.dig('user_id') || auth.extra.raw_info.dig('authed_user', 'id')
+      raw_info&.dig('user_id') || raw_info&.dig('authed_user', 'id')
     end
 
     def bot_user_id
-      auth.extra.bot_info&.dig('bot_user_id') ||
-        auth.extra.raw_info.dig('bot_user_id')
+      auth.extra&.bot_info&.dig('bot_user_id') ||
+        raw_info&.dig('bot_user_id')
     end
 
     def access_token
       auth.extra&.bot_info&.dig('bot_access_token') ||
         auth&.credentials&.token ||
-        auth.extra.raw_info.dig('access_token')
+        raw_info&.dig('access_token')
     end
-
   end
 end
