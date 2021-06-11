@@ -864,7 +864,7 @@ module Query
     end
 
     def score_change
-      'user_calculations.score_change'
+      'TRUNCATE(user_calculations.score_change, 5)'
     end
 
     def score_change_1d
