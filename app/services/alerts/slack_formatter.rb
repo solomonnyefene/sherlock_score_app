@@ -170,7 +170,8 @@ module Alerts
             "*Last active:* #{days_ago(subject[:last_seen])}"
           when /^user_trait_(\d+)$/
             name = user_traits[Regexp.last_match(1).to_i] || ''
-            field = "user_trait_#{Regexp.last_match(1)}".to_sym
+            # field = "user_trait_#{Regexp.last_match(1)}".to_sym
+            field = name.to_sym
             "*#{name.capitalize}:* #{subject[field] || NO_VALUE}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
@@ -208,7 +209,8 @@ module Alerts
             "*Last active:* #{days_ago(subject[:last_seen])}"
           when /^group_trait_(\d+)$/
             name = group_traits[Regexp.last_match(1).to_i] || ''
-            field = "group_trait_#{Regexp.last_match(1)}".to_sym
+            # field = "group_trait_#{Regexp.last_match(1)}".to_sym
+            field = name.to_sym
             "*#{name.capitalize}:* #{subject[field] || NO_VALUE}"
           else
             raise NotImplementedError, "can't format trait: #{trait}"
