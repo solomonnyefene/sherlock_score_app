@@ -126,7 +126,7 @@ export default ({
   const getMetrics = () => {
     const { currentScore: storeScore } = ScoresStore;
 
-    const lastScore = minBy(scoreOverTime, 'days_ago');
+    const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
     const scoreLookbackName = find(LOOKBACK_OPTIONS, {

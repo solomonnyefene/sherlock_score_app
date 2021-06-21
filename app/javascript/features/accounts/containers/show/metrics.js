@@ -145,6 +145,7 @@ export default ({
   };
 
   const getMetrics = () => {
+    console.log("GETTING METRICS WITH ", scoreOverTime)
     const { currentScore: storeScore } = ScoresStore;
 
     const activeUsers = filter(
@@ -155,8 +156,8 @@ export default ({
     const activeUsersDomain = maxActiveUsers
       ? [0, maxActiveUsers.active_users + 2]
       : null;
-
-    const lastScore = minBy(scoreOverTime, 'days_ago');
+      
+    const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
     const scoreLookback = find(LOOKBACK_OPTIONS, { key: storeScore.lookback });
