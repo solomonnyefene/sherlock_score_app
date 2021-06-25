@@ -22,7 +22,7 @@ module App
     def update
       workflow.update(workflow_params)
       if workflow.valid?
-        respond_with workflow.reload
+        respond_with workflow
       else
         render_error messages: workflow.full_error_messages, status: 400
       end
