@@ -1,6 +1,6 @@
-#Rails.cache.fetch workflow do
+
   {
     alert: render('app/workflows/alert', alert: workflow.alert),
     target: render(workflow.target)
   }
-#end
+
