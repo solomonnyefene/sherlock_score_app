@@ -32,7 +32,7 @@ class Workflow
   end
 
   def cache_key
-    %(workflow/#{[alert.id, target.id].hash})
+    %(workflow/#{[alert.id, target.id, alert.updated_at.to_time.to_i].hash})
   end
 
   def full_error_messages
@@ -84,7 +84,7 @@ class Workflow
     {
       hubspot: Alerts::HubspotTaskFormatter,
       slack: Alerts::SlackFormatter,
-      webhook: Alerts::WebhookFormatter
+      webhook: Alerts::WebhookFormatter,
     }[target.name.to_sym]
   end
 

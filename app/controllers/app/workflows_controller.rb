@@ -22,7 +22,7 @@ module App
     def update
       workflow.update(workflow_params)
       if workflow.valid?
-        respond_with workflow
+        respond_with workflow.reload
       else
         render_error messages: workflow.full_error_messages, status: 400
       end
@@ -39,21 +39,23 @@ module App
 
     def alert
       @alert ||= begin
-                   return product.alerts.find(params[:id]) if product
-                   Alert.find(params[:id]).tap do |record|
-                     authorize! :read, record
-                   end
-                 end
+          return product.alerts.find(params[:id]) if product
+          Alert.find(params[:id]).tap do |record|
+            authorize! :read, record
+          end
+        end
     end
 
     def workflow
       @workflow ||= Workflow.from_alert(alert)
     end
+
     helper_method :workflow
 
     def workflows
       @workflows ||= product.alerts.includes(:target).where.not(targets: { name: :email })
     end
+
     helper_method :workflows
 
     def workflow_params
@@ -72,13 +74,13 @@ module App
           activation_filter: {},
           custom_filter: {},
           display_traits: [],
-          score_filter: {}
+          score_filter: {},
         ),
         target: [
           :connection_authorization_id,
           :name,
-          detail: {}
-        ]
+          detail: {},
+        ],
       )
     end
   end
