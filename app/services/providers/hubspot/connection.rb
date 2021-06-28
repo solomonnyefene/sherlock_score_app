@@ -203,7 +203,8 @@ module Providers
       # Returns an Array of Strings representing the property IDs
       def find_all_company_properties
         get('properties/v1/companies/properties').body.map do |record|
-          record['name']
+          # HubSpot API will return ["status", "error"] if we are rate limited
+          record['name'] if record.is_a?(Hash)
         end
       end
 
@@ -217,7 +218,8 @@ module Providers
       # Returns an Array of Strings representing the property group IDs
       def find_all_company_property_groups
         get('properties/v1/companies/groups').body.map do |record|
-          record['name']
+          # HubSpot API will return ["status", "error"] if we are rate limited
+          record['name'] if record.is_a?(Hash)
         end
       end
 
@@ -230,7 +232,8 @@ module Providers
       # Returns an Array of Strings representing the property group IDs
       def find_all_property_groups
         get('properties/v1/contacts/groups').body.map do |record|
-          record['name']
+          # HubSpot API will return ["status", "error"] if we are rate limited
+          record['name'] if record.is_a?(Hash)
         end
       end
 
@@ -244,7 +247,8 @@ module Providers
       # Returns an Array of Strings representing the property IDs
       def find_all_properties
         get('properties/v1/contacts/properties').body.map do |record|
-          record['name']
+          # HubSpot API will return ["status", "error"] if we are rate limited
+          record['name'] if record.is_a?(Hash)
         end
       end
 
