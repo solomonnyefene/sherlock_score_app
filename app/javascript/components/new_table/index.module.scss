@@ -66,7 +66,8 @@ $cellVerticalPadding: 5px;
   }
 }
 
-.asc, .desc {
+.asc,
+.desc {
   & div span::after {
     font-size: 8px;
     content: '▼';
@@ -105,13 +106,16 @@ $cellVerticalPadding: 5px;
   flex: 1 0 auto;
 }
 
-.th, .td {
+.th,
+.td {
   flex: 1 0 0;
   white-space: nowrap;
   text-overflow: ellipsis;
+  overflow: hidden;
 }
 
-.theadTh, .td {
+.theadTh,
+.td {
   &:first-child {
     padding-left: $tableHorizontalPadding;
     padding-right: 13px;
@@ -145,7 +149,8 @@ $cellVerticalPadding: 5px;
   display: none;
 }
 
-.loadingActive, .noDataActive {
+.loadingActive,
+.noDataActive {
   margin: 40px;
   text-align: center;
   font-size: 18px;
@@ -218,7 +223,7 @@ $cellVerticalPadding: 5px;
   align-items: center;
   h5 {
     flex: 1;
-    
+
     i {
       font-weight: normal;
       font-style: normal;
@@ -263,7 +268,7 @@ $cellVerticalPadding: 5px;
   & > div {
     cursor: pointer;
     &:first-child {
-    padding-bottom: 15px;
-  }
+      padding-bottom: 15px;
+    }
   }
 }
