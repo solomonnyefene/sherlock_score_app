@@ -172,6 +172,9 @@ class EditContainer extends Component {
   };
 
   _handleError = (errorMessage) => {
+    if (typeof errorMessage == 'object') {
+      errorMessage = errorMessage.message;
+    }
     this.setState({
       loading: false,
       error: errorMessage || GENERAL_ERROR,

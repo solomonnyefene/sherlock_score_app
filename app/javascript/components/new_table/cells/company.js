@@ -30,7 +30,7 @@ class Company extends Component {
     return (
       <div className="flex items-center justify-center">
         <Link
-          className="flex flex-1 items-center"
+          className="flex flex-1 items-center truncate"
           onClick={onClick}
           to={`/scores/${scoresStore.currentScoreId}/accounts/${id}`}
         >
