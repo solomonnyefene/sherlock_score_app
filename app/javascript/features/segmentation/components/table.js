@@ -4,7 +4,7 @@ import { colors, colorOthers } from 'features/segmentation/components/graph';
 import { percentage } from 'util/format';
 import ReactTooltip from 'react-tooltip';
 import { v4 as uuid } from 'uuid';
-
+import styles from './table.module.scss';
 export default ({ scope, data, active, onSelectTrait }) => {
   const total = data.reduce(
     (acc, currentValue) => (acc += currentValue.occurrence),
@@ -29,6 +29,7 @@ export default ({ scope, data, active, onSelectTrait }) => {
                 display: 'inline-block',
                 height: 10,
                 marginRight: 5,
+                marginBottom: 3,
                 width: 10,
               }}
             />
@@ -36,13 +37,19 @@ export default ({ scope, data, active, onSelectTrait }) => {
             <span
               data-tip
               data-for={`tooltip-${uniqueId}`}
-              data-event-off="mouseleave"
+              // data-event-off="mouseleave"
+              css={{
+                display: 'inline-block',
+                textOverflow: 'ellipsis',
+              }}
+              className={styles.overflowed_span}
             >
               {value}
             </span>
             <ReactTooltip
               id={`tooltip-${uniqueId}`}
               place="top"
+              effect="solid"
               data-event-off="mouseleave"
             >
               {value}
