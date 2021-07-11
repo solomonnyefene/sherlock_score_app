@@ -41,7 +41,7 @@ class ScoresController < KmAuthenticatedController
       config: params.require(:config).permit!,
       lookback: params[:lookback] || lookback_in_days,
       status: :enqueued,
-      status_changed_at: Time.current
+      status_changed_at: Time.current,
     }
   end
 

@@ -18,17 +18,17 @@ module App
               avg_activation_rate: true,
               avg_adoption_rate: true,
               avg_score: true,
-              frequency: true
-            }
+              frequency: true,
+            },
           }
 
           results = query.send("#{scope.to_s.singularize}_summary".to_sym, query_attributes).first
 
           score.actives = results["active_#{scope}"]
-          score.average_activation_rate = results['avg_activation_rate'].to_f
-          score.average_adoption_rate = results['avg_adoption_rate'].to_f
-          score.average_score = results['avg_score'].round(2)
-          score.frequency = results['frequency']
+          score.average_activation_rate = results["avg_activation_rate"].to_f
+          score.average_adoption_rate = results["avg_adoption_rate"].to_f
+          score.average_score = results["avg_score"].round(2)
+          score.frequency = results["frequency"]
         end
       end
     end
@@ -68,7 +68,7 @@ module App
       authorize! :destroy, @score.product
 
       if @score.product.scores.count <= 1
-        render_error status: 400, messages: ['You cannot destroy your only scoring profile']
+        render_error status: 400, messages: ["You cannot destroy your only scoring profile"]
       elsif @score.destroy
         DeleteScoreWorker.perform_async(@score.id, @score.product_id)
       else
@@ -84,17 +84,18 @@ module App
 
     def update_params
       {
-        config: params[:config]&.permit!,
-        filter: params[:filter]&.permit!,
+        config: params[:config]&.permit! || @score&.config,
+        filter: params[:filter]&.permit! || @score&.filter,
         lookback: params[:lookback] || lookback_in_days,
-        name: params[:name],
+        name: params[:name] || @score.name,
         status: :enqueued,
-        status_changed_at: Time.current
+        status_changed_at: Time.current,
       }
     end
 
     def lookback_in_days
-      params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config] && params[:config][:lookback]
+      return params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config] && params[:config][:lookback]
+      return @score.lookback
     end
 
     def scope
