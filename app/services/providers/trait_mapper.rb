@@ -17,7 +17,7 @@ module Providers
             name: "Score_Change",
             type: :number,
             value: lambda do |record|
-              value_from_record(:score_change, record).round(5)
+              value_from_record(:score_change, record).to_f.round(5)
             end,
           },
           {
