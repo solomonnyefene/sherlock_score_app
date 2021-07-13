@@ -23,7 +23,7 @@ import lookup from 'decorators/simple_lookup';
 import { AccountContext } from '../../../../lib/context';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 import { withGatekeeper } from '../../../../components/with_gatekeeper';
-
+import { BreakdownTable } from 'features/breakdown_table';
 const path = ({ id, scoresStore }) => {
   const scoreId = scoresStore.currentScoreId;
 
@@ -197,6 +197,14 @@ class AccountDetails extends Component {
                 </TabbedView.View>
                 <TabbedView.View tab="days_active" label="Days active">
                   <GraphBar id={id} lookback={this.state.lookback} />
+                </TabbedView.View>
+                <TabbedView.View tab="breakdown" label="Event Breakdown">
+                  <BreakdownTable
+                    scope="user"
+                    scoreId={scoreId}
+                    segmentId={-1}
+                    // setLoading={(loading) => this.setState({ loading })}
+                  />
                 </TabbedView.View>
               </TabbedView>
             </Card>
