@@ -38,9 +38,14 @@ const mapResults = (results) => {
   };
 };
 
-export const BreakdownTable = ({ scope = 'user', scoreId, segmentId }) => {
+export const BreakdownTable = ({
+  scope = 'user',
+  scoreId,
+  segmentId,
+  accountId,
+}) => {
   const [lookback, setLookback] = useState(7);
-  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}&scope=${scope}`;
+  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}&scope=${scope}&account_id=${accountId}`;
   if (segmentId) url += `&segment_id=${segmentId}`;
   const { data, loading } = useFetch(url);
 

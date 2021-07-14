@@ -4,18 +4,18 @@ module Query
 
     def check
       super
-      raise 'missing profile_id' unless profile_id
+      raise "missing profile_id" unless profile_id
     end
 
     def select
       fields = [
         "#{scope}_name",
         "#{scope}_id",
-        'events.name',
-        'IFNULL(user_event_metrics.count, 0) count',
-        'score'
+        "events.name",
+        "IFNULL(user_event_metrics.count, 0) count",
+        "score",
       ]
-      fields << 'email' if user?
+      fields << "email" if user?
       if user?
         fields << 'CONCAT(
           IF(user_name = "", email, user_name), " (", IFNULL(user_group_name, "Unknown"), ")"
@@ -25,7 +25,7 @@ module Query
     end
 
     def from
-      'events'
+      "events"
     end
 
     def joins
@@ -40,8 +40,8 @@ module Query
             last_seen,
             score,
             weight
-            #{', email' if user?}
-            #{', user_group_name' if user?}
+            #{", email" if user?}
+            #{", user_group_name" if user?}
           FROM (
             SELECT
               event_weights.*,
@@ -49,16 +49,17 @@ module Query
               count,
               user_groups.user_id,
               #{scope}_calculations.*
-              #{', user_groups.group_id' if group?}
-              #{', email.value AS email' if user?}
+              #{", user_groups.group_id" if group?}
+              #{", email.value AS email" if user?}
               , #{scope}_name.value AS #{scope}_name
-              #{', user_group_name.value as user_group_name' if user?}
+              #{", user_group_name.value as user_group_name" if user?}
             FROM (
               SELECT event_id, user_id, SUM(count) AS count
               FROM user_event_counts_by_day INNER JOIN profile_users USING (user_id)
               WHERE
                 profile_users.profile_id = #{profile_id}
                 AND user_id NOT IN (SELECT user_id FROM user_blacklist)
+                
                 #{lookback_filter}
               GROUP BY event_id, user_id
             ) event_counts
@@ -79,7 +80,7 @@ module Query
             last_seen,
             score,
             weight
-            #{', email, user_group_name' if user?}
+            #{", email, user_group_name" if user?}
         ) user_event_metrics ON user_event_metrics.event_id = events.id
       )
       joins
@@ -108,7 +109,7 @@ module Query
       joins << trait_join(scope, :email, as: :email) if user?
       joins << "LEFT JOIN `groups` ON groups.id = group_id" if user?
       joins << trait_join(:group, @options[:name_trait], as: :user_group_name) if user?
-      joins.join(' ')
+      joins.join(" ")
     end
 
     def join_weights
@@ -142,8 +143,14 @@ module Query
       end
     end
 
+    def join_scoped_users
+      puts "Has Users"
+      if @options[:account_id].present?
+      end
+    end
+
     def order
-      ['score DESC, name ASC']
+      ["score DESC, name ASC"]
     end
 
     def profile_id
@@ -159,7 +166,7 @@ module Query
     end
 
     def trait_name
-      @options[:trait_name] || 'account_name'
+      @options[:trait_name] || "account_name"
     end
 
     def trait_name_scope
@@ -167,9 +174,12 @@ module Query
     end
 
     def where
-      clauses = ['weight IS NOT NULL']
+      clauses = ["weight IS NOT NULL"]
       clauses << "#{scope}_id IN (SELECT #{scope}_id FROM segment_current_#{scope}s WHERE segment_id = #{segment_id} AND profile_id = #{profile_id})" if segment_id&.positive?
       clauses << "(IFNULL(score > 0, FALSE) || last_seen = #{today})" if segment_id&.negative?
+      if @options[:account_id].present?
+        clauses << "user_id in (select user_id from user_groups where user_groups.group_id = #{@options[:account_id]})"
+      end
       clauses
     end
 
