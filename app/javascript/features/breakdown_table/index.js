@@ -45,7 +45,9 @@ export const BreakdownTable = ({
   accountId,
 }) => {
   const [lookback, setLookback] = useState(7);
-  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}&scope=${scope}&account_id=${accountId}`;
+  let url = `/app/scores/${scoreId}/breakdowns?lookback=${lookback}&scope=${scope}&account_id=${
+    accountId ? accountId : ''
+  }`;
   if (segmentId) url += `&segment_id=${segmentId}`;
   const { data, loading } = useFetch(url);
 
