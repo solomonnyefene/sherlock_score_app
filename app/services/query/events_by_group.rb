@@ -176,9 +176,11 @@ module Query
     def where
       clauses = ["weight IS NOT NULL"]
       clauses << "#{scope}_id IN (SELECT #{scope}_id FROM segment_current_#{scope}s WHERE segment_id = #{segment_id} AND profile_id = #{profile_id})" if segment_id&.positive?
-      clauses << "(IFNULL(score > 0, FALSE) || last_seen = #{today})" if segment_id&.negative?
       if @options[:account_id].present?
         clauses << "user_id in (select user_id from user_groups where user_groups.group_id = #{@options[:account_id]})"
+        # clauses << "user_id in (SELECT users.id FROM users INNER JOIN profile_users ON profile_users.user_id = users.id AND profile_users.profile_id = #{profile_id} LEFT JOIN (SELECT user_id FROM user_blacklist) blacklisted_users ON blacklisted_users.user_id = users.id LEFT JOIN user_groups ON user_groups.user_id = users.id WHERE user_groups.group_id = #{@options[:account_id]} AND NOT IFNULL(blacklisted_users.user_id, FALSE) AND (user_groups.group_id IS NULL OR user_groups.group_id NOT IN (SELECT group_id FROM group_blacklist)) )"
+      else
+        clauses << "(IFNULL(score > 0, FALSE) || last_seen = #{today})" if segment_id&.negative?
       end
       clauses
     end
