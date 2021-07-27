@@ -4,8 +4,19 @@ module Connections
   #         our reporting DB.
   class HubspotCompanyTraitsWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
 
     sidekiq_options queue: :background
+
+    sidekiq_throttle({
+      threshold: {
+        limit: ->(params) do
+          Providers::Hubspot::JobThreshold.new(params['product_id']).current_limit
+        end,
+        period: 10.seconds,
+        key_suffix: ->(params) { params['product_id'] },
+      },
+    })
 
     # Public: Fetch companies from Hubspot by fetching all companies from Hubspot,
     #         matching them to Sherlock accounts by name, then send the relevant traits
@@ -55,6 +66,9 @@ module Connections
 
     def companies
       @companies ||= api.find_all_companies
+      increase_throttle_limit
+    rescue ::Faraday::ClientError
+      decrease_throttle_limit
     end
 
     def companies_by_name
@@ -110,6 +124,9 @@ module Connections
 
     def owners
       @owners ||= api.find_all_owners
+      increase_throttle_limit
+    rescue ::Faraday::ClientError
+      decrease_throttle_limit
     end
 
     def owners_by_id
@@ -117,6 +134,14 @@ module Connections
         owners.each_with_object({}) do |owner, hash|
           hash[owner['ownerId']] = owner
         end
+    end
+
+    def decrease_throttle_limit
+      Providers::Hubspot::JobThreshold.new(params['product_id']).decrease_limit
+    end
+
+    def increase_throttle_limit
+      Providers::Hubspot::JobThreshold.new(params['product_id']).increase_limit
     end
   end
 end

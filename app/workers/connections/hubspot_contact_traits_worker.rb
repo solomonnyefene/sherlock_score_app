@@ -6,8 +6,19 @@ module Connections
   #         user back into the reporting DB.
   class HubspotContactTraitsWorker
     include Sidekiq::Worker
+    include Sidekiq::Throttled::Worker
 
     sidekiq_options queue: :background
+
+    sidekiq_throttle({
+      threshold: {
+        limit: ->(params) do
+          Providers::Hubspot::JobThreshold.new(params['product_id']).current_limit
+        end,
+        period: 10.seconds,
+        key_suffix: ->(params) { params['product_id'] },
+      },
+    })
 
     # Public: Fetch the user from Hubspot by their email address
     #         and send relevant traits to our tracking API.
@@ -69,6 +80,9 @@ module Connections
 
     def account
       @account ||= api.account
+      increase_throttle_limit
+    rescue ::Faraday::ClientError
+      decrease_throttle_limit
     end
 
     def contacts_by_email(emails)
@@ -82,6 +96,10 @@ module Connections
 
         hash[email] = contact
       end
+
+      increase_throttle_limit
+    rescue ::Faraday::ClientError
+      decrease_throttle_limit
     end
 
     def contact_traits(contact)
@@ -107,6 +125,9 @@ module Connections
 
     def owners
       @owners ||= api.find_all_owners
+      increase_throttle_limit
+    rescue ::Faraday::ClientError
+      decrease_throttle_limit
     end
 
     def owners_by_id
@@ -114,6 +135,14 @@ module Connections
         owners.each_with_object({}) do |owner, hash|
           hash[owner['ownerId']] = owner
         end
+    end
+
+    def decrease_throttle_limit
+      Providers::Hubspot::JobThreshold.new(params['product_id']).decrease_limit
+    end
+
+    def increase_throttle_limit
+      Providers::Hubspot::JobThreshold.new(params['product_id']).increase_limit
     end
   end
 end
