@@ -1,14 +1,21 @@
 class RefreshAlertWorker
   include Sidekiq::Worker
+  include Sidekiq::Throttled::Worker
 
-  sidekiq_options queue: 'alert', lock: :until_executed
+  sidekiq_options queue: "alert" #, lock: :until_executed
+
+  sidekiq_throttle({
+    concurrency: {
+      limit: 1,
+    },
+  })
 
   def perform(id)
     self.alert = Alert.find(id)
 
     return unless alert_live?
 
-    raise "unsupported channel: #{alert.channel.inspect}" unless alert.channel == 'slack'
+    raise "unsupported channel: #{alert.channel.inspect}" unless alert.channel == "slack"
 
     alert.product.query_connection do |connection|
       now = Time.now
@@ -18,13 +25,13 @@ class RefreshAlertWorker
       end
 
       frequency = case alert.frequency
-                  when 'realtime'
-                    Alerts::RealtimeFrequency.new(alert, connection, now)
-                  when 'daily'
-                    Alerts::DailyFrequency.new(alert, connection, now)
-                  else
-                    raise "unsupported frequency: #{alert.frequency.inspect}"
-                  end
+        when "realtime"
+          Alerts::RealtimeFrequency.new(alert, connection, now)
+        when "daily"
+          Alerts::DailyFrequency.new(alert, connection, now)
+        else
+          raise "unsupported frequency: #{alert.frequency.inspect}"
+        end
 
       break unless frequency.deliver?
 
@@ -33,7 +40,7 @@ class RefreshAlertWorker
         connection: connection,
         formatter: formatter_class[target_name],
         ids: frequency.subjects,
-        worker: worker_class[target_name]
+        worker: worker_class[target_name],
       )
 
       messages_delivered = manager.deliver
@@ -60,7 +67,7 @@ class RefreshAlertWorker
       email: Alerts::EmailFormatter,
       hubspot: Alerts::HubspotTaskFormatter,
       slack: Alerts::SlackFormatter,
-      webhook: Alerts::WebhookFormatter
+      webhook: Alerts::WebhookFormatter,
     }
   end
 
@@ -77,7 +84,7 @@ class RefreshAlertWorker
       email: Targets::EmailWorker,
       hubspot: Targets::HubspotWorker,
       slack: Targets::SlackWorker,
-      webhook: Targets::WebhookWorker
+      webhook: Targets::WebhookWorker,
     }
   end
 end
