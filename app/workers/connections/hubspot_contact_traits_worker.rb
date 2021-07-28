@@ -35,6 +35,7 @@ module Connections
     #
     # Returns nil
     def perform(params)
+      self.params = params.with_indifferent_access
       self.users = params['users']
       self.tracker = Providers::Sherlock.new(params['api_key'])
       self.api =
@@ -72,7 +73,7 @@ module Connections
 
     private
 
-    attr_accessor :api, :users, :tracker
+    attr_accessor :api, :params, :users, :tracker
 
     def valid_email(email)
       email.present? && email =~ EmailRegex::EMAIL_ADDRESS_REGEX

@@ -35,6 +35,7 @@ module Connections
     #
     # Returns nil
     def perform(params)
+      self.params = params.with_indifferent_access
       self.groups = params['groups']
       self.tracker = Providers::Sherlock.new(params['api_key'])
       self.api =
@@ -62,7 +63,7 @@ module Connections
 
     private
 
-    attr_accessor :api, :groups, :tracker
+    attr_accessor :api, :groups, :params, :tracker
 
     def companies
       @companies ||= api.find_all_companies
