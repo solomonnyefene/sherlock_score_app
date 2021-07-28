@@ -73,7 +73,7 @@ module Connections
 
     private
 
-    attr_accessor :api, :params, :users, :tracker
+    attr_accessor :account, :api, :owners, :params, :users, :tracker
 
     def valid_email(email)
       email.present? && email =~ EmailRegex::EMAIL_ADDRESS_REGEX
@@ -97,8 +97,8 @@ module Connections
 
         hash[email] = contact
       end
-
       increase_throttle_limit
+      res
     rescue ::Faraday::ClientError
       decrease_throttle_limit
     end

@@ -63,7 +63,7 @@ module Connections
 
     private
 
-    attr_accessor :api, :groups, :params, :tracker
+    attr_accessor :api, :companies, :groups, :owners, :params, :tracker
 
     def companies
       @companies ||= api.find_all_companies
