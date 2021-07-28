@@ -11,20 +11,20 @@ class RefreshWorker
       ttl: 1.hour.to_i,
       key_suffix: ->(score_ids) do
         Score.find(score_ids.first)&.product_id
-      end
-    }
+      end,
+    },
   })
 
   def perform(score_ids)
     # temporary until current queue clears
     score_ids = score_ids.is_a?(Integer) ? [score_ids] : score_ids
-
+    return if score_ids.blank?
     scores = Score.where(id: score_ids)
     return unless scores.present?
 
     scores.each do |score|
       next unless score&.account&.subscription&.in_good_standing?
-      logger.info("RefreshWorker running in_good_standing score_ids=#{score_ids.join(',')}") # temp for debugging
+      logger.info("RefreshWorker running in_good_standing score_ids=#{score_ids.join(",")}") # temp for debugging
       execute_refreshes(score)
     end
   end
