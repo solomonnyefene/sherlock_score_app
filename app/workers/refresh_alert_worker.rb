@@ -1,14 +1,14 @@
 class RefreshAlertWorker
   include Sidekiq::Worker
-  include Sidekiq::Throttled::Worker
+  # include Sidekiq::Throttled::Worker
 
   sidekiq_options queue: "alert" #, lock: :until_executed
 
-  sidekiq_throttle({
-    concurrency: {
-      limit: 1,
-    },
-  })
+  # sidekiq_throttle({
+  #   concurrency: {
+  #     limit: 1, :key_suffix => ->(id) { id },
+  #   },
+  # })
 
   def perform(id)
     self.alert = Alert.find(id)
