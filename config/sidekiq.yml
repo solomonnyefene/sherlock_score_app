@@ -1,4 +1,4 @@
-:concurrency: 2
+:concurrency: 3
 :queues:
   - ["interactive", 100]
   - ["default", 10]
