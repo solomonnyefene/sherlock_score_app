@@ -145,7 +145,7 @@ export default ({
   };
 
   const getMetrics = () => {
-    console.log("GETTING METRICS WITH ", scoreOverTime)
+    console.log('GETTING METRICS WITH ', scoreOverTime);
     const { currentScore: storeScore } = ScoresStore;
 
     const activeUsers = filter(
@@ -156,7 +156,7 @@ export default ({
     const activeUsersDomain = maxActiveUsers
       ? [0, maxActiveUsers.active_users + 2]
       : null;
-      
+
     const lastScore = find(scoreOverTime, { days_ago: 1 });
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
@@ -175,7 +175,7 @@ export default ({
     const previousScore = lookbackScore ? lookbackScore.score : 0;
     const previousActiveUsers = lookbackScore ? lookbackScore.active_users : 0;
     const previousAdoptionRate = currentAdoption.previous || 0;
-    const previousFrequencyCount = currentAdoption.previous || 0;
+    const previousFrequencyCount = currentFrequency.previous || 0;
 
     const frequencyTitle = (
       <Fragment>
