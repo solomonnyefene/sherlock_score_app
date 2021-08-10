@@ -65,6 +65,8 @@ gem 'slim', '~> 4.1'
 gem 'stripe'
 gem 'webpacker', '~> 5.1'
 gem 'webpacker-react'
+gem 'sidekiq-failures'
+
 
 group :development do
   gem 'letter_opener'
@@ -73,6 +75,8 @@ group :development do
   gem 'spring'
   gem 'spring-watcher-listen'
 end
+
+
 
 group :development, :test do
   gem 'factory_bot_rails'
