@@ -435,6 +435,14 @@ module Providers
           connection.use RecorderMiddleware, entries
         end
       end
+      def logfmt(level: DEFAULT_LEVEL, **pairs)
+        messages =
+          default_log_params.merge(pairs).map do |key, value|
+            "#{key}=#{value.inspect}"
+          end
+  
+        logger.send(level, messages.join(' '))
+      end
 
       def fetch_new_tokens
         refresh_client.post("/oauth/v1/token", {
