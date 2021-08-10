@@ -183,6 +183,13 @@ module Providers
         offset = nil
         while has_more
           get("/companies/v2/companies/paged?properties=name&properties=rose_rocket_org_id&properties=hubspot_owner_id&offset=#{offset}").body.tap do |response|
+
+          logfmt(
+            level: :info,
+            method: 'hubspot.find_all_companies',
+            status: response&.status,
+            response: response&.body.to_json
+          )
             companies.push(response["companies"])
             offset = response["offset"]
             has_more = response["has-more"]
