@@ -11,10 +11,10 @@ module Connections
     sidekiq_throttle({
       threshold: {
         limit: ->(params) do
-          Providers::Hubspot::JobThreshold.new(params['product_id']).current_limit
+          Providers::Hubspot::JobThreshold.new(params["product_id"]).current_limit
         end,
         period: 10.seconds,
-        key_suffix: ->(params) { params['product_id'] },
+        key_suffix: ->(params) { params["product_id"] },
       },
     })
 
@@ -36,28 +36,32 @@ module Connections
     # Returns nil
     def perform(params)
       self.params = params.with_indifferent_access
-      self.groups = params['groups']
-      self.tracker = Providers::Sherlock.new(params['api_key'])
+      self.groups = params["groups"]
+      self.tracker = Providers::Sherlock.new(params["api_key"])
       self.api =
         Providers::Hubspot::Connection.new(
-          **params['credentials'].symbolize_keys
+          **params["credentials"].symbolize_keys,
         )
 
       return if groups.blank?
 
       groups.each do |group|
-        company = companies_by_name[group['name']]
-        traits = if group['name'].blank?
-          { hubspot_match_message: 'missing name' }
-        elsif company.blank?
-          { hubspot_match_message: 'company not matched by name' }
+        if params["product_id"] == 1065
+          company = companies_by_org_id[group["tracking_id"]]
         else
-          company_traits(company)
+          company = companies_by_name[group["name"]]
         end
+        traits = if group["name"].blank?
+            { hubspot_match_message: "missing name" }
+          elsif company.blank?
+            { hubspot_match_message: "company not matched by name" }
+          else
+            company_traits(company)
+          end
 
         traits[:hubspot_match_timestamp] = Time.now.to_i
 
-        tracker.update_group(group['tracking_id'], traits)
+        tracker.update_group(group["tracking_id"], traits)
       end
     end
 
@@ -75,51 +79,56 @@ module Connections
     def companies_by_name
       @company_ids_by_name ||=
         companies.each_with_object({}) do |company, hash|
-          name = company&.dig('properties', 'name', 'value')
+          name = company&.dig("properties", "name", "value")
           next unless name.present?
-
           hash[name] = company
+        end
+    end
+
+    def companies_by_org_id
+      @company_ids_by_org_id ||=
+        companies.each_with_object({}) do |company, hash|
+          rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
+          next unless rose_rocket_org_id.present?
+          hash[rose_rocket_org_id] = company
         end
     end
 
     def company_traits(company)
       {
-        hubspot_id: company['companyId'],
-        hubspot_portal_id: company['portalId']
+        hubspot_id: company["companyId"],
+        hubspot_portal_id: company["portalId"],
       }
-      .merge(owner_traits(company))
-      .merge(profile_url(company))
-      .merge(lifecycle(company))
+        .merge(owner_traits(company))
+        .merge(profile_url(company))
+        .merge(lifecycle(company))
     end
 
     def lifecycle(company)
-      lcs = company.dig('properties', 'properties', 'lifecyclestage', 'value')
+      lcs = company.dig("properties", "properties", "lifecyclestage", "value")
       return {} unless lcs.present?
 
       {
-        hubspot_lifecycle_stage: lcs
+        hubspot_lifecycle_stage: lcs,
       }
     end
 
     def owner_traits(company)
-      id = company.dig('properties', 'hubspot_owner_id', 'value')
+      id = company.dig("properties", "hubspot_owner_id", "value")
       owner = owners_by_id[id]
       return {} if owner.blank?
 
       {
-        hubspot_owner_email: owner['email'],
-        hubspot_owner_name: [owner['firstName'], owner['lastName']].join(' ')
+        hubspot_owner_email: owner["email"],
+        hubspot_owner_name: [owner["firstName"], owner["lastName"]].join(" "),
       }
     end
 
     def profile_url(company)
-      return {} unless company.key?('portalId') && company.key?('companyId')
+      return {} unless company.key?("portalId") && company.key?("companyId")
 
       {
-        hubspot_profile_url:
-          "https://app.hubspot.com/contacts/#{company['portalId']}/company/#{
-            company['companyId']
-          }"
+        hubspot_profile_url: "https://app.hubspot.com/contacts/#{company["portalId"]}/company/#{company["companyId"]}",
       }
     end
 
@@ -133,16 +142,16 @@ module Connections
     def owners_by_id
       @owners_by_id ||=
         owners.each_with_object({}) do |owner, hash|
-          hash[owner['ownerId']] = owner
+          hash[owner["ownerId"]] = owner
         end
     end
 
     def decrease_throttle_limit
-      Providers::Hubspot::JobThreshold.new(params['product_id']).decrease_limit
+      Providers::Hubspot::JobThreshold.new(params["product_id"]).decrease_limit
     end
 
     def increase_throttle_limit
-      Providers::Hubspot::JobThreshold.new(params['product_id']).increase_limit
+      Providers::Hubspot::JobThreshold.new(params["product_id"]).increase_limit
     end
   end
 end

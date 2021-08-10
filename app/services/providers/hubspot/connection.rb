@@ -1,4 +1,4 @@
-require 'faraday/logging/formatter'
+require "faraday/logging/formatter"
 
 module Providers
   module Hubspot
@@ -14,8 +14,7 @@ module Providers
     class Connection
       # The App ID of the Sherlock integration.
       # https://app.hubspot.com/developer/5915864/application/198375
-      APP_ID = '198375'.freeze
-
+      APP_ID = "198375".freeze
 
       private
 
@@ -33,7 +32,7 @@ module Providers
 
       def get_credential_info
         refresh_access_token!
-        res = get('/oauth/v1/access-tokens/' + access_token)
+        res = get("/oauth/v1/access-tokens/" + access_token)
         raise "failed to get credential info: #{res.status}" if res.status != 200
         res.body
       end
@@ -49,14 +48,14 @@ module Providers
       #
       # Returns a Hash of the API response
       def create_company_property(display_name: nil, name:, type: :number)
-        post('properties/v1/companies/properties', {
-               formField: false,
-               fieldType: :number,
-               groupName: 'sherlock',
-               label: display_name || name.titleize,
-               name: "sherlock_#{name.downcase}",
-               type: type
-             }).body
+        post("properties/v1/companies/properties", {
+          formField: false,
+          fieldType: :number,
+          groupName: "sherlock",
+          label: display_name || name.titleize,
+          name: "sherlock_#{name.downcase}",
+          type: type,
+        }).body
       end
 
       # Public: Create a property in Hubspot
@@ -70,14 +69,14 @@ module Providers
       #
       # Returns a Hash of the API response
       def create_property(display_name: nil, name:, type: :number)
-        post('properties/v1/contacts/properties', {
-               formField: false,
-               fieldType: :number,
-               groupName: 'sherlock',
-               label: display_name || name.titleize,
-               name: "sherlock_#{name.downcase}",
-               type: type
-             }).body
+        post("properties/v1/contacts/properties", {
+          formField: false,
+          fieldType: :number,
+          groupName: "sherlock",
+          label: display_name || name.titleize,
+          name: "sherlock_#{name.downcase}",
+          type: type,
+        }).body
       end
 
       # Public: Create a company property group in Hubspot.
@@ -89,11 +88,11 @@ module Providers
       #         company property group.
       #
       # Returns a Hash of the API response
-      def create_company_property_group(name: 'sherlock')
-        post('properties/v1/companies/groups', {
-               displayName: name.titleize,
-               name: name
-             }).body
+      def create_company_property_group(name: "sherlock")
+        post("properties/v1/companies/groups", {
+          displayName: name.titleize,
+          name: name,
+        }).body
       end
 
       # Public: Create an engagement object associated to a Contact or
@@ -125,22 +124,22 @@ module Providers
         hubspot_owner_id: nil,
         title:
       )
-        post('engagements/v1/engagements', {
-               associations: {
-                 companyIds: [company_id].compact,
-                 contactIds: [contact_id].compact
-               },
-               engagement: {
-                 ownerId: hubspot_owner_id,
-                 timestamp: due_at,
-                 type: 'TASK'
-               },
-               metadata: {
-                 body: description,
-                 status: 'NOT_STARTED',
-                 subject: title,
-               }
-             }).body
+        post("engagements/v1/engagements", {
+          associations: {
+            companyIds: [company_id].compact,
+            contactIds: [contact_id].compact,
+          },
+          engagement: {
+            ownerId: hubspot_owner_id,
+            timestamp: due_at,
+            type: "TASK",
+          },
+          metadata: {
+            body: description,
+            status: "NOT_STARTED",
+            subject: title,
+          },
+        }).body
       end
 
       # Public: Create or update a timeline event for an object.
@@ -161,11 +160,11 @@ module Providers
       #         property group.
       #
       # Returns a Hash of the API response
-      def create_property_group(name: 'sherlock')
-        post('properties/v1/contacts/groups', {
-               displayName: name.titleize,
-               name: name
-             }).body
+      def create_property_group(name: "sherlock")
+        post("properties/v1/contacts/groups", {
+          displayName: name.titleize,
+          name: name,
+        }).body
       end
 
       # Public: Request all the companies in an account.
@@ -183,10 +182,10 @@ module Providers
         has_more = true
         offset = nil
         while has_more
-          get("/companies/v2/companies/paged?properties=name&properties=hubspot_owner_id&offset=#{offset}").body.tap do |response|
-            companies.push(response['companies'])
-            offset = response['offset']
-            has_more = response['has-more']
+          get("/companies/v2/companies/paged?properties=name&properties=rose_rocket_org_id&properties=hubspot_owner_id&offset=#{offset}").body.tap do |response|
+            companies.push(response["companies"])
+            offset = response["offset"]
+            has_more = response["has-more"]
           end
         end
         companies.flatten
@@ -202,9 +201,9 @@ module Providers
       #
       # Returns an Array of Strings representing the property IDs
       def find_all_company_properties
-        get('properties/v1/companies/properties').body.map do |record|
+        get("properties/v1/companies/properties").body.map do |record|
           # HubSpot API will return ["status", "error"] if we are rate limited
-          record['name'] if record.is_a?(Hash)
+          record["name"] if record.is_a?(Hash)
         end
       end
 
@@ -217,9 +216,9 @@ module Providers
       #
       # Returns an Array of Strings representing the property group IDs
       def find_all_company_property_groups
-        get('properties/v1/companies/groups').body.map do |record|
+        get("properties/v1/companies/groups").body.map do |record|
           # HubSpot API will return ["status", "error"] if we are rate limited
-          record['name'] if record.is_a?(Hash)
+          record["name"] if record.is_a?(Hash)
         end
       end
 
@@ -231,9 +230,9 @@ module Providers
       #
       # Returns an Array of Strings representing the property group IDs
       def find_all_property_groups
-        get('properties/v1/contacts/groups').body.map do |record|
+        get("properties/v1/contacts/groups").body.map do |record|
           # HubSpot API will return ["status", "error"] if we are rate limited
-          record['name'] if record.is_a?(Hash)
+          record["name"] if record.is_a?(Hash)
         end
       end
 
@@ -246,9 +245,9 @@ module Providers
       #
       # Returns an Array of Strings representing the property IDs
       def find_all_properties
-        get('properties/v1/contacts/properties').body.map do |record|
+        get("properties/v1/contacts/properties").body.map do |record|
           # HubSpot API will return ["status", "error"] if we are rate limited
-          record['name'] if record.is_a?(Hash)
+          record["name"] if record.is_a?(Hash)
         end
       end
 
@@ -258,7 +257,7 @@ module Providers
       #
       # Returns a Hash
       def find_company(id)
-        raise ArgumentError, 'id is required' unless id.present?
+        raise ArgumentError, "id is required" unless id.present?
         get("companies/v2/companies/#{id}").body
       end
 
@@ -268,7 +267,7 @@ module Providers
       # Returns a Hash
       def find_contacts_by_email(emails)
         get("contacts/v1/contact/emails/batch/") do |request|
-          request.params['email'] = emails
+          request.params["email"] = emails
         end.body
       end
 
@@ -285,10 +284,10 @@ module Providers
         res = post("crm/v3/objects/contacts/batch/read", {
           idProperty: "email",
           inputs: emails,
-          properties: ["email", "hubspot_owner_id", "lifecyclestage"]
+          properties: ["email", "hubspot_owner_id", "lifecyclestage"],
         }).body
 
-        res['results'] || []
+        res["results"] || []
       end
 
       # Public: Makes a request for a Hubspot Contact record based on
@@ -296,7 +295,7 @@ module Providers
       #
       # Returns a Hash
       def find_by_email(email)
-        raise ArgumentError, 'email is required' unless email.present?
+        raise ArgumentError, "email is required" unless email.present?
         get("contacts/v1/contact/email/#{email}/profile").body
       end
 
@@ -310,7 +309,7 @@ module Providers
       #
       # Returns a Hash with string keys and values representing an owner
       def find_owner_by_id(id)
-        raise ArgumentError, 'ID is required' unless id.present?
+        raise ArgumentError, "ID is required" unless id.present?
         get("owners/v2/owners/#{id}").body
       end
 
@@ -320,7 +319,6 @@ module Providers
       def find_all_owners
         get("owners/v2/owners").body
       end
-
 
       # Public: Make a request to batch update a collection of Company
       #         records.
@@ -340,7 +338,7 @@ module Providers
       #
       # Returns a Hash representing the API response
       def update_companies(companies)
-        post('companies/v1/batch-async/update', companies).body
+        post("companies/v1/batch-async/update", companies).body
       end
 
       # Public: Make a request to batch update a collection of Contact
@@ -361,7 +359,7 @@ module Providers
       #
       # Returns a Hash representing the API response
       def update_contacts(contacts)
-        post('contacts/v1/contact/batch', contacts).body
+        post("contacts/v1/contact/batch", contacts).body
       end
 
       # Public: Fetches the Hubspot account details.
@@ -377,19 +375,19 @@ module Providers
 
       def client
         @client ||= begin
-                      refresh_access_token!
-                      Faraday.new(url: 'https://api.hubapi.com/') do |connection|
-                        connection.authorization :Bearer, access_token
-                        connection.request :json
-                        connection.options.params_encoder = Faraday::FlatParamsEncoder
-                        connection.use :instrumentation
-                        connection.use Faraday::Response::ParseJson
-                        connection.use RecorderMiddleware, entries
+            refresh_access_token!
+            Faraday.new(url: "https://api.hubapi.com/") do |connection|
+              connection.authorization :Bearer, access_token
+              connection.request :json
+              connection.options.params_encoder = Faraday::FlatParamsEncoder
+              connection.use :instrumentation
+              connection.use Faraday::Response::ParseJson
+              connection.use RecorderMiddleware, entries
 
-                        # Adapter needs to be set after all middleware
-                        connection.adapter Faraday.default_adapter
-                      end
-                    end
+              # Adapter needs to be set after all middleware
+              connection.adapter Faraday.default_adapter
+            end
+          end
       end
 
       # Private: Check if the access_token has expired, if so fetch a new one.
@@ -423,7 +421,7 @@ module Providers
       end
 
       def refresh_client
-        @refresh_client ||= Faraday.new(url: 'https://api.hubapi.com') do |connection|
+        @refresh_client ||= Faraday.new(url: "https://api.hubapi.com") do |connection|
           connection.request :url_encoded
           connection.use Faraday::Response::ParseJson
           connection.adapter Faraday.default_adapter
@@ -432,12 +430,12 @@ module Providers
       end
 
       def fetch_new_tokens
-        refresh_client.post('/oauth/v1/token', {
-                              client_id: ENV['HUBSPOT_KEY'],
-                              client_secret: ENV['HUBSPOT_SECRET'],
-                              grant_type: :refresh_token,
-                              refresh_token: refresh_token
-                            }).body.symbolize_keys.tap do |result|
+        refresh_client.post("/oauth/v1/token", {
+          client_id: ENV["HUBSPOT_KEY"],
+          client_secret: ENV["HUBSPOT_SECRET"],
+          grant_type: :refresh_token,
+          refresh_token: refresh_token,
+        }).body.symbolize_keys.tap do |result|
           raise StandardError, result[:message] unless result[:access_token]
         end
       end
