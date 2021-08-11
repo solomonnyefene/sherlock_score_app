@@ -444,6 +444,9 @@ module Providers
   
         logger.send(level, messages.join(' '))
       end
+      def default_log_params
+        { worker: self.class.name, params: @params.to_json }
+      end
 
       def fetch_new_tokens
         refresh_client.post("/oauth/v1/token", {
