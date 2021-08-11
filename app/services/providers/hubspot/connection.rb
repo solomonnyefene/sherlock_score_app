@@ -188,8 +188,7 @@ module Providers
           logfmt(
             level: :info,
             method: 'hubspot.find_all_companies',
-            status: response&.status,
-            response: response&.body.to_json
+            response: response
 
           )
             companies.push(response["companies"])
