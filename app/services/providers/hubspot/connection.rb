@@ -15,7 +15,7 @@ module Providers
       # The App ID of the Sherlock integration.
       # https://app.hubspot.com/developer/5915864/application/198375
       APP_ID = "198375".freeze
-
+      DEFAULT_LEVEL = :info
       private
 
       attr_accessor :access_token, :expires_at, :refresh_token, :entries
@@ -442,7 +442,10 @@ module Providers
             "#{key}=#{value.inspect}"
           end
   
-        logger.send(level, messages.join(' '))
+        Rails.logger.send(level, messages.join(' '))
+      end
+      def default_log_params
+        { worker: self.class.name, params: @params.to_json }
       end
       def default_log_params
         { worker: self.class.name, params: @params.to_json }
