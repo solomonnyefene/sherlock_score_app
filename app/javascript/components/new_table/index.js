@@ -250,7 +250,11 @@ export default class Table extends React.Component {
           getTrProps={() => ({ className: styles.tr })}
           getThProps={() => ({ className: styles.th })}
           getTdProps={() => ({
-            className: this.props.fixedColumn ? styles.fixedTd : styles.td,
+            className: this.props.fixedColumn
+              ? styles.fixedTd
+              : this.props.allowOverflow
+              ? [styles.td, styles.TDoverflow]
+              : styles.td,
           })}
           getLoadingProps={() => ({
             className: loading ? styles.loadingActive : styles.loading,

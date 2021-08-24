@@ -78,7 +78,7 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     ? [
         {
           id: 'actions',
-          name: '',
+          name: 'testname',
           render: ({
             row: {
               _original: { id, role, email },
@@ -234,6 +234,7 @@ const TeamTab = ({ account }) => {
             getTableProps={() => ({
               style: { overflow: 'visible' },
             })}
+            allowOverflow={true}
             data={accountsUsers}
             columns={COLUMNS({
               showActions,
@@ -308,6 +309,7 @@ const ButtonWrapper = (props) => (
       display: 'flex',
       justifyContent: 'flex-end',
       marginRight: 20,
+      overflow: 'visible',
     }}
     {...props}
   />

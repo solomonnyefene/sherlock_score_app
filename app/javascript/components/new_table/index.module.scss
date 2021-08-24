@@ -114,6 +114,13 @@ $cellVerticalPadding: 5px;
   overflow: hidden;
   margin-right: 15px;
 }
+.TDoverflow {
+  flex: 1 0 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: visible;
+  margin-right: 15px;
+}
 
 .theadTh,
 .td {
