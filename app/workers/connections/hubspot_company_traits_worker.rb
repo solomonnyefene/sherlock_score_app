@@ -48,9 +48,12 @@ module Connections
       groups.each do |group|
         if params["product_id"] == 1065
           company = companies_by_org_id[group["tracking_id"]]
+          Rails.logger.info("RETURN COMPANY FOR ROSEROCKET #{company.inspect}")
         else
           company = companies_by_name[group["name"]]
         end
+        Rails.logger.info("COMPANY DATA #{company.inspect}")
+        
         traits = if group["name"].blank?
             { hubspot_match_message: "missing name" }
           elsif company.blank?
