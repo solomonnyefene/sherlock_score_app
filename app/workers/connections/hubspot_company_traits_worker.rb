@@ -63,6 +63,7 @@ module Connections
           end
 
         traits[:hubspot_match_timestamp] = Time.now.to_i
+        
 
         tracker.update_group(group["tracking_id"], traits)
       end
@@ -105,6 +106,7 @@ module Connections
       {
         hubspot_id: company["companyId"],
         hubspot_portal_id: company["portalId"],
+        hubspot_match_message: "Match Found" 
       }
         .merge(owner_traits(company))
         .merge(profile_url(company))
