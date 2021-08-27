@@ -75,6 +75,7 @@ module Connections
     def companies
       @companies ||= api.find_all_companies
       increase_throttle_limit
+      return @companies
     rescue ::Faraday::ClientError
       decrease_throttle_limit
     end
@@ -92,6 +93,7 @@ module Connections
     def companies_by_org_id
       @company_ids_by_org_id ||=
         companies.each_with_object({}) do |company, hash|
+          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect}")
           rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
           Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect}")
           next unless rose_rocket_org_id.present?
@@ -140,6 +142,7 @@ module Connections
     def owners
       @owners ||= api.find_all_owners
       increase_throttle_limit
+      return @owners
     rescue ::Faraday::ClientError
       decrease_throttle_limit
     end
