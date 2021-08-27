@@ -199,7 +199,7 @@ module Providers
         logfmt(
             level: :info,
             method: 'hubspot.find_all_companies-final-result',
-            response: response
+            response: companies
 
           )
         companies.flatten
