@@ -44,6 +44,7 @@ module Connections
         )
 
       return if groups.blank?
+      Rails.logger.info("THIS IS GROUP DATA  #{groups.inspect}")
 
       groups.each do |group|
         if params["product_id"] == 1065
