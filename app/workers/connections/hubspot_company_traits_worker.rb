@@ -57,7 +57,7 @@ module Connections
         traits = if group["name"].blank?
             { hubspot_match_message: "missing name" }
           elsif company.blank?
-            { hubspot_match_message: "company not matched by name" }
+            { hubspot_match_message: "company not matched by name or tracking_id" }
           else
             company_traits(company)
           end
@@ -82,6 +82,7 @@ module Connections
     def companies_by_name
       @company_ids_by_name ||=
         companies.each_with_object({}) do |company, hash|
+          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_NAME #{company.inspect}")
           name = company&.dig("properties", "name", "value")
           next unless name.present?
           hash[name] = company
@@ -92,6 +93,7 @@ module Connections
       @company_ids_by_org_id ||=
         companies.each_with_object({}) do |company, hash|
           rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
+          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect}")
           next unless rose_rocket_org_id.present?
           hash[rose_rocket_org_id] = company
         end

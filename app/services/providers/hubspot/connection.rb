@@ -196,6 +196,12 @@ module Providers
             has_more = response["has-more"]
           end
         end
+        logfmt(
+            level: :info,
+            method: 'hubspot.find_all_companies-final-result',
+            response: response
+
+          )
         companies.flatten
       end
 

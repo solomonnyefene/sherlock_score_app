@@ -111,7 +111,6 @@ module Connections
               param['users']  = users
               param['groups'] = []
             end
-
             worker.perform_async(sliced_params)
           end
 
