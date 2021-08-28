@@ -52,7 +52,9 @@ module Connections
           Rails.logger.info("RETURN COMPANY FOR ROSEROCKET #{company.inspect}")
         else
           company = companies_by_name[group["name"]]
+          Rails.logger.info("RETURN COMPANY FOR OTHERS #{company.inspect}")
         end
+
         Rails.logger.info("COMPANY DATA #{company.inspect}")
         
         traits = if group["name"].blank?
@@ -90,6 +92,8 @@ module Connections
           next unless name.present?
           hash[name] = company
         end
+        Rails.logger.send(:info, "THESE ARE COMPANIES BY_NAME #{company.inspect}")
+        return @company_ids_by_name
     end
 
     def companies_by_org_id
@@ -101,6 +105,7 @@ module Connections
           next unless rose_rocket_org_id.present?
           hash[rose_rocket_org_id] = company
         end
+        return @company_ids_by_org_id
     end
 
     def company_traits(company)
