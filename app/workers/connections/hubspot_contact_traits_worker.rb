@@ -82,6 +82,7 @@ module Connections
     def account
       @account ||= api.account
       increase_throttle_limit
+      return @account
     rescue ::Faraday::ClientError
       decrease_throttle_limit
     end
