@@ -89,7 +89,7 @@ module Connections
     def contacts_by_email(emails)
       res = api.find_contacts_by_email_v3(emails)
 
-      res.each_with_object({}) do |contact, hash|
+      @contacts = res.each_with_object({}) do |contact, hash|
         # NOTE Since a v3 method is used to fetch contacts, properties aren't
         # nested under a 'value' property.
         email = contact.dig('properties', 'email')
@@ -98,7 +98,7 @@ module Connections
         hash[email] = contact
       end
       increase_throttle_limit
-      res
+      @contacts
     rescue ::Faraday::ClientError
       decrease_throttle_limit
     end
