@@ -92,7 +92,9 @@ module Connections
           next unless name.present?
           hash[name] = company
         end
-        Rails.logger.send(:info, "THESE ARE COMPANIES BY_NAME #{company.inspect}")
+
+        Rails.logger.send(:info, "THESE ARE COMPANIES BY_NAME #{@company_ids_by_name.inspect}")
+
         return @company_ids_by_name
     end
 
