@@ -44,18 +44,26 @@ module Connections
         )
 
       return if groups.blank?
-      Rails.logger.info("THIS IS GROUP DATA  #{groups.inspect}")
 
       groups.each do |group|
         if params["product_id"] == 1065
           company = companies_by_org_id[group["tracking_id"]]
-          Rails.logger.info("RETURN COMPANY FOR ROSEROCKET #{company.inspect}")
+
+          
         else
           company = companies_by_name[group["name"]]
-          Rails.logger.info("RETURN COMPANY FOR OTHERS #{company.inspect}")
+          
         end
 
-        Rails.logger.info("COMPANY DATA #{company.inspect}")
+        
+
+
+        else
+          company = companies_by_name[group["name"]]
+
+        end
+
+       
         
         traits = if group["name"].blank?
             { hubspot_match_message: "missing name" }
@@ -87,12 +95,10 @@ module Connections
     def companies_by_name
       @company_ids_by_name ||=
         companies.each_with_object({}) do |company, hash|
-          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_NAME #{company.inspect}")
           name = company&.dig("properties", "name", "value")
           next unless name.present?
           hash[name] = company
         end
-        Rails.logger.send(:info, "THESE ARE COMPANIES BY_NAME #{@company_ids_by_name.inspect}")
 
         return @company_ids_by_name
     end
@@ -100,7 +106,7 @@ module Connections
     def companies_by_org_id
       @company_ids_by_org_id ||=
         companies.each_with_object({}) do |company, hash|
-          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect}")
+
           rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
           Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect}")
           next unless rose_rocket_org_id.present?
