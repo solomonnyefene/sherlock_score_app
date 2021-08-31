@@ -49,22 +49,11 @@ module Connections
         if params["product_id"] == 1065
           company = companies_by_org_id[group["tracking_id"]]
 
-          
         else
           company = companies_by_name[group["name"]]
           
         end
 
-        
-
-
-        else
-          company = companies_by_name[group["name"]]
-
-        end
-
-       
-        
         traits = if group["name"].blank?
             { hubspot_match_message: "missing name" }
           elsif company.blank?
