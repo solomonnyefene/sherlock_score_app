@@ -190,7 +190,11 @@ module Providers
             has_more = response["has-more"]
           end
         end
+<<<<<<< HEAD
+      
+=======
 
+>>>>>>> master
         companies.flatten
       end
 

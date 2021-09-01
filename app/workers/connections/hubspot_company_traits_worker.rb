@@ -44,11 +44,11 @@ module Connections
         )
 
       return if groups.blank?
+      
 
       groups.each do |group|
         if params["product_id"] == 1065
           company = companies_by_org_id[group["tracking_id"]]
-
         else
           company = companies_by_name[group["name"]]
           
@@ -84,23 +84,23 @@ module Connections
     def companies_by_name
       @company_ids_by_name ||=
         companies.each_with_object({}) do |company, hash|
+          
           name = company&.dig("properties", "name", "value")
           next unless name.present?
           hash[name] = company
         end
-
         return @company_ids_by_name
     end
 
     def companies_by_org_id
       @company_ids_by_org_id ||=
         companies.each_with_object({}) do |company, hash|
-
           rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
-          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect}")
+          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect} with org_id #{rose_rocket_org_id}")
           next unless rose_rocket_org_id.present?
           hash[rose_rocket_org_id] = company
         end
+        Rails.logger.send(:info, "COMPANIES BY_ORG_ID #{@company_ids_by_org_id.inspect}")
         return @company_ids_by_org_id
     end
 
