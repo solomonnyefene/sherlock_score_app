@@ -15,8 +15,11 @@ module Targets
     #
     # Returns nil
     def perform(alert_id, message)
-      self.alert = Alert.find_by_id(alert_id)
-      return if self.alert.blank?
+
+      curr_alert = Alert.find_by_id(alert_id)
+      return if curr_alert.blank?
+      self.alert = curr_alert
+
       self.target = alert.target
       self.message = message
       send_message
