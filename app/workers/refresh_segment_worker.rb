@@ -5,7 +5,7 @@ class RefreshSegmentWorker
 
   def perform(id)
     segment = Segment.find_by(id: id)
-
+    return if segment.blank?
     segment.transaction do
       segment.product.query_connection do |connection|
         connection.transaction do
