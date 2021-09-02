@@ -30,7 +30,7 @@ module Targets
         url,
         { data: message, name: alert.name, occurred_at: Time.zone.now }
       )
-      return if result.status == 200
+      return if result.status == 200 || result.status == 201
       raise WebhookError.new(message: result.body)
     end
 
