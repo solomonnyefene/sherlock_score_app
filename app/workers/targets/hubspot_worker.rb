@@ -68,8 +68,8 @@ module Targets
     def create_task
       result = api.create_engagement_note(**message.symbolize_keys)
       return unless result['status'] == 'error'
-      error = Raven::Event.from_message(result['message'])
-      Raven.send_event(error)
+      # error = Raven::Event.from_message(result['message'])
+      # Raven.send_event(error)
     end
 
     def create_timeline_event
