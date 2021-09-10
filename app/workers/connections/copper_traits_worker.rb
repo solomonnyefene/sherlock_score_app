@@ -5,7 +5,7 @@ module Connections
   class CopperTraitsWorker
     include Sidekiq::Worker
 
-    sidekiq_options queue: :background
+    sidekiq_options queue: :copper
 
     # Public: Trigger jobs to fetch properties from the Person and from the
     #         Company records on Copper.

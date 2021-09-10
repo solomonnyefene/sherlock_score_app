@@ -8,7 +8,7 @@ module Connections
     include Sidekiq::Worker
     include Sidekiq::Throttled::Worker
 
-    sidekiq_options queue: :background,
+    sidekiq_options queue: :copper,
                     retry: 2
 
     # Custom field definition IDs from Copper's internal

@@ -15,7 +15,7 @@ module Connections
 
     COPPER_2928_PRODUCT_ID = 974
 
-    sidekiq_options queue: :background,
+    sidekiq_options queue: :copper,
                     retry: 2
 
     # Allow maximum jobs being processed within 1 minute window.
