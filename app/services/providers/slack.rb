@@ -41,7 +41,7 @@ module Providers
         response = post("#{API_URL}/api/conversations.list", {
           exclude_archived: true,
           token: credentials["access_token"],
-          cursor: next_cursor,
+          cursor: new_next_cursor,
           limit: 1000,
         }, form_headers)
         return channels if response.status != 200
