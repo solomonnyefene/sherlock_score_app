@@ -44,7 +44,7 @@ module Providers
           cursor: next_cursor,
           limit: 1000,
         }, form_headers)
-
+        return channels if response.status != 200
         channels += response.body["channels"]
         new_next_cursor = response.body["response_metadata"]["next_cursor"]
       end
