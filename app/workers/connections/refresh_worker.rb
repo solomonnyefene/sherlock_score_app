@@ -70,8 +70,8 @@ module Connections
       # 2021-09-23
       # Temporarily disabling the Sherlock to Copper sync due to
       # critical performance issues with the Copper API
-      COPPER_INTERNAL_SCORES = [650, 714, 715]
-      return if score_id.in?(COPPER_INTERNAL_SCORES)
+      copper_internal_scores = [650, 714, 715]
+      return if score_id.in?(copper_internal_scores)
 
       unless authorized?
         log("Unauthorized run. score_id=#{score_id} subscription=#{subscription&.id} is_in_good_standing=#{subscription&.in_good_standing?}")
