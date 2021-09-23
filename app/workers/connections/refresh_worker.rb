@@ -67,6 +67,12 @@ module Connections
       self.integrations = params[:integrations] || WORKERS.keys
       self.score_id = params[:score_id]
 
+      # 2021-09-23
+      # Temporarily disabling the Sherlock to Copper sync due to
+      # critical performance issues with the Copper API
+      COPPER_INTERNAL_SCORES = [650, 714, 715]
+      return if score_id.in?(COPPER_INTERNAL_SCORES)
+
       unless authorized?
         log("Unauthorized run. score_id=#{score_id} subscription=#{subscription&.id} is_in_good_standing=#{subscription&.in_good_standing?}")
         return
@@ -100,6 +106,11 @@ module Connections
             worker.perform_at(deliver_at.to_f, params)
             next
           end
+
+          # 2021-09-23
+          # Temporarily disabling the Sherlock to Copper sync due to
+          # critical performance issues with the Copper API
+          next if worker == WORKERS[:copper]
 
           num_updates = UPDATES_PER_WORKER[integration]
 

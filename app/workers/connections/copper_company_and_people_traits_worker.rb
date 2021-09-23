@@ -90,6 +90,11 @@ module Connections
     #
     # Returns nil
     def perform(params)
+      # 2021-09-23
+      # Temporarily disabling the Sherlock to Copper sync due to
+      # critical performance issues with the Copper API
+      return
+
       self.account_id = params.dig('metadata', 'account_id')
       if account_id.blank?
         log("CopperCompanyAndPeopleTraitsWorker no account params=#{params.to_json}")

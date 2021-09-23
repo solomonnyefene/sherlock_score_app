@@ -18,6 +18,11 @@ module Connections
     #
     # Return nil
     def perform(params)
+      # 2021-09-23
+      # Temporarily disabling the Sherlock to Copper sync due to
+      # critical performance issues with the Copper API
+      return
+
       self.product = Product.find(params['product_id'])
       return unless product
 
