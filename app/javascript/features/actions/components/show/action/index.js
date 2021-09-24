@@ -8,18 +8,18 @@ import { IconText } from 'components/new_table/cells';
 import {
   Step,
   StepFlow,
-  StepFlowSwitch
+  StepFlowSwitch,
 } from 'features/actions/components/show/step';
 
 export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
-  const updateProgress = newFlow => {
+  const updateProgress = (newFlow) => {
     const newStepData = {
       ...stepData.value,
       key: newFlow,
       detail: {
         ...stepData.detail,
-        key: newFlow
-      }
+        key: newFlow,
+      },
     };
 
     stepData.setValue(newStepData);
@@ -29,10 +29,10 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   const label = {
     timeline_event: 'Add Event',
     create_task: 'Create Task',
-    daily: 'Action',
+    daily: 'Daily',
     default: 'Action',
     edit: 'Choose action',
-    realtime: 'Real-time'
+    realtime: 'Real-time',
   };
 
   const preview = (
@@ -77,7 +77,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
         />
       </StepFlowSwitch>
     ),
-    webhook: () => <Request stepData={stepData} stepProgress={stepProgress} />
+    webhook: () => <Request stepData={stepData} stepProgress={stepProgress} />,
   };
 
   return (
@@ -98,7 +98,7 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   );
 };
 
-const icon = task => {
+const icon = (task) => {
   if (task === 'daily') {
     return (
       <FontAwesomeIcon
