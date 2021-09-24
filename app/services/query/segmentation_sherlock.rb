@@ -227,7 +227,7 @@ module Query
         if scope == :user
           joins << %[
             LEFT JOIN #{scope}_trait_values first_seen_trait
-              ON first_seen_trait.trait_id = (SELECT id FROM #{scope}_traits WHERE name = 'created_at')
+              ON first_seen_trait.trait_id = (SELECT id FROM #{scope}_traits WHERE name = 'created_at' or name = 'createdAt')
               AND first_seen_trait.#{scope}_id = #{scope}s.id
             LEFT JOIN trait_values first_seen ON first_seen.id = first_seen_trait.last_value_id
           ]
@@ -240,7 +240,7 @@ module Query
               FROM users
               LEFT JOIN user_groups ON user_groups.user_id = users.id
               LEFT JOIN user_trait_values first_seen_trait
-                ON first_seen_trait.trait_id = (SELECT id FROM user_traits WHERE name = 'created_at')
+                ON first_seen_trait.trait_id = (SELECT id FROM user_traits WHERE name = 'created_at' or name = 'createdAt')
                 AND first_seen_trait.user_id = users.id
               LEFT JOIN trait_values first_seen ON first_seen.id = first_seen_trait.last_value_id
               WHERE users.id NOT IN (#{blacklisted_users})
