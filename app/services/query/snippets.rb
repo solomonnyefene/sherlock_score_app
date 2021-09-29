@@ -29,14 +29,18 @@ module Query
       # Once we've parsed the date string, convert it to a unix timestamp in milliseconds which is what the
       # app expects
       %[
+
+
         CAST(
           UNIX_TIMESTAMP(
-            IF(#{trait_value} RLIKE '^[0-9]{9,10}$',
-              FROM_UNIXTIME(#{trait_value}),
+            IF(#{trait_value} RLIKE '^[0-9]{9,10}$', FROM_UNIXTIME(#{trait_value}),
               CONVERT_TZ(
-                STR_TO_DATE(REPLACE(LEFT(#{trait_value}, 19), ' ', 'T'),
-                '%Y-%m-%dT%H:%i:%S'),
-                RIGHT(REPLACE(#{trait_value}, 'Z', '+00:00'), 6),
+                CONCAT(REPLACE(STR_TO_DATE(
+                IF(INSTR( #{trait_value}, '.') > 0 , 
+				        LEFT(#{trait_value}, LOCATE('.', #{trait_value}) - 1), 
+                REPLACE(LEFT(#{trait_value}, 19), ' ', 'T')),
+                '%Y-%m-%dT%H:%i:%S'),' ', 'T'), '+00:00'),
+                IF(INSTR( #{trait_value}, '.') > 0 ,  '+00:00'  , RIGHT(REPLACE(#{trait_value}, 'Z', '+00:00'), 6)),
                 @@global.time_zone))
           ) * 1000
         AS UNSIGNED)
