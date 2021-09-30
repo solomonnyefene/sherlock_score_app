@@ -16,7 +16,8 @@ class StripeEventWorker
 
     event = Stripe::Event.retrieve(stripe_event_id)
     stripe_subscription = Stripe::Subscription.retrieve(event.data.object.id)
-    cached_subscription = Subscription.find(stripe_subscription.id)
+    cached_subscription = Subscription.find_by_id(stripe_subscription.id) 
+    return if cached_subscription.blank?
 
     cached_subscription.update(
       status: stripe_subscription.status,
