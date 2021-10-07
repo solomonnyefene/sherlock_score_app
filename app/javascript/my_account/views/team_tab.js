@@ -78,7 +78,7 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     ? [
         {
           id: 'actions',
-          name: 'testname',
+          name: '',
           render: ({
             row: {
               _original: { id, role, email },
