@@ -16,6 +16,7 @@ module Connections
       response = salesforce.accounts_by_group_id(tracking_id)
 
       if !response.success?
+        Logging::ApiLog.log(channel: 'salesforce', direction: 'down', payload: response.body.json, response_code: response.status.to_s, account_id: nil, score_id:nil)
         return(
           logfmt(
             level: :error,
@@ -25,8 +26,9 @@ module Connections
             response: response.body.to_json
           )
         )
-        Logging::ApiLog.log(channel: 'salesforce', direction: 'down', payload: response.body.json, response_code: response.status.to_s, account_id: nil, score_id:nil)
+
       elsif response.body['records'].empty?
+        Logging::ApiLog.log(channel: 'salesforce', direction: 'down', payload: response.body.json.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil, response: "No accounts found matching this group ID #{tracking_id}")
         return(
           logfmt(
             level: :error,
@@ -36,7 +38,7 @@ module Connections
             response: response.body.to_json
           )
         )
-        Logging::ApiLog.log(channel: 'salesforce', direction: 'down', payload: response.body.json.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil, response: "No accounts found matching this group ID #{tracking_id}")
+
       end
 
       response.body['records'].each do |account|
