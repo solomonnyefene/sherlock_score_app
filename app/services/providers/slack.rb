@@ -13,6 +13,19 @@ module Providers
       post("#{API_URL}/api/chat.postMessage", message.merge(post_params), form_headers)
     end
 
+    def join_channel(channel)
+      return unless credentials
+
+      post("#{API_URL}/api/conversations.join", {channel: channel, scope: "channels:join"}.merge(post_params), form_headers)
+      
+    end
+    def member_of_channel(channel)
+      return unless credentials
+        
+      return post("#{API_URL}/api/conversations.info", {channel: channel}.merge(post_params), form_headers)
+      
+    end
+
     def respond_with_url(url, message)
       return unless credentials
       # TODO: Be responsible for stripping `http:` or `https:`

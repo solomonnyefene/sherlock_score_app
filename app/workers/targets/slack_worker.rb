@@ -67,6 +67,18 @@ module Targets
         Rails.logger.error("Slack error: #{result&.body&.error}")
         Rails.logger.error("Message was: #{message}")
         Rails.logger.error("Payload sent was: #{payload}")
+        if result&.body&.error == "not_in_channel"
+          join_channel
+        end
+      end
+    end
+
+    def join_channel
+      Rails.logger.info("Joining Channel")
+      result = api.join_channel(channel)
+      Rails.logger.info("THIS IS JOIN INFO #{result.inspect}")
+      if result&.body&.ok
+        send_message
       end
     end
 
