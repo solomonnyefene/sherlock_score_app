@@ -16,7 +16,9 @@ module Connections
       response = salesforce.accounts_by_group_id(tracking_id)
 
       if !response.success?
-        Logging::ApiLog.log(channel: 'salesforce', direction: 'down', payload: response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil)
+
+        Logging::ApiLogger.log(channel: 'salesforce', direction: 'down', payload: tracking_id.to_s + " " + response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil,  response:response.body.to_s)
+
         return(
           logfmt(
             level: :error,
@@ -28,7 +30,9 @@ module Connections
         )
 
       elsif response.body['records'].empty?
-        Logging::ApiLog.log(channel: 'salesforce', direction: 'down', payload: response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil, response: "No accounts found matching this group ID #{tracking_id}")
+
+        Logging::ApiLogger.log(channel: 'salesforce', direction: 'down', payload: response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil, response: "No accounts found matching this group ID #{tracking_id}")
+
         return(
           logfmt(
             level: :error,
@@ -49,7 +53,7 @@ module Connections
             account['Id'],
             custom_attributes_for(params['score_name'], params, 40)
           )
-          Logging::ApiLog.log(channel: 'salesforce', direction: 'up', payload: response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil, response: response.body.to_s)
+          Logging::ApiLogger.log(channel: 'salesforce', direction: 'up', payload: response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id:nil, response: response.body.to_s)
         next if response.success?
         logfmt(
           level: :error,
