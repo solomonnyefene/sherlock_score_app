@@ -16,7 +16,7 @@ module App
       @score.product.query do |query|
         @over_time = Rails.cache.fetch(
           "#{@score.cache_key_with_version}/score_over_time",
-          expires_in: 8.hours
+          expires_in: 15.minutes
         ) { query.misc.score_over_time(@score.id) }
       end
 
