@@ -63,7 +63,7 @@ gem 'sidekiq-throttled', '~> 0.11.0'
 gem 'sidekiq-unique-jobs', '~> 6.0.21'
 gem 'slim', '~> 4.1'
 gem 'stripe'
-gem 'webpacker', '~> 5.1'
+gem 'webpacker', '~> 5.4'
 gem 'webpacker-react'
 gem 'sidekiq-failures'
 
