@@ -17,10 +17,17 @@ class RefreshUserGroupsWorker
           RefreshWorker.perform_async(scores.ids)
         else
           scores.each { |score| 
-          Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'internal', payload: score.to_s, response_code: score.to_s.to_s, account_id: nil, score_id: score,  response:score.to_s)
+          start_time = Time.now
+          Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'internal', payload: score.id.to_s, response_code: "Starting #{start_time}", account_id: nil, score_id: score.id,  response:score.id)
           Refreshers::ProfileUsers.new(score, connection).refresh
           Refreshers::UserScore.new(score, connection).refresh
-          Refreshers::GroupScore.new(score, connection).refresh }
+          Refreshers::GroupScore.new(score, connection).refresh 
+          Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'internal', payload: score.id.to_s, response_code: "Ending #{Time.now}",account_id: nil, score_id: score.id,  response:score.id)
+          score.touch
+        
+        }
+          
+
         end
       end
     end
