@@ -25,6 +25,7 @@ $ yarn
 
 It seems that the latest version of XCode tools (12 Beta 3) installs a version of Clang (the C compiler used by default on MacOS) that throws an error on implicit functions used on the native extension code of Puma.
 https://stackoverflow.com/questions/63187613/fail-to-bundle-install-puma-4-3-5-or-gem-puma-with-ruby-2-6-6-on-macos-10-15-6
+
 ```console
 $ bundle config build.puma --with-cflags="-Wno-error=implicit-function-declaration"
 ```
@@ -103,6 +104,7 @@ $ ./bin/rspec
 #### Data overview
 
 We track the following major data entities:
+
 - **users**: a user performs events and has traits
 - **groups**: a group has zero or more users, and has traits
 - **events**: something a user does at a particular timestamp that's of interest
@@ -146,7 +148,7 @@ Staging and production checkout the `stage` and `production` tags every 15 minut
 Push to staging:
 
 ```console
-$ git checkout master
+$ git checkout main
 $ git tag -f stage
 $ git push origin stage -f
 ```
@@ -156,7 +158,7 @@ Staging is located at https://app.stage.sherlockscore.com/
 Push to production:
 
 ```console
-$ git checkout master
+$ git checkout main
 $ git tag -f production
 $ git push origin production -f
 ```

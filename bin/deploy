@@ -14,7 +14,7 @@ if [[
   $environment == 'preview3'
 ]]; then
   if [[ $environment == 'stage' || $environment == 'production' ]]; then
-    git checkout master
+    git checkout main
     git pull
   fi
   echo "Tagging $environment"
