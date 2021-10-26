@@ -34,8 +34,8 @@ import { injectStores } from 'lib/stores';
 import { titleize } from 'util/format';
 import { track } from 'util/track';
 import { useRole } from 'lib/hooks/useRole';
-import Authenticate from './Authenticate'
-import qs from 'qs'
+import Authenticate from './Authenticate';
+import qs from 'qs';
 
 const STEPS = [
   {
@@ -63,7 +63,7 @@ const Details = ({
   scoresStore,
   traitsStore,
   action,
-  connections
+  connections,
 }) => {
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
@@ -96,9 +96,15 @@ const Details = ({
 
   // Look for state which may be persisted after re-auth.
   const searchParams = qs.parse(window.location.search.slice(1));
-  const hasPresetAction = !!searchParams.action
-  const presetAction = hasPresetAction ? JSON.parse(window.atob(searchParams.action)) : {alert: {}, target: {detail: {}}}
-  const steps = loadSteps(hasPresetAction ? presetAction : action, scoresStore, traitsStore);
+  const hasPresetAction = !!searchParams.action;
+  const presetAction = hasPresetAction
+    ? JSON.parse(window.atob(searchParams.action))
+    : { alert: {}, target: { detail: {} } };
+  const steps = loadSteps(
+    hasPresetAction ? presetAction : action,
+    scoresStore,
+    traitsStore
+  );
 
   const getBodyTrack = () => ({
     'Action name': actionTitle.value,
@@ -123,7 +129,9 @@ const Details = ({
 
   const stepProgress = {
     trigger: useBoolean(!isNewAction || !!presetAction.alert.filter_type),
-    connection: useBoolean(!isNewAction || !!presetAction.target.connection_authorization_id),
+    connection: useBoolean(
+      !isNewAction || !!presetAction.target.connection_authorization_id
+    ),
     action: useBoolean(!isNewAction || !!presetAction.target.detail.key),
   };
 
@@ -148,32 +156,32 @@ const Details = ({
 
   const trigger = steps.trigger.value;
   const save = (toggle) => {
-      try {
-        const actionToSave = {
-          alert: {
-            ...normalizeDefault({
-              id: id,
-              isNewAction,
-              live: toggle ? !isLive.value : isLive.value,
-              title: actionTitle.value,
-            }),
-            ...normalizeTrigger(steps.trigger.value),
-            ...normalizeFrequency(steps.action.value),
-            ...normalizeTraits({
-              scope:
-                trigger[trigger.key].scope.value ||
-                trigger[trigger.key].scope ||
-                action.alert.scope,
-              traits: steps.traits.value,
-            }),
-          },
-          target: {
-            ...normalizeConnection(
-              steps.channel.value,
-              steps.action.value.detail
-            ),
-          },
-        }
+    try {
+      const actionToSave = {
+        alert: {
+          ...normalizeDefault({
+            id: id,
+            isNewAction,
+            live: toggle ? !isLive.value : isLive.value,
+            title: actionTitle.value,
+          }),
+          ...normalizeTrigger(steps.trigger.value),
+          ...normalizeFrequency(steps.action.value),
+          ...normalizeTraits({
+            scope:
+              trigger[trigger.key].scope.value ||
+              trigger[trigger.key].scope ||
+              action.alert.scope,
+            traits: steps.traits.value,
+          }),
+        },
+        target: {
+          ...normalizeConnection(
+            steps.channel.value,
+            steps.action.value.detail
+          ),
+        },
+      };
       return saveAction(actionToSave, isNewAction || isNil(toggle))
         .then(genericNotification.success(notification))
         .then((res) => {
@@ -189,7 +197,7 @@ const Details = ({
   };
 
   const toggleLive = async () => {
-    if (limited) {
+    if (limited && !isLive.value) {
       setShowUpgradeModal(true);
     } else {
       await save(true);
@@ -256,19 +264,19 @@ const Details = ({
     return hasEditPermission ? (
       <Link to={`/actions/${id}/edit`} children={children} />
     ) : (
-        <AccessWarning
-          position="left"
-          message="edit actions"
-          children={children}
-        />
-      );
+      <AccessWarning
+        position="left"
+        message="edit actions"
+        children={children}
+      />
+    );
   };
 
   const confirmDeleteDialog = () => {
     deleteAction(id);
   };
 
-  const selectedConnection = get(steps, 'channel.value.key')
+  const selectedConnection = get(steps, 'channel.value.key');
 
   let stepFour = (
     <PreviewStatus
@@ -282,42 +290,51 @@ const Details = ({
       premiumChannel={channelLimited}
       stepData={steps}
       stepProgress={stepProgress}
-      action={action ? action.alert : {}} />)
+      action={action ? action.alert : {}}
+    />
+  );
 
-  const scopes = get(connections, `${selectedConnection}.scopes`, [])
-  if (selectedConnection === 'hubspot' && get(steps, 'action.value.detail.key') === 'timeline_event' && !scopes.includes('timeline')) {
-    stepFour = <Authenticate
-      done={true}
-      isEdit={true}
-      stepNumber={4}
-      connection="Hubspot"
-      connectionKey={selectedConnection}
-      requiredScope="timeline"
-      actionToSave={{
-        alert: {
-          ...normalizeDefault({
-            id: id,
-            isNewAction,
-            live: false,
-            title: actionTitle.value,
-          }),
-          ...normalizeTrigger(steps.trigger.value),
-          ...normalizeFrequency(steps.action.value),
-          ...normalizeTraits({
-            scope:
-              trigger[trigger.key].scope.value ||
-              trigger[trigger.key].scope ||
-              action.alert.scope,
-            traits: steps.traits.value,
-          }),
-        },
-        target: {
-          ...normalizeConnection(
-            steps.channel.value,
-            steps.action.value.detail
-          ),
-        },
-      }} />
+  const scopes = get(connections, `${selectedConnection}.scopes`, []);
+  if (
+    selectedConnection === 'hubspot' &&
+    get(steps, 'action.value.detail.key') === 'timeline_event' &&
+    !scopes.includes('timeline')
+  ) {
+    stepFour = (
+      <Authenticate
+        done={true}
+        isEdit={true}
+        stepNumber={4}
+        connection="Hubspot"
+        connectionKey={selectedConnection}
+        requiredScope="timeline"
+        actionToSave={{
+          alert: {
+            ...normalizeDefault({
+              id: id,
+              isNewAction,
+              live: false,
+              title: actionTitle.value,
+            }),
+            ...normalizeTrigger(steps.trigger.value),
+            ...normalizeFrequency(steps.action.value),
+            ...normalizeTraits({
+              scope:
+                trigger[trigger.key].scope.value ||
+                trigger[trigger.key].scope ||
+                action.alert.scope,
+              traits: steps.traits.value,
+            }),
+          },
+          target: {
+            ...normalizeConnection(
+              steps.channel.value,
+              steps.action.value.detail
+            ),
+          },
+        }}
+      />
+    );
   }
 
   return (
@@ -386,8 +403,11 @@ const Details = ({
                 selectedConnection={selectedConnection}
                 stepData={steps.action}
                 stepProgress={stepProgress.action}
-                scopes={get(action, 'target.connection_authorization_scopes', [])}
-
+                scopes={get(
+                  action,
+                  'target.connection_authorization_scopes',
+                  []
+                )}
               />
               {stepFour}
             </>
@@ -427,8 +447,8 @@ const LiveButton = ({ disabled, isLive, onClick }) => {
   return disabled ? (
     <AccessWarning message="set actions live" children={children} />
   ) : (
-      children
-    );
+    children
+  );
 };
 
 const DeleteButton = ({ disabled = false }) =>
@@ -437,8 +457,8 @@ const DeleteButton = ({ disabled = false }) =>
       <span className="text-gray-400">Delete</span>
     </AccessWarning>
   ) : (
-      'Delete'
-    );
+    'Delete'
+  );
 
 const normalizeFrequency = ({ key = 'realtime' }) => {
   const _frequency = {

@@ -50,10 +50,11 @@ class AccountLimit < ApplicationRecord
   #
   # Return Boolean
   def limited?(limit)
+
     return !self[limit] if self.class.columns_hash[limit.to_s].type == :boolean
 
     limit_count = {
-      actions: -> { product.alerts.count },
+      actions: -> { product.alerts.live.count },
       mtu: -> { product.query { |query| query.misc.count_all_users_within_lookback(lookback: 30) / 100 } },
       scores: -> { product.scores.count },
       seats: -> { account.users.count },
