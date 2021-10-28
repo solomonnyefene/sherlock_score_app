@@ -143,6 +143,9 @@ module Providers
     def accounts_by_group_id(group_id)
       query("SELECT Id FROM Account WHERE AccountNumber = '#{group_id}'")
     end
+    def accounts_by_custom_attribute(group_id, attribute_name)
+      query("SELECT Id FROM Account WHERE #{attribute_name} = '#{group_id}'")
+    end
 
     private
 

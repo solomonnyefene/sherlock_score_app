@@ -4,6 +4,7 @@ module Connections
     include Enrichment
 
     DEFAULT_LEVEL = :info
+    UNIFY_PRODUCT_ID = 1200
 
     sidekiq_options queue: 'background'
 
@@ -13,7 +14,11 @@ module Connections
       @params = params.symbolize_keys
 
       logfmt(msg: 'Fetching accounts by group ID from Salesforce…')
-      response = salesforce.accounts_by_group_id(tracking_id)
+      if product_id.to_i == UNIFY_PRODUCT_ID
+        response = salesforce.accounts_by_custom_attribute(tracking_id, "Organisation_Id__c")
+      else
+        response = salesforce.accounts_by_group_id(tracking_id)
+      end
 
       if !response.success?
 
@@ -73,6 +78,10 @@ module Connections
 
     def tracking_id
       @tracking_id ||= @params[:tracking_id]
+    end
+
+    def product_id
+      @product_id ||= @params[:product_id]
     end
 
     def connection_authorization

@@ -67,7 +67,8 @@ module Connections
     def update_params_for(record)
       record.merge(
         connection_authorization_id: @connection_authorization.id,
-        score_name: @score.name
+        score_name: @score.name,
+        product_id: @score.product_id
       )
     end
 
