@@ -68,7 +68,8 @@ module Connections
       record.merge(
         connection_authorization_id: @connection_authorization.id,
         score_name: @score.name,
-        product_id: @score.product_id
+        product_id: @score.product_id, 
+        score_id: @score.id
       )
     end
 
