@@ -33,6 +33,7 @@ module Connections
       # We need to create the necessary Salesforce fields
       api.create_fields(fields) do |response|
         unless response.success?
+          Logging::ApiLogger.log(channel: 'SalesforceFanoutWorker', direction: 'up', payload: response.body.to_s, response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:@score.id)
           raise "Failed to sync Salesforce fields for ##{
                   @connection_authorization.id
                 }: #{response.body.to_json}"

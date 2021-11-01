@@ -16,7 +16,7 @@ module Connections
         "Sherlock_#{score_name}_Frequency" => subject['frequency'].to_i,
         "Sherlock_#{score_name}_ActiveUsers" => subject['active_users'].to_i,
         "Sherlock_#{score_name}_TotalUsers" => subject['total_users'].to_i,
-        "Sherlock_#{score_name}_ActiveUserPercentage" => percentage(subject['active_user_percentage'])
+        # "Sherlock_#{score_name}_ActiveUserPercentage" => percentage(subject['active_user_percentage'])
 
       }
     end
@@ -34,7 +34,7 @@ module Connections
         "Sherlock_#{score_name}_Frequency" => Float,
         "Sherlock_#{score_name}_ActiveUsers" => Float,
         "Sherlock_#{score_name}_TotalUsers" => Float,
-        "Sherlock_#{score_name}_ActiveUserPercentage" => Float
+        # "Sherlock_#{score_name}_ActiveUserPercentage" => Float
       }
     end
 
