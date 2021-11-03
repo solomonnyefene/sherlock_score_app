@@ -106,12 +106,12 @@ module Connections
           end
 
           updates_per_job = UPDATES_PER_WORKER[integration]
-          enqueue_high_volume_jobs(worker, updates_per_job)
+          enqueue_high_volume_jobs(params, worker, updates_per_job)
         end
       end
     end
 
-    def enqueue_high_volume_jobs(worker, updates_per_job)
+    def enqueue_high_volume_jobs(params, worker, updates_per_job)
       log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
       user_counter = 0
       params['users']&.each_slice(updates_per_job) do |users|
