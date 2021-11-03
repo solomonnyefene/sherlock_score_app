@@ -112,7 +112,7 @@ module Connections
     end
 
     def enqueue_high_volume_jobs(worker, updates_per_job)
-      log("enqueue_high_volume_jobs score_id=#{score_id}", :info)
+      log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
       user_counter = 0
       params['users']&.each_slice(updates_per_job) do |users|
         log("enqueue_high_volume_jobs score_id=#{score_id} users synced #{user_counter+=1}", :info)
