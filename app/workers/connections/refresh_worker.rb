@@ -112,7 +112,10 @@ module Connections
     end
 
     def enqueue_high_volume_jobs(worker, updates_per_job)
+      log("enqueue_high_volume_jobs score_id=#{score_id}", :info)
+      user_counter = 0
       params['users']&.each_slice(updates_per_job) do |users|
+        log("enqueue_high_volume_jobs score_id=#{score_id} users synced #{user_counter+=1}", :info)
         #
         # Enqueue 1 new job per updates_per_job users at a time. No groups.
         #
@@ -123,7 +126,9 @@ module Connections
         worker.perform_async(users_params)
       end
 
+      group_counter = 0
       params['groups']&.each_slice(num_updates) do |groups|
+        log("enqueue_high_volume_jobs score_id=#{score_id} groups synced #{group_counter+=1}", :info)
         #
         # Enqueue 1 new job per num_updates groups at a time. No users.
         #
