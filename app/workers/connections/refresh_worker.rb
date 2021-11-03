@@ -113,24 +113,22 @@ module Connections
 
     def enqueue_high_volume_jobs(params, worker, updates_per_job)
       log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
-      user_counter = 0
-      params['users']&.each_slice(updates_per_job) do |users|
-        log("enqueue_high_volume_jobs score_id=#{score_id} users synced #{user_counter+=1}", :info)
-        #
-        # Enqueue 1 new job per updates_per_job users at a time. No groups.
-        #
-        users_params = params.dup.tap do |param|
-          param['users']  = users
-          param['groups'] = []
-        end
-        worker.perform_async(users_params)
-      end
+      # params['users']&.each_slice(updates_per_job) do |users|
+      #   #
+      #   # Enqueue 1 new job per updates_per_job users at a time. No groups.
+      #   #
+      #   users_params = params.dup.tap do |param|
+      #     param['users']  = users
+      #     param['groups'] = []
+      #   end
+      #   worker.perform_async(users_params)
+      # end
 
       group_counter = 0
-      params['groups']&.each_slice(num_updates) do |groups|
+      params['groups']&.each_slice(updates_per_job) do |groups|
         log("enqueue_high_volume_jobs score_id=#{score_id} groups synced #{group_counter+=1}", :info)
         #
-        # Enqueue 1 new job per num_updates groups at a time. No users.
+        # Enqueue 1 new job per updates_per_job groups at a time. No users.
         #
         groups_params = params.dup.tap do |param|
           param['groups'] = groups
