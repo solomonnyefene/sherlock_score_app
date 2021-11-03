@@ -331,6 +331,7 @@ module Connections
 
       def dedupe_by_email(users)
         deduped_users = []
+        copper_cache = Hash.new(0)
         users.each do |user|
           email = user['email']
           copper_cache[email] += 1
@@ -339,10 +340,6 @@ module Connections
           end
         end
         deduped_users
-      end
-
-      def copper_cache
-        @copper_cache ||= Hash.new(0)
       end
 
       def enriched_groups
