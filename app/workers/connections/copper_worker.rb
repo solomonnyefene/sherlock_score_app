@@ -45,11 +45,6 @@ module Connections
     })
 
     def perform(result)
-      # 2021-09-23
-      # Temporarily disabling the Sherlock to Copper sync due to
-      # critical performance issues with the Copper API
-      return
-
       self.result = result
       self.mapper = Providers::TraitMapper.traits_for_score(score_name, prefix: true)
       create_client

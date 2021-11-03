@@ -63,15 +63,10 @@ module Connections
 
     def perform(params)
       params.symbolize_keys!
+      self.params = params
       self.full = params[:full] || false
       self.integrations = params[:integrations] || WORKERS.keys
       self.score_id = params[:score_id]
-
-      # 2021-09-23
-      # Temporarily disabling the Sherlock to Copper sync due to
-      # critical performance issues with the Copper API
-      copper_internal_scores = [650, 714, 715]
-      return if score_id.in?(copper_internal_scores)
 
       unless authorized?
         log("Unauthorized run. score_id=#{score_id} subscription=#{subscription&.id} is_in_good_standing=#{subscription&.in_good_standing?}")
@@ -94,7 +89,6 @@ module Connections
             log("Delivery is aready scheduled. Skipping. score_id=#{score_id} integration=#{integration}")
             next
           end
-
           log("Delivering to downstream worker score_id=#{score_id} integration=#{integration} worker=#{worker} deliver_at=#{deliver_at}", :info)
 
           params = enrich_params_for(connection)
@@ -107,42 +101,43 @@ module Connections
             next
           end
 
-          # 2021-09-23
-          # Temporarily disabling the Sherlock to Copper sync due to
-          # critical performance issues with the Copper API
-          next if worker == WORKERS[:copper]
-
-          num_updates = UPDATES_PER_WORKER[integration]
-
-          params['users']&.each_slice(num_updates) do |users|
-            #
-            # Enqueue 1 new job per num_updates users at a time. No groups.
-            #
-            sliced_params = params.dup.tap do |param|
-              param['users']  = users
-              param['groups'] = []
-            end
-            worker.perform_async(sliced_params)
+          if worker == WORKERS[:copper]
+            params['users'] = dedupe_by_email(params['users'])
           end
 
-          params['groups']&.each_slice(num_updates) do |groups|
-            #
-            # Enqueue 1 new job per num_updates groups at a time. No users.
-            #
-            sliced_params = params.dup.tap do |param|
-              param['groups'] = groups
-              param['users']  = []
-            end
-
-            worker.perform_async(sliced_params)
-          end
+          updates_per_job = UPDATES_PER_WORKER[integration]
+          enqueue_high_volume_jobs(worker, updates_per_job)
         end
+      end
+    end
+
+    def enqueue_high_volume_jobs(worker, updates_per_job)
+      params['users']&.each_slice(updates_per_job) do |users|
+        #
+        # Enqueue 1 new job per updates_per_job users at a time. No groups.
+        #
+        users_params = params.dup.tap do |param|
+          param['users']  = users
+          param['groups'] = []
+        end
+        worker.perform_async(users_params)
+      end
+
+      params['groups']&.each_slice(num_updates) do |groups|
+        #
+        # Enqueue 1 new job per num_updates groups at a time. No users.
+        #
+        groups_params = params.dup.tap do |param|
+          param['groups'] = groups
+          param['users']  = []
+        end
+        worker.perform_async(groups_params)
       end
     end
 
     private
 
-    attr_accessor :integrations, :full, :score_id
+    attr_accessor :integrations, :full, :score_id, :params
 
     def changes_only
       !full
@@ -327,6 +322,22 @@ module Connections
         users.map do |user|
           user.merge('frequency' => user['frequency'].split('/')[0])
         end
+      end
+
+      def dedupe_by_email(users)
+        deduped_users = []
+        users.each do |user|
+          email = user['email']
+          copper_cache[email] += 1
+          if copper_cache[email] < 2
+            deduped_users << user
+          end
+        end
+        deduped_users
+      end
+
+      def copper_cache
+        @copper_cache ||= Hash.new(0)
       end
 
       def enriched_groups
