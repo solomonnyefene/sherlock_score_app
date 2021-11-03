@@ -335,8 +335,10 @@ module Connections
         users.each do |user|
           email = user['email']
           copper_cache[email] += 1
+          log("dedupe_by_email email=#{email} count=#{copper_cache[email]}", :info)
           if copper_cache[email] < 2
             deduped_users << user
+            log("dedupe_by_email deduped_users=#{deduped_users.count}", :info)
           end
         end
         deduped_users
