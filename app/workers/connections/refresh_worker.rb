@@ -114,6 +114,7 @@ module Connections
     def enqueue_high_volume_jobs(params, worker, updates_per_job)
       log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
       params['users']&.each_slice(updates_per_job) do |users|
+        next if worker == CopperWorker && previously_enqueued_this_period(users.first, 'user')
         #
         # Enqueue 1 new job per updates_per_job users at a time. No groups.
         #
@@ -126,6 +127,7 @@ module Connections
 
       group_counter = 0
       params['groups']&.each_slice(updates_per_job) do |groups|
+        next if worker == CopperWorker && previously_enqueued_this_period(groups.first, 'group')
         #
         # Enqueue 1 new job per updates_per_job groups at a time. No users.
         #
@@ -326,6 +328,37 @@ module Connections
         end
       end
 
+      # Papertrail logs show that the CopperWorker is running 6 to 8 times per 24 hours.
+      # The cause is likely multiple lambda functions are triggering these refreshes. The
+      # real fix is to rationalize the timing of those functions. However since those
+      # lambdas serve additional integrations beyond Copper, for the interim we will
+      # simply check if the Copper sync has already run within the desired period.
+      #
+      # If the job previously ran, skip the update. If not, run the job and update cache
+      # with the current timestamp.
+      #
+      # We are performing this check at the user/group level (rather than the job level)
+      # in the even the job crashes mid-cycle and gets retried by Sidekiq (i.e, in the
+      # event that some users were updated in Copper while others were not).
+      #
+      def previously_enqueued_this_period(entity, entity_type)
+        cache_key = "#{entity_type}:#{entity['id']}"
+        last_sync = Time.at(Rails.cache.read(cache_key).to_i)
+        now       = Time.now
+
+        if now - last_sync > 10.hours
+          Rails.cache.write(cache_key, now, expires_in: 1.day)
+          false   # not enqueued this period
+        else
+          true    # already enqueued
+        end
+      end
+
+      # For the Copper 2928 sync. In Sherlock, there can be multiple users
+      # associated with a single email address. However in Copper 2928 the
+      # email address is a unique ID and there is currently no way to track
+      # this one-to-many relationship in the custom fields.
+      #
       def dedupe_by_email(users)
         deduped_users = []
         copper_cache = Hash.new(0)
