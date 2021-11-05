@@ -12,8 +12,21 @@ import { inject } from 'mobx-react';
 // Returns React.Node
 export const SherlockSettingsAccount = ({ scoresStore, ...props }) => {
   const handleSave = () => {
+    console.log('SAVING>>>>');
     const { currentScore } = scoresStore;
     currentScore.load();
+    window.Score.scores;
+    var default_score = window.Score.scores.find(
+      (element) => element.default == true
+    );
+    if (default_score) {
+      props.history.push(`/scores/${default_score.id}/dashboard`);
+    }
+    {
+      props.history.push(`/scores/${scores[0].id}/dashboard`);
+    }
+
+    // location.reload();
   };
   const product = new Product(React.useContext(ProductContext));
 
