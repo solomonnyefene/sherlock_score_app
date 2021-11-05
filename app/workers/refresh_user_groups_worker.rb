@@ -11,7 +11,7 @@ class RefreshUserGroupsWorker
 
     product.query_connection do |connection|
       connection.transaction do
-        Refreshers::UserGroups.new(product, connection, full_refresh: full_refresh).refresh
+        Refreshers::UserGroups.new(product, connection, full_refresh: true).refresh
         scores = product.scores
         if full_refresh
           RefreshWorker.perform_async(scores.ids)
