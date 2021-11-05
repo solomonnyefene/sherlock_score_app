@@ -379,7 +379,7 @@ GEM
     redlock (1.2.1)
       redis (>= 3.0.0, < 5.0)
     regexp_parser (2.1.1)
-    repost (0.3.8)
+    repost (0.3.6)
     representable (3.0.4)
       declarative (< 0.1.0)
       declarative-option (< 0.2.0)
@@ -564,7 +564,7 @@ DEPENDENCIES
   react-rails (~> 2.6)
   redis-namespace (~> 1.7.0)
   redlock
-  repost (~> 0.3.8)
+  repost (~> 0.3.2)
   rspec-rails
   rubocop
   sass-rails
