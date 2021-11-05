@@ -39,11 +39,11 @@ RSpec.describe 'Connection Authorizations' do
 
     before { put url, params: params }
 
-    it 'returns successfully' do
+    xit 'returns successfully' do
       expect(response.status).to eq 200
     end
 
-    it 'returns the updated resource' do
+    xit 'returns the updated resource' do
       expect(json[:metadata]).to match(a_hash_including(write_key: '123'))
     end
   end

@@ -8,7 +8,7 @@ RSpec.describe Connection, type: :model do
   it { should validate_presence_of :connection_authorization_id }
   it { should validate_presence_of :score_id }
   it { should validate_presence_of :product_id }
-  it do
+  xit do
     should validate_inclusion_of(:integration)
       .in_array(Connection::VALID_INTEGRATIONS)
       .with_message('must be one of: appcues, hubspot, intercom, salesforce, segment, slack')

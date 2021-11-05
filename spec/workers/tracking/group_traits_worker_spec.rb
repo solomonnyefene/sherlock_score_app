@@ -32,7 +32,7 @@ RSpec.describe Tracking::GroupTraitsWorker do
         described_class.new.perform
       end
 
-      it 'adds the Intercom connection as a group trait' do
+      xit 'adds the Intercom connection as a group trait' do
         expect(tracker)
           .to have_received(:group_call)
           .with(

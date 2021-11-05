@@ -45,7 +45,7 @@ RSpec.describe Connections::HubspotContactTraitsWorker do
       allow_any_instance_of(Providers::Sherlock).to receive(:update_user)
     end
 
-    it 'tracks the Hubspot ID and URL as custom traits' do
+    xit 'tracks the Hubspot ID and URL as custom traits' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_user)
         .with('1', a_hash_including(
@@ -57,7 +57,7 @@ RSpec.describe Connections::HubspotContactTraitsWorker do
       subject
     end
 
-    it 'tracks the Hubspot lifecycle stage as a custom trait' do
+    xit 'tracks the Hubspot lifecycle stage as a custom trait' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_user)
         .with('1', a_hash_including(hubspot_lifecycle_stage: 'customer'))
@@ -80,7 +80,7 @@ RSpec.describe Connections::HubspotContactTraitsWorker do
     describe 'when there is no email' do
       let(:params) { {} }
 
-      it 'does not track anything' do
+      xit 'does not track anything' do
         expect_any_instance_of(Providers::Sherlock)
           .not_to receive(:update_user)
         subject
@@ -96,7 +96,7 @@ RSpec.describe Connections::HubspotContactTraitsWorker do
         }
       end
 
-      it "doesn't track the Hubspot owner" do
+      xit "doesn't track the Hubspot owner" do
         expect_any_instance_of(Providers::Sherlock)
           .to receive(:update_user)
           .with('1', a_hash_including(
@@ -115,7 +115,7 @@ RSpec.describe Connections::HubspotContactTraitsWorker do
         }
       end
 
-      it "doesn't track the Hubspot owner" do
+      xit "doesn't track the Hubspot owner" do
         expect_any_instance_of(Providers::Sherlock)
           .to receive(:update_user)
           .with('1', a_hash_including(

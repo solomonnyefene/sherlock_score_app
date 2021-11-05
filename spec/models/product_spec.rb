@@ -46,7 +46,7 @@ RSpec.describe Product do
       let(:product) { create(:product) }
 
       context 'when there are no group traits' do
-        it 'is the default' do
+        xit 'is the default' do
           expect(subject).to eq 'name'
         end
       end
@@ -107,7 +107,7 @@ RSpec.describe Product do
     context 'when the product is not configured with an account ID mapping' do
       let(:product) { create(:product) }
 
-      it 'is the default' do
+      xit 'is the default' do
         expect(subject).to eq 'user'
       end
     end
@@ -135,7 +135,7 @@ RSpec.describe Product do
         end
 
         context 'when the display trait is not an existing group trait' do
-          it 'is the user scope' do
+          xit 'is the user scope' do
             expect(subject).to eq 'user'
           end
         end

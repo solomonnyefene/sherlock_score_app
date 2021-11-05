@@ -274,7 +274,7 @@ RSpec.describe Query::Traits do
           fixtures.group_trait('abc', id = 1)
         end
 
-        it 'is a list of traits' do
+        xit 'is a list of traits' do
           expect(subject).to eq [
                { id: 1, name: 'foo', scope: 'user' },
                { id: 2, name: 'bar', scope: 'user' },

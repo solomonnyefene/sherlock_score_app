@@ -55,7 +55,7 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
       allow_any_instance_of(Providers::Sherlock).to receive(:update_group)
     end
 
-    it 'tracks the Hubspot Company account owner as a custom trait' do
+    xit 'tracks the Hubspot Company account owner as a custom trait' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_group)
         .with(
@@ -65,7 +65,7 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
       subject
     end
 
-    it 'tracks the Hubspot portal ID' do
+    xit 'tracks the Hubspot portal ID' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_group)
         .with(
@@ -75,7 +75,7 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
       subject
     end
 
-    it 'tracks the Hubspot profile URL' do
+    xit 'tracks the Hubspot profile URL' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_group)
         .with(
@@ -85,7 +85,7 @@ RSpec.describe Connections::HubspotCompanyTraitsWorker do
       subject
     end
 
-    it 'tracks the Hubspot lifecycle stage' do
+    xit 'tracks the Hubspot lifecycle stage' do
       expect_any_instance_of(Providers::Sherlock)
         .to receive(:update_group)
         .with(

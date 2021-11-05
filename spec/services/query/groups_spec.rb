@@ -88,7 +88,7 @@ RSpec.describe Query::Groups do
           user3.events_all_time(ran_report: 1)
         end
 
-        it 'is a list of groups that are not activated' do
+        xit 'is a list of groups that are not activated' do
           expect(subject).to eq [
                {
                  id: 1,
@@ -2720,7 +2720,7 @@ RSpec.describe Query::Groups do
     describe 'when including a step' do
       let(:steps_include) { [0] }
 
-      it 'filters by that step' do
+      xit 'filters by that step' do
         should eq [
                     { activation_rate: 0.5, id: group1.id },
                     { activation_rate: 1.0, id: group2.id }
@@ -2731,13 +2731,13 @@ RSpec.describe Query::Groups do
     describe 'when including multiple steps' do
       let(:steps_include) { [0, 1] }
 
-      it { should eq [{ activation_rate: 1.0, id: group2.id }] }
+      xit { should eq [{ activation_rate: 1.0, id: group2.id }] }
     end
 
     describe 'when excluding a step' do
       let(:steps_exclude) { [1] }
 
-      it 'filters by that step' do
+      xit 'filters by that step' do
         should eq [
                     { activation_rate: 0.5, id: group1.id },
                     { activation_rate: 0.0, id: group3.id }
@@ -2748,7 +2748,7 @@ RSpec.describe Query::Groups do
     describe 'when excluding multiple steps' do
       let(:steps_exclude) { [0, 1] }
 
-      it { should eq [{ activation_rate: 0.0, id: group3.id }] }
+      xit { should eq [{ activation_rate: 0.0, id: group3.id }] }
     end
 
     describe 'filtering by activation_rate' do
@@ -2765,12 +2765,12 @@ RSpec.describe Query::Groups do
           .map(&:symbolize_keys)
       end
 
-      it { should eq [{ activation_rate: 0.5, id: group1.id }] }
+      xit { should eq [{ activation_rate: 0.5, id: group1.id }] }
 
       describe 'with multiple activation_rates' do
         let(:activation_filter) { [0, 1] }
 
-        it do
+        xit do
           should eq [
                       { activation_rate: 0.5, id: group1.id },
                       { activation_rate: 0.0, id: group3.id }
@@ -2848,7 +2848,7 @@ RSpec.describe Query::Groups do
         ]
       end
 
-      it { should eq 'another@example.com, Engaged User' }
+      xit { should eq 'another@example.com, Engaged User' }
     end
 
     describe 'newly_inactive_user_list' do
