@@ -196,6 +196,7 @@ class Edit extends Component {
     const {
       account,
       checkPermission,
+      checkScorePermission,
       hasAcl,
       score,
       openActivationTab,
@@ -203,7 +204,11 @@ class Edit extends Component {
     } = this.props;
 
     const hasPermissions = checkPermission('score:permissions');
-    const showMenu = hasPermissions && hasAcl;
+    const [hasViewProfile, hasViewEditProfile] = checkScorePermission(score, [
+      'view_profile',
+      'view_edit_profile',
+    ]);
+    const showMenu = hasViewEditProfile && hasAcl;
     const activeIndex = this.getActiveIndex(openActivationTab);
 
     const tabs = [
@@ -235,7 +240,7 @@ class Edit extends Component {
       showMenu && {
         key: 'permissions',
         name: 'Permissions',
-        render: () => <ScorePermissions account={account} />,
+        render: () => <ScorePermissions account={account} score={score} />,
         side: 'right',
       },
       {

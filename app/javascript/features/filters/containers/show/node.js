@@ -8,7 +8,7 @@ import { deepCamelizeKeys } from 'util/object';
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 import Filter from 'features/filters/stores/models/filter';
 import Dialog from 'components/dialog';
-
+import { withUseRole } from '../../../../lib/hooks/useRole';
 const CONFIRMATION = 'Are you sure you want to remove this condition?';
 
 @observer
@@ -23,20 +23,20 @@ class NodeContainer extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
-      )
+      ),
     }).isRequired,
-    onUpdate: PropTypes.func
+    onUpdate: PropTypes.func,
   };
 
   static defaultProps = {
     scope: DEFAULT_SCOPE,
-    onUpdate: noop
+    onUpdate: noop,
   };
 
   state = {
-    hasConfirmationToRemove: false
+    hasConfirmationToRemove: false,
   };
 
   _onRemove = () => {
@@ -53,7 +53,7 @@ class NodeContainer extends Component {
     }
   };
 
-  _onSave = clone => {
+  _onSave = (clone) => {
     const { node, onUpdate } = this.props;
 
     node.update(deepCamelizeKeys(clone.toObject));
@@ -61,9 +61,14 @@ class NodeContainer extends Component {
   };
 
   render() {
-    const { editable, node, options, scope } = this.props;
+    const { editable, node, options, scope, checkPermission } = this.props;
     const { hasConfirmationToRemove } = this.state;
     const hasDate = node.filter.requiresDateRange;
+    const [
+      hasEditPermission,
+      hasDeletePermission,
+      hasCreatePermission,
+    ] = checkPermission(['score:edit', 'score:delete', 'score:create']);
     const text = <Humanize type="operand" value={node} scope={scope} />;
     const dateRangeText = hasDate ? (
       <Humanize type="period" value={node.filter.dateRange} />
@@ -86,12 +91,12 @@ class NodeContainer extends Component {
           }}
         />
         <Node
-          editable={editable}
+          editable={hasEditPermission}
           node={node}
           clone={clone}
           text={text}
           dateRangeText={dateRangeText}
-          onRemove={e => {
+          onRemove={(e) => {
             this.setState({ hasConfirmationToRemove: true });
           }}
           onSave={this._onSave}
@@ -105,4 +110,4 @@ class NodeContainer extends Component {
   }
 }
 
-export default NodeContainer;
+export default withUseRole(NodeContainer);

@@ -11,6 +11,9 @@ class Score < ApplicationRecord
   has_many :default_scores, dependent: :destroy
   has_many :segments, dependent: :destroy
 
+  has_many :score_user_permissions
+  has_many :users, through: :score_user_permissions
+
   delegate :account, to: :product
 
   validate :account_limit?, on: :create

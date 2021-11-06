@@ -10,7 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+
 ActiveRecord::Schema.define(version: 2021_10_11_131623) do
+
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -134,6 +136,7 @@ ActiveRecord::Schema.define(version: 2021_10_11_131623) do
     t.datetime "updated_at", precision: 6, null: false
     t.text "response"
   end
+
 
   create_table "audits", charset: "latin1", force: :cascade do |t|
     t.integer "auditable_id"

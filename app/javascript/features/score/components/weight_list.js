@@ -8,6 +8,7 @@ import Lookback from 'features/score/containers/lookback';
 import WeightItem from 'features/score/components/weight_item';
 
 import styles from './weight_list.module.scss';
+import { withUseRole } from '../../../lib/hooks/useRole';
 
 const EMPTY_HEADLINE = 'Which are the important events in your product?';
 const EMPTY_DESCRIPTION =
@@ -18,11 +19,17 @@ class WeightList extends Component {
   static propTypes = {
     score: MobxTypes.observableObject.isRequired,
     eventWeights: PropTypes.array.isRequired,
-    onChange: PropTypes.func.isRequired
+    onChange: PropTypes.func.isRequired,
+    disabled: PropTypes.bool.isRequired,
   };
 
   render() {
-    const { score, onChange, eventWeights } = this.props;
+    const { score, onChange, eventWeights, checkPermission } = this.props;
+    const [hasEditScore, hasDeleteScore, hasCreateScore] = checkPermission([
+      'score:edit',
+      'score:delete',
+      'score:create',
+    ]);
 
     const columnContainer = classnames(styles.container, styles.column);
 
@@ -47,9 +54,10 @@ class WeightList extends Component {
           />
         </div>
         <ul className={styles.list}>
-          {eventWeights.map(pair => (
+          {eventWeights.map((pair) => (
             <li key={pair.eventId} className={styles.item}>
               <WeightItem
+                disabled={this.props.disabled}
                 eventId={pair.eventId}
                 eventName={pair.eventName}
                 weight={pair.weight}
@@ -63,4 +71,4 @@ class WeightList extends Component {
   }
 }
 
-export default WeightList;
+export default withUseRole(WeightList);

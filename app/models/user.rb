@@ -11,12 +11,12 @@ class User < ApplicationRecord
          :validatable
 
   has_many :access_grants,
-           class_name: 'Doorkeeper::AccessGrant',
+           class_name: "Doorkeeper::AccessGrant",
            foreign_key: :resource_owner_id,
            dependent: :delete_all
 
   has_many :access_tokens,
-           class_name: 'Doorkeeper::AccessToken',
+           class_name: "Doorkeeper::AccessToken",
            foreign_key: :resource_owner_id,
            dependent: :delete_all
 
@@ -24,6 +24,7 @@ class User < ApplicationRecord
   has_many :accounts, through: :accounts_users
   has_many :connection_authorizations, dependent: :destroy
   has_many :products, through: :accounts
+  delegate :user_permissions, to: :accounts_users
 
   has_one :default_score, dependent: :destroy
   has_one :email_signature, dependent: :destroy
@@ -31,6 +32,8 @@ class User < ApplicationRecord
   validates :email, presence: true
 
   after_invitation_accepted :increment_subscription
+  belongs_to :user_role
+  has_many :score_permissions, class_name: "ScoreUserPermission"
 
   def self.from_omniauth(auth)
     where(email: auth.info.email).first_or_create do |user|
@@ -59,6 +62,22 @@ class User < ApplicationRecord
   def self.owner_of_account(account_id)
     AccountsUser.find_by(accounts_users: { account_id: account_id, role: :owner })&.user
   end
+  
+  def permissions(account)
+    self.accounts_users.where(account: account).first&.user_permissions || []
+  end
+
+  def as_json(options={})
+    super.merge(score_permissions: self.score_permissions)
+  end
+
+  def score_permissions_hash
+    score_hash = Hash.new
+    self.score_permissions.each do |score_permission|
+      score_hash[score_permission.score_id] =  score_permission
+    end
+  return score_hash
+  end
 
   private
 
@@ -67,12 +86,13 @@ class User < ApplicationRecord
     seat_subscription = account
       .subscription
       .subscription_items
-      .where('stripe_plan_id LIKE ?', '%seats%')
+      .where("stripe_plan_id LIKE ?", "%seats%")
       .last
     return unless seat_subscription
     Stripe::SubscriptionItem.update(
       seat_subscription.stripe_id,
-      quantity: account.users.where(invitation_token: nil).count
+      quantity: account.users.where(invitation_token: nil).count,
     )
   end
+  
 end

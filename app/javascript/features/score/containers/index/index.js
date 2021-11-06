@@ -7,11 +7,13 @@ import Container from './components/container';
 import { GROUP } from './constants';
 import api from 'api';
 import to from 'util/to';
+import { useRole } from '../../../../lib/hooks/useRole';
 
 export default () => {
   const [$scope, setScope] = React.useState(GROUP);
   const [$scores, setScores] = React.useState(window.Score.scores);
   const [$loading, setLoading] = React.useState(true);
+  const { checkScorePermission } = useRole();
 
   React.useEffect(() => {
     const doFetch = async () => {
@@ -21,8 +23,15 @@ export default () => {
 
       if (err) {
       }
+      var scores = data.filter((opt) => {
+        var [view_profile, view_edit_profile] = checkScorePermission(opt.id, [
+          'view_profile',
+          'view_edit_profile',
+        ]);
+        return view_profile || view_edit_profile;
+      });
 
-      setScores(() => data);
+      setScores(() => scores);
       setLoading(() => false);
     };
 

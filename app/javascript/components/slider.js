@@ -11,14 +11,15 @@ class Slider extends Component {
     max: PropTypes.number,
     step: PropTypes.number,
     trackLabels: PropTypes.array,
+    disabled: PropTypes.bool,
     value: PropTypes.number,
     onChange: PropTypes.func,
-    afterUpdate: PropTypes.func
+    afterUpdate: PropTypes.func,
   };
 
   static defaultProps = {
     onChange: noop,
-    afterUpdate: noop
+    afterUpdate: noop,
   };
 
   constructor({ value }) {
@@ -48,6 +49,7 @@ class Slider extends Component {
         <h3 className={styles.header}>{name}</h3>
         <input
           className={styles.rangeInput}
+          disabled={this.props.disabled}
           type="range"
           onInput={({ target: { value } }) => this._updateValue(value)}
           onBlur={({ target: { value } }) => this._afterUpdated(value)}

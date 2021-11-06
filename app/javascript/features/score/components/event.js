@@ -16,13 +16,13 @@ class Event extends Component {
     name: PropTypes.string.isRequired,
     weighted: PropTypes.bool,
     onClick: PropTypes.func,
-    disabled: PropTypes.bool
+    disabled: PropTypes.bool,
   };
 
   static defaultProps = {
     onClick: noop,
     weighted: false,
-    disabled: false
+    disabled: false,
   };
 
   render() {
@@ -32,7 +32,7 @@ class Event extends Component {
       <li
         className={cx(styles.item, {
           [styles.weighted]: weighted,
-          [styles.disabled]: !weighted && disabled
+          [styles.disabled]: !weighted && disabled,
         })}
         onClick={!weighted && disabled ? noop : onClick}
       >

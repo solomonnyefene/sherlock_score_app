@@ -4,7 +4,7 @@ import React, { Component } from 'react';
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants/index';
 import { noop } from 'lodash';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-
+import { withUseRole } from '../../../../lib/hooks/useRole';
 @observer
 class ListContainer extends Component {
   static propTypes = {
@@ -49,10 +49,16 @@ class ListContainer extends Component {
       operandsLimit,
       options,
       scope,
+      checkPermission,
     } = this.props;
+    const [hasEditScore, hasDeleteScore, hasCreateScore] = checkPermission([
+      'score:edit',
+      'score:delete',
+      'score:create',
+    ]);
     return (
       <List
-        editable={editable}
+        editable={hasEditScore}
         errors={list.errorMessages}
         isNested={list.isNested}
         list={list}
@@ -68,4 +74,4 @@ class ListContainer extends Component {
   }
 }
 
-export default ListContainer;
+export default withUseRole(ListContainer);

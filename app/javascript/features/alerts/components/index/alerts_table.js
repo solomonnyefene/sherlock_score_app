@@ -11,8 +11,9 @@ import Table from 'components/new_table';
 import PageTitle from 'components/page_title';
 import LoadingTable from 'components/loading/table';
 import { IconText, Actions } from 'components/new_table/cells';
+import { withUseRole } from '../../../../lib/hooks/useRole';
 
-const getFrequencyText = type => {
+const getFrequencyText = (type) => {
   switch (type) {
     case 'realtime':
       return 'Real-time';
@@ -29,7 +30,7 @@ class AlertsTable extends React.Component {
     onClickItem: PropTypes.func,
     onClickViewItem: PropTypes.func,
     onClickToggleLive: PropTypes.func,
-    onClickDeleteItem: PropTypes.func
+    onClickDeleteItem: PropTypes.func,
   };
 
   static defaultProps = {
@@ -37,7 +38,7 @@ class AlertsTable extends React.Component {
     onClickItem: noop,
     onClickViewItem: noop,
     onClickToggleLive: noop,
-    onClickDeleteItem: noop
+    onClickDeleteItem: noop,
   };
 
   getColumns = () => {
@@ -45,8 +46,14 @@ class AlertsTable extends React.Component {
       onClickItem,
       onClickViewItem,
       onClickToggleLive,
-      onClickDeleteItem
+      onClickDeleteItem,
+      checkPermission,
     } = this.props;
+    const [
+      hasEditPermission,
+      hasDeletePermission,
+      hasCreatePermission,
+    ] = checkPermission(['alert:edit', 'alert:delete', 'alert:create']);
 
     return [
       {
@@ -55,15 +62,15 @@ class AlertsTable extends React.Component {
         type: 'title',
         width: 400,
         show: true,
-        accessor: row => row.name,
+        accessor: (row) => row.name,
         render: ({ row: { _original } }) => {
           const { id, name, live } = _original;
 
           const badges = [
             {
               text: live ? 'Live' : 'Paused',
-              type: `${live ? '' : 'in'}active`
-            }
+              type: `${live ? '' : 'in'}active`,
+            },
           ];
 
           return (
@@ -74,7 +81,7 @@ class AlertsTable extends React.Component {
               <PageTitle small clickable value={name} badges={badges} />
             </div>
           );
-        }
+        },
       },
       {
         id: 'channel',
@@ -82,14 +89,14 @@ class AlertsTable extends React.Component {
         type: 'icontext',
         width: 200,
         show: true,
-        accessor: row => row.name,
+        accessor: (row) => row.name,
         render: ({ row: { _original } }) => {
           const {
-            channel: { type, label }
+            channel: { type, label },
           } = _original;
 
           return <IconText text={label} icon={getIcon.channel(type)} />;
-        }
+        },
       },
       {
         id: 'trigger',
@@ -97,16 +104,16 @@ class AlertsTable extends React.Component {
         type: 'icontext',
         width: 200,
         show: true,
-        accessor: row => row.trigger.label,
+        accessor: (row) => row.trigger.label,
         render: ({ row: { _original } }) => {
           const {
-            trigger: { type, label }
+            trigger: { type, label },
           } = _original;
 
           return (
             <IconText text={label} icon={<getIcon.Component type={type} />} />
           );
-        }
+        },
       },
       {
         id: 'frequency',
@@ -114,10 +121,10 @@ class AlertsTable extends React.Component {
         type: 'icontext',
         width: 200,
         show: true,
-        accessor: row => row.frequency.label,
+        accessor: (row) => row.frequency.label,
         render: ({ row: { _original } }) => {
           const {
-            frequency: { type }
+            frequency: { type },
           } = _original;
 
           return (
@@ -126,7 +133,7 @@ class AlertsTable extends React.Component {
               icon={<getIcon.Component type={type} />}
             />
           );
-        }
+        },
       },
       {
         id: 'actions',
@@ -135,7 +142,7 @@ class AlertsTable extends React.Component {
         width: '100%',
         show: true,
         sortable: false,
-        accessor: row => row.id,
+        accessor: (row) => row.id,
         render: ({ row: { _original } }) => {
           const { id, live } = _original;
 
@@ -143,23 +150,27 @@ class AlertsTable extends React.Component {
             {
               key: 'act1',
               label: 'View',
-              onPress: () => onClickViewItem(id)
+              onPress: () => onClickViewItem(id),
             },
-            {
+          ];
+          if (hasEditPermission) {
+            actions.push({
               key: 'act2',
               label: live ? 'Pause alert' : 'Set alert live',
-              onPress: () => onClickToggleLive(_original)(id, !live)
-            },
-            {
+              onPress: () => onClickToggleLive(_original)(id, !live),
+            });
+          }
+          if (hasDeletePermission) {
+            actions.push({
               key: 'act3',
               label: 'Delete',
-              onPress: () => onClickDeleteItem(_original)(id)
-            }
-          ];
+              onPress: () => onClickDeleteItem(_original)(id),
+            });
+          }
 
           return <Actions actions={actions} />;
-        }
-      }
+        },
+      },
     ];
   };
 
@@ -198,4 +209,4 @@ class AlertsTable extends React.Component {
   }
 }
 
-export default AlertsTable;
+export default withUseRole(AlertsTable);

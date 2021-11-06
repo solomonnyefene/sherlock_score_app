@@ -5,6 +5,7 @@ import { ExternalLink } from './external_link';
 import { Link } from 'react-router-dom';
 import { groupBy } from 'lodash';
 import { inject } from 'mobx-react';
+import { useRole } from '../lib/hooks/useRole';
 
 export const DestinationCard = ({
   authorization: { connections = [], id },
@@ -12,16 +13,27 @@ export const DestinationCard = ({
   scoreId,
 }) => {
   const clickable = name !== 'sherlock_chrome_extension';
+
   const STATUS = {
     slack: <Synced text="Slack synced" />,
     'google-oauth2': (
       <Synced active={!!id} text={`${!id ? 'Not ' : ''}Connected`} />
     ),
   };
+  const { checkPermission } = useRole();
+  const [
+    hasEditPermission,
+    hasDeletePermission,
+    hasCreatePermission,
+  ] = checkPermission([
+    'connection:update',
+    'connection:delete',
+    'connection:create',
+  ]);
 
   return (
     <WithLink
-      clickable={clickable}
+      clickable={hasEditPermission && clickable}
       connected={Boolean(id)}
       name={name}
       scoreId={scoreId}

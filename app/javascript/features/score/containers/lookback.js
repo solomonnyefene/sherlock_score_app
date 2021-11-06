@@ -6,18 +6,18 @@ import Lookback from 'features/score/components/lookback';
 const LOOKBACKS = [
   { key: 86400000, value: 86400000, name: '1' },
   { key: 604800000, value: 604800000, name: '7' },
-  { key: 2592000000, value: 2592000000, name: '30' }
+  { key: 2592000000, value: 2592000000, name: '30' },
 ];
 
 @observer
 class LookbackContainer extends Component {
   static propTypes = {
     score: MobxTypes.observableObject.isRequired,
-    tooltip: PropTypes.string
+    tooltip: PropTypes.string,
   };
 
   static defaultProps = {
-    tooltip: ''
+    tooltip: '',
   };
 
   _handleChange(lookback) {
@@ -31,10 +31,11 @@ class LookbackContainer extends Component {
 
     return (
       <Lookback
+        score_id={score.id}
         options={LOOKBACKS}
         value={score.config.lookback}
         tooltip={tooltip}
-        onChange={newLookback => this._handleChange(newLookback)}
+        onChange={(newLookback) => this._handleChange(newLookback)}
       />
     );
   }

@@ -106,7 +106,7 @@ class Index extends React.Component {
       default:
         state = 'empty';
     }
-    const limitedAccess = checkPermission('action:create');
+    const limitedAccess = checkPermission('alert:create');
 
     return (
       <>

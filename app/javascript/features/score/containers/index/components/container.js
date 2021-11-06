@@ -12,23 +12,23 @@ export default memo(({ scores, scope, setScope, empty }) => (
       <div className={styles.left}>{`${scores.length} profiles`}</div>
       <div className={styles.right}>
         <GroupButton
-          onClick={value => setScope(value)}
+          onClick={(value) => setScope(value)}
           value={scope}
           buttons={[
             {
               title: 'Account',
-              value: GROUP
+              value: GROUP,
             },
             {
               title: 'Users',
-              value: USERS
-            }
+              value: USERS,
+            },
           ]}
         />
       </div>
     </div>
     <div className={styles.body}>
-      {scores.map(_score => (
+      {scores.map((_score) => (
         <ScoreMetricCard
           score={_score}
           scope={scope}

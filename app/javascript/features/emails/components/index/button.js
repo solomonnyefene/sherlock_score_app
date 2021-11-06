@@ -48,14 +48,12 @@ const button = _css`
   justify-content: center;
   position: relative;
   width: 100px;
-
   span {
     overflow: hidden;
     text-overflow: ellipsis;
     vertical-align: middle;
     white-space: nowrap;
   }
-
   i {
     position: relative;
     transition: all 200ms ease-in-out;

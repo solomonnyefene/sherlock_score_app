@@ -1,12 +1,12 @@
 import api from '../api';
 import Loading from './loading_dots';
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from 'react-query';
 
 const INPUT_FIELDS = [
-  { label: 'No access', value: 'no-access' },
-  { label: 'Can view profile', value: 'view-profile' },
-  { label: 'Can view and edit profile', value: 'view-edit-profile' },
+  { label: 'No access', value: 'no_access' },
+  { label: 'Can view profile', value: 'view_profile' },
+  { label: 'Can view and edit profile', value: 'view_edit_profile' },
 ];
 
 // Public: Display a table with all users emails and their permissions and a table of
@@ -17,18 +17,33 @@ const INPUT_FIELDS = [
 //          :email      - A String for the email address of the user.
 //          :permission - A String representing the permission option to be checked.
 //
-// onSave - A Function to run when saving the signature.
+// onSave - A Function to run when saving the permission.
 //          Requires an object that contains:
-//          :email      - A String representing the member email to be changed.
+//          :user_id      - A Integer representing the member id to be changed.
 //          :permission - A String representing  the permission.
 //
 // Returns React.Node
-export const ScorePermissions = ({ users, onSave }) => {
+export const ScorePermissions = ({ users, score, account }) => {
   const handleSelect = (e) => {
-    const email = e.target.name;
+    const id = e.target.id;
+    const email = e.target.email;
     const permission = e.target.value;
-    onSave({ email, permission });
+    console.log('THIS IS SELECTED', id);
+    console.log('THIS IS SELECTED', permission);
+
+    api
+      .post(`/accounts/${account.id}/accounts_users/${id}/score_permissions`, {
+        permission: permission,
+        score_id: score.id,
+      })
+      .then((response) => {
+        console.log('THESE ARE USERS', response);
+        if (response.status == 200) {
+          setUsers(response.users);
+        }
+      });
   };
+  const [users_accounts, setUsers] = useState(users);
 
   return (
     <div className="flex flex-col w-full">
@@ -46,23 +61,50 @@ export const ScorePermissions = ({ users, onSave }) => {
             </tr>
           </thead>
           <tbody>
-            {users.map(({ id, email, permission = 'no-access' }) => (
-              <tr className="border-b border-gray-400 border-solid" key={id}>
-                <td className="h-auto p-4 leading-none border-0">{email}</td>
-                {INPUT_FIELDS.map(({ value }, index) => (
-                  <td className="h-auto p-4 leading-none border-0" key={index}>
-                    <input
-                      className="cursor-pointer"
-                      type="radio"
-                      value={value}
-                      name={email}
-                      defaultChecked={permission === value}
-                      onChange={handleSelect}
-                    />
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {users_accounts.map(
+              ({
+                id,
+                email,
+                score_permissions,
+                role,
+                permission = 'no_access',
+              }) => {
+                var score_permisison = score_permissions.find((element) => {
+                  return element['score_id'] == score.id;
+                });
+                return (
+                  <tr
+                    className="border-b border-gray-400 border-solid"
+                    key={id}
+                  >
+                    <td className="h-auto p-4 leading-none border-0">
+                      {email}
+                    </td>
+                    {INPUT_FIELDS.map(({ value }, index) => {
+                      if (value == 'view_edit_profile' && role == 'Member') {
+                        return false;
+                      }
+                      return (
+                        <td
+                          className="h-auto p-4 leading-none border-0"
+                          key={index}
+                        >
+                          <input
+                            className="cursor-pointer"
+                            type="radio"
+                            value={value}
+                            name={email}
+                            id={id}
+                            defaultChecked={score_permisison[value]}
+                            onChange={handleSelect}
+                          />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              }
+            )}
           </tbody>
         </table>
       </div>
@@ -70,7 +112,7 @@ export const ScorePermissions = ({ users, onSave }) => {
   );
 };
 
-const WithData = ({ account, ...props }) => {
+const WithData = ({ account, score, ...props }) => {
   const {
     data: { accounts_users = [] } = {},
     status,
@@ -87,7 +129,12 @@ const WithData = ({ account, ...props }) => {
   }
 
   return (
-    <ScorePermissions {...props} users={accounts_users} onSave={console.log} />
+    <ScorePermissions
+      {...props}
+      users={accounts_users}
+      score={score}
+      account={account}
+    />
   );
 };
 

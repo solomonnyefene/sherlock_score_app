@@ -20,10 +20,11 @@ module App
     def connections
       @connections ||=
         current_product
-        .connection_authorizations
-        .includes(user: [:email_signature])
-        .where(integration: 'google-oauth2')
+          .connection_authorizations
+          .includes(user: [:email_signature])
+          .where(integration: "google-oauth2")
     end
+
     helper_method :connections
 
     def email_signature_params

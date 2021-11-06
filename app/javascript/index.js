@@ -13,6 +13,8 @@ import {
   ProductContext,
   SubscriptionContext,
   UserContext,
+  PermissionsContext,
+  ScorePermissionsContext,
 } from './lib/context';
 
 Sentry.init({ dsn: `${process.env.SENTRY_FRONTEND_KEY || ''}` });
@@ -26,6 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const subscriptionJSON = window.Score.subscription || {};
   const timezonesJSON = window.timezones || [];
   const userJSON = window.Score.user || {};
+  const permissionsJSON = window.Score.permissions || [];
+  const scorePermissionsJSON = window.Score.score_permissions || {};
+
   const queryConfig = {
     refetchAllOnWindowFocus: false,
     refetchOnMount: false,
@@ -44,18 +49,24 @@ document.addEventListener('DOMContentLoaded', () => {
             <ProductContext.Provider value={window.Score.product}>
               <SubscriptionContext.Provider value={subscriptionJSON}>
                 <UserContext.Provider value={userJSON}>
-                  <ReactQueryConfigProvider config={queryConfig}>
-                    <App
-                      account={accountJSON}
-                      hasData={hasData}
-                      lastExport={lastExport}
-                      product={product}
-                      scores={scoresJSON}
-                      subscription={subscriptionJSON}
-                      timezones={timezonesJSON}
-                      user={userJSON}
-                    />
-                  </ReactQueryConfigProvider>
+                  <PermissionsContext.Provider value={permissionsJSON}>
+                    <ScorePermissionsContext.Provider
+                      value={scorePermissionsJSON}
+                    >
+                      <ReactQueryConfigProvider config={queryConfig}>
+                        <App
+                          account={accountJSON}
+                          hasData={hasData}
+                          lastExport={lastExport}
+                          product={product}
+                          scores={scoresJSON}
+                          subscription={subscriptionJSON}
+                          timezones={timezonesJSON}
+                          user={userJSON}
+                        />
+                      </ReactQueryConfigProvider>
+                    </ScorePermissionsContext.Provider>
+                  </PermissionsContext.Provider>
                 </UserContext.Provider>
               </SubscriptionContext.Provider>
             </ProductContext.Provider>

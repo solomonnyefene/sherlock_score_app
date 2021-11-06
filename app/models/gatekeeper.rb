@@ -10,6 +10,7 @@ class Gatekeeper
     slow_queries
     stories
     connections_service
+    acl
   ].freeze
 
   def self.disable(feature_name, *args)

@@ -25,7 +25,7 @@ import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
 import loadSteps from './helpers/load_steps';
 import { track } from 'util/track';
-
+import { useRole } from '../../../../lib/hooks/useRole';
 const STEPS = [
   {
     key: 'channel',
@@ -72,6 +72,12 @@ const Details = ({
     trigger: useBoolean(!isNewAlert),
     frequency: useBoolean(!isNewAlert),
   };
+  const { checkPermission } = useRole();
+  const [
+    hasEditPermission,
+    hasDeletePermission,
+    hasCreatePermission,
+  ] = checkPermission(['alert:edit', 'alert:delete', 'alert:create']);
 
   const sidebarItems = STEPS.map((step) => ({
     ...step,
@@ -282,23 +288,25 @@ const Details = ({
     );
 
   const SaveButton = () =>
-    isEdit ? (
-      <Button
-        key="save"
-        children={isNewAlert ? 'Save and exit' : 'Save changes'}
-        variant="primary"
-        disabled={saveDisabled}
-        onClick={() => save()}
-        tooltip={saveError}
-      />
-    ) : (
-      <Button
-        key="edit"
-        variant="outline"
-        text="Edit alert"
-        onClick={onClickEditButton}
-      />
-    );
+    hasEditPermission ? (
+      isEdit ? (
+        <Button
+          key="save"
+          children={isNewAlert ? 'Save and exit' : 'Save changes'}
+          variant="primary"
+          disabled={saveDisabled}
+          onClick={() => save()}
+          tooltip={saveError}
+        />
+      ) : (
+        <Button
+          key="edit"
+          variant="outline"
+          text="Edit alert"
+          onClick={onClickEditButton}
+        />
+      )
+    ) : null;
 
   const pageTitleBadge = () => {
     if (isNewAlert) {
@@ -314,8 +322,14 @@ const Details = ({
       <PageHeader
         actions={[
           <ReturnButton key="return-button" />,
-          !isNewAlert && <MoreActionsButton key="more-actions-button" />,
-          !isNewAlert && !isEdit && <LiveButton key="live-button" />,
+          !isNewAlert && (hasCreatePermission || hasEditPermission) && (
+            <MoreActionsButton key="more-actions-button" />
+          ),
+          !isNewAlert &&
+            !isEdit &&
+            (hasCreatePermission || hasEditPermission) && (
+              <LiveButton key="live-button" />
+            ),
           <SaveButton key="save-button" />,
         ]}
         title={

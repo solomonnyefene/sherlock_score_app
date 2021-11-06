@@ -6,5 +6,6 @@
   last_sign_in_at: user.last_sign_in_at,
   invitation_created_at: user.invitation_created_at,
   invitation_accepted_at: user.invitation_accepted_at,
-  role: user.accounts_users.first.role.humanize
+  role: user.accounts_users.first.role.humanize,
+  score_permissions: user.score_permissions
 }

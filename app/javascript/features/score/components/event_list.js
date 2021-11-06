@@ -57,7 +57,7 @@ class EventList extends React.Component {
   state = {
     events: this.props.events || [],
     uiState: 'loading',
-    q: undefined
+    q: undefined,
   };
 
   async componentDidMount() {
@@ -65,7 +65,7 @@ class EventList extends React.Component {
       const events = await fetchEvents({
         productId: currentProductStore.id,
         scoreId: this.props.score.id,
-        q: this.state.q
+        q: this.state.q,
       });
       this.setState({ events, uiState: 'data-ready' });
     } else {
@@ -87,8 +87,8 @@ class EventList extends React.Component {
   // q - A String to filter the events with.
   //
   // Returns null
-  _handleSearch = debounce(q => {
-    fetchEvents({ scoreId: this.props.score.id, q }).then(events => {
+  _handleSearch = debounce((q) => {
+    fetchEvents({ scoreId: this.props.score.id, q }).then((events) => {
       this.setState({ events });
     });
   }, 400);
@@ -100,7 +100,7 @@ class EventList extends React.Component {
     this.setState({ events });
   };
 
-  onClick = event => () => {
+  onClick = (event) => () => {
     const { score } = this.props;
 
     if (score.events.includes(event.name)) {
@@ -108,7 +108,7 @@ class EventList extends React.Component {
       this.updateEvent({ event, status: false });
     } else if (score.hasCapacity) {
       analytics.track('Event added to Score', {
-        eventName: event.name
+        eventName: event.name,
       });
       score.addWeightedEvent({ event: event.name, weight: 1 });
       this.updateEvent({ event, status: true });
@@ -117,7 +117,7 @@ class EventList extends React.Component {
 
   render() {
     const {
-      score: { hasCapacity }
+      score: { hasCapacity },
     } = this.props;
     const { events, q, uiState } = this.state;
 
@@ -132,7 +132,7 @@ class EventList extends React.Component {
         css={{
           flex: '1',
           padding: '10px 0',
-          transition: 'transform 100ms ease-in-out'
+          transition: 'transform 100ms ease-in-out',
         }}
       >
         <TextInput
@@ -148,20 +148,20 @@ class EventList extends React.Component {
             width: '90%',
 
             '&::placeholder': {
-              color: `${theme.colors.lightText}`
-            }
+              color: `${theme.colors.lightText}`,
+            },
           }}
-          onChange={q => {
+          onChange={(q) => {
             this.setState({ q }, this._handleSearch(q));
           }}
           placeholder="Search events"
           value={q}
         />
         <ul css={{ margin: 0, padding: 0 }}>
-          {events.map(event => (
+          {events.map((event) => (
             <Event
               count={event.count}
-              disabled={!hasCapacity}
+              disabled={this.props.disabled}
               key={`${event.id}-${event.weighted}`}
               name={event.name}
               onClick={this.onClick(event)}

@@ -6,13 +6,14 @@ import { ALL } from 'features/date_picker/constants/index';
 import Select from 'react-select';
 import AddCondition from 'features/filters/containers/edit/add_condition';
 import ExpressionTree from 'features/filters/containers/expression_tree';
+import { withUseRole } from '../../../../lib/hooks/useRole';
 import {
   LIST_TYPES,
   AND,
   OR,
   NODE_TYPES,
   DEFAULT_SCOPE,
-  SCOPES
+  SCOPES,
 } from 'features/filters/constants';
 import ErrorList from 'features/filters/components/error_list';
 import ListHeader from 'features/filters/components/list_header';
@@ -24,7 +25,7 @@ const DEFAULT_OPTIONS = {
   listHeader: ListHeader,
   filterTypes: NODE_TYPES.map(({ key }) => key),
   listTypes: [AND, OR],
-  dateRanges: ALL
+  dateRanges: ALL,
 };
 
 @observer
@@ -42,9 +43,9 @@ class List extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
-      )
+      ),
     }),
     addText: PropTypes.string,
     type: PropTypes.string.isRequired,
@@ -53,7 +54,7 @@ class List extends Component {
     errors: PropTypes.arrayOf(PropTypes.string),
     scope: PropTypes.oneOf(SCOPES),
     onUpdate: PropTypes.func,
-    operandsLimit: PropTypes.number
+    operandsLimit: PropTypes.number,
   };
 
   static defaultProps = {
@@ -62,7 +63,7 @@ class List extends Component {
     options: DEFAULT_OPTIONS,
     errors: [],
     scope: DEFAULT_SCOPE,
-    onUpdate: noop
+    onUpdate: noop,
   };
 
   _renderHeader() {
@@ -79,9 +80,9 @@ class List extends Component {
   _renderOperatorSelect() {
     const { editable, disabled, type, onChange } = this.props;
     const listTypes = this.props.options.listTypes || DEFAULT_OPTIONS.listTypes;
-    const options = LIST_TYPES.filter(option =>
+    const options = LIST_TYPES.filter((option) =>
       listTypes.includes(option.type)
-    ).map(option => ({ value: option.key, label: option.label }));
+    ).map((option) => ({ value: option.key, label: option.label }));
     const value = find(options, { value: type });
 
     if (editable) {
@@ -98,7 +99,7 @@ class List extends Component {
     return <span>{value.label}</span>;
   }
 
-  _renderOperand = operand => {
+  _renderOperand = (operand) => {
     const { disabled, editable, options, scope, onUpdate } = this.props;
 
     const classes = styles[options.operandSteps ? 'operandSteps' : 'operand'];
@@ -133,8 +134,14 @@ class List extends Component {
       scope,
       onUpdate,
       operands,
-      operandsLimit
+      operandsLimit,
+      checkPermission,
     } = this.props;
+    const [hasEditScore, hasDeleteScore, hasCreateScore] = checkPermission([
+      'score:edit',
+      'score:delete',
+      'score:create',
+    ]);
 
     return (
       <div>
@@ -156,4 +163,4 @@ class List extends Component {
   }
 }
 
-export default List;
+export default withUseRole(List);

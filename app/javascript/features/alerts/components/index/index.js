@@ -13,6 +13,8 @@ import PageTitle from 'components/page_title';
 import styles from './index.module.scss';
 import { LABEL_TRIGGER_TYPES } from 'features/alerts/constants';
 import { track } from 'util/track';
+import { withUseRole } from '../../../../lib/hooks/useRole';
+import AccessWarning from '../../../../../javascript/components/access_warning';
 
 @withRouter
 @observer
@@ -70,19 +72,47 @@ class Index extends React.Component {
     this.props.history.push('/alerts/new');
   };
 
-  renderNewButton = () => (
-    <Button variant="primary" key="new" onClick={this.onClickNewAlert}>
-      + New alert
-    </Button>
-  );
+  renderNewButton = (disabled) => {
+    const children = (
+      <Button
+        variant="primary"
+        key="new"
+        onClick={disabled ? null : this.onClickNewAlert}
+        disabled={disabled}
+      >
+        + New alert
+      </Button>
+    );
+
+    return disabled ? (
+      <AccessWarning
+        action="create new alert"
+        children={children}
+        position="end"
+      />
+    ) : (
+      children
+    );
+  };
 
   render() {
-    const { alerts, loading, toggleLive, deleteAlert } = this.props;
+    const {
+      alerts,
+      loading,
+      toggleLive,
+      deleteAlert,
+      checkPermission,
+    } = this.props;
+    const [
+      hasEditPermission,
+      hasDeletePermission,
+      hasCreatePermission,
+    ] = checkPermission(['alert:edit', 'alert:delete', 'alert:create']);
 
     return (
       <>
         <PageHeader
-          actions={[this.renderNewButton()]}
+          actions={[this.renderNewButton(!hasCreatePermission)]}
           title={<PageTitle value="Alerts" />}
         />
         <div className={styles.container}>
@@ -103,7 +133,7 @@ class Index extends React.Component {
                   <div className={styles.subtitle}>
                     Get real-time and daily notifications on key events
                   </div>
-                  {this.renderNewButton()}
+                  {this.renderNewButton(!hasCreatePermission)}
                 </div>
               )
             )}
@@ -114,4 +144,4 @@ class Index extends React.Component {
   }
 }
 
-export default Index;
+export default withUseRole(Index);

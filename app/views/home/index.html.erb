@@ -46,15 +46,15 @@
     subscription_status: "<%= @subscription&.status %>",
     features: <%= raw @features.to_json %>
   };
+  window.Score.score_permissions = <%= raw current_user.score_permissions_hash.to_json %>
+  window.Score.permissions = <%= raw  UserRole.permissions.to_json %>
   window.Score.scores = <%= raw @scores.to_json %>
   <% if @last_export %>
     window.Score.lastExport = "<%= @last_export %>";
   <% end %>
   window.Score.has_data = <%= raw @has_data.to_json %>;
 </script>
-
 <%= javascript_pack_tag 'app' %>
-
 <%= render "shared/identify" %>
 <script type="text/javascript">
   analytics.track('Login');

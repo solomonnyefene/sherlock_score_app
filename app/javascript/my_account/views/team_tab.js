@@ -46,7 +46,7 @@ const StatusSelect = ({ label }) => {
   );
 };
 
-const COLUMNS = ({ showActions, update, destroy }) => [
+const COLUMNS = ({ showActions, update, destroy, user }) => [
   {
     id: 'email',
     name: 'Name',
@@ -57,8 +57,10 @@ const COLUMNS = ({ showActions, update, destroy }) => [
     id: 'role',
     name: 'Status',
     type: 'normal',
-    accessor: (row) => row.role,
-    render: ({ value }) => <StatusSelect label={value} />,
+    accessor: (row) => {
+      return row.role == 'Member' ? 'Team Member' : row.role;
+    },
+    // render: ({ value }) => <StatusSelect label={value} />,
   },
   {
     id: 'last_sign_in_at',
@@ -83,30 +85,21 @@ const COLUMNS = ({ showActions, update, destroy }) => [
             row: {
               _original: { id, role, email },
             },
-          }) => (
-            <ButtonWrapper>
-              <SelectButton
-                label="More"
-                options={[
-                  {
-                    id: 'act_1',
-                    label: role === 'Owner' ? 'Remove as owner' : 'Make owner',
-                    key: 'update-action',
-                    onPress: () =>
-                      role === 'Owner'
-                        ? update(id, 'member', email)
-                        : update(id, 'owner', email),
-                  },
-                  {
-                    id: 'act_2',
-                    label: 'Remove from team',
-                    key: 'delete-action',
-                    onPress: () => destroy(id, role, email),
-                  },
-                ]}
-              />
-            </ButtonWrapper>
-          ),
+          }) => {
+            console.log('THIS IS USER', user);
+            if (user.role == 'owner' && id == user.id) {
+              return null;
+            } else {
+              return (
+                <ButtonWrapper>
+                  <SelectButton
+                    label="More"
+                    options={getOptions(id, role, email, update, destroy)}
+                  />
+                </ButtonWrapper>
+              );
+            }
+          },
         },
       ]
     : []),
@@ -114,9 +107,54 @@ const COLUMNS = ({ showActions, update, destroy }) => [
 
 const MESSAGES = {
   addOwner: 'has been made an owner',
+  addManager: 'has been made a manager',
+  addMember: 'has been made a member',
   removedOwner: 'has been removed as owner',
   removedTeam: 'has been removed from team',
   invitationSent: 'Team member invatation successfully sent',
+};
+
+const getOptions = (id, role, email, update, destroy) => {
+  var options = [];
+  const user = React.useContext(UserContext);
+  if (user.role != 'owner' && role === 'Owner') {
+    return options;
+  }
+
+  if (role !== 'Owner' && user.role == 'owner') {
+    options.push({
+      id: 'act_1',
+      label: 'Make Owner',
+      key: 'update-action-owner',
+      onPress: () => update(id, 'owner', email),
+    });
+  }
+  if (role !== 'Manager') {
+    options.push({
+      id: 'act_2',
+      label: 'Make Manager',
+      key: 'update-action-manager',
+      onPress: () => update(id, 'manager', email),
+    });
+  }
+
+  if (role !== 'Member') {
+    options.push({
+      id: 'act_3',
+      label: 'Make Team Member',
+      key: 'update-action-member',
+      onPress: () => update(id, 'member', email),
+    });
+  }
+
+  options.push({
+    id: 'act_4',
+    label: 'Remove from team',
+    key: 'delete-action',
+    onPress: () => destroy(id, role, email),
+  });
+
+  return options;
 };
 
 const TeamTab = ({ account }) => {
@@ -183,9 +221,16 @@ const TeamTab = ({ account }) => {
       console.error(err);
       return alert("There was an error updating the user's role.");
     }
-
-    const message =
-      role === 'member' ? MESSAGES.removedOwner : MESSAGES.addOwner;
+    var message = '';
+    if (role === 'owner') {
+      message = MESSAGES.addOwner;
+    } else if (role === 'manager') {
+      message = MESSAGES.addManager;
+    } else if (role === 'member') {
+      message = MESSAGES.addMember;
+    } else {
+      message = MESSAGES.removedOwner;
+    }
 
     displayMessage(message, userEmail);
     fetchData();
@@ -206,7 +251,7 @@ const TeamTab = ({ account }) => {
     fetchData();
   };
 
-  const showActions = user.role === 'owner';
+  const showActions = user.role === 'owner' || user.role === 'manager';
 
   return (
     <>
@@ -240,6 +285,7 @@ const TeamTab = ({ account }) => {
               showActions,
               update: updateRole,
               destroy: openConfirmModal,
+              user,
             })}
             pageSize={accountsUsers.length}
             showPagination={false}

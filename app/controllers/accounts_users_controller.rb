@@ -21,7 +21,7 @@ class AccountsUsersController < KmAuthenticatedController
     @accounts_user = AccountsUser.find_by(account_id: @account.id, user_id: update_params[:user_id])
     @accounts_user.role = update_params[:role]
     unless @accounts_user.save
-      render_error status: 400, messages: @segment.errors.full_messages and return
+      render_error status: 400, messages: @accounts_user.errors.full_messages and return
     end
 
     render status: 200, json: { success: true }
@@ -30,10 +30,9 @@ class AccountsUsersController < KmAuthenticatedController
   def destroy
     @accounts_user = AccountsUser.find_by(account_id: @account.id, user_id: params[:user_id])
     unless @accounts_user.destroy
-      render_error status: 500, messages: @segment.errors.full_messages and return
+      render_error status: 500, messages: @accounts_user.errors.full_messages and return
     end
     update_subscription
-
     render status: 200, json: { success: true }
   end
 

@@ -13,10 +13,11 @@ class WeightItem extends Component {
     eventId: PropTypes.string.isRequired,
     eventName: PropTypes.string.isRequired,
     weight: PropTypes.number.isRequired,
-    onChange: PropTypes.func.isRequired
+    onChange: PropTypes.func.isRequired,
+    disabled: PropTypes.bool,
   };
 
-  _handleChange = weight => {
+  _handleChange = (weight) => {
     const { eventId, eventName, onChange } = this.props;
 
     onChange({ eventId, eventName, weight });
@@ -32,6 +33,7 @@ class WeightItem extends Component {
         max={MAX_WEIGHT}
         step={SLIDER_STEP}
         value={weight}
+        disabled={this.props.disabled}
         name={titleize(eventName)}
         onChange={this._handleChange}
         trackLabels={TRACK_LABELS}

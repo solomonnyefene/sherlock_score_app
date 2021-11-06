@@ -79,7 +79,7 @@ const Details = ({
     hasEditPermission,
     hasDeletePermission,
     hasCreatePermission,
-  ] = checkPermission(['action:edit', 'action:delete', 'action:create']);
+  ] = checkPermission(['alert:edit', 'alert:delete', 'alert:create']);
 
   const isNewAction = id === 'new';
   if (isNewAction && !hasCreatePermission) {

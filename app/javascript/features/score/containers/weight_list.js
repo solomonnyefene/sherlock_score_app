@@ -7,7 +7,7 @@ import { track } from 'util/track';
 @observer
 class WeightListContainer extends Component {
   static propTypes = {
-    score: MobxTypes.observableObject.isRequired
+    score: MobxTypes.observableObject.isRequired,
   };
 
   handleChange({ eventId, eventName, weight }) {
@@ -17,23 +17,24 @@ class WeightListContainer extends Component {
 
     track('Event weighted', {
       'Event name': eventName,
-      'Event weight': parseInt(weight, 10)
+      'Event weight': parseInt(weight, 10),
     });
   }
 
   render() {
     const { score } = this.props;
-    const eventWeights = score.eventWeights.map(pair => ({
+    const eventWeights = score.eventWeights.map((pair) => ({
       weight: pair.weight,
       eventId: pair.event,
-      eventName: pair.event
+      eventName: pair.event,
     }));
 
     return (
       <WeightList
         score={score}
+        disabled={this.props.disabled}
         eventWeights={eventWeights}
-        onChange={attrs => this.handleChange(attrs)}
+        onChange={(attrs) => this.handleChange(attrs)}
       />
     );
   }

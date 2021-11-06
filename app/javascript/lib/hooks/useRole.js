@@ -1,5 +1,9 @@
 import { useContext } from 'react';
-import { UserContext } from '../context';
+import {
+  PermissionsContext,
+  UserContext,
+  ScorePermissionsContext,
+} from '../context';
 
 const temporaryPermissions = {
   manager: [],
@@ -17,8 +21,10 @@ const temporaryPermissions = {
 // Returns Object
 export const useRole = () => {
   const { features, role } = useContext(UserContext);
-
+  const permissions = useContext(PermissionsContext);
+  const score_permissions = useContext(ScorePermissionsContext);
   const checkPermission = (action) => {
+    // return true;
     if (Array.isArray(action)) {
       return action.map(checkPermission);
     }
@@ -29,15 +35,38 @@ export const useRole = () => {
 
     if (role === 'owner') return true;
 
-    const permissions = temporaryPermissions[role];
-    if (permissions && permissions.includes(action)) {
+    const role_permissions = permissions[role];
+
+    if (role_permissions && role_permissions.includes(action)) {
       return true;
     }
 
     return false;
   };
+  const checkScorePermission = (score_id, action) => {
+    if (typeof score_id === 'object') {
+      score_id = score_id.id;
+    }
+    if (Array.isArray(action)) {
+      return action.map((act, index) => {
+        return checkScorePermission(score_id, act);
+      });
+    }
 
-  return { checkPermission };
+    if (role === 'owner') return true; // Grant All Permissions if user is owner
+
+    var current_score_permission = score_permissions[score_id];
+
+    if (!current_score_permission) {
+      return false;
+    }
+    if (current_score_permission['no_access'] == true) {
+      return false;
+    }
+    return current_score_permission[action];
+  };
+
+  return { checkPermission, checkScorePermission };
 };
 
 // Public: HOC used to pass useRole hook data to class components.

@@ -33,6 +33,7 @@ class ScoreSelector extends Component {
     const {
       active,
       checkPermission,
+      checkScorePermission,
       onChange,
       onClickLabel,
       onNew,
@@ -52,13 +53,25 @@ class ScoreSelector extends Component {
 
     const hasPermissions = checkPermission('score:create');
 
+    const getPermittedScores = (options) => {
+      // return options;
+      console.log('THESE ARE SCORES', options);
+      return options.filter((opt) => {
+        var [view_profile, view_edit_profile] = checkScorePermission(
+          opt['key'],
+          ['view_profile', 'view_edit_profile']
+        );
+        return view_profile || view_edit_profile;
+      });
+    };
+
     return (
       <div className={styles.score}>
         <Select
           key="Score Profiles"
           action={<NewScoreOption disabled={!hasPermissions} />}
           value={value}
-          options={options}
+          options={getPermittedScores(options)}
           onAction={hasPermissions && onNew}
           onChange={onChange}
           dropdownLabel={label}

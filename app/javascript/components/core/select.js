@@ -9,24 +9,22 @@ class Select extends Component {
     options: PropTypes.array.isRequired,
     useGroup: PropTypes.bool,
     onChange: PropTypes.func,
-    defaultLabel: PropTypes.node
+    readOnly: PropTypes.bool,
+    defaultLabel: PropTypes.node,
   };
 
   static defaultProps = {
-    containerClass: 'select-container'
+    containerClass: 'select-container',
   };
 
   _findOption(key) {
     let { options, useGroups } = this.props;
 
     if (useGroups) {
-      options = chain(options)
-        .pluck('options')
-        .flatten()
-        .value();
+      options = chain(options).pluck('options').flatten().value();
     }
 
-    return options.find(option => String(result(option, 'key')) === key);
+    return options.find((option) => String(result(option, 'key')) === key);
   }
 
   _selectionChanged({ target }) {
@@ -53,7 +51,7 @@ class Select extends Component {
   _renderOptGroups() {
     const { options } = this.props;
 
-    return options.map(group => (
+    return options.map((group) => (
       <optgroup key={`group_${group.name}`} label={group.name}>
         {this._renderOptions(group.options)}
       </optgroup>
@@ -61,7 +59,7 @@ class Select extends Component {
   }
 
   _renderOptions(options) {
-    return options.map(option => (
+    return options.map((option) => (
       <option key={result(option, 'key')} value={result(option, 'key')}>
         {result(option, 'name')}
       </option>
@@ -79,7 +77,11 @@ class Select extends Component {
 
     return (
       <div className={classNames('core-select', containerClass)}>
-        <select {...selectProps} onChange={e => this._selectionChanged(e)}>
+        <select
+          {...selectProps}
+          onChange={(e) => this._selectionChanged(e)}
+          disabled={this.props.readOnly}
+        >
           {defaultLabel && <option value="">{defaultLabel}</option>}
           {useGroups ? this._renderOptGroups() : this._renderOptions(options)}
         </select>

@@ -1,0 +1,189 @@
+{
+    "member": {
+        "Account": [
+            "index",
+            "show"
+        ],
+        "Alert": [
+            "index",
+            "show",
+            "preview"
+        ],
+        "Connection": [
+            "index",
+            "show"
+        ],
+        "ConnectionAuthorization": [
+            "index",
+            "show"
+        ],
+        "EmailSignature": [
+            "index",
+            "show"
+        ],
+        "Product": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Score": [
+            "index",
+            "show"
+        ],
+        "Segment": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ]
+    },
+    "owner": {
+        "Activation": [
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Account": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Alert": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy",
+            "preview"
+        ],
+        "Connection": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "ConnectionAuthorization": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "EmailSignature": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Product": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Score": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Segment": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ]
+    },
+    "manager": {
+        "Activation": [
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Account": [
+            "index",
+            "show"
+        ],
+        "Alert": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy",
+            "preview"
+        ],
+        "Connection": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "ConnectionAuthorization": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "EmailSignature": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Product": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Score": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ],
+        "Segment": [
+            "manage",
+            "index",
+            "show",
+            "create",
+            "update",
+            "destroy"
+        ]
+    }
+}

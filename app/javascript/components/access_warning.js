@@ -28,7 +28,7 @@ const AccessWarning = ({
     >
       <div className="absolute bg-white border border-solid border-gray-300 p-4 text-center w-64 z-10">
         You don't have access to {action}. Please ask{' '}
-        <Link className="text-blue-600" to="/">
+        <Link className="text-blue-600" to="/my-account/team">
           your team manager or owner
         </Link>{' '}
         for access.
