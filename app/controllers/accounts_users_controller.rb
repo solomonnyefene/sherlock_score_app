@@ -11,7 +11,7 @@ class AccountsUsersController < KmAuthenticatedController
   def create
     params[:emails].map do |email|
       user = User.invite!(email: email)
-      AccountsUser.create(user_id: user.id, account_id: @account.id, role: 'member')
+      AccountsUser.create(user_id: user.id, account_id: @account.id, role: 'manager')
     end
 
     render status: :ok, json: { success: true }
