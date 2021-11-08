@@ -77,7 +77,7 @@ const Details = ({
     hasEditPermission,
     hasDeletePermission,
     hasCreatePermission,
-  ] = checkPermission(['alert:edit', 'alert:delete', 'alert:create']);
+  ] = checkPermission(['alert:update', 'alert:delete', 'alert:create']);
 
   const sidebarItems = STEPS.map((step) => ({
     ...step,

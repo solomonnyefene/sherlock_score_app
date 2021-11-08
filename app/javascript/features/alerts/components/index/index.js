@@ -107,7 +107,7 @@ class Index extends React.Component {
       hasEditPermission,
       hasDeletePermission,
       hasCreatePermission,
-    ] = checkPermission(['alert:edit', 'alert:delete', 'alert:create']);
+    ] = checkPermission(['alert:update', 'alert:delete', 'alert:create']);
 
     return (
       <>

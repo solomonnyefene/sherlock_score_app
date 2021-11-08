@@ -138,7 +138,7 @@ class List extends Component {
       checkPermission,
     } = this.props;
     const [hasEditScore, hasDeleteScore, hasCreateScore] = checkPermission([
-      'score:edit',
+      'score:update',
       'score:delete',
       'score:create',
     ]);

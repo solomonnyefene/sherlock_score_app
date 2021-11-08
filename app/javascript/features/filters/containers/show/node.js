@@ -68,7 +68,7 @@ class NodeContainer extends Component {
       hasEditPermission,
       hasDeletePermission,
       hasCreatePermission,
-    ] = checkPermission(['score:edit', 'score:delete', 'score:create']);
+    ] = checkPermission(['score:update', 'score:delete', 'score:create']);
     const text = <Humanize type="operand" value={node} scope={scope} />;
     const dateRangeText = hasDate ? (
       <Humanize type="period" value={node.filter.dateRange} />
