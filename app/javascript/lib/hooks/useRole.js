@@ -44,18 +44,18 @@ export const useRole = () => {
     return false;
   };
   const checkScorePermission = (score_id, action) => {
-    if (score_id == null || score_id == undefined) {
-
-      return true;
-
-    }
     if (typeof score_id === 'object') {
-      score_id = score_id.id;
+      if (score_id != null && score_id != undefined) {
+        score_id = score_id.id;
+      }
     }
     if (Array.isArray(action)) {
       return action.map((act, index) => {
         return checkScorePermission(score_id, act);
       });
+    }
+    if (score_id == null || score_id == undefined) {
+      return true;
     }
 
     if (role === 'owner') return true; // Grant All Permissions if user is owner
