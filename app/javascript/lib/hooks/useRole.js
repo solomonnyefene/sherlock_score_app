@@ -44,6 +44,9 @@ export const useRole = () => {
     return false;
   };
   const checkScorePermission = (score_id, action) => {
+    if (score_id == null || score_id == undefined) {
+      return false;
+    }
     if (typeof score_id === 'object') {
       score_id = score_id.id;
     }
