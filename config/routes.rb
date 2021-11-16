@@ -47,6 +47,8 @@ Rails.application.routes.draw do
   resources :products, only: %i[index update], defaults: { format: :json } do
     get 'slack_channels',
         to: 'connection_authorizations#slack_channels', member: true
+    get 'intercom_tags',
+      to: 'intercom#tags', member: true
     resources :connection_authorizations,
               only: %i[index show create destroy], defaults: { format: :json }
     resources :events, only: :index
@@ -100,6 +102,7 @@ Rails.application.routes.draw do
       resource :event_list, only: :show
       resources :traits, only: :index
       get '/slack/channels', to: 'slack#channels'
+      resources :intercom_tags, only: [:index, :create]
 
       resources :alerts do
         collection { post :preview }

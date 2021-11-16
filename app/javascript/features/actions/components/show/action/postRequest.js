@@ -4,7 +4,7 @@ import Input from 'components/input';
 import {
   Section,
   SectionContent,
-  SectionTitle
+  SectionTitle,
 } from 'features/actions/components/show/step';
 
 const PostInput = ({ stepData, stepProgress }) => {
@@ -14,8 +14,8 @@ const PostInput = ({ stepData, stepProgress }) => {
       key,
       detail: {
         ...stepData.value.detail,
-        [key]: value
-      }
+        [key]: value,
+      },
     };
 
     stepData.setValue(newStepData);
@@ -30,7 +30,7 @@ const PostInput = ({ stepData, stepProgress }) => {
       <SectionContent>
         <Input
           css={{ fontSize: '1rem', width: '50%' }}
-          onChange={event => updateProgress('url', event.target.value)}
+          onChange={(event) => updateProgress('url', event.target.value)}
           placeholder="https://"
           value={url || ''}
         />

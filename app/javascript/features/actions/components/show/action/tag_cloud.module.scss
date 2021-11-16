@@ -1,0 +1,21 @@
+.box {
+  min-height: 150px;
+  background-color: #f9f9fc;
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e2e2;
+  padding: 1em;
+}
+.badge {
+  background-color: #1e8ded;
+  padding: 0.5em;
+  display: inline-block;
+  border-radius: 1em;
+  margin: 5px;
+  color: #fff;
+  .close_btn {
+    // background: white;
+
+    margin-left: 5px;
+  }
+}

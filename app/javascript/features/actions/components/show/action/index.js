@@ -10,9 +10,11 @@ import {
   StepFlow,
   StepFlowSwitch,
 } from 'features/actions/components/show/step';
+import Intercom from './intercom';
 
 export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   const updateProgress = (newFlow) => {
+    console.log('THIS IS NEWFLOW', newFlow);
     const newStepData = {
       ...stepData.value,
       key: newFlow,
@@ -78,6 +80,19 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
       </StepFlowSwitch>
     ),
     webhook: () => <Request stepData={stepData} stepProgress={stepProgress} />,
+    intercom: () => {
+      console.log('STPPD', stepData);
+      console.log('STPPR', stepProgress);
+      return (
+        <Intercom
+          stepData={{
+            ...stepData,
+            value: { ...stepData.value, key: selectedConnection },
+          }}
+          stepProgress={stepProgress}
+        />
+      );
+    },
   };
 
   return (

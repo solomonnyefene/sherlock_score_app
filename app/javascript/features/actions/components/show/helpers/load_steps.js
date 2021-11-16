@@ -7,7 +7,7 @@ import { COMPARE_TO_OPTIONS } from 'features/filters/components/edit/trend_edito
 import {
   DEFAULT_GROUP_TRAITS,
   DEFAULT_USER_TRAITS,
-  DISPLAY_TRAITS
+  DISPLAY_TRAITS,
 } from '../../../constants';
 
 export default (action, scoresStore, traitsStore) => {
@@ -29,7 +29,7 @@ export default (action, scoresStore, traitsStore) => {
 
   const defaultScoreType = {
     value: 'increase',
-    label: 'increases by'
+    label: 'increases by',
   };
 
   const actionStep = useStateful({
@@ -37,8 +37,8 @@ export default (action, scoresStore, traitsStore) => {
     channel: action.target.name,
     detail: {
       key: action.target.key || action.alert.frequency,
-      ...action.target.detail
-    }
+      ...action.target.detail,
+    },
   });
 
   let scoreType = { ...defaultScoreType };
@@ -52,19 +52,19 @@ export default (action, scoresStore, traitsStore) => {
 
   const getTraits = (scope, isActivation) => {
     const {
-      alert: { display_traits }
+      alert: { display_traits },
     } = action;
 
     const {
-      traits: { items = [] }
+      traits: { items = [] },
     } = traitsStore;
 
     const activation = isActivation
       ? [
           {
             value: 'activation_rate',
-            label: 'Activation'
-          }
+            label: 'Activation',
+          },
         ]
       : [];
 
@@ -85,15 +85,15 @@ export default (action, scoresStore, traitsStore) => {
             includes(display_traits, `${scope}_trait_${id}`)
         ).map(({ id, name }) => ({
           value: `${scope}_trait_${id}`,
-          label: name
+          label: name,
         }));
       } else {
-        const allTraitValues = allTraits.map(t => t.value);
+        const allTraitValues = allTraits.map((t) => t.value);
         customTraits = display_traits
-          .filter(trait => !allTraitValues.includes(trait))
-          .map(trait => ({
+          .filter((trait) => !allTraitValues.includes(trait))
+          .map((trait) => ({
             label: trait,
-            value: trait
+            value: trait,
           }));
       }
 
@@ -103,11 +103,11 @@ export default (action, scoresStore, traitsStore) => {
     return [...activation, ...traits];
   };
 
-  const getScope = _scope => ({
+  const getScope = (_scope) => ({
     scope: {
       value: _scope === 'user' ? 'user' : 'group',
-      label: _scope === 'user' ? 'user' : 'account'
-    }
+      label: _scope === 'user' ? 'user' : 'account',
+    },
   });
 
   switch (innerScoreType) {
@@ -115,11 +115,11 @@ export default (action, scoresStore, traitsStore) => {
       scoreType = action.alert.score_filter.negate
         ? {
             value: 'decrease',
-            label: 'decreases by'
+            label: 'decreases by',
           }
         : {
             value: 'increase',
-            label: 'increases by'
+            label: 'increases by',
           };
 
       compareOption =
@@ -131,18 +131,18 @@ export default (action, scoresStore, traitsStore) => {
         action.alert.score_filter.comparison_mode === 'greater_than'
           ? {
               value: 'rise',
-              label: 'rises above'
+              label: 'rises above',
             }
           : {
               value: 'drop',
-              label: 'drops below'
+              label: 'drops below',
             };
       break;
 
     default:
       scoreType = {
         value: 'increase',
-        label: 'increases by'
+        label: 'increases by',
       };
   }
 
@@ -156,8 +156,9 @@ export default (action, scoresStore, traitsStore) => {
       key: action.target.name,
       connectionAuthorizationId: action.target.connection_authorization_id,
       slackChannel: {
-        value: action.target.detail.channel_id
-      }
+        value: action.target.detail.channel_id,
+      },
+      intercom_tag_ids: action.target.detail.intercom_tag_ids,
     }),
     trigger: useStateful({
       key: isNewAccount || isNewUser ? 'new_user' : action.alert.filter_type,
@@ -168,20 +169,20 @@ export default (action, scoresStore, traitsStore) => {
           operands: (scope === 'user' && operands) || null,
           filterType: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
         },
         group: {
           operands: (scope === 'user' && operands) || null,
           filterType: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
-        }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
       },
       scoreProfile: {
         value: action.alert.score_id,
-        label: initialScoreProfile.name
+        label: initialScoreProfile.name,
       },
       activation_rate: {
         ...getScope(scope),
@@ -191,8 +192,8 @@ export default (action, scoresStore, traitsStore) => {
           operands: (scope === 'user' && scoreOperands) || null,
           filterType: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
         },
         group: {
           id: action.alert.activation_id || 0,
@@ -200,29 +201,29 @@ export default (action, scoresStore, traitsStore) => {
           operands: (scope !== 'user' && scoreOperands) || null,
           filterType: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
-        }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
       },
       custom: {
         scope: {
           value: isCustom && scope !== 'user' ? 'group' : 'user',
-          label: isCustom && scope !== 'user' ? 'account' : 'user'
+          label: isCustom && scope !== 'user' ? 'account' : 'user',
         },
         user: {
           operands: (scope === 'user' && operands) || [],
           type: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
         },
         group: {
           operands: (scope === 'account' && operands) || [],
           type: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
-        }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
       },
       new_user: {
         scope: 'user',
@@ -231,8 +232,8 @@ export default (action, scoresStore, traitsStore) => {
         new_user_action: 'signed_up',
         filterType: {
           value: filterType,
-          label: filterType === 'and' ? 'all' : 'any'
-        }
+          label: filterType === 'and' ? 'all' : 'any',
+        },
       },
       score: {
         ...getScope(scope),
@@ -243,8 +244,8 @@ export default (action, scoresStore, traitsStore) => {
           compare: (scope === 'user' && compareOption) || defaultScoreCompare,
           filterType: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
         },
         group: {
           type: (scope !== 'user' && scoreType) || defaultScoreType,
@@ -253,20 +254,20 @@ export default (action, scoresStore, traitsStore) => {
           compare: (scope === 'user' && compareOption) || defaultScoreCompare,
           filterType: {
             value: filterType,
-            label: filterType === 'and' ? 'all' : 'any'
-          }
-        }
-      }
+            label: filterType === 'and' ? 'all' : 'any',
+          },
+        },
+      },
     }),
     frequency: useStateful({
-      key: action.alert.frequency || 'realtime'
+      key: action.alert.frequency || 'realtime',
     }),
     traits: useStateful({
       key: 'display_traits',
       display: {
         user: getTraits('user', Boolean(action.alert.activation_id)),
-        group: getTraits('group', Boolean(action.alert.activation_id))
-      }
-    })
+        group: getTraits('group', Boolean(action.alert.activation_id)),
+      },
+    }),
   };
 };

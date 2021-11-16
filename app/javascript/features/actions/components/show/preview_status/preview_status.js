@@ -6,6 +6,7 @@ import Slack from './slack';
 import Status from './status';
 import styles from './preview_status.module.scss';
 import Webhook from './webhook';
+import Intercom from './intercom_preview';
 import {
   Section,
   StepBox,
@@ -62,11 +63,25 @@ const PreviewStatus = ({
         action={action}
       />
     ),
+    intercom: (
+      <Intercom
+        isEdit={isEdit}
+        isError={isError}
+        setIsError={setIsError}
+        showPreview={hasPreview}
+        stepData={stepData}
+        action={action}
+      />
+    ),
   };
 
   return (
     <StepBox>
-      <StepBoxHeader title="Preview & Status" number={stepNumber} done={hasPreview} />
+      <StepBoxHeader
+        title="Preview & Status"
+        number={stepNumber}
+        done={hasPreview}
+      />
       <Section>
         <div className={styles.sections}>
           {renderPreview[stepData.channel.value.key]}

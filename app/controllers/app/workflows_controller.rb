@@ -70,6 +70,7 @@ module App
           scope
           score_id
           segment_id
+          intercom_tag_ids
         ].push(
           activation_filter: {},
           custom_filter: {},

@@ -174,6 +174,7 @@ const Details = ({
               action.alert.scope,
             traits: steps.traits.value,
           }),
+          intercom_tag_ids: steps.action.value.intercom_tag_ids,
         },
         target: {
           ...normalizeConnection(
@@ -472,7 +473,12 @@ const normalizeFrequency = ({ key = 'realtime' }) => {
     },
   ];
 
-  if (key === 'create_task' || key === 'url' || key === 'timeline_event') {
+  if (
+    key === 'create_task' ||
+    key === 'url' ||
+    key === 'timeline_event' ||
+    key === 'intercom'
+  ) {
     _frequency.frequency = 'realtime';
   }
 
@@ -533,8 +539,25 @@ const normalizeConnection = (connection, action) => {
   if (connection.key === 'hubspot') {
     _connection.detail = { ...action };
   }
+  if (connection.key === 'intercom') {
+    var new_connection = { ...connection };
+    new_connection.intercom_tag_ids = _connection.detail.intercom_tag_ids =
+      connection.intercom_tag_ids;
+    new_connection.connection_authorization_id =
+      _connection.detail.connectionAuthorizationId;
+    schemaValidate.push({
+      key: 'intercom_tag_ids',
+      message: 'Please select at least 1 Tag',
+    });
+    new_connection.detail = { ...action };
+  }
+  new_connection = {
+    ...new_connection,
+    ...new_connection.detail,
+    name: 'intercom',
+  };
 
-  return isValid(schemaValidate, _connection);
+  return isValid(schemaValidate, new_connection);
 };
 
 const normalizeTraits = ({ scope = 'user', traits }) => {

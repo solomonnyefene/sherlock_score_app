@@ -125,6 +125,7 @@ ActiveRecord::Schema.define(version: 2021_10_11_131623) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
+
   create_table "api_logs", charset: "latin1", force: :cascade do |t|
     t.string "channel"
     t.text "payload"

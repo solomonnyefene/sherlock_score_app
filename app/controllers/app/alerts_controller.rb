@@ -87,6 +87,7 @@ module App
         :score_id,
         :segment_id,
         :slack_channel_id,
+        :intercom_tag_ids,
         display_traits: []
       )
 

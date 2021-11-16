@@ -1,10 +1,12 @@
 import api from '../../../../../api';
 import {
   hubspotConnections,
-  slackChannelsPath
+  slackChannelsPath,
+  intercomTagsPath,
 } from 'features/actions/routes/helpers';
 import { noop } from 'lodash/noop';
 import { useQuery } from 'react-query';
+import _ from 'lodash';
 
 const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
@@ -19,27 +21,27 @@ const slack = (stepData, stepProgress) => {
     return {
       isEmpty: true,
       isError: error,
-      isLoading: loading
+      isLoading: loading,
     };
   }
 
   if (!response.hasOwnProperty('channels')) {
     return {
-      isError: true
+      isError: true,
     };
   }
 
-  const mappedChannels = response.channels.map(channel => ({
+  const mappedChannels = response.channels.map((channel) => ({
     label: `#${channel.name}`,
-    value: channel.id
+    value: channel.id,
   }));
 
-  const setSlackChannel = newSlackChannel => {
+  const setSlackChannel = (newSlackChannel) => {
     const newStepProgress = {
       ...stepData.value,
       connectionAuthorizationId: response.connection_authorization_id,
       key: 'slack',
-      slackChannel: newSlackChannel
+      slackChannel: newSlackChannel,
     };
 
     stepData.setValue(newStepProgress);
@@ -59,7 +61,7 @@ const slack = (stepData, stepProgress) => {
   return {
     mappedChannels,
     setSlackChannel,
-    slackChannel
+    slackChannel,
   };
 };
 
@@ -73,7 +75,7 @@ const hubspot = (stepData, stepProgress) => {
     return {
       isEmpty: true,
       isError: error,
-      isLoading: loading
+      isLoading: loading,
     };
   }
 
@@ -86,7 +88,7 @@ const hubspot = (stepData, stepProgress) => {
   const newStepProgress = {
     ...stepData.value,
     connectionAuthorizationId,
-    key: 'hubspot'
+    key: 'hubspot',
   };
 
   stepData.setValue(newStepProgress);
@@ -94,9 +96,114 @@ const hubspot = (stepData, stepProgress) => {
   return newStepProgress;
 };
 
+const intercom = (stepData, stepProgress) => {
+  const intercom_tag_ids =
+    (stepData.value.detail ? stepData.value.detail.intercom_tag_ids : []) || [];
+  const fetchTags = () => api.get(intercomTagsPath());
+  const { data: response, loading, error } = useQuery(
+    'intercomTagsPath',
+    fetchTags
+  );
+
+  if (error || loading || !response) {
+    return {
+      isEmpty: true,
+      isError: error,
+      isLoading: loading,
+    };
+  }
+
+  if (!response.hasOwnProperty('tags')) {
+    return {
+      isError: true,
+    };
+  }
+
+  var mappedTags = response.tags.map((tag) => ({
+    label: `#${tag.name}`,
+    value: tag.id,
+  }));
+  const connection_authorization_id = response.connection_authorization_id;
+
+  const setTags = (newTag) => {
+    var tag_ids = intercom_tag_ids || [];
+
+    tag_ids.push(newTag.value);
+    const setStepData = {
+      mappedTags: mappedTags,
+      ...stepData.value,
+      connection_authorization_id: connection_authorization_id,
+      key: 'intercom',
+      detail: {
+        mappedTags: mappedTags,
+        connection_authorization_id: connection_authorization_id,
+        ...stepData.value.detail,
+        intercom_tag_ids: tag_ids,
+      },
+    };
+    stepData.setValue(setStepData);
+    stepProgress.setValue(true);
+  };
+
+  const removeTag = (tag_id) => {
+    var tag_ids = intercom_tag_ids || [];
+    var index = tag_ids.indexOf(tag_id);
+    if (index !== -1) {
+      tag_ids.splice(index, 1);
+    }
+
+    const setStepData = {
+      ...stepData.value,
+      connection_authorization_id: connection_authorization_id,
+      key: 'intercom',
+      detail: {
+        connection_authorization_id: connection_authorization_id,
+        ...stepData.value.detail,
+        intercom_tag_ids: tag_ids,
+      },
+    };
+    stepData.setValue(setStepData);
+    stepProgress.setValue(true);
+  };
+  const createTag = (tag_name) => {
+    var tag_ids = intercom_tag_ids || [];
+    api.post(intercomTagsPath(), { tag_name: tag_name }).then((response) => {
+      var newMappedTags = response.tags.map((tag) => ({
+        label: `#${tag.name}`,
+        value: tag.id,
+      }));
+      var new_id = response.new_tag.id;
+      tag_ids.push(new_id);
+      const setStepData = {
+        ...stepData.value,
+        mappedTags: newMappedTags,
+        connection_authorization_id: connection_authorization_id,
+        key: 'intercom',
+        detail: {
+          ...stepData.value.detail,
+          mappedTags: newMappedTags,
+          connection_authorization_id: connection_authorization_id,
+          intercom_tag_ids: tag_ids,
+        },
+      };
+      stepData.setValue(setStepData);
+      stepProgress.setValue(true);
+    });
+  };
+
+  return {
+    mappedTags,
+    setTags,
+    removeTag,
+    createTag,
+    intercom_tag_ids,
+  };
+};
+
 export default {
   email: noop,
   hubspot,
   slack,
-  webhook: noop
+  intercom,
+  webhook: noop,
 };

@@ -1,0 +1,20 @@
+.container {
+  min-height: 150px;
+  background-color: #f9f9fc;
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d5d5d5;
+  padding: 1em;
+}
+.tag {
+  border-radius: 5px;
+  padding: 5px 10px;
+  border: 1px solid #d5d5d5;
+  margin-bottom: 10px;
+  display: inline-block;
+  margin-right: 5px;
+}
+.tag_icon {
+  color: grey;
+  margin-right: 5px;
+}

@@ -51,12 +51,41 @@ module Providers
       post('/companies', group)
     end
 
+    def get_all_tags
+      log([
+        'msg="Getting All Tag company update request"',
+      ].join(' '))
+      get('/tags')
+    end
+
+    def create_tag(name)
+      post('/tags', {name: name})
+    end
+
+    def delete_tag(id)
+      delete("/tags/#{id}")
+    end
+
+    def tag_user(user_id, tag_id)
+      if tag_id.is_a?(Array)
+        tag_id.each do |tag|
+          tag_user(user_id, tag)
+        end
+        return
+      end
+      post("/contacts/#{user_id}/tag", {id: tag_id})
+    end
+
+    def untag_user(user_id, tag_id)
+      delete("/contacts/#{user_id}/tags/#{tag_id}")
+    end
+
     ConnectionError = Class.new(StandardError)
     TryLater = Class.new(StandardError)
 
     private
 
-    delegate :get, to: :connection
+    delegate :get, :post, :delete,  to: :connection
 
     def log(message, level = :info)
       Rails.logger.send(level, "Providers::Intercom: #{message}")

@@ -1,10 +1,12 @@
 import currentProductStore from 'features/current_product/store';
 
-export const activationsCreate = scoreId => `/scores/${scoreId}/edit`;
-export const getActivationsByScoreId = scoreId =>
+export const activationsCreate = (scoreId) => `/scores/${scoreId}/edit`;
+export const getActivationsByScoreId = (scoreId) =>
   `/app/scores/${scoreId}/activations`;
 export const hubspotConnections = () =>
   `/products/${currentProductStore.id}/connection_authorizations/hubspot`;
+export const intercomTagsPath = () =>
+  `/app/products/${currentProductStore.id}/intercom_tags`;
 export const previewPath = () =>
   `/app/products/${currentProductStore.id}/workflow_preview`;
 export const slackChannelsPath = () =>
@@ -16,4 +18,4 @@ export const webhookTestPath = () =>
 export const actionsPath = (id = '') =>
   `/app/products/${currentProductStore.id}/workflows${id && '/' + id}`;
 export const connectionsPath = () =>
-  `/products/${currentProductStore.id}/connection_authorizations`
+  `/products/${currentProductStore.id}/connection_authorizations`;

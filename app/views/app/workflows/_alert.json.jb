@@ -15,5 +15,7 @@ Rails.cache.fetch [alert] do
     score_filter: alert.score_filter,
     score_id: alert.score_id,
     segment_id: alert.segment_id,
+    intercom_tag_ids: alert.intercom_tag_ids,
+    connection_authorization_id: alert.connection_authorization_id
   }
 end

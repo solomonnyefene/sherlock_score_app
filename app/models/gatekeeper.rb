@@ -11,6 +11,7 @@ class Gatekeeper
     stories
     connections_service
     acl
+    intercom_tags
   ].freeze
 
   def self.disable(feature_name, *args)

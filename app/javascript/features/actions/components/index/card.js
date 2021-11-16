@@ -9,6 +9,7 @@ import PageTitle from 'components/page_title';
 import SlackLogo from 'features/alerts/assets/slack';
 import Subheading from 'components/subheading';
 import WebhookLogo from 'features/actions/assets/webhook';
+import IntercomLogo from 'features/actions/assets/intercom';
 import { useRole } from '../../../../lib/hooks/useRole';
 
 const ActionCard = ({
@@ -45,6 +46,7 @@ const ActionCard = ({
     Hubspot: <HubspotLogo />,
     Slack: <SlackLogo />,
     Webhook: <WebhookLogo />,
+    Intercom: <IntercomLogo />,
   };
 
   return (

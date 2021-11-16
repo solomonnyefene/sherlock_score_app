@@ -1,7 +1,17 @@
 .select {
   max-width: 500px;
 
-  &> div > div > div:first-child {
+  & > div > div > div:first-child {
+    overflow: visible;
+  }
+}
+.select_inline {
+  width: 40%;
+  margin-right: 1em;
+  display: inline-block !important;
+  max-width: 500px;
+
+  & > div > div > div:first-child {
     overflow: visible;
   }
 }

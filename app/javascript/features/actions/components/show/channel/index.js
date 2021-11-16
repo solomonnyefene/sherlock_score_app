@@ -9,10 +9,11 @@ import Slack from './slack';
 import SlackLogo from 'features/actions/assets/slack';
 import { IconText } from 'components/new_table/cells';
 import channelService from './channel_service';
+import { UserContext } from '../../../../../lib/context';
 import {
   Step,
   StepFlow,
-  StepFlowSwitch
+  StepFlowSwitch,
 } from 'features/actions/components/show/step';
 import { getIcon } from '../../../util';
 import { titleize } from 'util/format';
@@ -23,12 +24,12 @@ export default ({
   stepData,
   stepProgress,
   showPremium,
-  analyticsTrack
+  analyticsTrack,
 }) => {
-  const updateProgress = channelName => {
+  const updateProgress = (channelName) => {
     const newStepData = {
       ...stepData.value,
-      key: channelName
+      key: channelName,
     };
     stepData.setValue(newStepData);
 
@@ -38,6 +39,7 @@ export default ({
       case 'slack':
         stepProgress.setValue(Boolean(newStepData.slackChannel));
         break;
+
       default:
         stepProgress.setValue(Boolean(newStepData.key));
     }
@@ -46,13 +48,14 @@ export default ({
   if (!isEdit && typeof channelService[stepData.value.key] === 'function') {
     channelService[stepData.value.key](stepData, stepProgress);
   }
-
+  const user = React.useContext(UserContext);
   const { slackChannel } = stepData.value;
   const channel = slackChannel && slackChannel.label;
   const label = {
     hubspot: 'Hubspot',
     slack: `Slack ${channel ? `to ${channel}` : ''}`,
-    webhook: 'Webhooks'
+    webhook: 'Webhooks',
+    Intercom: 'Intercom',
   };
 
   const preview = (
@@ -101,12 +104,18 @@ export default ({
           title="Webhooks"
         />
         <StepFlow
-          badge="coming-soon"
+          badge={
+            user.features.intercom_tags
+              ? showPremium
+                ? 'premium'
+                : 'none'
+              : 'coming-soon'
+          }
           description="Tag users &amp; accounts"
           flow="intercom"
           icon={<IntercomLogo />}
           title="Intercom"
-        />
+        ></StepFlow>
       </StepFlowSwitch>
       {premiumChannel && <PayInvite />}
     </Step>

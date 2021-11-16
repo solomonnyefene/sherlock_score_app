@@ -85,6 +85,7 @@ class Workflow
       hubspot: Alerts::HubspotTaskFormatter,
       slack: Alerts::SlackFormatter,
       webhook: Alerts::WebhookFormatter,
+      intercom: Alerts::IntercomFormatter,
     }[target.name.to_sym]
   end
 

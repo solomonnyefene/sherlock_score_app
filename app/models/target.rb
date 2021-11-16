@@ -6,7 +6,7 @@ class Target < ApplicationRecord
 
   validate :valid_authorization, if: :requires_connection_authorization?
   validates :alert, presence: true
-  validates :name, presence: true, inclusion: { in: %w[email hubspot slack webhook] }
+  validates :name, presence: true, inclusion: { in: %w[email hubspot slack webhook intercom] }
 
   def requires_connection_authorization?
     name && %w[hubspot slack].include?(name)
@@ -18,6 +18,9 @@ class Target < ApplicationRecord
 
   def hubspot?
     name&.to_sym == :hubspot
+  end
+  def intercom?
+    name&.to_sym == :intercom
   end
 
   private

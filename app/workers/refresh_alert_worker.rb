@@ -15,7 +15,7 @@ class RefreshAlertWorker
 
     return unless alert_live?
 
-    raise "unsupported channel: #{alert.channel.inspect}" unless alert.channel == "slack"
+    raise "unsupported channel: #{alert.channel.inspect}" unless ["slack", "intercom"].include?(alert.channel)
 
     alert.product.query_connection do |connection|
       now = Time.now
@@ -68,6 +68,7 @@ class RefreshAlertWorker
       hubspot: Alerts::HubspotTaskFormatter,
       slack: Alerts::SlackFormatter,
       webhook: Alerts::WebhookFormatter,
+      intercom: Alerts::IntercomFormatter
     }
   end
 
@@ -85,6 +86,7 @@ class RefreshAlertWorker
       hubspot: Targets::HubspotWorker,
       slack: Targets::SlackWorker,
       webhook: Targets::WebhookWorker,
+      intercom: Targets::IntercomWorker
     }
   end
 end
