@@ -11,18 +11,18 @@ module Targets
         # Public: Add a Tag to a user on Intercom.
         #
         # alert_id - A String of the ID of the Alert that triggered the message.
-        # user_id - This is an integer/ String of the user's Id on intercom
+        # user - This is the User to be tagged on intercom
         #
         # Returns nil
-        def perform(alert_id, user_id)
+        def perform(alert_id, user)
           self.alert = Alert.find(alert_id)
-          self.user_id = user_id
+          self.user = user
           tag_user
         end
     
         private
     
-        attr_accessor :alert, :user_id
+        attr_accessor :alert, :user
         delegate :target, to: :alert
     
         def api
@@ -38,11 +38,11 @@ module Targets
         end
     
         def tag_user
-          result = api.tag_user(user_id, tag_ids)
+          result = api.tag_user(user.id, tag_ids)
           if result&.body&.ok
             track
           else 
-            Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{user_id} - #{tag_ids}", response_code: "Starting #{start_time}", account_id: nil, score_id: nil,  response:result.to_s)
+            Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{user.id} - #{tag_ids}", response_code: "Starting #{start_time}", account_id: nil, score_id: nil,  response:result.to_s)
           end
         end
     end
