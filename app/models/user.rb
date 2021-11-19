@@ -32,7 +32,6 @@ class User < ApplicationRecord
   validates :email, presence: true
 
   after_invitation_accepted :increment_subscription
-  belongs_to :user_role
   has_many :score_permissions, class_name: "ScoreUserPermission"
 
   def self.from_omniauth(auth)
