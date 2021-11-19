@@ -27,6 +27,8 @@ class Score < ApplicationRecord
 
   include AsynchronouslyUpdatable
 
+  after_save :generate_permissions
+
   attr_accessor :actives,
                 :average_activation_rate,
                 :average_adoption_rate,
@@ -61,6 +63,13 @@ class Score < ApplicationRecord
 
   def default_for?(user)
     default_scores.exists?(user: user)
+  end
+
+  def generate_permissions
+    self.account.users.each do |user|
+        next if user.score_permissions.where(score: self).present?
+        permission = user.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: self )
+    end   
   end
 
   private

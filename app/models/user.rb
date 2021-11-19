@@ -33,6 +33,7 @@ class User < ApplicationRecord
 
   after_invitation_accepted :increment_subscription
   has_many :score_permissions, class_name: "ScoreUserPermission"
+  after_save :generate_score_permissions
 
   def self.from_omniauth(auth)
     where(email: auth.info.email).first_or_create do |user|
@@ -68,6 +69,16 @@ class User < ApplicationRecord
 
   def as_json(options={})
     super.merge(score_permissions: self.score_permissions)
+  end
+
+  def generate_score_permissions
+    self.products.each do |product|
+          product.scores.each do |score| 
+            next if self.score_permissions.where(score: score).present?
+            permission = self.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: score )
+          end
+      
+    end  
   end
 
   def score_permissions_hash
