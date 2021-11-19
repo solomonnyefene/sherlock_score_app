@@ -15,20 +15,30 @@ export default class TagCreator extends Component {
     });
   };
   createTag = (e) => {
+    e.preventDefault();
     this.props.intercom.createTag(this.state.tag_name);
+    this.setState({
+      ...this.state,
+      tag_name: '',
+    });
   };
   render() {
     return (
       <span>
-        <Input
-          css={{ fontSize: '1rem', width: '30%', display: 'inline-block' }}
-          name={'tag_name'}
-          onChange={this.onChange}
-          placeholder="Tag Name"
-          value={this.state.tag_name || ''}
-        />
-        &nbsp;
-        <Button onClick={this.createTag}>Add Tag</Button>
+        <form
+          onSubmit={this.createTag}
+          css={{ display: 'inline-block', width: '40%' }}
+        >
+          <Input
+            css={{ fontSize: '1rem', width: '65%', display: 'inline-block' }}
+            name={'tag_name'}
+            onChange={this.onChange}
+            placeholder="Tag Name"
+            value={this.state.tag_name || ''}
+          />
+          &nbsp;
+          <Button onClick={this.createTag}>Add Tag</Button>
+        </form>
       </span>
     );
   }
