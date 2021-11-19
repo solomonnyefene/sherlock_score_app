@@ -38,7 +38,9 @@ module Targets
         end
     
         def tag_user
-          result = api.tag_user(user.id, tag_ids)
+          found_user = api.find_user_by_email(user["email"])
+          result = api.tag_user(found_user.id, tag_ids)
+
           if result&.body&.ok
             track
           else 

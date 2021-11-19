@@ -509,7 +509,7 @@ const normalizeTrigger = (trigger) => {
 };
 
 const normalizeConnection = (connection, action) => {
-  const _connection = {
+  var _connection = {
     connection_authorization_id: connection.connectionAuthorizationId,
     detail: {},
     name: connection.key,
@@ -540,7 +540,7 @@ const normalizeConnection = (connection, action) => {
     _connection.detail = { ...action };
   }
   if (connection.key === 'intercom') {
-    var new_connection = { ...connection };
+    var new_connection = { ..._connection };
     new_connection.intercom_tag_ids = _connection.detail.intercom_tag_ids =
       connection.intercom_tag_ids;
     new_connection.connection_authorization_id =
@@ -550,14 +550,12 @@ const normalizeConnection = (connection, action) => {
       message: 'Please select at least 1 Tag',
     });
     new_connection.detail = { ...action };
+    _connection = new_connection;
+    _connection.connection_authorization_id =
+      _connection.detail.connection_authorization_id;
+    _connection.intercom_tag_ids = _connection.detail.intercom_tag_ids;
   }
-  new_connection = {
-    ...new_connection,
-    ...new_connection.detail,
-    name: 'intercom',
-  };
-
-  return isValid(schemaValidate, new_connection);
+  return isValid(schemaValidate, _connection);
 };
 
 const normalizeTraits = ({ scope = 'user', traits }) => {
