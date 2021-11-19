@@ -45,12 +45,7 @@ const TagSelector = ({ stepData, stepProgress }) => {
     <Section>
       <SectionTitle>Select / Create an Intercom Tag</SectionTitle>
       <SectionContent>
-        <TagCloud
-          data={intercom}
-          removeTag={intercom.removeTag}
-          mappedTags={stepData.value.mappedTags || intercom.mappedTags || []}
-        />
-        <span>
+        <span className={styles.tags_container}>
           <Select
             options={stepData.value.mappedTags || intercom.mappedTags}
             className={styles.select_inline}
@@ -59,6 +54,11 @@ const TagSelector = ({ stepData, stepProgress }) => {
           />
           <TagCreator intercom={intercom} />
         </span>
+        <TagCloud
+          data={intercom}
+          removeTag={intercom.removeTag}
+          mappedTags={stepData.value.mappedTags || intercom.mappedTags || []}
+        />
       </SectionContent>
     </Section>
   );
