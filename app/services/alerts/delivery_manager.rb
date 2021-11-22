@@ -36,7 +36,7 @@ module Alerts
     # Returns Integer
     def deliver
 
-      Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "#{messages.inspect} ", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
+      Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "#{messages.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
       delivered_count = messages.each do |message|
