@@ -5,8 +5,8 @@ import {
 } from 'features/actions/components/show/step';
 import Button from 'components/button_with_icon';
 import styles from './intercom_preview.module.scss';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTag } from '@fortawesome/pro-solid-svg-icons/faTag';
+
+import IntercomTagPreview from '../preview_status/intercom_tag_preview_widget';
 
 export default function intercom_preview({
   isEdit,
@@ -29,18 +29,7 @@ export default function intercom_preview({
         <SectionContent>
           <div className={styles.container}>
             {filtered.map((tag, index) => {
-              return (
-                <div className={styles.tag} key={`tag-${index}`}>
-                  <FontAwesomeIcon
-                    icon={faTag}
-                    size="sm"
-                    data-id={tag.value}
-                    className={styles.tag_icon}
-                    color="#fff"
-                  />
-                  {tag.label.replace('#', '')}
-                </div>
-              );
+              return <IntercomTagPreview tag={tag} index={index} />;
             })}
           </div>
         </SectionContent>

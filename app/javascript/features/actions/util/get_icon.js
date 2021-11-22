@@ -1,12 +1,13 @@
 import React from 'react';
 import SlackLogo from 'features/actions/assets/slack';
+import IntercomLogo from 'features/actions/assets/intercom';
 import HubspotLogo from 'features/actions/assets/hubspot';
 import WebhookLogo from 'features/actions/assets/webhook';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './get_icon.module.scss';
 import classNames from 'classnames';
 
-const All = type => {
+const All = (type) => {
   switch (type) {
     case 'score':
       return ['fas', 'circle-notch'];
@@ -35,12 +36,18 @@ const Component = ({ type, size }) => (
   />
 );
 
-const channel = type => {
+const channel = (type) => {
   switch (type) {
     case 'slack':
       return (
         <div className={styles.image}>
           <SlackLogo />
+        </div>
+      );
+    case 'intercom':
+      return (
+        <div className={styles.image}>
+          <IntercomLogo />
         </div>
       );
     case 'hubspot':
@@ -55,7 +62,7 @@ const channel = type => {
           icon={All(type)}
           style={{
             fontSize: '18px',
-            marginTop: '2px'
+            marginTop: '2px',
           }}
         />
       );
@@ -71,5 +78,5 @@ const channel = type => {
 export default {
   channel,
   All,
-  Component
+  Component,
 };

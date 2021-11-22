@@ -10,6 +10,7 @@ import SlackLogo from 'features/actions/assets/slack';
 import { IconText } from 'components/new_table/cells';
 import channelService from './channel_service';
 import { UserContext } from '../../../../../lib/context';
+import IntercomTagPreview from '../preview_status/intercom_tag_preview_widget';
 import {
   Step,
   StepFlow,
@@ -55,7 +56,7 @@ export default ({
     hubspot: 'Hubspot',
     slack: `Slack ${channel ? `to ${channel}` : ''}`,
     webhook: 'Webhooks',
-    Intercom: 'Intercom',
+    intercom: 'Intercom',
   };
 
   const preview = (
