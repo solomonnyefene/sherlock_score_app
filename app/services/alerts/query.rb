@@ -123,6 +123,8 @@ module Alerts
       traits.push(hubspot_id) if hubspot_id
       hubspot_owner_id = hubspot_owner_id(scope)
       traits.push(hubspot_owner_id) if hubspot_owner_id
+      intercom_id = intercom_trait_id(scope)
+      traits.push(intercom_id) if intercom_id
       traits.uniq end
 
     def display_traits_mask
@@ -131,6 +133,10 @@ module Alerts
 
     def hubspot_trait_id(scope)
       result = query.traits(name: 'hubspot_id', scope: scope).first
+      result['id'] if result
+    end
+    def intercom_trait_id(scope)
+      result = query.traits(name: 'intercom_trait_id', scope: scope).first
       result['id'] if result
     end
 
