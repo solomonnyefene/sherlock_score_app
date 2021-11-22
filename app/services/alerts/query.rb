@@ -136,7 +136,7 @@ module Alerts
       result['id'] if result
     end
     def intercom_trait_id(scope)
-      result = query.traits(name: 'intercom_trait_id', scope: scope).first
+      result = query.traits(name: 'intercom_id', scope: scope).first
       result['id'] if result
     end
 
