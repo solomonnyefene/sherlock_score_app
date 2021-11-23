@@ -67,13 +67,17 @@ module Providers
     end
 
     def tag_user(user_id, tag_id)
+      Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{user_id} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
       if tag_id.is_a?(Array)
         tag_id.each do |tag|
           tag_user(user_id, tag)
         end
-        return
+      else
+        result = post("/contacts/#{user_id}/tag", {id: tag_id})
+        Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
+        return result
       end
-      post("/contacts/#{user_id}/tag", {id: tag_id})
+      
     end
 
     def untag_user(user_id, tag_id)
