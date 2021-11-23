@@ -84,6 +84,35 @@ module Providers
       delete("/contacts/#{user_id}/tags/#{tag_id}")
     end
 
+
+    def tag_entity(entity_id, tag_id)
+      Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{entity_id} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
+      if tag_id.is_a?(Array)
+        result = nil
+        tag_id.each do |tag|
+          result = tag_entity(entity_id, tag)
+        end
+        return result
+      else
+        result = post("/tags/", {
+          id: tag_id.to_s,
+          users: [
+            {
+              id: entity_id.to_s
+            }
+          ]
+        })
+        Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
+        if result&.body&.ok
+          return true
+        else
+          result&.body.to_s
+        end
+      end
+      
+    end
+
+
     ConnectionError = Class.new(StandardError)
     TryLater = Class.new(StandardError)
 

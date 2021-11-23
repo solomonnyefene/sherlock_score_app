@@ -39,14 +39,12 @@ module Targets
     
         def tag_user
           Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{user.inspect} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
-          result = api.tag_user(user["intercom_id"], tag_ids)
+          result = api.tag_entity(user["intercom_id"], tag_ids)
           Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
-          if result&.body&.ok
-            track
+          if result == true
+            return true
           else 
-
-            Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
-
+            Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
           end
         end
     end
