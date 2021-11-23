@@ -87,8 +87,8 @@ GEM
       ffi (~> 1.14)
       ffi-compiler (~> 1.0)
     ast (2.4.2)
-    audited (4.10.0)
-      activerecord (>= 4.2, < 6.2)
+    audited (5.0.2)
+      activerecord (>= 5.0, < 7.1)
     auth0 (4.17.1)
       addressable (~> 2.7.0)
       jwt (~> 2.2.0)
@@ -513,7 +513,7 @@ DEPENDENCIES
   administrate
   anbt-sql-formatter
   api-ai-ruby
-  audited (~> 4.9)
+  audited (~> 5.0)
   auth0 (~> 4.11)
   bootsnap
   cancancan
