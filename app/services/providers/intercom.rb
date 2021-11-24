@@ -85,18 +85,19 @@ module Providers
     end
 
 
-    def tag_entity(entity_id, tag_id)
+    def tag_entity(entity_id, tag_id, scope)
+      intercom_scope = scope == "user" ? "users" : "companies"
       Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{entity_id} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
       if tag_id.is_a?(Array)
         result = nil
         tag_id.each do |tag|
-          result = tag_entity(entity_id, tag)
+          result = tag_entity(entity_id, tag, scope)
         end
         return result
       else
         result = post("/tags/", {
           id: tag_id.to_s,
-          users: [
+          intercom_scope =>  [
             {
               id: entity_id.to_s
             }
