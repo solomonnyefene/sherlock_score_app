@@ -11,7 +11,6 @@ class Ability
     puts "THIS IS USER #{user.inspect}"
     puts "THIS IS Account #{account}"
     user.permissions(account).each do |permission|
-        puts "THIS IS BEING USED #{permission.action.to_sym} - #{permission.subject_class.constantize} "
         can permission.action.to_sym, permission.subject_class.constantize
     end
 

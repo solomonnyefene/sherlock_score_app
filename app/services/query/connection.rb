@@ -8,6 +8,7 @@ module Query
     READ_TIMEOUT = 120
     WRITE_TIMEOUT = 120
     CONNECT_TIMEOUT = 20
+    SQL_REPLICA_MATCHERS = [/\A\s*(select|with.+\)\s*select)\s/i].map(&:freeze).freeze
 
     def self.open(database, &_block)
       raise ArgumentError, 'No block was given' unless block_given?
@@ -16,6 +17,7 @@ module Query
         database: database,
         debug: Rails.env.development?,
         host: ENV['CLEARDB_HOST'],
+        replica_host: ENV['CLEARDB_REPLICA_HOST'],
         pass: ENV['CLEARDB_PASSWORD'],
         port: ENV['CLEARDB_PORT'],
         user: ENV['CLEARDB_USERNAME']
@@ -30,7 +32,7 @@ module Query
 
     private_class_method :new
 
-    def initialize(database:, debug: false, host:, user:, pass:, port: 3306)
+    def initialize(database:, debug: false, host:, replica_host:, user:, pass:, port: 3306)
       @connection = Mysql2::Client.new(
         connect_timeout: CONNECT_TIMEOUT,
         database: database,
@@ -43,23 +45,35 @@ module Query
         username: user,
         write_timeout: WRITE_TIMEOUT,
       )
+      @replica_connection = Mysql2::Client.new(
+        connect_timeout: CONNECT_TIMEOUT,
+        database: database,
+        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
+        host: ENV['ENABLE_READ_REPLICA'] == 'true' ? replica_host : host,
+        password: pass,
+        port: port,
+        read_timeout: READ_TIMEOUT,
+        reconnect: true,
+        username: user,
+        write_timeout: WRITE_TIMEOUT,
+      )
 
       @debug = ENV.key?('DEBUGGER_ENABLED') || debug
     end
 
     def query(sql, *args)
-      @connection.abandon_results!
-
-      sql = sql.squish # so the query is easier to debug in slow query log, etc.
-
+      
+      sql = sql.squish
+      current_connection = use_replica?(sql) && ENV['ENABLE_READ_REPLICA'] == true ?  @replica_connection : @connection
+      current_connection.abandon_results!
       start_time = Time.now
       failed = false
 
       begin
         if args.empty?
-          @connection.query(sql)
+          current_connection.query(sql)
         else
-          @connection.prepare(sql).execute(*args)
+          current_connection.prepare(sql).execute(*args)
         end
       rescue Mysql2::Error
         failed = true
@@ -71,6 +85,7 @@ module Query
 
     def close
       @connection.close
+      @replica_connection.close
     end
 
     def transaction(&_block)
@@ -84,6 +99,16 @@ module Query
         try_rollback
         raise
       end
+    end
+
+    def use_replica?(sql)
+      select_position = sql =~ /SELECT/ix
+      read_query = !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0
+      return read_query
+    end
+
+    def sql_replica_matchers
+      return SQL_REPLICA_MATCHERS
     end
 
     private
