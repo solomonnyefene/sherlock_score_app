@@ -21,7 +21,8 @@ module Admin
     end
 
     def set_raven_context
-      Raven.user_context(
+      
+      Sentry.set_user(
         id: current_user.id,
         email: current_user.email
       ) if user_signed_in?

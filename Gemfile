@@ -57,7 +57,9 @@ gem 'redlock'
 gem 'redis-namespace', '~> 1.7.0'
 gem 'repost', '~> 0.3.2'
 gem 'sass-rails'
-gem 'sentry-raven', '~> 3.0'
+gem 'sentry-ruby'
+gem "sentry-rails"
+gem "sentry-sidekiq"
 gem 'sidekiq', '~> 6.0.7'
 gem 'sidekiq-throttled', '~> 0.11.0'
 gem 'sidekiq-unique-jobs', '~> 6.0.21'

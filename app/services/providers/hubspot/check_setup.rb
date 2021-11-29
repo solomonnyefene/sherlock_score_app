@@ -54,7 +54,7 @@ module Providers
             type: required_contact_properties[missing_property][:type]
           )
           if (result && result['status'] == 'error')
-            Raven.capture_message(result['message'], level: :error)
+            Sentry.capture_message(result['message'], level: :error)
           end
         end
       end
