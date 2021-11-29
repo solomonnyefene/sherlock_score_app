@@ -27,7 +27,7 @@ module Admin
         email: current_user.email
       ) if user_signed_in?
 
-      Raven.extra_context(params: params.to_unsafe_h, url: request.url)
+      Sentry.set_extras(params: params.to_unsafe_h, url: request.url)
     end
   end
 end
