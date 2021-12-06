@@ -64,7 +64,9 @@ module Query
     def query(sql, *args)
       
       sql = sql.squish
-      current_connection = use_replica?(sql) && ENV['ENABLE_READ_REPLICA'] == true ?  @replica_connection : @connection
+      use_replica_result = use_replica?(sql)
+      current_connection = use_replica_result && ENV['ENABLE_READ_REPLICA'] == true ?  @replica_connection : @connection
+      Logging::ApiLogger.log(channel: 'DBCONNECTION', direction: use_replica_result ? "REPLICA" : "MAIN", payload: current_connection.query_options[:host], response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:sql)
       current_connection.abandon_results!
       start_time = Time.now
       failed = false
@@ -90,7 +92,6 @@ module Query
 
     def transaction(&_block)
       raise ArgumentError, 'No block was given' unless block_given?
-
       begin
         @connection.query('START TRANSACTION')
         yield self
