@@ -19,9 +19,15 @@ class RefreshWorker
     # temporary until current queue clears
     score_ids = score_ids.is_a?(Integer) ? [score_ids] : score_ids
     return if score_ids.blank?
+    if score_ids.length > 1
+      score_ids.each do |score_id|
+        RefreshWorker.perform_async(score_id)
+      end
+      return
+    end
     scores = Score.where(id: score_ids)
     return unless scores.present?
-
+    
     scores.each do |score|
       next unless score&.account&.subscription&.in_good_standing?
       logger.info("RefreshWorker running in_good_standing score_ids=#{score_ids.join(",")}") # temp for debugging
