@@ -21,7 +21,7 @@ class RefreshWorker
     return if score_ids.blank?
     if score_ids.length > 1
       score_ids.each do |score_id|
-        RefreshWorker.perform_async(score_id)
+        RefreshWorker.perform_async([score_id])
       end
       return
     end
