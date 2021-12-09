@@ -68,10 +68,13 @@ module FilterTree
       return FilterTree::NullFilter.new unless type
 
       filter_klass = FILTERS[type.to_sym] || name
-
+      puts "THIS IS CLASS ATTRS #{attrs}"
+      puts 
       filter_klass.constantize.new(
         type: type,
         timezone: timezone,
+        profile_id: attrs[:profile_id],
+        score_id: attrs[:profile_id],
         **attrs
       )
     end
@@ -81,6 +84,7 @@ module FilterTree
 
       @date_range ||= FilterTree::Period.from_type(
         timezone: timezone,
+        profile_id: profile_id,
         **date_range_input
       )
     end

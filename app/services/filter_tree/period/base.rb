@@ -31,7 +31,8 @@ module FilterTree
         @date = date
         @preset = preset
         @timezone = timezone
-        @score_id = score_id
+        @score_id = _attrs[:profile_id]
+        puts _attrs.inspect
       end
 
       def to_h

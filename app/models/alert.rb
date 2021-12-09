@@ -207,11 +207,11 @@ class Alert < ApplicationRecord
 
   def parse_filter(filter_definition)
     return if filter_definition.nil?
-
     FilterTree::Filter.from_type(
       **filter_definition.deep_symbolize_keys,
       profile_id: score_id,
       scope: scope,
+      score_id: score_id,
       timezone: product.timezone
     )
   end
