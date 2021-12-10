@@ -35,6 +35,7 @@ import UserDetails from 'features/users/containers/show/details';
 import Users from 'features/users/containers/index';
 import { injectStores } from 'lib/stores';
 import { UserContext } from '../lib/context';
+import FourHundred from './FourHundred';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -180,9 +181,12 @@ class Router extends Component {
         />
         <Route
           path="/destinations/:provider"
-          render={(props => (
-            <Redirect to={`/scores/${scoreId}/destinations/${props.match.params.provider}`} />
-          ))}/>
+          render={(props) => (
+            <Redirect
+              to={`/scores/${scoreId}/destinations/${props.match.params.provider}`}
+            />
+          )}
+        />
         <Route
           exact
           path="/scores/:id/destinations/:provider"
@@ -192,7 +196,9 @@ class Router extends Component {
                 return (
                   <ConfigureDestination
                     hasGmailConnection={features.emails}
-                    premiumConnections={!account.limits.premium_connections.limited}
+                    premiumConnections={
+                      !account.limits.premium_connections.limited
+                    }
                     {...props}
                     {...routeProps}
                   />
@@ -349,7 +355,7 @@ class Router extends Component {
           path="/sherlock-settings/accounts"
         />
         {/* TODO: Make page */}
-        <Route path="*" component={() => <div>Page not found</div>} />
+        <Route path="*" component={FourHundred} />
       </Switch>
     );
   }

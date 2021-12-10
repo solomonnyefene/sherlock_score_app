@@ -46,7 +46,7 @@ const StatusSelect = ({ label }) => {
   );
 };
 
-const COLUMNS = ({ showActions, update, destroy, user }) => [
+const COLUMNS = ({ show, setShow, showActions, update, destroy, user }) => [
   {
     id: 'email',
     name: 'Name',
@@ -86,15 +86,16 @@ const COLUMNS = ({ showActions, update, destroy, user }) => [
               _original: { id, role, email },
             },
           }) => {
-            console.log('THIS IS USER', user);
             if (user.role == 'owner' && id == user.id) {
               return null;
             } else {
               return (
-                <ButtonWrapper>
+                <ButtonWrapper onClick={() => setShow(true)}>
                   <SelectButton
                     label="More"
-                    options={getOptions(id, role, email, update, destroy)}
+                    options={
+                      show && getOptions(id, role, email, update, destroy)
+                    }
                   />
                 </ButtonWrapper>
               );
@@ -164,6 +165,7 @@ const TeamTab = ({ account }) => {
   const [userToRemove, setUserToRemove] = useState({});
   const [message, setMessage] = useState('');
   const user = useContext(UserContext);
+  const [show, setShow] = useState(true);
 
   const fetchData = useCallback(async () => {
     const response = await api.get(`/accounts/${account.id}/accounts_users`);
@@ -174,6 +176,17 @@ const TeamTab = ({ account }) => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    window.onclick = (e) => {
+      const target = e.target.tagName;
+      if (target !== 'SPAN' && target !== 'I') {
+        setShow(false);
+      }
+      setShow(true);
+    };
+    setShow(true);
+  }, [show]);
 
   const displayMessage = (message, email = '') => {
     setMessage(`${email} ${message}`);
@@ -252,7 +265,6 @@ const TeamTab = ({ account }) => {
   };
 
   const showActions = user.role === 'owner' || user.role === 'manager';
-
   return (
     <>
       <Header />
@@ -282,7 +294,9 @@ const TeamTab = ({ account }) => {
             allowOverflow={true}
             data={accountsUsers}
             columns={COLUMNS({
+              show: show,
               showActions,
+              setShow: setShow,
               update: updateRole,
               destroy: openConfirmModal,
               user,
