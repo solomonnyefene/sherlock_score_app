@@ -17,6 +17,7 @@ import {
   userFrequenciesPath,
 } from 'features/users/routes/helpers';
 import ScoresStore from 'features/score/stores/stores';
+import { values, valuesIn } from 'lodash';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', ago: 'today', short: 'today', key: 0 },
@@ -124,16 +125,23 @@ export default ({
   };
 
   const getMetrics = () => {
+    let lastScore = { score: 0, days_ago: 0 };
     const { currentScore: storeScore } = ScoresStore;
+    const dayAgoScore = find(scoreOverTime, { days_ago: 1 });
+    const mostRecentScore = find(scoreOverTime, { days_ago: 0 });
 
-    const lastScore = find(scoreOverTime, { days_ago: 1 });
+    if (mostRecentScore) {
+      lastScore = find(scoreOverTime, { days_ago: 0 });
+    } else {
+      lastScore = dayAgoScore ? dayAgoScore : lastScore;
+    }
     const lookbackScore = find(scoreOverTime, { days_ago: lookback });
     const lookbackText = find(LOOKBACK_OPTIONS, { key: lookback }).ago;
     const scoreLookbackName = find(LOOKBACK_OPTIONS, {
       key: storeScore.lookback,
     }).name;
 
-    const currentScore = lastScore ? lastScore.score : 0;
+    const currentScore = lastScore.score;
     const currentAdoptionRate = currentAdoption.rate || 0;
     const currentFrequencyCount = currentFrequency.count || 0;
 
