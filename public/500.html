@@ -12,9 +12,7 @@
     padding-top: 5rem;
     background-color:#e7e7e7;
   }
-  .rails-default-error-page div.img-wrap {
-    width: 95%;
-  }
+
   .left-wrap{
     position: relative;
     display: inline-block;
@@ -22,28 +20,27 @@
     text-align: right;
   }
   .left-wrap > img{
-    width: 67%;
+    width: 52%;
   }
   .right-wrap{ 
     display: inline-block;
     width:  60%;
    }
-  .right-wrap > p{
-    position: absolute;
-    top:30;
+  .introText{
+    font-size: '1.44em';
+  }
+  .additionalText{
+    line-height: 30px;
+    font-size: 1em;
+    margin-top: 15px;
   }
   .mail_to_anchor {
     text-decoration: none;
   }
   .text-wrap{
     position: absolute;
-    top: 25%;
+    top: 24%;
     text-align: left;
-  }
-  .text-wrap > p{
-    font-size: 1.39rem;
-    font-weight: 100;
-    line-height: 35px;
   }
   </style>
 </head>
@@ -56,21 +53,24 @@
      </div>
      <div class="right-wrap">
        <div class="text-wrap">
-         <h1>"Good heavens, Watson!</h1>
-         <h1>This is a most unfortunate detour."</h1>
-         <p>
-           Rest assured, dear user, that the most capable of bodies  are  </br>
-          on the case
-         </p>
-         <p>
-          You may attempt to refresh your browser to resolve the </br /> 
-          issue on your own or 
-          <a class="mail_to_anchor" href="mailto:support@sherlockscore.com">Contact us</a>
-           if the case proves <br/>
-          persistent
-        </p>
-        <p> -The Sherlock team </p>
-
+         <div style="font-size: 1.7em; font-weight: 900;">
+          "Good heavens, Watson!  <br />
+          This is a most unfortunate detour."
+         </div>
+         <div style="font-size: 1.4em">
+          <div class="additionalText">
+            Rest assured, dear user, that the most capable of bodies  are  </br>
+           on the case
+          </div>
+          <div class="additionalText">
+           You may attempt to refresh your browser to resolve the </br /> 
+           issue on your own or 
+           <a class="mail_to_anchor" href="mailto:support@sherlockscore.com">Contact us</a>
+            if the case proves <br/>
+           persistent
+          </div>
+         <p> -The Sherlock team </p>
+         </div>
        </div>
      </div>
   </div> 

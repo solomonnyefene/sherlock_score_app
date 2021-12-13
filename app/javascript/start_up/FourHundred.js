@@ -1,14 +1,76 @@
-import four_hundred from './../../../public/four_hundred.png';
+import fourhundred from './../../../public/fourhundred.png';
 
 const FourHundred = (props) => {
-  return <img style={style.watson} src={four_hundred} />;
+  const style = {
+    root: {
+      color: '#2E2F30',
+      textAlign: 'center',
+      padding: '2rem',
+      paddingTop: '5rem',
+      height: '100vh',
+      backgroundColor: '#edf1f9',
+    },
+    row: { display: 'flex', flexDirection: 'row', margin: 'auto' },
+    image_wrap: {
+      width: '95%',
+    },
+    left_wrap: {
+      width: '35%',
+      paddingRight: '40px',
+      image: {
+        width: '60%',
+        float: 'right',
+      },
+    },
+    right_wrap: {
+      width: '65%',
+      textAlign: 'left',
+      inner: {
+        position: 'relative',
+        top: '50px',
+        intro_text: {
+          fontSize: '1.8em',
+          fontFamility: 'roboto',
+          fontWeight: 700,
+        },
+        additional_text: {
+          marginTop: '20px',
+          fontSize: '1.4em',
+        },
+        lineHeight: '40px',
+      },
+    },
+  };
+
+  return (
+    <div style={style.root}>
+      <div style={style.row}>
+        <div style={style.left_wrap}>
+          <img style={style.left_wrap.image} src={fourhundred} />
+        </div>
+        <div style={style.right_wrap}>
+          <div style={style.right_wrap.inner}>
+            <div style={style.right_wrap.inner.intro_text}>
+              <h1>
+                While i appreciate the visit, this is -quite unfortunately -a
+              </h1>
+              <h1>page that does not exist</h1>
+            </div>
+            <div style={style.right_wrap.inner.additional_text}>
+              <p style={style.text_paragraph}>
+                We are sorry, but you seem to have wandered astray. Simply click{' '}
+                <br />
+                the Sherlock logo in the top navigation bar to right your
+                course.
+              </p>
+            </div>
+            <div style={style.right_wrap.inner.additional_text}>
+              <p> -The Sherlock team </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 export default FourHundred;
-const style = {
-  watson: {
-    position: 'relative',
-    width: '100vw',
-    height: '100vh',
-    overflow: 'hidden',
-  },
-};
