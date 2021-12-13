@@ -152,7 +152,7 @@ export default ({
     const mostRecentScore = find(scoreOverTime, { days_ago: 0 });
 
     if (mostRecentScore) {
-      lastScore = find(scoreOverTime, { days_ago: 0 });
+      lastScore = mostRecentScore;
     } else {
       lastScore = dayAgoScore ? dayAgoScore : lastScore;
     }

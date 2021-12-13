@@ -126,11 +126,12 @@ export default ({
   const getMetrics = () => {
     let lastScore = { score: 0, days_ago: 0 };
     const { currentScore: storeScore } = ScoresStore;
+
     const dayAgoScore = find(scoreOverTime, { days_ago: 1 });
     const mostRecentScore = find(scoreOverTime, { days_ago: 0 });
 
     if (mostRecentScore) {
-      lastScore = find(scoreOverTime, { days_ago: 0 });
+      lastScore = mostRecentScore;
     } else {
       lastScore = dayAgoScore ? dayAgoScore : lastScore;
     }
