@@ -17,7 +17,6 @@ import {
   userFrequenciesPath,
 } from 'features/users/routes/helpers';
 import ScoresStore from 'features/score/stores/stores';
-import { values, valuesIn } from 'lodash';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', ago: 'today', short: 'today', key: 0 },
