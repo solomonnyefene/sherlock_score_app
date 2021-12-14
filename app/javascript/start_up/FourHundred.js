@@ -1,60 +1,73 @@
-import fourhundred from './../../../public/fourhundred.png';
+import React, { useState, useEffect } from 'react';
+import imgOne from './../../../public/imgOne.png';
+import imgTwo from './../../../public/imgTwo.png';
+
+const style = {
+  root: {
+    color: '#2E2F30',
+    textAlign: 'center',
+    padding: '2rem',
+    paddingTop: '5.5rem',
+    height: '100vh',
+  },
+  row: { display: 'flex', flexDirection: 'row', margin: 'auto' },
+  image_wrap: {
+    width: '95%',
+  },
+  left_wrap: {
+    width: '35%',
+    paddingRight: '40px',
+    image: {
+      float: 'right',
+    },
+  },
+  right_wrap: {
+    width: '65%',
+    textAlign: 'left',
+    inner: {
+      position: 'relative',
+      top: '75px',
+      intro_text: {
+        fontSize: '1.8em',
+        fontWeight: 650,
+      },
+      additional_text: {
+        marginTop: '20px',
+        fontSize: '1.4em',
+      },
+      lineHeight: '40px',
+    },
+  },
+};
 
 const FourHundred = (props) => {
-  const style = {
-    root: {
-      color: '#2E2F30',
-      textAlign: 'center',
-      padding: '2rem',
-      paddingTop: '5rem',
-      height: '100vh',
-      backgroundColor: '#edf1f9',
-    },
-    row: { display: 'flex', flexDirection: 'row', margin: 'auto' },
-    image_wrap: {
-      width: '95%',
-    },
-    left_wrap: {
-      width: '35%',
-      paddingRight: '40px',
-      image: {
-        width: '60%',
-        float: 'right',
-      },
-    },
-    right_wrap: {
-      width: '65%',
-      textAlign: 'left',
-      inner: {
-        position: 'relative',
-        top: '50px',
-        intro_text: {
-          fontSize: '1.8em',
-          fontFamility: 'roboto',
-          fontWeight: 700,
-        },
-        additional_text: {
-          marginTop: '20px',
-          fontSize: '1.4em',
-        },
-        lineHeight: '40px',
-      },
-    },
-  };
+  const [image, setImage] = useState(0);
+  const images = [imgOne, imgTwo];
+
+  useEffect(() => {
+    const randomImg = Math.floor(Math.random() * images.length);
+    setImage(randomImg);
+  }, []);
 
   return (
     <div style={style.root}>
       <div style={style.row}>
         <div style={style.left_wrap}>
-          <img style={style.left_wrap.image} src={fourhundred} />
+          <img
+            style={{
+              ...style.left_wrap.image,
+              width: image === 0 ? '55%' : '50%',
+            }}
+            src={image === 0 ? imgOne : imgTwo}
+          />
         </div>
         <div style={style.right_wrap}>
           <div style={style.right_wrap.inner}>
             <div style={style.right_wrap.inner.intro_text}>
               <h1>
-                While i appreciate the visit, this is -quite unfortunately -a
+                While i appreciate the visit, this is - quite unfortunately - a
               </h1>
-              <h1>page that does not exist</h1>
+              <h1>page that does not exist.</h1>
             </div>
             <div style={style.right_wrap.inner.additional_text}>
               <p style={style.text_paragraph}>
