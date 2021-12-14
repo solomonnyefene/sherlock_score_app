@@ -69,7 +69,7 @@ module Providers
 
     def tag_entity(entity, tag_id, scope)
       intercom_scope = scope == "user" ? "users" : "companies"
-      Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{entity_id} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
+      Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{entiry} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
       if tag_id.is_a?(Array)
         result = nil
         tag_id.each do |tag|
