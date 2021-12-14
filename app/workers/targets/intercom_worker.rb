@@ -39,7 +39,7 @@ module Targets
     
         def tag_entity
           Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{user.inspect} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
-          result = api.tag_entity(user["intercom_id"], tag_ids, alert.scope)
+          result = api.tag_entity(user, tag_ids, alert.scope)
           Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
           if result == true
             return true

@@ -66,42 +66,40 @@ module Providers
       delete("/tags/#{id}")
     end
 
-    def tag_user(user_id, tag_id)
-      Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{user_id} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
-      if tag_id.is_a?(Array)
-        tag_id.each do |tag|
-          tag_user(user_id, tag)
-        end
-      else
-        result = post("/contacts/#{user_id}/tag", {id: tag_id})
-        Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
-        return result
-      end
-      
-    end
 
-    def untag_user(user_id, tag_id)
-      delete("/contacts/#{user_id}/tags/#{tag_id}")
-    end
-
-
-    def tag_entity(entity_id, tag_id, scope)
+    def tag_entity(entity, tag_id, scope)
       intercom_scope = scope == "user" ? "users" : "companies"
       Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{entity_id} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
       if tag_id.is_a?(Array)
         result = nil
         tag_id.each do |tag|
-          result = tag_entity(entity_id, tag, scope)
+          result = tag_entity(entity, tag, scope)
         end
         return result
       else
+        if scope == "user"
+          json_body = entity["intercom_id"].present? ? 
+          {
+            id: entity["intercom_id"]
+          }
+          : 
+          {
+            "user_id": entity["tracking_id"]
+          }
+          
+        else
+          json_body = entity["intercom_id"].present? ? 
+          {
+            id: entity["intercom_id"]
+          }
+          : 
+          {
+            "company_id": entity["tracking_id"]
+          }
+        end
         result = post("/tags/", {
           id: tag_id.to_s,
-          intercom_scope =>  [
-            {
-              id: entity_id.to_s
-            }
-          ]
+          intercom_scope =>  [json_body]
         })
         Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
         if result&.body&.ok
