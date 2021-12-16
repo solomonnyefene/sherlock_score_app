@@ -16,18 +16,18 @@ export default class MetricsCard extends React.Component {
         percentage: PropTypes.number,
         delta: PropTypes.number,
         deltaLabel: PropTypes.string,
-        color: PropTypes.string
+        color: PropTypes.string,
       })
     ).isRequired,
     titleClassnames: PropTypes.string,
-    containerClassnames: PropTypes.string
+    containerClassnames: PropTypes.string,
   };
 
   state = {
-    selectedMetric: this.props.metrics[0].key
+    selectedMetric: this.props.metrics[0].key,
   };
 
-  handleChangeMetric = selectedMetric => {
+  handleChangeMetric = (selectedMetric) => {
     this.setState({ selectedMetric });
   };
 
@@ -35,7 +35,7 @@ export default class MetricsCard extends React.Component {
     const { selectedMetric } = this.state;
     const { metrics, titleClassnames, containerClassnames } = this.props;
 
-    const metricObj = metrics.find(metric => metric.key === selectedMetric);
+    const metricObj = metrics.find((metric) => metric.key === selectedMetric);
     const { name, metric, key, subtitle } = metricObj;
 
     const containerClasses = containerClassnames || styles.cardContainer;

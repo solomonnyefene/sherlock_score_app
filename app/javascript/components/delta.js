@@ -12,7 +12,7 @@ export default ({
   className,
   period = 'yesterday',
   positiveColor = theme.carribbeanGreen,
-  negativeColor = theme.darkTextColor
+  negativeColor = theme.darkTextColor,
 }) => {
   const delta = formattedImprovement(current, previous, maxDigits);
 
@@ -23,13 +23,13 @@ export default ({
   const positiveDelta = improvement(current, previous) > 0;
   const classes = classnames(
     {
-      [styles.number]: true
+      [styles.number]: true,
     },
     className
   );
 
   const deltaStyle = {
-    color: positiveDelta ? positiveColor : negativeColor
+    color: positiveDelta ? positiveColor : negativeColor,
   };
 
   return (

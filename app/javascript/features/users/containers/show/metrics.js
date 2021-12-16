@@ -3,6 +3,7 @@ import moment from 'moment';
 import map from 'lodash/map';
 import find from 'lodash/find';
 import minBy from 'lodash/minBy';
+import { isEmpty } from 'lodash';
 
 import api from 'api';
 import styles from './graph.module.scss';
@@ -79,9 +80,19 @@ export default ({
       setAdoptionRateFetched(true);
     });
 
-    call(frequenciesUrl, ({ over_time }) => {
-      setFrequency(over_time);
-      setFrequencyFetched(true);
+    // call(frequenciesUrl, ({ over_time }) => {
+    //   setFrequency(over_time);
+    //   setFrequencyFetched(true);
+    // });
+  }, [id, lookback]);
+
+  useEffect(() => {
+    setRequest({
+      url: `${userFrequenciesPath(id)}?lookback=${lookback}`,
+      callback: ({ over_time }) => {
+        setFrequency(over_time);
+        setFrequencyFetched(true);
+      },
     });
   }, [id, lookback]);
 
@@ -143,11 +154,16 @@ export default ({
 
     const currentScore = lastScore.score;
     const currentAdoptionRate = currentAdoption.rate || 0;
-    const currentFrequencyCount = currentFrequency.count || 0;
+    let currentFrequencyCount = 0;
 
     const previousScore = lookbackScore ? lookbackScore.score : 0;
     const previousAdoptionRate = currentAdoption.previous || 0;
-    const previousFrequencyCount = currentAdoption.previous || 0;
+    let previousFrequencyCount = 0;
+
+    if (!isEmpty(frequency)) {
+      currentFrequencyCount = frequency[0].days_active;
+      previousFrequencyCount = frequency.slice(-1)[0].days_active;
+    }
 
     const frequencyTitle = (
       <Fragment>

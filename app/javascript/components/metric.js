@@ -14,7 +14,7 @@ export default ({
   previous,
   deltaLabel,
   color,
-  breakLine = false
+  breakLine = false,
 }) => (
   <div className={!breakLine ? styles.container : undefined}>
     <div className={styles.container}>
@@ -35,7 +35,7 @@ export default ({
     {!isNil(previous) ? (
       <div
         className={classnames(styles.deltaContainer, {
-          [styles.breakLine]: breakLine
+          [styles.breakLine]: breakLine,
         })}
       >
         <Delta

@@ -19,6 +19,7 @@ import {
   accountFrequenciesPath,
 } from 'features/accounts/routes/helpers';
 import ScoresStore from 'features/score/stores/stores';
+import { isEmpty } from 'lodash';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', ago: 'today', short: 'today', key: 0 },
@@ -100,9 +101,19 @@ export default ({
       setAdoptionRateFetched(true);
     });
 
-    call(frequenciesUrl, ({ over_time }) => {
-      setFrequency(over_time);
-      setFrequencyFetched(true);
+    // call(frequenciesUrl, ({ over_time }) => {
+    //   setFrequency(over_time);
+    //   setFrequencyFetched(true);
+    // });
+  }, [id, lookback]);
+
+  useEffect(() => {
+    setRequest({
+      url: `${accountFrequenciesPath(id)}?lookback=${lookback}`,
+      callback: ({ over_time }) => {
+        setFrequency(over_time);
+        setFrequencyFetched(true);
+      },
     });
   }, [id, lookback]);
 
@@ -178,12 +189,17 @@ export default ({
     const currentScore = lastScore.score;
     const currentActiveUsers = lastScore ? lastScore.active_users : 0;
     const currentAdoptionRate = currentAdoption.rate || 0;
-    const currentFrequencyCount = currentFrequency.count || 0;
+    let currentFrequencyCount = 0;
 
     const previousScore = lookbackScore ? lookbackScore.score : 0;
     const previousActiveUsers = lookbackScore ? lookbackScore.active_users : 0;
     const previousAdoptionRate = currentAdoption.previous || 0;
-    const previousFrequencyCount = currentFrequency.previous || 0;
+    let previousFrequencyCount = 0;
+
+    if (!isEmpty(frequency)) {
+      currentFrequencyCount = frequency[0].days_active;
+      previousFrequencyCount = frequency.slice(-1)[0].days_active;
+    }
 
     const frequencyTitle = (
       <Fragment>

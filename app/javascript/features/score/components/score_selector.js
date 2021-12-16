@@ -55,7 +55,6 @@ class ScoreSelector extends Component {
 
     const getPermittedScores = (options) => {
       // return options;
-      console.log('THESE ARE SCORES', options);
       return options.filter((opt) => {
         var [view_profile, view_edit_profile] = checkScorePermission(
           opt['key'],
