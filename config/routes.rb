@@ -209,6 +209,7 @@ Rails.application.routes.draw do
 
     resources :products, except: %i[new create] do
       member { get 'reporting_db' }
+      member { get 'clear_db' }
     end
 
     root to: 'users#index'

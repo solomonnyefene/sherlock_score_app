@@ -79,6 +79,12 @@ class Product < ApplicationRecord
     "Product:#{id}"
   end
 
+
+  def clear_db(user)
+    return "Unauthorized" if  !user.admin
+    clear_reporting_database
+  end
+
   private
 
   def reporting_db_state
@@ -120,5 +126,30 @@ class Product < ApplicationRecord
         id_trait: id_trait
       }
     end
+  end
+
+  def clear_reporting_database
+    database = self.reporting_database
+      return if database.nil?
+      @connection = Mysql2::Client.new(
+        connect_timeout: 10000,
+        database: database,
+        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
+        host:  ENV['CLEARDB_HOST'],
+        password: ENV['CLEARDB_PASSWORD'],
+        port: ENV['CLEARDB_PORT'],
+        read_timeout: 100000,
+        reconnect: true,
+        username: ENV['CLEARDB_USERNAME'],
+        write_timeout: 100000,
+      )
+      sql = "SELECT Concat('TRUNCATE TABLE ',table_schema,'.',TABLE_NAME, ';') FROM INFORMATION_SCHEMA.TABLES where  table_schema  =  ('#{database}');"
+      result =  @connection.query(sql)
+       result.each do |res, val|
+        str = res.values[0]
+        result =  @connection.query(str)
+      end
+
+      return true
   end
 end

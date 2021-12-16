@@ -10,6 +10,16 @@ module Admin
     #     per(10)
     # end
 
+    def clear_db
+      @product = Product.find(params[:id])
+      result = @product.clear_db(current_user)
+      if result
+      redirect_to reporting_db_admin_product_path(@product), notice: "DB Cleared"
+      else
+        redirect_to reporting_db_admin_product_path(@product), alert: result
+      end
+    end
+
     def reporting_db
       @product = Product.find(params[:id])
 
