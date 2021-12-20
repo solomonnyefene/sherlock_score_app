@@ -6,12 +6,7 @@
         "storybook:build": "build-storybook -c config/storybook -o .out",
         "storybook:deploy": "yarn run storybook:build && now .out --prod",
         "storybook:dev": "start-storybook -p 6006 -c config/storybook",
-        "test": "jest",
-        "heroku-postbuild": "yarn add --force node-sass"
-    },
-    "engines": {
-        "node": "12.x",
-        "yarn": "1.x"
+        "test": "jest"
     },
     "dependencies": {
         "@babel/core": "^7.9.6",
