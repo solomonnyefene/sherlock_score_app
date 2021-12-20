@@ -1,18 +1,36 @@
 {
   "name": "sherlock-score",
-  "scripts": {},
+  "scripts": {
+    "heroku-postbuild": "yarn add --force node-sass"
+  },
   "env": {
-    "APP_ROOT": { "value": "https://app.sherlockscore.com" },
-    "CLEARDB_HOST": { "value": "scorereporting.chdkqxsqawco.us-east-1.rds.amazonaws.com" },
-    "CLEARDB_PASSWORD": { "value": "cntmxmGm3i%9x<bygu38r?3nvKsid8v8akxo5ixnwh" },
-    "CLEARDB_USERNAME": { "value": "score-app" },
-    "CLEARDB_READ_TIMEOUT": { "value": "300" },
-    "CLEARDB_WRITE_TIMEOUT": { "value": "300" },
+    "APP_ROOT": {
+      "value": "https://app.sherlockscore.com"
+    },
+    "CLEARDB_HOST": {
+      "value": "scorereporting.chdkqxsqawco.us-east-1.rds.amazonaws.com"
+    },
+    "CLEARDB_PASSWORD": {
+      "value": "cntmxmGm3i%9x<bygu38r?3nvKsid8v8akxo5ixnwh"
+    },
+    "CLEARDB_USERNAME": {
+      "value": "score-app"
+    },
+    "CLEARDB_READ_TIMEOUT": {
+      "value": "300"
+    },
+    "CLEARDB_WRITE_TIMEOUT": {
+      "value": "300"
+    },
     "DATABASE_URL": {
       "value": "mysql2://prod-sherlockapp:gtnddrw6thaprfymfjptpWgx1frlCctl@sherlockapp.chdkqxsqawco.us-east-1.rds.amazonaws.com/sherlockapp?sslca=config/amazon-rds-ca-cert.pem"
     },
-    "SCORE_APP_USER_AGENT": { "value": "Score application v1.0" },
-    "STRIPE_PUBLISHABLE_API_KEY": { "value": "123abc" }
+    "SCORE_APP_USER_AGENT": {
+      "value": "Score application v1.0"
+    },
+    "STRIPE_PUBLISHABLE_API_KEY": {
+      "value": "123abc"
+    }
   },
   "addons": [
     "heroku-redis",
