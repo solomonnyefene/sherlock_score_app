@@ -6,7 +6,6 @@ import {
   SectionTitle,
   SectionContent,
 } from 'features/actions/components/show/step';
-import AddToSlackButton from 'features/actions/assets/add-to-slack.svg';
 import styles from '../channel/slack.module.scss';
 import channelService from '../channel/channel_service';
 import TagCloud from './tag_cloud';
@@ -26,6 +25,7 @@ const MissingIntercomIntegration = () => (
     <SectionTitle>Add An Intercom Connection</SectionTitle>
     <SectionContent>
       <p> You will need to Add an Intercom Connection</p>
+      <a href="/destinations/auth/intercom">Connect to Intercom</a>
     </SectionContent>
   </Section>
 );

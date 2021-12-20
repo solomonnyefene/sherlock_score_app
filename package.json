@@ -8,6 +8,11 @@
         "storybook:dev": "start-storybook -p 6006 -c config/storybook",
         "test": "jest"
     },
+    "engines": {
+        "node": "12.x",
+        "npm": "1.x"
+    },
+
     "dependencies": {
         "@babel/core": "^7.9.6",
         "@babel/plugin-proposal-class-properties": "^7.8.3",
