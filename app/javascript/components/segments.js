@@ -6,28 +6,28 @@ import Badge from 'components/badge';
 import styles from './segments.module.scss';
 import {
   usersSegmentPath,
-  accountsSegmentPath
+  accountsSegmentPath,
 } from 'features/segments/routes/helpers';
 
 class Segments extends Component {
   static propTypes = {
     label: PropTypes.string,
-    segments: PropTypes.array
+    segments: PropTypes.array,
   };
 
   static defaultProps = {
-    label: 'account'
+    label: 'account',
   };
 
   state = {
     clickedSegment: null,
-    redirectToSegment: false
+    redirectToSegment: false,
   };
 
-  _handleClick = segmentId => {
+  _handleClick = (segmentId) => {
     this.setState({
       clickedSegment: segmentId,
-      redirectToSegment: true
+      redirectToSegment: true,
     });
   };
 
@@ -42,7 +42,7 @@ class Segments extends Component {
           to={{
             pathname:
               label === 'user' ? usersSegmentPath() : accountsSegmentPath(),
-            search: `?segment=${clickedSegment}`
+            search: `?segment=${clickedSegment}`,
           }}
         />
       );
@@ -54,7 +54,7 @@ class Segments extends Component {
       !segments || !segments.length ? (
         <p>No segments yet for this {label}.</p>
       ) : (
-        segments.map(segment => (
+        segments.map((segment) => (
           <div
             key={segment.id}
             className={styles.segment}
