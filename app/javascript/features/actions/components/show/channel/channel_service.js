@@ -12,10 +12,11 @@ const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
 
   const fetchChannels = () => api.get(slackChannelsPath());
-  const { data: response, loading, error } = useQuery(
-    'slackChannels',
-    fetchChannels
-  );
+  const {
+    data: response,
+    loading,
+    error,
+  } = useQuery('slackChannels', fetchChannels);
 
   if (error || loading || !response) {
     return {
@@ -67,10 +68,11 @@ const slack = (stepData, stepProgress) => {
 
 const hubspot = (stepData, stepProgress) => {
   const fetchHubspot = () => api.get(hubspotConnections());
-  const { data: response, loading, error } = useQuery(
-    'hubspotConnections',
-    fetchHubspot
-  );
+  const {
+    data: response,
+    loading,
+    error,
+  } = useQuery('hubspotConnections', fetchHubspot);
   if (error || loading || !response) {
     return {
       isEmpty: true,
@@ -100,10 +102,11 @@ const intercom = (stepData, stepProgress) => {
   const intercom_tag_ids =
     (stepData.value.detail ? stepData.value.detail.intercom_tag_ids : []) || [];
   const fetchTags = () => api.get(intercomTagsPath());
-  const { data: response, loading, error } = useQuery(
-    'intercomTagsPath',
-    fetchTags
-  );
+  const {
+    data: response,
+    loading,
+    error,
+  } = useQuery('intercomTagsPath', fetchTags);
 
   if (error || loading || !response) {
     return {

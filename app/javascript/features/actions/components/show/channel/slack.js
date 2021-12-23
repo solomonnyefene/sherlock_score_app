@@ -23,7 +23,7 @@ const MissingSlackIntegration = () => (
   <Section>
     <SectionTitle>Add Sherlock to your Slack workspace</SectionTitle>
     <SectionContent>
-      <a href="/destinations/auth/slack">
+      <a href="/destinations/slack">
         <img src={AddToSlackButton} className={styles.addToSlackButton} />
       </a>
     </SectionContent>

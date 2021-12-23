@@ -10,6 +10,8 @@ import styles from '../channel/slack.module.scss';
 import channelService from '../channel/channel_service';
 import TagCloud from './tag_cloud';
 import TagCreator from './tag_creator';
+import IntercomLogo from 'features/actions/assets/intercom';
+import Button from 'components/button_with_icon';
 
 const Loading = () => (
   <Section>
@@ -22,10 +24,29 @@ const Loading = () => (
 
 const MissingIntercomIntegration = () => (
   <Section>
-    <SectionTitle>Add An Intercom Connection</SectionTitle>
+    <SectionTitle>Add an Intercom connection</SectionTitle>
     <SectionContent>
-      <p> You will need to Add an Intercom Connection</p>
-      <a href="/destinations/auth/intercom">Connect to Intercom</a>
+      <a href="/destinations/intercom">
+        <Button
+          css={{
+            marginTop: 20,
+          }}
+          variant="outline"
+        >
+          <span
+            css={{
+              '> svg': {
+                marginRight: 10,
+                verticalAlign: 'middle',
+                width: 25,
+              },
+            }}
+          >
+            <IntercomLogo />
+          </span>
+          Connect to Intercom
+        </Button>
+      </a>
     </SectionContent>
   </Section>
 );
