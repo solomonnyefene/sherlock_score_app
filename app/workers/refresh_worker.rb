@@ -51,12 +51,15 @@ class RefreshWorker
       end
 
       logger.info("RefreshWorker complete score_ids=#{score.id}") # temp for debugging
-    rescue Mysql2::Error
+      Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'up', payload: "RefreshWorker complete score_ids=#{score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
+    rescue Mysql2::Error => error
       if (retries += 1) < 10
+        Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'up', payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
         sleep retries
         retry
       else
         logger.warn("RefreshWorker Mysql2::Error score_ids=#{score.id}")
+        Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'up', payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
         raise
       end
     end
