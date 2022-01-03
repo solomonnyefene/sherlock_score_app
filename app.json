@@ -3,6 +3,14 @@
   "scripts": {
     "heroku-postbuild": "yarn add --force node-sass"
   },
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    },
+    {
+      "url": "heroku/ruby"
+    }
+  ],
   "env": {
     "APP_ROOT": {
       "value": "https://app.sherlockscore.com"
