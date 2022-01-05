@@ -16,10 +16,7 @@ class RefreshUserGroupsWorker
         if full_refresh
           RefreshWorker.perform_async(scores.ids)
         else
-          scores.each { |score| 
-          Refreshers::ProfileUsers.new(score, connection).refresh
-          Refreshers::UserScore.new(score, connection).refresh
-          Refreshers::GroupScore.new(score, connection).refresh }
+          scores.each { |score| Refreshers::GroupScore.new(score, connection).refresh }
         end
       end
     end
