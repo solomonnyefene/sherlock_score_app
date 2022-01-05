@@ -79,11 +79,6 @@ export default ({
       setAdoptionRate(over_time);
       setAdoptionRateFetched(true);
     });
-
-    // call(frequenciesUrl, ({ over_time }) => {
-    //   setFrequency(over_time);
-    //   setFrequencyFetched(true);
-    // });
   }, [id, lookback]);
 
   useEffect(() => {

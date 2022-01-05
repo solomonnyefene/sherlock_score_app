@@ -6,11 +6,11 @@ import isNumber from 'lodash/isNumber';
 
 const DEFAULT_DATE_FORMAT = 'll';
 
-export const pluralize = function(num, singular, plural = `${singular}s`) {
+export const pluralize = function (num, singular, plural = `${singular}s`) {
   return num === 1 ? singular : plural;
 };
 
-export const percentage = function(
+export const percentage = function (
   num,
   { maxDigits = 1, nanString = '-', zeroString, ignoreMinNonZero = false } = {}
 ) {
@@ -41,7 +41,7 @@ export const percentage = function(
   return `${rebasedValue}%`;
 };
 
-export const numeric = function(num, { nanString = '-', zeroString } = {}) {
+export const numeric = function (num, { nanString = '-', zeroString } = {}) {
   if (isNaN(num) || isNil(num)) {
     return nanString;
   }
@@ -55,27 +55,27 @@ export const numeric = function(num, { nanString = '-', zeroString } = {}) {
   return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
 
-export const round = function(num = 0, precision = 2) {
+export const round = function (num = 0, precision = 2) {
   const multiple = Math.pow(10, precision);
 
   return Math.round(num * multiple) / multiple;
 };
 
-export const score = num => round(num * 100, 1);
-export const scoreStr = num => score(num).toString();
+export const score = (num) => round(num * 100, 1);
+export const scoreStr = (num) => score(num).toString();
 
-export const date = function(date, format = DEFAULT_DATE_FORMAT) {
+export const date = function (date, format = DEFAULT_DATE_FORMAT) {
   return moment(date).format(format);
 };
 
-export const humanize = function(camelcaseOrSnakeCaseField) {
+export const humanize = function (camelcaseOrSnakeCaseField) {
   return String(camelcaseOrSnakeCaseField)
     .replace(/([a-z])([A-Z])/g, '$1_$2')
     .replace(/[-_\s]+/g, ' ')
     .toLowerCase();
 };
 
-export const titleize = function(string) {
+export const titleize = function (string) {
   if (!string) {
     return '';
   }
@@ -85,7 +85,7 @@ export const titleize = function(string) {
   return string[0].toUpperCase() + string.substring(1);
 };
 
-export const dateRange = function(
+export const dateRange = function (
   startDate,
   endDate,
   format = DEFAULT_DATE_FORMAT,
@@ -107,12 +107,13 @@ export const dateRange = function(
   if (startDateFormatted === endDateFormatted) {
     return startDateFormatted;
   } else {
-    return `${rangePrefix &&
-      `${rangePrefix} `}${startDateFormatted} ${separator} ${endDateFormatted}`;
+    return `${
+      rangePrefix && `${rangePrefix} `
+    }${startDateFormatted} ${separator} ${endDateFormatted}`;
   }
 };
 
-export const ratio = function(
+export const ratio = function (
   numerator,
   denominator = 1.0,
   { nanString = '-', maxDigits = 2, cap } = {}
@@ -127,11 +128,11 @@ export const ratio = function(
   }
 };
 
-export const hyphenate = function(string) {
+export const hyphenate = function (string) {
   return String(string).replace(/[_\s]/g, '-');
 };
 
-export const oxfordify = function(list, separator) {
+export const oxfordify = function (list, separator) {
   let last;
 
   separator = separator || 'and';
@@ -148,11 +149,15 @@ export const oxfordify = function(list, separator) {
   }
 };
 
-export const improvement = function(current, previous) {
+export const improvement = function (current, previous) {
   return (current - previous) / previous;
 };
 
-export const formattedImprovement = function(current, previous, maxDigits = 1) {
+export const formattedImprovement = function (
+  current,
+  previous,
+  maxDigits = 1
+) {
   const percentage = improvement(current, previous) * 100;
 
   if (!percentage) {
@@ -169,7 +174,7 @@ export const formattedImprovement = function(current, previous, maxDigits = 1) {
   );
 };
 
-export const lastActive = function(value, nilString = '-', ago = true) {
+export const lastActive = function (value, nilString = '-', ago = true) {
   if (!value) {
     return nilString;
   }
@@ -182,14 +187,19 @@ export const lastActive = function(value, nilString = '-', ago = true) {
   }
 
   const daysAgo = today.diff(date, 'days', true);
-  if (daysAgo < 1.5) {
-    return 'a day ago';
-  }
 
-  return date.fromNow(!ago);
+  let hoursAgo = moment().diff(date, 'hours', true);
+
+  if (hoursAgo <= 24) {
+    return `Today, ${Math.Math.floor(hoursAgo)}`;
+  } else if (hoursAgo > 24 && hoursAgo <= 48) {
+    return 'Yesterday';
+  } else {
+    return parseInt(daysAgo) + ' days ago';
+  }
 };
 
-export const tenure = function(value, nilString = 'N/A', ago = false) {
+export const tenure = function (value, nilString = 'N/A', ago = false) {
   if (!value) {
     return nilString;
   }
@@ -203,9 +213,18 @@ export const tenure = function(value, nilString = 'N/A', ago = false) {
   }
 
   const daysAgo = moment().diff(preciseDate, 'days', true);
+
   if (daysAgo < 1.5) {
     return '1 day';
   }
 
-  return preciseDate.fromNow(!ago);
+  let hoursAgo = moment().diff(preciseDate, 'hours', true);
+
+  if (hoursAgo <= 24) {
+    return `Today, ${Math.Math.floor(hoursAgo)}`;
+  } else if (hoursAgo > 24 && hoursAgo <= 48) {
+    return 'Yesterday';
+  } else {
+    return parseInt(daysAgo) + ' days ago';
+  }
 };

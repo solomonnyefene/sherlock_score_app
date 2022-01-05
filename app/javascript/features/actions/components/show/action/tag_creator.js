@@ -33,7 +33,7 @@ export default class TagCreator extends Component {
             css={{ fontSize: '1rem', width: '65%', display: 'inline-block' }}
             name={'tag_name'}
             onChange={this.onChange}
-            placeholder="Tag Name"
+            placeholder="Create new tag"
             value={this.state.tag_name || ''}
           />
           &nbsp;

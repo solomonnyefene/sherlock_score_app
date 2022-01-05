@@ -9,7 +9,7 @@ import styles from 'features/filters/components/edit/trait_editor.module.scss';
 
 const NEGATES = [
   { label: 'Has trait', value: false },
-  { label: 'Does not have trait', value: true }
+  { label: 'Does not have trait', value: true },
 ];
 
 const TraitEditor = ({
@@ -19,7 +19,7 @@ const TraitEditor = ({
   onChangeTrait,
   onChangeNegate,
   dateRange,
-  children
+  children,
 }) => {
   const value = find(traits, { value: trait });
   const negateValue = find(NEGATES, { value: negate });
@@ -33,7 +33,7 @@ const TraitEditor = ({
           onChange={onChangeNegate}
         />
       </div>
-      <div className={styles.field}>
+      <div className={styles.trait_field}>
         <Select options={traits} value={value} onChange={onChangeTrait} />
       </div>
       {children}
@@ -46,18 +46,18 @@ TraitEditor.propTypes = {
   traits: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
+      label: PropTypes.string.isRequired,
     })
   ),
   trait: PropTypes.string.isRequired,
   onChangeNegate: PropTypes.func,
-  onChangeTrait: PropTypes.func
+  onChangeTrait: PropTypes.func,
 };
 
 TraitEditor.defaultProps = {
   negate: false,
   onChangeNegate: noop,
-  onChangeTrait: noop
+  onChangeTrait: noop,
 };
 
 export default observer(TraitEditor);
