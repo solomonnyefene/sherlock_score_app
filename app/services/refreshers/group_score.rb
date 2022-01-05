@@ -20,13 +20,24 @@ module Refreshers
     attr_accessor :score
 
     def add_event_usage(direction)
+      data = add_event_usage_select(direction)
+      data.each do |dat|
+        values = dat.values
+        @connection.query(%[
+          INSERT INTO group_calculations (
+            profile_id,
+            group_id,
+            event_usage_#{direction}
+          )
+          VALUES (?, ?, ?)
+        ], *values )
+      end
+    end
+
+
+    def add_event_usage_select(direction)
       args = [score.id]
       @connection.query(%[
-        INSERT INTO group_calculations (
-          profile_id,
-          group_id,
-          event_usage_#{direction}
-        )
         SELECT
           ?,
           groups.id AS group_id,
@@ -38,6 +49,7 @@ module Refreshers
       ], *args)
     end
 
+
     def event_usage(direction = :decreased, args = [])
       query = Query::EventUsage.new(
         direction: direction,
@@ -45,28 +57,50 @@ module Refreshers
         profile_id: score.id
       )
       sql = query.sql
+      puts sql
       args.concat(query.args)
       %[(#{sql}) AS event_usage_#{direction}]
     end
 
+
     def add_top_events_90_days
-      args = [score.id]
-      @connection.query(%[
-        INSERT INTO group_calculations (
-          profile_id,
-          group_id,
-          top_events_90_days
-        )
-        SELECT
-          ?,
-          groups.id AS group_id,
-          top_events_90_days
-        FROM `groups`
-          LEFT JOIN (#{top_events(score.id, args)}) events ON events.group_id = groups.id
-        ON DUPLICATE KEY UPDATE
-          top_events_90_days = VALUES(top_events_90_days)
-      ], *args)
+      data = add_top_events_90_days_select
+      
+      product.query_connection do |connection|
+      # values = data.map{|data| data.values}
+        data.each do |dat|
+          puts "inserting #{dat.inspect}"
+          puts "inserting #{dat.values}"
+          values = dat.values
+      puts "inserting #{values}"
+         connection.query(%[
+            INSERT INTO group_calculations (
+              profile_id,
+              group_id,
+              top_events_90_days
+            )
+            VALUES  (?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+              top_events_90_days = VALUES(top_events_90_days)
+          ], *values)
+  
+        end
+      end
     end
+  
+  
+    def add_top_events_90_days_select
+      args = [score.id]
+      product.query_connection do |connection|
+      connection.query(%[ SELECT
+      ?,
+      groups.id AS group_id,
+      top_events_90_days
+    FROM `groups`
+      LEFT JOIN (#{top_events(score.id, args)}) events ON events.group_id = groups.id], *args)
+      end
+    end
+   
 
     def top_events(profile_id, args)
       query = Query::TopEventsNinetyDays.new(profile_id: profile_id)

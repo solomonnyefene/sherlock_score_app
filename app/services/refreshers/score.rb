@@ -55,6 +55,10 @@ module Refreshers
       @connection.query("DELETE FROM #{scope}_calculations_over_time WHERE profile_id = ?", @score.id)
     end
 
+    def query_scores
+
+    end
+
     def calculate_scores
       lookback_start = today - @score.lookback
 
@@ -113,15 +117,27 @@ module Refreshers
     end
 
     def calculate_scores_over_time
+      data = calculate_scores_over_time_select
+      data.each do |dat|
+      values = dat.values
+      puts "Inserting #{values.inspect}"
       @connection.query(%[
-        INSERT INTO #{scope}_calculations_over_time (
-          profile_id,
-          #{scope}_id,
-          days_since_epoch,
-          raw_score,
-          score,
-          active
-        )
+          INSERT INTO #{scope}_calculations_over_time (
+            profile_id,
+            #{scope}_id,
+            days_since_epoch,
+            raw_score,
+            score,
+            active
+          )
+          VALUES (?,?,?,?,?,?)
+          
+        ], *values)
+      end
+    end
+
+    def calculate_scores_over_time_select
+      @connection.query(%[
         SELECT
           ?,
           calculations.*
@@ -156,15 +172,17 @@ module Refreshers
           GROUP BY 1, 2
         ) calculations
       ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, today, today,
-        @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
+      @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
     end
 
+
     def calculate_trend(lookback)
-      lookback_start = today - lookback
+      
 
-      sx = Array.new(lookback) { |i| lookback_start + i }.sum
-      sxx = Array.new(lookback) { |i| (lookback_start + i)**2 }.sum
-
+      data = calculate_trend_select(lookback)
+      data.each do |dat|
+      values = dat.values
+      puts "Inserting #{values.inspect}"
       @connection.query(%(
         INSERT INTO #{scope}_calculations (
           profile_id,
@@ -172,28 +190,41 @@ module Refreshers
           score_trend_slope_#{lookback}d,
           score_trend_intercept_#{lookback}d
         )
-          SELECT
-            ? profile_id,
-            #{scope}_id,
-            (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope_#{lookback}d,
-            (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept_#{lookback}d
-          FROM (
-            SELECT
-              #{scope}_id,
-              SUM(score) AS sy,
-              SUM(days_since_epoch * score) AS sxy,
-              SUM(score * score) AS syy
-            FROM #{scope}_calculations_over_time
-            WHERE profile_id = ?
-              AND days_since_epoch >= ?
-              AND days_since_epoch < ?
-            GROUP BY 1
-          ) aggs
+        VALUES (?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE
           score_trend_slope_#{lookback}d = VALUES(score_trend_slope_#{lookback}d),
           score_trend_intercept_#{lookback}d = VALUES(score_trend_intercept_#{lookback}d)
-      ), @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
-        sxx, sx, sx, @score.id, lookback_start, today)
+      ), *values)
+      end
+    end
+
+
+    def calculate_trend_select(lookback)
+      lookback_start = today - lookback
+      sx = Array.new(lookback) { |i| lookback_start + i }.sum
+      sxx = Array.new(lookback) { |i| (lookback_start + i)**2 }.sum
+      @connection.query(%(
+
+        SELECT
+        ? profile_id,
+        #{scope}_id,
+        (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope_#{lookback}d,
+        (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept_#{lookback}d
+      FROM (
+        SELECT
+          #{scope}_id,
+          SUM(score) AS sy,
+          SUM(days_since_epoch * score) AS sxy,
+          SUM(score * score) AS syy
+        FROM #{scope}_calculations_over_time
+        WHERE profile_id = ?
+          AND days_since_epoch >= ?
+          AND days_since_epoch < ?
+        GROUP BY 1
+      ) aggs
+      ),  @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
+      sxx, sx, sx, @score.id, lookback_start, today )
+
     end
 
     def lookback_days
@@ -253,20 +284,33 @@ module Refreshers
         profile_id: @score.id,
         scope: scope
       )
+      data = add_events_not_triggered_select(query)
+      data.each do |dat|
+        values = dat.values
+        @connection.query(%[
+          INSERT INTO #{scope}_calculations (
+            profile_id,
+            #{scope}_id,
+            events_not_triggered
+          )
+
+          VALUES(?,?,?)
+          
+          ON DUPLICATE KEY UPDATE
+            events_not_triggered = VALUES(events_not_triggered)
+        ], *values)
+      end
+    end
+
+
+    def add_events_not_triggered_select(query)
       @connection.query(%[
-        INSERT INTO #{scope}_calculations (
-          profile_id,
-          #{scope}_id,
-          events_not_triggered
-        )
-        SELECT
+      SELECT
           ?,
           #{scope}_id,
           most_engaging_events_not_used AS events_not_triggered
         FROM (#{query.sql}) grouped_events
-        ON DUPLICATE KEY UPDATE
-          events_not_triggered = VALUES(events_not_triggered)
-      ], @score.id, *query.args)
+    ], @score.id, *query.args)
     end
 
     def slow_queries?
