@@ -25,7 +25,10 @@ export default function intercom_preview({
   const preview = () => {
     return (
       <>
-        <SectionTitle>Intercom Preview</SectionTitle>
+        <SectionTitle>
+          Records in Intercom will be tagged with the following tags when they
+          meet the conditions of this Action
+        </SectionTitle>
         <SectionContent>
           <div className={styles.container}>
             {filtered.map((tag, index) => {
