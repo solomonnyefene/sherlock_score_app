@@ -6,7 +6,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '2.6.8'
 
 gem 'mysql2'
-gem 'rails', '~> 6.0'
+gem 'rails', '~> 6.1'
 
 gem 'administrate'
 gem 'anbt-sql-formatter'
