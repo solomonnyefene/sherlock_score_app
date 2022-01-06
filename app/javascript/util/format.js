@@ -225,6 +225,6 @@ export const tenure = function (value, nilString = 'N/A', ago = false) {
   } else if (hoursAgo > 24 && hoursAgo <= 48) {
     return 'Yesterday';
   } else {
-    return parseInt(daysAgo) + ' days ';
+    return parseInt(daysAgo) + ' days ago';
   }
 };

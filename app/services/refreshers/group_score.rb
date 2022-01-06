@@ -21,20 +21,24 @@ module Refreshers
 
     def add_event_usage(direction)
       data = add_event_usage_select(direction)
-      data.each do |dat|
-        values = dat.values
+      data_str = ""
+      size = data.size - 1
+        data.each_with_index do |dat, index|
+          data_str += "('#{dat["profile_id"]}', '#{dat["group_id"]}', '#{dat["event_usage_#{direction}"]}')"
+          data_str += "," if index < size
+        end
+     
         @connection.query(%[
           INSERT INTO group_calculations (
             profile_id,
             group_id,
             event_usage_#{direction}
           )
-          VALUES (?, ?, ?)
-        ], *values )
-      end
+          VALUES #{data_str}
+          ON DUPLICATE KEY UPDATE
+          event_usage_#{direction} = VALUES(event_usage_#{direction})
+        ])
     end
-
-
     def add_event_usage_select(direction)
       args = [score.id]
       @connection.query(%[
@@ -44,8 +48,6 @@ module Refreshers
           event_usage_#{direction}
         FROM `groups`
           LEFT JOIN #{event_usage(direction, args)} ON event_usage_#{direction}.group_id = groups.id
-        ON DUPLICATE KEY UPDATE
-          event_usage_#{direction} = VALUES(event_usage_#{direction})
       ], *args)
     end
 
@@ -65,27 +67,28 @@ module Refreshers
 
     def add_top_events_90_days
       data = add_top_events_90_days_select
-      
+      data_str = ""
+      size = data.size - 1
+        data.each_with_index do |dat, index|
+          data_str += "('#{dat["profile_id"]}', '#{dat["group_id"]}', '#{dat["top_events_90_days"]}')"
+          data_str += "," if index < size
+        end
       product.query_connection do |connection|
-      # values = data.map{|data| data.values}
-        data.each do |dat|
-          puts "inserting #{dat.inspect}"
-          puts "inserting #{dat.values}"
-          values = dat.values
-      puts "inserting #{values}"
-         connection.query(%[
-            INSERT INTO group_calculations (
-              profile_id,
-              group_id,
-              top_events_90_days
-            )
-            VALUES  (?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-              top_events_90_days = VALUES(top_events_90_days)
-          ], *values)
+      
+        sql = %[
+          INSERT INTO group_calculations (
+            profile_id,
+            group_id,
+            top_events_90_days
+          )
+          VALUES  #{data_str}
+          ON DUPLICATE KEY UPDATE
+            top_events_90_days = VALUES(top_events_90_days)
+        ]
+        puts sql
+         connection.query(sql)
   
         end
-      end
     end
   
   
