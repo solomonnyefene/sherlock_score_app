@@ -65,7 +65,7 @@ module Refreshers
       data_str = ""
       size = data.size - 1
       data.each_with_index do |dat, index|
-        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["raw_score"]}', '#{dat["score"]}', '#{dat["score_yesterday"]}, '#{dat["score_last_period"]}', '#{dat["score_change"]}', '#{dat["last_seen"]}')"
+        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["raw_score"]}', '#{dat["score"]}', '#{dat["score_yesterday"]}', '#{dat["score_last_period"]}', '#{dat["score_change"]}', '#{dat["last_seen"]}')"
         data_str += "," if index < size
       end
       @connection.query(%[
@@ -134,7 +134,7 @@ module Refreshers
       data_str = ""
       size = data.size - 1
       data.each_with_index do |dat, index|
-        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["days_since_epoch"]}', '#{dat["raw_score"]}', '#{dat["score"]}, '#{dat["active"]}')"
+        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["days_since_epoch"]}', '#{dat["raw_score"]}', '#{dat["score"]}', '#{dat["active"]}')"
         data_str += "," if index < size
       end
       
