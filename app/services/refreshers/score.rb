@@ -55,19 +55,9 @@ module Refreshers
       @connection.query("DELETE FROM #{scope}_calculations_over_time WHERE profile_id = ?", @score.id)
     end
 
-    def query_scores
-
-    end
-
     def calculate_scores
       lookback_start = today - @score.lookback
-      data = calculate_scores_select(lookback_start)
-      data_str = ""
-      size = data.size - 1
-      data.each_with_index do |dat, index|
-        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["raw_score"]}', '#{dat["score"]}', '#{dat["score_yesterday"]}', '#{dat["score_last_period"]}', '#{dat["score_change"]}', '#{dat["last_seen"]}')"
-        data_str += "," if index < size
-      end
+
       @connection.query(%[
         INSERT INTO #{scope}_calculations (
           profile_id,
@@ -79,81 +69,59 @@ module Refreshers
           score_change,
           last_seen
         )
-        VALUES #{data_str}
-        
-      ])
-    end
-
-    def calculate_scores_select(lookback_start)
-      @connection.query(%[SELECT
-      ?,
-      IFNULL(calculations.#{scope}_id, activity.#{scope}_id) #{scope}_id,
-      calculations.raw_score,
-      calculations.score,
-      calculations.score_yesterday,
-      calculations.score_last_period,
-      score - score_last_period AS score_change,
-      last_seen
-    FROM (
-      SELECT
-        #{scope}_id,
-        SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) AS raw_score,
-        1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score,
-        1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
-        1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
-      FROM user_event_counts_by_day
-      INNER JOIN profile_users USING (user_id)
-      INNER JOIN event_weights USING (event_id, profile_id)
-      LEFT JOIN user_groups USING (user_id)
-      WHERE days_since_epoch >= ?
-        AND days_since_epoch <= ?
-        AND profile_id = ?
-        AND #{scope}_id IS NOT NULL
-      GROUP BY 1
-    ) calculations
-    RIGHT JOIN (
-      SELECT
-        #{scope}_id,
-        MAX(days_since_epoch) last_seen
-      FROM user_event_counts_by_day
-        INNER JOIN profile_users USING (user_id)
-        INNER JOIN event_weights USING (event_id, profile_id)
-        LEFT JOIN user_groups USING (user_id)
-      WHERE
-        profile_id = ?
-        AND #{scope}_id IS NOT NULL
-      GROUP BY 1
-    ) activity USING (#{scope}_id)],  @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
-    lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id )
-
-    end
-    
-    
-    def calculate_scores_over_time
-      data = calculate_scores_over_time_select
-      data_str = ""
-      size = data.size - 1
-      data.each_with_index do |dat, index|
-        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["days_since_epoch"]}', '#{dat["raw_score"]}', '#{dat["score"]}', '#{dat["active"]}')"
-        data_str += "," if index < size
-      end
-      
-      @connection.query(%[
-          INSERT INTO #{scope}_calculations_over_time (
-            profile_id,
+        SELECT
+          ?,
+          IFNULL(calculations.#{scope}_id, activity.#{scope}_id) #{scope}_id,
+          calculations.raw_score,
+          calculations.score,
+          calculations.score_yesterday,
+          calculations.score_last_period,
+          score - score_last_period AS score_change,
+          last_seen
+        FROM (
+          SELECT
             #{scope}_id,
-            days_since_epoch,
-            raw_score,
-            score,
-            active
-          )
-          VALUES #{data_str}
-        ])
-    
+            SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) AS raw_score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score,
+            1 - EXP(SUM(IF(days_since_epoch >= ? AND days_since_epoch < ?, count * weight, 0)) * ?) AS score_yesterday,
+            1 - EXP(SUM(IF(days_since_epoch < ?, count * weight, 0)) * ?) AS score_last_period
+          FROM user_event_counts_by_day
+          INNER JOIN profile_users USING (user_id)
+          INNER JOIN event_weights USING (event_id, profile_id)
+          LEFT JOIN user_groups USING (user_id)
+          WHERE days_since_epoch >= ?
+            AND days_since_epoch <= ?
+            AND profile_id = ?
+            AND #{scope}_id IS NOT NULL
+          GROUP BY 1
+        ) calculations
+        RIGHT JOIN (
+          SELECT
+            #{scope}_id,
+            MAX(days_since_epoch) last_seen
+          FROM user_event_counts_by_day
+            INNER JOIN profile_users USING (user_id)
+            INNER JOIN event_weights USING (event_id, profile_id)
+            LEFT JOIN user_groups USING (user_id)
+          WHERE
+            profile_id = ?
+            AND #{scope}_id IS NOT NULL
+          GROUP BY 1
+        ) activity USING (#{scope}_id)
+      ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
+        lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id)
     end
 
-    def calculate_scores_over_time_select
+    def calculate_scores_over_time
       @connection.query(%[
+        INSERT INTO #{scope}_calculations_over_time (
+          profile_id,
+          #{scope}_id,
+          days_since_epoch,
+          raw_score,
+          score,
+          active
+        )
         SELECT
           ?,
           calculations.*
@@ -188,21 +156,15 @@ module Refreshers
           GROUP BY 1, 2
         ) calculations
       ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, today, today,
-      @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
+        @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
     end
 
-
     def calculate_trend(lookback)
-      
+      lookback_start = today - lookback
 
-      data = calculate_trend_select(lookback)
-      size = data.size - 1
-      data_str = ""
-      data.each_with_index do |dat, index|
-        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["score_trend_slope_#{lookback}d"]}', '#{dat["score_trend_intercept_#{lookback}d"]}')"
-        data_str += "," if index < size
-      end
-      
+      sx = Array.new(lookback) { |i| lookback_start + i }.sum
+      sxx = Array.new(lookback) { |i| (lookback_start + i)**2 }.sum
+
       @connection.query(%(
         INSERT INTO #{scope}_calculations (
           profile_id,
@@ -210,40 +172,28 @@ module Refreshers
           score_trend_slope_#{lookback}d,
           score_trend_intercept_#{lookback}d
         )
-        VALUES #{data_str}
+          SELECT
+            ? profile_id,
+            #{scope}_id,
+            (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope_#{lookback}d,
+            (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept_#{lookback}d
+          FROM (
+            SELECT
+              #{scope}_id,
+              SUM(score) AS sy,
+              SUM(days_since_epoch * score) AS sxy,
+              SUM(score * score) AS syy
+            FROM #{scope}_calculations_over_time
+            WHERE profile_id = ?
+              AND days_since_epoch >= ?
+              AND days_since_epoch < ?
+            GROUP BY 1
+          ) aggs
         ON DUPLICATE KEY UPDATE
           score_trend_slope_#{lookback}d = VALUES(score_trend_slope_#{lookback}d),
           score_trend_intercept_#{lookback}d = VALUES(score_trend_intercept_#{lookback}d)
-      ), *values)
-      
-    end
-
-
-    def calculate_trend_select(lookback)
-      lookback_start = today - lookback
-      sx = Array.new(lookback) { |i| lookback_start + i }.sum
-      sxx = Array.new(lookback) { |i| (lookback_start + i)**2 }.sum
-      @connection.query(%(
-        SELECT
-        ? profile_id,
-        #{scope}_id,
-        (?*sxy - ?*sy) / (?*? - ?*?) AS score_trend_slope_#{lookback}d,
-        (sy*? - ?*sxy) / (?*? - ?*?) AS score_trend_intercept_#{lookback}d
-      FROM (
-        SELECT
-          #{scope}_id,
-          SUM(score) AS sy,
-          SUM(days_since_epoch * score) AS sxy,
-          SUM(score * score) AS syy
-        FROM #{scope}_calculations_over_time
-        WHERE profile_id = ?
-          AND days_since_epoch >= ?
-          AND days_since_epoch < ?
-        GROUP BY 1
-      ) aggs
-      ),  @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
-      sxx, sx, sx, @score.id, lookback_start, today )
-
+      ), @score.id, lookback, sx, lookback, sxx, sx, sx, sxx, sx, lookback,
+        sxx, sx, sx, @score.id, lookback_start, today)
     end
 
     def lookback_days
@@ -303,36 +253,20 @@ module Refreshers
         profile_id: @score.id,
         scope: scope
       )
-      data = add_events_not_triggered_select(query)
-      data_str = ""
-      size = data.size - 1
-      data.each_with_index do |dat, index|
-        data_str += "('#{dat["profile_id"]}', '#{dat["#{scope}_id"]}', '#{dat["events_not_triggered"]}')"
-        data_str += "," if index < size
-      end
-        @connection.query(%[
-          INSERT INTO #{scope}_calculations (
-            profile_id,
-            #{scope}_id,
-            events_not_triggered
-          )
-
-          VALUES #{data_str}
-          
-          ON DUPLICATE KEY UPDATE
-            events_not_triggered = VALUES(events_not_triggered)
-        ])
-    end
-
-
-    def add_events_not_triggered_select(query)
       @connection.query(%[
-      SELECT
+        INSERT INTO #{scope}_calculations (
+          profile_id,
+          #{scope}_id,
+          events_not_triggered
+        )
+        SELECT
           ?,
           #{scope}_id,
           most_engaging_events_not_used AS events_not_triggered
         FROM (#{query.sql}) grouped_events
-    ], @score.id, *query.args)
+        ON DUPLICATE KEY UPDATE
+          events_not_triggered = VALUES(events_not_triggered)
+      ], @score.id, *query.args)
     end
 
     def slow_queries?
