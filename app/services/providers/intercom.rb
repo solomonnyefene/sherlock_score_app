@@ -39,7 +39,9 @@ module Providers
         "json=#{user.to_json}"
       ].join(' '))
 
-      post('/users', user)
+      response = post('/users', user)
+      Logging::ApiLogger.log(channel: 'Intercom::update_user', direction: 'up', payload: "Updating User #{user.inspect}", response_code: "Starting #{Time.now} #{response.inspect}", account_id: nil, score_id: nil,  response: response.inspect)
+      return response
     end
 
     def update_company(group)
