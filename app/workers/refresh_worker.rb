@@ -40,7 +40,6 @@ class RefreshWorker
             Refreshers::ProfileUsers.new(score, connection).refresh
             Refreshers::UserScore.new(score, connection).refresh
             Refreshers::GroupScore.new(score, connection).refresh
-
             score.segments.each do |segment|
               segment.transaction do
                 Refreshers::Segment.new(segment, connection).refresh
