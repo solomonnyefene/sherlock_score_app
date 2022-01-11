@@ -40,7 +40,7 @@ module Providers
       ].join(' '))
 
       response = post('/users', user)
-      Logging::ApiLogger.log(channel: 'Intercom::update_user', direction: 'up', payload: "Updating User #{user.inspect}", response_code: "Starting #{Time.now} #{response.inspect}", account_id: nil, score_id: nil,  response: response.inspect)
+      # Logging::ApiLogger.log(channel: 'Intercom::update_user', direction: 'up', payload: "Updating User #{user.inspect}", response_code: "Starting #{Time.now} #{response.inspect}", account_id: nil, score_id: nil,  response: response.inspect)
       return response
     end
 
