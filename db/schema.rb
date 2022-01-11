@@ -10,9 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
-ActiveRecord::Schema.define(version: 2021_10_11_131623) do
-
+ActiveRecord::Schema.define(version: 2022_01_11_150949) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -125,19 +123,17 @@ ActiveRecord::Schema.define(version: 2021_10_11_131623) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
-
   create_table "api_logs", charset: "latin1", force: :cascade do |t|
     t.string "channel"
     t.text "payload"
     t.integer "score_id"
     t.integer "account_id"
     t.string "direction"
-    t.string "response_code"
+    t.text "response_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.text "response"
   end
-
 
   create_table "audits", charset: "latin1", force: :cascade do |t|
     t.integer "auditable_id"
