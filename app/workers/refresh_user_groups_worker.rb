@@ -1,7 +1,8 @@
 class RefreshUserGroupsWorker
   include Sidekiq::Worker
 
-  sidekiq_options lock: :until_executed
+  sidekiq_options lock: :until_executed, queue: :interactive
+  
 
   def perform(product_id, options = {})
     product = Product.active.find_by_id(product_id)

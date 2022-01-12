@@ -1,6 +1,6 @@
 class RefreshAllUserGroupsWorker
   include Sidekiq::Worker
-
+  sidekiq_options queue: :interactive
   def perform
     Product.active.find_in_batches.each do |batch|
       batch.each do |product|
