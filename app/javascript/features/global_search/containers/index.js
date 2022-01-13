@@ -2,13 +2,13 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import debounce from 'lodash/debounce';
 import some from 'lodash/some';
-
 import api from 'api';
 import { injectStores } from 'lib/stores';
 import Results from 'features/global_search/components/results';
 import styles from './index.module.scss';
 import TextInput from 'components/core/text_input';
 import Popup from 'components/popup';
+import NotFound from '../components/not_found';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -21,6 +21,7 @@ class GlobalSearchContainer extends React.Component {
   state = {
     loading: false,
     results: null,
+    isSearch: false,
   };
 
   search(query) {
@@ -38,6 +39,7 @@ class GlobalSearchContainer extends React.Component {
         results,
         loading: false,
         open: some(results, 'length'),
+        isSearch: true,
       })
     );
   }
@@ -51,12 +53,10 @@ class GlobalSearchContainer extends React.Component {
   };
 
   closeResults = () => {
-    this.setState({ open: false });
+    this.setState({ open: false, isSearch: false });
   };
-
   render() {
     const { loading, results, open } = this.state;
-
     return (
       <div className={styles.container}>
         <TextInput
@@ -67,15 +67,25 @@ class GlobalSearchContainer extends React.Component {
           loading={loading}
           inline
         />
-        <Popup open={open} onOutsideClick={this.closeResults}>
-          <div className={styles.results}>
-            <Results
-              results={results}
-              closeResults={this.closeResults}
-              lookback={this.props.scoresStore.currentScore.lookback}
-            />
-          </div>
-        </Popup>
+
+        {this.state.isSearch && open && (
+          <Popup open={true} onOutsideClick={this.closeResults}>
+            <div className={styles.results}>
+              <Results
+                results={results}
+                closeResults={this.closeResults}
+                lookback={this.props.scoresStore.currentScore.lookback}
+              />
+            </div>
+          </Popup>
+        )}
+        {this.state.isSearch && !open && (
+          <Popup open={true} onOutsideClick={this.closeResults}>
+            <div className={styles.results}>
+              <NotFound close={this.closeResults} />{' '}
+            </div>
+          </Popup>
+        )}
       </div>
     );
   }
