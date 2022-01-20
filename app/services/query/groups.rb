@@ -32,6 +32,7 @@ module Query
       score_yesterday
       scoring_profile_events
       segments
+      active_user_percentage
       url
     ].freeze
 

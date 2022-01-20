@@ -24,15 +24,23 @@ module FilterTree
     private
 
     def build_query
-      field = ambit == 'total' ? :profile_users : :active_users
-
+      includes =  {id: true}
+      field = :active_users
+       if ambit == 'total'
+       field = :profile_users
+       elsif ambit == 'active_user_percentage'
+        field = :active_user_percentage
+        includes =  {id: true, profile_users: true}
+       else 
+       end
+       
       query = ::Query::Groups.new(
         profile_id: score_id,
         respect_group_blacklist: false,
         respect_user_blacklist: true,
         timezone: timezone,
         implicit_sort: false,
-        include: { id: true }.merge(field => true)
+        include: includes.merge(field => true)
       )
 
       @args = query.args
