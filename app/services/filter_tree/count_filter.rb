@@ -8,6 +8,7 @@ module FilterTree
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
+      attrs[:comparisonString] = attrs[:ambit].end_with?("_percentage") ? (attrs[:comparisonString].to_f/100) : attrs[:comparisonString]
       super(attrs)
 
       @score_id = attrs[:scoreId]
@@ -33,7 +34,6 @@ module FilterTree
         includes =  {id: true, profile_users: true}
        else 
        end
-       
       query = ::Query::Groups.new(
         profile_id: score_id,
         respect_group_blacklist: false,
