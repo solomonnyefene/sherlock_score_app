@@ -3,7 +3,7 @@ module FilterTree
     attr_reader :score_id, :ambit
 
     validates :score_id, presence: true, numericality: { only_integer: true }
-    validates :ambit, inclusion: { in: %w[total active], message: 'must be one of "total", "active"' }
+    validates :ambit, inclusion: { in: %w[total active active_user_percentage], message: 'must be one of "total", "Active User Percentage", "active"' }
     validates :scope, inclusion: { in: %w[account], message: 'must be "account"' }
 
     def initialize(**attrs)

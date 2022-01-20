@@ -6,10 +6,10 @@ import {
   DEFAULT_NUMERIC_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN,
   DEFAULT_COMPARISON_RANGE_MAX,
-  NUMERIC_COMPARISON_MODES
+  NUMERIC_COMPARISON_MODES,
 } from '../../constants';
 
-const VALID_AMBITS = ['total', 'active'];
+const VALID_AMBITS = ['total', 'active', 'active_user_percentage'];
 
 class Count extends Model {
   @observable
@@ -145,7 +145,7 @@ class Count extends Model {
     const js = {
       score_id: this.scoreId,
       ambit: this.ambit,
-      comparison_mode: this.comparisonMode
+      comparison_mode: this.comparisonMode,
     };
 
     if (this.requiresComparisonString) {
@@ -161,17 +161,17 @@ class Count extends Model {
   }
 
   @action
-  update = attributes => {
+  update = (attributes) => {
     set(this, attributes);
   };
 
   @action
-  updateComparisonMode = comparisonMode => {
+  updateComparisonMode = (comparisonMode) => {
     this.update({
       comparisonMode,
       comparisonString: DEFAULT_NUMERIC_COMPARISON_STRING,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
-      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX
+      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
     });
   };
 }
