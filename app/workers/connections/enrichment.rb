@@ -4,7 +4,7 @@ module Connections
       score_name = titleize(score_name, limit)
 
       {
-        "Sherlock_#{score_name}_Segments" => subject['segments'].join(', '),
+        "Sherlock_#{score_name}_Segments" => subject['segments'].join(', ')[0, 254],
         "Sherlock_#{score_name}_Score" => percentage(subject['score']),
         "Sherlock_#{score_name}_LastActive" => subject['last_seen'].to_s,
         "Sherlock_#{score_name}_Activation" =>
