@@ -28,8 +28,6 @@ export const ScorePermissions = ({ users, score, account }) => {
     const id = e.target.id;
     const email = e.target.email;
     const permission = e.target.value;
-    console.log('THIS IS SELECTED', id);
-    console.log('THIS IS SELECTED', permission);
 
     api
       .post(`/accounts/${account.id}/accounts_users/${id}/score_permissions`, {
@@ -37,7 +35,6 @@ export const ScorePermissions = ({ users, score, account }) => {
         score_id: score.id,
       })
       .then((response) => {
-        console.log('THESE ARE USERS', response);
         if (response.status == 200) {
           setUsers(response.users);
         }
@@ -113,11 +110,9 @@ export const ScorePermissions = ({ users, score, account }) => {
 };
 
 const WithData = ({ account, score, ...props }) => {
-  const {
-    data: { accounts_users = [] } = {},
-    status,
-  } = useQuery('accountsUsers', () =>
-    api.get(`/accounts/${account.id}/accounts_users`)
+  const { data: { accounts_users = [] } = {}, status } = useQuery(
+    'accountsUsers',
+    () => api.get(`/accounts/${account.id}/accounts_users`)
   );
 
   if (status === 'loading') {

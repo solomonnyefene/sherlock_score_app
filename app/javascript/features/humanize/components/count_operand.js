@@ -8,7 +8,7 @@ const HumanizeCountOperand = ({ ambit, children }) => {
   return (
     <span className={styles.summary}>
       <span className={styles.type}>Users</span>
-      <span className={styles.value}>{ambit}</span>
+      <span className={styles.value}>{ambit.replaceAll('_', ' ')}</span>
       {' users '}
       {children}
     </span>
@@ -16,7 +16,7 @@ const HumanizeCountOperand = ({ ambit, children }) => {
 };
 
 HumanizeCountOperand.propTypes = {
-  ambit: PropTypes.string.isRequired
+  ambit: PropTypes.string.isRequired,
 };
 
 HumanizeCountOperand.defaultProps = {};

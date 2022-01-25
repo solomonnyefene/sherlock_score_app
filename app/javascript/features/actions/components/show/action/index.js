@@ -14,7 +14,6 @@ import Intercom from './intercom';
 
 export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
   const updateProgress = (newFlow) => {
-    console.log('THIS IS NEWFLOW', newFlow);
     const newStepData = {
       ...stepData.value,
       key: newFlow,
@@ -81,8 +80,6 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
     ),
     webhook: () => <Request stepData={stepData} stepProgress={stepProgress} />,
     intercom: () => {
-      console.log('STPPD', stepData);
-      console.log('STPPR', stepProgress);
       return (
         <Intercom
           stepData={{

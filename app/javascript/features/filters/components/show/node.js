@@ -21,12 +21,12 @@ class Node extends Component {
     text: PropTypes.oneOfType([
       PropTypes.string,
       PropTypes.func,
-      PropTypes.element
+      PropTypes.element,
     ]).isRequired,
     dateRangeText: PropTypes.oneOfType([
       PropTypes.string,
       PropTypes.func,
-      PropTypes.element
+      PropTypes.element,
     ]).isRequired,
     onRemove: PropTypes.func,
     onSave: PropTypes.func,
@@ -39,10 +39,10 @@ class Node extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
-      )
-    }).isRequired
+      ),
+    }).isRequired,
   };
 
   static defaultProps = {
@@ -50,11 +50,11 @@ class Node extends Component {
     isNestable: false,
     onRemove: noop,
     onSave: noop,
-    scope: DEFAULT_SCOPE
+    scope: DEFAULT_SCOPE,
   };
 
   state = {
-    editing: false
+    editing: false,
   };
 
   _onEdit = () => {
@@ -65,7 +65,7 @@ class Node extends Component {
     }
   };
 
-  _onSave = clone => {
+  _onSave = (clone) => {
     const { onSave } = this.props;
 
     this.setState({ editing: false }, () => onSave(clone));
@@ -79,7 +79,7 @@ class Node extends Component {
     const {
       editable,
       onRemove,
-      options: { allowDelete }
+      options: { allowDelete },
     } = this.props;
     const ACTIONS = [
       {
@@ -88,11 +88,11 @@ class Node extends Component {
           <a key="trash" className={styles.action} onClick={onRemove}>
             X
           </a>
-        )
-      }
+        ),
+      },
     ];
 
-    return ACTIONS.map(action => {
+    return ACTIONS.map((action) => {
       if (action.shouldRender) {
         return action.render();
       }
@@ -102,7 +102,6 @@ class Node extends Component {
   _renderSummaryText() {
     const { dateRangeText, showDateRange, text, editable } = this.props;
     const handler = editable ? this._onEdit : noop;
-
     return (
       <span onClick={handler}>
         {text} {showDateRange && dateRangeText}
@@ -138,6 +137,8 @@ class Node extends Component {
   render() {
     const { errors } = this.props;
     const { editing } = this.state;
+
+    console.log('PROSSSS', this.props);
 
     return (
       <div className={styles.container}>

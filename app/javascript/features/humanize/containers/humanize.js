@@ -8,7 +8,7 @@ import HumanizePeriod from 'features/humanize/containers/period';
 const TYPE_MAP = {
   expressionTree: HumanizeExpressionTree,
   operand: HumanizeOperand,
-  period: HumanizePeriod
+  period: HumanizePeriod,
 };
 
 const HUMANIZEABLE_TYPES = Object.keys(TYPE_MAP);
@@ -18,11 +18,11 @@ class Humanize extends Component {
   static propTypes = {
     type: PropTypes.oneOf(HUMANIZEABLE_TYPES).isRequired,
     value: MobxTypes.objectOrObservableObject.isRequired,
-    scope: PropTypes.oneOf(['user', 'group'])
+    scope: PropTypes.oneOf(['user', 'group']),
   };
 
   static defaultProps = {
-    scope: 'user'
+    scope: 'user',
   };
 
   render() {

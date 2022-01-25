@@ -1,30 +1,38 @@
-import big_button from 'components/big_button';
+import React from 'react';
 
-const NotFound = ({ close }) => {
+import emoji from './../../../../../public/emoji_one.png';
+import Table from 'components/new_table';
+
+export default () => {
   const style = {
-    position: 'relative',
-    background: '#ecf0f1',
-    paddingTop: '40px',
-    top: '10px',
-    zIndex: 100,
-    width: '320px',
-    textAlign: 'center',
-    minHeight: '120px',
-    button: {
-      background: '#fff',
-      padding: '10px',
-      margin: '20px',
-      cursor: 'pointer',
-    },
+    display: 'inline-block',
+    width: '30px',
+    margin: '10px',
+    marginRight: '20px',
   };
+  const columns = [
+    {
+      id: 'name',
+      name: '',
+      width: 490,
+      render: () => (
+        <span>
+          <img src={emoji} style={style} />
+          <span>Unfortunately - no results found. Try your search again</span>
+        </span>
+      ),
+      accessor: (row) => row.company,
+    },
+  ];
+  const results = [{ name: '' }];
+
   return (
-    <div style={style}>
-      <h3>No matches found</h3>
-      <div onClick={close} style={style.button}>
-        Close
-      </div>
-    </div>
+    <Table
+      columns={columns}
+      showPagination={false}
+      data={results}
+      pageSize={results.length}
+      thin
+    />
   );
 };
-
-export default NotFound;
