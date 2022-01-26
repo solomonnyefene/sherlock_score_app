@@ -105,7 +105,7 @@ module Query
 
     def use_replica?(sql)
       select_position = sql =~ /SELECT/ix
-      read_query =  !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0 && !sql.contains("DELETE")
+      read_query =  !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0 &&  !(sql =~ /delete/i)
       return read_query
 
     end
