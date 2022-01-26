@@ -110,8 +110,8 @@ module FilterTree
         # FIXME: should an empty (not-null) string "" match too?
         'IS NULL'
       elsif comparison_mode == 'in_range'
-        new_min = @ambit.end_with?("_percentage") ? (min.to_f/100).round(5) : min
-        new_max = @ambit.end_with?("_percentage") ? (max.to_f / 100).round(5)  : max
+        new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f/100).round(5) : min
+        new_max = @ambit.to_s.end_with?("_percentage") ? (max.to_f / 100).round(5)  : max
         @args << new_min
         @args << new_max
         "BETWEEN #{placeholder} AND #{placeholder}"
