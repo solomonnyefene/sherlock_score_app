@@ -9,6 +9,8 @@ module Query
     WRITE_TIMEOUT = 120
     CONNECT_TIMEOUT = 20
     SQL_REPLICA_MATCHERS = [/\A\s*(select|with.+\)\s*select)\s/i].map(&:freeze).freeze
+    SQL_PRIMARY_MATCHERS          = [/\A\s*select.+for update\Z/i, /select.+lock in share mode\Z/i, /\A\s*select.+(nextval|currval|lastval|get_lock|release_lock|pg_advisory_lock|pg_advisory_unlock)\(/i].map(&:freeze).freeze
+
 
     def self.open(database, &_block)
       raise ArgumentError, 'No block was given' unless block_given?
@@ -103,12 +105,21 @@ module Query
 
     def use_replica?(sql)
       select_position = sql =~ /SELECT/ix
-      read_query = !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0
+      read_query =  !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0 && !sql.contains("DELETE")
       return read_query
+
     end
 
     def sql_replica_matchers
       return SQL_REPLICA_MATCHERS
+    end
+    def sql_primary_matchers
+      return SQL_PRIMARY_MATCHERS
+    end
+
+    def use_primary(sql)
+      return true if sql_primary_matchers.any?{|m| sql =~ m }
+      return false if sql_replica_matchers.any?{|m| sql =~ m }
     end
 
     private
