@@ -6,10 +6,11 @@ module Refreshers
   class GroupScore < Refreshers::Score
     def refresh
       Logging::ApiLogger.log(channel: 'Refreshers::GroupScore', direction: 'up', payload: "Refreshers::GroupScore complete score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
-      super
+      
       add_event_usage(:decreased) if slow_queries?
       add_event_usage(:increased) if slow_queries?
       add_top_events_90_days if slow_queries?
+      super
       Logging::ApiLogger.log(channel: 'Refreshers::GroupScore', direction: 'up', payload: "Refreshers::GroupScore complete score_ids=#{@score.id}", response_code: "Ending #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
     end
 
