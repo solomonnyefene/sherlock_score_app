@@ -7,12 +7,12 @@
 #
 module Alerts
   class RealtimeFrequency
-    LEEWAY = 15.minutes
+    # LEEWAY = 15.minutes
     def initialize(alert, connection, end_time, start_time = nil)
       @alert = alert
       @connection = connection
       self.end_time = (end_time || Time.zone.now) 
-      self.start_time = ((start_time || alert.delivered_at || 0) - LEEWAY)
+      self.start_time = start_time || alert.delivered_at || 0
     end
 
     def deliver?
