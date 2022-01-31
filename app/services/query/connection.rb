@@ -105,6 +105,7 @@ module Query
 
     def use_replica?(sql)
       select_position = sql =~ /SELECT/ix
+      return false if (sql =~ /alert_history/i) || (sql =~ /alert_current_subjects/i) || (sql =~ /alert_previous_subjects/i)
       read_query =  !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0 &&  !(sql =~ /delete/i)
       return read_query
 
