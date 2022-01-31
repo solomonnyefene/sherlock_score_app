@@ -35,7 +35,7 @@ import UserDetails from 'features/users/containers/show/details';
 import Users from 'features/users/containers/index';
 import { injectStores } from 'lib/stores';
 import { UserContext } from '../lib/context';
-import FourHundred from './FourHundred';
+import FourOhFour from './FourOhFour';
 
 const stores = {
   scoresStore: 'scoresStore',
@@ -354,8 +354,7 @@ class Router extends Component {
           exact
           path="/sherlock-settings/accounts"
         />
-        {/* TODO: Make page */}
-        <Route path="*" component={FourHundred} />
+        <Route path="*" component={FourOhFour} />
       </Switch>
     );
   }

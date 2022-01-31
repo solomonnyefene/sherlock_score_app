@@ -65,7 +65,7 @@ const FourHundred = (props) => {
           <div style={style.right_wrap.inner}>
             <div style={style.right_wrap.inner.intro_text}>
               <h1>
-                While i appreciate the visit, this is - quite unfortunately - a
+                While I appreciate the visit, this is - quite unfortunately - a
               </h1>
               <h1>page that does not exist.</h1>
             </div>
