@@ -58,7 +58,7 @@ module Refreshers
 
     def roll_off_historical_counts
       # FIXME: also roll off counts for user_event_counts_by_{week,month,year}?
-      @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
+      # @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
     end
   end
 end

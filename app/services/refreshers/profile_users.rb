@@ -26,7 +26,7 @@ module Refreshers
     private
 
     def delete_profile_users
-      @connection.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
+      # @connection.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
     end
 
     def refresh_all_users
