@@ -31,7 +31,7 @@ module Refreshers
 
     def refresh_all_users
       @connection.query(%[
-        INSERT INTO profile_users(user_id, profile_id)
+        INSERT IGNORE INTO profile_users (user_id, profile_id)
         SELECT id as user_id, #{@score.id} FROM users
       ])
     end
