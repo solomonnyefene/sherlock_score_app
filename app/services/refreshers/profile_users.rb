@@ -26,12 +26,12 @@ module Refreshers
     private
 
     def delete_profile_users
-      # @connection.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
+      @connection.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
     end
 
     def refresh_all_users
       @connection.query(%[
-        INSERT IGNORE INTO profile_users (user_id, profile_id)
+        INSERT INTO profile_users (user_id, profile_id)
         SELECT id as user_id, #{@score.id} FROM users
       ])
     end
