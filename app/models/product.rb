@@ -147,6 +147,7 @@ class Product < ApplicationRecord
       result =  @connection.query(sql)
        result.each do |res, val|
         str = res.values[0]
+        next if str["#{database}.config"]
         result =  @connection.query(str)
       end
 
