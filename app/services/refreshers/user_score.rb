@@ -48,7 +48,7 @@ module Refreshers
       event_names = event_weights.map{|en| en.dig(:filter, :event)}
       weights_str ="("
       w_length = event_names.length
-      event_names.each_with_index{|en, ind| weights_str += "'#{en}'"
+      event_names.each_with_index{|en, ind| weights_str += ActiveRecord::Base.connection.quote(en)
       weights_str += ',' if ind != w_length-1
     }
       weights_str += ")"
