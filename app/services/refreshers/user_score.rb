@@ -44,15 +44,22 @@ module Refreshers
       return unless @score.event_weights.present?
 
       placeholders = Array.new(@score.event_weights.length) { '(?,?,?)' }.join(', ')
-
-      values = @score.event_weights.flat_map do |pair|
-        name = pair[:filter][:event]
-        row = @connection.query('SELECT id FROM events WHERE name = ?', name).first
-        raise "No reporting DB event named '#{name}'" unless row
-
-        [row['id'], pair[:weight], @score.id]
+      event_weights = @score.event_weights
+      event_names = event_weights.map{|en| en.dig(:filter, :event)}
+      weights_str ="("
+      w_length = event_names.length
+      event_names.each_with_index{|en, ind| weights_str += "'#{en}'"
+      weights_str += ',' if ind != w_length-1
+    }
+      weights_str += ")"
+      weights = @connection.query("select name, id from events where name in #{weights_str}")
+      weight_hash = weights.to_h {|wh| [wh['name'], wh['id']]}
+      values = event_weights.map{|fl| [fl.dig(:filter, :event), fl.dig(:weight)]}.map do |name, weight|
+        weight_id = weight_hash[name]
+        raise "No reporting DB event named '#{name}'" unless weight_id
+        [weight_id, weight, @score.id]
       end
-
+      values = values.flat_map{|v| v }
       @connection.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
     end
 

@@ -80,6 +80,7 @@ module Refreshers
     end
 
     def refresh_user_groups
+    
       @connection.query(%[
         INSERT IGNORE INTO user_groups (user_id, group_id)
         SELECT user_id, groups.id AS group_id
