@@ -169,7 +169,7 @@ module Providers
         @client ||= begin
                       refresh_access_token!
                       Faraday.new(url: "https://#{company_domain}.pipedrive.com") do |connection|
-                        connection.authorization :Bearer, access_token
+                        connection.request  :authorization , :Bearer, access_token
                         connection.request :json
                         connection.options.params_encoder = Faraday::FlatParamsEncoder
                         connection.use :instrumentation

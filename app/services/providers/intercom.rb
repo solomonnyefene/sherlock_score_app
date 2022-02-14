@@ -148,7 +148,7 @@ module Providers
     def connection
       @connection ||= Faraday.new(url: API_URL) do |conn|
         conn.request :json
-        conn.authorization :Bearer, access_token
+        conn.request :authorization , :Bearer, access_token
         conn.use FaradayMiddleware::Mashify
         conn.use Faraday::Response::ParseJson
         conn.adapter Faraday.default_adapter

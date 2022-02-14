@@ -61,7 +61,7 @@ class SegmentDestination
 
   def client
     @client ||= Faraday.new(url: API_URL) do |connection|
-      connection.authorization :Bearer, token
+      connection.request  :authorization,  :Bearer, token
       connection.request :json
       connection.options.params_encoder = Faraday::FlatParamsEncoder
       connection.use :instrumentation
