@@ -88,7 +88,7 @@ export default ({ id, history, location }) => {
       </div>
     );
   }
-
+  console.log('TESTING-action', action)
   return (
     !isEmpty(action) && (
       <Suspense fallback="Loading...">

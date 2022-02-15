@@ -1,25 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import ReactSelect from 'react-select';
 import differenceBy from 'lodash/differenceBy';
-import filter from 'lodash/filter';
-import find from 'lodash/find';
-import map from 'lodash/map';
-import pullAt from 'lodash/pullAt';
+import {find, map, capitalize,  filter, pullAt, keysIn} from 'lodash';
 
 import styles from './slack_preview.module.scss';
 import traitsStore from '../../../../traits/stores/traits';
 import { DISPLAY_TRAITS } from '../../../constants';
 
-export default ({ displayTraits, onChangeTraits, scope }) => {
+export default ({ displayTraits, allTraits, channel, jsonPreview, onChangeTraits, scope }) => {
+  const {
+    traits: { items = [] },
+  } = traitsStore;
+  
+  if(channel === "webhook"){
+    let objKeys = keysIn(jsonPreview);
+    const objKeysToTraitsArray =objKeys.map((item) => {
+      return {label: capitalize(item.replaceAll("_",  " ")), value: item}
+    })
+    displayTraits = objKeysToTraitsArray
+   }
+   
   const [state, setState] = useState({
     selectedTraits: displayTraits || [],
   });
-
-  useEffect(() => {
-    setState({
-      selectedTraits: displayTraits || [],
-    });
-  }, [displayTraits]);
 
   const getCustomTraits = () => {
     const {
@@ -65,7 +68,6 @@ export default ({ displayTraits, onChangeTraits, scope }) => {
 
   const updateTrait = (index, value) => {
     const { selectedTraits } = state;
-
     const newTraits = [...selectedTraits];
     const selectedTrait = find(traits, { value });
     newTraits[index] = selectedTrait;
@@ -73,7 +75,6 @@ export default ({ displayTraits, onChangeTraits, scope }) => {
     setState({
       selectedTraits: newTraits,
     });
-
     onChangeTraits(newTraits);
   };
 

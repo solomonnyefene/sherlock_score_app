@@ -43,12 +43,13 @@ class AlertSubjects
 
   def display_traits
     @display_traits ||= begin
+
                           alert_traits = alert.display_traits || alert.default_display_traits
                           default_traits = alert_traits.select { |t| !t.starts_with?("#{scope}_trait") }
                           scoped_traits = alert_traits.select { |t| t.starts_with?("#{scope}_trait") }
                           [default_traits, scoped_traits.map { |t| traits_by_id[t.to_sym] }].flatten
                         end
-  end
+    end
 
   def example_subjects
     if alert.scope == 'user'

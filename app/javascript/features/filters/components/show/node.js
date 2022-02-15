@@ -138,8 +138,6 @@ class Node extends Component {
     const { errors } = this.props;
     const { editing } = this.state;
 
-    console.log('PROSSSS', this.props);
-
     return (
       <div className={styles.container}>
         {this._renderSummary()}

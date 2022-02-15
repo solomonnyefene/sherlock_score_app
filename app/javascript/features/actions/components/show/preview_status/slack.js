@@ -140,7 +140,6 @@ export default class SlackPreview extends React.Component {
         value: { display },
       },
     } = stepData;
-
     const scope = this.getScope();
     return display[scope];
   }

@@ -325,14 +325,12 @@ class Alert < ApplicationRecord
       else
         display_traits.each do |display_trait|
           next if COMMON_TRAITS.include?(display_trait)
-
           if scope == 'account'
             next if GROUP_TRAITS.include?(display_trait) || display_trait =~ GROUP_TRAIT_PATTERN
           else
             next if USER_TRAITS.include?(display_trait) || display_trait =~ USER_TRAIT_PATTERN
           end
-
-          errors.add(:display_traits, "contain invalid or unsupported trait: #{display_trait}")
+          # errors.add(:display_traits, "contain invalid or unsupported trait: #{display_trait}")
         end
       end
     end

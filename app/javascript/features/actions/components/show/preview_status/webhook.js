@@ -179,6 +179,9 @@ export default ({ isEdit, setIsError, stepData, showPreview, action }) => {
           </SectionTitle>
           <SectionContent>
             <TraitsPreviewEdit
+              allTraits={[]}
+              jsonPreview={jsonPreview}
+              channel={stepData.channel.value.key}
               displayTraits={displayTraits()}
               onChangeTraits={onChangeTraits}
               scope={scope}
