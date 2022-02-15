@@ -26,7 +26,7 @@ gem 'doorkeeper', '~> 5.4.0'
 gem 'dotenv-rails'
 gem 'draftjs_exporter', '~> 0.0.7'
 gem 'email_regex', '~> 0.0.1', require: false
-gem 'faraday', '~> 1.8'
+gem 'faraday', '~> 1.9'
 gem 'faraday_middleware', '~> 1.0'
 gem 'flipper', '~> 0.17.2'
 gem 'flipper-api', '~> 0.17.2'
