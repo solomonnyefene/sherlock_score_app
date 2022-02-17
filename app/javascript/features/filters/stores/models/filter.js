@@ -13,6 +13,7 @@ const FILTER_TYPES = {
   or: List,
   property: Node,
   score: Node,
+  account_events: Node,
   score_trend: Node,
   signed_up_at: Node
 };

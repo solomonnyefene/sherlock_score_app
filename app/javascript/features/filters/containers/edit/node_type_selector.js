@@ -7,18 +7,21 @@ import RadioList from 'components/radio_list';
 import {
   NODE_TYPES,
   SCOPES,
-  DEFAULT_SCOPE
+  DEFAULT_SCOPE,
 } from 'features/filters/constants/index';
 
 const stores = {
   scoresStore: 'scoresStore',
   eventsStore: 'eventsStore',
-  traitsStore: 'traitsStore'
+  traitsStore: 'traitsStore',
 };
 
 const ATTRIBUTES = {
   event: ({ eventsStore }) => ({
-    event: eventsStore.events.alphabetize[0].name
+    event: eventsStore.events.alphabetize[0].name,
+  }),
+  account_events: ({ eventsStore }) => ({
+    account_events: eventsStore.events.alphabetize[0].name,
   }),
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
@@ -26,11 +29,11 @@ const ATTRIBUTES = {
   count: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   last_active: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   activation_rate: ({ scoresStore }) => ({
-    scoreId: scoresStore.currentScoreId
+    scoreId: scoresStore.currentScoreId,
   }),
   property: ({ traitsStore, scope }) => {
     const traits = traitsStore.traits.alphabetize.filter(
-      trait => trait.scope === scope
+      (trait) => trait.scope === scope
     );
     const property = traits.length ? traits[0].name : null;
 
@@ -38,12 +41,12 @@ const ATTRIBUTES = {
   },
   group_trait: ({ traitsStore }) => {
     const traits = traitsStore.traits.alphabetize.filter(
-      trait => trait.scope === 'group'
+      (trait) => trait.scope === 'group'
     );
     const property = traits.length ? traits[0].name : null;
 
     return { property };
-  }
+  },
 };
 
 @injectStores(stores)
@@ -62,17 +65,17 @@ class NodeTypeSelector extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
-      )
-    })
+      ),
+    }),
   };
 
   static defaultProps = {
-    scope: DEFAULT_SCOPE
+    scope: DEFAULT_SCOPE,
   };
 
-  onChange = type => {
+  onChange = (type) => {
     const { node } = this.props;
     const attributes = ATTRIBUTES[type](this.props) || {};
 

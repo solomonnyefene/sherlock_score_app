@@ -19,6 +19,7 @@ const FILTER_TYPES = {
   last_active: LastActive,
   group_trait: Property,
   count: Count,
+  account_events: Event,
   activation_rate: ActivationRate
 };
 

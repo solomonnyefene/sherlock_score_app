@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { injectStores } from 'lib/stores';
-import { noop } from 'lodash';
+import { noop, valuesIn } from 'lodash';
 import { deepCamelizeKeys } from 'util/object';
 import Node from 'features/filters/stores/models/node';
 import AddCondition from 'features/filters/components/edit/add_condition';
@@ -12,7 +12,7 @@ import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 import styles from 'features/filters/components/edit/add_condition.module.scss';
 
 const stores = {
-  eventsStore: 'eventsStore'
+  eventsStore: 'eventsStore',
 };
 
 @injectStores(stores)
@@ -32,21 +32,21 @@ class AddConditionContainer extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
-      )
-    })
+      ),
+    }),
   };
 
   static defaultProps = {
     disabled: false,
     editable: true,
     onAdd: noop,
-    scope: DEFAULT_SCOPE
+    scope: DEFAULT_SCOPE,
   };
 
   state = {
-    node: null
+    node: null,
   };
 
   onClick = () => {
@@ -55,7 +55,7 @@ class AddConditionContainer extends Component {
     const node = new Node({
       type: 'event',
       negate: false,
-      event
+      event,
     });
 
     this.setState({ node });
@@ -75,9 +75,8 @@ class AddConditionContainer extends Component {
   };
 
   render() {
-    const { list, disabled, editable, options, scope } = this.props;
+    let { list, disabled, editable, options, scope } = this.props;
     const { node } = this.state;
-
     return (
       <div className={styles.container}>
         <AddCondition

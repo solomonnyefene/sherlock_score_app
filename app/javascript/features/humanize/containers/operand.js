@@ -14,6 +14,7 @@ import HumanizeActivationCriteria from 'features/humanize/components/activation_
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,
+  account_events: HumanizeEventOperand,
   property: HumanizeTraitOperand,
   score: HumanizeScoreOperand,
   score_trend: HumanizeTrendOperand,

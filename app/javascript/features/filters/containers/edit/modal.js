@@ -16,7 +16,7 @@ import ActivationRateEditor from 'features/filters/containers/edit/activation_ra
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 const EDITORS = {
@@ -28,7 +28,8 @@ const EDITORS = {
   last_active: LastActiveEditor,
   group_trait: GroupTraitEditor,
   count: CountEditor,
-  activation_rate: ActivationRateEditor
+  account_events: EventEditor,
+  activation_rate: ActivationRateEditor,
 };
 
 @injectStores(stores)
@@ -48,17 +49,17 @@ class EditModalContainer extends Component {
       dateRanges: PropTypes.arrayOf(
         PropTypes.shape({
           value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired
+          label: PropTypes.string.isRequired,
         })
-      )
-    })
+      ),
+    }),
   };
 
   static defaultProps = {
     onSave: noop,
     onCancel: noop,
     scope: DEFAULT_SCOPE,
-    changeText: 'Update'
+    changeText: 'Update',
   };
 
   render() {

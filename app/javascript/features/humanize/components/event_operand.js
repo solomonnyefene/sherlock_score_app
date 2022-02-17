@@ -13,6 +13,7 @@ const HumanizeEventOperand = props => {
   const {
     event,
     negate,
+    event_type,
     frequencyOccurrence,
     frequencies,
     frequencyValue,
@@ -22,10 +23,11 @@ const HumanizeEventOperand = props => {
   const frequency = find(frequencies, { value: occurrence }).label;
   const value = firstEver ? '' : frequencyValue;
   const suffix = firstEver ? '' : pluralize(frequencyValue, 'time');
-
   return (
     <span className={styles.summary}>
-      <span className={styles.type}>Event</span>
+      <span className={styles.type}>
+        {event_type === 'account_events'? 'ACCOUNT EVENT' : 'EVENT'}
+      </span>
       {negate ? NOT : DID}
       <span className={styles.value}>{event}</span> {frequency} {value} {suffix}
     </span>
