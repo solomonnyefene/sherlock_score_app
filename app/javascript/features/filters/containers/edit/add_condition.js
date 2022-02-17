@@ -77,6 +77,10 @@ class AddConditionContainer extends Component {
   render() {
     let { list, disabled, editable, options, scope } = this.props;
     const { node } = this.state;
+    let _options = {
+      ...options,
+      filterTypes: [...options.filterTypes, 'account_events'],
+    };
     return (
       <div className={styles.container}>
         <AddCondition
@@ -91,7 +95,7 @@ class AddConditionContainer extends Component {
             node={node}
             onSave={this._handleSave}
             onCancel={this._handleCancel}
-            options={options}
+            options={_options}
             changeText="Add"
             scope={scope}
           />

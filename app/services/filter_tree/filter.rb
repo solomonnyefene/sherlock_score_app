@@ -16,6 +16,7 @@ module FilterTree
       count: 'FilterTree::CountFilter',
       engagement_score: 'FilterTree::EngagementScoreFilter',
       event: 'FilterTree::EventFilter',
+      account_events: 'FilterTree::AccountEventFilter',
       group_trait: 'FilterTree::GroupTraitFilter',
       last_active: 'FilterTree::LastActiveFilter',
       or: 'FilterTree::LogicalOperator',
