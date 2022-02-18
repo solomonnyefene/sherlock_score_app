@@ -90,7 +90,8 @@ module Connections
             next
           end
           log("Delivering to downstream worker score_id=#{score_id} integration=#{integration} worker=#{worker} deliver_at=#{deliver_at}", :info)
-
+          @current_enriched_users = enriched_users
+          @current_enriched_groups = enriched_groups
           params = enrich_params_for(connection)
 
           # Copper and Hubspot currently get handled differently
@@ -390,11 +391,11 @@ module Connections
       def shared_params(connection)
         {
           connection_authorization_id: connection.connection_authorization_id,
-          groups: enriched_groups,
+          groups: @current_enriched_groups,
           product_id: product.id,
           score_id: score_id,
           score_name: score.name,
-          users: enriched_users
+          users: @current_enriched_users
         }.with_indifferent_access
       end
 
