@@ -74,7 +74,7 @@ module FilterTree
     def user_sql
       
         %[
-          SELECT id AS user_id
+          SELECT user_id 
           FROM user_groups
           WHERE group_id IN ( #{account_sql})
         ]
