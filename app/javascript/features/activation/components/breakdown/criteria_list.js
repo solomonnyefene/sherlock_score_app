@@ -16,7 +16,7 @@ const CriteriaList = ({
 
   useEffect(() => {
     activations.loadActivations(score.id).then((response) => {
-      const { steps } = response.find((item) => item.scope === scope);
+      const { steps } = response && response.find((item) => item.scope === scope);
       const mappedSteps = toJS(steps).map((item, index) => ({
         percentage: breakdown
           ? percentage(breakdown[`avg_activation_step_${index}`])
