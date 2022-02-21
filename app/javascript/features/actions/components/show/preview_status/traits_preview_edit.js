@@ -6,6 +6,7 @@ import {find, map, capitalize,  filter, pullAt, keysIn} from 'lodash';
 import styles from './slack_preview.module.scss';
 import traitsStore from '../../../../traits/stores/traits';
 import { DISPLAY_TRAITS } from '../../../constants';
+const DISABLED_LIST = ["id", "url", "group_url", "display_name"];
 
 export default ({ displayTraits, allTraits, channel, jsonPreview, onChangeTraits, scope }) => {
   const {
@@ -88,21 +89,33 @@ export default ({ displayTraits, allTraits, channel, jsonPreview, onChangeTraits
     const filteredTraits = differenceBy(traits, displayTraits, 'value');
     const allTraitsValid = selectedTraits.every((trait) => trait.value);
 
+   const ModifiedTraits = (selectedTraits)=> {
+    selectedTraits.map((trait) => {
+      if(DISABLED_LIST.includes(trait.value)){
+        trait.isDisabled = true
+      }else{ trait.isDisabled = false
+      }
+    })
+    return selectedTraits
+   }
+
     return (
       <div className={styles.traitsContainer}>
-        {map(selectedTraits, (trait, index) => (
+        {map(ModifiedTraits(selectedTraits), (trait, index) => (
           <div key={trait.value} className={styles.selectContainer}>
             <ReactSelect
               value={trait}
               options={filteredTraits}
               className={styles.select}
+              hideSelectedOptions
+              isDisabled={trait.isDisabled && true}
               onChange={({ value }) => updateTrait(index, value)}
             />
             <div
               onClick={() => deleteTrait(index)}
               className={styles.deleteTrait}
             >
-              X
+              {!trait.isDisabled && ' X'}
             </div>
           </div>
         ))}
