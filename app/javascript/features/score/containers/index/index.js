@@ -23,7 +23,7 @@ export default () => {
 
       if (err) {
       }
-      var scores = data.filter((opt) => {
+      var scores = (data || []).filter((opt) => {
         var [view_profile, view_edit_profile] = checkScorePermission(opt.id, [
           'view_profile',
           'view_edit_profile',
