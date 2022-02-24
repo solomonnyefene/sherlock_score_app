@@ -33,7 +33,7 @@ class GlobalFilterHeader extends Component {
   };
 
   render() {
-    const { onCreate, onDestroy, hasFilter } = this.props;
+    const { onCreate, lookback, onDestroy, hasFilter } = this.props;
     const value = find(OPTIONS, { value: hasFilter ? 'some' : 'all' });
     const all = cx(styles.filterButton, styles.left, {
       [styles.selected]: !hasFilter
@@ -41,7 +41,6 @@ class GlobalFilterHeader extends Component {
     const some = cx(styles.filterButton, styles.left, {
       [styles.selected]: hasFilter
     });
-
     return (
       <div className={styles.container}>
         <span className={styles.header}>This score profile will include</span>

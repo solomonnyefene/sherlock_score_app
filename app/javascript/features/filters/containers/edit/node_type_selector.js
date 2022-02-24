@@ -31,6 +31,9 @@ const ATTRIBUTES = {
   activation_rate: ({ scoresStore }) => ({
     scoreId: scoresStore.currentScoreId,
   }),
+  frequency: ({ scoresStore }) => ({
+    scoreId: scoresStore.currentScoreId
+  }),
   property: ({ traitsStore, scope }) => {
     const traits = traitsStore.traits.alphabetize.filter(
       (trait) => trait.scope === scope

@@ -23,6 +23,7 @@ const HumanizeEventOperand = props => {
   const frequency = find(frequencies, { value: occurrence }).label;
   const value = firstEver ? '' : frequencyValue;
   const suffix = firstEver ? '' : pluralize(frequencyValue, 'time');
+   
   return (
     <span className={styles.summary}>
       <span className={styles.type}>

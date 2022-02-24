@@ -15,7 +15,8 @@ const FILTER_TYPES = {
   score: Node,
   account_events: Node,
   score_trend: Node,
-  signed_up_at: Node
+  signed_up_at: Node,
+  frequency: Node
 };
 
 class Filter extends Node {

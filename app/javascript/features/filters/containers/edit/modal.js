@@ -12,6 +12,7 @@ import SignedUpAtEditor from 'features/filters/containers/edit/signed_up_at_edit
 import LastActiveEditor from 'features/filters/containers/edit/last_active_editor';
 import GroupTraitEditor from 'features/filters/containers/edit/group_trait_editor';
 import CountEditor from 'features/filters/containers/edit/count_editor';
+import FrequencyEditor from 'features/filters/containers/edit/frequency_editor';
 import ActivationRateEditor from 'features/filters/containers/edit/activation_rate_editor';
 import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
 
@@ -28,8 +29,8 @@ const EDITORS = {
   last_active: LastActiveEditor,
   group_trait: GroupTraitEditor,
   count: CountEditor,
-  account_events: EventEditor,
-  activation_rate: ActivationRateEditor,
+  frequency: FrequencyEditor,
+  activation_rate: ActivationRateEditor
 };
 
 @injectStores(stores)

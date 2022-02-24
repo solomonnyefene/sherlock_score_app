@@ -1,7 +1,7 @@
 import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { noop, isFunction } from 'lodash';
+import { noop, isFunction, rest } from 'lodash';
 import Humanize from 'features/humanize/containers/humanize';
 import Node from 'features/filters/components/show/node';
 import { deepCamelizeKeys } from 'util/object';
@@ -61,7 +61,7 @@ class NodeContainer extends Component {
   };
 
   render() {
-    const { editable, node, options, scope, checkPermission } = this.props;
+    const { editable, lookback, node, options, scope, checkPermission, ...rest } = this.props;
     const { hasConfirmationToRemove } = this.state;
     const hasDate = node.filter.requiresDateRange;
     const [
@@ -76,7 +76,6 @@ class NodeContainer extends Component {
       ''
     );
     const clone = Filter.parse(node.toObject);
-
     return (
       <Fragment>
         <Dialog

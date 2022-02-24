@@ -31,7 +31,7 @@ const TYPES = {
   or: List,
   property: Node,
   score: Node,
-  account_events: Node,
+  frequency: Node,
   score_trend: Node,
   signed_up_at: Node,
 };
@@ -39,6 +39,7 @@ const TYPES = {
 @injectStores(stores)
 @observer
 class ExpressionTree extends Component {
+
   static propTypes = {
     editable: PropTypes.bool.isRequired,
     eventsStore: MobxTypes.observableObject.isRequired,
@@ -94,8 +95,10 @@ class ExpressionTree extends Component {
       operandsLimit,
       options,
       scope,
+      lookback,
       traitsStore,
     } = this.props;
+ 
     const Editor = TYPES[expressionTree.type];
     if (!eventsStore.events.items.length || !traitsStore.traits.items.length) {
       return <Body>Missing events or traits.</Body>;
@@ -116,6 +119,7 @@ class ExpressionTree extends Component {
         operandsLimit={operandsLimit}
         options={options}
         scope={scope}
+        lookback={lookback}
         type={expressionTree.type}
       />
     );

@@ -5,6 +5,7 @@ import Event from './event';
 import Property from './property';
 import Score from './score';
 import Count from './count';
+import Frequency from './frequency'
 import SignedUpAt from './signed_up_at';
 import LastActive from './last_active';
 import ActivationRate from './activation_rate';
@@ -19,7 +20,7 @@ const FILTER_TYPES = {
   last_active: LastActive,
   group_trait: Property,
   count: Count,
-  account_events: Event,
+  frequency: Frequency,
   activation_rate: ActivationRate
 };
 
@@ -37,7 +38,6 @@ class Node extends Model {
 
   constructor(props) {
     super(null, props);
-
     this.update(props);
   }
 

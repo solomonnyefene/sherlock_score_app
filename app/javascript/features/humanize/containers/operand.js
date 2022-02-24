@@ -11,6 +11,7 @@ import HumanizeLastActiveOperand from 'features/humanize/components/last_active_
 import HumanizeCountOperand from 'features/humanize/containers/count_operand';
 import HumanizeActivationRateOperand from 'features/humanize/containers/activation_rate_operand';
 import HumanizeActivationCriteria from 'features/humanize/components/activation_criteria';
+import HumanizeFrequencyOperand from 'features/humanize/components/frequency_operand';
 
 const TYPE_MAP = {
   event: HumanizeEventOperand,
@@ -22,6 +23,7 @@ const TYPE_MAP = {
   last_active: HumanizeLastActiveOperand,
   group_trait: HumanizeGroupTraitOperand,
   count: HumanizeCountOperand,
+  frequency:  HumanizeFrequencyOperand,
   activation_rate: HumanizeActivationRateOperand,
   activation_criteria: HumanizeActivationCriteria
 };

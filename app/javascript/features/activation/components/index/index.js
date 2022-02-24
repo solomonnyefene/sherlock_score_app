@@ -12,7 +12,7 @@ import styles from './index.module.scss';
 import { SCOPES } from 'features/filters/constants';
 import { track } from 'util/track';
 
-const FILTER_TYPES = ['event', 'property', 'signed_up_at', 'last_active'];
+const FILTER_TYPES = ['event', 'property', 'signed_up_at', 'last_active', 'frequency'];
 
 const ACTIVATION_STEPS_LIMIT = 8;
 

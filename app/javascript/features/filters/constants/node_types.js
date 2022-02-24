@@ -33,10 +33,10 @@ export const NODE_TYPES = [
   },
   {
     key: 'activation_rate',
-    label: 'Activation',
+    label: 'Activation'
   },
   {
-    key: 'account_events',
-    label: 'Account events',
-  },
+    key: 'frequency',
+    label: 'Frequency'
+  }
 ];

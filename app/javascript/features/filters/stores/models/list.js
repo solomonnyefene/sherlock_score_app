@@ -13,7 +13,7 @@ const FILTER_TYPES = {
   last_active: Node,
   group_trait: Node,
   count: Node,
-  account_events: Node,
+  frequency: Node,
   activation_rate: Node
 };
 
