@@ -742,7 +742,7 @@ module Query
     end
 
     def frequency_raw
-      'days_active AS frequency_raw'
+      'COALESCE(days_active, 0) AS frequency_raw'
     end
 
     def group_id

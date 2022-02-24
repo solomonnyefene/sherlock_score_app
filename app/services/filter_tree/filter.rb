@@ -17,6 +17,7 @@ module FilterTree
       engagement_score: 'FilterTree::EngagementScoreFilter',
       event: 'FilterTree::EventFilter',
       account_events: 'FilterTree::AccountEventFilter',
+      frequency: 'FilterTree::FrequencyFilter',
       group_trait: 'FilterTree::GroupTraitFilter',
       last_active: 'FilterTree::LastActiveFilter',
       or: 'FilterTree::LogicalOperator',
