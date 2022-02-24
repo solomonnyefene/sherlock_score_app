@@ -21,6 +21,7 @@ const FILTER_TYPES = {
   group_trait: Property,
   count: Count,
   frequency: Frequency,
+  account_events: Event,
   activation_rate: ActivationRate
 };
 

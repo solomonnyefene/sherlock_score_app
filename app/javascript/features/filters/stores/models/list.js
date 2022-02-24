@@ -14,6 +14,7 @@ const FILTER_TYPES = {
   group_trait: Node,
   count: Node,
   frequency: Node,
+  account_events: Node,
   activation_rate: Node
 };
 

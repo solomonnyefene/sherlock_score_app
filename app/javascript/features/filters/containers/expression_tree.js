@@ -32,6 +32,7 @@ const TYPES = {
   property: Node,
   score: Node,
   frequency: Node,
+  account_events: Node,
   score_trend: Node,
   signed_up_at: Node,
 };

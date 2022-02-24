@@ -30,7 +30,8 @@ const EDITORS = {
   group_trait: GroupTraitEditor,
   count: CountEditor,
   frequency: FrequencyEditor,
-  activation_rate: ActivationRateEditor
+  account_events: EventEditor,
+  activation_rate: ActivationRateEditor,
 };
 
 @injectStores(stores)
