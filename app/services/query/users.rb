@@ -1,5 +1,6 @@
 module Query
   class Users < ::Query::Query
+    attr_accessor :no_profiling
     FIELDS_THAT_NEED_PROFILE = %i[
       activation_rate
       activation_steps
@@ -481,7 +482,9 @@ module Query
       end
 
       if include?(:frequency, :frequency_raw)
-        joins << frequency_join
+        included = include?(:no_profiling) ?  frequency_join_without_profile : frequency_join 
+        puts included
+        joins << included
       end
 
       joins << profile_list_join if include?(:profile_list)
@@ -742,7 +745,7 @@ module Query
     end
 
     def frequency_raw
-      'COALESCE(days_active, 0) AS frequency_raw'
+      'IFNULL(days_active, 0) AS frequency_raw'
     end
 
     def group_id
@@ -1033,6 +1036,22 @@ module Query
           INNER JOIN profile_users USING (user_id)
         WHERE profile_id = ?
           AND days_since_epoch BETWEEN ? AND ?
+          #{'AND user_id = ?' if user_id?}
+        GROUP BY user_id
+      ) user_frequency ON user_frequency.user_id = users.id]
+    end
+
+    def frequency_join_without_profile
+      @args << @options[:profile_id]
+      @args << today - lookback
+      @args << today
+      @args << user_id if user_id?
+      %[LEFT JOIN (
+        SELECT
+          COUNT(DISTINCT #{today} - days_since_epoch) AS days_active,
+          user_id
+        FROM user_event_counts_by_day
+        WHERE days_since_epoch BETWEEN ? AND ?
           #{'AND user_id = ?' if user_id?}
         GROUP BY user_id
       ) user_frequency ON user_frequency.user_id = users.id]

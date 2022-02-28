@@ -56,13 +56,19 @@ module FilterTree
     end
 
     def user_sql
-      query = ::Query::Users.new(**query_params)
-      @args = query.args
+      @args << today - score.lookback
+      @args << today
       %(
         SELECT id AS user_id
-        FROM (#{query.sql} ) user_list
-        WHERE frequency_raw #{comparison_sql || '> 0'}
-      )
+        FROM (        (          SELECT users.id, IFNULL(days_active, 0) AS frequency_raw 
+            FROM users LEFT JOIN (        SELECT COUNT(DISTINCT 19051 - days_since_epoch) AS days_active, user_id
+                FROM user_event_counts_by_day
+                WHERE days_since_epoch BETWEEN ? AND ?
+                GROUP BY user_id      ) user_frequency ON user_frequency.user_id = users.id
+            ORDER BY id DESC                            )                 ) user_list
+        WHERE frequency_raw #{comparison_sql || '> 0'}  
+        
+        )          
     end
 
     private
@@ -72,13 +78,16 @@ module FilterTree
         adoption_lookback: score.lookback,
         order_by: :id,
         profile_id: score.id,
-        profile_only: true,
         lookback: score.lookback,
         timezone: @timezone,
         activation_rate: false,
+        respect_blacklist: false,
+        respect_group_blacklist: false,
         include: {
           id: true,
-          frequency_raw: true
+          frequency_raw: true,
+          no_profiling: true,
+          
         }
       }
     end
