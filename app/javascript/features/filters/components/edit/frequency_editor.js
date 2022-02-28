@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop, find } from 'lodash';
@@ -9,46 +9,84 @@ import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
 import styles from 'features/filters/components/edit/frequency_editor.module.scss';
 import { options } from 'numeral';
 
-const FrequencyEditor = props => {
-  const {
-    comparisonMode,
-    comparisonModes,
-    comparisonString,
-    onChangeComparisonMode,
-    onChangeComparisonString,
-    onChangeComparisonRangeMin,
-    onChangeComparisonRangeMax,
-    isNumeric,
-    getSuggestions,
-    property,
-  } = props;
-  
-  const lookback = 7;
-  const flattenedOptions = comparisonModes.reduce((memo, group) => {
-    return memo.concat(group.options);
-  }, []);
 
-  const value = find(flattenedOptions, { value: comparisonMode });
-  const valueDefinition = find(ALL_COMPARISON_MODES, { key: comparisonMode });
-
-  const dynamicOptionsArray = Array.from(Array(lookback + 1).keys()) 
-  const Options = dynamicOptionsArray.map((item) => {
-    return {label: item, value: item}
-  })
-
-  const RefinedComparisonModes = (comparisonModes) => {
-    delete(comparisonModes[0].options[0]);
-    delete(comparisonModes[0].options[1]);
-    delete(comparisonModes[1]);
-    return  comparisonModes
+class  FrequencyEditor extends React.Component{
+  constructor(props){
+    super(props);
+    this.state = {
+      minError: null, maxError:null,
+      minRange: 0,
+      maxRange: this.props.lookback
+    }
   }
+  render(){
+    const {
+        comparisonMode,
+        comparisonModes,
+        comparisonString,
+        comparisonRangeMin,
+        comparisonRangeMax,
+        onChangeComparisonMode,
+        onChangeComparisonString,
+        onChangeComparisonRangeMin,
+        onChangeComparisonRangeMax,
+        isNumeric,
+        getSuggestions,
+        property,
+        lookback,
+      } = this.props;
 
-  const comparisonRangeMin = '0'
-  const comparisonRangeMax = lookback;
-      
-  return (
-    <div>
-      <div className={styles.field}>
+      const flattenedOptions = comparisonModes.reduce((memo, group) => {
+        return memo.concat(group.options);
+      }, []);
+    
+      const value = find(flattenedOptions, { value: comparisonMode });
+      const valueDefinition = find(ALL_COMPARISON_MODES, { key: comparisonMode });
+    
+      const dynamicOptionsArray = Array.from(Array(lookback + 1).keys()) 
+      let Options = dynamicOptionsArray.map((item) => {
+        return {label: item, value: item}
+      })
+   
+      const RefinedComparisonModes = (comparisonModes) => {
+        delete(comparisonModes[0].options[0]);
+        delete(comparisonModes[0].options[1]);
+        delete(comparisonModes[1]);
+        return  comparisonModes
+      }
+    
+    const handleRangeChange = (target, field) => {
+      if(field === 'min'){
+        onChangeComparisonRangeMin({target});
+        this.setState({minRange: target.value});
+      };
+       onChangeComparisonRangeMax({target});
+       this.setState({maxRange: target.value});
+    }
+
+    const ValidRangeOptions = (field) => {
+      const min = this.state.minRange;
+      const max = this.state.maxRange;
+      if(min === 0){
+        if(field === 'min'){
+          return Options.slice(0, -1);
+        }
+        if(field === 'max'){
+          return Options.slice(1);
+        }
+      }else{
+        if(field === 'min'){
+          return Options.slice(0, max);
+        }
+        if(field === 'max'){
+          return Options.slice(min + 1, -1);
+        }
+      }
+    }
+
+    return(
+      <div>
+         <div className={styles.field}>
         <Select
           options={RefinedComparisonModes(comparisonModes)}
           value={value}
@@ -60,7 +98,7 @@ const FrequencyEditor = props => {
           <div className={styles.frequency}>
             <Select
               options={Options}
-              defaultValue={Options[0].value}
+              defaultInputValue={comparisonString === '100'? '0' : comparisonString}
               onChange={target => onChangeComparisonString({ target })}
             />
           </div>
@@ -69,23 +107,25 @@ const FrequencyEditor = props => {
       )}
       {valueDefinition.comparisonRange && (
         <div className={styles.field}>
-          <input
-            type="number"
-            className={styles.range}
-            defaultValue={comparisonRangeMin}
-            onChange={onChangeComparisonRangeMin}
-          />
-          <input
-            type="number"
-            className={styles.range}
-            defaultValue={comparisonRangeMax}
-            onChange={onChangeComparisonRangeMax}
-          />
+           <Select
+              className={styles.select_range}
+              options={ValidRangeOptions('min')}
+              defaultInputValue={`${comparisonRangeMin}`}
+              onChange={target => handleRangeChange(target, 'min' )}
+            />
+           <Select
+              className={styles.select_range}
+              options={ValidRangeOptions('max')}
+              defaultInputValue={comparisonRangeMax}
+              defaultInputValue={`${lookback}`}
+              onChange={target => handleRangeChange(target, 'max')}
+            />
         </div>
       )}
-    </div>
-  );
-};
+      </div>
+    )
+  }
+}
 
 FrequencyEditor.propTypes = {
   comparisonMode: PropTypes.string.isRequired,

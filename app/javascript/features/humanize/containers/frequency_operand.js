@@ -20,18 +20,6 @@ const HumanizeFrequencyOperandContainer =({value}) => {
     )
 }
 
-// const HumanizeFrequencyOperandContainer = ({ value }) => (
-//   <HumanizeFrequencyOperand>
-//     <HumanizeComparisonMode
-//       comparisonMode={value.comparisonMode}
-//       comparisonModes={ALL_COMPARISON_MODES}
-//       comparisonString={`${value.comparisonString}`}
-//       comparisonRangeMin={value.comparisonRangeMin}
-//       comparisonRangeMax={value.comparisonRangeMax}
-//     />
-//   </HumanizeFrequencyOperand>
-// );
-
 HumanizeFrequencyOperandContainer.propTypes = {
   value: MobxTypes.observableObject.isRequired
 };

@@ -16,6 +16,8 @@ const stores = {
 
 @injectStores(stores)
 @observer
+
+
 class FrequencyEditorContainer extends Component {
   static propTypes = {
     filter: MobxTypes.observableObject.isRequired,
@@ -86,10 +88,16 @@ class FrequencyEditorContainer extends Component {
   };
 
   render() {
-    const { filter, options, getSuggestions } = this.props;
+    const { filter, score, scoresStore, options, getSuggestions, ...rest } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode });
+    let lookback = 7
+    if(Array.from(scoresStore.scores.registry._data).length > 0){
+      lookback = Array.from(scoresStore.scores.registry._data)[0][1].value.lookback;
+    }
+
     return (
       <FrequencyEditor
+        lookback={lookback}
         property={filter.property}
         comparisonMode={filter.comparisonMode}
         comparisonModes={options}

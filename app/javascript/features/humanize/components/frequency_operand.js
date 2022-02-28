@@ -9,17 +9,20 @@ const HumanizeFrequencyOperand = (props) => {
    comparisonRangeMax, 
    comparisonRangeMin,
    comparisonString} = props.value;
-
+  const lookback = 7
    let mode = comparisonMode;
    const Mode = (mode) => {
      return  mode.replaceAll("_", " ")
+   }
+   const Maximum = () => {
+     return parseInt(comparisonRangeMax) > lookback? lookback.toString() : comparisonRangeMax
    }
   return (
     <span className={styles.summary}>
       <span className={styles.type}>Frequency</span>
         {
           mode === 'in_range' && 
-          <span className={styles.value}>{" " + comparisonRangeMin} and {comparisonRangeMax}</span>
+          <span className={styles.value}>{" " + comparisonRangeMin} and {Maximum(comparisonRangeMax)}</span>
         }
         {mode !== 'in_range' &&  <span className={styles.value}>{" " + Mode(mode)} {comparisonString}</span>  }
     </span>
