@@ -50,9 +50,10 @@ module FilterTree
 
       %(
         SELECT id AS group_id
-        FROM (#{query.sql}) group_list
-        WHERE (activation_rate * 100) #{comparison_sql || '> 0'}
+        FROM user_groups where user_id in  (#{user_sql}) group_list
+        
       )
+      #WHERE (activation_rate * 100) #{comparison_sql || '> 0'}
     end
 
     def user_sql
