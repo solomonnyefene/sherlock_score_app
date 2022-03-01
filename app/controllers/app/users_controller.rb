@@ -64,13 +64,13 @@ module App
             @user_list =
               Rails.cache.fetch(
                 "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_list",
-                expires_in: 8.hours
+                expires_in: 2.minutes
               ) { user_list.all }
 
             @total =
               Rails.cache.fetch(
                 "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_summary",
-                expires_in: 8.hours
+                expires_in: 2.minutes
               ) do
                 query.user_summary(
                   activation_filter: params[:activation_filter] && [params[:activation_filter]],
