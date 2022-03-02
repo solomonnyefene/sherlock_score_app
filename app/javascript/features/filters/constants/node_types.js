@@ -4,6 +4,10 @@ export const NODE_TYPES = [
     label: 'Event',
   },
   {
+    key: 'account_events',
+    label: 'Account events',
+  },
+  {
     key: 'property',
     label: 'Trait',
   },
@@ -38,9 +42,5 @@ export const NODE_TYPES = [
   {
     key: 'frequency',
     label: 'Frequency'
-  },
-  {
-    key: 'account_events',
-    label: 'Account events',
-  },
+  }
 ];
