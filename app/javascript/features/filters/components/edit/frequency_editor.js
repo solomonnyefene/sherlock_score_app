@@ -79,11 +79,11 @@ class  FrequencyEditor extends React.Component{
           return Options.slice(0, max);
         }
         if(field === 'max'){
-          return Options.slice(min + 1, -1);
+          return Options.slice(min + 2, -1);
         }
       }
     }
-
+    const defaultValue = {label:comparisonString, value:comparisonString};
     return(
       <div>
          <div className={styles.field}>
@@ -98,7 +98,7 @@ class  FrequencyEditor extends React.Component{
           <div className={styles.frequency}>
             <Select
               options={Options}
-              defaultInputValue={comparisonString === '100'? '0' : comparisonString}
+              value={defaultValue}
               onChange={target => onChangeComparisonString({ target })}
             />
           </div>
@@ -110,14 +110,13 @@ class  FrequencyEditor extends React.Component{
            <Select
               className={styles.select_range}
               options={ValidRangeOptions('min')}
-              defaultInputValue={`${comparisonRangeMin}`}
+              value={{label:comparisonRangeMin, value:comparisonRangeMin}}
               onChange={target => handleRangeChange(target, 'min' )}
             />
            <Select
               className={styles.select_range}
               options={ValidRangeOptions('max')}
-              defaultInputValue={comparisonRangeMax}
-              defaultInputValue={`${lookback}`}
+              value={{label:comparisonRangeMax, value:comparisonRangeMax}}
               onChange={target => handleRangeChange(target, 'max')}
             />
         </div>
