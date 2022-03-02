@@ -22,7 +22,7 @@ const HumanizeFrequencyOperand = (props) => {
       <span className={styles.type}>Frequency</span>
         {
           mode === 'in_range' && 
-          <span className={styles.value}>{" " + comparisonRangeMin} and {Maximum(comparisonRangeMax)}</span>
+          <span className={styles.value}>{`between ${comparisonRangeMin}`} and {comparisonRangeMax}</span>
         }
         {mode !== 'in_range' &&  <span className={styles.value}>{" " + Mode(mode)} {comparisonString}</span>  }
     </span>

@@ -11,10 +11,10 @@ import {
 
 import { Model } from 'lib/stores';
 import {
-  DEFAULT_ACTIVATION_COMPARISON_STRING,
+  DEFAULT_FREQUENCY_COMPARISON_STRING,
   DEFAULT_ACTIVATION_FILTER_COMPARISON_MODE,
-  DEFAULT_COMPARISON_RANGE_MIN,
-  DEFAULT_COMPARISON_RANGE_MAX
+  DEFAULT_FREQUENCY_COMPARISON_RANGE_MIN,
+  DEFAULT_FREQUENCY_COMPARISON_RANGE_MAX
 } from 'features/filters/constants/defaults';
 import { NUMERIC_COMPARISON_MODES } from 'features/filters/constants/comparison_modes';
 
@@ -24,7 +24,7 @@ class Frequency extends Model {
   @observable
   comparisonMode = DEFAULT_ACTIVATION_FILTER_COMPARISON_MODE;
   @observable
-  comparisonString = DEFAULT_ACTIVATION_COMPARISON_STRING;
+  comparisonString = DEFAULT_FREQUENCY_COMPARISON_STRING;
   @observable
   comparisonRangeMin;
   @observable
@@ -156,9 +156,9 @@ class Frequency extends Model {
   updateComparisonMode = comparisonMode => {
     this.update({
       comparisonMode,
-      comparisonString: DEFAULT_ACTIVATION_COMPARISON_STRING,
-      comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
-      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX
+      comparisonString: this.comparisonString,
+      comparisonRangeMin: DEFAULT_FREQUENCY_COMPARISON_RANGE_MIN,
+      comparisonRangeMax: DEFAULT_FREQUENCY_COMPARISON_RANGE_MAX
     });
   };
 
