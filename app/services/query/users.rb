@@ -1,6 +1,5 @@
 module Query
   class Users < ::Query::Query
-    attr_accessor :no_profiling
     FIELDS_THAT_NEED_PROFILE = %i[
       activation_rate
       activation_steps
@@ -74,7 +73,7 @@ module Query
         respect_blacklist: true, # takes precedence over the following two flags
         respect_user_blacklist: true,
         respect_group_blacklist: true,
-
+        no_profiling: false,
         # Only include the following user(s). The value can be a single user ID or array of user IDs
         user_id: nil,
 
@@ -482,7 +481,7 @@ module Query
       end
 
       if include?(:frequency, :frequency_raw)
-        included = include?(:no_profiling) ?  frequency_join_without_profile : frequency_join 
+        included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
         puts included
         joins << included
       end
@@ -1042,7 +1041,6 @@ module Query
     end
 
     def frequency_join_without_profile
-      @args << @options[:profile_id]
       @args << today - lookback
       @args << today
       @args << user_id if user_id?

@@ -27,6 +27,7 @@ module FilterTree
       @timezone = attrs[:timezone]
       @frequency_occurrence = attrs[:frequencyOccurrence]
       @frequency_value = attrs[:frequencyValue]
+      @enable_profiling = attrs[:enableProfiling]
     end
 
     def to_h
@@ -50,26 +51,39 @@ module FilterTree
 
       %(
         SELECT id AS group_id
-        FROM user_groups where user_id in  (#{user_sql}) group_list
-        
+        FROM (#{query.sql}) group_list
+        WHERE group_list.frequency_raw #{comparison_sql || '> 0'}
       )
-      #WHERE (activation_rate * 100) #{comparison_sql || '> 0'}
     end
 
     def user_sql
-      @args << today - score.lookback
-      @args << today
+      # @args << today - score.lookback
+      # @args << today
+      # %(
+      #   SELECT id AS user_id
+      #   FROM (        (          SELECT users.id, IFNULL(days_active, 0) AS frequency_raw 
+      #       FROM users LEFT JOIN (        SELECT COUNT(DISTINCT 19051 - days_since_epoch) AS days_active, user_id
+      #           FROM user_event_counts_by_day
+      #           WHERE days_since_epoch BETWEEN ? AND ?
+      #           GROUP BY user_id      ) user_frequency ON user_frequency.user_id = users.id
+      #       ORDER BY id DESC                            )                 ) user_list
+      #   WHERE frequency_raw #{comparison_sql || '> 0'}  
+        
+      #   )    
+      
+      
+      query = ::Query::Users.new(
+        query_params
+      )
+
+      @args = query.args
+      puts @args
+
       %(
         SELECT id AS user_id
-        FROM (        (          SELECT users.id, IFNULL(days_active, 0) AS frequency_raw 
-            FROM users LEFT JOIN (        SELECT COUNT(DISTINCT 19051 - days_since_epoch) AS days_active, user_id
-                FROM user_event_counts_by_day
-                WHERE days_since_epoch BETWEEN ? AND ?
-                GROUP BY user_id      ) user_frequency ON user_frequency.user_id = users.id
-            ORDER BY id DESC                            )                 ) user_list
-        WHERE frequency_raw #{comparison_sql || '> 0'}  
-        
-        )          
+        FROM (#{query.sql}) user_list
+        WHERE user_list.frequency_raw #{comparison_sql || '> 0'}
+      )
     end
 
     private
@@ -84,11 +98,10 @@ module FilterTree
         activation_rate: false,
         respect_blacklist: false,
         respect_group_blacklist: false,
+        no_profiling: !@enable_profiling,
         include: {
           id: true,
-          frequency_raw: true,
-          no_profiling: true,
-          
+          frequency_raw: true
         }
       }
     end

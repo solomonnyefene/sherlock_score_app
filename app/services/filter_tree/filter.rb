@@ -77,6 +77,7 @@ module FilterTree
         timezone: timezone,
         profile_id: attrs[:profile_id],
         score_id: attrs[:profile_id],
+        enable_profiling: attrs[:enable_profiling],
         **attrs
       )
     end

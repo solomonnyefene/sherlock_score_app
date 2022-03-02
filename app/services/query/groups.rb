@@ -121,6 +121,7 @@ module Query
         # takes precedence over the following two flags
         respect_user_blacklist: true,
         respect_group_blacklist: true,
+        no_profiling: true,
         score_changed: false,
         # Only include groups that are part of this segment
         segment_id: nil,
@@ -739,8 +740,8 @@ module Query
       @options[:trait_names]&.each do |trait|
         joins << trait_join(:group, trait, as: "group_trait_#{trait}")
       end
-
-      joins << frequency_join if include?(:frequency, :frequency_raw)
+      included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
+      joins << included if include?(:frequency, :frequency_raw)
 
       joins << profile_list_join if include?(:profile_list)
       joins << last_active_user_name_join if include?(:last_active_user_name)
