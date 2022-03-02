@@ -1175,7 +1175,26 @@ module Query
     def email_sent_where
       %[email_sent.count IS NULL OR email_sent.count = 0]
     end
-
+    def frequency_join_without_profile
+      @args << today - lookback
+      @args << today
+      @args << group_id if group_id?
+      "LEFT JOIN (
+        SELECT
+          COUNT(DISTINCT #{
+        today
+      } - days_since_epoch) AS days_active,
+          group_id
+        FROM user_event_counts_by_day
+          INNER JOIN user_groups USING (user_id)
+        WHERE days_since_epoch BETWEEN ? AND ?
+          #{
+        'AND group_id = ?' if group_id?
+      }
+        GROUP BY group_id
+      ) frequency ON frequency.group_id = groups.id"
+    end
+    
     def frequency_join
       @args << @options[:profile_id]
       @args << today - lookback
