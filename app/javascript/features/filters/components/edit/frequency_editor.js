@@ -59,9 +59,10 @@ class  FrequencyEditor extends React.Component{
       if(field === 'min'){
         onChangeComparisonRangeMin({target});
         this.setState({minRange: target.value});
-      };
-       onChangeComparisonRangeMax({target});
-       this.setState({maxRange: target.value});
+      }else{
+        onChangeComparisonRangeMax({target});
+        this.setState({maxRange: target.value});
+      }
     }
 
     const ValidRangeOptions = (field) => {
