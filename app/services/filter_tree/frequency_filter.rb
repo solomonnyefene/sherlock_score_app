@@ -15,7 +15,7 @@ module FilterTree
       message: "must be one of #{OCCURRENCES.map(&:inspect).join(', ')}"
     }, allow_nil: true
     validates :frequency_value, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
-    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
+    validates :scope, inclusion: { in: %w(user group), message: 'must be "user" or "group"' }
     
     
     def initialize(**attrs)
