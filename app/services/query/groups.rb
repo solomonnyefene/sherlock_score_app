@@ -740,8 +740,12 @@ module Query
       @options[:trait_names]&.each do |trait|
         joins << trait_join(:group, trait, as: "group_trait_#{trait}")
       end
-      included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
-      joins << included if include?(:frequency, :frequency_raw)
+    
+
+      if include?(:frequency, :frequency_raw)
+        included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
+        joins << included
+      end
 
       joins << profile_list_join if include?(:profile_list)
       joins << last_active_user_name_join if include?(:last_active_user_name)
@@ -1194,7 +1198,6 @@ module Query
         GROUP BY group_id
       ) frequency ON frequency.group_id = groups.id"
     end
-    
     def frequency_join
       @args << @options[:profile_id]
       @args << today - lookback
