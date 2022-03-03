@@ -49,6 +49,7 @@ module QueryMacros
       connection = TestConnection.new(
         database: nil,
         host: ENV['CLEARDB_HOST'],
+        replica_host: ENV['CLEARDB_HOST'],
         pass: ENV['CLEARDB_PASSWORD'],
         port: ENV['CLEARDB_PORT'],
         user: ENV['CLEARDB_USERNAME']

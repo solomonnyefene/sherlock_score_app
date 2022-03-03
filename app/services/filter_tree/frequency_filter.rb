@@ -77,7 +77,6 @@ module FilterTree
       )
 
       @args = query.args
-      puts @args
 
       %(
         SELECT id AS user_id

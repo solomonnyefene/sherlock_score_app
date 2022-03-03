@@ -144,7 +144,6 @@ module Query
     end
 
     def join_scoped_users
-      puts "Has Users"
       if @options[:account_id].present?
       end
     end

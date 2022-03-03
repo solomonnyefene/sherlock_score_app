@@ -70,8 +70,6 @@ module FilterTree
       return FilterTree::NullFilter.new unless type
 
       filter_klass = FILTERS[type.to_sym] || name
-      # puts "THIS IS CLASS ATTRS #{attrs}"
-      # puts 
       filter_klass.constantize.new(
         type: type,
         timezone: timezone,

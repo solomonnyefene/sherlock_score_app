@@ -482,7 +482,6 @@ module Query
 
       if include?(:frequency, :frequency_raw)
         included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
-        puts included
         joins << included
       end
 

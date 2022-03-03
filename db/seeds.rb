@@ -1,0 +1,2 @@
+UserRole.setup
+UserRole.setup_all_permissions

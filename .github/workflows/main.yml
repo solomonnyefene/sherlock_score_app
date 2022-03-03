@@ -12,7 +12,7 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
-        - 3306
+          - 3306
         options: >-
           --health-cmd="mysqladmin ping"
           --health-interval=10s
@@ -22,74 +22,75 @@ jobs:
       redis:
         image: redis
         ports:
-        - 6379/tcp
+          - 6379/tcp
 
     steps:
-    - name: Start MySQL
-      run: |
-        docker run -d mysql:8.0 --max-prepared-stmt-count=32000
-    - uses: actions/checkout@v1
-    - name: Set up Ruby 2.6
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: 2.6
-    - name: Install MySQL client
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y mysql-client libmysqlclient-dev
-    - name: Cache gems
-      id: cache
-      uses: actions/cache@v1
-      with:
-        path: vendor/bundle
-        key: ${{ runner.os }}-gem-${{ hashFiles('Gemfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-gem-
-          ${{ runner.os }}-
-    - name: Install dependencies
-      run: |
-        bundle config path vendor/bundle
-        bundle install --jobs 4 --retry 3
-      env:
-        APP_DATABASE_HOST: 0.0.0.0
-        APP_DATABASE_PASSWORD: root
-        APP_DATABASE_PORT: ${{job.services.mysql.ports[3306]}}
-        APP_DATABASE_USERNAME: root
-        APP_ROOT: http://localhost:3000
-        AUTH0_CLIENT_ID: test
-        AUTH0_CLIENT_SECRET: secret
-        AUTH0_DOMAIN: test
-        CLEARDB_HOST: localhost
-        CLEARDB_PORT: ${{job.services.mysql.ports[3306]}}
-        CLEARDB_PASSWORD: root
-        CLEARDB_USERNAME: root
-        MOCK_PRODUCT_DATABASE: score_data_9814
-        RAILS_ENV: test
-        REDIS_URL: redis://localhost:${{job.services.redis.ports[6379]}}/1
-    - name: Setup test DB and run specs
-      env:
-        APP_DATABASE_HOST: 0.0.0.0
-        APP_DATABASE_PASSWORD: root
-        APP_DATABASE_PORT: ${{job.services.mysql.ports[3306]}}
-        APP_DATABASE_USERNAME: root
-        APP_ROOT: http://localhost:3000
-        AUTH0_CLIENT_ID: test
-        AUTH0_CLIENT_SECRET: secret
-        AUTH0_DOMAIN: test
-        CLEARDB_HOST: 0.0.0.0
-        CLEARDB_PORT: ${{job.services.mysql.ports[3306]}}
-        CLEARDB_PASSWORD: root
-        CLEARDB_USERNAME: root
-        MOCK_PRODUCT_DATABASE: score_data_9814
-        RAILS_ENV: test
-        REDIS_URL: redis://localhost:${{job.services.redis.ports[6379]}}/1
-      run: |
-        bundle exec rails db:create
-        bundle exec rails db:migrate
-        bundle exec rails db:test:prepare
-        bundle exec rails spec
+      - name: Start MySQL
+        run: |
+          docker run -d mysql:8.0 --max-prepared-stmt-count=32000
+      - uses: actions/checkout@v1
+      - name: Set up Ruby 2.6
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 2.6
+      - name: Install MySQL client
+        run: |
+          sudo apt-get update
+
+      - name: Cache gems
+        id: cache
+        uses: actions/cache@v1
+        with:
+          path: vendor/bundle
+          key: ${{ runner.os }}-gem-${{ hashFiles('Gemfile.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gem-
+            ${{ runner.os }}-
+      - name: Install dependencies
+        run: |
+          bundle config path vendor/bundle
+          bundle install --jobs 4 --retry 3
+        env:
+          APP_DATABASE_HOST: 0.0.0.0
+          APP_DATABASE_PASSWORD: root
+          APP_DATABASE_PORT: ${{job.services.mysql.ports[3306]}}
+          APP_DATABASE_USERNAME: root
+          APP_ROOT: http://localhost:3000
+          AUTH0_CLIENT_ID: test
+          AUTH0_CLIENT_SECRET: secret
+          AUTH0_DOMAIN: test
+          CLEARDB_HOST: localhost
+          CLEARDB_PORT: ${{job.services.mysql.ports[3306]}}
+          CLEARDB_PASSWORD: root
+          CLEARDB_USERNAME: root
+          MOCK_PRODUCT_DATABASE: score_data_9814
+          RAILS_ENV: test
+          REDIS_URL: redis://localhost:${{job.services.redis.ports[6379]}}/1
+      - name: Setup test DB and run specs
+        env:
+          APP_DATABASE_HOST: 0.0.0.0
+          APP_DATABASE_PASSWORD: root
+          APP_DATABASE_PORT: ${{job.services.mysql.ports[3306]}}
+          APP_DATABASE_USERNAME: root
+          APP_ROOT: http://localhost:3000
+          AUTH0_CLIENT_ID: test
+          AUTH0_CLIENT_SECRET: secret
+          AUTH0_DOMAIN: test
+          CLEARDB_HOST: 0.0.0.0
+          CLEARDB_PORT: ${{job.services.mysql.ports[3306]}}
+          CLEARDB_PASSWORD: root
+          CLEARDB_USERNAME: root
+          MOCK_PRODUCT_DATABASE: score_data_9814
+          RAILS_ENV: test
+          REDIS_URL: redis://localhost:${{job.services.redis.ports[6379]}}/1
+        run: |
+          bundle exec rails db:create
+          bundle exec rails db:migrate
+          bundle exec rails db:test:prepare
+          bundle exec rails db:seed
+          bundle exec rails spec
   js:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v1
-    - uses: stefanoeb/jest-action@1.0.2
+      - uses: actions/checkout@v1
+      - uses: stefanoeb/jest-action@1.0.2
