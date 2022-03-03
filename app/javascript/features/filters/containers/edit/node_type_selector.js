@@ -94,12 +94,14 @@ class NodeTypeSelector extends Component {
 
     if (!traits.length) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
+
     }
 
     if (scope === 'group' || !traitsStore.traits.group.length) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'account_events');
     }
-
+  
     if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'signed_up_at');
     }
