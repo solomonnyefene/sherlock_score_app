@@ -55,4 +55,20 @@ namespace :reporting_db do
       end
     end
   end
+  desc "Add data_type to the reporting database user and group traits"
+  task add_data_type: :environment do
+    Product.all.each do |product|
+      ::Query::Connection.open(product.reporting_database) do |connection|
+        connection.query(
+          %[ALTER TABLE group_traits
+              ADD COLUMN data_type VARCHAR(250) NOT NULL DEFAULT 'string']
+        )
+        connection.query(
+          %[ALTER TABLE user_traits
+              ADD COLUMN data_type VARCHAR(250) NOT NULL DEFAULT 'string']
+        )
+      end
+    rescue StandardError
+    end
+  end
 end
