@@ -263,7 +263,8 @@ module Connections
               segments: true,
               total_users: true,
               tracking_id: true,
-              user_groups: true
+              user_groups: true,
+              frequency_raw: true
             }
           ).all.map do |group|
             group['traits'] = group
@@ -311,13 +312,13 @@ module Connections
 
       def enrich_groups_with_frequency(groups)
         groups.map do |group|
-          frequency_change = @query.frequency_change(
-            group_id: group['id'],
-            profile_id: score.id,
-            lookback: score.lookback
-          ).first || {}
-
-          group.merge('frequency' => frequency_change['days_active'])
+          # frequency_change = @query.frequency_change(
+          #   group_id: group['id'],
+          #   profile_id: score.id,
+          #   lookback: score.lookback
+          # ).first || {}
+          group.merge('frequency' => group['frequency_raw'])
+          # group.merge('frequency' => frequency_change['days_active'])
         end
       end
 
