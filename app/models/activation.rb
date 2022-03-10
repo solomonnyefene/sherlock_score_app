@@ -2,7 +2,7 @@ class Activation < ApplicationRecord
   VALID_SCOPES = %w[user account].freeze
 
   # totally arbitrary limit for now. We can raise this in future if necessary
-  MAX_STEPS = 8
+  MAX_STEPS = 10
 
   audited
 
