@@ -5,10 +5,16 @@
   },
   "buildpacks": [
     {
+      "url": "https://github.com/gaffneyc/heroku-buildpack-jemalloc.git"
+    },
+    {
       "url": "heroku/nodejs"
     },
     {
       "url": "heroku/ruby"
+    },
+    {
+      "url": "https://buildpack-registry.s3.amazonaws.com/buildpacks/heroku-community/cli.tgz"
     }
   ],
   "env": {
