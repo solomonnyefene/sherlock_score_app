@@ -14,7 +14,7 @@ import { track } from 'util/track';
 
 const FILTER_TYPES = ['event', 'property', 'signed_up_at', 'last_active', 'frequency'];
 
-const ACTIVATION_STEPS_LIMIT = 8;
+const ACTIVATION_STEPS_LIMIT = 10;
 
 @observer
 export default class Activation extends React.Component {
