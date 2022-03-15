@@ -48,15 +48,16 @@ module Connections
       users.each_slice(100) do |users|
         emails = []
         users.each do |user|
-          next unless valid_email(user['email'])
-          emails.push(user['email'])
+          next unless valid_email(user[:email])
+          emails.push(user[:email])
         end
 
         contacts = contacts_by_email(emails)
-
         users.each do |user|
-          contact = contacts[user['email']]
-          traits = if !valid_email(user['email'])
+          
+
+          contact = contacts[user[:email]&.downcase]
+          traits = if !valid_email(user[:email])
             { hubspot_match_message: 'missing or invalid email' }
           elsif contact.blank?
             { hubspot_match_message: 'contact not matched by email' }
@@ -66,7 +67,7 @@ module Connections
 
           traits[:hubspot_match_timestamp] = Time.now.to_i
 
-          tracker.update_user(user['tracking_id'], traits)
+          tracker.update_user(user[:tracking_id], traits)
         end
       end
     end
@@ -89,14 +90,13 @@ module Connections
 
     def contacts_by_email(emails)
       res = api.find_contacts_by_email_v3(emails)
-
       @contacts = res.each_with_object({}) do |contact, hash|
         # NOTE Since a v3 method is used to fetch contacts, properties aren't
         # nested under a 'value' property.
         email = contact.dig('properties', 'email')
         next unless email.present?
 
-        hash[email] = contact
+        hash[email.downcase] = contact
       end
       increase_throttle_limit
       @contacts
@@ -108,7 +108,9 @@ module Connections
       {
         hubspot_id: contact['id'],
         hubspot_portal_id: account['portalId'],
-        hubspot_lifecycle_stage: contact.dig('properties', 'lifecyclestage')
+        hubspot_lifecycle_stage: contact.dig('properties', 'lifecyclestage'),
+        hubspot_match_message: "Match Found"
+        
       }
       .merge(owner_traits(contact))
       .compact

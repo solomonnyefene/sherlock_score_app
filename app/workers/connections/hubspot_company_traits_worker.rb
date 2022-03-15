@@ -36,16 +36,16 @@ module Connections
     # Returns nil
     def perform(params)
       self.params = params.with_indifferent_access
-      self.groups = params["groups"]
-      self.tracker = Providers::Sherlock.new(params["api_key"])
+      self.groups = params[:groups]
+      self.tracker = Providers::Sherlock.new(params[:api_key])
       self.api =
         Providers::Hubspot::Connection.new(
-          **params["credentials"].symbolize_keys,
+          **params[:credentials].symbolize_keys,
         )
 
       return if groups.blank?
       
-      if params["product_id"] == 1065
+      if params[:product_id] == 1065
         companies_hash = companies_by_org_id
 
         Rails.logger.send(:info, "THIS IS COMPANIES HASH #{companies_hash.inspect}")
