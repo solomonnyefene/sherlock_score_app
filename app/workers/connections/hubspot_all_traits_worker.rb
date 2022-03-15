@@ -17,9 +17,8 @@ module Connections
     #
     # Return nil
     def perform(params)
+      self.params = params.with_indifferent_access
       self.product = Product.find(params[:product_id])
-      
-    
       Connections::HubspotContactTraitsWorker.perform_async(
         api_key: product.api_key,
         credentials: params[:credentials],
