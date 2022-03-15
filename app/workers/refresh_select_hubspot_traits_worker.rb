@@ -4,7 +4,6 @@ class RefreshSelectHubspotTraitsWorker
   def perform(product_ids)
     Product.active.with_connection(:hubspot).each do |product|
       next unless product_ids.include?(product.id)
-
       credentials =
         product.connection_authorizations.active_credentials(:hubspot)
       Connections::HubspotAllTraitsWorker.perform_async(

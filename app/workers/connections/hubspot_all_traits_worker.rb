@@ -17,11 +17,12 @@ module Connections
     #
     # Return nil
     def perform(params)
-      self.product = Product.find(params['product_id'])
-
+      self.product = Product.find(params[:product_id])
+      
+    
       Connections::HubspotContactTraitsWorker.perform_async(
         api_key: product.api_key,
-        credentials: params['credentials'],
+        credentials: params[:credentials],
         users: users.map do |user|
           {
             email: user[:email],
@@ -32,7 +33,7 @@ module Connections
 
       Connections::HubspotCompanyTraitsWorker.perform_async(
         api_key: product.api_key,
-        credentials: params['credentials'],
+        credentials: params[:credentials],
         groups: groups.map do |group|
           {
             name: group[:name],

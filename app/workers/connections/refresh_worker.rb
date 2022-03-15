@@ -246,6 +246,7 @@ module Connections
             profile_id: score.id,
             profile_only: true,
             score_changed: changes_only,
+            lookback: score.lookback,
             trait_names: group_connection_traits,
             include: {
               activation_rate: true,

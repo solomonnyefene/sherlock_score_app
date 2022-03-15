@@ -36,11 +36,11 @@ module Connections
     # Returns nil
     def perform(params)
       self.params = params.with_indifferent_access
-      self.users = params['users']
-      self.tracker = Providers::Sherlock.new(params['api_key'])
+      self.users = params[:users]
+      self.tracker = Providers::Sherlock.new(params[:api_key])
       self.api =
         Providers::Hubspot::Connection.new(
-          **params['credentials'].symbolize_keys
+          **params[:credentials].symbolize_keys
         )
 
       return if users.blank?
@@ -140,11 +140,11 @@ module Connections
     end
 
     def decrease_throttle_limit
-      Providers::Hubspot::JobThreshold.new(params['product_id']).decrease_limit
+      Providers::Hubspot::JobThreshold.new(params[:product_id]).decrease_limit
     end
 
     def increase_throttle_limit
-      Providers::Hubspot::JobThreshold.new(params['product_id']).increase_limit
+      Providers::Hubspot::JobThreshold.new(params[:product_id]).increase_limit
     end
   end
 end
