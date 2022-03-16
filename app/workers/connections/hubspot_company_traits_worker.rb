@@ -36,16 +36,16 @@ module Connections
     # Returns nil
     def perform(params)
       self.params = params.with_indifferent_access
-      self.groups = params[:groups]
-      self.tracker = Providers::Sherlock.new(params[:api_key])
+      self.groups = self.params[:groups]
+      self.tracker = Providers::Sherlock.new(self.params[:api_key])
       self.api =
         Providers::Hubspot::Connection.new(
-          **params[:credentials].symbolize_keys,
+          **self.params[:credentials].symbolize_keys,
         )
 
       return if groups.blank?
       
-      if params[:product_id] == 1065
+      if self.params[:product_id] == 1065
         companies_hash = companies_by_org_id
 
         Rails.logger.send(:info, "THIS IS COMPANIES HASH #{companies_hash.inspect}")
@@ -56,14 +56,13 @@ module Connections
       end
 
       groups.each do |group|
-        if params["product_id"] == 1065
+        if self.params["product_id"] == 1065
           Rails.logger.send(:info, "Matching by TRACK_ID #{group["tracking_id"]}")
           company = companies_hash[group["tracking_id"]]
         else
 
           # Rails.logger.send(:info, "Matching by NAME #{group["name"]}")
           company = companies_hash[group["name"]]
-          
         end
         # Rails.logger.send(:info, "THIS IS COMPANIES HASH #{companies_hash.inspect}")
 
@@ -83,10 +82,10 @@ module Connections
         tracker.update_group(group["tracking_id"], traits)
       end
     end
-
+    attr_accessor :api, :companies, :groups, :owners, :params, :tracker
     private
 
-    attr_accessor :api, :companies, :groups, :owners, :params, :tracker
+   
 
     def companies
       @companies ||= api.find_all_companies
