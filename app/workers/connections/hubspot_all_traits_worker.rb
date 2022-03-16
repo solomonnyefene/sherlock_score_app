@@ -33,7 +33,7 @@ module Connections
 
       Connections::HubspotCompanyTraitsWorker.perform_async(
         api_key: product.api_key,
-        credentials: params[:credentials],
+        credentials: self.params[:credentials],
         groups: groups.map do |group|
           {
             name: group[:name],
