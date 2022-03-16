@@ -35,9 +35,10 @@ module Connections
     #
     # Returns nil
     def perform(params)
-      self.params = params.with_indifferent_access
-      self.groups = self.params[:groups]
-      self.tracker = Providers::Sherlock.new(self.params[:api_key])
+      params = params.with_indifferent_access
+      self.params = params
+      self.groups = params[:groups]
+      self.tracker = Providers::Sherlock.new(params[:api_key])
       self.api =
         Providers::Hubspot::Connection.new(
           **self.params[:credentials].symbolize_keys,
