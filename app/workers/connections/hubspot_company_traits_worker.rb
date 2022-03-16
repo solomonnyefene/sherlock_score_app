@@ -41,7 +41,7 @@ module Connections
       self.tracker = Providers::Sherlock.new(params[:api_key])
       self.api =
         Providers::Hubspot::Connection.new(
-          **self.params[:credentials].symbolize_keys,
+          **params[:credentials].symbolize_keys,
         )
 
       return if groups.blank?
