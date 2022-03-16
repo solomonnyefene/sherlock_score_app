@@ -36,7 +36,7 @@ module Connections
     # Returns nil
     def perform(params)
       self.params = params.with_indifferent_access
-      self.users = params[:users]
+      self.users = self.params[:users]
       self.tracker = Providers::Sherlock.new(params[:api_key])
       self.api =
         Providers::Hubspot::Connection.new(
@@ -71,10 +71,10 @@ module Connections
         end
       end
     end
-
+    attr_accessor :account, :api, :owners, :params, :users, :tracker
     private
 
-    attr_accessor :account, :api, :owners, :params, :users, :tracker
+   
 
     def valid_email(email)
       email.present? && email =~ EmailRegex::EMAIL_ADDRESS_REGEX

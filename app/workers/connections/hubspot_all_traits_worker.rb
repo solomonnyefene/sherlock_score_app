@@ -16,13 +16,13 @@ module Connections
     #                         sync data with.
     #
     # Return nil
-    attr_accessor :params
+  
     def perform(params)
       self.params = params.with_indifferent_access
-      self.product = Product.find(params[:product_id])
+      self.product = Product.find(self.params[:product_id])
       Connections::HubspotContactTraitsWorker.perform_async(
         api_key: product.api_key,
-        credentials: params[:credentials],
+        credentials: self.params[:credentials],
         users: users.map do |user|
           {
             email: user[:email],
@@ -42,10 +42,10 @@ module Connections
         end
       )
     end
-
+    attr_accessor :product, :params
     private
 
-    attr_accessor :product
+    
 
     # Private: Fetch a list of all users that do not have a `hubspot_id` trait.
     #
