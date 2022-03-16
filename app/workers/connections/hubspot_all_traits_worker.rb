@@ -16,6 +16,7 @@ module Connections
     #                         sync data with.
     #
     # Return nil
+    attr_accessor :params
     def perform(params)
       self.params = params.with_indifferent_access
       self.product = Product.find(params[:product_id])
