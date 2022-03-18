@@ -55,6 +55,10 @@ module Query
       @connection.query('DELETE FROM group_blacklist WHERE group_id = ?', group_id)
     end
 
+    def update_attribute( trait_id, data_type,  scope)
+      @connection.query("UPDATE #{scope}_traits set data_type = ? where id = ?", data_type, trait_id)
+    end
+
     def count_all_users_within_lookback(lookback: 7)
       @connection.query(%[
         SELECT COUNT(DISTINCT user_id)

@@ -23,7 +23,8 @@ module Query
           user_id: false,
           group_id: false,
           name: false,
-          value: false
+          value: false,
+          data_type: false
         }
       }
     end
@@ -36,6 +37,7 @@ module Query
     end
 
     def select
+      "SELECTING WITH DATA TYPE #{ include?(:data_type)}"
       select = []
 
       select << "#{from}.id" if include?(:id)
@@ -44,6 +46,7 @@ module Query
       select << 'group_id' if include?(:group_id) && scope == :group
 
       select << 'name' if include?(:name)
+      select << "#{from}.data_type" if include?(:data_type)
       select << 'value' if include?(:value)
       select << "'#{scope}' as scope" if scope
 

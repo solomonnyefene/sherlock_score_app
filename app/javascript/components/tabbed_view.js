@@ -18,7 +18,7 @@ export default class TabbedView extends React.Component {
     super(props);
 
     this.state = {
-      activeTab: props.children[0].props.tab
+      activeTab: props.children[0].props.tab,
     };
   }
 
@@ -29,13 +29,18 @@ export default class TabbedView extends React.Component {
   render() {
     const views = map(this.props.children, 'props');
     const activeTabName = this.state.activeTab;
-    const activeTab = find(views, view => view.tab === activeTabName);
+    const activeTab = find(views, (view) => view.tab === activeTabName);
 
     return (
       <>
-        <div className={styles.tabs}>
+        <div
+          className={styles.tabs}
+          style={
+            this.props.centered ? { textAlign: 'center !important' } : null
+          }
+        >
           {views.map(
-            view =>
+            (view) =>
               !view.hidden && (
                 <span
                   key={view.tab}

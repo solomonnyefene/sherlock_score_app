@@ -64,7 +64,7 @@ class Product < ApplicationRecord
         name_trait_scope: display_trait_scope,
         owner_email_trait: owner_email_trait,
         owner_name_trait: owner_name_trait,
-        timezone: timezone
+        timezone: timezone,
       )
     end
   end

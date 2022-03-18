@@ -18,12 +18,29 @@ module Query
     def all
       cache('account_list') do
         score.product.query do |query|
+          
+            @data_types = query.traits(
+                scope: "group",
+                include: { id: true, name: true , data_type: true}
+              ).map {|row| row}
+
+              @data_types = %w[user group].flat_map do |scope|
+                query.traits(
+                  scope: scope,
+                  include: { id: true, name: true , data_type: true}
+                ).map do |row|
+                  row['scope'] = scope
+                  row
+                end
+              end
+            
           query.groups(
             common_attributes.merge(
               adoption_lookback: lookback,
               include: columns,
               lookback: lookback,
               trait_ids: traits,
+              data_types: @data_types,
               **sort_params
             )
           ).all

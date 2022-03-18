@@ -139,6 +139,7 @@ module Query
         # These trait values are returned with columns names formatted
         # as 'user_trait_{id}'.
         trait_ids: nil,
+        data_types: [],
 
         # Trait names of traits to return for each user.
         # These trait values are returned with columns names formatted
@@ -891,15 +892,37 @@ module Query
 
     def order
       order = []
-
       field = @options[:order_by]
-      order << "#{field} #{@options[:desc] ? 'DESC' : ''}" if field
-
+      order << "#{converted_field(field)} #{@options[:desc] ? 'DESC' : ''}" if field
       order << %w[groups.id] if @options[:implicit_sort] && !single_group?
       order
     end
 
     private
+
+    def  data_mapping   
+     return  {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME"}
+    end 
+    
+    
+    def converted_field(field)
+      data_type = data_type(field)
+      if data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
+        return "CAST(#{field} AS #{data_mapping[data_type.to_sym]} )"
+      else
+        return field
+      end
+    end
+
+    def data_type(field)
+      if @options[:data_types].present?
+        field_id = field.to_s.split("_")&.last
+        row = @options[:data_types].find{|data| data["id"] == field_id.to_i && data["scope"]=="group" }
+        curr_type = row["data_type"] if row.present?
+        return curr_type
+      else
+      end
+    end
 
     def contact_email
       'contact_email'

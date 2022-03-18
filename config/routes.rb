@@ -85,7 +85,9 @@ Rails.application.routes.draw do
     end
     resources :email_signatures, only: %i[destroy index update]
     resources :sherlock_users, only: :index
-    resources :traits, only: :index
+    resources :traits, only: [:index]
+    put 'traits', to: 'traits#update'
+
 
     resources :users, only: [:destroy] do
       resource :email_signatures, only: :create

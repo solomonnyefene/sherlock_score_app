@@ -12,7 +12,6 @@ import { inject } from 'mobx-react';
 // Returns React.Node
 export const SherlockSettingsAccount = ({ scoresStore, ...props }) => {
   const handleSave = () => {
-    console.log('SAVING>>>>');
     const { currentScore } = scoresStore;
     currentScore.load();
     var scores = window.Score.scores;

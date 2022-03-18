@@ -32,7 +32,7 @@ module Admin
         @traits = %w[user group].flat_map do |scope|
           query.traits(
             scope: scope,
-            include: { id: true, name: true }
+            include: { id: true, name: true , data_type: true}
           ).map do |row|
             row['scope'] = scope
             row

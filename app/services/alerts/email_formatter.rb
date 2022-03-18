@@ -58,7 +58,7 @@ module Alerts
         %w(group user).map do |scope|
           {
             scope => query.traits(
-              id: id, include: { name: true, value: true }, scope: scope
+              id: id, include: { name: true, value: true, data_type: true }, scope: scope
             ).all
           }
         end

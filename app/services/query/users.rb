@@ -90,6 +90,7 @@ module Query
         # event occurrences are considered
         event_id: nil,
         event_lookback: nil,
+        data_types: [],
 
         # Lookback to use when calculating adoption rate
         adoption_lookback: nil,
@@ -595,7 +596,6 @@ module Query
         else
           @args << @options[:segmentation_trait_value_id]
           @args << @options[:segmentation_trait_id]
-
           where << %[
             users.id IN (
               SELECT user_trait_values.user_id
@@ -616,15 +616,38 @@ module Query
       field = @options[:order_by]
       if field
         field = "LOWER(#{field})" if field == 'display_name' || field == 'display_name_with_group'
-
-        order << "#{field} #{@options[:desc] ? 'DESC' : ''}"
+        order << "#{converted_field(field)} #{@options[:desc] ? 'DESC' : ''}"
       end
 
       order << ['users.id'] if @options[:implicit_sort] && !single_user?
       order
     end
-
     private
+
+    def  data_mapping   
+      return  {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME"}
+    end 
+     
+     
+     def converted_field(field)
+       data_type = data_type(field)
+       if data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
+         return "CAST(#{field} AS #{data_mapping[data_type.to_sym]} )"
+       else
+         return field
+       end
+     end
+ 
+     def data_type(field)
+       if @options[:data_types].present?
+         field_id = field.to_s.split("_")&.last
+         row = @options[:data_types].find{|data| data["id"] == field_id.to_i && data["scope"]=="user" }
+         curr_type = row["data_type"] if row.present?
+         return curr_type
+       else
+       end
+     end
+ 
 
     def account_owner_email_trait_join
       @args << @options[:owner_email_trait]

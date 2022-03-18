@@ -20,7 +20,6 @@ module App
                 scope: :group,
                 traits: Array.wrap(params[:traits])
               ).call
-
             send_data csv, filename: "accounts.csv"
           end
         end
@@ -70,9 +69,11 @@ module App
             id: group_id,
             include: {
               name: true,
-              value: true
+              value: true,
+              data_type: true
             }
           ).all
+      
 
           @score_over_time =
             Rails.cache.fetch(

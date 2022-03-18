@@ -22,6 +22,8 @@ import EmailsDetails from '../components/email_details';
 import Score from 'features/score/containers/index';
 import SherlockSettingsAccount from '../components/sherlock_settings_account';
 import SherlockSettingsOwner from '../components/sherlock_settings_owner';
+import SherlockSettingsGroupDataTypes from '../components/sherlock_settings_group_data_types';
+import SherlockSettingsDataTypes from '../components/sherlock_settings_data_types';
 import {
   ConfigureDestination,
   ConnectDestination,
@@ -347,6 +349,12 @@ class Router extends Component {
           condition="account_owner"
           exact
           path="/sherlock-settings/owners"
+        />
+        <GatekeeperRoute
+          component={SherlockSettingsDataTypes}
+          condition="account_owner"
+          exact
+          path="/sherlock-settings/data-types"
         />
         <GatekeeperRoute
           component={SherlockSettingsAccount}
