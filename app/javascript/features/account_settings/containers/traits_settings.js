@@ -108,6 +108,7 @@ class TraitsSettings extends Component {
   };
 
   groupedTraits = (traits) => {
+    traits = traits.filter((trait) => !trait.name.includes('sherlock_'));
     return _.groupBy(traits, (trait) => {
       return trait.scope;
     });
@@ -222,7 +223,7 @@ class TraitsSettings extends Component {
                   {this.traitsList(this.state.traits.group)}
                 </TabbedView.View>
               </TabbedView>
-              <div className="my-4 grid grid-cols-6 col-gap-4">
+              <div className="my-4 grid grid-cols-6 col-gap-4 pt-4">
                 <ButtonWithIcon
                   className="col-start-3 col-span-2"
                   disabled={this.state.saving}
@@ -233,7 +234,7 @@ class TraitsSettings extends Component {
                 </ButtonWithIcon>
               </div>
 
-              <p className="pt-4 mtext-sm text-gray-600">
+              <p className="pt-0 mtext-sm text-gray-600">
                 {"(don't worry - you can change this later)"}
               </p>
             </div>
