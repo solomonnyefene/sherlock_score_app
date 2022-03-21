@@ -8,6 +8,7 @@ export default ({
   onSelectSegment,
   selectedSegmentId,
   scope,
+  scoreId,
   segments,
   totalCount,
   totalActiveCount,
@@ -45,21 +46,27 @@ export default ({
         />
       </div>
       <FilterSection
+        isCustom={false}
         filterOptions={prioritySegments}
         sectionTitle={'Priority segments'}
         onClick={(id) => onSelectSegment(id)}
         selectedFilter={selectedSegmentId}
       />
-      <FilterSection
-        filterOptions={
-          segments ? segments.filter((segment) => !segment.default) : []
-        }
-        sectionTitle={'Custom segments'}
-        onClick={(id) => onSelectSegment(id)}
-        selectedFilter={selectedSegmentId}
-        onAdd={onAdd}
-        onDelete={onDelete}
-      />
+      <div style={{marginTop:'40px'}}>
+        <FilterSection
+          isCustom={true}
+          filterOptions={
+            segments ? segments.filter((segment) => !segment.default) : []
+          }
+          scope={scope}
+          scoreId={scoreId}
+          sectionTitle={'Custom segments'}
+          onClick={(id) => onSelectSegment(id)}
+          selectedFilter={selectedSegmentId}
+          onAdd={onAdd}
+          onDelete={onDelete}
+        />
+      </div>
     </div>
   );
 };

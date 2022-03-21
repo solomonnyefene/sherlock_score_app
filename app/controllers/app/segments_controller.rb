@@ -21,11 +21,26 @@ module App
 
     def update
       authorize! :update, @segment
-
       if @segment.update(update_params)
         RefreshSegmentWorker.perform_async(@segment.id)
       else
         render_error status: 400, messages: @segment.errors.full_messages
+      end
+    end
+    def reorder_segments
+      @score.product.query do |query|
+        @segments = @score.segments
+        count = 1
+        reordered = params[:order]
+        reordered.each do |s|
+          segment = @segments.select{|seg| seg[:id] == s[:id].to_i}[0]
+          segment.update!(order_number: count)
+          count +=1 
+        end
+        render json:{
+          status:200,
+          segments: @segments.select{|s| s[:scope].eql?(params[:scope])}.sort{|s| s[:order_number]},
+        }
       end
     end
 

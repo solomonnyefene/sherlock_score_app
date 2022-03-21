@@ -169,14 +169,12 @@ module App
               }
             ).first&.symbolize_keys
           end
-
         @segments = @score.segments
                           .account
-                          .order(:id)
+                          .order(:order_number)
                           .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
-      end
+        end
     end
-
     private
 
     def owner_name_trait

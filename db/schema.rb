@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_01_11_150949) do
+ActiveRecord::Schema.define(version: 2022_02_28_091350) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -123,7 +123,7 @@ ActiveRecord::Schema.define(version: 2022_01_11_150949) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
-  create_table "api_logs", charset: "latin1", force: :cascade do |t|
+  create_table "api_logs", charset: "utf8mb4", collation: "utf8mb4_bin", force: :cascade do |t|
     t.string "channel"
     t.text "payload"
     t.integer "score_id"
@@ -342,6 +342,8 @@ ActiveRecord::Schema.define(version: 2022_01_11_150949) do
     t.datetime "status_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "refreshed_at"
+    t.integer "drop_index", default: 0
+    t.integer "order_number", default: 0
     t.index ["product_id"], name: "index_segments_on_product_id"
   end
 

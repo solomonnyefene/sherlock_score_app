@@ -303,7 +303,7 @@ module App
           @score
             .segments
             .user
-            .order(:id)
+            .order(:order_number)
             .enrich_with_reporting_db_segments(
               query.misc.segment_user_info(@score.id)
             )

@@ -4,6 +4,15 @@ import MaterialIcon from 'material-icons-react';
 import PropTypes from 'prop-types';
 import isNil from 'lodash/isNil';
 import { numeric } from 'util/format';
+import drag from './../../../public/drag.png'
+
+const DragIconStyle = {
+  height:'20px',
+  marginLeft:'5px',
+  marginTop:'-3px',
+  opacity:'0.8',
+  background:'#ecf0f1'
+}
 
 const FilterButton = ({
   active,
@@ -14,7 +23,9 @@ const FilterButton = ({
   onClick,
   onDelete,
   standalone,
+  indicateDraggable
 }) => {
+
   const containerClasses = classnames(
     'group cursor-pointer text-sm flex justify-between ml-10',
     { ['mt-9 mb-8']: standalone },
@@ -34,18 +45,19 @@ const FilterButton = ({
   };
 
   return (
-    <div className={containerClasses} onClick={() => onClick(id)}>
+    <div style={{cursor:'cross' }} className={containerClasses} onClick={() => onClick(id)}>
       <div className={buttonClasses}>
+        {indicateDraggable &&  <img src={drag} style={DragIconStyle} />  }
+        
+        <div className="flex-1 ml-2">{label}</div>
+        <div style={{marginLeft:'30px'}}>{isNil(count) ? '-' : numeric(count)}</div>
         {onDelete && (
           <div
-            className="opacity-0 group-hover:opacity-100 transition duration-100 ease-out"
-            onClick={handleDelete}
-          >
-            <MaterialIcon icon="close" size={16} />
+            className="opacity-0 group-hover:opacity-100 transition duration-100 ease-out "
+            onClick={handleDelete}  >
+            &nbsp; &nbsp; &nbsp;<MaterialIcon icon="close" size={16} />
           </div>
         )}
-        <div className="flex-1 ml-2">{label}</div>
-        <div>{isNil(count) ? '-' : numeric(count)}</div>
       </div>
     </div>
   );

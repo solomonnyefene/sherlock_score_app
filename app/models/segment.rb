@@ -62,6 +62,7 @@ class Segment < ApplicationRecord
         id: app_segment.id,
         name: app_segment.name,
         default: app_segment.default?,
+        order_number: app_segment.order_number,
         count: reporting_db_segment ? reporting_db_segment['count'].to_i : 0
       }
     end

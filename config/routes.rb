@@ -158,6 +158,7 @@ Rails.application.routes.draw do
       get '/activity/:id/adoption', to: 'activity#adoption'
       get '/accounts-stats', to: 'accounts#stats'
       get '/accounts-segments', to: 'accounts#segments'
+      post '/reorder-segments', to: 'segments#reorder_segments'
       get '/users-stats', to: 'users#stats'
       get '/users-segments', to: 'users#segments'
       get '/traits/:trait(/:query)',

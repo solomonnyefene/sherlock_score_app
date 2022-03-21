@@ -407,7 +407,6 @@ class Accounts extends React.Component {
     const { menuOpen } = this.state;
 
     const headerActions = this.getHeaderActions();
-
     return (
       <>
         <AccountsHeading
@@ -426,6 +425,7 @@ class Accounts extends React.Component {
           selectedSegmentId={this.selectedSegmentId}
           totalActiveCount={total_active_groups}
           totalCount={total_groups}
+          scoreId={this.props.match.params.id}
         />
       </>
     );
@@ -437,6 +437,7 @@ const SegmentResults = ({
   menuOpen,
   onAddSegment,
   onDelete,
+  scoreId,
   onSelectSegment,
   renderContent,
   segments,
@@ -458,6 +459,7 @@ const SegmentResults = ({
           onSelectSegment={onSelectSegment}
           scope="accounts"
           segments={segments}
+          scoreId={scoreId}
           selectedSegmentId={selectedSegmentId}
           totalActiveCount={totalActiveCount}
           totalCount={totalCount}

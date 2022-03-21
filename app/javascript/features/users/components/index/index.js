@@ -302,17 +302,20 @@ export class Index extends React.Component {
           <div
             className={this.state.menuOpen ? styles.left : styles.closedLeft}
           >
-            <SegmentsMenu
-              hasActivation={hasActivation}
-              onAdd={this.onAddSegment}
-              onDelete={this.handleSegmentDelete}
-              onSelectSegment={this.onSelectSegment}
-              scope="users"
-              segments={segments}
-              selectedSegmentId={selectedSegmentId}
-              totalActiveCount={totalActiveCount}
-              totalCount={totalCount}
-            />
+            <div className={styles.left.inner} >
+              <SegmentsMenu
+                hasActivation={hasActivation}
+                onAdd={this.onAddSegment}
+                onDelete={this.handleSegmentDelete}
+                onSelectSegment={this.onSelectSegment}
+                scope="users"
+                segments={segments}
+                scoreId={scoreId}
+                selectedSegmentId={selectedSegmentId}
+                totalActiveCount={totalActiveCount}
+                totalCount={totalCount}
+              />
+            </div>
           </div>
           <div
             className={`${styles.right} ${
