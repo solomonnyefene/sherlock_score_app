@@ -30,6 +30,7 @@ module Refreshers
       @score = score
       @timezone = score.product.timezone
       @connection = connection
+      @current_threshold = threshold
     end
 
     def scope
@@ -213,10 +214,10 @@ module Refreshers
 
     def lambda
       @lambda ||= begin
-        if threshold.nil? || threshold.zero?
+        if @current_threshold.nil? || @current_threshold.zero?
           0
         else
-          -1 / threshold.to_f
+          -1 / @current_threshold.to_f
         end
       end
     end
