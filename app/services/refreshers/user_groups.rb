@@ -25,6 +25,7 @@ module Refreshers
       @product = product
       @connection = connection
       @full_refresh = full_refresh
+      @current_implicit_groups = implicit_groups
     end
 
     def refresh
@@ -62,7 +63,7 @@ module Refreshers
 
     def implicit_groups_with_ids
       next_id = starting_id
-      implicit_groups.map do |row|
+      @current_implicit_groups.map do |row|
         id = next_id
         next_id += 1
         [id, row['value']]
