@@ -1,7 +1,7 @@
 class RefreshUserGroupsWorker
   include Sidekiq::Worker
 
-  sidekiq_options lock: :until_executed, queue: :interactive
+  sidekiq_options retry: 5, queue: :interactive
   
 
   def perform(product_id, options = {})
@@ -20,11 +20,9 @@ class RefreshUserGroupsWorker
           Refreshers::UserGroups.new(product, connection, full_refresh: true).refresh
           scores.each { |score|
           Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} starting", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
-          
-          Refreshers::ProfileUsers.new(score, connection).refresh
-          Refreshers::UserScore.new(score, connection).refresh
+          # Refreshers::ProfileUsers.new(score, connection).refresh
+          # Refreshers::UserScore.new(score, connection).refresh
           Refreshers::GroupScore.new(score, connection).refresh
-
           Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} ending", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
         }
           
