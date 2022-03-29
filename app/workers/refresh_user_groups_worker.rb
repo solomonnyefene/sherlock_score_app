@@ -19,7 +19,11 @@ class RefreshUserGroupsWorker
         else
           scores.each { |score|
           Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} starting", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
+          
+          Refreshers::ProfileUsers.new(score, connection).refresh
+          Refreshers::UserScore.new(score, connection).refresh
           Refreshers::GroupScore.new(score, connection).refresh
+
           Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} ending", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
         }
           
