@@ -37,7 +37,6 @@ class RefreshWorker
       score.transaction do
         score.product.query_connection do |connection|
           connection.transaction do
-            Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh
             Refreshers::ProfileUsers.new(score, connection).refresh
             Refreshers::UserScore.new(score, connection).refresh
             Refreshers::GroupScore.new(score, connection).refresh
