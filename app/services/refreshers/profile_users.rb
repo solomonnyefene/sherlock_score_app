@@ -15,7 +15,7 @@ module Refreshers
     def refresh
       raise RuntimeError, "Score has invalid filter: #{@filter_tree.errors.full_messages.join(', ')}" if @filter_tree && !@filter_tree.valid?
 
-      # delete_profile_users
+      delete_profile_users
       if @filter_tree
         refresh_filtered_users
       else
@@ -31,7 +31,7 @@ module Refreshers
 
     def refresh_all_users
       @connection.query(%[
-        INSERT IGNORE INTO profile_users (user_id, profile_id)
+        INSERT INTO profile_users (user_id, profile_id)
         SELECT id as user_id, #{@score.id} FROM users
       ])
     end
