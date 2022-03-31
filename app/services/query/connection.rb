@@ -5,9 +5,9 @@
 #
 module Query
   class Connection
-    READ_TIMEOUT = 120
-    WRITE_TIMEOUT = 120
-    CONNECT_TIMEOUT = 20
+    READ_TIMEOUT = 1200
+    WRITE_TIMEOUT = 1200
+    CONNECT_TIMEOUT = 200
     SQL_REPLICA_MATCHERS = [/\A\s*(select|with.+\)\s*select)\s/i].map(&:freeze).freeze
     SQL_PRIMARY_MATCHERS          = [/\A\s*select.+for update\Z/i, /select.+lock in share mode\Z/i, /\A\s*select.+(nextval|currval|lastval|get_lock|release_lock|pg_advisory_lock|pg_advisory_unlock)\(/i].map(&:freeze).freeze
 
