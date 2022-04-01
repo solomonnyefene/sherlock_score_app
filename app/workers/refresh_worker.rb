@@ -7,15 +7,15 @@ class RefreshWorker
                   lock: :until_and_while_executing,
                   on_conflict: :reject
 
-  sidekiq_throttle({
-    concurrency: {
-      limit: 1,
-      ttl: 1.hour.to_i,
-      key_suffix: ->(score_ids) do
-        Score.find(score_ids.first)&.product_id
-      end,
-    },
-  })
+  # sidekiq_throttle({
+  #   concurrency: {
+  #     limit: 1,
+  #     ttl: 1.hour.to_i,
+  #     key_suffix: ->(score_ids) do
+  #       Score.find(score_ids.first)&.product_id
+  #     end,
+  #   },
+  # })
 
   def perform(score_ids)
     # temporary until current queue clears
