@@ -1,7 +1,7 @@
 class RefreshUserGroupsWorker
   include Sidekiq::Worker
 
-  sidekiq_options retry: 1, queue: :interactive
+  sidekiq_options retry: 1, queue: :interactive, lock: :until_and_while_executing, on_conflict: :reject
   
 
   def perform(product_id, options = {})

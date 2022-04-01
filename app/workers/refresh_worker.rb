@@ -3,7 +3,9 @@ class RefreshWorker
   include Sidekiq::Throttled::Worker
 
   sidekiq_options queue: :interactive,
-                  retry: 5
+                  retry: 5,
+                  lock: :until_and_while_executing,
+                  on_conflict: :reject
 
   sidekiq_throttle({
     concurrency: {
