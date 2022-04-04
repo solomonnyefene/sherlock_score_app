@@ -17,7 +17,7 @@ class RefreshUserGroupsWorker
         if full_refresh
           RefreshWorker.perform_async(scores.ids)
         else
-          Refreshers::UserGroups.new(product, connection, full_refresh: true).refresh
+          Refreshers::UserGroups.new(product, connection, full_refresh: false).refresh
           scores.each { |score|
           Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} starting", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
           # Refreshers::ProfileUsers.new(score, connection).refresh

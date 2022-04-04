@@ -34,7 +34,7 @@ class RefreshWorker
   private
 
   def execute_refreshes(score)
-    Refreshers::UserGroups.new(product, connection, full_refresh: true).refresh
+    Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh
     retries = 0
     begin
       score.transaction do
