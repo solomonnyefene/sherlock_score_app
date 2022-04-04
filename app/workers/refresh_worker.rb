@@ -34,11 +34,12 @@ class RefreshWorker
   private
 
   def execute_refreshes(score)
-    Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh
+    
     retries = 0
     begin
       score.transaction do
         score.product.query_connection do |connection|
+          Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh
           connection.transaction do
             Refreshers::ProfileUsers.new(score, connection).refresh
             Refreshers::UserScore.new(score, connection).refresh
