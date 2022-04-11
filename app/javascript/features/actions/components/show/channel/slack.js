@@ -31,8 +31,6 @@ const MissingSlackIntegration = () => (
 );
 
 const ChannelSelector = ({ stepData, stepProgress }) => {
-  console.log('THIS IS STEP DATAs', stepData);
-  console.log('THIS IS STEP PROGRESS', stepProgress);
   const slack = channelService[stepData.value.key](stepData, stepProgress);
 
   if (slack.isError) {

@@ -31,7 +31,7 @@ class TypeSelectorContainer extends Component {
   };
 
   render() {
-    const { options, period, disabled } = this.props;
+    const {options, period, disabled } = this.props;
     const value = find(options, { value: period.definition.key });
 
     const lists = [];

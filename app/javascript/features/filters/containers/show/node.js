@@ -55,8 +55,9 @@ class NodeContainer extends Component {
 
   _onSave = (clone) => {
     const { node, onUpdate } = this.props;
-
+    
     node.update(deepCamelizeKeys(clone.toObject));
+    node.filter.update({data_type: clone.filter.data_type, dateRange: clone.filter.dateRange})
     onUpdate(node);
   };
 

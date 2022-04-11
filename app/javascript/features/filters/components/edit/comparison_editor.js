@@ -3,10 +3,16 @@ import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { noop, find } from 'lodash';
 import Select from 'react-select';
+import ReactSelect from 'react-select';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import { ALL_COMPARISON_MODES } from 'features/filters/constants/index';
+import each from 'lodash/each';
+import groupBy from 'lodash/groupBy';
+import {ALL} from './../../../date_picker/constants'
 
 import styles from 'features/filters/components/edit/comparison_editor.module.scss';
+import DatePicker from 'features/date_picker/containers/date_picker';
+
 
 const ComparisonEditor = props => {
   const {
@@ -15,13 +21,16 @@ const ComparisonEditor = props => {
     comparisonRangeMin,
     comparisonRangeMax,
     comparisonString,
+    onChangeDateRange,
     onChangeComparisonMode,
     onChangeComparisonString,
     onChangeComparisonRangeMin,
     onChangeComparisonRangeMax,
     isNumeric,
     getSuggestions,
-    property
+    property,
+    filter,
+    dataType
   } = props;
   const flattenedOptions = comparisonModes.reduce((memo, group) => {
     return memo.concat(group.options);
@@ -33,17 +42,43 @@ const ComparisonEditor = props => {
     getSuggestions(inputValue).then(results =>
       results.map(value => ({ value, label: value }))
     );
+    const period = filter.dateRange
+
+    const lists = [];
+    const groupedOptions = groupBy(ALL, 'definition');
+
+    each(groupedOptions, (opts, name) =>
+      lists.push({
+        label: name,
+        options: opts
+      })
+    );
+
 
   return (
     <div>
       <div className={styles.field}>
-        <Select
-          options={comparisonModes}
-          value={value}
-          onChange={onChangeComparisonMode}
-        />
+      
+        {
+         period &&  dataType === "datetime" && 
+          <DatePicker
+            period={period} 
+            onChange={onChangeDateRange}
+          />
+        }
+         {
+          dataType !== "datetime"  && 
+            <Select
+              options={comparisonModes}
+              value={value}
+              onChange={onChangeComparisonMode}
+          />
+         }
       </div>
-      {valueDefinition.comparisonString && (
+      {
+        valueDefinition && 
+         <React.Fragment>
+            {valueDefinition.comparisonString && (
         <div className={styles.field}>
           {getSuggestions && comparisonMode === 'equals' ? (
             <AsyncCreatableSelect
@@ -68,22 +103,24 @@ const ComparisonEditor = props => {
           )}
         </div>
       )}
-      {valueDefinition.comparisonRange && (
-        <div className={styles.field}>
-          <input
-            type="number"
-            className={styles.range}
-            value={comparisonRangeMin}
-            onChange={onChangeComparisonRangeMin}
-          />
-          <input
-            type="number"
-            className={styles.range}
-            value={comparisonRangeMax}
-            onChange={onChangeComparisonRangeMax}
-          />
-        </div>
-      )}
+        {valueDefinition.comparisonRange && (
+          <div className={styles.field}>
+            <input
+              type="number"
+              className={styles.range}
+              value={comparisonRangeMin}
+              onChange={onChangeComparisonRangeMin}
+            />
+            <input
+              type="number"
+              className={styles.range}
+              value={comparisonRangeMax}
+              onChange={onChangeComparisonRangeMax}
+            />
+          </div>
+        )}
+         </React.Fragment>
+      }
     </div>
   );
 };

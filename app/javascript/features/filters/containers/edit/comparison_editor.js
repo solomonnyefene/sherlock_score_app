@@ -5,6 +5,7 @@ import { injectStores } from 'lib/stores';
 import find from 'lodash/find';
 import isNil from 'lodash/isNil';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
+import filteredComparisonModes from  './filter_comparison_modes'
 import {
   NUMERIC_MODES,
   GROUPED_COMPARISON_MODES
@@ -84,19 +85,30 @@ class ComparisonEditorContainer extends Component {
 
     filter.update({ comparisonRangeMax });
   };
+  
+  _handleChangeDateRange = (target) => {
+    const { filter } = this.props;
+    filter.update({target});
+  };
+  
 
   render() {
-    const { filter, options, getSuggestions } = this.props;
+    const { filter, options, dataType, getSuggestions } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode });
+    const filteredOptions = filteredComparisonModes(options, dataType)
 
+    
     return (
       <ComparisonEditor
+        filter={filter}
+        dataType={ dataType}
         property={filter.property}
         comparisonMode={filter.comparisonMode}
-        comparisonModes={options}
+        comparisonModes={filteredOptions}
         comparisonString={filter.comparisonString}
         comparisonRangeMin={filter.comparisonRangeMin}
         comparisonRangeMax={filter.comparisonRangeMax}
+        onChangeDateRange={this._handleChangeDateRange}
         onChangeComparisonMode={this._handleChangeComparisonMode}
         onChangeComparisonString={this._handleChangeComparisonString}
         onChangeComparisonRangeMin={this._handleChangeComparisonRangeMin}

@@ -45,7 +45,7 @@ class DatePicker extends Component {
   static propTypes = propTypes;
 
   render() {
-    const { period, options, editor, onChange, disabled } = this.props;
+    const {  period, options, editor, onChange, disabled } = this.props;
     const DateEditor = DATE_EDITORS[editor];
 
     if (disabled) {

@@ -30,7 +30,7 @@ const TYPE_MAP = {
 
 const HumanizeOperand = ({ value, scope }) => {
   const Humanizer = TYPE_MAP[value.type];
-
+  
   return <Humanizer type={value.type} value={value.filter} scope={scope} />;
 };
 

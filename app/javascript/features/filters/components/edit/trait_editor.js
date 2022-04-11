@@ -18,7 +18,6 @@ const TraitEditor = ({
   negate,
   onChangeTrait,
   onChangeNegate,
-  dateRange,
   children,
 }) => {
   const value = find(traits, { value: trait });

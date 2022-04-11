@@ -22,8 +22,7 @@ class HumanizeExpressionTree extends Component {
   }
 
   render() {
-    const { value, scope } = this.props;
-
+    const { value, scope} = this.props;
     const hasManyOperands = value.isList && value.hasMany;
     let operator;
 

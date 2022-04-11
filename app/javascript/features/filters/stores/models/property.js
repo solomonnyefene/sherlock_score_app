@@ -1,5 +1,6 @@
 import { observable, computed, action, set } from 'mobx';
 import { Model } from 'lib/stores';
+import Period from 'features/date_picker/stores/models/period';
 import {
   find,
   omitBy,
@@ -16,8 +17,8 @@ import {
   DEFAULT_TEXT_COMPARISON_STRING,
   DEFAULT_COMPARISON_RANGE_MIN,
   DEFAULT_COMPARISON_RANGE_MAX,
-  NUMERIC_MODES
-} from '../../constants';
+  NUMERIC_MODES,
+  DEFAULT_DATE_RANGE} from '../../constants';
 import traitsStore from 'features/traits/stores/traits';
 
 class Property extends Model {
@@ -33,7 +34,9 @@ class Property extends Model {
   comparisonRangeMin = DEFAULT_COMPARISON_RANGE_MIN;
   @observable
   comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
-
+  @observable
+  dateRange = new Period(null, DEFAULT_DATE_RANGE);
+ 
   constructor(props) {
     super(null, props);
 
@@ -44,6 +47,7 @@ class Property extends Model {
   get isValid() {
     return this.getIsValid();
   }
+ 
 
   // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
   getIsValid() {
@@ -61,6 +65,11 @@ class Property extends Model {
     return (
       isString(this.property) && !!traitsStore.traits.findByName(this.property)
     );
+  }
+  
+  @computed
+  get dataType(){
+    return traitsStore.traits.findByName(this.property).data_type;
   }
 
   @computed
@@ -113,7 +122,10 @@ class Property extends Model {
 
   @computed
   get requiresDateRange() {
-    return false;
+    if(this.dataType === "datetime"){
+      return true
+    }
+    return false
   }
 
   @computed
@@ -169,6 +181,9 @@ class Property extends Model {
       js.comparison_range_min = this.comparisonRangeMin;
       js.comparison_range_max = this.comparisonRangeMax;
     }
+    if (this.requiresDateRange) {
+      js.date_range = this.dateRange;
+    }
 
     return omitBy(js, isNil);
   }
@@ -180,7 +195,23 @@ class Property extends Model {
 
   @action
   update = attributes => {
+   if(attributes === "datetime"){
     set(this, attributes);
+   }else{
+    const updatedAttributes = attributes;
+    const { dateRange } = updatedAttributes || {};
+
+    if (dateRange) {
+      const js = dateRange instanceof Period ? dateRange.toObject : dateRange;
+
+      updatedAttributes.dateRange = new Period(null, js);
+    }
+
+    set(this, updatedAttributes);
+   }
+  };
+  updateDateRange = () => {
+    this.update({data_type: "datetime"})
   };
 
   @action

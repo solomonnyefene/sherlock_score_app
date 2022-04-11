@@ -52,19 +52,25 @@ class TraitEditorContainer extends Component {
     const curriedUpdate = curry(this._handleUpdate);
     const traits = traitsStore.traits.alphabetize;
     const scopedTraits = traits.filter(item => item.scope === scope);
-    const traitOptions = scopedTraits
-      .filter(({ name }) => !startsWith(name, 'sherlock_'))
-      .map(({ name }) => ({ value: name, label: name }));
 
+    const traitOptions = scopedTraits
+      .filter(({ name, data_type }) => !startsWith(name, 'sherlock_'))
+      .map(({ name, data_type }) => ({ value: name, label: name, data_type: data_type }));
+     
+    const dataType = traitOptions.filter(item => item.value === filter.property)[0].data_type
+    
     return (
       <TraitEditor
         traits={traitOptions}
         trait={filter.property}
         negate={filter.negate}
         onChangeTrait={curriedUpdate('property')}
-        onChangeNegate={curriedUpdate('negate')}
-      >
-        <ComparisonEditor getSuggestions={this.search} filter={filter} />
+        onChangeNegate={curriedUpdate('negate')} >
+        <ComparisonEditor 
+          getSuggestions={this.search}
+          dataType={dataType}
+          filter={filter}
+         />
       </TraitEditor>
     );
   }

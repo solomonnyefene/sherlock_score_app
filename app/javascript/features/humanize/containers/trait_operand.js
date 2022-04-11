@@ -18,20 +18,23 @@ class HumanizeTraitOperandContainer extends Component {
 
   render() {
     const { value, scope } = this.props;
-
-    return (
+     return (
       <HumanizeTraitOperand
         trait={value.property}
         negate={value.negate}
         scope={scope}
       >
-        <HumanizeComparisonMode
-          comparisonMode={value.comparisonMode}
-          comparisonModes={ALL_COMPARISON_MODES}
-          comparisonString={`${value.comparisonString}`}
-          comparisonRangeMin={value.comparisonRangeMin}
-          comparisonRangeMax={value.comparisonRangeMax}
-        />
+         <React.Fragment>
+            <HumanizeComparisonMode
+              dataType={value.dataType}
+              dateRange={value.dateRange}
+              comparisonMode={value.comparisonMode}
+              comparisonModes={ALL_COMPARISON_MODES}
+              comparisonString={`${value.comparisonString}`}
+              comparisonRangeMin={value.comparisonRangeMin}
+              comparisonRangeMax={value.comparisonRangeMax}
+            />
+        </React.Fragment>
       </HumanizeTraitOperand>
     );
   }

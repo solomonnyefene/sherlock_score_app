@@ -29,8 +29,7 @@ class DatePickerContainer extends Component {
   static defaultProps = defaultProps;
 
   render() {
-    const { options, period, onChange, disabled } = this.props;
-
+    const {options, period, onChange, disabled } = this.props;
     return (
       <DatePicker
         disabled={disabled}

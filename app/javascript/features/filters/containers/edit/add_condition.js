@@ -7,7 +7,7 @@ import { deepCamelizeKeys } from 'util/object';
 import Node from 'features/filters/stores/models/node';
 import AddCondition from 'features/filters/components/edit/add_condition';
 import EditModal from 'features/filters/containers/edit/modal';
-import { DEFAULT_SCOPE, SCOPES } from 'features/filters/constants';
+import { DEFAULT_SCOPE, SCOPES} from 'features/filters/constants';
 
 import styles from 'features/filters/components/edit/add_condition.module.scss';
 
@@ -65,7 +65,6 @@ class AddConditionContainer extends Component {
     const { list, onAdd } = this.props;
     const { node } = this.state;
     const operand = list.createFilterOperand(deepCamelizeKeys(node.toObject));
-
     onAdd(operand);
     this.setState({ node: null });
   };

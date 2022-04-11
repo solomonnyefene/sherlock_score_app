@@ -116,6 +116,7 @@ class Node extends Model {
 
   // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
   getObject() {
+
     const js = this.isList ? {} : this.filter.toObject;
 
     js.type = this.type;

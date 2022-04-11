@@ -45,9 +45,11 @@ class GroupTraitEditorContainer extends Component {
     const traits = traitsStore.traits.alphabetize;
     const scopedTraits = traits.filter(item => item.scope === 'group');
     const traitOptions = scopedTraits
-      .filter(({ name }) => !startsWith(name, 'sherlock_'))
-      .map(({ name }) => ({ value: name, label: name }));
-
+      .filter(({ name}) => !startsWith(name, 'sherlock_'))
+      .map(({ name, data_type }) => ({ value: name, label: name, data_type: data_type }));
+        <ComparisonEditor getSuggestions={this.search} filter={filter} dataType={dataType} />
+    const dataType= traitOptions.filter(item => item.value === filter.property)[0].data_type;
+   
     return (
       <GroupTraitEditor
         traits={traitOptions}
@@ -56,7 +58,11 @@ class GroupTraitEditorContainer extends Component {
         onChangeTrait={curriedUpdate('property')}
         onChangeNegate={curriedUpdate('negate')}
       >
-        <ComparisonEditor getSuggestions={this.search} filter={filter} />
+      <ComparisonEditor 
+        getSuggestions={this.search} 
+        filter={filter} 
+        dataType={dataType} 
+      />
       </GroupTraitEditor>
     );
   }

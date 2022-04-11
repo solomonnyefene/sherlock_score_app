@@ -66,7 +66,7 @@ class Node extends Component {
   };
 
   _onSave = (clone) => {
-    const { onSave } = this.props;
+    const { onSave} = this.props;
 
     this.setState({ editing: false }, () => onSave(clone));
   };
@@ -121,8 +121,11 @@ class Node extends Component {
   }
 
   _renderEditor() {
-    const { clone, options, scope } = this.props;
-
+    const { node, clone, options, scope } = this.props;
+    const isEditDateRange = node.filter.data_type && node.filter.data_type === "datetime"
+    if(isEditDateRange ){ 
+      clone.filter.update({data_type: node.filter.data_type, dateRange: node.filter.dateRange})
+    }
     return (
       <EditModal
         node={clone}

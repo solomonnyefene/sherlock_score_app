@@ -7,20 +7,22 @@ import styles from 'features/humanize/components/humanize.module.scss';
 
 const HumanizeComparisonMode = props => {
   const {
+    dataType,
     comparisonMode,
     comparisonModes,
     comparisonString,
     comparisonRangeMin,
     comparisonRangeMax
+
   } = props;
   const mode = find(comparisonModes, { key: comparisonMode });
-
   return (
     <span className={styles.summary}>
-      {mode.label}{' '}
+      {dataType !== "datetime" && mode.label}{' '}
+      
       <span className={styles.value}>
-        {mode.comparisonString && comparisonString}
-        {mode.comparisonRange && `${comparisonRangeMin}–${comparisonRangeMax}`}
+         {mode.comparisonString && comparisonString }
+          {mode.comparisonRange && `${comparisonRangeMin}–${comparisonRangeMax}`}
       </span>
     </span>
   );
