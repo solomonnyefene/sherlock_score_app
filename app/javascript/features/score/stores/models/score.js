@@ -7,7 +7,7 @@ import Filter from 'features/filters/stores/models/filter';
 const VALID_LOOKBACKS = [
   86400000, // 1 day
   604800000, // 7 days
-  2592000000 // 30 days
+  2592000000, // 30 days
 ];
 
 const MIN_WEIGHT = 1;
@@ -17,7 +17,7 @@ const MAX_EVENTS = 50;
 class Score extends PersistedModel {
   constructor(collection, props) {
     super(collection, props);
-
+    console.log('THIS IS THIS ', this);
     if (this.filter) {
       this.globalFilter = observable(Filter.parse(toJS(this.filter)));
     } else {
@@ -46,7 +46,7 @@ class Score extends PersistedModel {
       this.config.event_weights.length <= MAX_EVENTS &&
       every(
         this.config.event_weights,
-        eventWeight =>
+        (eventWeight) =>
           isInteger(eventWeight.weight) &&
           eventWeight.weight >= MIN_WEIGHT &&
           eventWeight.weight <= MAX_WEIGHT &&
@@ -59,8 +59,10 @@ class Score extends PersistedModel {
 
   @computed
   get hasValidFilter() {
+    console.log('THIS IS from validFILTER', this.filter);
     return (
-      isNull(this.filter) || (this.globalFilter && this.globalFilter.isValid)
+      isNull(this.globalFilter) ||
+      (this.globalFilter && this.globalFilter.isValid)
     );
   }
 
@@ -104,19 +106,20 @@ class Score extends PersistedModel {
 
   @computed
   get events() {
-    return this.config.event_weights.map(pair => pair.filter.event);
+    return this.config.event_weights.map((pair) => pair.filter.event);
   }
 
   @computed
   get eventWeights() {
-    return this.config.event_weights.map(pair => ({
+    return this.config.event_weights.map((pair) => ({
       event: pair.filter.event,
-      weight: pair.weight
+      weight: pair.weight,
     }));
   }
 
   @action
   set(body) {
+    console.log('Score Body is ', body);
     if (body.filter) {
       this.globalFilter = observable(Filter.parse(toJS(body.filter)));
     }
@@ -124,13 +127,13 @@ class Score extends PersistedModel {
     if (isNull(body.filter)) {
       this.globalFilter = null;
     }
-
+    console.log('THIS SCORE IS THIS ', this);
     set(this, body);
   }
 
   @action
   load() {
-    return this.getAction().then(response => this.parse(response));
+    return this.getAction().then((response) => this.parse(response));
   }
 
   @action
@@ -141,8 +144,8 @@ class Score extends PersistedModel {
       weight,
       filter: {
         type: 'event',
-        event
-      }
+        event,
+      },
     });
 
     this.set({ config });
@@ -153,7 +156,7 @@ class Score extends PersistedModel {
     const config = JSON.parse(JSON.stringify(this.config));
 
     config.event_weights = config.event_weights.filter(
-      pair => pair.filter.event !== event
+      (pair) => pair.filter.event !== event
     );
 
     this.set({ config });
@@ -163,7 +166,7 @@ class Score extends PersistedModel {
   weigh({ event, weight }) {
     const config = JSON.parse(JSON.stringify(this.config));
     const eventWeight = config.event_weights.find(
-      pair => pair.filter.event === event
+      (pair) => pair.filter.event === event
     );
 
     eventWeight.weight = parseInt(weight, 10);
@@ -183,7 +186,7 @@ class Score extends PersistedModel {
   @action
   cullUnweighted() {
     const config = JSON.parse(JSON.stringify(this.config));
-    const eventWeights = config.event_weights.filter(pair => pair.weight);
+    const eventWeights = config.event_weights.filter((pair) => pair.weight);
 
     config.event_weights = eventWeights;
 
