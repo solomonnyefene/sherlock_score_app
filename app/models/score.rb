@@ -15,7 +15,6 @@ class Score < ApplicationRecord
   has_many :users, through: :score_user_permissions
 
   delegate :account, to: :product
-
   validate :account_limit?, on: :create
   validate :config_conforms_to_spec, if: :config?
   validates :lookback,

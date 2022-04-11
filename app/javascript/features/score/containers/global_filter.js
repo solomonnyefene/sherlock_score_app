@@ -11,7 +11,14 @@ import { track } from 'util/track';
 const OPTIONS = {
   allowDelete: true,
   listHeader: GlobalFilterListHeader,
-  filterTypes: ['event', 'property', 'signed_up_at', 'group_trait', 'account_events', 'frequency'],
+  filterTypes: [
+    'event',
+    'property',
+    'signed_up_at',
+    'group_trait',
+    'account_events',
+    'frequency',
+  ],
 };
 
 @observer
@@ -54,7 +61,7 @@ class GlobalFilterContainer extends Component {
     const { hasFilter } = this.state;
     const filter = score.globalFilter;
     const lookback = score.lookback;
-    
+
     return (
       <div>
         {hasFilter && !filter.isValid && (

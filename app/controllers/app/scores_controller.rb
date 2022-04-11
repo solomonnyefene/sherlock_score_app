@@ -85,7 +85,7 @@ module App
     def update_params
       {
         config: params[:config]&.permit! || @score&.config,
-        filter: params[:filter]&.permit! || @score&.filter,
+        filter: params[:filter]&.permit!,
         lookback: params[:lookback] || lookback_in_days,
         name: params[:name] || @score.name,
         status: :enqueued,

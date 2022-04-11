@@ -17,7 +17,7 @@ const MAX_EVENTS = 50;
 class Score extends PersistedModel {
   constructor(collection, props) {
     super(collection, props);
-    console.log('THIS IS THIS ', this);
+
     if (this.filter) {
       this.globalFilter = observable(Filter.parse(toJS(this.filter)));
     } else {
@@ -59,7 +59,6 @@ class Score extends PersistedModel {
 
   @computed
   get hasValidFilter() {
-    console.log('THIS IS from validFILTER', this.filter);
     return (
       isNull(this.globalFilter) ||
       (this.globalFilter && this.globalFilter.isValid)
@@ -119,7 +118,6 @@ class Score extends PersistedModel {
 
   @action
   set(body) {
-    console.log('Score Body is ', body);
     if (body.filter) {
       this.globalFilter = observable(Filter.parse(toJS(body.filter)));
     }
@@ -127,7 +125,6 @@ class Score extends PersistedModel {
     if (isNull(body.filter)) {
       this.globalFilter = null;
     }
-    console.log('THIS SCORE IS THIS ', this);
     set(this, body);
   }
 

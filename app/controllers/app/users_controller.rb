@@ -27,7 +27,6 @@ module App
 
       semijoin = nil
       semijoin_args = nil
-
       if params[:semijoin]
         filter = FilterTree::Filter.from_type(
           timezone: @score.product.timezone,
@@ -39,17 +38,6 @@ module App
       end
 
       @score.product.query do |query|
-
-
-        @data_types = %w[user group].flat_map do |scope|
-          query.traits(
-            scope: scope,
-            include: { id: true, name: true , data_type: true}
-          ).map do |row|
-            row['scope'] = scope
-            row
-          end
-        end
         user_list = query.users(
           active: @active_users,
           adoption_lookback: @score.lookback,
@@ -66,7 +54,6 @@ module App
           include: user_columns,
           activation_filter: params[:activation_filter] && [params[:activation_filter]],
           semijoin: semijoin,
-          data_types:  @data_types,
           semijoin_args: semijoin_args,
           **sort_params
         )
@@ -123,21 +110,12 @@ module App
       @score.product.query do |query|
 
 
-        @data_types = %w[user group].flat_map do |scope|
-          query.traits(
-            scope: scope,
-            include: { id: true, name: true , data_type: true}
-          ).map do |row|
-            row['scope'] = scope
-            row
-          end
-        end
+       
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,
           profile_only: false,
           respect_blacklist: false,
-          data_types: @data_types,
           user_id: user_id,
           include: {
             activation_rate: true,
@@ -177,7 +155,7 @@ module App
             include: {
               name: true,
               value: true, 
-              data_type: true
+              
             }
           ).all
 
