@@ -93,6 +93,7 @@ class UserDetails extends Component {
       status,
       tracking_id,
       traits,
+      raw_score,
     } = this.props.lookup;
 
     if (status && status === 404) {
@@ -143,6 +144,7 @@ class UserDetails extends Component {
                 overallScoredEvents={overall_scored_events}
                 recentlyScoredEvents={recently_scored_events}
                 lookback={lookback}
+                rawScore={raw_score}
               />
               <Segments scoreId={scoreId} segments={segments} label="user" />
             </Card>

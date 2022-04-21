@@ -29,6 +29,7 @@
   recently_scored_events: @user[:recently_scored_events].to_i,
   score: @user[:score],
   score_change: @user[:score_change],
+  raw_score: @user[:raw_score],
   score_over_time: @score_over_time,
   scoring_profile_events: @user[:scoring_profile_events].to_i,
   segments: @segments.map do |segment|

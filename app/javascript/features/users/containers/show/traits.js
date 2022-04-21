@@ -20,9 +20,10 @@ export default ({
   account,
   scoreId,
   lookback,
+  rawScore,
   scoringProfileEvents,
   overallScoredEvents,
-  recentlyScoredEvents
+  recentlyScoredEvents,
 }) => {
   let adoptionRateLabel;
   let adoptionRateSuffix;
@@ -52,7 +53,8 @@ export default ({
     { id: uuid(), value: '-', visible: true, name: 'Last active' },
     { id: uuid(), value: '-', visible: true, name: 'Tenure', className },
     { id: uuid(), value: '-', visible: true, name: adoptionRateLabel },
-    { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' }
+    { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' },
+    { id: uuid(), value: '-', visible: true, name: 'Raw Score' },
   ];
 
   if (traits) {
@@ -68,6 +70,7 @@ export default ({
     }
 
     mappedTraits[1].value = lastActive(lastSeen);
+    mappedTraits[5].value = rawScore.toString();
     mappedTraits[2].value = isNil(firstSeen) ? <NoTenure /> : tenure(firstSeen);
     mappedTraits[3].value = (
       <AdoptionRate
@@ -90,32 +93,32 @@ export default ({
 
     const frequencyIndex = findIndex(
       accountTraits,
-      trait => (trait.name || '').toLowerCase().indexOf('frequency') !== -1
+      (trait) => (trait.name || '').toLowerCase().indexOf('frequency') !== -1
     );
 
     if (frequencyIndex !== -1) {
       mappedTraits.push({
         ...accountTraits[frequencyIndex],
         name: frequencyLabel,
-        visible: true
+        visible: true,
       });
       accountTraits.splice(frequencyIndex, 1);
     }
 
     const mrrIndex = findIndex(
       accountTraits,
-      trait => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
+      (trait) => (trait.name || '').toLowerCase().indexOf('mrr') !== -1
     );
 
     if (mrrIndex !== -1) {
       mappedTraits.push({
         ...accountTraits[mrrIndex],
-        visible: true
+        visible: true,
       });
       accountTraits.splice(mrrIndex, 1);
     }
 
-    const filteredAccountTraits = filter(accountTraits, trait => {
+    const filteredAccountTraits = filter(accountTraits, (trait) => {
       return (
         trait.name &&
         !startsWith(trait.name, 'sherlock_') &&
@@ -125,7 +128,7 @@ export default ({
     });
     mappedTraits = mappedTraits
       .concat(filteredAccountTraits)
-      .filter(trait => trait.value);
+      .filter((trait) => trait.value);
   }
 
   return <TraitList traits={mappedTraits} />;

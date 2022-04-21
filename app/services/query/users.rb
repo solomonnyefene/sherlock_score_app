@@ -203,7 +203,8 @@ module Query
           score_yesterday: false,
           scoring_profile_events: false,
           segments: false,
-          tracking_id: false
+          tracking_id: false,
+          raw_score: false
         }
       }
     end
@@ -877,6 +878,10 @@ module Query
 
     def score
       'user_calculations.score'
+    end
+
+    def raw_score
+      'user_calculations.raw_score'
     end
 
     def score_yesterday

@@ -135,7 +135,8 @@ module App
             scoring_profile_events: true,
             segments: true,
             tracking_id: true,
-            deleted_at: true
+            deleted_at: true,
+            raw_score: true,
           }
         ).first&.symbolize_keys
 

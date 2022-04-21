@@ -79,6 +79,7 @@ class AccountDetails extends Component {
         excluded,
         first_seen,
         frequency,
+        raw_score,
         last_seen,
         name,
         owner_name: ownerName,
@@ -153,6 +154,7 @@ class AccountDetails extends Component {
                 recentlyScoredEvents={recently_scored_events}
                 scoringProfileEvents={scoring_profile_events}
                 totaPeopleCount={total_people_count}
+                rawScore={raw_score}
                 totalActivePeopleCount={total_active_people_count}
                 traits={traits}
               />

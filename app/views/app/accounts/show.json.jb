@@ -22,6 +22,7 @@
   owner_name: @account[:owner_name],
   owner_name_trait: owner_name_trait,
   overall_scored_events: @account[:overall_scored_events].to_i,
+  raw_score: @account[:raw_score].to_i,
   recently_scored_events: @account[:recently_scored_events].to_i,
   score_over_time: @score_over_time,
   scoring_profile_events: @account[:scoring_profile_events].to_i,

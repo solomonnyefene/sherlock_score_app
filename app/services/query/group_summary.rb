@@ -60,7 +60,8 @@ module Query
           avg_score: true,
           avg_score_last_period: true,
           avg_score_yesterday: true,
-          total_groups: true
+          total_groups: true,
+          raw_score: true
         }
       }
     end
@@ -106,6 +107,7 @@ module Query
           id: include?(:total_groups),
           overall_scored_events: include?(:avg_overall_adoption_rate),
           recently_scored_events: include?(:avg_adoption_rate),
+          raw_score: include?(:raw_score),
           score: include?(:avg_score),
           score_last_period: include?(:avg_score_last_period),
           score_yesterday: include?(:avg_score_yesterday),
@@ -253,6 +255,7 @@ module Query
     def avg_score
       avg('score', where: 'score > 0', as: 'avg_score')
     end
+    
 
     def frequency
       avg('frequency_raw', as: 'frequency')

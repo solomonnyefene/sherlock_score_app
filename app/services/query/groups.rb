@@ -176,6 +176,7 @@ module Query
           overall_scored_events: false,
           profile_users: false,
           recently_scored_events: false,
+          raw_score: false,
           score: false,
           score_change: false,
           # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
@@ -327,6 +328,9 @@ module Query
 
       if include?(:score)
         select << 'IFNULL(group_calculations.score, 0.0) AS score'
+      end
+      if include?(:raw_score)
+        select << 'IFNULL(group_calculations.raw_score, 0.0) AS raw_score'
       end
       if include?(:score_yesterday)
         select <<

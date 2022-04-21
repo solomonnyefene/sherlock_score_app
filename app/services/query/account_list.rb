@@ -135,6 +135,7 @@ module Query
         last_seen: mask.include?(:last_seen),
         name: true,
         score: true,
+        raw_score: true, 
         score_change: true,
         segments: mask.include?(:segments),
         total_users: mask.include?(:total_users),

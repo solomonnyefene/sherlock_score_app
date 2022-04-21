@@ -28,7 +28,7 @@ module App
 
     def show
       group_id = params.require(:id)
-
+      puts "Calling Show>>>>>"
       @score.product.query do |query|
         @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
           query.groups(
@@ -52,7 +52,8 @@ module App
               recently_scored_events: true,
               scoring_profile_events: true,
               segments: true,
-              tracking_id: true
+              tracking_id: true,
+              raw_score: true
             }
           ).first&.symbolize_keys
         end
