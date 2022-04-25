@@ -119,7 +119,8 @@ export default class Select extends Component {
       dropdownArrowColor,
       openLeft,
       options,
-      searchable
+      searchable,
+      dropDownContainerClass
     } = this.props;
 
     const { currentValue, expanded, _options } = this.state;
@@ -176,7 +177,7 @@ export default class Select extends Component {
               />
             </div>
           )}
-          <ul>
+          <ul className={dropDownContainerClass}>
             {_options.map((option, index) => (
               <li
                 className={styles.option}

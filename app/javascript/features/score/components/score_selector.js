@@ -63,7 +63,7 @@ class ScoreSelector extends Component {
         return view_profile || view_edit_profile;
       });
     };
-
+    
     return (
       <div className={styles.score}>
         <Select
@@ -77,6 +77,7 @@ class ScoreSelector extends Component {
           containerClass={styles.selectContainer}
           labelClickHandler={onClickLabel}
           showDropdownArrow={false}
+          dropDownContainerClass={styles.dropDownContainer}
         />
       </div>
     );
