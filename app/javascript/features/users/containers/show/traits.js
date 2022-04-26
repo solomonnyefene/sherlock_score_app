@@ -70,7 +70,7 @@ export default ({
     }
 
     mappedTraits[1].value = lastActive(lastSeen);
-    mappedTraits[5].value = rawScore.toString();
+    mappedTraits[5].value =rawScore && rawScore.toString();
     mappedTraits[2].value = isNil(firstSeen) ? <NoTenure /> : tenure(firstSeen);
     mappedTraits[3].value = (
       <AdoptionRate
