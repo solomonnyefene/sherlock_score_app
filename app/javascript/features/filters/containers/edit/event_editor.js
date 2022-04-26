@@ -16,7 +16,7 @@ class EventEditorContainer extends Component {
 
   _handleUpdate = (key, { value }) => {
     const { filter } = this.props;
-
+k
     filter.update({ [key]: value });
   };
 
@@ -31,19 +31,6 @@ class EventEditorContainer extends Component {
   _alphabetize = (items) =>
     orderBy(items, (event) => event.name.toLowerCase(), 'asc');
 
-  _fetchEvents = debounce((inputText, callback) => {
-    let url = '/app/event_list';
-    if (inputText) url += `?q=${inputText}`;
-
-    api.get(url).then((events) =>
-      callback(
-        this._alphabetize(events).map((event) => ({
-          value: event.name,
-          label: event.name,
-        }))
-      )
-    );
-  }, 500);
 
   render() {
     const { filter } = this.props;
@@ -51,7 +38,6 @@ class EventEditorContainer extends Component {
 
     return (
       <EventEditor
-        events={this._fetchEvents}
         frequencies={FREQUENCIES}
         event={filter.event}
         negate={filter.negate}

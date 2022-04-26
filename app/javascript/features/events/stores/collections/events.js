@@ -28,8 +28,8 @@ class Events extends Collection {
       return this.loadAll();
     }
     return cached
-      ? (this.items.length && this.items) || this.load()
-      : this.load();
+    ? (this.items.length && this.items) || this.load()
+    : this.load();
   }
 
   @action

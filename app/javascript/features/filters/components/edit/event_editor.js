@@ -4,6 +4,8 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import Select from 'react-select';
 import { noop, find } from 'lodash';
+import { orderBy } from 'lodash';
+import { injectStores } from 'lib/stores';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { pluralize } from 'util/format';
 
@@ -13,10 +15,16 @@ const NEGATES = [
   { label: 'Did event', value: false },
   { label: 'Did not do event', value: true },
 ];
+const stores = {
+  eventsStore: 'eventsStore',
+};
+
+const alphabetize = (items) =>
+orderBy(items, (event) => event.name.toLowerCase(), 'asc');
+
 
 const EventEditor = (props) => {
   const {
-    events,
     event,
     onChangeEvent,
     frequencies,
@@ -31,6 +39,11 @@ const EventEditor = (props) => {
   const value = { label: event, value: event };
   const frequency = find(frequencies, { value: frequencyOccurrence });
   const negateValue = find(NEGATES, { value: negate });
+  const { eventsStore } = props;
+  const events = alphabetize(eventsStore.events.items).map((event) => ({
+    value: event.name,
+    label: event.name,
+  }))
 
   return (
     <div>
@@ -42,11 +55,9 @@ const EventEditor = (props) => {
         />
       </div>
       <div className={styles.field}>
-        <AsyncSelect
-          cacheOptions
-          defaultOptions
-          loadOptions={events}
-          defaultValue={value}
+         <Select
+          options={events}
+          value={value}
           onChange={onChangeEvent}
         />
       </div>
@@ -99,4 +110,5 @@ EventEditor.defaultProps = {
   onChangeFrequencyValue: noop,
 };
 
-export default observer(EventEditor);
+export default observer(injectStores(stores)(EventEditor));
+
