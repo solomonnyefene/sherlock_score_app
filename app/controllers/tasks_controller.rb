@@ -38,6 +38,7 @@ class TasksController < ApplicationController
       'refresh-select-scores' => RefreshSelectScoresWorker,
       'refresh-user-groups' => RefreshAllUserGroupsWorker,
       'refresh-select-user-groups' => RefreshSelectUserGroupsWorker,
+      'delete-groups' => DeleteAllGroupsWorker,
       'trial-expired' => Tracking::TrialExpiredWorker,
     }
   end

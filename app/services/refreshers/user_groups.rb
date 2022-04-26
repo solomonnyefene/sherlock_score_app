@@ -36,6 +36,13 @@ module Refreshers
       refresh_user_groups
     end
 
+    def delete_and_refresh_groups
+      delete_implicit_groups
+      refresh_implicit_groups
+      delete_user_groups
+      refresh_user_groups
+    end
+
     private
 
     def delete_implicit_groups
@@ -64,10 +71,12 @@ module Refreshers
     def implicit_groups_with_ids
       next_id = starting_id
       @current_implicit_groups.map do |row|
+        result = @connection.query(%[select * from groups where tracking_id = ?], row['value']).first
+        next if result.present? && result['id'].present?
         id = next_id
         next_id += 1
         [id, row['value']]
-      end
+      end.compact
     end
 
     def starting_id
