@@ -21,7 +21,8 @@ const defaultColumns = [
   'activation_rate',
   'active_users',
   'total_users',
-  'active_user_percentage'
+  'active_user_percentage',
+  'raw_score',
 ];
 
 const path = ({
@@ -32,7 +33,7 @@ const path = ({
   offset,
   segment,
   columns,
-  format
+  format,
 }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/accounts`;
   url += format ? `.${format}` : '';
@@ -62,7 +63,7 @@ const path = ({
     query.push(`offset=${offset}`);
   }
 
-  columns.forEach(column => {
+  columns.forEach((column) => {
     if (startsWith(column, 'group_trait_')) {
       query.push(`traits[]=${column.split('group_trait_')[1]}`);
     } else {
@@ -85,12 +86,12 @@ const defaults = () => ({
   order: 'DESC',
   by: 'score',
   limit: 50,
-  offset: 0
+  offset: 0,
 });
 
 const stores = {
   traitsStore: 'traitsStore',
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -107,7 +108,7 @@ class AccountsTableContainer extends React.Component {
     order: PropTypes.string,
     by: PropTypes.string,
     handleSort: PropTypes.func.isRequired,
-    handleOffset: PropTypes.func.isRequired
+    handleOffset: PropTypes.func.isRequired,
   };
 
   constructor(props) {
@@ -129,7 +130,7 @@ class AccountsTableContainer extends React.Component {
     if (!items || !items.length) {
       return [];
     }
-    const traits = filter(items, trait => {
+    const traits = filter(items, (trait) => {
       const { name, scope } = trait;
 
       return (
@@ -141,7 +142,7 @@ class AccountsTableContainer extends React.Component {
     });
 
     const shownCols = JSON.parse(localStorage.getItem('account_traits'));
-    return map(traits, trait => {
+    return map(traits, (trait) => {
       const { id, name } = trait;
 
       const row_id = `group_trait_${id}`;
@@ -154,28 +155,28 @@ class AccountsTableContainer extends React.Component {
         type: 'normal',
         show: shownCols && shownCols.indexOf(row_id) !== -1,
         group: 'custom',
-        accessor: row => row[row_id],
+        accessor: (row) => row[row_id],
         render: ({ row }) => {
           const data = row && row[row_id];
           return data ? (name === 'created_at' ? date(data, 'L') : data) : null;
-        }
+        },
       };
     });
   };
 
-  saveColumns = cols => {
+  saveColumns = (cols) => {
     const columns = map(
-      filter(cols, col => {
+      filter(cols, (col) => {
         return col.show;
       }),
-      col => col.id
+      (col) => col.id
     );
 
     localStorage.setItem('account_traits', JSON.stringify(columns));
   };
 
   onChangeColumnSelection = (cols, selectedCol) => {
-    const columns = filter(cols, col => {
+    const columns = filter(cols, (col) => {
       return col.show && startsWith(col.id, 'group_trait_');
     });
 
@@ -191,15 +192,15 @@ class AccountsTableContainer extends React.Component {
     const { scoresStore, segment, account } = this.props;
 
     track('Data export - account', {
-      'Export type': currentOnly ? 'Selected traits' : 'All traits'
+      'Export type': currentOnly ? 'Selected traits' : 'All traits',
     });
 
     window.location.href = path({
       scoresStore,
       segment,
       account,
-      columns: columns.map(col => col.id),
-      format: 'csv'
+      columns: columns.map((col) => col.id),
+      format: 'csv',
     });
   };
 
@@ -210,9 +211,9 @@ class AccountsTableContainer extends React.Component {
       handleSort,
       handleOffset,
       scoresStore: {
-        currentScore: { lookback }
+        currentScore: { lookback },
       },
-      traitsStore
+      traitsStore,
     } = this.props;
 
     if (traitsStore.traits.syncing) {

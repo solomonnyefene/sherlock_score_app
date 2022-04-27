@@ -9,7 +9,7 @@ import {
   Company,
   Donut,
   ScoreChange,
-  Percent
+  Percent,
 } from 'components/new_table/cells';
 
 @observer
@@ -25,13 +25,13 @@ class AccountsTable extends React.Component {
     handleOffset: PropTypes.func,
     customTraits: PropTypes.array,
     onChangeColumnSelection: PropTypes.func,
-    exportTable: PropTypes.func
+    exportTable: PropTypes.func,
   };
 
   static defaultProps = {
     handleSort: noop,
     onChangeColumnSelection: noop,
-    isLoading: false
+    isLoading: false,
   };
 
   handleSort = ([{ id, desc }]) => {
@@ -40,7 +40,7 @@ class AccountsTable extends React.Component {
     handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
-  onPageChange = page => {
+  onPageChange = (page) => {
     this.props.handleOffset((page - 1) * this.props.perPage);
   };
 
@@ -70,8 +70,8 @@ class AccountsTable extends React.Component {
         width: 280,
         show: true,
         group: 'sherlock',
-        accessor: row => row.name,
-        render: ({ row }) => <Company value={row._original} />
+        accessor: (row) => row.name,
+        render: ({ row }) => <Company value={row._original} />,
       },
       {
         id: 'score',
@@ -81,8 +81,8 @@ class AccountsTable extends React.Component {
         width: 130,
         show: true,
         group: 'sherlock',
-        accessor: row => row.score,
-        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />
+        accessor: (row) => row.score,
+        render: ({ row }) => <Donut value={round(row.score * 100, 1)} />,
       },
       {
         id: 'score_change',
@@ -91,8 +91,8 @@ class AccountsTable extends React.Component {
         width: 130,
         show: true,
         group: 'sherlock',
-        accessor: row => row.score_change,
-        render: ({ row }) => <ScoreChange value={row.score_change} />
+        accessor: (row) => row.score_change,
+        render: ({ row }) => <ScoreChange value={row.score_change} />,
       },
       {
         id: 'activation_rate',
@@ -101,10 +101,10 @@ class AccountsTable extends React.Component {
         width: 150,
         show: !cols || cols.indexOf('activation_rate') !== -1,
         group: 'sherlock',
-        accessor: row => row.activation_rate,
+        accessor: (row) => row.activation_rate,
         render: ({ row }) => (
           <Percent value={round((row.activation_rate || 0) * 100, 1)} />
-        )
+        ),
       },
       {
         id: 'active_users',
@@ -113,8 +113,8 @@ class AccountsTable extends React.Component {
         width: 130,
         show: !cols || cols.indexOf('active_users') !== -1,
         group: 'sherlock',
-        accessor: row => row.active_users,
-        render: ({ row }) => numeric(round(row.active_users || 0, 0))
+        accessor: (row) => row.active_users,
+        render: ({ row }) => numeric(round(row.active_users || 0, 0)),
       },
       {
         id: 'total_users',
@@ -123,8 +123,8 @@ class AccountsTable extends React.Component {
         width: 130,
         show: !cols || cols.indexOf('total_users') !== -1,
         group: 'sherlock',
-        accessor: row => row.total_users,
-        render: ({ row }) => numeric(row.total_users)
+        accessor: (row) => row.total_users,
+        render: ({ row }) => numeric(row.total_users),
       },
       {
         id: 'active_user_percentage',
@@ -133,8 +133,8 @@ class AccountsTable extends React.Component {
         width: 150,
         show: !cols || cols.indexOf('active_user_percentage') !== -1,
         group: 'sherlock',
-        accessor: row => row.active_user_percentage,
-        render: ({ row }) => percentage(Number(row.active_user_percentage))
+        accessor: (row) => row.active_user_percentage,
+        render: ({ row }) => percentage(Number(row.active_user_percentage)),
       },
       {
         id: 'last_seen',
@@ -143,8 +143,8 @@ class AccountsTable extends React.Component {
         width: 130,
         show: cols && cols.indexOf('last_seen') !== -1,
         group: 'sherlock',
-        accessor: row => row.last_seen,
-        render: ({ row }) => lastActive(row.last_seen)
+        accessor: (row) => row.last_seen,
+        render: ({ row }) => lastActive(row.last_seen),
       },
       {
         id: 'first_seen',
@@ -153,8 +153,8 @@ class AccountsTable extends React.Component {
         width: 130,
         show: cols && cols.indexOf('first_seen') !== -1,
         group: 'sherlock',
-        accessor: row => row.first_seen,
-        render: ({ row }) => tenure(row.first_seen)
+        accessor: (row) => row.first_seen,
+        render: ({ row }) => tenure(row.first_seen),
       },
       {
         id: 'adoption_rate_recent',
@@ -163,8 +163,8 @@ class AccountsTable extends React.Component {
         width: 200,
         show: cols && cols.indexOf('adoption_rate_recent') !== -1,
         group: 'sherlock',
-        accessor: row => row.adoption_rate_recent,
-        render: ({ row }) => percentage(Number(row.adoption_rate_recent))
+        accessor: (row) => row.adoption_rate_recent,
+        render: ({ row }) => percentage(Number(row.adoption_rate_recent)),
       },
       {
         id: 'adoption_rate_overall',
@@ -173,8 +173,8 @@ class AccountsTable extends React.Component {
         width: 180,
         show: cols && cols.indexOf('adoption_rate_overall') !== -1,
         group: 'sherlock',
-        accessor: row => row.adoption_rate_overall,
-        render: ({ row }) => percentage(Number(row.adoption_rate_overall))
+        accessor: (row) => row.adoption_rate_overall,
+        render: ({ row }) => percentage(Number(row.adoption_rate_overall)),
       },
       {
         id: 'frequency',
@@ -183,9 +183,19 @@ class AccountsTable extends React.Component {
         width: 180,
         show: cols && cols.indexOf('frequency') !== -1,
         group: 'sherlock',
-        accessor: row => row.frequency,
-        render: ({ row }) => row.frequency || ''
-      }
+        accessor: (row) => row.frequency,
+        render: ({ row }) => row.frequency || '',
+      },
+      {
+        id: 'raw_score',
+        name: 'Raw Engagement Score',
+        type: 'number',
+        width: 180,
+        show: cols && cols.indexOf('raw_score') !== -1,
+        group: 'sherlock',
+        accessor: (row) => row.raw_score,
+        render: ({ row }) => row.raw_score || '',
+      },
     ];
   };
 
@@ -199,7 +209,7 @@ class AccountsTable extends React.Component {
       totalPages,
       customTraits,
       onChangeColumnSelection,
-      exportTable
+      exportTable,
     } = this.props;
 
     const columns = [...this.getColumns(), ...customTraits];
@@ -218,8 +228,8 @@ class AccountsTable extends React.Component {
             defaultSorted={[
               {
                 id: 'name',
-                desc: true
-              }
+                desc: true,
+              },
             ]}
             title={`${numeric(total)} total accounts`}
             fixedColumn

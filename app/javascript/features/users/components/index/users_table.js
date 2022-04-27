@@ -173,6 +173,16 @@ class UsersTable extends React.Component {
         accessor: (row) => row.frequency,
         render: ({ row }) => row.frequency || '',
       },
+      {
+        id: 'raw_score',
+        name: 'Raw Engagment Score',
+        type: 'percent',
+        width: 180,
+        show: cols && cols.indexOf('raw_score') !== -1,
+        group: 'sherlock',
+        accessor: (row) => row.raw_score,
+        render: ({ row }) => row.raw_score || '',
+      },
     ];
   };
 

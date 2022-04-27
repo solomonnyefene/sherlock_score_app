@@ -55,7 +55,7 @@ export default ({
     { id: uuid(), value: '-', visible: true, name: 'Tenure', className },
     { id: uuid(), value: '-', visible: true, name: adoptionRateLabel },
     { id: uuid(), value: '-', visible: true, name: 'Adoption - all time' },
-    { id: uuid(), value: '-', visible: true, name: 'Raw Score' },
+    { id: uuid(), value: '-', visible: true, name: 'Raw Engagement Score' },
   ];
 
   if (traits) {

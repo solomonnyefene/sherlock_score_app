@@ -22,7 +22,8 @@ module App
         name: true,
         score: true,
         score_change: true,
-        tracking_id: true
+        tracking_id: true,
+        raw_score: true
       }
 
       semijoin = nil
@@ -156,7 +157,7 @@ module App
             include: {
               name: true,
               value: true, 
-              
+              data_type: true
             }
           ).all
 
