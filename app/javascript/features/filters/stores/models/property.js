@@ -69,7 +69,7 @@ class Property extends Model {
 
   @computed
   get dataType() {
-    trait = traitsStore.traits.findByName(this.property);
+    var trait = traitsStore.traits.findByName(this.property);
     return (trait && trait.data_type) || 'string';
   }
 
