@@ -16,7 +16,7 @@ class EventEditorContainer extends Component {
 
   _handleUpdate = (key, { value }) => {
     const { filter } = this.props;
-k
+
     filter.update({ [key]: value });
   };
 
@@ -30,7 +30,6 @@ k
 
   _alphabetize = (items) =>
     orderBy(items, (event) => event.name.toLowerCase(), 'asc');
-
 
   render() {
     const { filter } = this.props;
