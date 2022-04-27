@@ -191,7 +191,7 @@ export const lastActive = function (value, nilString = '-', ago = true) {
   let hoursAgo = moment().diff(date, 'hours', true);
 
   if (hoursAgo <= 24) {
-    return `Today, ${Math.Math.floor(hoursAgo)}`;
+    return `Today, ${Math.floor(hoursAgo)}`;
   } else if (hoursAgo > 24 && hoursAgo <= 48) {
     return 'Yesterday';
   } else {
