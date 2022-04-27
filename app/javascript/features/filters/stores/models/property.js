@@ -8,7 +8,7 @@ import {
   isEmpty,
   isString,
   isInteger,
-  isBoolean
+  isBoolean,
 } from 'lodash';
 import {
   ALL_COMPARISON_MODES,
@@ -18,7 +18,8 @@ import {
   DEFAULT_COMPARISON_RANGE_MIN,
   DEFAULT_COMPARISON_RANGE_MAX,
   NUMERIC_MODES,
-  DEFAULT_DATE_RANGE} from '../../constants';
+  DEFAULT_DATE_RANGE,
+} from '../../constants';
 import traitsStore from 'features/traits/stores/traits';
 
 class Property extends Model {
@@ -36,7 +37,7 @@ class Property extends Model {
   comparisonRangeMax = DEFAULT_COMPARISON_RANGE_MAX;
   @observable
   dateRange = new Period(null, DEFAULT_DATE_RANGE);
- 
+
   constructor(props) {
     super(null, props);
 
@@ -47,7 +48,6 @@ class Property extends Model {
   get isValid() {
     return this.getIsValid();
   }
- 
 
   // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
   getIsValid() {
@@ -66,10 +66,11 @@ class Property extends Model {
       isString(this.property) && !!traitsStore.traits.findByName(this.property)
     );
   }
-  
+
   @computed
-  get dataType(){
-    return traitsStore.traits.findByName(this.property).data_type;
+  get dataType() {
+    trait = traitsStore.traits.findByName(this.property);
+    return (trait && trait.data_type) || 'string';
   }
 
   @computed
@@ -122,10 +123,10 @@ class Property extends Model {
 
   @computed
   get requiresDateRange() {
-    if(this.dataType === "datetime"){
-      return true
+    if (this.dataType === 'datetime') {
+      return true;
     }
-    return false
+    return false;
   }
 
   @computed
@@ -170,7 +171,7 @@ class Property extends Model {
     const js = {
       negate: Boolean(this.negate),
       property: this.property,
-      comparison_mode: this.comparisonMode
+      comparison_mode: this.comparisonMode,
     };
 
     if (this.requiresComparisonString) {
@@ -194,28 +195,28 @@ class Property extends Model {
   }
 
   @action
-  update = attributes => {
-   if(attributes === "datetime"){
-    set(this, attributes);
-   }else{
-    const updatedAttributes = attributes;
-    const { dateRange } = updatedAttributes || {};
+  update = (attributes) => {
+    if (attributes === 'datetime') {
+      set(this, attributes);
+    } else {
+      const updatedAttributes = attributes;
+      const { dateRange } = updatedAttributes || {};
 
-    if (dateRange) {
-      const js = dateRange instanceof Period ? dateRange.toObject : dateRange;
+      if (dateRange) {
+        const js = dateRange instanceof Period ? dateRange.toObject : dateRange;
 
-      updatedAttributes.dateRange = new Period(null, js);
+        updatedAttributes.dateRange = new Period(null, js);
+      }
+
+      set(this, updatedAttributes);
     }
-
-    set(this, updatedAttributes);
-   }
   };
   updateDateRange = () => {
-    this.update({data_type: "datetime"})
+    this.update({ data_type: 'datetime' });
   };
 
   @action
-  updateComparisonMode = comparisonMode => {
+  updateComparisonMode = (comparisonMode) => {
     const comparisonString = find(NUMERIC_MODES, { key: comparisonMode })
       ? DEFAULT_NUMERIC_COMPARISON_STRING
       : DEFAULT_TEXT_COMPARISON_STRING;
@@ -224,7 +225,7 @@ class Property extends Model {
       comparisonMode,
       comparisonString,
       comparisonRangeMin: DEFAULT_COMPARISON_RANGE_MIN,
-      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX
+      comparisonRangeMax: DEFAULT_COMPARISON_RANGE_MAX,
     });
   };
 }
