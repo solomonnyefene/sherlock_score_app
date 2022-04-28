@@ -115,12 +115,13 @@ class EditContainer extends Component {
     return Promise.all(promises).then(() => {
       this._handleChange((score) => {
         score.cullUnweighted();
-
         if (score.isValid) {
           return score.update({
             name: score.name,
             config: score.config,
-            filter: score.globalFilter,
+            filter: score.globalFilter
+              ? score.globalFilter.toObject
+              : score.filter,
           });
         } else {
           return Promise.reject(score.errorMessage);
