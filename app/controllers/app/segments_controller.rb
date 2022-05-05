@@ -37,10 +37,24 @@ module App
           segment.update!(order_number: count)
           count +=1 
         end
-        render json:{
-          status:200,
-          segments: @segments.select{|s| s[:scope].eql?(params[:scope])}.sort{|s| s[:order_number]},
-        }
+        @summary =
+        Rails.cache.fetch(
+          "#{@score.cache_key_with_version}/segments/account_summary",
+          expires_in: 8.hours
+        ) do
+          query.group_summary(
+            profile_id: @score.id,
+            profile_only: true,
+            include: {
+              active_groups: true,
+              total_groups: true
+            }
+          ).first&.symbolize_keys
+        end
+        @segments = @score.segments.where(default: false)
+                          .account
+                          .order(:order_number)
+                          .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
       end
     end
 

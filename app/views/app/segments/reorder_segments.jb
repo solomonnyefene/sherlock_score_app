@@ -1,0 +1,5 @@
+{
+  segments: @segments,
+  total_groups: @summary[:total_groups].to_i,
+  total_active_groups: @summary[:active_groups].to_i,
+}

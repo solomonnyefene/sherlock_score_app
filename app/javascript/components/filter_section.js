@@ -196,6 +196,7 @@ FilterSection.propTypes = {
   onClick: PropTypes.func,
   onAdd: PropTypes.func,
   onDelete: PropTypes.func,
+  isCustom: PropTypes.bool,
 };
 
 export default FilterSection;
