@@ -39,7 +39,6 @@ Array [
     >
       <Event
         count={1}
-        disabled={true}
         name="Event Name"
         onClick={[Function]}
         weighted={true}

@@ -216,7 +216,7 @@ export class Index extends React.Component {
 
     if (isNaN(totalActiveCount) || isNaN(totalCount)) {
       return (
-        <div className={styles.loadingContainer}>
+        <div className="loading-container">
           <Loading />
         </div>
       );
@@ -302,7 +302,7 @@ export class Index extends React.Component {
           <div
             className={this.state.menuOpen ? styles.left : styles.closedLeft}
           >
-            <div className={styles.left.inner} >
+            <div className="segments-left-wrap" >
               <SegmentsMenu
                 hasActivation={hasActivation}
                 onAdd={this.onAddSegment}

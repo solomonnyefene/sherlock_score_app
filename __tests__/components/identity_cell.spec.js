@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { Identity } from '../../app/javascript/components/new_table/cells/identity';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 
 jest.mock('../../app/javascript/components/avatar', () => 'Avatar');
 jest.mock('../../app/javascript/components/body', () => 'Body');

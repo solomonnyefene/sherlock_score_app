@@ -19,27 +19,34 @@ Array [
   />,
   <div>
     <div>
-      <SegmentsMenu
-        hasActivation={false}
-        onAdd={[Function]}
-        onDelete={[Function]}
-        onSelectSegment={[Function]}
-        scope="users"
-        segments={
-          Array [
-            Object {
-              "id": 1,
-            },
-          ]
-        }
-        selectedSegmentId={1}
-        totalActiveCount={1}
-      />
+      <div
+        className="segments-left-wrap"
+      >
+        <SegmentsMenu
+          hasActivation={false}
+          onAdd={[Function]}
+          onDelete={[Function]}
+          onSelectSegment={[Function]}
+          scope="users"
+          scoreId={1}
+          segments={
+            Array [
+              Object {
+                "id": 1,
+              },
+            ]
+          }
+          selectedSegmentId={1}
+          totalActiveCount={1}
+        />
+      </div>
     </div>
     <div
       className="undefined undefined"
     >
-      <div>
+      <div
+        className="loading-container"
+      >
         <Loading />
       </div>
     </div>

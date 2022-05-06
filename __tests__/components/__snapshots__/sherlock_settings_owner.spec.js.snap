@@ -38,6 +38,10 @@ Array [
           "to": "/sherlock-settings/accounts",
         },
         Object {
+          "label": "Data Types",
+          "to": "/sherlock-settings/data-types",
+        },
+        Object {
           "label": "Owners Trait",
           "to": "/sherlock-settings/owners",
         },
