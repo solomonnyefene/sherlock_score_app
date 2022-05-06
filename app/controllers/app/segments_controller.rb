@@ -52,7 +52,7 @@ module App
           ).first&.symbolize_keys
         end
         @segments = @score.segments.where(default: false)
-                          .account
+                          .where(scope: params[:scope])
                           .order(:order_number)
                           .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
       end
