@@ -55,11 +55,12 @@ exports[`ScorePermissions renders correctly 1`] = `
           >
             <input
               className="cursor-pointer"
-              defaultChecked={true}
+              defaultChecked="no_access"
+              id={1}
               name="test1@email.com"
               onChange={[Function]}
               type="radio"
-              value="no-access"
+              value="no_access"
             />
           </td>
           <td
@@ -67,11 +68,12 @@ exports[`ScorePermissions renders correctly 1`] = `
           >
             <input
               className="cursor-pointer"
-              defaultChecked={false}
+              defaultChecked="no_access"
+              id={1}
               name="test1@email.com"
               onChange={[Function]}
               type="radio"
-              value="view-profile"
+              value="view_profile"
             />
           </td>
           <td
@@ -79,11 +81,12 @@ exports[`ScorePermissions renders correctly 1`] = `
           >
             <input
               className="cursor-pointer"
-              defaultChecked={false}
+              defaultChecked="no_access"
+              id={1}
               name="test1@email.com"
               onChange={[Function]}
               type="radio"
-              value="view-edit-profile"
+              value="view_edit_profile"
             />
           </td>
         </tr>
@@ -100,11 +103,12 @@ exports[`ScorePermissions renders correctly 1`] = `
           >
             <input
               className="cursor-pointer"
-              defaultChecked={false}
+              defaultChecked="no_access"
+              id={2}
               name="test2@email.com"
               onChange={[Function]}
               type="radio"
-              value="no-access"
+              value="no_access"
             />
           </td>
           <td
@@ -112,11 +116,12 @@ exports[`ScorePermissions renders correctly 1`] = `
           >
             <input
               className="cursor-pointer"
-              defaultChecked={false}
+              defaultChecked="no_access"
+              id={2}
               name="test2@email.com"
               onChange={[Function]}
               type="radio"
-              value="view-profile"
+              value="view_profile"
             />
           </td>
           <td
@@ -124,11 +129,12 @@ exports[`ScorePermissions renders correctly 1`] = `
           >
             <input
               className="cursor-pointer"
-              defaultChecked={false}
+              defaultChecked="no_access"
+              id={2}
               name="test2@email.com"
               onChange={[Function]}
               type="radio"
-              value="view-edit-profile"
+              value="view_edit_profile"
             />
           </td>
         </tr>

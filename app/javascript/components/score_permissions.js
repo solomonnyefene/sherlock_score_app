@@ -66,7 +66,7 @@ export const ScorePermissions = ({ users, score, account }) => {
                 role,
                 permission = 'no_access',
               }) => {
-                var score_permisison = score_permissions.find((element) => {
+                var score_permisison =  score_permissions && score_permissions.find((element) => {
                   return element['score_id'] == score.id;
                 });
                 return (
@@ -92,7 +92,7 @@ export const ScorePermissions = ({ users, score, account }) => {
                             value={value}
                             name={email}
                             id={id}
-                            defaultChecked={score_permisison[value]}
+                            defaultChecked={score_permisison? score_permisison[value] : 'no_access'}
                             onChange={handleSelect}
                           />
                         </td>
