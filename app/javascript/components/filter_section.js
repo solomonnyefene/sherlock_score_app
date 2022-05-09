@@ -24,6 +24,13 @@ const getListStyle = (isDraggingOver) => ({
   width: '100%',
 });
 
+const RefineData = (data) => {
+  const _data = data.map((option) => {
+    return { ...option, id: option.id.toString() };
+  });
+  return _data
+}
+
 const FilterSection = ({
   sectionTitle,
   filterOptions,
@@ -39,9 +46,7 @@ const FilterSection = ({
   const [segments, updateSegments] = useState([]);
   const [hoveredSegmentId, setHoveredSegmentId] = useState(null);
   const update = segments.length === 0;
-  const refinedOptions = filterOptions.map((option) => {
-    return { ...option, id: option.id.toString() };
-  });
+  const refinedOptions = RefineData(filterOptions)
 
   useEffect(() => {
     if (update) {
@@ -73,7 +78,7 @@ const FilterSection = ({
         order: items,
         scope: scope === 'accounts' ? 'account' : 'user',
       }).then((response) => {
-        updateSegments(response.segments);
+        updateSegments(RefineData(response.segments));
       });
     }
   };
