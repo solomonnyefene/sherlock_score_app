@@ -1,7 +1,7 @@
 export const NODE_TYPES = [
   {
     key: 'event',
-    label: 'User Event',
+    label: 'User events',
   },
   {
     key: 'account_events',
@@ -9,11 +9,11 @@ export const NODE_TYPES = [
   },
   {
     key: 'property',
-    label: 'User Trait',
+    label: 'User traits',
   },
   {
     key: 'group_trait',
-    label: 'Account trait',
+    label: 'Account traits',
   },
   {
     key: 'score',

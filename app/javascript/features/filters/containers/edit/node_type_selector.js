@@ -78,6 +78,7 @@ class NodeTypeSelector extends Component {
     scope: DEFAULT_SCOPE,
   };
 
+
   onChange = (type) => {
     const { node } = this.props;
     const attributes = ATTRIBUTES[type](this.props) || {};
@@ -98,23 +99,19 @@ class NodeTypeSelector extends Component {
     }
 
     if (scope === 'group' || !traitsStore.traits.group.length) {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'account_events');
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'event');
     }
-  
+    
     if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'signed_up_at');
-    }
-
-    if (scope === 'user') {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'count');
     }
 
     return nodeTypes;
   }
 
   render() {
-    const { node } = this.props;
+    const { node, scope } = this.props;
     const nodeTypes = this._getAllowedNodeTypes();
 
     return (
