@@ -3,7 +3,7 @@ module FilterTree
     attr_reader :trait
 
     validates :trait, presence: true
-    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
+    # validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
