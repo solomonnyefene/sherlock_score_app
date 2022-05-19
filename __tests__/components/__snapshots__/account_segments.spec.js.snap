@@ -1,0 +1,38 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`AccountSegments Segments When totalCount is missing 1`] = `
+<AccountSegments
+  by="name"
+  hasActivation={false}
+  scoreId={1}
+  scoreName="Score"
+  segments={
+    Array [
+      Object {
+        "id": 1,
+      },
+    ]
+  }
+  selectedSegmentId={1}
+  totalActiveCount={1}
+/>
+`;
+
+exports[`AccountSegments Segments renders correctly 1`] = `
+<AccountSegments
+  by="name"
+  hasActivation={false}
+  scoreId={1}
+  scoreName="Score"
+  segments={
+    Array [
+      Object {
+        "id": 1,
+      },
+    ]
+  }
+  selectedSegmentId={1}
+  totalActiveCount={1}
+  totalCount={1}
+/>
+`;
