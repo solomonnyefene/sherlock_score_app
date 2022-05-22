@@ -16,12 +16,13 @@ class HumanizeEventOperandContainer extends Component {
   static defaultProps = {};
 
   render() {
-    const { value} = this.props;
+    const { value, scope} = this.props;
+
     return (
       <HumanizeEventOperand
         event={value.event}
         negate={value.negate}
-        event_type={this.props.type}
+        eventType={scope === 'group'? 'Account event' : this.props.type}
         frequencyOccurrence={value.frequencyOccurrence}
         frequencies={FREQUENCIES}
         frequencyValue={value.frequencyValue}

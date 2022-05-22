@@ -27,6 +27,9 @@ import {
   DEFAULT_TEXT_COMPARISON_STRING
 } from './defaults';
 import { NODE_TYPES } from './node_types';
+import { USER_NODE_TYPES } from './user_node_types';
+import { ACCOUNT_NODE_TYPES } from './account_node_type';
+
 
 const DEFAULT_FILTER = {
   type: 'and',
@@ -59,6 +62,8 @@ export {
   LIST_TYPES,
   NESTED_LIST_TYPES,
   NODE_TYPES,
+  USER_NODE_TYPES,
+  ACCOUNT_NODE_TYPES,
   NUMERIC_COMPARISON_MODES,
   NUMERIC_MODES,
   ONLY_NUMERIC_COMPARISON_MODES,

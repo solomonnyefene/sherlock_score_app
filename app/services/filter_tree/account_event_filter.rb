@@ -16,7 +16,7 @@ module FilterTree
     }, allow_nil: true
     validates :frequency_value, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
     validates :event, presence: true
-    validates :scope, inclusion: { in: %w(user account), message: 'must be "user" or "account"' }
+    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
     
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)

@@ -3,8 +3,9 @@ import PropTypes from 'prop-types';
 import { noop } from 'lodash';
 import Radio from 'components/core/radio';
 
-const RadioList = ({ options, onChange, value }) => {
+const RadioList = ({ options, onChange, value}) => {
   const style = { width: '134px' };
+
   return (
     <ul>
       {options.map(({ key, label }) => (
@@ -13,8 +14,7 @@ const RadioList = ({ options, onChange, value }) => {
             name={name}
             value={key}
             currentValue={value}
-            onChange={onChange}
-          >
+            onChange={onChange}>
             {label}
           </Radio>
         </li>

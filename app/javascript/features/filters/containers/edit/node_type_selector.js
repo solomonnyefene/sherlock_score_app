@@ -8,6 +8,8 @@ import {
   NODE_TYPES,
   SCOPES,
   DEFAULT_SCOPE,
+  USER_NODE_TYPES,
+  ACCOUNT_NODE_TYPES,
 } from 'features/filters/constants/index';
 
 const stores = {
@@ -23,6 +25,7 @@ const ATTRIBUTES = {
   account_events: ({ eventsStore }) => ({
     account_events: eventsStore.events.alphabetize[0].name,
   }),
+
   score: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   score_trend: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
   signed_up_at: ({ scoresStore }) => ({ scoreId: scoresStore.currentScoreId }),
@@ -86,38 +89,23 @@ class NodeTypeSelector extends Component {
     node.update({ type, ...attributes });
   };
 
-  _getAllowedNodeTypes() {
-    const { node, scope, traitsStore, options } = this.props;
-    const traits = traitsStore.traits[scope];
-    const allowedTypes =
-      options.filterTypes || NODE_TYPES.map(({ key }) => key);
-    let nodeTypes = NODE_TYPES.filter(({ key }) => allowedTypes.includes(key));
-
-    if (!traits.length) {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
-
+  _getAllowedNodeTypes(){
+    const { scope} = this.props;
+    if(scope === 'user'){
+      return  USER_NODE_TYPES
     }
-
-    if (scope === 'group' || !traitsStore.traits.group.length) {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'event');
-    }
-    
-    if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'signed_up_at');
-    }
-
-    return nodeTypes;
+    return ACCOUNT_NODE_TYPES
   }
-
+ 
   render() {
-    const { node, scope } = this.props;
+    const { node, scope} = this.props;
     const nodeTypes = this._getAllowedNodeTypes();
 
     return (
       <RadioList
         options={nodeTypes}
         value={node.type}
+        scope={scope}
         onChange={this.onChange}
       />
     );
