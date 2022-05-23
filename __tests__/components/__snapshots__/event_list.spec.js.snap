@@ -1,51 +1,25 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`EventList with 1 event renders the event and weight lists correctly 1`] = `
-Array [
-  <style
-    dangerouslySetInnerHTML={
-      Object {
-        "__html": ".css-1av8qru-EventList{-webkit-flex:1;-ms-flex:1;flex:1;padding:10px 0;-webkit-transition:-webkit-transform 100ms ease-in-out;-webkit-transition:transform 100ms ease-in-out;transition:transform 100ms ease-in-out;}",
-      }
-    }
-    data-emotion-css="1av8qru-EventList"
-  />,
-  <div
-    className="css-1av8qru-EventList"
+<div
+  className="css-1av8qru-EventList"
+>
+  <TextInput
+    className="css-5fneof-EventList"
+    onChange={[Function]}
+    placeholder="Search events"
+  />
+  <ul
+    className="css-1to14ye-EventList"
   >
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-5fneof-EventList{border-radius:2px;border:1px solid #ddd;font-size:14px;margin-bottom:20px;padding:10px;position:relative;top:-1px;-webkit-transition:all 200ms ease-in-out;transition:all 200ms ease-in-out;width:90%;}.css-5fneof-EventList::-webkit-input-placeholder{color:#acacac;}.css-5fneof-EventList::-moz-placeholder{color:#acacac;}.css-5fneof-EventList:-ms-input-placeholder{color:#acacac;}.css-5fneof-EventList::placeholder{color:#acacac;}",
-        }
-      }
-      data-emotion-css="5fneof-EventList"
+    <Event
+      count={1}
+      name="Event Name"
+      onClick={[Function]}
+      weighted={true}
     />
-    <TextInput
-      className="css-5fneof-EventList"
-      onChange={[Function]}
-      placeholder="Search events"
-    />
-    <style
-      dangerouslySetInnerHTML={
-        Object {
-          "__html": ".css-1to14ye-EventList{margin:0;padding:0;}",
-        }
-      }
-      data-emotion-css="1to14ye-EventList"
-    />
-    <ul
-      className="css-1to14ye-EventList"
-    >
-      <Event
-        count={1}
-        name="Event Name"
-        onClick={[Function]}
-        weighted={true}
-      />
-    </ul>
-  </div>,
-]
+  </ul>
+</div>
 `;
 
 exports[`EventList with no events renders the loading state correctly 1`] = `

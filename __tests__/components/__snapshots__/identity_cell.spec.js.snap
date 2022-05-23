@@ -1,158 +1,108 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`IdentityCell renders correctly 1`] = `
-Array [
-  <style
-    dangerouslySetInnerHTML={
-      Object {
-        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
-      }
-    }
-    data-emotion-css="14fprd6-Identity"
-  />,
-  <div
-    className="flex items-center justify-center css-14fprd6-Identity"
+<div
+  className="flex items-center justify-center css-14fprd6-Identity"
+>
+  <a
+    className="flex items-center flex-1 truncate"
+    href="/scores/1/users/1"
+    onClick={[Function]}
   >
-    <a
-      className="flex items-center flex-1 truncate"
-      href="/scores/1/users/1"
-      onClick={[Function]}
+    <Avatar
+      email="derek@sherlockscore.com"
+    />
+    <p
+      className="m-0 text-sm text-gray-600 truncate"
     >
-      <Avatar
-        email="derek@sherlockscore.com"
-      />
-      <p
-        className="m-0 text-sm text-gray-600 truncate"
-      >
-        derek@sherlockscore.com
-      </p>
-    </a>
-  </div>,
-]
+      derek@sherlockscore.com
+    </p>
+  </a>
+</div>
 `;
 
 exports[`IdentityCell with a display name containing the account name renders correctly 1`] = `
-Array [
-  <style
-    dangerouslySetInnerHTML={
-      Object {
-        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
-      }
-    }
-    data-emotion-css="14fprd6-Identity"
-  />,
-  <div
-    className="flex items-center justify-center css-14fprd6-Identity"
+<div
+  className="flex items-center justify-center css-14fprd6-Identity"
+>
+  <a
+    className="flex items-center flex-1 truncate"
+    href="/scores/1/users/1"
+    onClick={[Function]}
   >
-    <a
-      className="flex items-center flex-1 truncate"
-      href="/scores/1/users/1"
-      onClick={[Function]}
+    <Avatar
+      email="derek@sherlockscore.com"
+    />
+    <p
+      className="m-0 text-sm text-gray-600 truncate"
     >
-      <Avatar
-        email="derek@sherlockscore.com"
-      />
-      <p
-        className="m-0 text-sm text-gray-600 truncate"
-      >
-        Display (Account)
-      </p>
-    </a>
-  </div>,
-]
+      Display (Account)
+    </p>
+  </a>
+</div>
 `;
 
 exports[`IdentityCell with a display name renders correctly 1`] = `
-Array [
-  <style
-    dangerouslySetInnerHTML={
-      Object {
-        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
-      }
-    }
-    data-emotion-css="14fprd6-Identity"
-  />,
-  <div
-    className="flex items-center justify-center css-14fprd6-Identity"
+<div
+  className="flex items-center justify-center css-14fprd6-Identity"
+>
+  <a
+    className="flex items-center flex-1 truncate"
+    href="/scores/1/users/1"
+    onClick={[Function]}
   >
-    <a
-      className="flex items-center flex-1 truncate"
-      href="/scores/1/users/1"
-      onClick={[Function]}
+    <Avatar
+      email="derek@sherlockscore.com"
+    />
+    <p
+      className="m-0 text-sm text-gray-600 truncate"
     >
-      <Avatar
-        email="derek@sherlockscore.com"
-      />
-      <p
-        className="m-0 text-sm text-gray-600 truncate"
-      >
-        Display
-      </p>
-    </a>
-  </div>,
-]
+      Display
+    </p>
+  </a>
+</div>
 `;
 
 exports[`IdentityCell with a tracking ID renders correctly 1`] = `
-Array [
-  <style
-    dangerouslySetInnerHTML={
-      Object {
-        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
-      }
-    }
-    data-emotion-css="14fprd6-Identity"
-  />,
-  <div
-    className="flex items-center justify-center css-14fprd6-Identity"
+<div
+  className="flex items-center justify-center css-14fprd6-Identity"
+>
+  <a
+    className="flex items-center flex-1 truncate"
+    href="/scores/1/users/1"
+    onClick={[Function]}
   >
-    <a
-      className="flex items-center flex-1 truncate"
-      href="/scores/1/users/1"
-      onClick={[Function]}
+    <Avatar
+      email={null}
+    />
+    <p
+      className="m-0 text-sm text-gray-600 truncate"
     >
-      <Avatar
-        email={null}
-      />
-      <p
-        className="m-0 text-sm text-gray-600 truncate"
-      >
-        tracking_id
-      </p>
-    </a>
-  </div>,
-]
+      tracking_id
+    </p>
+  </a>
+</div>
 `;
 
 exports[`IdentityCell with none of the name traits renders correctly 1`] = `
-Array [
-  <style
-    dangerouslySetInnerHTML={
-      Object {
-        "__html": ".css-14fprd6-Identity:hover .externalLink{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;}",
-      }
-    }
-    data-emotion-css="14fprd6-Identity"
-  />,
-  <div
-    className="flex items-center justify-center css-14fprd6-Identity"
+<div
+  className="flex items-center justify-center css-14fprd6-Identity"
+>
+  <a
+    className="flex items-center flex-1 truncate"
+    href="/scores/1/users/1"
+    onClick={[Function]}
   >
-    <a
-      className="flex items-center flex-1 truncate"
-      href="/scores/1/users/1"
-      onClick={[Function]}
+    <Avatar
+      email={null}
+    />
+    <p
+      className="m-0 text-sm text-gray-600 truncate"
     >
-      <Avatar
-        email={null}
-      />
-      <p
-        className="m-0 text-sm text-gray-600 truncate"
-      >
-        <em>
-          No email trait
-        </em>
-      </p>
-    </a>
-  </div>,
-]
+      <em>
+        No email trait
+      </em>
+    </p>
+  </a>
+</div>
 `;

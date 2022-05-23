@@ -92,14 +92,6 @@ Array [
             <div
               className="w-4/5 h-3 mb-2 bg-gray-200 rounded"
             />
-            <style
-              dangerouslySetInnerHTML={
-                Object {
-                  "__html": ".css-1k70ese-EmailModule > div{margin:.5rem 0px;}.css-1k70ese-EmailModule > div,.css-1k70ese-EmailModule ul,.css-1k70ese-EmailModule ol{font-size:16px;line-height:1.4rem;}.css-1k70ese-EmailModule ul,.css-1k70ese-EmailModule ol{padding-left:20px;}",
-                }
-              }
-              data-emotion-css="1k70ese-EmailModule"
-            />
             <div
               className="pl-2 my-4 css-1k70ese-EmailModule"
               dangerouslySetInnerHTML={
