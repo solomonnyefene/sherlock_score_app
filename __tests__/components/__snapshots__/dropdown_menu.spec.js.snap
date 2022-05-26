@@ -1,15 +1,33 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Dropdown renders correctly 1`] = `
-<div
-  className="css-u5vvcv-Wrapper"
-  onClick={[Function]}
->
-  Example label
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-u5vvcv-Wrapper{position:relative;}",
+      }
+    }
+    data-emotion-css="u5vvcv-Wrapper"
+  />,
   <div
-    className="css-162f5ld-DropDownMenu"
+    className="css-u5vvcv-Wrapper"
+    onClick={[Function]}
   >
-    Example content.
-  </div>
-</div>
+    Example label
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-162f5ld-DropDownMenu{background:#fff;border:1px solid #dcdcdc;border-radius:5px;box-shadow:0 0 20px rgba(0,0,0,.1);display:none;min-width:300px;overflow:hidden;padding:15px;position:absolute;right:-20px;-webkit-text-decoration:none;text-decoration:none;text-overflow:ellipsis;top:150%;z-index:999;}",
+        }
+      }
+      data-emotion-css="162f5ld-DropDownMenu"
+    />
+    <div
+      className="css-162f5ld-DropDownMenu"
+    >
+      Example content.
+    </div>
+  </div>,
+]
 `;

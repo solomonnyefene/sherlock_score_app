@@ -13,7 +13,7 @@ const HumanizeEventOperand = props => {
   const {
     event,
     negate,
-    eventType,
+    event_type,
     frequencyOccurrence,
     frequencies,
     frequencyValue,
@@ -27,7 +27,7 @@ const HumanizeEventOperand = props => {
   return (
     <span className={styles.summary}>
       <span className={styles.type}>
-        {eventType}
+        {event_type === 'account_events'? 'ACCOUNT EVENT' : 'EVENT'}
       </span>
       {negate ? NOT : DID}
       <span className={styles.value}>{event}</span> {frequency} {value} {suffix}

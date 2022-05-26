@@ -3,9 +3,7 @@ import QueryString from 'query-string';
 import React from 'react';
 import find from 'lodash/find';
 import get from 'lodash/get';
-// import { injectStores } from 'lib/stores';
-import { injectStores } from './../../../../lib/stores';
-
+import { injectStores } from 'lib/stores';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
 

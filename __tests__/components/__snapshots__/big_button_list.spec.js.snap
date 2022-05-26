@@ -1,9 +1,0 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
-
-exports[`BigButton renders correctly 1`] = `
-<BigButtonList
-  description="This is a description"
-  index={1}
-  title="Example"
-/>
-`;

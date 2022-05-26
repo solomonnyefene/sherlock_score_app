@@ -32,12 +32,11 @@ class EventEditorContainer extends Component {
     orderBy(items, (event) => event.name.toLowerCase(), 'asc');
 
   render() {
-    const { filter , scope} = this.props;
+    const { filter } = this.props;
     const curriedUpdate = curry(this._handleUpdate);
 
     return (
       <EventEditor
-        scope={scope}
         frequencies={FREQUENCIES}
         event={filter.event}
         negate={filter.negate}

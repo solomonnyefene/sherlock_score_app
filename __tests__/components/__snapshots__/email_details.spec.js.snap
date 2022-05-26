@@ -94,6 +94,14 @@ Array [
         }
       />
     </div>
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-1h2zqka-Details{-webkit-flex:3;-ms-flex:3;flex:3;}",
+        }
+      }
+      data-emotion-css="1h2zqka-Details"
+    />
     <div
       className="css-1h2zqka-Details"
     >
@@ -350,6 +358,14 @@ Array [
         }
       />
     </div>
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-1h2zqka-Details{-webkit-flex:3;-ms-flex:3;flex:3;}",
+        }
+      }
+      data-emotion-css="1h2zqka-Details"
+    />
     <div
       className="css-1h2zqka-Details"
     >

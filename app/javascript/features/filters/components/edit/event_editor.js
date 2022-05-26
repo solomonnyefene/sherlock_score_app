@@ -57,7 +57,7 @@ const EventEditor = (props) => {
       <div className={styles.field}>
          <Select
           options={events}
-          value={event? value : events[0]}
+          value={value}
           onChange={onChangeEvent}
         />
       </div>

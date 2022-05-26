@@ -2,6 +2,14 @@
 
 exports[`PlanUpgradeList with no plans renders the empty state correctly 1`] = `
 Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-pl3vl1-Header{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:1rem;}",
+      }
+    }
+    data-emotion-css="pl3vl1-Header"
+  />,
   <div
     className="css-pl3vl1-Header"
   >
@@ -34,6 +42,14 @@ Array [
       type="toggle"
     />
   </div>,
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1cnzlj9-Plans{-webkit-align-items:start;-webkit-box-align:start;-ms-flex-align:start;align-items:start;display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));padding-top:1rem;}",
+      }
+    }
+    data-emotion-css="1cnzlj9-Plans"
+  />,
   <div
     className="css-1cnzlj9-Plans"
   />,
@@ -42,6 +58,14 @@ Array [
 
 exports[`PlanUpgradeList with plans renders the plans correctly 1`] = `
 Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-pl3vl1-Header{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:1rem;}",
+      }
+    }
+    data-emotion-css="pl3vl1-Header"
+  />,
   <div
     className="css-pl3vl1-Header"
   >
@@ -74,23 +98,63 @@ Array [
       type="toggle"
     />
   </div>,
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-1cnzlj9-Plans{-webkit-align-items:start;-webkit-box-align:start;-ms-flex-align:start;align-items:start;display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));padding-top:1rem;}",
+      }
+    }
+    data-emotion-css="1cnzlj9-Plans"
+  />,
   <div
     className="css-1cnzlj9-Plans"
   >
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-tu9vnz-PlanContainer{border:1px solid #ddd;border-top:10px solid #043a93;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;}",
+        }
+      }
+      data-emotion-css="tu9vnz-PlanContainer"
+    />
     <div
       className="css-tu9vnz-PlanContainer"
       color="#043a93"
     >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1e2whcp-PlanHeader{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;border-bottom:1px solid #ddd;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-basis:17rem;-ms-flex-preferred-size:17rem;flex-basis:17rem;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;margin-bottom:1rem;padding:0 0.7rem 1rem;}",
+          }
+        }
+        data-emotion-css="1e2whcp-PlanHeader"
+      />
       <div
         className="css-1e2whcp-PlanHeader"
       >
         <Subheading>
           Basic
         </Subheading>
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-1guz3cd-Pricing{font-size:36px;font-weight:normal;margin-bottom:1rem;}",
+            }
+          }
+          data-emotion-css="1guz3cd-Pricing"
+        />
         <Title
           className="css-1guz3cd-Pricing"
         >
           $199
+          <style
+            dangerouslySetInnerHTML={
+              Object {
+                "__html": ".css-nqzv3m-Plan{font-size:1rem;}",
+              }
+            }
+            data-emotion-css="nqzv3m-Plan"
+          />
           <small
             className="css-nqzv3m-Plan"
           >
@@ -102,6 +166,14 @@ Array [
         >
           This plan
         </Body>
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-klb48g-Plan{margin-top:auto;}",
+            }
+          }
+          data-emotion-css="klb48g-Plan"
+        />
         <Button
           className="css-klb48g-Plan"
           onClick={[Function]}
@@ -110,6 +182,14 @@ Array [
           Upgrade
         </Button>
       </div>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-8pul1z-FeatureHeader{color:#acacac;}",
+          }
+        }
+        data-emotion-css="8pul1z-FeatureHeader"
+      />
       <Body
         center={true}
         className="css-8pul1z-FeatureHeader"
@@ -117,9 +197,25 @@ Array [
       >
         FEATURING
       </Body>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-zc57xu-FeaturesList{list-style:none;margin:0;padding:0;text-align:center;}",
+          }
+        }
+        data-emotion-css="zc57xu-FeaturesList"
+      />
       <ul
         className="css-zc57xu-FeaturesList"
       >
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-185tce3-Feature{border-top:1px solid #ddd;padding:20px 0px;margin:0 30px;}.css-185tce3-Feature:first-of-type{font-weight:bold;}",
+            }
+          }
+          data-emotion-css="185tce3-Feature"
+        />
         <li
           className="css-185tce3-Feature"
         >
@@ -127,6 +223,14 @@ Array [
         </li>
       </ul>
     </div>
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-1o4rajg-PlanContainer{border:1px solid #ddd;border-top:10px solid #b12f17;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;}",
+        }
+      }
+      data-emotion-css="1o4rajg-PlanContainer"
+    />
     <div
       className="css-1o4rajg-PlanContainer"
       color="#b12f17"
@@ -177,6 +281,14 @@ Array [
         </li>
       </ul>
     </div>
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-on4ho5-PlanContainer{border:1px solid #ddd;border-top:10px solid #1c1b16;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;}",
+        }
+      }
+      data-emotion-css="on4ho5-PlanContainer"
+    />
     <div
       className="css-on4ho5-PlanContainer"
       color="#1c1b16"

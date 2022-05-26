@@ -1,25 +1,45 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Avatar renders correctly 1`] = `
-<Gravatar
-  className="css-178hlh4-Avatar"
-  default="https://logo.clearbit.com/sherlockscore.com"
-  email="derek@sherlockscore.com"
-  height={35}
-  onError={[Function]}
-  size={35}
-  width={35}
-/>
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-178hlh4-Avatar{border-radius:100%;margin-right:1rem;}",
+      }
+    }
+    data-emotion-css="178hlh4-Avatar"
+  />,
+  <Gravatar
+    className="css-178hlh4-Avatar"
+    default="https://logo.clearbit.com/sherlockscore.com"
+    email="derek@sherlockscore.com"
+    height={35}
+    onError={[Function]}
+    size={35}
+    width={35}
+  />,
+]
 `;
 
 exports[`Avatar without an email renders correctly 1`] = `
-<Gravatar
-  className="css-178hlh4-Avatar"
-  default="https://cdn.sherlockscore.com/images/yello_circle_bug.png"
-  email={null}
-  height={35}
-  onError={[Function]}
-  size={35}
-  width={35}
-/>
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-178hlh4-Avatar{border-radius:100%;margin-right:1rem;}",
+      }
+    }
+    data-emotion-css="178hlh4-Avatar"
+  />,
+  <Gravatar
+    className="css-178hlh4-Avatar"
+    default="https://cdn.sherlockscore.com/images/yello_circle_bug.png"
+    email={null}
+    height={35}
+    onError={[Function]}
+    size={35}
+    width={35}
+  />,
+]
 `;

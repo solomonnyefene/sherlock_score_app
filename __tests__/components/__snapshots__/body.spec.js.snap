@@ -1,9 +1,19 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Body renders correctly 1`] = `
-<p
-  className="css-xqfyms-Body"
->
-  Example
-</p>
+Array [
+  <style
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": ".css-xqfyms-Body{font-size:16px;font-weight:normal;line-height:1.2;margin:0;-webkit-text-decoration:none;text-decoration:none;}",
+      }
+    }
+    data-emotion-css="xqfyms-Body"
+  />,
+  <p
+    className="css-xqfyms-Body"
+  >
+    Example
+  </p>,
+]
 `;

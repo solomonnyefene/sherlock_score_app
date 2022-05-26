@@ -6,7 +6,7 @@
   display: inline-block;
   cursor: pointer;
   user-select: none;
-  min-width: 400px;
+  width: 200px;
 
   .value {
     display: flex;
@@ -40,6 +40,7 @@
   .dropdown {
     position: absolute;
     bottom: -5px;
+    left: -9999px;
     background: #fff;
     padding: 0 20px;
     border: 1px solid #dcdcdc;
@@ -50,16 +51,17 @@
     transform: translate(0, 100%);
     transform: translate(0, calc(100% + 20px)) scale(.9);
     z-index: $selectDropdown;
-    min-width: 400px;
+    width: 200px;
     text-overflow: ellipsis;
     text-decoration: none;
+    overflow: hidden;
 
     &.active {
       left: -42px;
       opacity: 1;
       transform: translate(0, 100%) scale(1);
       z-index: $activeSelectDropdown;
-      max-height: 400px;
+      max-height: 300px;
       overflow-y: scroll;
     }
 

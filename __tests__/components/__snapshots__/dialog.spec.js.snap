@@ -3,21 +3,61 @@
 exports[`Dialog renders correctly 1`] = `
 <BaseModal>
   <div>
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-y1y9qe-BackScreen{background:rgba(0,0,0,0.5);bottom:0;left:0;padding-bottom:30px;position:fixed;right:0;top:0;z-index:999;}",
+        }
+      }
+      data-emotion-css="y1y9qe-BackScreen"
+    />
     <div
       className="css-y1y9qe-BackScreen"
       onClick={[MockFunction]}
     />
+    <style
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": ".css-1of6iga-Modal{background-color:white;border:1px solid #dddddd;border-radius:4px;display:block;left:50%;margin:0 auto;margin-top:30px;max-height:600px;overflow:auto;padding:50px;position:fixed;top:40%;-webkit-transform:translate(-50%,-50%);-ms-transform:translate(-50%,-50%);transform:translate(-50%,-50%);width:600px;z-index:1000;}",
+        }
+      }
+      data-emotion-css="1of6iga-Modal"
+    />
     <div
       className="css-1of6iga-Modal"
     >
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-1kadehg-Content{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-direction:column;-ms-flex-direction:column;flex-direction:column;}",
+          }
+        }
+        data-emotion-css="1kadehg-Content"
+      />
       <div
         className="css-1kadehg-Content"
       >
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-1w24xil-Title{color:black;font-size:23px;margin-bottom:20px;}",
+            }
+          }
+          data-emotion-css="1w24xil-Title"
+        />
         <h1
           className="css-1w24xil-Title"
         >
           Remove member from team
         </h1>
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-11059q6-Question{line-height:1.5;text-align:center;}",
+            }
+          }
+          data-emotion-css="11059q6-Question"
+        />
         <p
           className="css-11059q6-Question"
         >
@@ -28,9 +68,25 @@ exports[`Dialog renders correctly 1`] = `
           This action cannot be undone.
         </p>
       </div>
+      <style
+        dangerouslySetInnerHTML={
+          Object {
+            "__html": ".css-ccxyto-ButtonContainer{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;-ms-flex-pack:center;justify-content:center;margin-top:20px;}",
+          }
+        }
+        data-emotion-css="ccxyto-ButtonContainer"
+      />
       <div
         className="css-ccxyto-ButtonContainer"
       >
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-ghqcqb-ConfirmDialog{margin-right:20px;}",
+            }
+          }
+          data-emotion-css="ghqcqb-ConfirmDialog"
+        />
         <Button
           className="css-ghqcqb-ConfirmDialog"
           onClick={[MockFunction]}
@@ -38,6 +94,14 @@ exports[`Dialog renders correctly 1`] = `
         >
           Remove from team
         </Button>
+        <style
+          dangerouslySetInnerHTML={
+            Object {
+              "__html": ".css-hiv08p-ConfirmDialog{color:black;}",
+            }
+          }
+          data-emotion-css="hiv08p-ConfirmDialog"
+        />
         <Button
           className="css-hiv08p-ConfirmDialog"
           onClick={[MockFunction]}

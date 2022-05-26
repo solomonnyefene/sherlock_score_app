@@ -9,11 +9,11 @@ export const NODE_TYPES = [
   },
   {
     key: 'property',
-    label: 'User traits',
+    label: 'Trait',
   },
   {
     key: 'group_trait',
-    label: 'Trait',
+    label: 'Account trait',
   },
   {
     key: 'score',
