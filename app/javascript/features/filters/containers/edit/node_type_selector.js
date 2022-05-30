@@ -32,7 +32,7 @@ const ATTRIBUTES = {
     scoreId: scoresStore.currentScoreId,
   }),
   frequency: ({ scoresStore }) => ({
-    scoreId: scoresStore.currentScoreId
+    scoreId: scoresStore.currentScoreId,
   }),
   property: ({ traitsStore, scope }) => {
     const traits = traitsStore.traits.alphabetize.filter(
@@ -94,14 +94,13 @@ class NodeTypeSelector extends Component {
 
     if (!traits.length) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
-
     }
 
     if (scope === 'group' || !traitsStore.traits.group.length) {
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
-      nodeTypes = nodeTypes.filter(({ key }) => key !== 'account_events');
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
+      nodeTypes = nodeTypes.filter(({ key }) => key !== 'event');
     }
-  
+
     if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'signed_up_at');
     }

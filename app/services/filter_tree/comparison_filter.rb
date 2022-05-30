@@ -96,10 +96,9 @@ module FilterTree
 
     def comparison_sql
       return unless comparison_mode
-
       mode = comparison_mode.to_sym
-
       if OPERATORS.key?(mode)
+        put mode
         @args << comparison_string
         "#{OPERATORS[mode]} #{placeholder}"
       elsif LIKE_VALUES.key?(mode)

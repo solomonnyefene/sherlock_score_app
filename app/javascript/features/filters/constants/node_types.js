@@ -1,7 +1,7 @@
 export const NODE_TYPES = [
   {
     key: 'event',
-    label: 'User Events',
+    label: 'User events',
   },
   {
     key: 'account_events',

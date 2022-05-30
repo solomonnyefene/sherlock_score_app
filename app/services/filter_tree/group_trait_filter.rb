@@ -3,7 +3,7 @@ module FilterTree
     attr_reader :trait
 
     validates :trait, presence: true
-    validates :scope, inclusion: { in: %w(user), message: 'must be "user"' }
+    validates :scope, inclusion: { in: %w(user account), message: 'must be "user" or "account"' }
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -21,26 +21,31 @@ module FilterTree
     def build_query
       query = ::Query::Traits.new(
         scope: :group,
-        name: trait,
+        name: trait, 
         include: { group_id: true, value: true }
       )
-
       @args = query.args
-
+      comp_sql = comparison_sql
       matching_users = %(
         SELECT user_id
         FROM user_groups
         WHERE group_id IN (
           SELECT group_id
           FROM (#{query.sql}) trait_list
-          WHERE #{coerce('value')} #{comparison_sql || 'IS NOT NULL'}
+          WHERE #{coerce('value')} #{comp_sql || 'IS NOT NULL'}
         )
       )
 
+      matching_groups = %(
+          SELECT group_id
+          FROM (#{query.sql}) trait_list
+          WHERE #{coerce('value')} #{comp_sql || 'IS NOT NULL'} 
+      )
+
       if negate
-        "SELECT id AS user_id FROM users WHERE id NOT IN (#{matching_users})"
+        "SELECT id AS user_id FROM users WHERE id NOT IN (#{scope == 'user' ? matching_users : matching_groups})"
       else
-        matching_users
+         scope == 'user' ? matching_users : matching_groups
       end
     end
   end
