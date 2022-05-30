@@ -1,5 +1,6 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { render, fireEvent } from '@testing-library/react'; 
 import { ScorePermissions } from '../../app/javascript/components/score_permissions';
 
 jest.mock('../../app/javascript/api', () => ({ get: () => {} }));
@@ -34,3 +35,14 @@ describe('ScorePermissions', () => {
     expect(component).toMatchSnapshot();
   });
 });
+
+describe('ScorePermissions', () => {
+  it('renders correctly', () => {
+    const component = renderer
+      .create(<ScorePermissions {...defaultProps} />)
+      .toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});
+
+

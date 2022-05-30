@@ -52,7 +52,6 @@ const componentFor = badge => {
       return null;
   }
 };
-
 const handleClick = ({ badge, onSelect }) => e => {
   let badgeName;
   if (badge && badge === 'coming-soon') {
@@ -70,13 +69,14 @@ export default ({ badge, description, icon, onSelect, selected, title }) => (
   <div css={{ position: 'relative' }}>
     {componentFor(badge)}
     <a
-      className={classnames(styles.container, {
+       data-testid="id"
+       className={classnames(styles.container, {
         [styles.selected]: selected,
         [styles.disabled]: badge && badge === 'coming-soon'
       })}
       onClick={handleClick({ badge, onSelect })}
     >
-      {icon && <div className={styles.icon}>{icon}</div>}
+      {icon && <div data-testid="icon-wrap" className={styles.icon}>{icon}</div>}
       <Body css={{ color: theme.colors.darkText }}>{title}</Body>
       {description && (
         <Body css={{ color: theme.colors.lightText, fontSize: 14 }}>

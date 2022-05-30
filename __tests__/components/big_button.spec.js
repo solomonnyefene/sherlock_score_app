@@ -1,6 +1,7 @@
 import BigButton from '../../app/javascript/components/big_button';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { render, fireEvent } from '@testing-library/react'; 
 
 jest.mock('../../app/javascript/components/body', () => 'Body');
 jest.mock('../../app/javascript/components/big_button.module.scss', () => ({}));
@@ -36,4 +37,18 @@ describe('BigButton', () => {
       expect(component).toMatchSnapshot();
     });
   });
+
+  test("should call handleClick ", () => {
+     const handleClickSpy= jest.fn();
+     const onSelectSpy = jest.fn();
+     const { getByTestId } = render(
+         <BigButton 
+            onSelect={onSelectSpy}
+            handleClick={handleClickSpy('premium')} 
+        />
+       );
+     fireEvent.click(getByTestId('id'));
+     expect(handleClickSpy).toHaveBeenCalled();
+  });
+  
 });

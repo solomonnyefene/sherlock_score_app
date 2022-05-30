@@ -1,6 +1,8 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { EmailModule } from '../../app/javascript/components/email_module';
+import { render, fireEvent } from '@testing-library/react'; 
+
 
 jest.mock('../../app/javascript/api', () => 'api');
 jest.mock(
@@ -41,3 +43,23 @@ describe('EmailModule', () => {
     expect(component).toMatchSnapshot();
   });
 });
+
+describe('EmailModule', () => {
+  it('Has empty intro', () => {
+    const component = renderer
+      .create(<EmailModule {...defaultProps} intro={[]}/>)
+      .toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});
+describe('EmailModule', () => {
+  it('Has empty steps', () => {
+    const component = renderer
+      .create(<EmailModule {...defaultProps} steps={[]}/>)
+      .toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});
+
+
+

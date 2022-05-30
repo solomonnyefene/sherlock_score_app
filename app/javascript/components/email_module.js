@@ -61,7 +61,6 @@ export const EmailModule = ({
 }) => {
   const [intro, setIntro] = React.useState(initialIntro);
   const [steps, setSteps] = React.useState(initialSteps);
-
   const handleSave = () => save(getPayload(steps, intro));
   const updateStep = (id) => ({ active, description }) => {
     const newSteps = new Map(steps);
@@ -69,11 +68,9 @@ export const EmailModule = ({
     newSteps.set(id, { ...step, active, description });
     setSteps(newSteps);
   };
-
   React.useEffect(() => {
     onUpdatePreview(getPayload(steps, intro));
   }, [onUpdatePreview, steps, intro]);
-
   return (
     <>
       <EmailSettingsHeader />
@@ -88,7 +85,7 @@ export const EmailModule = ({
               title="Dynamic email modules"
               titleLink="/emails/settings/modules"
             />
-            <Button onClick={handleSave} variant="primary">
+            <Button data-testid="save-button" onClick={handleSave} variant="primary">
               Save changes
             </Button>
           </div>
@@ -177,14 +174,12 @@ export const EmailModule = ({
     </>
   );
 };
-
 const WithData = ({ id, scoresStore }) => {
   const notification = Notification.useNotification();
   const { data, status } = useQuery(
     ['activations', { id, scope: 'account' }],
     (_key, { scope }) => api.get(`/app/scores/${id}/activations/${scope}`)
   );
-
   const [updateActivation] = useMutation(
     (activation) => api.put(`/app/activations/${data?.id}`, activation),
     {
@@ -194,7 +189,6 @@ const WithData = ({ id, scoresStore }) => {
       },
     }
   );
-
   const [updatePreview, { data: preview }] = useMutation((activation) =>
     api.post(`/app/activations/${data?.id}/preview`, activation)
   );
