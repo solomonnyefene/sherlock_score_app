@@ -19,7 +19,7 @@ module App
               name: true,
               weighted: true
             },
-            limit: 100,
+            limit: params[:q].present? ?  100 : nil,
             matches: params[:q],
             order_by: 'count',
             desc: true,
