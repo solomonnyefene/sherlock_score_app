@@ -4,13 +4,14 @@ export const NODE_TYPES = [
     label: 'User events',
   },
   {
-    key: 'account_events',
-    label: 'Account events',
-  },
-  {
     key: 'property',
     label: 'User traits',
   },
+  {
+    key: 'account_events',
+    label: 'Account events',
+  },
+ 
   {
     key: 'group_trait',
     label: 'Account traits',
