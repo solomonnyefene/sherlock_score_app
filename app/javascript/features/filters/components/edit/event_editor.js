@@ -20,8 +20,7 @@ const stores = {
 };
 
 const alphabetize = (items) =>
-orderBy(items, (event) => event.name.toLowerCase(), 'asc');
-
+  orderBy(items, (event) => event.name.toLowerCase(), 'asc');
 
 const EventEditor = (props) => {
   const {
@@ -36,14 +35,19 @@ const EventEditor = (props) => {
     negate,
     onChangeNegate,
   } = props;
-  const value = { label: event, value: event };
+
   const frequency = find(frequencies, { value: frequencyOccurrence });
   const negateValue = find(NEGATES, { value: negate });
   const { eventsStore } = props;
-  const events = alphabetize(eventsStore.events.items).map((event) => ({
+  var alphabetized_events = alphabetize(eventsStore.events.items);
+  const value = {
+    label: event || alphabetized_events[0].name,
+    value: event || alphabetized_events[0].name,
+  };
+  const events = alphabetized_events.map((event) => ({
     value: event.name,
     label: event.name,
-  }))
+  }));
 
   return (
     <div>
@@ -55,11 +59,7 @@ const EventEditor = (props) => {
         />
       </div>
       <div className={styles.field}>
-         <Select
-          options={events}
-          value={value}
-          onChange={onChangeEvent}
-        />
+        <Select options={events} value={value} onChange={onChangeEvent} />
       </div>
       <div className={styles.field}>
         <Select
@@ -111,4 +111,3 @@ EventEditor.defaultProps = {
 };
 
 export default observer(injectStores(stores)(EventEditor));
-

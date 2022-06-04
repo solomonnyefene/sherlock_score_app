@@ -99,6 +99,12 @@ class NodeTypeSelector extends Component {
     if (scope === 'group' || !traitsStore.traits.group.length) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'account_events');
+      nodeTypes = Object.entries(nodeTypes).map(([k, v]) => {
+        v.label = ['property', 'event'].includes(v.key)
+          ? v.label.replace('User', 'Account')
+          : v.label;
+        return v;
+      });
     }
 
     if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {
