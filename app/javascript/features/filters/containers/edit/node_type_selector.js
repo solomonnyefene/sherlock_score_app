@@ -86,12 +86,12 @@ class NodeTypeSelector extends Component {
   };
 
   _getAllowedNodeTypes() {
-    NODE_TYPES = JSON.parse(JSON.stringify(NODE_TYPES)); // Making a deep copy of NODETYPES
+    let _NODE_TYPES = JSON.parse(JSON.stringify(NODE_TYPES)); // Making a deep copy of NODETYPES
     const { node, scope, traitsStore, options } = this.props;
     const traits = traitsStore.traits[scope];
     const allowedTypes =
-      options.filterTypes || NODE_TYPES.map(({ key }) => key);
-    let nodeTypes = NODE_TYPES.filter(({ key }) => allowedTypes.includes(key));
+      options.filterTypes || _NODE_TYPES.map(({ key }) => key);
+    let nodeTypes = _NODE_TYPES.filter(({ key }) => allowedTypes.includes(key));
 
     if (!traits.length) {
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'property');
