@@ -44,12 +44,16 @@ as well as a link to its edit page.
 
       <dd class="attribute-data attribute-data--<%=attribute.html_class%>"
           ><%= render_field attribute, page: page %></dd>
-    <% end %>
+
+       <% end %>
+       </dd>
   </dl>
-      <button style="margin-left: 280px">
-          <%= link_to 'Reporting database', reporting_db_admin_product_path, :style=>'color: #fff; text-decoration: none; margin-left:' %>
 
-      </button>
+  
+ <button style="margin-left: 280px">
+   <%= link_to 'Reporting database',  reporting_db_admin_product_path, {:style=>'color:#FFFFFF; text-decoration: none !important;
+', :class => "css_class"} %>
 
+</button>
 
 </section>
