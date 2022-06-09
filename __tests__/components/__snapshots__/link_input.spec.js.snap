@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Avatar without an email renders correctly 1`] = `
+<div
+  className="css-lkfr4o-Container"
+>
+  <input
+    className="css-1i6tpmu-Input"
+    data-testid="link-input"
+    onChange={[Function]}
+    value={null}
+  />
+  <ButtonWithIcon
+    className="css-diw8d6-LinkInput"
+    data-testid="link-btn"
+    disabled={true}
+    onClick={[Function]}
+    text="Apply"
+    variant="gray"
+  />
+</div>
+`;

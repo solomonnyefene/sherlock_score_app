@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Title renders correctly 1`] = `
+<Button
+  disabled={false}
+  icon="play-circle"
+  iconColor="#fff"
+  text="Set Live"
+  variant="second"
+/>
+`;

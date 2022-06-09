@@ -10,7 +10,7 @@ const Card = ({ active = false, description, onContentChange, title }) => {
   return (
     <div className="flex flex-col justify-between border border-gray-400 border-solid shadow-md">
       <div className="flex items-center justify-start p-6">
-        <Toggle checked={active} onChange={handleToggle} />
+        <Toggle data-testid="toggle-element"  checked={active} onChange={handleToggle} />
         <div className="ml-4">{title}</div>
       </div>
       {active && (
@@ -20,6 +20,7 @@ const Card = ({ active = false, description, onContentChange, title }) => {
           </p>
           <TextEditor
             className="h-20"
+            data-testid='onchange'
             content={description}
             height="100px"
             noTitle

@@ -33,6 +33,7 @@ exports[`Dialog renders correctly 1`] = `
       >
         <Button
           className="css-ghqcqb-ConfirmDialog"
+          data-testid="click-btn"
           onClick={[MockFunction]}
           variant="danger"
         >
@@ -40,6 +41,7 @@ exports[`Dialog renders correctly 1`] = `
         </Button>
         <Button
           className="css-hiv08p-ConfirmDialog"
+          data-testid="close-btn"
           onClick={[MockFunction]}
           variant="outline"
         >

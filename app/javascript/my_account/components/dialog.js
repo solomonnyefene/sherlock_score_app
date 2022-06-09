@@ -19,6 +19,7 @@ const ConfirmDialog = ({ email, onClose, onConfirm }) => {
           </Content>
           <ButtonContainer>
             <Button
+              data-testid="click-btn"
               variant="danger"
               onClick={onConfirm}
               css={{ marginRight: 20 }}
@@ -26,6 +27,7 @@ const ConfirmDialog = ({ email, onClose, onConfirm }) => {
               Remove from team
             </Button>
             <Button
+              data-testid="close-btn"
               variant="outline"
               onClick={onClose}
               css={{ color: 'black' }}

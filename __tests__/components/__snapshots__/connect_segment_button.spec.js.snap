@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Dropdown renders correctly 1`] = `
+<div
+  className="segment-enable-button"
+  data-integration="sherlock"
+  data-redirect-url="undefined/connect-segment-success"
+  data-settings="{}"
+  data-size="large"
+/>
+`;

@@ -180,6 +180,7 @@ export class Index extends React.Component {
 
     return (
       <Edit
+        data-testid="on-save-btn"
         id={`${selectedSegmentId}`}
         nameSegment={nameSegment}
         onCancel={this.onCancelCreateSegment}

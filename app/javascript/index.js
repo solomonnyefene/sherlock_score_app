@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/browser';
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
+
 import { ReactQueryConfigProvider } from 'react-query';
 
 import App from 'start_up/App';
