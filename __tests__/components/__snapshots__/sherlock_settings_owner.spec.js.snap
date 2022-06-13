@@ -1,0 +1,142 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SherlockSettingsOwner renders correctly 1`] = `
+Array [
+  <div
+    background="#13CB88"
+    className="css-1tvzf05-Container"
+    display="none"
+  >
+    <div
+      className="flex items-center justify-between w-full"
+    >
+      <strong>
+        Brilliant! Your settings have been saved.
+      </strong>
+      <div
+        onClick={[Function]}
+      >
+        <Icon
+          className="cursor-pointer text-xl"
+        />
+      </div>
+    </div>
+  </div>,
+  <PageHeader
+    links={
+      Array [
+        Object {
+          "label": "Accounts Trait",
+          "to": "/sherlock-settings/accounts",
+        },
+        Object {
+          "label": "Data Types",
+          "to": "/sherlock-settings/data-types",
+        },
+        Object {
+          "label": "Owners Trait",
+          "to": "/sherlock-settings/owners",
+        },
+      ]
+    }
+    showNavigation={true}
+    title={
+      <PageTitle
+        value="Sherlock settings"
+      />
+    }
+  />,
+  <div
+    className="bg-white border border-solid border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md"
+  >
+    <h1
+      className="font-bold my-4 text-xl text-gray-900"
+    >
+      Select traits for owner name and email
+    </h1>
+    <p>
+      Setting up owner traits allows you to segment accounts and users by their owner.
+    </p>
+    <div
+      className="grid grid-cols-2 col-gap-4 my-4"
+    >
+      <div
+        className="w-64"
+      >
+        <label
+          className="block text-center font-semibold"
+        >
+          Owner Name Trait
+        </label>
+        <Select
+          className="w-full my-4"
+          onChange={[Function]}
+          options={
+            Array [
+              Object {
+                "key": "trait_1",
+                "label": "trait_1",
+              },
+              Object {
+                "key": "trait_2",
+                "label": "trait_2",
+              },
+              Object {
+                "key": "trait_3",
+                "label": "trait_3",
+              },
+            ]
+          }
+          value={
+            Object {
+              "label": undefined,
+              "value": undefined,
+            }
+          }
+        />
+      </div>
+      <div
+        className="w-64"
+      >
+        <label
+          className="block text-center font-semibold"
+        >
+          Owner Email Trait
+        </label>
+        <Select
+          className="w-full my-4"
+          onChange={[Function]}
+          options={
+            Array [
+              Object {
+                "key": "trait_1",
+                "label": "trait_1",
+              },
+              Object {
+                "key": "trait_2",
+                "label": "trait_2",
+              },
+              Object {
+                "key": "trait_3",
+                "label": "trait_3",
+              },
+            ]
+          }
+          value={
+            Object {
+              "label": undefined,
+              "value": undefined,
+            }
+          }
+        />
+      </div>
+    </div>
+    <Button
+      onClick={[Function]}
+      variant="primary"
+    >
+      Save changes
+    </Button>
+  </div>,
+]
+`;

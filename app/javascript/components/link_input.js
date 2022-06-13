@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 
-// import { css } from 'components/styling';
-import { css } from './styling'
-// import Button from '../../../acomponents/button_with_icon';
-import Button from  './button_with_icon'
-
-
+import { css } from 'components/styling';
+import Button from 'components/button_with_icon';
 
 const LinkInput = ({ value, onClickApply }) => {
   const [inputValue, setInputValue] = useState(value || null);
@@ -13,12 +9,10 @@ const LinkInput = ({ value, onClickApply }) => {
   return (
     <Container>
       <Input
-        data-testid="link-input"
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
       />
       <Button
-        data-testid="link-btn"
         variant={inputValue ? 'primary' : 'gray'}
         text="Apply"
         onClick={() => onClickApply(inputValue)}

@@ -1,7 +1,6 @@
 import { Index as UserSegments } from '../../app/javascript/features/users/components/index/index';
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { render, fireEvent } from '@testing-library/react'; 
 import { AccountContext } from '../../app/javascript/lib/context';
 
 jest.mock(
@@ -99,19 +98,5 @@ describe('UserSegments', () => {
         .toJSON();
       expect(component).toMatchSnapshot();
     });
-
-    it('renders the loading component', () => {
-      const onChangeNameSpy =  jest.fn();
-
-      const { getByTestId } = render(
-        <UserSegments {...defaultProps} 
-          onSave={onChangeNameSpy ('')}
-          />
-      );
-    fireEvent.click(getByTestId('on-save-btn'));
-    expect(onSaveSpy).toHaveBeenCalled();
-    });
-   });
+  });
 });
-
-

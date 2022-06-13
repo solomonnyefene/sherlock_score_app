@@ -1,5 +1,4 @@
-// import Badge from 'components/badge';
-import Badge from './badge'
+import Badge from 'components/badge';
 import React from 'react';
 
 // Public: Output multiple badge components that we use for alerts.
@@ -11,7 +10,7 @@ import React from 'react';
 //
 // Returns React.Node
 export const Badges = ({ data }) => {
-  if (!data) return null;
+  if (!data.length) return null;
 
   return (
     <div

@@ -1,0 +1,432 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`EmailDetails Edit email renders correctly 1`] = `
+Array [
+  <PageHeader
+    actions={
+      Array [
+        <ReturnButton
+          id={1}
+          isEdit={true}
+          isNew={false}
+        />,
+        <MoreActionsButton
+          deleteEmail={[Function]}
+        />,
+        false,
+        <SaveButton
+          disabled={true}
+          id={1}
+          isEdit={true}
+          isNew={false}
+          save={[Function]}
+          track={[Function]}
+        />,
+      ]
+    }
+    links={
+      Array [
+        Object {
+          "label": "Insights",
+          "to": "/emails/1/insights",
+        },
+        Object {
+          "label": "Sequence",
+          "to": "/emails/1",
+        },
+      ]
+    }
+    showNavigation={true}
+    title={
+      <PageTitle
+        badges={
+          Array [
+            Object {
+              "text": "Live",
+              "type": "active",
+            },
+          ]
+        }
+        editable={true}
+        onChange={[Function]}
+        placeholder="Name your email"
+        value="Almost activated account"
+      />
+    }
+  />,
+  <Dialog
+    message="Are you sure you want to delete this email?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
+  <div
+    className="flex flex-auto m-8"
+  >
+    <div
+      className="flex flex-1 pr-4"
+    >
+      <Sidebar
+        items={
+          Array [
+            Object {
+              "done": true,
+              "name": "Account or User",
+            },
+            Object {
+              "done": true,
+              "name": "Entry conditions",
+            },
+            Object {
+              "done": false,
+              "name": "Sender and Recipient",
+            },
+            Object {
+              "done": true,
+              "name": "Content",
+            },
+            Object {
+              "done": true,
+              "name": "Preview and status",
+            },
+          ]
+        }
+      />
+    </div>
+    <div
+      className="css-1h2zqka-Details"
+    >
+      <UserAccount
+        isEdit={true}
+        onUpdate={[Function]}
+        value="account"
+      />
+      <Conditions
+        isEdit={true}
+        onUpdate={[Function]}
+        onUpdateScore={[Function]}
+        progress={true}
+        scope="account"
+        scoreId={1}
+        stepData={
+          Object {
+            "operands": Array [
+              Object {
+                "comparison_mode": "greater_than",
+                "comparison_string": 1,
+                "negate": false,
+                "score_id": 1,
+                "type": "activation_rate",
+              },
+            ],
+            "type": "and",
+          }
+        }
+      />
+      <EmailSenderRecipient
+        isEdit={true}
+        onUpdate={[Function]}
+        progress={false}
+        scope="account"
+        stepData={
+          Object {
+            "content": Object {
+              "blocks": Array [
+                Object {
+                  "data": Object {},
+                  "depth": 0,
+                  "entityRanges": Array [],
+                  "inlineStyleRanges": Array [],
+                  "key": "e199v",
+                  "text": "Test block!",
+                  "type": "unstyled",
+                },
+              ],
+              "entityMap": Object {
+                "0": Object {
+                  "data": Object {},
+                  "mutability": "IMMUTABLE",
+                  "type": "EMAIL-DATA",
+                },
+              },
+            },
+            "subject": "Subject test",
+          }
+        }
+        to={true}
+      />
+      <Content
+        content={
+          Object {
+            "blocks": Array [
+              Object {
+                "data": Object {},
+                "depth": 0,
+                "entityRanges": Array [],
+                "inlineStyleRanges": Array [],
+                "key": "e199v",
+                "text": "Test block!",
+                "type": "unstyled",
+              },
+            ],
+            "entityMap": Object {
+              "0": Object {
+                "data": Object {},
+                "mutability": "IMMUTABLE",
+                "type": "EMAIL-DATA",
+              },
+            },
+          }
+        }
+        isEdit={true}
+        onUpdateAction={[Function]}
+        onUpdateContent={[Function]}
+        onUpdateSubject={[Function]}
+        progress={true}
+        scope="account"
+        subject="Subject test"
+      />
+      <Preview
+        email={
+          Object {
+            "alert": Object {
+              "activation_filter": null,
+              "activation_id": null,
+              "custom_filter": Object {
+                "operands": Array [
+                  Object {
+                    "comparison_mode": "greater_than",
+                    "comparison_string": 1,
+                    "negate": false,
+                    "score_id": 1,
+                    "type": "activation_rate",
+                  },
+                ],
+                "type": "and",
+              },
+              "display_traits": null,
+              "filter_type": "custom",
+              "frequency": "realtime",
+              "id": 1,
+              "live": true,
+              "name": "Almost activated account",
+              "new_user_action": null,
+              "product_id": 1,
+              "scope": "account",
+              "score_filter": null,
+              "score_id": 1,
+              "segment_id": null,
+            },
+            "target": Object {
+              "connection_authorization_id": null,
+              "detail": Object {
+                "content": Object {
+                  "blocks": Array [
+                    Object {
+                      "data": Object {},
+                      "depth": 0,
+                      "entityRanges": Array [],
+                      "inlineStyleRanges": Array [],
+                      "key": "e199v",
+                      "text": "Test block!",
+                      "type": "unstyled",
+                    },
+                  ],
+                  "entityMap": Object {
+                    "0": Object {
+                      "data": Object {},
+                      "mutability": "IMMUTABLE",
+                      "type": "EMAIL-DATA",
+                    },
+                  },
+                },
+                "subject": "Subject test",
+              },
+              "name": "email",
+            },
+          }
+        }
+        isEdit={true}
+        isLive={true}
+        pause={[Function]}
+        progress={false}
+        save={[Function]}
+        setLive={[Function]}
+      />
+    </div>
+  </div>,
+]
+`;
+
+exports[`EmailDetails New email renders correctly 1`] = `
+Array [
+  <PageHeader
+    actions={
+      Array [
+        <ReturnButton
+          isEdit={true}
+          isNew={true}
+        />,
+        false,
+        false,
+        <SaveButton
+          disabled={true}
+          id="new"
+          isEdit={true}
+          isNew={true}
+          save={[Function]}
+          track={[Function]}
+        />,
+      ]
+    }
+    links={
+      Array [
+        Object {
+          "label": "Insights",
+          "to": "/emails/new/insights",
+        },
+        Object {
+          "label": "Sequence",
+          "to": "/emails/new",
+        },
+      ]
+    }
+    showNavigation={true}
+    title={
+      <PageTitle
+        badges={
+          Array [
+            Object {
+              "text": "Draft",
+              "type": "inverted",
+            },
+          ]
+        }
+        editable={true}
+        onChange={[Function]}
+        placeholder="Name your email"
+        value="Unnamed email"
+      />
+    }
+  />,
+  <Dialog
+    message="Are you sure you want to delete this email?"
+    onClose={[Function]}
+    onConfirm={[Function]}
+    opened={false}
+    title="Confirm"
+  />,
+  <div
+    className="flex flex-auto m-8"
+  >
+    <div
+      className="flex flex-1 pr-4"
+    >
+      <Sidebar
+        items={
+          Array [
+            Object {
+              "done": true,
+              "name": "Account or User",
+            },
+            Object {
+              "done": false,
+              "name": "Entry conditions",
+            },
+            Object {
+              "done": false,
+              "name": "Sender and Recipient",
+            },
+            Object {
+              "done": false,
+              "name": "Content",
+            },
+            Object {
+              "done": true,
+              "name": "Preview and status",
+            },
+          ]
+        }
+      />
+    </div>
+    <div
+      className="css-1h2zqka-Details"
+    >
+      <UserAccount
+        isEdit={true}
+        onUpdate={[Function]}
+        value="account"
+      />
+      <Conditions
+        isEdit={true}
+        onUpdate={[Function]}
+        onUpdateScore={[Function]}
+        progress={false}
+        scope="account"
+        stepData={Object {}}
+      />
+      <EmailSenderRecipient
+        isEdit={true}
+        onUpdate={[Function]}
+        progress={false}
+        scope="account"
+        stepData={
+          Object {
+            "action": "send",
+            "content": undefined,
+            "recipient_filter": undefined,
+            "recipient_id": undefined,
+            "sender_id": undefined,
+            "subject": undefined,
+          }
+        }
+        to={true}
+      />
+      <Content
+        action="send"
+        isEdit={true}
+        onUpdateAction={[Function]}
+        onUpdateContent={[Function]}
+        onUpdateSubject={[Function]}
+        progress={false}
+        scope="account"
+      />
+      <Preview
+        action="send"
+        email={
+          Object {
+            "alert": Object {
+              "custom_filter": Object {},
+              "filter_type": "custom",
+              "frequency": "realtime",
+              "id": undefined,
+              "live": false,
+              "name": "Unnamed email",
+              "scope": "account",
+              "score_id": undefined,
+            },
+            "target": Object {
+              "detail": Object {
+                "action": "send",
+                "content": undefined,
+                "recipient_filter": undefined,
+                "recipient_id": undefined,
+                "sender_id": undefined,
+                "subject": undefined,
+              },
+              "name": "email",
+            },
+          }
+        }
+        isEdit={true}
+        isLive={false}
+        pause={[Function]}
+        progress={false}
+        save={[Function]}
+        setLive={[Function]}
+      />
+    </div>
+  </div>,
+]
+`;

@@ -1,10 +1,7 @@
 import React from 'react';
 import classnames from 'classnames';
 
-// import { improvement, formattedImprovement } from 'util/format';
-import { improvement, formattedImprovement } from '../../javascript/util/format';
-
-
+import { improvement, formattedImprovement } from 'util/format';
 import theme from 'lib/ui_common/score_theme.module.scss';
 import styles from './delta.module.scss';
 

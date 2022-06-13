@@ -1,11 +1,9 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-
-
 const Sidebar = ({ items }) => (
   <div className="border-t border-solid border-gray-400">
-    {items && items.map(item => (
+    {items.map(item => (
       <SideBarItem key={item.name} name={item.name} checked={item.done} />
     ))}
   </div>
