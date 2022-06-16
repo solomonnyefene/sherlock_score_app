@@ -60,7 +60,7 @@ gem 'sass-rails'
 gem 'sentry-ruby'
 gem "sentry-rails"
 gem "sentry-sidekiq"
-gem 'sidekiq', '~> 6.5.0'
+gem 'sidekiq', '~> 6.0.7'
 gem 'sidekiq-throttled', '~> 0.11.0'
 gem 'sidekiq-unique-jobs', '~> 6.0.21'
 gem 'slim', '~> 4.1'
