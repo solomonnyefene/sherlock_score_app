@@ -150,7 +150,7 @@ class Product < ApplicationRecord
         next if str["#{database}.config"]
         result =  @connection.query(str)
       end
-
+      self.scores.delete_all
       return true
   end
 end
