@@ -70,12 +70,12 @@ module App
         end
 
         if need_adoption?
-          @average_adoption_rate = @events.map { |event| event['user_adoption_rate'] }.inject(&:+).to_f / @events.size
-          @average_adoption_rate_growth = @events.map { |event| event['user_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
-          @average_group_adoption_rate = @events.map { |event| event['group_adoption_rate'] }.inject(&:+).to_f / @events.size
-          @average_group_adoption_rate_growth = @events.map { |event| event['group_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
-          @average_user_score = @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size
-          @average_group_score = @events.map { |event| event['avg_group_score'] }.inject(&:+).to_f / @events.size
+          @average_adoption_rate = @events.size == 0.0 ? 0 : @events.map { |event| event['user_adoption_rate'] }.inject(&:+).to_f / @events.size
+          @average_adoption_rate_growth = @events.size == 0.0 ? 0 : @events.map { |event| event['user_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+          @average_group_adoption_rate = @events.size == 0.0 ? 0 : @events.map { |event| event['group_adoption_rate'] }.inject(&:+).to_f / @events.size
+          @average_group_adoption_rate_growth = @events.size == 0.0 ? 0 : @events.map { |event| event['group_adoption_rate_growth'] }.inject(&:+).to_f / @events.size
+          @average_user_score = @events.size == 0.0 ? 0 : @events.map { |event| event['avg_user_score'] }.inject(&:+).to_f / @events.size
+          @average_group_score = @events.size == 0.0 ? 0 : @events.map { |event| event['avg_group_score'] }.inject(&:+).to_f / @events.size
         end
       end
     end

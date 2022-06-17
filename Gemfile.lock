@@ -597,7 +597,7 @@ DEPENDENCIES
   sidekiq (~> 6.0.7)
   sidekiq-failures
   sidekiq-throttled (~> 0.11.0)
-  sidekiq-unique-jobs
+  sidekiq-unique-jobs (~> 6.0.21)
   simplecov
   slim (~> 4.1)
   spring
