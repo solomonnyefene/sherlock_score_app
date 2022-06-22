@@ -151,6 +151,11 @@ class Product < ApplicationRecord
         result =  @connection.query(str)
       end
       self.scores.delete_all
+      self.alerts.each do |al|
+        al.target.delete
+        al.action_histories.delete_all
+        al.delete
+      end
       return true
   end
 end
