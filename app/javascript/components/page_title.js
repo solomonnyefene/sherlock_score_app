@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import noop from 'lodash/noop';
 import AutosizeInput from 'react-input-autosize';
+import TruncatedText from './truncated_text';
 
 import { Badges } from 'components/badges';
 import Icon from 'components/core/icon';
@@ -38,8 +39,11 @@ class PageTitle extends Component {
 
   constructor(props) {
     super(props);
-
+    this.state = {
+      action:null
+    }
     this.inputRef = React.createRef();
+
   }
 
   onKeyPress = e => {
@@ -49,6 +53,13 @@ class PageTitle extends Component {
       e.preventDefault();
     }
   };
+  onMouseOver = value => {
+    this.setState({ action: value })
+  }
+
+  onMouseOut = () => {
+    this.setState({ action: null})
+  }
 
   onClickEdit = () => {
     this.inputRef.current.focus();
@@ -60,11 +71,17 @@ class PageTitle extends Component {
 
   renderInput = () => {
     const { small, editable, clickable, value } = this.props;
+    const {action} = this.state;
 
     const style = {
-      fontSize: parseInt(styles.inputFontSize)
+      fontSize: parseInt(styles.inputFontSize),
     };
 
+    const inputStyle = {
+       maxWidth: value === action? '750px' : '450px',
+       textOverflow: value === action? 'clip' : 'ellipsis'
+    }
+  
     const inputClasses = classnames(styles.title, {
       [styles.small]: small,
       [styles.clickable]: clickable,
@@ -78,6 +95,9 @@ class PageTitle extends Component {
         className={inputClasses}
         ref={this.inputRef}
         disabled={!editable}
+        onMouseOver={() => this.onMouseOver(value)}
+        onMouseOut={()=>this.onMouseOut()}
+        inputStyle={inputStyle}
         placeholder={this.props.placeholder}
         onKeyPress={this.onKeyPress}
         onChange={event => this.updateValue(event.target.value)}
