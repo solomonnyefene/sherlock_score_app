@@ -1,8 +1,17 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 
 import FilterButton from 'components/filter_button';
 import FilterSection from 'components/filter_section';
 import styles from './segments_menu.module.scss';
+import {isEmpty} from 'lodash';
+import API from './../api';
+
+const RefineData = (data) => {
+  const _data = data.map((option) => {
+    return { ...option, id: option.id.toString() };
+  });
+  return _data
+}
 
 export default ({
   onSelectSegment,
@@ -12,10 +21,37 @@ export default ({
   segments,
   totalCount,
   totalActiveCount,
+  isDeletedSegment,
   hasActivation = false,
   onAdd = () => {},
   onDelete = () => {},
 }) => {
+
+  const [customSegments, setCustomSegments] = useState([]);
+  const shouldUpdate = isEmpty(customSegments) || isDeletedSegment ;
+
+  useEffect(() => {
+    if(shouldUpdate){
+      setCustomSegments(RefineData((segments || [] ).filter((segment) => !segment.default)))
+    }
+  })
+
+  const onDragEnd = (result) => {
+    const items = customSegments;
+    if (result.destination === null) {
+      setCustomSegments(items);
+    } else {
+      const [reorderedItem] = items.splice(result.source.index, 1);
+      items.splice(result.destination.index, 0, reorderedItem);
+      API.post(`/app/scores/${scoreId}/reorder-segments`, {
+        order: items,
+        scope: scope === 'accounts' ? 'account' : 'user',
+      }).then((response) => {
+        setCustomSegments(RefineData(response.segments));
+      });
+    }
+  };
+
   const prioritySegments = segments
     ? segments.filter((segment) => {
         const hideActivation =
@@ -26,6 +62,7 @@ export default ({
         return segment.default && !hideActivation;
       })
     : [];
+
 
   return (
     <div className={styles.container}>
@@ -55,15 +92,14 @@ export default ({
       <div style={{marginTop:'40px'}}>
         <FilterSection
           isCustom={true}
-          filterOptions={
-            segments ? segments.filter((segment) => !segment.default) : []
-          }
+          filterOptions={customSegments}
           scope={scope}
           scoreId={scoreId}
           sectionTitle={'Custom segments'}
           onClick={(id) => onSelectSegment(id)}
           selectedFilter={selectedSegmentId}
           onAdd={onAdd}
+          onDragEnd={onDragEnd}
           onDelete={onDelete}
         />
       </div>

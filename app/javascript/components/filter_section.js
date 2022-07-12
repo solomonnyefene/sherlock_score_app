@@ -2,12 +2,9 @@ import React, { useState, useEffect } from 'react';
 import MaterialIcon from 'material-icons-react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
-import API from './../api';
-import axios from '../api';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import FilterButton from 'components/filter_button';
 import styles from './filter_section.module.scss';
-import { set } from 'lodash';
 
 const grid = 8;
 
@@ -24,13 +21,6 @@ const getListStyle = (isDraggingOver) => ({
   width: '100%',
 });
 
-const RefineData = (data) => {
-  const _data = data.map((option) => {
-    return { ...option, id: option.id.toString() };
-  });
-  return _data
-}
-
 const FilterSection = ({
   sectionTitle,
   filterOptions,
@@ -41,18 +31,10 @@ const FilterSection = ({
   onDelete,
   isCustom,
   scope,
+  onDragEnd
 }) => {
   const [expanded, setExpanded] = useState(true);
-  const [segments, updateSegments] = useState([]);
   const [hoveredSegmentId, setHoveredSegmentId] = useState(null);
-  const update = segments.length === 0;
-  const refinedOptions = RefineData(filterOptions)
-
-  useEffect(() => {
-    if (update) {
-      updateSegments(refinedOptions);
-    }
-  }, [update, segments, refinedOptions]);
 
   const iconClass = classnames(styles.iconContainer, {
     [styles.hidden]: expanded,
@@ -66,23 +48,6 @@ const FilterSection = ({
   const handleMouseOver = (id) => {
     setHoveredSegmentId(id);
   };
-
-  const onDragEnd = (result) => {
-    const items = segments;
-    if (result.destination === null) {
-      updateSegments(items);
-    } else {
-      const [reorderedItem] = items.splice(result.source.index, 1);
-      items.splice(result.destination.index, 0, reorderedItem);
-      API.post(`/app/scores/${scoreId}/reorder-segments`, {
-        order: items,
-        scope: scope === 'accounts' ? 'account' : 'user',
-      }).then((response) => {
-        updateSegments(RefineData(response.segments));
-      });
-    }
-  };
-
   const filters = filterOptions.map(({ id, name, count }) => {
     return (
       <React.Fragment key={id}>
@@ -139,7 +104,7 @@ const FilterSection = ({
                   {...provided.droppableProps}
                   ref={provided.innerRef}
                 >
-                  {segments.map(({ id, name, count }, index) => {
+                  {filterOptions.map(({ id, name, count }, index) => {
                     return (
                       <React.Fragment>
                         {isCustom && (

@@ -63,6 +63,7 @@ class Accounts extends React.Component {
       showCreateSegment: false,
       showFilters: false,
       segmentToDelete: false,
+      isDeletedSegment: false
     };
 
     if (
@@ -149,6 +150,7 @@ class Accounts extends React.Component {
       track('Account segment deleted');
       this.onSelectSegment(null);
       this.reloadData();
+      this.setState({isDeletedSegment: true})
     });
   };
 
@@ -426,6 +428,7 @@ class Accounts extends React.Component {
           totalActiveCount={total_active_groups}
           totalCount={total_groups}
           scoreId={this.props.match.params.id}
+          isDeletedSegment={this.state.isDeletedSegment}
         />
       </>
     );
@@ -444,6 +447,7 @@ const SegmentResults = ({
   selectedSegmentId,
   totalActiveCount,
   totalCount,
+  isDeletedSegment
 }) => {
   const hasActivation = Boolean(
     find(activationsStore.activations.items, (item) => item.scope === 'account')
@@ -460,6 +464,7 @@ const SegmentResults = ({
           scope="accounts"
           segments={segments}
           scoreId={scoreId}
+          isDeletedSegment={isDeletedSegment}
           selectedSegmentId={selectedSegmentId}
           totalActiveCount={totalActiveCount}
           totalCount={totalCount}

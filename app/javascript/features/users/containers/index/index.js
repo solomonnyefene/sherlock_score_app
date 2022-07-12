@@ -30,6 +30,7 @@ const stores = {
 class Users extends React.Component {
   state = {
     loading: false,
+    isDeletedSegment: false
   };
 
   constructor(props) {
@@ -110,6 +111,7 @@ class Users extends React.Component {
       track('User segment deleted');
       this.onSelectSegment(null);
       this.reloadData();
+      this.setState({isDeletedSegment: true})
     });
   };
 
@@ -172,6 +174,7 @@ class Users extends React.Component {
         onSelectSegment={this.onSelectSegment}
         onCreateSegment={this.onCreateSegment}
         onDeleteSegment={this.onDeleteSegment}
+        isDeletedSegment={this.state.isDeletedSegment}
         onClickActivationSettings={this.onClickActivationSettings}
         onEditClick={this.onEditClick}
         by={by}

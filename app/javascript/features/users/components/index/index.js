@@ -36,6 +36,7 @@ export class Index extends React.Component {
     showFilters: false,
     showUpgradeModal: false,
     segmentToDelete: false,
+    isDeletedSegment: false
   };
 
   resetState() {
@@ -212,6 +213,7 @@ export class Index extends React.Component {
       totalActiveCount,
       totalCount,
       onDeleteSegment,
+      isDeletedSegment
     } = this.props;
 
     if (isNaN(totalActiveCount) || isNaN(totalCount)) {
@@ -288,6 +290,7 @@ export class Index extends React.Component {
       selectedSegmentId,
       totalActiveCount,
       totalCount,
+      isDeletedSegment
     } = this.props;
 
     return (
@@ -314,6 +317,7 @@ export class Index extends React.Component {
                 selectedSegmentId={selectedSegmentId}
                 totalActiveCount={totalActiveCount}
                 totalCount={totalCount}
+                isDeletedSegment={isDeletedSegment}
               />
             </div>
           </div>
