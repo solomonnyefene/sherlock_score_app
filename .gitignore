@@ -32,7 +32,7 @@
 yarn-debug.log*
 .yarn-integrity
 /coverage
-
+/public/assets
 build
 .out
 node_modules

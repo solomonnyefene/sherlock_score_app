@@ -27,7 +27,7 @@ module Providers
     # Returns a Hashie object representing the first matched user
     def find_user_by_email(email)
       raise ArgumentError, 'email is required' unless email.present?
-      result = get("/users?email=#{email}")
+      result = get("/users?email=#{URI.encode(email)}")
       raise TryLater, result.headers['x-ratelimit-reset'] if result&.status == 429
       raise ConnectionError, result.body.errors.map(&:message).join(', ') if result.body.key? :errors
       result.body&.users&.first
