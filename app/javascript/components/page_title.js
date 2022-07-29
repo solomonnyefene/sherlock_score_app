@@ -78,7 +78,7 @@ class PageTitle extends Component {
     };
 
     const inputStyle = {
-       maxWidth: value === action? '750px' : '430px',
+       maxWidth: value === action? '750px' : '390px',
        textOverflow: value === action? 'clip' : 'ellipsis'
     }
   
