@@ -128,10 +128,9 @@ module Connections
     end
 
     def update_users
+      
       contacts =
         users.map do |user|
-          next unless user["email"] && existing_emails&.include?(user["email"])
-
           Providers::Hubspot::UserToContact.new(
             score_name: score_name, user: user,
           ).call
