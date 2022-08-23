@@ -71,6 +71,13 @@ class Score < ApplicationRecord
     end   
   end
 
+  def duplicate
+    new_score = self.dup
+
+    new_score.name = self.name + " - copy"
+    return new_score
+  end
+
   private
 
   delegate :account_limit, to: :account

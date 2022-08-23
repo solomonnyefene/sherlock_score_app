@@ -111,6 +111,7 @@ Rails.application.routes.draw do
       end
 
       resources :scores, only: :index
+      
       resources :workflows
       resource :webhook_preview
       resource :workflow_preview
@@ -121,6 +122,7 @@ Rails.application.routes.draw do
     resources :registrations, only: :create
 
     resources :scores, except: :index do
+      get "duplicate", to: 'scores#duplicate'
       resources :accounts, only: %i[index show] do
         resources :users, only: :index
         resources :events, only: %i[index show]

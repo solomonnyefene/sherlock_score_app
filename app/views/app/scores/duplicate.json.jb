@@ -1,0 +1,1 @@
+render partial: 'app/scores/score', locals: { score: @new_score }

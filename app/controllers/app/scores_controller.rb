@@ -37,6 +37,13 @@ module App
       authorize! :read, @score.product
     end
 
+
+    def duplicate
+      @score = Score.find(params[:score_id])
+      @new_score= @score.duplicate
+      @new_score.save
+    end
+
     def create
       authorize! :create, @score.product
 
