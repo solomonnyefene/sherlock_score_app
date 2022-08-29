@@ -14,7 +14,7 @@ module Targets
     # message  - A Hash containing the data to be sent to the webhook.
     #
     # Returns nil
-    def perform(alert_id, message)
+    def perform(alert_id, message, refreshed_at)
 
       curr_alert = Alert.find_by_id(alert_id)
       return if curr_alert.blank?
