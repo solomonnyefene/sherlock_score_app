@@ -23,7 +23,8 @@ module Alerts
     #              target.
     #
     # Returns DeliveryManager
-    def initialize(alert:, connection:, formatter:, ids:, worker:)
+    def initialize(refreshed_at:, alert:, connection:, formatter:, ids:, worker:)
+      self.refreshed_at = refreshed_at
       self.alert = alert
       self.connection = connection
       self.ids = ids
@@ -40,7 +41,13 @@ module Alerts
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
       delivered_count = messages.each do |message|
-        worker.perform_async(alert.id, message)
+        if message[:subject_id].present?
+          connection.query(%[
+            INSERT INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
+            VALUES (?,?,?,?,?,?,?,?,?)
+          ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope, worker.execution_status)
+        end
+        worker.perform_async(alert.id, message, refreshed_at)
       end.length
       alert.touch(:delivered_at)
       delivered_count
@@ -48,7 +55,7 @@ module Alerts
 
     private
 
-    attr_accessor :alert, :connection, :formatter, :ids, :worker
+    attr_accessor :alert, :connection, :formatter, :ids, :worker, :refreshed_at
 
     def messages
       Rails.logger.debug("FORMATTER: #{subjects.inspect}")

@@ -78,8 +78,11 @@ class EmailsController < AuthenticatedController
   def recipients
     current_product.query do |query|
       query.users(
-        email_sent: @alert.id,
-        include: { id: true, email: true, display_name: true }
+        email_id: @alert.id,
+        profile_id: @alert.score.id,
+        order_by: "FIELD(email_insights.status, 'succeeded', 'failed', 'scheduled', 'action_required', 'deleted')",
+        desc: false,
+        include: { id: true, email: true, display_name: true, email_insights: true }
       ).all
     end
   end

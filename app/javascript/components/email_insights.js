@@ -14,6 +14,7 @@ import { LiveButton } from './live_button';
 import { queryCache, useMutation, useQuery } from 'react-query';
 import { track } from '../util/track';
 import { useHistory } from 'react-router-dom';
+import moment from 'moment'
 
 const COLUMNS = [
   {
@@ -34,7 +35,7 @@ const COLUMNS = [
     id: 'sent',
     name: 'Sent',
     type: 'normal',
-    accessor: (row) => row.sent,
+    accessor: (row) => row.status == 'action_required' ? '-' : moment(row.updated_at * 1000).fromNow(),
   },
   {
     id: 'opened',
@@ -151,7 +152,8 @@ export const EmailInsights = ({
         links={links(id)}
         showNavigation
         actions={[
-          <Link to="/emails">
+          <Link
+             to={{  pathname: `/emails`,  tab:'EMAILS'  }}>
             <Button text="Back" variant="normal" />
           </Link>,
           <MoreActionsButton

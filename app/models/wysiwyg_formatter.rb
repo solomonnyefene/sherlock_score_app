@@ -38,7 +38,7 @@ class WysiwygFormatter
   end
 
   def content_with_params
-    @content_with_params = content_as_html 
+    @content_with_params = content_as_html
     templates = @content_with_params.scan(/\{\{(.*?)\}\}/)
     templates.each do |t|
       template = t[0]

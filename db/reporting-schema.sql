@@ -219,4 +219,21 @@ CREATE TABLE `user_deletions` (
   user_id INT NOT NULL,
   tracking_id VARCHAR(250) NOT NULL  PRIMARY KEY,
   created_at INT NOT NULL
-);
+) ENGINE=MyISAM;
+
+CREATE TABLE `target_executions` (
+  `created_at` bigint(20) NOT NULL,
+  `updated_at` bigint(20) NOT NULL,
+  `refreshed_at` bigint(20) NOT NULL,
+  `alert_id` int(11) NOT NULL,
+  `target_id` int(11) NOT NULL,
+  `status` enum('action_required','scheduled','succeeded','failed','deleted') NOT NULL,
+  `attempts` int(11) NOT NULL DEFAULT '0',
+  `detail` json DEFAULT NULL,
+  `requests` json DEFAULT NULL,
+  `responses` json DEFAULT NULL,
+  `scope` enum('user','group') NOT NULL,
+  `parent_subject_id` int(11) DEFAULT NULL,
+  `subject_id` int(11) NOT NULL,
+  PRIMARY KEY (`refreshed_at`,`alert_id`,`target_id`,`subject_id`)
+) ENGINE=MyISAM;

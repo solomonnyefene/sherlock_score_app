@@ -19,15 +19,37 @@ module Alerts
     # Returns Array of Hashes
     def format_messages(subjects)
       subjects.map do |subject|
-        self.sender = subject[:owner_email]
-        {
-          body: content(id: subject[:id]),
-          from: sender&.email,
-          subject: email_subject,
-          to: subject[:contact_email].presence || subject[:email],
-          tracking_id: subject[:tracking_id]
-        }
-      end
+        # If the alert is account-scoped the contact_email should be present and
+        # MAY contain multiple emails. Otherwise, if the alert is user-scoped then
+        # we depend on the user's email trait.
+        recipients = subject[:contact_email].presence || subject[:email]
+        recipients = recipients.split(',')
+
+        contact_ids = if subject[:contact_id].present?
+                        subject[:contact_id].split(',')
+                      else
+                        [subject[:id]]
+                      end
+
+        # NOTE This breaks if tracking IDs contains commas.
+        # This is highly unlikely but worth noting.
+        tracking_ids = subject[:contact_tracking_id].presence || subject[:tracking_id]
+        tracking_ids = tracking_ids.split(',')
+
+        recipients.each_with_index.map  do |recipient, index|
+          self.sender = subject[:owner_email]
+          {
+            body: content(id: subject[:id], contact_id: contact_ids[index].to_i),
+            signature: signature,
+            from: sender&.email,
+            subject: email_subject,
+            to: ENV["OUTREACH_EMAIL"].present? ? ENV["OUTREACH_EMAIL"] : recipient,
+            tracking_id: tracking_ids[index],
+            parent_subject_id: alert.user_scope? ? nil : subject[:id],
+            subject_id: contact_ids[index].to_i,
+          }
+        end
+      end.flatten
     end
 
     private
@@ -39,35 +61,33 @@ module Alerts
       @activation_html ||= ActivationHtml.new(alert.activation).call
     end
 
-    def content(id:)
-      @content ||=
-        WysiwygFormatter.new(
-          target.detail['content'],
-          { activation: activation_html }.merge(params(id))
-        ).to_html
-        &.concat('<br /><br />')
-        &.concat(%(<div>#{signature}</div>))
+    def content(id:, contact_id:)
+      merged_params = { activation: activation_html }.merge(
+        params(alert.scope, id),
+        params('user', contact_id)
+      )
+
+      WysiwygFormatter.new(
+        target.detail['content'],
+        merged_params
+      ).to_html
+      # &.concat('<br /><br />')
+      # &.concat(%(<div>#{signature}</div>))
     end
 
     def email_subject
       target.detail['subject']
     end
 
-    def params(id)
+    def params(scope, id)
       alert.product.query do |query|
-        %w(group user).map do |scope|
-          {
-            scope => query.traits(
-              id: id, include: { name: true, value: true, data_type: true }, scope: scope
-            ).all
-          }
-        end
-      end.each_with_object({}) do |scoped_traits, hash|
-        scoped_traits.each do |key, traits|
-          traits.each do |trait|
-            trait.symbolize_keys!
-            hash["#{key == 'group' ? 'account' : key}.#{trait[:name]}"] = trait[:value]
-          end
+        traits = query.traits(
+          id: id, include: { name: true, value: true }, scope: scope
+        ).all
+
+        traits.each_with_object({}) do |trait, hash|
+          trait.symbolize_keys!
+          hash["#{scope}.#{trait[:name]}"] = trait[:value]
         end
       end
     end

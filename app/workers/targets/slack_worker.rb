@@ -36,10 +36,14 @@ module Targets
     #                           message.
     #
     # Returns nil
-    def perform(alert_id, message)
+    def perform(alert_id, message, refreshed_at)
       self.alert = Alert.find(alert_id)
       self.message = message
       send_message
+    end
+
+    def self.execution_status
+      return TargetExecution.SCHEDULED
     end
 
     private

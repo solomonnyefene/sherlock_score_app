@@ -23,6 +23,14 @@ class Target < ApplicationRecord
     name&.to_sym == :intercom
   end
 
+  def outreach?
+    name&.to_sym == :email
+  end
+
+  def outreach_draft?
+    outreach? and self.detail['action'].to_sym == :draft
+  end
+
   private
 
   def valid_authorization

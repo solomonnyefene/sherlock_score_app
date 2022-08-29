@@ -1,0 +1,4 @@
+{
+  result: render(partial: 'target_executions/target_execution', collection: @target_executions, as: :target_execution),
+  total: target_execution_summary[:total_target_executions]
+}

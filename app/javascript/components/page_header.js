@@ -12,31 +12,32 @@ const PageHeader = ({
   links,
   scoreId,
   showNavigation,
-  title
+  title,
+  navbar,
 }) => {
   const getLinks = () => {
     return (
       links || [
         {
           label: 'Dashboard',
-          to: `/scores/${scoreId}/dashboard`
+          to: `/scores/${scoreId}/dashboard`,
         },
         {
           label: 'Users',
-          to: `/scores/${scoreId}/users`
+          to: `/scores/${scoreId}/users`,
         },
         {
           label: 'Accounts',
-          to: `/scores/${scoreId}/accounts`
+          to: `/scores/${scoreId}/accounts`,
         },
         {
           label: 'Activation',
-          to: `/scores/${scoreId}/activation`
+          to: `/scores/${scoreId}/activation`,
         },
         {
           label: 'Events',
-          to: `/scores/${scoreId}/events`
-        }
+          to: `/scores/${scoreId}/events`,
+        },
       ]
     );
   };
@@ -53,6 +54,7 @@ const PageHeader = ({
           ))}
         </div>
       </div>
+      {navbar && navbar}
       {showNavigation && (
         <div className={styles.navigation}>
           {getLinks().map(({ label, to }) => (
@@ -88,14 +90,14 @@ PageHeader.propTypes = {
     }
   },
   showNavigation: PropTypes.bool,
-  title: PropTypes.oneOfType([PropTypes.string, PropTypes.element]).isRequired
+  title: PropTypes.oneOfType([PropTypes.string, PropTypes.element]).isRequired,
 };
 
 PageHeader.defaultProps = {
   actions: [],
   box: false,
   className: '',
-  showNavigation: false
+  showNavigation: false,
 };
 
 export default PageHeader;

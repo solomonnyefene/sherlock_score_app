@@ -1,0 +1,11 @@
+  {
+    created_at: target_execution.created_at,
+    updated_at: target_execution.updated_at,
+    refreshed_at: target_execution.refreshed_at,
+    alert_id: target_execution.alert_id,
+    target_id: target_execution.target_id,
+    subject_id: target_execution.subject_id,
+    scope: target_execution.scope,
+    status: target_execution.status,
+    detail: target_execution.detail
+  }

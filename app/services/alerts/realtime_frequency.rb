@@ -33,6 +33,10 @@ module Alerts
       results.map { |row| row['subject_id'] }
     end
 
+    def status
+      TargetExecution.SCHEDULED
+    end
+
     protected
 
     attr_accessor :end_time, :start_time

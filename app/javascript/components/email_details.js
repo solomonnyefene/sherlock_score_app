@@ -433,9 +433,10 @@ const ReturnButton = ({ id, isEdit, isNew }) =>
       <Button text="Cancel" variant="normal" />
     </Link>
   ) : (
-    <Link to="/emails">
-      <Button text="Back" variant="normal" />
-    </Link>
+    <Link
+      to={{  pathname: `/emails`,  tab:'EMAILS'  }}>
+     <Button text="Back" variant="normal" />
+   </Link>
   );
 
 const SaveButton = ({ id, disabled, isEdit, isNew, save, track }) =>

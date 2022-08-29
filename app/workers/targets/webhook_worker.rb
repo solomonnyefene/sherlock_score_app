@@ -22,12 +22,17 @@ module Targets
 
       self.target = alert.target
       self.message = message
+      self.refreshed_at = refreshed_at
       send_message
+    end
+
+    def self.execution_status
+      return TargetExecution.SCHEDULED
     end
 
     private
 
-    attr_accessor :alert, :message, :target
+    attr_accessor :alert, :message, :target, :refreshed_at
 
     def send_message
       result = Faraday.post(

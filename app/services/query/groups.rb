@@ -532,7 +532,9 @@ module Query
       select << url if include?(:url)
       select << owner_name if include?(:owner_name)
       select << owner_email if include?(:owner_email)
-      select << contact_email if include?(:contact_email)
+      select << 'contact_email' if include?(:contact_email)
+      select << 'contact_id' if include?(:contact_email)
+      select << 'contact_tracking_id' if include?(:contact_email)
       select << 'user_groups.user_tracking_ids' if include?(:user_groups)
 
       select
@@ -948,6 +950,8 @@ module Query
           activation_factory: @options[:activation_factory],
           desc: contact_email_desc?,
           include: {
+            id: true,
+            tracking_id: true,
             email: true,
             group_id: true,
             contact_email_target.to_sym => true,
@@ -965,14 +969,13 @@ module Query
       @args.concat(users.args)
       %[LEFT JOIN (
           SELECT
-            SUBSTRING_INDEX(
-              GROUP_CONCAT(email ORDER BY #{contact_email_target} #{contact_email_desc? ? 'DESC' : 'ASC'}),
-              ',',
-              1
-            ) contact_email,
+            GROUP_CONCAT(id) as contact_id,
+            GROUP_CONCAT(tracking_id) as contact_tracking_id,
+            GROUP_CONCAT(email) AS contact_email,
             group_id
           FROM (#{users.sql}) u
           GROUP BY group_id
+          ORDER BY #{contact_email_target} #{contact_email_desc? ? 'DESC' : 'ASC'}
         ) contact_email_user ON contact_email_user.group_id = groups.id]
     end
 

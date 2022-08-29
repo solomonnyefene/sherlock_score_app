@@ -32,6 +32,10 @@ module Alerts
       end_time_in_zone.hour >= DELIVER_AFTER_HOUR && !delivered_today? && !created_today?
     end
 
+    def status
+      TargetExecution.SCHEDULED
+    end
+
     private
 
     attr_accessor :end_time_in_zone

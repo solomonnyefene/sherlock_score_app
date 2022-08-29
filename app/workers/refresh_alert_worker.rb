@@ -13,7 +13,7 @@ class RefreshAlertWorker
   def perform(id)
     self.alert = Alert.find(id)
 
-    return unless alert_live?
+    # return unless alert_live?
 
     raise "unsupported channel: #{alert.channel.inspect}" unless ["slack", "intercom"].include?(alert.channel)
 
@@ -35,7 +35,17 @@ class RefreshAlertWorker
 
       break unless frequency.deliver?
 
+      worker = worker_class[target_name]
+
+      # If the target is Outreach in draft mode then replace the worker with the correct one.
+      if target.outreach_draft?
+        worker = worker_class[:email_draft]
+      end
+
+      # Should probably move connections service queueing to this layer since formatting is done
+      # in that service.
       manager ||= Alerts::DeliveryManager.new(
+        refreshed_at: now.to_i,
         alert: alert,
         connection: connection,
         formatter: formatter_class[target_name],
@@ -82,7 +92,8 @@ class RefreshAlertWorker
 
   def worker_class
     {
-      email: Targets::EmailWorker,
+      email: Targets::EmailSendWorker,
+      email_draft: Targets::EmailDraftWorker,
       hubspot: Targets::HubspotWorker,
       slack: Targets::SlackWorker,
       webhook: Targets::WebhookWorker,

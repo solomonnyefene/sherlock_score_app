@@ -82,6 +82,14 @@ module Query
       Privacy.new(@connection, **@defaults)
     end
 
+    def target_executions(**options)
+      wrap(TargetExecutions, options)
+    end
+
+    def target_execution_summary(**options)
+      wrap(TargetExecutionSummary, options)
+    end
+
     private
 
     def wrap(klass, options)

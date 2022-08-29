@@ -193,6 +193,14 @@ class Alert < ApplicationRecord
     traits
   end
 
+  def account_scope?
+    return self.scope == 'account'
+  end
+
+  def user_scope?
+    return self.scope == 'user'
+  end
+
   private
 
   delegate :account_limit, to: :account

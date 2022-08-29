@@ -135,9 +135,11 @@ const TextEditor = ({ className, content, dataOptions, hasData, onChange }) => {
         nextContentState,
         'insert-characters'
       );
-    }
 
-    change(nextEditorState);
+      change(nextEditorState)
+    } else {
+      change(editorState)
+    }
   };
 
   const confirmLink = (value) => {
@@ -289,7 +291,7 @@ const controller = _css`
   cursor: pointer;
   margin: 0 5px;
   padding: 10px;
-  font-size: 36px;
+  font-size: 15px;
 
   &:hover {
     background-color: #d4d4d4

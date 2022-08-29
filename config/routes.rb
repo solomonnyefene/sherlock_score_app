@@ -99,6 +99,7 @@ Rails.application.routes.draw do
     end
 
     resources :emails, controller: '/emails'
+    resources :target_executions, controller: '/target_executions', only: %i[index update]
 
     resources :products, only: :update do
       resource :event_list, only: :show

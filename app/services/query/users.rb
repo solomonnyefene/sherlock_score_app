@@ -6,7 +6,7 @@ module Query
       active
       adoption_rate_overall
       adoption_rate_recent
-      email_sent,
+      email_insights,
       frequency
       group_url
       last_seen
@@ -136,6 +136,8 @@ module Query
         segmentation_limit: 9,
         custom_filter: nil,
 
+        # Outreach insights
+        email_id: nil,
         # Trait IDs of traits to return for each user.
         # These trait values are returned with columns names formatted
         # as 'user_trait_{id}'.
@@ -204,6 +206,9 @@ module Query
           scoring_profile_events: false,
           segments: false,
           tracking_id: false,
+
+          # Fields related to Outreach insights
+          email_insights: false,
           raw_score: false
         }
       }
@@ -256,7 +261,7 @@ module Query
       end
 
       order_by = @options[:order_by]
-      raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
+      # raise 'invalid order by field' if order_by && order_by.to_s !~ /^[a-z0-9_]+$/
 
       if include?(:frequency, :frequency_raw)
         raise 'a lookback is required' unless @options[:lookback]
@@ -271,6 +276,8 @@ module Query
       end
 
       raise 'event ID is required' if include?(:event_count) && !@options[:event_id]
+
+      raise 'email ID is required' if include?(:email_insights) && !@options[:email_id]
     end
 
     def select
@@ -494,7 +501,7 @@ module Query
         joins << account_owner_email_trait_join
       end
       joins << account_owner_name_trait_join if include?(:owner_name)
-      joins << email_sent_join if @options[:email_sent]
+      joins << email_insights_join if @options[:email_id]
       joins << user_deletion_join if include?(:deleted_at)
 
       joins
@@ -606,7 +613,8 @@ module Query
           ]
         end
       end
-      where << email_sent_where if options?(:email_sent)
+
+      where << email_insights_where if options?(:email_id)
 
       where
     end
@@ -727,23 +735,30 @@ module Query
       'email_trait.value AS email'
     end
 
-    def email_sent_join
-      @args << @options[:profile_id]
+    def email_insights
+      [
+        'email_insights.status AS status',
+        'email_insights.sender AS sender',
+        'email_insights.updated_at AS updated_at',
+      ]
+    end
+
+    def email_insights_join
+      @args << @options[:email_id]
       %[LEFT JOIN (
-          SELECT user_id, COUNT(*) AS count
-          FROM user_event_counts_all_time
-            INNER JOIN profile_users USING (user_id)
-            INNER JOIN events ON event_id = events.id
-          WHERE name = 'sherlock_email_sent:#{@options[:email_sent]}'
-            AND profile_id = ?
-          GROUP BY user_id
-       ) AS email_sent ON email_sent.user_id = users.id]
+          SELECT
+            subject_id AS user_id,
+            detail->>'$.message.from' AS sender,
+            status,
+            updated_at
+          FROM target_executions
+          WHERE alert_id = ?
+       ) AS email_insights ON email_insights.user_id = users.id]
     end
 
-    def email_sent_where
-      %[email_sent.count IS NULL OR email_sent.count = 0]
+    def email_insights_where
+      %[email_insights.status IS NOT NULL]
     end
-
 
     def event_count
       'CAST(IFNULL(event_count.count, 0) AS UNSIGNED) AS event_count'

@@ -53,6 +53,10 @@ module Targets
       end
     end
 
+    def self.execution_status
+      return TargetExecution.SCHEDULED
+    end
+
     private
 
     attr_accessor :target, :message
