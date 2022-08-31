@@ -8,12 +8,6 @@ import ScoreSelector from 'features/score/containers/score_selector';
 import SettingsDropdown from 'views/settings_dropdown';
 import logo from '../../../assets/images/sherlock.png';
 import { injectStores } from 'lib/stores';
-const {
-  limits: {
-    actions: { count, limited } = {},
-    premium_actions: { limited: premiumLimited } = {},
-  } = { actions: {} },
-} = React.useContext(AccountContext);
 const stores = {
   scoresStore: 'scoresStore',
 };
