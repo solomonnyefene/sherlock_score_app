@@ -8,7 +8,12 @@ import ScoreSelector from 'features/score/containers/score_selector';
 import SettingsDropdown from 'views/settings_dropdown';
 import logo from '../../../assets/images/sherlock.png';
 import { injectStores } from 'lib/stores';
-
+const {
+  limits: {
+    actions: { count, limited } = {},
+    premium_actions: { limited: premiumLimited } = {},
+  } = { actions: {} },
+} = React.useContext(AccountContext);
 const stores = {
   scoresStore: 'scoresStore',
 };
@@ -41,6 +46,7 @@ class Header extends Component {
       {
         name: 'Connections',
         to: `/scores/${id}/destinations`,
+        active: true,
       },
     ];
 
@@ -48,13 +54,7 @@ class Header extends Component {
       links.unshift({
         name: 'Outreach',
         to: '/emails',
-      });
-    }
-
-    if (!hasWorkflows) {
-      links.unshift({
-        name: 'Alerts',
-        to: '/alerts',
+        active: !premiumLimited,
       });
     }
 
@@ -62,6 +62,7 @@ class Header extends Component {
       links.unshift({
         name: 'Actions',
         to: '/actions',
+        active: true,
       });
     }
 
@@ -73,12 +74,16 @@ class Header extends Component {
           </Link>
           <div className="flex flex-1 items-center">
             <ScoreSelector active={profilesActive} />
-            {links.map(({ name, to }) => (
+            {links.map(({ name, to, active }) => (
               <div
                 key={`link-to-${name}`}
                 className="text-xs uppercase text-white opacity-50 mr-8"
               >
-                <NavLink exact to={to} activeClassName="text-white opacity-100">
+                <NavLink
+                  exact
+                  to={active ? to : '#'}
+                  activeClassName="text-white opacity-100"
+                >
                   {name}
                 </NavLink>
               </div>
