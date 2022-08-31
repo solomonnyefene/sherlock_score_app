@@ -75,11 +75,8 @@ const Details = ({
   } = React.useContext(AccountContext);
   const { checkPermission } = useRole();
 
-  const [
-    hasEditPermission,
-    hasDeletePermission,
-    hasCreatePermission,
-  ] = checkPermission(['alert:update', 'alert:delete', 'alert:create']);
+  const [hasEditPermission, hasDeletePermission, hasCreatePermission] =
+    checkPermission(['alert:update', 'alert:delete', 'alert:create']);
 
   const isNewAction = id === 'new';
   if (isNewAction && !hasCreatePermission) {

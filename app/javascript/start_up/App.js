@@ -17,7 +17,7 @@ import { injectStores } from '../lib/stores';
 
 const stores = {
   currentProductStore: 'currentProductStore',
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @withRouter
@@ -31,17 +31,17 @@ class App extends Component {
     product: PropTypes.object,
     scoresStore: MobxTypes.observableObject.isRequired,
     subscription: PropTypes.object,
-    user: PropTypes.object
+    user: PropTypes.object,
   };
 
   static childContextTypes = {
     lastExport: PropTypes.string,
     product: PropTypes.object,
-    subscription: PropTypes.object // used on segment overview, TODO: remove
+    subscription: PropTypes.object, // used on segment overview, TODO: remove
   };
 
   static defaultProps = {
-    hasData: false
+    hasData: false,
   };
 
   getChildContext() {
@@ -50,13 +50,8 @@ class App extends Component {
   }
 
   componentDidMount() {
-    const {
-      currentProductStore,
-      history,
-      product,
-      scores,
-      scoresStore
-    } = this.props;
+    const { currentProductStore, history, product, scores, scoresStore } =
+      this.props;
 
     currentProductStore.id = product.id;
     scoresStore.scores.replace(scores);
@@ -65,11 +60,11 @@ class App extends Component {
       const [, id] = history.location.pathname.match(/^\/scores\/(\d+)/) || [];
       const urlId = parseInt(id, 10);
 
-      if (scores.find(score => score.id === urlId)) {
+      if (scores.find((score) => score.id === urlId)) {
         scoresStore.currentScoreId = urlId;
       } else {
         const { id: fallbackId } =
-          scores.find(score => score.default) || scores[0];
+          scores.find((score) => score.default) || scores[0];
         scoresStore.currentScoreId = fallbackId;
         if (history.location.pathname.startsWith('/score')) {
           history.push(`/scores/${fallbackId}/dashboard`);
@@ -87,13 +82,13 @@ class App extends Component {
       subscription,
       subscription: { status, paywalled },
       timezones,
-      user
+      user,
     } = this.props;
 
     const score = scoresStore.currentScore;
     const { user_role } = user;
     const {
-      attributes: { km_key, integrated_segment }
+      attributes: { km_key, integrated_segment },
     } = product;
 
     if (paywalled) {
@@ -123,6 +118,7 @@ class App extends Component {
           hasEmail={user.features.emails}
           hasWorkflows={user.features.workflows}
           product={product}
+          account={account}
         />
         <main>
           <Router

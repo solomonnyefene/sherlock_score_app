@@ -26,6 +26,7 @@ class Header extends Component {
     history: PropTypes.object.isRequired,
     product: PropTypes.object.isRequired,
     scoresStore: MobxTypes.observableObject.isRequired,
+    account: PropTypes.object.isRequired,
   };
 
   render() {
@@ -36,7 +37,14 @@ class Header extends Component {
       },
       hasEmail,
       hasWorkflows,
+      account,
     } = this.props;
+    const {
+      limits: {
+        actions: { count, limited } = {},
+        premium_actions: { limited: premiumLimited } = {},
+      } = { actions: {} },
+    } = account;
 
     const id = scoresStore.currentScoreId;
     const profilesActive =
