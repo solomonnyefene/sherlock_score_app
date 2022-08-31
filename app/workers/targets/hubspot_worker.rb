@@ -40,7 +40,7 @@ module Targets
     #            :title       - A String for the title of the task.
     #
     # Returns nil
-    def perform(alert_id, message)
+    def perform(alert_id, message, refreshed_at)
       self.target = Target.where(alert_id: alert_id).first
       self.message = message
 

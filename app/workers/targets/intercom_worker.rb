@@ -14,7 +14,7 @@ module Targets
         # user - This is the User to be tagged on intercom
         #
         # Returns nil
-        def perform(alert_id, user)
+        def perform(alert_id, user, refreshed_at)
           self.alert = Alert.find(alert_id)
           self.user = user
           tag_entity
