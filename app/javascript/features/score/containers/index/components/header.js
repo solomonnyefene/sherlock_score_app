@@ -29,9 +29,8 @@ const HeaderButton = ({ disabled, ...props }) => {
 
 export default withRouter(({ history }) => {
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
-  const {
-    limits: { scores: { count, limited } = {} } = { scores: {} },
-  } = React.useContext(AccountContext);
+  const { limits: { scores: { count, limited } = {} } = { scores: {} } } =
+    React.useContext(AccountContext);
   const { checkPermission } = useRole();
   const hasPermissions = checkPermission('score:create');
 
