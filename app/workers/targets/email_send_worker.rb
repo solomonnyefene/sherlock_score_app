@@ -19,11 +19,11 @@ module Targets
     # message  - A Hash containing the data representing the email fields.
     #
     # Returns nil
-    def perform(alert_id, message, refreshed_at, subject_id)
+    def perform(alert_id, message, refreshed_at)
       self.alert = Alert.find(alert_id)
       self.target = alert.target
       self.message = message.symbolize_keys
-      self.subject_id = subject_id
+      self.subject_id = message[:subject_id]
       send_message
       track_events
     end
