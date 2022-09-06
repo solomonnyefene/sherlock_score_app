@@ -138,7 +138,6 @@ const Index = (props) => {
   const [draftEditorSubject, setDraftEditorSubject] = useState(null);
   const [draftEditorBody, setDraftEditorBody] = useState(null);
   const [hasDraftChanged, setHasDraftChanged] = useState(false);
-
   // const draftEditorAlert = useMemo(() => {
   //   if (!draftEditorContext) {
   //     return null

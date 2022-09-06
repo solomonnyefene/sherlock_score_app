@@ -9,6 +9,7 @@ import { get } from 'lodash';
 import cx from 'classnames';
 import { _css } from 'components/styling';
 import ReactTooltip from 'react-tooltip';
+import Dialog from './../../../../components/dialog'
 
 const TWO_DAYS_IN_SECONDS = 172800;
 const SCHEDULED = 'scheduled';
@@ -21,6 +22,7 @@ const STALE_TRAIT_WARNING = `
   The merge tags used in this draft may not reflect the most recent values associated with this
   user. When sending the email, Sherlock will use the most recent merge tag values.
 `;
+const DELETE_CONFIRM_MESSAGE = 'Are you sure you want to delete this draft?'
 
 const updateStatus = ({ alert_id, refreshed_at, subject_id, status }) =>
   api.patch(`/app/target_executions/${alert_id}`, {
@@ -46,12 +48,14 @@ export default (props) => {
   } = props;
 
   const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] =  useState(false)
   const [mutate, { status }] = useMutation(updateStatus, {
     onSuccess: () => {
       queryCache.refetchQueries('outreachDrafts');
     },
   });
   const onSend = async (status) => {
+
     try {
       const data = await mutate({
         status,
@@ -102,7 +106,8 @@ export default (props) => {
           >
             Send
           </Button>
-          <button onClick={() => onSend(DELETED)} type="button">
+          <button onClick={() => setOpen(true)} type="button">
+
             <FontAwesomeIcon icon="trash-alt" />
           </button>
         </ContentHeader>
@@ -145,6 +150,12 @@ export default (props) => {
           />
         </div>
       </Content>
+      <Dialog
+        title="Confirm"
+        message={DELETE_CONFIRM_MESSAGE}
+        opened={open}
+        onConfirm={() => onSend(DELETED)}
+        onClose={() => setOpen(false)}/>
     </Container>
   );
 };
