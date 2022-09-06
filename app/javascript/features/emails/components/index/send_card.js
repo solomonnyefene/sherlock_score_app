@@ -9,7 +9,9 @@ import { get } from 'lodash';
 import cx from 'classnames';
 import { _css } from 'components/styling';
 import ReactTooltip from 'react-tooltip';
+import { text } from '@fortawesome/fontawesome-svg-core';
 import Dialog from './../../../../components/dialog'
+
 
 const TWO_DAYS_IN_SECONDS = 172800;
 const SCHEDULED = 'scheduled';
@@ -48,7 +50,9 @@ export default (props) => {
   } = props;
 
   const [expanded, setExpanded] = useState(false);
+
   const [open, setOpen] =  useState(false)
+
   const [mutate, { status }] = useMutation(updateStatus, {
     onSuccess: () => {
       queryCache.refetchQueries('outreachDrafts');
@@ -79,6 +83,7 @@ export default (props) => {
     warning = 'Stale merge tag warning';
     tooltip = STALE_TRAIT_WARNING;
   }
+
 
   return (
     <Container>
@@ -136,19 +141,24 @@ export default (props) => {
             </div>
           </Subject>
           <div class={cx(contentClass, { [contentExpandedClass]: expanded })}>
-            <div dangerouslySetInnerHTML={{ __html: body }} />
+            <div dangerouslySetInnerHTML={{ 
+              __html:  expanded? body  :`${ body.substring(0, 570 )}` }} 
+            />
           </div>
         </Body>
-        <div
-          onClick={() => setExpanded(!expanded)}
-          className="w-full bg-gray-100 py-2 cursor-pointer content-center justify-center  flex"
-        >
-          <span>{expanded ? 'Show less' : 'Show more'}</span>
-          <FontAwesomeIcon
-            className="ml-2"
-            icon={expanded ? 'angle-up' : 'angle-down'}
-          />
-        </div>
+          {
+            body.length > 570 && 
+            <div
+              onClick={() => setExpanded(!expanded)}
+              className="w-full bg-gray-100 py-2 cursor-pointer content-center justify-center  flex"
+            >
+              <span>{expanded ? 'Show less' : 'Show more'}</span>
+              <FontAwesomeIcon
+                className="ml-2"
+                icon={expanded ? 'angle-up' : 'angle-down'}
+              />
+            </div>
+          }
       </Content>
       <Dialog
         title="Confirm"
