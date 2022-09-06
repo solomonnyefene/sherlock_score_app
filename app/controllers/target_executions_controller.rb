@@ -56,8 +56,7 @@ class TargetExecutionsController < AuthenticatedController
       Targets::EmailSendWorker.perform_async(
         alert.id,
         JSON.parse(target[:detail])['message'],
-        update_params[:refreshed_at],
-        update_params[:subject_id]
+        update_params[:refreshed_at]
       )
     else
       EmailDraftUpdateWorker.perform_async(
