@@ -212,7 +212,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
   const isLive = state.email?.alert?.live;
   const steps = getSteps(state);
   const disabled = steps.some((step) => !step.done);
-
+  
   const updateAction = (action) => dispatch({ type: 'UPDATE_ACTION', action });
 
   const updateConditions = (conditions) =>
@@ -330,6 +330,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
               isLive={isLive}
               key="live-button"
               pause={pause}
+              disabled={disabled}
               setLive={setLive}
             />
           ),
