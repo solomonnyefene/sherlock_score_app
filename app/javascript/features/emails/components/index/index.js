@@ -63,7 +63,7 @@ const Emails = () => {
   if (emails.length < 1) {
     return (
       <div className="flex flex-col items-center">
-        <Title className="text-center">Automate your outreach</Title>
+        <Title className="text-center pb-4">Automate your outreach</Title>
         <Body className="pb-4">Get started by creating your first email!</Body>
         <NewButton />
       </div>

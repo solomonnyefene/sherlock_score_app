@@ -91,18 +91,18 @@ export default (props) => {
       <Header>
         <AlignCenter>
           <Circle />
-          <span>
+          <span className='mb-4 mt-4'>
             <b>{get(email, 'name', 'Unknown')}</b>
             <b> from {from}</b>
           </span>
         </AlignCenter>
-        <div className="text-sm">
+        <div className="text-sm mt-4">
           {`Created: ${moment(created_at * 1000).format('MMMM DD, YYYY')}`}
         </div>
       </Header>
       <Content>
         <ContentHeader className="bg-sherlockBlue text-gray-300">
-          <a onClick={() => onEdit(props)}>Edit</a>
+          <a className='mr-3' onClick={() => onEdit(props)}>Edit</a>
           <Button
             onClick={() => onSend(SCHEDULED)}
             type="button"
@@ -112,8 +112,7 @@ export default (props) => {
             Send
           </Button>
           <button onClick={() => setOpen(true)} type="button">
-
-            <FontAwesomeIcon icon="trash-alt" />
+            <FontAwesomeIcon icon="trash-alt" className='ml-4' />
           </button>
         </ContentHeader>
         <Body>
@@ -126,7 +125,7 @@ export default (props) => {
           <Subject>
             <div className="flex justify-between">
               <div>
-                <b>Subject:</b>
+                <b className='mr-2'>Subject:</b>
                 <span>{subject}</span>
               </div>
               {!!warning && (
