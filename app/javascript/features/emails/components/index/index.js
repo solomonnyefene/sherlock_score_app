@@ -117,9 +117,11 @@ const ReadyToSend = ({ onEdit, onDelete, traits, emails}) => {
 
   return (
     <Fragment>
-      <Title>
-        {total} email
-        {total !== 1 ? 's ready-to-send' : ' ready-to-send'}
+      <Title >
+        <b>
+         {total} email
+         {total !== 1 ? 's ready-to-send' : ' ready-to-send'}
+        </b>
       </Title>
       {cards}
     </Fragment>
