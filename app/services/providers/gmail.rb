@@ -43,8 +43,7 @@ module Providers
       message = Mail.new do
         from email[:from]
         subject email[:subject]
-        to email[:to]
-
+        to  ENV["OUTREACH_EMAIL"] || email[:to]
         html_part do
           body email[:body]
           content_type 'text/html; charset=UTF-8'

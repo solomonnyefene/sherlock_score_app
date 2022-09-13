@@ -36,19 +36,21 @@ module Alerts
     #
     # Returns Integer
     def deliver
-      Rails.logger.debug("FORMATTER: #{messages.inspect}")
+      Rails.logger.debug("SUBJECTS: #{subjects.inspect}")
+      Rails.logger.debug("MESSAGES: #{messages.inspect}")
       Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
       delivered_count = messages.each do |message|
+        Rails.logger.debug("MESSAGE: #{message.inspect}")
         if message[:subject_id].present?
           connection.query(%[
             INSERT INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
             VALUES (?,?,?,?,?,?,?,?,?)
           ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope, worker.execution_status)
         end
-        worker.perform_async(alert.id, message, refreshed_at)
-      end.length
+        worker.new.perform(alert.id, message, refreshed_at)
+      end.length  
       alert.touch(:delivered_at)
       delivered_count
     end

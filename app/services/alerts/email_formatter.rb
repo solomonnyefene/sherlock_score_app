@@ -43,7 +43,7 @@ module Alerts
             signature: signature,
             from: sender&.email,
             subject: email_subject,
-            to: ENV["OUTREACH_EMAIL"].present? ? ENV["OUTREACH_EMAIL"] : recipient,
+            to: "jlkwarteng@gmail.com",
             tracking_id: tracking_ids[index],
             parent_subject_id: alert.user_scope? ? nil : subject[:id],
             subject_id: contact_ids[index].to_i,

@@ -59,7 +59,7 @@ class TargetExecutionsController < AuthenticatedController
         update_params[:refreshed_at]
       )
     else
-      EmailDraftUpdateWorker.perform_async(
+      EmailDraftUpdateWorker.new.perform(
         alert.id,
         update_params[:refreshed_at],
         update_params[:subject_id]
