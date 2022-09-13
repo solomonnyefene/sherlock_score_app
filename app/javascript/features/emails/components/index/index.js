@@ -23,6 +23,8 @@ import Popup from 'components/popup';
 import OutsideClickHandler from 'react-outside-click-handler';
 import TextEditor from 'components/text_editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Sidebar from 'components/sidebar'
+
 
 
 const NewButton = () => (
@@ -148,6 +150,19 @@ const Index = (props) => {
   //   return emails.find(e => e.id === draftEditorContext.alert_id)
   // }, [draftEditorContext])
 
+ 
+  const sidebarItems = [
+    {name:'Ready to send',
+     onClick: () => setTab(STEPS.READY_TO_SEND),
+     done: tab === 'READY_TO_SEND' && true
+    },
+
+    {name:'All emails', 
+     onClick: () => setTab(STEPS.EMAILS),
+     done: tab === 'EMAILS' && true
+    }
+  ]
+
   const { data = [] } = useQuery(['traits'], () => api.get(`/app/traits`));
   const mappedTraits = data.reduce((acc, item) => {
     const scope = item.scope === 'user' ? 'user' : 'account';
@@ -249,89 +264,20 @@ const Index = (props) => {
       <PageHeader
         actions={[<SettingsButton />, <NewButton />]}
         title={<PageTitle value="Outreach emails" />}
-        navbar={
-          <div className={navbar}>
-            <div className={navbarContent}>
-              <a
-                className={cx(tabStyles, {
-                  [active]: tab  === STEPS.READY_TO_SEND,
-                })}
-                onClick={() => setTab(STEPS.READY_TO_SEND)}
-              >
-                Ready to send
-              </a>
-              <a
-                className={cx(tabStyles, { [active]: tab === STEPS.EMAILS })}
-                onClick={() => setTab(STEPS.EMAILS)}
-              >
-                All Emails
-              </a>
-            </div>
-          </div>
-        }
       />
-      <div className="flex flex-col items-center w-full px-8 mb-12 border-box">
-        <Popup open={!!draftEditorDraft}>
-          <div className={popupWrapper}>
-            <div className={`shadow rounded-b ${popupContainer}`}>
-              <OutsideClickHandler
-                disabled={saveStatus === 'loading'}
-                onOutsideClick={onOutsideClick}
-              >
-                <div className="flex justify-between m-4 content-center">
-                  <div className="flex text-sm">
-                    <p className="mr-6">
-                      <strong>To: </strong>
-                      {get(draftEditorDraft, 'detail.message.to')}
-                    </p>
-                    <p>
-                      <strong>From: </strong>
-                      {get(draftEditorDraft, 'detail.message.from')}
-                    </p>
-                  </div>
-                  <div>
-                    <a
-                      className="mr-4 text-blue-600 underline cursor-pointer"
-                      onClick={onSaveAndClose}
-                    >
-                      Save and close
-                    </a>
-                    <button onClick={alert} type="button">
-                      <FontAwesomeIcon icon="trash-alt" />
-                    </button>
-                  </div>
-                </div>
-                <div className="border-t border-l border-r border-solid border-gray-400 p-4 rounded-t">
-                  <input
-                    className="w-full"
-                    onChange={(e) => onSubjectChange(e.target.value)}
-                    placeholder="Subject"
-                    value={draftEditorSubject}
-                  />
-                </div>
-                <TextEditor
-                  content={draftEditorBody}
-                  dataOptions={_traits}
-                  hasData
-                  onChange={onBodyChange}
-                />
-                <div className="flex justify-end m-4 content-center">
-                  <Button onClick={alert} type="button" variant="primary">
-                    <span className="mr-3">Send now</span>{' '}
-                    <FontAwesomeIcon icon="angle-right" />
-                  </Button>
-                </div>
-              </OutsideClickHandler>
-            </div>
-          </div>
-        </Popup>
-        {tab === STEPS.EMAILS ? (
-          <Emails />
-        ) : (
-
-          <ReadyToSend  onEdit={onEdit} onDelete={onDelete} emails={emails} />
-
-        )}
+      <div >
+      <div className={container}>
+        <div className={sidebar}>
+          <Sidebar showHelp items={sidebarItems} />
+        </div>
+        <div  className={wrapper}>
+           {tab === STEPS.EMAILS ? (
+              <Emails />
+            ) : (
+              <ReadyToSend onEdit={onEdit} onDelete={onDelete} emails={emails} />
+            )} 
+        </div>
+      </div>
       </div>
     </Fragment>
   );
@@ -345,6 +291,21 @@ const popupWrapper = _css`
   height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   display: flex !important;
+`;
+
+const container = _css`
+  display: flex;
+  margin: 30px;
+`;
+
+const sidebar = _css`
+  lex: 1;
+  padding-right: 30px;
+`;
+
+const wrapper = _css`
+  flex: 3;
+  margin-top: -40px;
 `;
 
 const popupContainer = _css`

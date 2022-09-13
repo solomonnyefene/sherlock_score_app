@@ -86,9 +86,9 @@ export default (props) => {
 
 
   return (
-    <Container>
+    <div>
       <ReactTooltip />
-      <Header>
+      <Header className='mb-5, mt-5'>
         <AlignCenter>
           <Circle />
           <span className='mb-4 mt-4'>
@@ -165,7 +165,7 @@ export default (props) => {
         opened={open}
         onConfirm={() => onSend(DELETED)}
         onClose={() => setOpen(false)}/>
-    </Container>
+    </div>
   );
 };
 
