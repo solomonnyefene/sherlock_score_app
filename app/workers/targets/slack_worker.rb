@@ -88,9 +88,9 @@ module Targets
 
     def payload
       @payload ||= {
-        attachments: message['attachments']&.to_json,
+        attachments: message[:attachments]&.to_json,
         channel: channel,
-        text: message['text']
+        text: message[:text]
       }.compact
     end
 
