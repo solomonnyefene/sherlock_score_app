@@ -204,6 +204,7 @@ const reducer = (prevState, action) => {
 //
 // Returns React.Node
 export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
+
   const [state, dispatch] = React.useReducer(reducer, {
     ...initialState(email),
   });
@@ -212,6 +213,14 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
   const isLive = state.email?.alert?.live;
   const steps = getSteps(state);
   const disabled = steps.some((step) => !step.done);
+
+
+  let links = [
+    {
+      label: 'Sequence',
+      to: `/emails/${id}`,
+    },
+  ]
   
   const updateAction = (action) => dispatch({ type: 'UPDATE_ACTION', action });
 
@@ -298,19 +307,20 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
     },
   });
 
+  const getLinks = () => {
+    if(email && email.insights && email.insights.sent > 0){
+      links.push( {
+        label: 'Insights',
+        to: `/emails/${id}/insights`,
+      },)
+    }
+     return links
+  }
+
   return (
     <>
       <PageHeader
-        links={[
-          {
-            label: 'Insights',
-            to: `/emails/${id}/insights`,
-          },
-          {
-            label: 'Sequence',
-            to: `/emails/${id}`,
-          },
-        ]}
+        links={getLinks()}
         showNavigation
         actions={[
           <ReturnButton

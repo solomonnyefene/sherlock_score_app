@@ -57,16 +57,7 @@ const COLUMNS = [
   },
 ];
 
-const links = (id) => [
-  {
-    label: 'Insights',
-    to: `/emails/${id}/insights`,
-  },
-  {
-    label: 'Sequence',
-    to: `/emails/${id}`,
-  },
-];
+
 
 // Public: Page component that renders a contact list with some detailed informations
 //         about the email.
@@ -107,6 +98,25 @@ export const EmailInsights = ({
       history.push('/emails');
     },
   });
+
+  let links = [
+    {
+      label: 'Sequence',
+      to: `/emails/${id}`,
+    },
+  ]
+  
+
+  const getLinks = (id, email) => {
+    if(email && email.insights && email.insights.sent > 0){
+      links.push( {
+        label: 'Insights',
+        to: `/emails/${id}/insights`,
+      },)
+    }
+     return links
+  }
+
 
   const confirmDelete = () => deleteEmail();
 
@@ -149,7 +159,7 @@ export const EmailInsights = ({
   return (
     <>
       <PageHeader
-        links={links(id)}
+        links={getLinks(id, email)}
         showNavigation
         actions={[
           <Link
