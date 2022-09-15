@@ -23,7 +23,7 @@ module Alerts
         # MAY contain multiple emails. Otherwise, if the alert is user-scoped then
         # we depend on the user's email trait.
         recipients = subject[:contact_email].presence || subject[:email]
-        recipients = recipients.split(',')
+        recipients = recipients&.split(',')
 
         contact_ids = if subject[:contact_id].present?
                         subject[:contact_id].split(',')
@@ -34,7 +34,7 @@ module Alerts
         # NOTE This breaks if tracking IDs contains commas.
         # This is highly unlikely but worth noting.
         tracking_ids = subject[:contact_tracking_id].presence || subject[:tracking_id]
-        tracking_ids = tracking_ids.split(',')
+        tracking_ids = tracking_ids&.split(',')
 
         recipients.each_with_index.map  do |recipient, index|
           self.sender = subject[:owner_email]
