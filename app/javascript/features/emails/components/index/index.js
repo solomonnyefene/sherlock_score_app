@@ -271,6 +271,60 @@ const Index = (props) => {
           <Sidebar showHelp items={sidebarItems} />
         </div>
         <div  className={wrapper}>
+        <Popup open={!!draftEditorDraft}>
+          <div className={popupWrapper}>
+            <div className={`shadow rounded-b ${popupContainer}`}>
+              <OutsideClickHandler
+                disabled={saveStatus === 'loading'}
+                onOutsideClick={onOutsideClick}
+              >
+                <div className="flex justify-between m-4 content-center">
+                  <div className="flex text-sm">
+                    <p className="mr-6">
+                      <strong>To: </strong>
+                      {get(draftEditorDraft, 'detail.message.to')}
+                    </p>
+                    <p>
+                      <strong>From: </strong>
+                      {get(draftEditorDraft, 'detail.message.from')}
+                    </p>
+                  </div>
+                  <div>
+                    <a
+                      className="mr-4 text-blue-600 underline cursor-pointer"
+                      onClick={onSaveAndClose}
+                    >
+                      Save and close
+                    </a>
+                    <button onClick={alert} type="button">
+                      <FontAwesomeIcon icon="trash-alt" />
+                    </button>
+                  </div>
+                </div>
+                <div className="border-t border-l border-r border-solid border-gray-400 p-4 rounded-t">
+                  <input
+                    className="w-full"
+                    onChange={(e) => onSubjectChange(e.target.value)}
+                    placeholder="Subject"
+                    value={draftEditorSubject}
+                  />
+                </div>
+                <TextEditor
+                  content={draftEditorBody}
+                  dataOptions={mappedTraits}
+                  hasData
+                  onChange={onBodyChange}
+                />
+                <div className="flex justify-end m-4 content-center">
+                  <Button onClick={alert} type="button" variant="primary">
+                    <span className="mr-3">Send now</span>{' '}
+                    <FontAwesomeIcon icon="angle-right" />
+                  </Button>
+                </div>
+              </OutsideClickHandler>
+            </div>
+          </div>
+        </Popup>
            {tab === STEPS.EMAILS ? (
               <Emails />
             ) : (

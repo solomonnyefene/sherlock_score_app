@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import moment from 'moment';
 import styled from '@emotion/styled';
 import Button from 'components/button_with_icon';
@@ -9,9 +9,7 @@ import { get } from 'lodash';
 import cx from 'classnames';
 import { _css } from 'components/styling';
 import ReactTooltip from 'react-tooltip';
-import { text } from '@fortawesome/fontawesome-svg-core';
 import Dialog from './../../../../components/dialog'
-
 
 const TWO_DAYS_IN_SECONDS = 172800;
 const SCHEDULED = 'scheduled';
@@ -49,15 +47,21 @@ export default (props) => {
     } = {},
   } = props;
 
+  const [count, setCount] = useState(0);
   const [expanded, setExpanded] = useState(false);
-
   const [open, setOpen] =  useState(false)
-
   const [mutate, { status }] = useMutation(updateStatus, {
     onSuccess: () => {
       queryCache.refetchQueries('outreachDrafts');
     },
   });
+
+  useEffect(() => {
+    const mainDiv = document.getElementById('email-body-wrap');
+    const count =  mainDiv.getElementsByTagName('div').length;
+    setCount(count);
+  }, [])
+
   const onSend = async (status) => {
 
     try {
@@ -83,7 +87,6 @@ export default (props) => {
     warning = 'Stale merge tag warning';
     tooltip = STALE_TRAIT_WARNING;
   }
-
 
   return (
     <div>
@@ -139,14 +142,14 @@ export default (props) => {
               )}
             </div>
           </Subject>
-          <div class={cx(contentClass, { [contentExpandedClass]: expanded })}>
+          <div id="email-body-wrap" class={cx(contentClass, { [contentExpandedClass]: expanded })}>
             <div dangerouslySetInnerHTML={{ 
               __html:  expanded? body  :`${ body.substring(0, 570 )}` }} 
             />
           </div>
         </Body>
           {
-            body.length > 570 && 
+            count >= 5  && 
             <div
               onClick={() => setExpanded(!expanded)}
               className="w-full bg-gray-100 py-2 cursor-pointer content-center justify-center  flex"
