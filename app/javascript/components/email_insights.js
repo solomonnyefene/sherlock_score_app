@@ -109,10 +109,13 @@ export const EmailInsights = ({
 
   const getLinks = (id, email) => {
     if(email && email.insights && email.insights.sent > 0){
-      links.push( {
-        label: 'Insights',
-        to: `/emails/${id}/insights`,
-      },)
+      links = [
+        {
+          label: 'Insights',
+          to: `/emails/${id}/insights`,
+        },
+        ...links
+      ]
     }
      return links
   }

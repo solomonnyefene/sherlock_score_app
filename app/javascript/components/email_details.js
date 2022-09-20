@@ -309,10 +309,13 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
 
   const getLinks = () => {
     if(email && email.insights && email.insights.sent > 0){
-      links.push( {
-        label: 'Insights',
-        to: `/emails/${id}/insights`,
-      },)
+      links = [
+        {
+          label: 'Insights',
+          to: `/emails/${id}/insights`,
+        },
+        ...links
+      ]
     }
      return links
   }

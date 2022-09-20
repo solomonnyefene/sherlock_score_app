@@ -40,6 +40,7 @@ export default ({
   ];
 
   const confirmDelete = () => deleteEmail(id);
+  const link = `emails/${id}/${insights.sent === 0? 'sequence' : 'insights'}`
 
   return (
     <>
@@ -53,7 +54,7 @@ export default ({
       <Container className={className}>
         <MainContainer>
           <div>
-            <Link to={`/emails/${id}/insights`}>
+            <Link to={link}>
               <PageTitle clickable value={name} badges={badges} />
             </Link>
             <Subtitle>Score Profile: {scoreName}</Subtitle>
