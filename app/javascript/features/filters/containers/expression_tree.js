@@ -96,6 +96,7 @@ class ExpressionTree extends Component {
       operandsLimit,
       options,
       scope,
+      isEdit,
       lookback,
       traitsStore,
     } = this.props;

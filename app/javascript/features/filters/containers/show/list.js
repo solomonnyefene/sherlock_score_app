@@ -56,6 +56,8 @@ class ListContainer extends Component {
       'score:delete',
       'score:create',
     ]);
+    console.log('PROPPPPP', this.props)
+    console.log('ZZZZZZZZZZZZZZ', editable)
     return (
       <List
         editable={hasEditScore}
@@ -69,6 +71,7 @@ class ListContainer extends Component {
         options={options}
         scope={scope}
         type={list.type}
+        disabled={!editable}
       />
     );
   }

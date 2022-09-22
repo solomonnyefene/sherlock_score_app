@@ -48,22 +48,27 @@ export const EmailConditions = ({
     });
   };
 
+  const getPreview = (isEdit) => {
+    if(!isEdit && segment.filter.flattenedNodes.length === 0){
+      return 'Edit email to set conditions'
+    }
+     return <ExpressionTree
+      expressionTree={segment.filter}
+      operandsLimit={8}
+      scope={scope}
+      editable={isEdit? true : false}
+      options={{
+        listHeader: () => <div />,
+      }}
+    />
+  }
   return (
     <Step
       done={progress}
       isEdit={isEdit}
       number={2}
       title="Entry Conditions"
-      preview={
-        <ExpressionTree
-          expressionTree={segment.filter}
-          operandsLimit={8}
-          scope={scope}
-          options={{
-            listHeader: () => <div />,
-          }}
-        />
-      }
+      preview={getPreview(isEdit)}
     >
       <Section>
         <SectionContent>
