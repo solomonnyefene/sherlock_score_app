@@ -50,7 +50,7 @@ class RefreshAlertWorker
         connection: connection,
         formatter: formatter_class[target_name],
         ids: frequency.subjects,
-        worker: worker_class[target_name],
+        worker: worker,
       )
 
       messages_delivered = manager.deliver
