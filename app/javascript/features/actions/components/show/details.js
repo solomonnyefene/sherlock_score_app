@@ -373,7 +373,7 @@ const Details = ({
           <div className="mt-4">
             <a
               className="font-bold text-sherlockBlue"
-              href="https://support.sherlockscore.com/en/articles/3691022-sherlock-workflows"
+              href="https://support.sherlockscore.com/en/articles/4320315-sherlock-actions"
               target="_blank"
             >
               Questions about actions?
