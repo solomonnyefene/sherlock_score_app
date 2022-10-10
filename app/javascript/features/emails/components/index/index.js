@@ -106,11 +106,13 @@ const ReadyToSend = ({ onEdit, onDelete, traits, emails}) => {
 
   const cards = [];
   for (const draft of result) {
+    const blocks = draft.detail.content.blocks;
     const email = emails.find((e) => e.id === draft.alert_id);
     cards.push(
       <SendCard
         onEdit={onEdit}
         {...draft}
+        blocks={blocks.length}
         onDelete={() => onDelete(d)}
         email={email}
       />

@@ -9,6 +9,7 @@ import { get } from 'lodash';
 import cx from 'classnames';
 import { _css } from 'components/styling';
 import ReactTooltip from 'react-tooltip';
+import valuesIn from 'lodash'
 import Dialog from './../../../../components/dialog'
 
 const TWO_DAYS_IN_SECONDS = 172800;
@@ -36,6 +37,7 @@ export default (props) => {
   const {
     onEdit,
     email,
+    blocks,
     created_at,
     alert_id,
     refreshed_at,
@@ -47,7 +49,6 @@ export default (props) => {
     } = {},
   } = props;
 
-  const [count, setCount] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] =  useState(false)
   const [mutate, { status }] = useMutation(updateStatus, {
@@ -56,11 +57,6 @@ export default (props) => {
     },
   });
 
-  useEffect(() => {
-    const mainDiv = document.getElementById('email-body-wrap');
-    const count =  mainDiv.getElementsByTagName('div').length;
-    setCount(count);
-  }, [])
 
   const onSend = async (status) => {
 
@@ -143,13 +139,11 @@ export default (props) => {
             </div>
           </Subject>
           <div id="email-body-wrap" class={cx(contentClass, { [contentExpandedClass]: expanded })}>
-            <div dangerouslySetInnerHTML={{ 
-              __html:  expanded? body  :`${ body.substring(0, 570 )}` }} 
-            />
+            <div dangerouslySetInnerHTML={{ __html:   body  }}  />
           </div>
         </Body>
           {
-            count >= 5  && 
+            blocks >= 5  && 
             <div
               onClick={() => setExpanded(!expanded)}
               className="w-full bg-gray-100 py-2 cursor-pointer content-center justify-center  flex"
