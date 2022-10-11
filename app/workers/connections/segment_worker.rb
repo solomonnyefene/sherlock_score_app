@@ -3,7 +3,7 @@ module Connections
     include Sidekiq::Worker
     include Enrichment
 
-    sidekiq_options queue: 'background'
+    sidekiq_options queue: 'ui'
 
     def perform(result)
       score_name = result['score_name']
