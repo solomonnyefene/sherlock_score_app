@@ -2,7 +2,7 @@ class RefreshWorker
   include Sidekiq::Worker
   include Sidekiq::Throttled::Worker
 
-  sidekiq_options queue: :interactive,
+  sidekiq_options queue: :refreshworkers,
                   retry: 5,
                   lock: :until_and_while_executing,
                   on_conflict: :reject
