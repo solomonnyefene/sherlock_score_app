@@ -22,7 +22,7 @@ class Paginator extends Component {
   };
 
   _renderResultsRange = () => {
-    const { page: currentPage, total, pageSize } = this.props;
+    const { page: currentPage, total, pageSize} = this.props;
 
     const page = currentPage === 0 ? 1 : currentPage;
     const start = pageSize * (page - 1) + 1;
@@ -40,11 +40,15 @@ class Paginator extends Component {
   };
 
   render() {
+    const {onPageChangeAsync} = this.props;
     return (
       <div className={styles.paginator}>
         <strong>Showing:</strong>
         {this._renderResultsRange()}
-        <Pagination {...this.props} />
+        <Pagination 
+           {...this.props}
+           onPageChangeAsync={onPageChangeAsync}
+        />
       </div>
     );
   }

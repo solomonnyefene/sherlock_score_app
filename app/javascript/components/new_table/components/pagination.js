@@ -16,11 +16,15 @@ class Pagination extends Component {
   };
 
   _onPageChange(page) {
+    const {onPageChangeAsync} = this.props;
+    if(onPageChangeAsync){
+     return this.props.onPageChangeAsync(page)
+    }
     this.props.onPageChange(page);
   }
 
   _renderPrevious() {
-    const { page } = this.props;
+    const { page,  onPageChangeAsync } = this.props;
     const isFirst = page === 0;
 
     const previousClasses = classNames(styles.first, styles.pageNumber, {
@@ -38,7 +42,8 @@ class Pagination extends Component {
           aria-disabled={isFirst}
           disabled={isFirst}
           onClick={
-            isFirst ? preventDefault : this._onPageChange.bind(this, page - 1)
+            isFirst ? 
+             preventDefault : this._onPageChange.bind(this, page - 1)
           }
         >
           <MaterialIcon icon="keyboard_arrow_left" size={18} />
@@ -52,7 +57,8 @@ class Pagination extends Component {
       page: currentPage,
       pages,
       showPageNumsValue,
-      showPageNumsMiddleDiff
+      showPageNumsMiddleDiff,
+      onPageChangeAsync
     } = this.props;
 
     const page = currentPage === 0 ? 1 : currentPage;
@@ -106,9 +112,8 @@ class Pagination extends Component {
 
     return pageNumberElements;
   }
-
   _renderNext() {
-    const { page: currentPage, pages } = this.props;
+    const { page: currentPage, pages, onPageChangeAsync} = this.props;
     const isLast = pages ? page + 1 === pages : true;
 
     const page = currentPage === 0 ? 1 : currentPage;

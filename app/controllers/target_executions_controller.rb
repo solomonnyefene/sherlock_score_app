@@ -5,12 +5,20 @@ class TargetExecutionsController < AuthenticatedController
   def index
     ids = all_alerts.map { |a| a.id }
     puts ids
+    per_page = 20
+    @offset = 0
+
+    if params[:page].present?
+      @offset = (params[:page].to_i - 1) * per_page
+    end
 
     @target_executions ||= current_product.query do |query|
       res = query.target_executions(
         alert_id: ids,
         status: params[:status],
-        **sort_params
+        **sort_params,
+        limit: per_page,
+        offset: @offset
       ).all
       res.map{ |r| TargetExecution.new(r) }
     end

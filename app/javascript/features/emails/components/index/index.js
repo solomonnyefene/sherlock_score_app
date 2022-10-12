@@ -24,6 +24,7 @@ import OutsideClickHandler from 'react-outside-click-handler';
 import TextEditor from 'components/text_editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Sidebar from 'components/sidebar'
+import Paginator from './../../../../components/new_table/components/paginator'
 
 
 
@@ -42,8 +43,8 @@ const SettingsButton = () => (
 const DELETED = 'deleted';
 
 const fetchCampaigns = () => api.get('/app/emails');
-const fetchDrafts = () =>
-  api.get(`/app/target_executions?status=action_required`);
+const fetchDrafts = (page) =>
+  api.get(`/app/target_executions?status=action_required&page=${page || 1}`);
 
 const updateDraft = ({ alert_id, refreshed_at, subject_id, detail, status }) =>
   api.patch(`/app/target_executions/${alert_id}`, {
@@ -87,12 +88,29 @@ const Emails = () => {
   );
 };
 
-const ReadyToSend = ({ onEdit, onDelete, traits, emails}) => {
-  const { data: { result = [], total = 0 } = {}, status: draftsStatus } =
-    useQuery('outreachDrafts', fetchDrafts);
-    if (draftsStatus === 'loading') {
-       return <h1>drafts loading</h1>;
-    }
+const ReadyToSend = ({ onEdit, onDelete, traits, emails, pagination}) => {
+  const [page, setPage] = useState(1);
+  const [result, setResult] =  useState([]);
+  const [total, setTotal] =  useState(0);
+  const perPage = 20;
+
+  useEffect(() => {
+    const promise = Promise.resolve(fetchDrafts());
+    promise.then((res) => {
+      setResult(res.result);
+      setTotal(res.total);
+    });
+  }, [])
+
+  const pageChange = (newPage) => {
+    const promise = Promise.resolve(fetchDrafts(newPage));
+    promise.then((res) => {
+      setResult(res.result);
+      setTotal(res.total);
+      setPage(newPage)
+    });
+  }
+   
 
   // if (emails.length < 1) {
   //   return (
@@ -119,15 +137,24 @@ const ReadyToSend = ({ onEdit, onDelete, traits, emails}) => {
     );
   }
 
+
   return (
     <Fragment>
       <Title >
         <b>
-         {total} email
-         {total !== 1 ? 's ready-to-send' : ' ready-to-send'}
+         {total} email{total !== 1 && 's'} ready-to-send
         </b>
       </Title>
       {cards}
+      <Paginator
+        total={total}
+        perPage={perPage}
+        pages={Math.ceil(total / perPage)}
+        pageSize={perPage}
+        page={page}
+        currentPage={page}
+        onPageChangeAsync={pageChange}
+      />
     </Fragment>
   );
 };
@@ -144,6 +171,7 @@ const Index = (props) => {
   const [draftEditorSubject, setDraftEditorSubject] = useState(null);
   const [draftEditorBody, setDraftEditorBody] = useState(null);
   const [hasDraftChanged, setHasDraftChanged] = useState(false);
+
   // const draftEditorAlert = useMemo(() => {
   //   if (!draftEditorContext) {
   //     return null
@@ -330,7 +358,9 @@ const Index = (props) => {
            {tab === STEPS.EMAILS ? (
               <Emails />
             ) : (
-              <ReadyToSend onEdit={onEdit} onDelete={onDelete} emails={emails} />
+              <ReadyToSend 
+                  onEdit={onEdit} onDelete={onDelete} emails={emails}
+               />
             )} 
         </div>
       </div>
