@@ -293,6 +293,7 @@ const Details = ({
   );
 
   const scopes = get(connections, `${selectedConnection}.scopes`, []);
+  const scope = steps.trigger.value.score.scope.value;
   if (
     selectedConnection === 'hubspot' &&
     get(steps, 'action.value.detail.key') === 'timeline_event' &&
@@ -398,6 +399,7 @@ const Details = ({
             <>
               <Action
                 isEdit={isEdit}
+                scope={scope}
                 selectedConnection={selectedConnection}
                 stepData={steps.action}
                 stepProgress={stepProgress.action}

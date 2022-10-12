@@ -4,6 +4,7 @@ import Hubspot from './hubspot';
 import HubspotLogo from 'features/actions/assets/hubspot';
 import WebhookLogo from 'features/actions/assets/webhook';
 import IntercomLogo from 'features/actions/assets/intercom';
+import SegmentLogo from 'features/actions/assets/segment';
 import PayInvite from './pay_invite';
 import Slack from './slack';
 import SlackLogo from 'features/actions/assets/slack';
@@ -67,7 +68,7 @@ export default ({
       />
     </>
   );
-
+  console.log('CURRENT FEATURES', user.features);
   return (
     <Step
       description="Where would you like your action?"
@@ -117,6 +118,20 @@ export default ({
           icon={<IntercomLogo />}
           title="Intercom"
         ></StepFlow>
+
+        <StepFlow
+          badge={
+            user.features.segment_connections
+              ? showPremium
+                ? 'premium'
+                : 'none'
+              : 'coming-soon'
+          }
+          description="Send events and traits to Segment"
+          flow="segment"
+          icon={<SegmentLogo />}
+          title="Segment"
+        />
       </StepFlowSwitch>
       {premiumChannel && <PayInvite />}
     </Step>

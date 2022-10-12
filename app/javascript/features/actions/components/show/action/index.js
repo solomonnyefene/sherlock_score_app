@@ -1,6 +1,5 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
 import Task from './task';
 import Request from './postRequest';
 import styles from './index.module.scss';
@@ -11,8 +10,9 @@ import {
   StepFlowSwitch,
 } from 'features/actions/components/show/step';
 import Intercom from './intercom';
+import { height } from '@fortawesome/pro-solid-svg-icons/faTag';
 
-export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
+export default ({scope, isEdit, selectedConnection, stepData, stepProgress, ...props }) => {
   const updateProgress = (newFlow) => {
     const newStepData = {
       ...stepData.value,
@@ -60,6 +60,23 @@ export default ({ isEdit, selectedConnection, stepData, stepProgress }) => {
           description="Rolled up into a summary"
           icon={icon('daily')}
         />
+      </StepFlowSwitch>
+    ),
+    segment: () => (
+      <StepFlowSwitch>
+        <StepFlow
+          flow="create_event"
+          title='Create event'
+          height='150px'
+          description={`Create an event to be sent to ${<br />} Segment`}
+        />
+      
+        <StepFlow
+          flow={`create_ ${scope === 'user'? 'user_' : 'account_'}trait`}
+          title={`Create ${scope === 'user'? 'user' : 'account'} trait`}
+          description={`Send a new ${scope === 'group'? 'account': scope} event to Segment using identity call`}
+        />
+        
       </StepFlowSwitch>
     ),
     hubspot: () => (

@@ -12,6 +12,7 @@ class Gatekeeper
     connections_service
     acl
     intercom_tags
+    segment_connections
   ].freeze
 
   def self.disable(feature_name, *args)
