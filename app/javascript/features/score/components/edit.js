@@ -13,13 +13,19 @@ import Notice from 'components/core/notice';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import Tabs from 'components/tabs';
+import MenuDropdown from 'components/menu_dropdown';
 import ScorePermissions from 'components/score_permissions';
 import UserActivation from 'features/activation/containers/index/user_activation';
 import style from './edit.module.scss';
 import { withUseRole } from 'lib/hooks/useRole';
+import { faThumbsDown } from '@fortawesome/pro-light-svg-icons';
 
-const CONFIRMATION_MESSAGE =
+const CONFIRM_DELETE_MESSAGE =
   'Are you sure you want to delete this scoring profile?';
+
+const CONFIRM_CLONE_MESSAGE =
+  'Are you sure you want to clone this scoring profile?';
+
 
 @observer
 class Edit extends Component {
@@ -44,7 +50,8 @@ class Edit extends Component {
   };
 
   state = {
-    openDeleteConfirmation: false,
+    isOpen: false,
+    type: ''
   };
 
   onChangeName = (name) => {
@@ -70,10 +77,19 @@ class Edit extends Component {
   handleDelete = () => {
     const { loading, onDelete } = this.props;
 
-    this.setState({ openDeleteConfirmation: false });
+    this.setState({ isOpen: false });
 
     return !loading && onDelete();
   };
+
+  handleClone= () => {
+    const {onClone, loading} = this.props;
+
+    this.setState({ isOpen: false });
+    
+    return !loading && onClone();
+  };
+
 
   handleChangeDefault = () => {
     const { score, loading, onChangeDefault } = this.props;
@@ -123,6 +139,19 @@ class Edit extends Component {
 
     const actions = [this.getSaveButton()];
 
+    const options = [
+      {
+        key: 'enable',
+        label: `Clone profile`,
+        onPress: () => this.setState({isOpen: true, type:'CLONE' })
+      },
+      {
+        key: 'enable',
+        label: `Delete profile`,
+        onPress: () => this.setState({isOpen: true, type:'DELETE' })
+      }
+    ]
+
     if (onCancel) {
       actions.unshift(
         <Button
@@ -138,13 +167,9 @@ class Edit extends Component {
 
     if (onDelete) {
       actions.unshift(
-        <Button
-          variant="danger"
-          key="edit-score-delete"
-          onClick={() => this.setState({ openDeleteConfirmation: true })}
-        >
-          Delete
-        </Button>
+         <span className={style.dropdown} >
+           <MenuDropdown options={options}/>
+         </span>
       );
     }
 
@@ -255,7 +280,7 @@ class Edit extends Component {
   };
 
   render() {
-    const { openDeleteConfirmation } = this.state;
+    const {isOpen, type} = this.state;
 
     const { error, loading } = this.props;
 
@@ -276,10 +301,10 @@ class Edit extends Component {
         </div>
         <Dialog
           title="Confirm"
-          message={CONFIRMATION_MESSAGE}
-          opened={openDeleteConfirmation}
-          onConfirm={() => this.handleDelete()}
-          onClose={() => this.setState({ openDeleteConfirmation: false })}
+          message={type === 'DELETE'? CONFIRM_DELETE_MESSAGE: CONFIRM_CLONE_MESSAGE}
+          opened={isOpen }
+          onConfirm={() => type === 'DELETE'? this.handleDelete() :  this.handleClone()}
+          onClose={() => this.setState({ isOpen: false })}
         />
       </>
     );

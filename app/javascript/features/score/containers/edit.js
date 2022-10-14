@@ -8,7 +8,7 @@ import noop from 'lodash/noop';
 import { injectStores } from 'lib/stores';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 import { withRouter } from 'react-router-dom';
-
+import Notice from 'components/core/notice';
 import ActivationsStore from 'features/activation/stores/activations';
 import Edit from 'features/score/components/edit';
 import api from 'api';
@@ -22,6 +22,11 @@ const stores = {
   scoresStore: 'scoresStore',
   traitsStore: 'traitsStore',
 };
+
+const CLONE_SUCCESS_MESSAGE = `You have successfully clone this score profile, you will be redirect to the new profile 
+in a moment`
+
+const CLONE_ERROR_MESSAGE = `Failed to clone profile, please try again`
 
 @withRouter
 @injectStores(stores)
@@ -42,6 +47,8 @@ class EditContainer extends Component {
     activationPersistance: {},
     error: null,
     loading: false,
+    showNotice: false,
+    type: null
   };
 
   componentDidMount() {
@@ -53,6 +60,10 @@ class EditContainer extends Component {
         .then(() => traitsStore.traits.loadTraits())
     );
   }
+
+  cloneProfile = (id) =>
+  api.get(` /app/scores/${id}/duplicate`);
+
 
   _load(fn, onSuccess = noop) {
     this.setState({ loading: true, error: null }, () => {
@@ -98,6 +109,20 @@ class EditContainer extends Component {
       } else {
         return Promise.reject('You cannot delete your only scoring profile.');
       }
+    });
+  };
+
+  _handleClone= () => {
+    const { scoresStore } = this.props;
+    const promise = Promise.resolve(this.cloneProfile(scoresStore.currentScoreId));
+    promise.then((profile) => {
+      this.setState({showNotice: true, type: 'success'})
+      setInterval(() => {
+        window.location.replace(`/scores/${profile.id}/dashboard`);
+      }, 4000)
+    });
+    promise.catch((error) => {
+      this.setState({showNotice: true, type: 'error'})
     });
   };
 
@@ -181,35 +206,45 @@ class EditContainer extends Component {
   };
 
   render() {
-    const { account, scoresStore, id, hasAcl, history, product } = this.props;
-    const { loading, error } = this.state;
+    const { account, scoresStore, id,  hasAcl, history, product } = this.props;
+
+    const { loading, error, showNotice, type, timer } = this.state;
     const score = scoresStore.scores.get(id);
 
     if (!score) {
       return null;
     }
-
     const {
       location: { state: { openActivationTab = null } = {} },
     } = history;
 
     return (
-      <Edit
-        account={account}
-        error={error}
-        hasAcl={hasAcl}
-        loading={loading}
-        name={score.name}
-        onCancel={this._handleCancel}
-        onChange={(attrs) => score.set(attrs)}
-        onChangeDefault={this._handleSetDefault}
-        onDelete={this._handleDelete}
-        onSave={this._handleSave}
-        openActivationTab={openActivationTab}
-        product={product}
-        registerActivationPersist={this.registerActivationPersist}
-        score={score}
-      />
+      <>
+        {
+          showNotice && 
+          <Notice 
+          type={type} 
+          message={type === 'success'? CLONE_SUCCESS_MESSAGE : CLONE_ERROR_MESSAGE}
+        />
+        }
+        <Edit
+          account={account}
+          error={error}
+          hasAcl={hasAcl}
+          loading={loading}
+          name={score.name}
+          onCancel={this._handleCancel}
+          onChange={(attrs) => score.set(attrs)}
+          onChangeDefault={this._handleSetDefault}
+          onDelete={this._handleDelete}
+          onClone={this._handleClone}
+          onSave={this._handleSave}
+          openActivationTab={openActivationTab}
+          product={product}
+          registerActivationPersist={this.registerActivationPersist}
+          score={score}
+        />
+      </>
     );
   }
 }
