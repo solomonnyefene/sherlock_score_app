@@ -52,7 +52,7 @@ const STEPS = [
   },
 ];
 
-const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom'];
+const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom', 'segment'];
 
 const Details = ({
   deleteAction,
@@ -141,6 +141,7 @@ const Details = ({
     PAID_CONNECTIONS.includes(steps.channel.value.key) && premiumLimited;
 
   const anyStepIncomplete = some(stepProgress, (step) => !step.value);
+
   const saveDisabled =
     anyStepIncomplete || !actionTitle.value || channelLimited;
 
@@ -476,7 +477,9 @@ const normalizeFrequency = ({ key = 'realtime' }) => {
     key === 'create_task' ||
     key === 'url' ||
     key === 'timeline_event' ||
-    key === 'intercom'
+    key === 'intercom' ||
+    key === 'create_trait' ||
+    key === 'create_event'
   ) {
     _frequency.frequency = 'realtime';
   }
@@ -517,6 +520,9 @@ const normalizeConnection = (connection, action) => {
   if (connection.key === 'webhook') {
     _connection.detail = { ...action };
     return isValid([], _connection);
+  }
+  if (connection.key == 'segment') {
+    _connection.detail = { ...action };
   }
 
   const schemaValidate = [

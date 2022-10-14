@@ -12,6 +12,7 @@ import {
   StepBox,
   StepBoxHeader,
 } from 'features/actions/components/show/step';
+import Segment from './segment';
 
 const PreviewStatus = ({
   stepNumber,
@@ -65,6 +66,16 @@ const PreviewStatus = ({
     ),
     intercom: (
       <Intercom
+        isEdit={isEdit}
+        isError={isError}
+        setIsError={setIsError}
+        showPreview={hasPreview}
+        stepData={stepData}
+        action={action}
+      />
+    ),
+    segment: (
+      <Segment
         isEdit={isEdit}
         isError={isError}
         setIsError={setIsError}

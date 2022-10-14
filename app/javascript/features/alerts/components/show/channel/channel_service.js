@@ -6,37 +6,37 @@ const slack = (stepData, stepProgress) => {
   const slackChannel = stepData.value.slackChannel;
   const [response, isLoading, isError] = useFetch({
     method: method.GET,
-    url: slackChannelsPath()
+    url: slackChannelsPath(),
   });
 
   if (isError || isLoading || !response) {
     return {
       isError,
       isLoading,
-      isEmpty: true
+      isEmpty: true,
     };
   }
 
   if (!response.hasOwnProperty('channels')) {
     return {
-      isError: true
+      isError: true,
     };
   }
 
-  const mappedChannels = response.channels.map(channel => ({
+  const mappedChannels = response.channels.map((channel) => ({
     label: `#${channel.name}`,
-    value: channel.id
+    value: channel.id,
   }));
 
-  const setSlackChannel = newSlackChannel => {
-    const newStepProgress = {
+  const setSlackChannel = (newSlackChannel) => {
+    const newStepData = {
       ...stepData.value,
       key: 'slack',
       slackChannel: newSlackChannel,
-      connectionAuthorizationId: response.connection_authorization_id
+      connectionAuthorizationId: response.connection_authorization_id,
     };
 
-    stepData.setValue(newStepProgress);
+    stepData.setValue(newStepData);
     stepProgress.setValue(true);
   };
 
@@ -53,11 +53,11 @@ const slack = (stepData, stepProgress) => {
   return {
     mappedChannels,
     slackChannel,
-    setSlackChannel
+    setSlackChannel,
   };
 };
 
 export default {
   slack,
-  email: noop
+  email: noop,
 };

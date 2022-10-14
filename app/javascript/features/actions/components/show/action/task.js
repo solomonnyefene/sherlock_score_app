@@ -5,7 +5,7 @@ import TextArea from 'components/text_area';
 import {
   Section,
   SectionTitle,
-  SectionContent
+  SectionContent,
 } from 'features/actions/components/show/step';
 
 const Task = ({ stepData }) => {
@@ -14,8 +14,8 @@ const Task = ({ stepData }) => {
       ...stepData.value,
       detail: {
         ...stepData.value.detail,
-        [key]: value
-      }
+        [key]: value,
+      },
     };
 
     stepData.setValue(newStepData);
@@ -30,7 +30,7 @@ const Task = ({ stepData }) => {
         <SectionContent>
           <Input
             value={title || ''}
-            onChange={event => updateProgress('title', event.target.value)}
+            onChange={(event) => updateProgress('title', event.target.value)}
             css={{ fontSize: 16, width: '50%' }}
           />
         </SectionContent>
@@ -43,9 +43,9 @@ const Task = ({ stepData }) => {
               fontSize: 16,
               lineHeight: '1.2',
               padding: '0.5rem',
-              width: '50%'
+              width: '50%',
             }}
-            onChange={event =>
+            onChange={(event) =>
               updateProgress('description', event.target.value)
             }
             rows={4}

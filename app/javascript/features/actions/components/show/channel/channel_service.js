@@ -3,6 +3,7 @@ import {
   hubspotConnections,
   slackChannelsPath,
   intercomTagsPath,
+  segmentConnections,
 } from 'features/actions/routes/helpers';
 import { noop } from 'lodash/noop';
 import { useQuery } from 'react-query';
@@ -96,6 +97,38 @@ const hubspot = (stepData, stepProgress) => {
   stepData.setValue(newStepProgress);
   stepProgress.setValue(true);
   return newStepProgress;
+};
+
+const segment = (stepData, stepProgress) => {
+  const fetchSegment = () => api.get(segmentConnections());
+  const {
+    data: response,
+    loading,
+    error,
+  } = useQuery('segmentConnections', fetchSegment);
+  if (error || loading || !response) {
+    return {
+      isEmpty: true,
+      isError: error,
+      isLoading: loading,
+    };
+  }
+
+  const connectionAuthorizationId =
+    response.connections[0].connection_authorization_id;
+
+  if (stepData.value.connectionAuthorizationId === connectionAuthorizationId)
+    return;
+
+  const newStepData = {
+    ...stepData.value,
+    connectionAuthorizationId,
+    // key: 'segment',
+  };
+
+  stepData.setValue(newStepData);
+  stepProgress.setValue(true);
+  return newStepData;
 };
 
 const intercom = (stepData, stepProgress) => {
@@ -208,5 +241,6 @@ export default {
   hubspot,
   slack,
   intercom,
+  segment,
   webhook: noop,
 };

@@ -158,6 +158,10 @@ export default (action, scoresStore, traitsStore) => {
       slackChannel: {
         value: action.target.detail.channel_id,
       },
+      detail: {
+        trait: action.target.detail.trait,
+        trait_value: action.target.detail.trait_value,
+      },
       intercom_tag_ids: action.target.detail.intercom_tag_ids,
     }),
     trigger: useStateful({

@@ -5,6 +5,8 @@ export const getActivationsByScoreId = (scoreId) =>
   `/app/scores/${scoreId}/activations`;
 export const hubspotConnections = () =>
   `/products/${currentProductStore.id}/connection_authorizations/hubspot`;
+export const segmentConnections = () =>
+  `/products/${currentProductStore.id}/connection_authorizations/segment`;
 export const intercomTagsPath = () =>
   `/app/products/${currentProductStore.id}/intercom_tags`;
 export const previewPath = () =>

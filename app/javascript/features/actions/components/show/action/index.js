@@ -11,8 +11,17 @@ import {
 } from 'features/actions/components/show/step';
 import Intercom from './intercom';
 import { height } from '@fortawesome/pro-solid-svg-icons/faTag';
+import SegmentTrait from './segment_trait';
+import SegmentEvent from './segment_event';
 
-export default ({scope, isEdit, selectedConnection, stepData, stepProgress, ...props }) => {
+export default ({
+  scope,
+  isEdit,
+  selectedConnection,
+  stepData,
+  stepProgress,
+  ...props
+}) => {
   const updateProgress = (newFlow) => {
     const newStepData = {
       ...stepData.value,
@@ -66,17 +75,22 @@ export default ({scope, isEdit, selectedConnection, stepData, stepProgress, ...p
       <StepFlowSwitch>
         <StepFlow
           flow="create_event"
-          title='Create event'
-          height='150px'
-          description={`Create an event to be sent to ${<br />} Segment`}
-        />
-      
+          title="Create event"
+          height="150px"
+          description={`Create an event to be sent to ${(<br />)} Segment`}
+        >
+          <SegmentTrait stepData={stepData} />
+        </StepFlow>
+
         <StepFlow
-          flow={`create_ ${scope === 'user'? 'user_' : 'account_'}trait`}
-          title={`Create ${scope === 'user'? 'user' : 'account'} trait`}
-          description={`Send a new ${scope === 'group'? 'account': scope} event to Segment using identity call`}
-        />
-        
+          flow="create_trait"
+          title={`Create ${scope === 'user' ? 'user' : 'account'} trait`}
+          description={`Send a new ${
+            scope === 'group' ? 'account' : scope
+          } event to Segment using identity call`}
+        >
+          <SegmentEvent stepData={stepData} />
+        </StepFlow>
       </StepFlowSwitch>
     ),
     hubspot: () => (

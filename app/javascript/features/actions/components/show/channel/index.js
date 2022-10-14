@@ -19,6 +19,7 @@ import {
 } from 'features/actions/components/show/step';
 import { getIcon } from '../../../util';
 import { titleize } from 'util/format';
+import Segment from './segment';
 
 export default ({
   isEdit,
@@ -58,6 +59,7 @@ export default ({
     slack: `Slack ${channel ? `to ${channel}` : ''}`,
     webhook: 'Webhooks',
     intercom: 'Intercom',
+    segment: 'Segment',
   };
 
   const preview = (
@@ -68,7 +70,6 @@ export default ({
       />
     </>
   );
-  console.log('CURRENT FEATURES', user.features);
   return (
     <Step
       description="Where would you like your action?"
@@ -131,7 +132,9 @@ export default ({
           flow="segment"
           icon={<SegmentLogo />}
           title="Segment"
-        />
+        >
+          <Segment stepData={stepData} stepProgress={stepProgress} />
+        </StepFlow>
       </StepFlowSwitch>
       {premiumChannel && <PayInvite />}
     </Step>

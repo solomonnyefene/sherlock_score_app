@@ -17,11 +17,11 @@ export const Step = ({
   number,
   onFlowChange,
   preview,
-  title
+  title,
 }) => {
   const directChildren = isArray(children) ? children : [children];
   const switchNodeIndex = directChildren.findIndex(
-    node => node && node.type === StepFlowSwitch
+    (node) => node && node.type === StepFlowSwitch
   );
 
   const switchChildren = directChildren[switchNodeIndex]
@@ -35,20 +35,20 @@ export const Step = ({
       badge,
       description,
       icon,
-      title
+      title,
     })
   );
   const flowToIndex = switchNode.reduce(
     (finalObj, currentSwitch, index) => ({
       ...finalObj,
-      [currentSwitch.props.flow]: index
+      [currentSwitch.props.flow]: index,
     }),
     {}
   );
   const selectedFlow = useStateful(flowToIndex[initialFlow]);
   const flow = switchNode[selectedFlow.value];
 
-  const onSelect = newFlowIndex => {
+  const onSelect = (newFlowIndex) => {
     const { badge, flow } = switchNode[newFlowIndex].props;
     if (badge === 'coming-soon') return;
 
@@ -88,7 +88,9 @@ export const Step = ({
   );
 };
 
-export const StepBox = props => <div className={styles.container} {...props} />;
+export const StepBox = (props) => (
+  <div className={styles.container} {...props} />
+);
 
 export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   <div className={styles.titleSection}>
@@ -97,7 +99,7 @@ export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
         flex: '0 1 40%',
         padding: '0 10px',
         display: 'flex',
-        alignItems: 'center'
+        alignItems: 'center',
       }}
     >
       <div className={classnames(styles.numberWrapper, done && styles.done)}>
@@ -109,18 +111,20 @@ export const StepBoxHeader = ({ done, number, title, isEdit, preview }) => (
   </div>
 );
 
-export const StepFlowSwitch = props => <div {...props} />;
+export const StepFlowSwitch = (props) => <div {...props} />;
 
-export const StepFlow = props => <div className={styles.stepFlow} {...props} />;
+export const StepFlow = (props) => (
+  <div className={styles.stepFlow} {...props} />
+);
 
-export const Section = props => (
+export const Section = (props) => (
   <section className={styles.section} {...props} />
 );
 
-export const SectionTitle = props => (
+export const SectionTitle = (props) => (
   <Subheading css={{ marginTop: 0, marginBottom: '2rem' }} {...props} />
 );
 
-export const SectionContent = props => (
+export const SectionContent = (props) => (
   <div className={styles.content} {...props} />
 );

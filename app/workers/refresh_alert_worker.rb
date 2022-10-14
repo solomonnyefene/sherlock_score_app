@@ -97,7 +97,8 @@ class RefreshAlertWorker
       hubspot: Targets::HubspotWorker,
       slack: Targets::SlackWorker,
       webhook: Targets::WebhookWorker,
-      intercom: Targets::IntercomWorker
+      intercom: Targets::IntercomWorker,
+      segment: Targets::SegmentWorker
     }
   end
 end
