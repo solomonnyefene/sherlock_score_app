@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-
 import AccessWarning from 'components/access_warning';
 import AccountActivation from 'features/activation/containers/index/account_activation';
 import Button from 'components/button_with_icon';
@@ -18,14 +17,15 @@ import ScorePermissions from 'components/score_permissions';
 import UserActivation from 'features/activation/containers/index/user_activation';
 import style from './edit.module.scss';
 import { withUseRole } from 'lib/hooks/useRole';
+import DropdownButton from './../../emails/components/index/button';
 import { faThumbsDown } from '@fortawesome/pro-light-svg-icons';
+import Icon from 'components/icon';
 
 const CONFIRM_DELETE_MESSAGE =
   'Are you sure you want to delete this scoring profile?';
 
 const CONFIRM_CLONE_MESSAGE =
   'Are you sure you want to clone this scoring profile?';
-
 
 @observer
 class Edit extends Component {
@@ -139,18 +139,27 @@ class Edit extends Component {
 
     const actions = [this.getSaveButton()];
 
-    const options = [
-      {
-        key: 'enable',
-        label: `Clone profile`,
-        onPress: () => this.setState({isOpen: true, type:'CLONE' })
-      },
-      {
-        key: 'enable',
-        label: `Delete profile`,
-        onPress: () => this.setState({isOpen: true, type:'DELETE' })
-      }
-    ]
+
+const MoreActionsButton = () => {
+  const options = [
+    {
+      id: 'act_1',
+      label: 'Clone profile',
+      key: 'clone-profile',
+      icon: <Icon icon={Icon.CLONE} />,
+      onPress: () => this.setState({isOpen: true, type:'CLONE' }),
+    },
+    {
+      id: 'act_2',
+      label: 'Delete profile',
+      key: 'delete-profile',
+      icon: <Icon icon="fa-solid fa-trash" />,
+      onPress: () => this.setState({isOpen: true, type:'DELETE' }),
+    },
+  ];
+
+  return <DropdownButton key="more" label="More" options={options} />;
+};
 
     if (onCancel) {
       actions.unshift(
@@ -167,9 +176,7 @@ class Edit extends Component {
 
     if (onDelete) {
       actions.unshift(
-         <span className={style.dropdown} >
-           <MenuDropdown options={options}/>
-         </span>
+        <MoreActionsButton />
       );
     }
 

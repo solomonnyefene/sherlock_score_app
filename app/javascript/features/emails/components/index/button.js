@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import MaterialIcon from 'material-icons-react';
+import Icon from 'components/icon';
+
 
 import { _css, css, cx } from 'components/styling';
 
@@ -9,7 +11,8 @@ const Button = ({ label, options }) => {
   const renderOption = ({ onPress, ...option }) => {
     return (
       <DropdownOptions key={option.key} onClick={() => onPress()} {...option}>
-        {option.label}
+       {option.icon && option.icon}{' '}
+         {option.label}
       </DropdownOptions>
     );
   };
