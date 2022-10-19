@@ -73,8 +73,13 @@ class Score < ApplicationRecord
 
   def duplicate
     new_score = self.dup
+    new_name = "Copy of #{self.name}" 
+    if Score.find_by_name(new_name).present?
+      number = new_name.scan(/\d+/).pop.to_i
+      new_name += " - #{number + 1}"
+    end
 
-    new_score.name = self.name + " - copy"
+    new_score.name = new_name
     return new_score
   end
 
