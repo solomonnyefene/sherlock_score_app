@@ -115,11 +115,13 @@ class EditContainer extends Component {
   _handleClone= () => {
     const { scoresStore } = this.props;
     const promise = Promise.resolve(this.cloneProfile(scoresStore.currentScoreId));
+    this.setState({loading:true})
     promise.then((profile) => {
       this.setState({showNotice: true, type: 'success'})
       setInterval(() => {
         window.location.replace(`/scores/${profile.id}/dashboard`);
       }, 4000)
+      this.setState({loading:false})
     });
     promise.catch((error) => {
       this.setState({showNotice: true, type: 'error'})
