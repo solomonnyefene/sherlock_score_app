@@ -30,14 +30,14 @@ module Targets
         end
 
         def send_api_call
-          api.
+          
         end
     
         def api_credentials
           target.connection_authorization&.credentials
         end
     
-    
+
        
     end
     
