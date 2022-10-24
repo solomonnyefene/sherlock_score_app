@@ -79,7 +79,7 @@ export default ({
           height="150px"
           description={`Create an event to be sent to ${(<br />)} Segment`}
         >
-          <SegmentTrait stepData={stepData} />
+          <SegmentEvent stepData={stepData} />
         </StepFlow>
 
         <StepFlow
@@ -89,7 +89,7 @@ export default ({
             scope === 'group' ? 'account' : scope
           } event to Segment using identity call`}
         >
-          <SegmentEvent stepData={stepData} />
+          <SegmentTrait stepData={stepData} />
         </StepFlow>
       </StepFlowSwitch>
     ),

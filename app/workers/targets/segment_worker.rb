@@ -17,7 +17,7 @@ module Targets
         def perform(alert_id, user, refreshed_at)
           self.alert = Alert.find(alert_id)
           self.user = user
-        #   tag_entity
+          send_api_call
         end
     
         private
@@ -27,6 +27,10 @@ module Targets
     
         def api
           @api ||= Providers::Segment.new(api_credentials['access_token'])
+        end
+
+        def send_api_call
+          api.
         end
     
         def api_credentials

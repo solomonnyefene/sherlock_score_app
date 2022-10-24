@@ -78,7 +78,8 @@ class RefreshAlertWorker
       hubspot: Alerts::HubspotTaskFormatter,
       slack: Alerts::SlackFormatter,
       webhook: Alerts::WebhookFormatter,
-      intercom: Alerts::IntercomFormatter
+      intercom: Alerts::IntercomFormatter,
+      segment: Alerts::SegmentFormatter,
     }
   end
 
