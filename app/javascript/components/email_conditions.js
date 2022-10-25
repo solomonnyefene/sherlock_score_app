@@ -50,7 +50,7 @@ export const EmailConditions = ({
 
   const getPreview = (isEdit) => {
     if(!isEdit && segment.filter.flattenedNodes.length === 0){
-      return 'Edit email to set conditions'
+      return 'No conditions selected'
     }
      return <ExpressionTree
       expressionTree={segment.filter}

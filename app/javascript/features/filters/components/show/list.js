@@ -142,22 +142,25 @@ class List extends Component {
       'score:delete',
       'score:create',
     ]);
-
     return (
       <div>
         {!isNested && this._renderHeader()}
         {this._renderOperandList()}
         {!!errors.length && <ErrorList errors={errors} />}
-        <AddCondition
-          editable={editable}
-          list={list}
-          disabled={
-            disabled || (operandsLimit && operands.length >= operandsLimit)
-          }
-          options={options}
-          scope={scope}
-          onAdd={onUpdate}
-        />
+        {
+          !disabled &&
+           <AddCondition
+            editable={editable}
+            list={list}
+            disabled={
+              disabled || (operandsLimit && operands.length >= operandsLimit)
+            }
+            options={options}
+            scope={scope}
+            onAdd={onUpdate}
+          />
+        }
+        
       </div>
     );
   }
