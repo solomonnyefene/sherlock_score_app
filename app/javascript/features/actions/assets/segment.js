@@ -1,8 +1,10 @@
 export default () => (
   <svg
-     xmlns="http://www.w3.org/2000/svg" 
-     width="64"
-      height="64">
+  xmlns="http://www.w3.org/2000/svg"
+  x="0px"
+  y="0px"
+  viewBox="5 5 47 47"
+     >
         <g transform="matrix(.768307 0 0 .768307 0 2.304922)">
           <path d="M51.9 52.8H4c-2.2 0-4-1.8-4-4s1.8-4 4-4h47.9c2.2 0 4 1.8 4 4s-1.8 4-4 4z"
            fill="#99cfac"/>
