@@ -103,6 +103,10 @@ const ReadyToSend = ({ onEdit, onDelete, traits, emails, pagination}) => {
   }, [])
 
   const pageChange = (newPage) => {
+    const pages = Math.ceil(total / perPage)
+    if(newPage > pages){
+      return null
+    }
     const promise = Promise.resolve(fetchDrafts(newPage));
     promise.then((res) => {
       setResult(res.result);
