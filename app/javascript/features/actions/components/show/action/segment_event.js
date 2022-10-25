@@ -22,14 +22,17 @@ export default function SegmentEvent({ stepData }) {
   return (
     <div>
       <Section>
-        <SectionTitle>Name Event</SectionTitle>
+        <SectionTitle>Name your Event</SectionTitle>
+        <span>
+          Name the event that you will send to Segment when your trigger conditions are met (eg. - pql_created)
+        </span>
         <SectionContent>
           <Input
             value={event_name || ''}
             onChange={(event) =>
               updateProgress('event_name', event.target.value)
             }
-            css={{ fontSize: 16, width: '50%' }}
+            css={{ fontSize: 16, width: '50%', marginTop:'15px' }}
           />
         </SectionContent>
       </Section>

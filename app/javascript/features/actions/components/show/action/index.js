@@ -14,6 +14,11 @@ import { height } from '@fortawesome/pro-solid-svg-icons/faTag';
 import SegmentTrait from './segment_trait';
 import SegmentEvent from './segment_event';
 
+const descriptions = {
+  user: "Send a new user event to Segment using 'identify' call",
+  account: "Send a new account event to Segment using 'group' call"
+}
+
 export default ({
   scope,
   isEdit,
@@ -77,7 +82,7 @@ export default ({
           flow="create_event"
           title="Create event"
           height="150px"
-          description={`Create an event to be sent to ${(<br />)} Segment`}
+          description="Create an event to be sent to Segment using 'track' call"
         >
           <SegmentEvent stepData={stepData} />
         </StepFlow>
@@ -85,9 +90,7 @@ export default ({
         <StepFlow
           flow="create_trait"
           title={`Create ${scope === 'user' ? 'user' : 'account'} trait`}
-          description={`Send a new ${
-            scope === 'group' ? 'account' : scope
-          } event to Segment using identity call`}
+          description={scope === 'user' ? descriptions.user : descriptions.account}
         >
           <SegmentTrait stepData={stepData} />
         </StepFlow>

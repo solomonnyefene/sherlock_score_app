@@ -22,12 +22,15 @@ export default function SegmentTrait({ stepData }) {
   return (
     <div>
       <Section>
-        <SectionTitle>Enter Trait</SectionTitle>
+      <SectionTitle>Name your trait</SectionTitle>
+        <span>
+          Name the trait that you will send to Segment when your trigger conditions are met (eg. - pql_status)
+        </span>
         <SectionContent>
           <Input
             value={trait || ''}
             onChange={(event) => updateProgress('trait', event.target.value)}
-            css={{ fontSize: 16, width: '50%' }}
+            css={{ fontSize: 16, width: '50%',  marginTop:'15px' }}
           />
         </SectionContent>
       </Section>
@@ -39,7 +42,7 @@ export default function SegmentTrait({ stepData }) {
             onChange={(event) =>
               updateProgress('trait_value', event.target.value)
             }
-            css={{ fontSize: 16, width: '50%' }}
+            css={{ fontSize: 16, width: '50%', marginTop:'16px' }}
           />
         </SectionContent>
       </Section>
