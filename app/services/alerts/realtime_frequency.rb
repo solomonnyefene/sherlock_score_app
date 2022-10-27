@@ -29,7 +29,6 @@ module Alerts
           AND end_timestamp <= ?
         ORDER BY 1
       ), @alert.id, start_time.to_i, end_time.to_i)
-
       results.map { |row| row['subject_id'] }
     end
 

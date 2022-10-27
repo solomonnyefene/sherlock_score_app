@@ -20,7 +20,11 @@ module Providers
         })
       end
     end
-
+    def send_data(data)
+      puts "BODY  #{data[:body]}"
+      response = connection.post(data[:url], data[:body])
+      puts response.inspect
+    end
     private
 
     def context
@@ -55,26 +59,7 @@ module Providers
     end
 
 
-    def send_event(event_name, action_name)
-          {
-      "type": "track",
-      "event": event_name,
-      "properties": {
-        "source": "Sherlock Action",
-        "action name": action_name
-      }
-    }
-    end
-
-    def sent_trait(tracking_id, trait, trait_value)
-      {
-        "userId":  tracking_id,
-      "type": "identify",
-        "traits": {
-          "#{trait}": "#{trait_value }",
-      }
-    }
-    end
+    
 
     def connection
       @connection ||= Faraday.new(url: API_URL) do |conn|

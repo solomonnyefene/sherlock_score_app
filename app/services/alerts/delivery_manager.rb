@@ -30,19 +30,17 @@ module Alerts
       self.ids = ids
       self.formatter = formatter.new(alert)
       self.worker = worker
+      puts "SELF IDS #{self.ids}"
     end
 
     # Public: Queue a delivery job per message
     #
     # Returns Integer
     def deliver
-      Rails.logger.debug("SUBJECTS: #{subjects.inspect}")
-      Rails.logger.debug("MESSAGES: #{messages.inspect}")
       Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
       delivered_count = messages.each do |message|
-        Rails.logger.debug("MESSAGE: #{message.inspect}")
         if message[:subject_id].present?
           connection.query(%[
             INSERT INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
@@ -55,12 +53,12 @@ module Alerts
       delivered_count
     end
 
+    attr_accessor :alert, :connection, :formatter, :ids, :worker, :refreshed_at
     private
 
-    attr_accessor :alert, :connection, :formatter, :ids, :worker, :refreshed_at
+    
 
     def messages
-      Rails.logger.debug("FORMATTER: #{subjects.inspect}")
       @messages ||= formatter.format_messages(subjects)
     end
 
