@@ -23,9 +23,9 @@ export default function SegmentTrait({ stepData }) {
     <div>
       <Section>
       <SectionTitle>Name your trait</SectionTitle>
-        <span>
+        <div style={substyle}>
           Name the trait that you will send to Segment when your trigger conditions are met (eg. - pql_status)
-        </span>
+        </div>
         <SectionContent>
           <Input
             value={trait || ''}
@@ -48,4 +48,13 @@ export default function SegmentTrait({ stepData }) {
       </Section>
     </div>
   );
+}
+
+const substyle = {
+  position:'relative',
+  top:'-25px',
+  width: '50%',
+  lineHeight:'25px',
+  textOverflow: 'wrap',
+  fontSize:'14px'
 }

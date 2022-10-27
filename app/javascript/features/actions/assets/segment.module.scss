@@ -1,0 +1,12 @@
+
+.active{
+    height: 50px;
+}
+.inactive{
+    opacity: 0.3;
+    height: 50px;
+}
+.inactive:hover{
+    opacity: 1;
+    height: 50px;
+}

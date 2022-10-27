@@ -130,7 +130,7 @@ export default ({
           }
           description="Send events and traits to Segment"
           flow="segment"
-          icon={<SegmentLogo />}
+          icon={<SegmentLogo  active={Boolean(stepData.value.key === 'segment')}/>}
           title="Segment"
         >
           <Segment stepData={stepData} stepProgress={stepProgress} />

@@ -23,9 +23,9 @@ export default function SegmentEvent({ stepData }) {
     <div>
       <Section>
         <SectionTitle>Name your Event</SectionTitle>
-        <span>
+        <div style={substyle}>
           Name the event that you will send to Segment when your trigger conditions are met (eg. - pql_created)
-        </span>
+        </div>
         <SectionContent>
           <Input
             value={event_name || ''}
@@ -38,4 +38,12 @@ export default function SegmentEvent({ stepData }) {
       </Section>
     </div>
   );
+}
+const substyle = {
+  position:'relative',
+  top:'-25px',
+  width: '50%',
+  lineHeight:'25px',
+  textOverflow: 'wrap',
+  fontSize:'14px'
 }

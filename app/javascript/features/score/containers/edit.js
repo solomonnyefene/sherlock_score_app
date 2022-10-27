@@ -23,7 +23,7 @@ const stores = {
   traitsStore: 'traitsStore',
 };
 
-const CLONE_SUCCESS_MESSAGE = `You have successfully clone this score profile, you will be redirect to the new profile 
+const CLONE_SUCCESS_MESSAGE = `You have successfully cloned this score profile, you will be redirect to the new profile 
 in a moment`
 
 const CLONE_ERROR_MESSAGE = `Failed to clone profile, please try again`

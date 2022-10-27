@@ -146,14 +146,14 @@ const MoreActionsButton = () => {
       id: 'act_1',
       label: 'Clone profile',
       key: 'clone-profile',
-      icon: <Icon icon={Icon.CLONE} />,
+      icon: <Icon icon={Icon.CLONE} className={style.icon}/>,
       onPress: () => this.setState({isOpen: true, type:'CLONE' }),
     },
     {
       id: 'act_2',
       label: 'Delete profile',
       key: 'delete-profile',
-      icon: <Icon icon="fa-solid fa-trash" />,
+      icon: <Icon icon="fa-trash" className={style.icon}/>,
       onPress: () => this.setState({isOpen: true, type:'DELETE' }),
     },
   ];
