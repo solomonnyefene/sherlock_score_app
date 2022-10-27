@@ -7,7 +7,7 @@ class ProductsController < KmAuthenticatedController
     if current_product.update(update_params)
       if updated_mapping?
         current_product.scores.each(&:enqueue)
-
+        
         RefreshUserGroupsWorker.perform_async(current_product.id, { refresh: true })
       end
     else

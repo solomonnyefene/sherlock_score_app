@@ -41,9 +41,9 @@ module App
     def duplicate
       @score = Score.find(params[:score_id])
       @new_score= @score.duplicate
-      if @new_score.save
+      if !@new_score.errors.full_messages.present?
         Segment.create_defaults_for(@new_score)
-
+        @new_score.enqueue
         RefreshWorker.perform_async([@new_score.id])
       else
         render_error status: 400, messages: @new_score.errors.full_messages

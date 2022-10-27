@@ -58,6 +58,12 @@ class Activation < ApplicationRecord
     self.activation_steps_attributes = current_steps_to_remove + new_steps
   end
 
+  def duplicate
+    new_activation = self.dup
+    new_activation.activation_steps << self.activation_steps.each(&:dup)
+    return new_activation
+  end
+
   private
 
   def steps_conform_to_spec
