@@ -16,8 +16,8 @@ import SegmentEvent from './segment_event';
 
 const descriptions = {
   user: "Send a new user event to Segment using 'identify' call",
-  account: "Send a new account event to Segment using 'group' call"
-}
+  account: "Send a new account event to Segment using 'group' call",
+};
 
 export default ({
   scope,
@@ -78,19 +78,23 @@ export default ({
     ),
     segment: () => (
       <StepFlowSwitch>
-        <StepFlow
-          flow="create_event"
-          title="Create event"
-          height="150px"
-          description="Create an event to be sent to Segment using 'track' call"
-        >
-          <SegmentEvent stepData={stepData} />
-        </StepFlow>
+        {scope == 'user' ? (
+          <StepFlow
+            flow="create_event"
+            title="Create event"
+            height="150px"
+            description="Create an event to be sent to Segment using 'track' call"
+          >
+            <SegmentEvent stepData={stepData} />
+          </StepFlow>
+        ) : null}
 
         <StepFlow
           flow="create_trait"
           title={`Create ${scope === 'user' ? 'user' : 'account'} trait`}
-          description={scope === 'user' ? descriptions.user : descriptions.account}
+          description={
+            scope === 'user' ? descriptions.user : descriptions.account
+          }
         >
           <SegmentTrait stepData={stepData} />
         </StepFlow>

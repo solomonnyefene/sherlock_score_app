@@ -27,7 +27,9 @@ export const Step = ({
   const switchChildren = directChildren[switchNodeIndex]
     ? directChildren[switchNodeIndex].props.children
     : null;
-  const switchNode = isArray(switchChildren) ? switchChildren : [];
+  const switchNode = isArray(switchChildren)
+    ? switchChildren.filter(Boolean)
+    : [];
   const nodesBeforeSwitch = directChildren.slice(0, switchNodeIndex);
   const nodesAfterSwitch = directChildren.slice(switchNodeIndex + 1);
   const buttons = switchNode.map(
