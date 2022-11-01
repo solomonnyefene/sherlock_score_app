@@ -30,19 +30,21 @@ export default function SegmentTrait({ stepData }) {
           <Input
             value={trait || ''}
             onChange={(event) => updateProgress('trait', event.target.value)}
-            css={{ fontSize: 16, width: '50%',  marginTop:'15px' }}
+            css={{ fontSize: 16, width: '50%'}}
           />
         </SectionContent>
       </Section>
       <Section>
-        <SectionTitle>Enter trait value when condition is met</SectionTitle>
-        <SectionContent>
+        <SectionTitle marginBottom="0px">
+          Enter trait value when condition is met
+        </SectionTitle>
+        <SectionContent marginBottom="0px">
           <Input
             value={trait_value || ''}
             onChange={(event) =>
               updateProgress('trait_value', event.target.value)
             }
-            css={{ fontSize: 16, width: '50%', marginTop:'16px' }}
+            css={{ fontSize: 16, width: '50%', marginTop:'15px' }}
           />
         </SectionContent>
       </Section>
@@ -54,7 +56,7 @@ const substyle = {
   position:'relative',
   top:'-25px',
   width: '50%',
-  lineHeight:'25px',
+  lineHeight:'18px',
   textOverflow: 'wrap',
   fontSize:'14px'
 }

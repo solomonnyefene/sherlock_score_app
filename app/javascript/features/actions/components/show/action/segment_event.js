@@ -22,17 +22,17 @@ export default function SegmentEvent({ stepData }) {
   return (
     <div>
       <Section>
-        <SectionTitle>Name your Event</SectionTitle>
+        <SectionTitle>Name your event</SectionTitle>
         <div style={substyle}>
           Name the event that you will send to Segment when your trigger conditions are met (eg. - pql_created)
         </div>
-        <SectionContent>
+        <SectionContent marginTop="0px">
           <Input
             value={event_name || ''}
             onChange={(event) =>
               updateProgress('event_name', event.target.value)
             }
-            css={{ fontSize: 16, width: '50%', marginTop:'15px' }}
+            css={{ fontSize: 16, width: '50%'}}
           />
         </SectionContent>
       </Section>
@@ -43,7 +43,7 @@ const substyle = {
   position:'relative',
   top:'-25px',
   width: '50%',
-  lineHeight:'25px',
+  lineHeight:'18px',
   textOverflow: 'wrap',
   fontSize:'14px'
 }

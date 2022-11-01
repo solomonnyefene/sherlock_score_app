@@ -124,9 +124,12 @@ export const Section = (props) => (
 );
 
 export const SectionTitle = (props) => (
-  <Subheading css={{ marginTop: 0, marginBottom: '2rem' }} {...props} />
+  <Subheading css={{ 
+    marginTop: 0,
+     marginBottom: props.marginBottom || '2rem' }} {...props} />
 );
 
 export const SectionContent = (props) => (
-  <div className={styles.content} {...props} />
+     <div className={{marginBottom: props.marginBottom || '1re,'}}
+     {...props} />
 );
