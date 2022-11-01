@@ -35,8 +35,8 @@ module Alerts
         # This is highly unlikely but worth noting.
         tracking_ids = subject[:contact_tracking_id].presence || subject[:tracking_id]
         tracking_ids = tracking_ids&.split(',')
-
-        recipients.each_with_index.map  do |recipient, index|
+        next if recipients.nil?
+        recipients&.each_with_index.map  do |recipient, index|
           self.sender = subject[:owner_email]
           {
             body: content(id: subject[:id], contact_id: contact_ids[index].to_i),

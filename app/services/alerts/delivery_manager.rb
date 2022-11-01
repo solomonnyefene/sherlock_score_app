@@ -59,7 +59,7 @@ module Alerts
     
 
     def messages
-      @messages ||= formatter.format_messages(subjects)
+      @messages ||= formatter.format_messages(subjects).compact
     end
 
     def subjects

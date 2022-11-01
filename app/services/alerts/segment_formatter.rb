@@ -46,8 +46,6 @@ module Alerts
         end
 
         def create_trait(subject)
-            puts "THIS IS SUBJJJJ"
-            puts subject.inspect
           {"type": scope == 'user' ? "identify" : "group",
             "traits": {
                 "#{trait_name}": "#{trait_value}",

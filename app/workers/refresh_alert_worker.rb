@@ -44,8 +44,6 @@ class RefreshAlertWorker
 
       # Should probably move connections service queueing to this layer since formatting is done
       # in that service.
-      puts "THIS IS FREQUENCY #{frequency}"
-      puts "THIS IS SUBJECTS #{frequency.subjects}"
       manager ||= Alerts::DeliveryManager.new(
         refreshed_at: now.to_i,
         alert: alert,
