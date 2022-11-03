@@ -82,6 +82,8 @@ class Score < ApplicationRecord
     new_score.name = new_name
     if new_score.save
       new_score.reload.activations <<  self.activations.map(&:duplicate)
+      new_score.segments << self.segments.map(&:dup)
+      new_score.connections << self.connections.map(&:dup)
     end
     return new_score
   end

@@ -60,7 +60,7 @@ class Activation < ApplicationRecord
 
   def duplicate
     new_activation = self.dup
-    new_activation.activation_steps << self.activation_steps.each(&:dup)
+    new_activation.activation_steps << self.activation_steps.map(&:dup)
     return new_activation
   end
 

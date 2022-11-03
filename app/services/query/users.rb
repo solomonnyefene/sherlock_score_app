@@ -682,7 +682,7 @@ module Query
 
     def activation_rate
       if activation
-        "ROUND((#{completed_steps}) / #{activation_steps_sql.length}, 2) AS activation_rate"
+        "ROUND((#{completed_steps}) / #{activatioActn_steps_sql.length}, 2) AS activation_rate"
       else
         "0.0 AS activation_rate"
       end
@@ -1059,8 +1059,11 @@ module Query
     end
 
     def activation_steps_sql
+      puts "THIS IS ACTIVATION"
+      puts activation.inspect
       return [] unless activation
-
+      puts "ACTIVATION PRESENT????"
+      puts activation.steps
       Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
 
@@ -1155,6 +1158,8 @@ module Query
     end
 
     def completed_steps
+      puts "DATA"
+      puts activation_steps_sql.inspect
       "(#{activation_steps_sql.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
     end
 
