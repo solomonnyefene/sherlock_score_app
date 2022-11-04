@@ -6,6 +6,7 @@ import WebhookLogo from 'features/actions/assets/webhook';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './get_icon.module.scss';
 import classNames from 'classnames';
+import {SegmentLogoSmall as SegmentLogo} from '../assets/segment';
 
 const All = (type) => {
   switch (type) {
@@ -72,6 +73,12 @@ const channel = (type) => {
           <WebhookLogo />
         </div>
       );
+     case 'segment':
+        return (
+          <div className={styles.image}>
+           <SegmentLogo height={17} />
+          </div>
+        );
   }
 };
 

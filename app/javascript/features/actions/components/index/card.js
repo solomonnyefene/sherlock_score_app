@@ -10,6 +10,8 @@ import SlackLogo from 'features/alerts/assets/slack';
 import Subheading from 'components/subheading';
 import WebhookLogo from 'features/actions/assets/webhook';
 import IntercomLogo from 'features/actions/assets/intercom';
+import {SegmentLogoSmall as SegmentLogo} from 'features/actions/assets/segment'
+
 import { useRole } from '../../../../lib/hooks/useRole';
 
 const ActionCard = ({
@@ -47,6 +49,7 @@ const ActionCard = ({
     Slack: <SlackLogo />,
     Webhook: <WebhookLogo />,
     Intercom: <IntercomLogo />,
+    Segment: <SegmentLogo />
   };
 
   return (

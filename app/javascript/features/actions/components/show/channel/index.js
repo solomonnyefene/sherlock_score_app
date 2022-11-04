@@ -4,7 +4,7 @@ import Hubspot from './hubspot';
 import HubspotLogo from 'features/actions/assets/hubspot';
 import WebhookLogo from 'features/actions/assets/webhook';
 import IntercomLogo from 'features/actions/assets/intercom';
-import SegmentLogo from 'features/actions/assets/segment';
+import {SegmentLogo} from 'features/actions/assets/segment';
 import PayInvite from './pay_invite';
 import Slack from './slack';
 import SlackLogo from 'features/actions/assets/slack';
