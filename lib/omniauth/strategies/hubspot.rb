@@ -12,6 +12,7 @@ module OmniAuth
         authorize_url: 'https://app.hubspot.com/oauth/authorize',
         token_url: 'oauth/v1/token'
       }
+      
 
       # Public: Declares the callback URL that is passed to the OAuth2
       #         provider and also used to verify the response.
