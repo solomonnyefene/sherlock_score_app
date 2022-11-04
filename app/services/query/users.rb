@@ -682,7 +682,7 @@ module Query
 
     def activation_rate
       if activation
-        "ROUND((#{completed_steps}) / #{activatioActn_steps_sql.length}, 2) AS activation_rate"
+        "ROUND((#{completed_steps}) / #{activation_steps_sql.length}, 2) AS activation_rate"
       else
         "0.0 AS activation_rate"
       end
