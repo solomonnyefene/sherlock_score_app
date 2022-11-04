@@ -34,7 +34,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   provider :hubspot,
            ENV['HUBSPOT_KEY'],
            ENV['HUBSPOT_SECRET'],
-           scope: %w[crm.objects.contacts.read  rm.objects.contacts.write crm.objects.companies.write crm.schemas.contacts.read crm.objects.companies.read crm.objects.deals.read crm.objects.deals.write crm.schemas.companies.read crm.schemas.companies.write crm.schemas.contacts.write crm.schemas.deals.read crm.schemas.deals.write crm.objects.owners.read oauth timeline].join(' ')
+           scope: %w[crm.objects.contacts.read  crm.objects.contacts.write crm.objects.companies.write crm.schemas.contacts.read crm.objects.companies.read crm.objects.deals.read crm.objects.deals.write crm.schemas.companies.read crm.schemas.companies.write crm.schemas.contacts.write crm.schemas.deals.read crm.schemas.deals.write crm.objects.owners.read oauth timeline].join(' ')
       
   provider :intercom, ENV['INTERCOM_KEY'], ENV['INTERCOM_SECRET']
   provider :salesforce, ENV['SALESFORCE_KEY'], ENV['SALESFORCE_SECRET']
