@@ -75,12 +75,12 @@
           var groupTraits = { 'Account Name': companyName };
           analytics.group(groupId, groupTraits);
         } else {
-          console.log('Unable to get group id.');
+          
         }
 
         analytics.track('Team member signup', { email: email });
       } else {
-        console.log('Unable to get user email.');
+        
       }
     }
   } catch(error) {

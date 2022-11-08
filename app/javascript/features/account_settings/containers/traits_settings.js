@@ -60,7 +60,6 @@ class TraitsSettings extends Component {
   }
 
   traitsList = (traits) => {
-    console.log('STATE TRAITS', this.state.traits);
     return traits.map((trait, index) => {
       return (
         <div
@@ -93,7 +92,6 @@ class TraitsSettings extends Component {
       loading: true,
     });
     api.get(`/app/traits.json`).then((response) => {
-      console.log('THIS IS RESPONSE', this.groupedTraits(response));
       var grouped_traits = this.groupedTraits(response);
       this.setState({
         ...this.state,
@@ -189,7 +187,6 @@ class TraitsSettings extends Component {
   }
 
   render() {
-    console.log('THIS IS STATE', this.state);
     return (
       <div
         className={[

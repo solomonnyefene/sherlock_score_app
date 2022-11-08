@@ -100,7 +100,6 @@ class NodeTypeSelector extends Component {
     nodeTypes = [...nodeTypes];
 
     if (scope === 'group' || !traitsStore.traits.group.length) {
-      console.log('Renaming with scope', scope);
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'group_trait');
       nodeTypes = nodeTypes.filter(({ key }) => key !== 'account_events');
       nodeTypes = Object.entries(nodeTypes).map(([k, v]) => {
@@ -110,7 +109,6 @@ class NodeTypeSelector extends Component {
         return v;
       });
     } else {
-      console.log('Renaming with scope', scope);
     }
 
     if (scope === 'user' && !traitsStore.traits.hasCreatedAtTrait) {

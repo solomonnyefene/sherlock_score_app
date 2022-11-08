@@ -38,7 +38,7 @@ class ConfigureDestination extends Component {
       const providerParam = props.match.params.provider;
       const provider = allProviders({
         hasGmailConnection: this.props.hasGmailConnection,
-        premiumConnections: this.props.premiumConnections
+        premiumConnections: this.props.premiumConnections,
       }).find((i) => i.name === providerParam);
 
       analytics.track('Destination integrated', {
@@ -73,12 +73,10 @@ class ConfigureDestination extends Component {
         this.setState({
           authorization,
           connections: authorization.connections,
-          connected: !!authorization
+          connected: !!authorization,
         });
       })
-      .catch((error) => {
-        console.log(error);
-      });
+      .catch((error) => {});
   };
 
   parseQueryParams(searchString) {
@@ -125,7 +123,8 @@ class ConfigureDestination extends Component {
             apiToken={authorization?.credentials?.api_token}
             email={authorization?.credentials?.email}
             createNewRecords={authorization?.metadata?.createNewRecords}
-            syncLeads={authorization?.metadata?.syncLeads} />
+            syncLeads={authorization?.metadata?.syncLeads}
+          />
         )}
         <Body>
           {isSlack ? (
@@ -162,10 +161,8 @@ class ConfigureDestination extends Component {
 
     const provider = allProviders({
       hasGmailConnection,
-      premiumConnections
-    }).find(
-      (i) => i.name === providerParam
-    );
+      premiumConnections,
+    }).find((i) => i.name === providerParam);
 
     // Handle the success query param. This is set after a user first
     // connects a destination. This logic should be moved to the connection

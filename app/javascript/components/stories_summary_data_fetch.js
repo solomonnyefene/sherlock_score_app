@@ -40,9 +40,9 @@ const StoriesSummary = ({
   const [data, setData] = useState({});
   useEffect(() => {
     if (!stories) return;
-    API.get(
-      `/app/scores/${scoreId}/account_stories/${accountId}`
-    ).then((response) => setData(response));
+    API.get(`/app/scores/${scoreId}/account_stories/${accountId}`).then(
+      (response) => setData(response)
+    );
   }, [accountId, scoreId, stories]);
   if (!stories || isEmpty(data)) return null;
   return (
@@ -92,9 +92,7 @@ class ErrorBoundary extends React.Component {
     };
   }
 
-  componentDidCatch(error, errorInfo) {
-    console.log(error, errorInfo);
-  }
+  componentDidCatch(error, errorInfo) {}
 
   render() {
     return this.state.hasError ? this.props.fallback : this.props.children;

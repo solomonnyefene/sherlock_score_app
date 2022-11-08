@@ -276,10 +276,11 @@ const Details = ({
   };
 
   const selectedConnection = get(steps, 'channel.value.key');
-
+  const scope = steps.trigger.value.score.scope.value;
   let stepFour = (
     <PreviewStatus
       stepNumber={4}
+      scope={scope}
       SaveButton={SaveButton}
       isEdit={isEdit}
       isLive={isLive}
@@ -288,13 +289,14 @@ const Details = ({
       onSaveAction={save}
       premiumChannel={channelLimited}
       stepData={steps}
+      title={actionTitle.value}
       stepProgress={stepProgress}
       action={action ? action.alert : {}}
     />
   );
 
   const scopes = get(connections, `${selectedConnection}.scopes`, []);
-  const scope = steps.trigger.value.score.scope.value;
+
   if (
     selectedConnection === 'hubspot' &&
     get(steps, 'action.value.detail.key') === 'timeline_event' &&

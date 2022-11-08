@@ -78,7 +78,6 @@ export const SherlockSettingsOwner = ({
             <Select
               className="w-full my-4"
               onChange={(e) => {
-                console.log('r', e);
                 setName(e);
               }}
               options={traits}

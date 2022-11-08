@@ -25,6 +25,8 @@ const PreviewStatus = ({
   stepData,
   stepProgress,
   premiumChannel,
+  title,
+  scope,
   action,
 }) => {
   const [isError, setIsError] = useState(false);
@@ -70,6 +72,7 @@ const PreviewStatus = ({
         isError={isError}
         setIsError={setIsError}
         showPreview={hasPreview}
+        stepProgress={stepProgress}
         stepData={stepData}
         action={action}
       />
@@ -81,6 +84,8 @@ const PreviewStatus = ({
         setIsError={setIsError}
         showPreview={hasPreview}
         stepData={stepData}
+        scope={scope}
+        title={title}
         action={action}
       />
     ),

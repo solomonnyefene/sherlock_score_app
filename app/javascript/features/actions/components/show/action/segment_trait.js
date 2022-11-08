@@ -10,7 +10,6 @@ export default function SegmentTrait({ stepData }) {
   const updateProgress = (key, value) => {
     const newStepData = {
       ...stepData.value,
-      jeremiah: 'Test',
       detail: {
         ...stepData.value.detail,
         [key]: value,
@@ -22,15 +21,16 @@ export default function SegmentTrait({ stepData }) {
   return (
     <div>
       <Section>
-      <SectionTitle>Name your trait</SectionTitle>
+        <SectionTitle>Name your trait</SectionTitle>
         <div style={substyle}>
-          Name the trait that you will send to Segment when your trigger conditions are met (eg. - pql_status)
+          Name the trait that you will send to Segment when your trigger
+          conditions are met (eg. - pql_status)
         </div>
         <SectionContent>
           <Input
             value={trait || ''}
             onChange={(event) => updateProgress('trait', event.target.value)}
-            css={{ fontSize: 16, width: '50%'}}
+            css={{ fontSize: 16, width: '50%' }}
           />
         </SectionContent>
       </Section>
@@ -44,7 +44,7 @@ export default function SegmentTrait({ stepData }) {
             onChange={(event) =>
               updateProgress('trait_value', event.target.value)
             }
-            css={{ fontSize: 16, width: '50%', marginTop:'15px' }}
+            css={{ fontSize: 16, width: '50%', marginTop: '15px' }}
           />
         </SectionContent>
       </Section>
@@ -53,10 +53,10 @@ export default function SegmentTrait({ stepData }) {
 }
 
 const substyle = {
-  position:'relative',
-  top:'-25px',
+  position: 'relative',
+  top: '-25px',
   width: '50%',
-  lineHeight:'18px',
+  lineHeight: '18px',
   textOverflow: 'wrap',
-  fontSize:'14px'
-}
+  fontSize: '14px',
+};

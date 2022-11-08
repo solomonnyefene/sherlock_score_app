@@ -111,7 +111,6 @@ export default ({
     }
 
     const filteredAccountTraits = filter(accountTraits, (trait) => {
-      console.log('THIS IS TRAIT', trait);
       return (
         !startsWith(trait.name, 'sherlock_') && trait.name !== 'created_at'
       );

@@ -1,8 +1,6 @@
 <%= render "shared/tracking" %>
 <% if !(defined? current_user) || !current_user %>
-  <script type="text/javascript">
-    console.log('No current_user defined.');
-  </script>
+  <script type="text/javascript"></script>
 <% else %>
   <script type="text/javascript">
     var userEmail = '<%= current_user&.email %>';
@@ -17,11 +15,8 @@
     analytics.page();
   </script>
 <% end %>
-
 <% if !(defined? current_product) || !current_product&.id %>
-  <script type="text/javascript">
-    console.log('No current_product defined.');
-  </script>
+  <script type="text/javascript"></script>
 <% else %>
   <script type="text/javascript">
     var groupId = '<%= current_product&.id %>';

@@ -7,16 +7,13 @@ const criteria = [
   { id: 3, percentage: 40 },
   { id: 4, percentage: 60 },
   { id: 5, percentage: 80 },
-  { id: 6, percentage: 100 }
+  { id: 6, percentage: 100 },
 ];
 
 export const CriteriaSelector = () => (
-  <Component
-    criteria={criteria}
-    onClickCriteria={selected => console.log(selected)}
-  />
+  <Component criteria={criteria} onClickCriteria={(selected) => {}} />
 );
 
 export default {
-  title: 'System|Molecules|CriteriaSelector'
+  title: 'System|Molecules|CriteriaSelector',
 };
