@@ -48,13 +48,31 @@ export default ({
     default: 'Action',
     edit: 'Choose action',
     realtime: 'Real-time',
+    create_event: 'Event',
+    create_trait: 'Trait'
   };
+
+  const getText = () => {
+     if(stepData.value.key === "create_trait"){
+      return scope === 'user' ? 'User trait' : 'Account trait'
+     }
+     return label[stepData.value.detail.key]
+  }
+
+  const getIcon = () => {
+    if(stepData.value.key === "create_trait"){
+     return scope === 'user' ? 
+     <FontAwesomeIcon   icon="fa-user" />
+     :<FontAwesomeIcon  icon="fa-doutone fa-building" />
+    }
+    return icon(stepData.value.detail.key)
+ }
 
   const preview = (
     <>
       <IconText
-        text={label[stepData.value.detail.key]}
-        icon={icon(stepData.value.detail.key)}
+        text={getText()}
+        icon={getIcon()}
       />
     </>
   );
@@ -96,7 +114,7 @@ export default ({
             scope === 'user' ? descriptions.user : descriptions.account
           }
         >
-          <SegmentTrait stepData={stepData} />
+          <SegmentTrait stepData={...stepData} />
         </StepFlow>
       </StepFlowSwitch>
     ),
