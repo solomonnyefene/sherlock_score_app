@@ -32,6 +32,7 @@ module Alerts
         def create_event(subject)
             
             {
+            "userId": subject[:tracking_id],
             "type": "track",
             "event": "#{event_name}",
             "properties": {
