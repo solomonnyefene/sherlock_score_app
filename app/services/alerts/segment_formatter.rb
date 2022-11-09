@@ -41,18 +41,21 @@ module Alerts
             }
             }
         end
+        
         def scope
             alert.scope
 
         end
 
         def create_trait(subject)
-          {"type": scope == 'user' ? "identify" : "group",
+         trait =  {"type": scope == 'user' ? "identify" : "group",
             "traits": {
                 "#{trait_name}": "#{trait_value}",
             },
             "#{scope == 'user' ? 'userId' : 'groupId'}": subject[:tracking_id]}
-        
+
+        trait["anonymousId"] = SecureRandom.uuid if scope != 'user'
+        return trait
         end
 
         def endpoint
