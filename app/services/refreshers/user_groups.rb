@@ -21,10 +21,11 @@ module Refreshers
 
     INSERT_BATCH_SIZE = 1_000
 
-    def initialize(product, connection, full_refresh: false)
+    def initialize(product, connection, full_refresh: false, delete_user_groups: false)
       @product = product
       @connection = connection
       @full_refresh = full_refresh
+      @delete_user_groups = delete_user_groups
       @current_implicit_groups = implicit_groups
     end
 
@@ -32,7 +33,7 @@ module Refreshers
       # delete_implicit_groups if @full_refresh
       refresh_implicit_groups
 
-      delete_user_groups
+      delete_user_groups if @delete_user_groups
       refresh_user_groups
     end
 
