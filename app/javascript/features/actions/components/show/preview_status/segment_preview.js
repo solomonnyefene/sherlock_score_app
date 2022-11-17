@@ -3,15 +3,15 @@ import React from 'react';
 export default function SegmentPreview(props) {
   return (
     <div>
-      <h2>
+      <span style={{fontSize: '18pt'}}>
         Segment{' '}
         {props?.stepData?.action?.value?.key == 'create_event' &&
         props.scope == 'user'
           ? 'Event'
           : 'Trait'}
         Preview
-      </h2>
-      <p>
+      </span>
+      <p className='mt-1' style={{fontSize: '14pt'}}>
         When this action is fired, Sherlock will make the following call to
         Segment
       </p>
