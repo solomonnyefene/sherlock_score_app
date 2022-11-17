@@ -79,7 +79,7 @@ export default ({
       number={2}
       onFlowChange={updateProgress}
       preview={preview}
-      title="Select connection"
+      title="Select Destination"
     >
       <StepFlowSwitch>
         <StepFlow
