@@ -100,13 +100,6 @@ export default ({
           <Hubspot stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
         <StepFlow
-          badge={showPremium ? 'premium' : 'none'}
-          description="Unleash your imagination"
-          flow="webhook"
-          icon={<WebhookLogo />}
-          title="Webhooks"
-        />
-        <StepFlow
           badge={
             user.features.intercom_tags
               ? showPremium
@@ -135,6 +128,13 @@ export default ({
         >
           <Segment stepData={stepData} stepProgress={stepProgress} />
         </StepFlow>
+        <StepFlow
+          badge={showPremium ? 'premium' : 'none'}
+          description="Unleash your imagination"
+          flow="webhook"
+          icon={<WebhookLogo />}
+          title="Webhooks"
+        />
       </StepFlowSwitch>
       {premiumChannel && <PayInvite />}
     </Step>
