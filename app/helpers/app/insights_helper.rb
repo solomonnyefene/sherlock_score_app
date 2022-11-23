@@ -1,0 +1,2 @@
+module App::InsightsHelper
+end

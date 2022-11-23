@@ -40,9 +40,11 @@ module Targets
     #            :title       - A String for the title of the task.
     #
     # Returns nil
-    def perform(alert_id, message, refreshed_at)
+    def perform(alert_id, message, refreshed_at, subject_id)
+      self.alert = Alert.find(alert_id)
       self.target = Target.where(alert_id: alert_id).first
       self.message = message
+      self.subject_id = subject_id
 
       case target.detail['key']
       when 'timeline_event'
@@ -59,7 +61,7 @@ module Targets
 
     private
 
-    attr_accessor :target, :message
+    attr_accessor :target, :message, :subject_id, :alert
 
     def api
       @api ||= Providers::Hubspot::Connection.new(api_credentials)
@@ -71,7 +73,12 @@ module Targets
 
     def create_task
       result = api.create_engagement_note(**message.symbolize_keys)
-      return unless result['status'] == 'error'
+     if result['status'] == 'error'
+      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
+     else
+      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :success)
+      return
+     end
       # error = Raven::Event.from_message(result['message'])
       # Raven.send_event(error)
     end
@@ -82,6 +89,12 @@ module Targets
       logger.info(res.status)
       logger.info(res.body)
       logger.info("create_timeline_event executed end")
+      if res.status == 'error'
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
+      else
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :success)
+        return
+      end
       # return unless result['status'] == 'error'
       # error = Raven::Event.from_message(result['message'])
       # Raven.send_event(error)

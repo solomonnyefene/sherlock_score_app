@@ -98,6 +98,7 @@ module Query
     end
 
     def escape(arg)
+      puts arg.inspect 
       if arg.is_a?(Integer) || arg.is_a?(Float) || arg =~ /^[0-9]+(\.[0-9]+)?$/
         arg.to_s
       elsif arg.nil?

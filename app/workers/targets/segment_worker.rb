@@ -14,7 +14,7 @@ module Targets
         # user - This is the User to be tagged on intercom
         #
         # Returns nil
-        def perform(alert_id, message, refreshed_at)
+        def perform(alert_id, message, refreshed_at, subject_id)
           self.alert = Alert.find(alert_id)
           self.user = message
           send_api_call
@@ -41,8 +41,6 @@ module Targets
         end
 
         def send_api_call
-          #create_trait
-          #create_event
           puts "THIS IS USERR #{user.inspect}"
           api.send_data(user)
         end

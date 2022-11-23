@@ -14,15 +14,16 @@ module Targets
         # user - This is the User to be tagged on intercom
         #
         # Returns nil
-        def perform(alert_id, user, refreshed_at)
+        def perform(alert_id, user, refreshed_at, subject_id)
           self.alert = Alert.find(alert_id)
           self.user = user
+          self.subject_id = subject_id
           tag_entity
         end
     
         private
     
-        attr_accessor :alert, :user
+        attr_accessor :alert, :user, :subject_id
         delegate :target, to: :alert
     
         def api
@@ -42,8 +43,10 @@ module Targets
           result = api.tag_entity(user, tag_ids, alert.scope)
           Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
           if result == true
+            EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :intercom, status: :success)
             return true
           else 
+            EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :intercom, status: :failed)
             Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result} - #{tag_ids}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
           end
         end

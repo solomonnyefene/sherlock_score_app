@@ -36,9 +36,10 @@ module Targets
     #                           message.
     #
     # Returns nil
-    def perform(alert_id, message, refreshed_at)
+    def perform(alert_id, message, refreshed_at, subject_id)
       self.alert = Alert.find(alert_id)
       self.message = message
+      self.subject_id = subject_id
       send_message
     end
 
@@ -48,7 +49,7 @@ module Targets
 
     private
 
-    attr_accessor :alert, :message
+    attr_accessor :alert, :message, :subject_id
     delegate :target, to: :alert
 
     def api
@@ -67,10 +68,12 @@ module Targets
       result = api.send_message(payload)
       if result&.body&.ok
         track
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :success)
       else
         Rails.logger.error("Slack error: #{result&.body&.error}")
         Rails.logger.error("Message was: #{message}")
         Rails.logger.error("Payload sent was: #{payload}")
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :failed)
         if result&.body&.error == "not_in_channel"
           join_channel
         end

@@ -219,7 +219,7 @@ CREATE TABLE `user_deletions` (
   user_id INT NOT NULL,
   tracking_id VARCHAR(250) NOT NULL  PRIMARY KEY,
   created_at INT NOT NULL
-) ENGINE=MyISAM;
+);
 
 CREATE TABLE `target_executions` (
   `created_at` bigint(20) NOT NULL,
@@ -236,4 +236,15 @@ CREATE TABLE `target_executions` (
   `parent_subject_id` int(11) DEFAULT NULL,
   `subject_id` int(11) NOT NULL,
   PRIMARY KEY (`refreshed_at`,`alert_id`,`target_id`,`subject_id`)
-) ENGINE=MyISAM;
+);
+
+CREATE TABLE `insights` (
+  `triggered_at` bigint(20) NOT NULL,
+  `alert_id` int(11) NOT NULL,
+  `connection` VARCHAR(250) NOT NULL,
+  `status` enum('failed','succeeded') NOT NULL,
+  `scope` enum('user','group') NOT NULL,
+  `parent_subject_id` int(11) DEFAULT NULL,
+  `subject_id` int(11) NOT NULL,
+  PRIMARY KEY (`triggered_at`,`alert_id`,`connection`,`subject_id`, `scope`)
+) ;
