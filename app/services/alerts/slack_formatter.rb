@@ -32,6 +32,7 @@ module Alerts
     def format_realtime_messages(subjects)
       subjects.map do |subject|
         {
+          subject_id: subject[:id],
           text: "#{subject_link(subject)} #{banner(:realtime)}",
           attachments: [
             @alert.scope == 'user' ? user_attachment(subject) : account_attachment(subject)
