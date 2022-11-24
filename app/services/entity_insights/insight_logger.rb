@@ -16,7 +16,7 @@ module EntityInsights
                 conn.query(%[
                 INSERT IGNORE INTO insights (alert_id, triggered_at, connection, status, scope, subject_id, parent_subject_id)
                 VALUES( ?, ?, ?, ?, ?, ?, ?)
-              ], alert_id, triggered_at.to_i, connection.to_s, status.to_s, scope.to_s, subject_id, parent_subject_id)
+              ], alert_id, triggered_at.to_i, connection.to_s, status.to_s, scope.to_s == "account" ? "group": scope.to_s, subject_id, parent_subject_id)
             end
         end
     end

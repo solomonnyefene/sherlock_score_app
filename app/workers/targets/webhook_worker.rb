@@ -41,7 +41,7 @@ module Targets
         { data: message, name: alert.name, occurred_at: Time.zone.now }
       )
        if result.status == 200 || result.status == 201
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :success)
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :succeeded)
         return
        else
         EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :failed)

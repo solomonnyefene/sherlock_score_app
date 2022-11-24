@@ -68,7 +68,7 @@ module Targets
       result = api.send_message(payload)
       if result&.body&.ok
         track
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :success)
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :succeeded)
       else
         Rails.logger.error("Slack error: #{result&.body&.error}")
         Rails.logger.error("Message was: #{message}")

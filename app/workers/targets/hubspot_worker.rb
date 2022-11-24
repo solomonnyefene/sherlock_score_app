@@ -76,7 +76,7 @@ module Targets
      if result['status'] == 'error'
       EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
      else
-      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :success)
+      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
       return
      end
       # error = Raven::Event.from_message(result['message'])
@@ -92,7 +92,7 @@ module Targets
       if res.status == 'error'
         EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
       else
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :success)
+        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
         return
       end
       # return unless result['status'] == 'error'
