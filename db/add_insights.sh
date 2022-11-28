@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-MYSQL_HOST=${MYSQL_HOST:-"scorereporting.chdkqxsqawco.us-east-1.rds.amazonaws.com"}
-MYSQL_USER=${MYSQL_USER:-"score-app"}
-MYSQL_PASS=${MYSQL_PASS:-"cntmxmGm3i%9x<bygu38r?3nvKsid8v8akxo5ixnwh"}
+MYSQL_HOST=${MYSQL_HOST:-""}
+MYSQL_USER=${MYSQL_USER:-""}
+MYSQL_PASS=${MYSQL_PASS:-""}
 
 all_dbs="$(mysql -h $MYSQL_HOST -u $MYSQL_USER -p$MYSQL_PASS -Bse 'show databases')"
 

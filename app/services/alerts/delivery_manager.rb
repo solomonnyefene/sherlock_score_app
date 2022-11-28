@@ -43,7 +43,7 @@ module Alerts
       delivered_count = messages.each do |message|
         if message[:subject_id].present?
           connection.query(%[
-            INSERT INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
+            INSERT IGNORE INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
             VALUES (?,?,?,?,?,?,?,?,?)
           ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope, worker.execution_status)
         end
