@@ -1,30 +1,26 @@
 class App::InsightsController < ApplicationController
-    def index
-        alert_ids = current_product.alert_ids
-        puts alert_ids
+    def show
+        alert_id = params[:id]
         per_page = 20
         @offset = 0
     
         if params[:page].present?
           @offset = (params[:page].to_i - 1) * per_page
         end
-    
-        @target_executions ||= current_product.query do |query|
+        alert = Alert.find(alert_id)
+        @insights ||= alert.product.query do |query|
           res = query.insights(
-            alert_id: alert_ids,
+            alert_id: alert_id,
             status: params[:status],
-            **sort_params,
+            # **sort_params,
             limit: per_page,
             offset: @offset
           ).all
-          res.map{ |r| TargetExecution.new(r) }
+          res.map{ |r| ActionInsight.new(r) }
         end
+        puts @insights.inspect
+        render json: @insights
       end
 
 
-      private
-
-      def all_alerts
-        @alerts ||= current_product.alert_ids
-      end
 end

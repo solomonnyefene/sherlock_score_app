@@ -30,7 +30,7 @@ module Alerts
       self.ids = ids
       self.formatter = formatter.new(alert)
       self.worker = worker
-      puts "SELF IDS #{self.ids}"
+  
     end
 
     # Public: Queue a delivery job per message

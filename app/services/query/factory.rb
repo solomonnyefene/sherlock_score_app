@@ -86,6 +86,10 @@ module Query
       wrap(TargetExecutions, options)
     end
 
+    def insights(**options)
+      wrap(Insights, options)
+    end
+
     def target_execution_summary(**options)
       wrap(TargetExecutionSummary, options)
     end

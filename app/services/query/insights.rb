@@ -44,6 +44,7 @@ module Query
 
         include: {
             triggered_at: true,
+            email: true,
           alert_id: true,
           connection: true,
           subject_id: true,
@@ -76,8 +77,22 @@ module Query
     end
 
     def joins
-      []
+      joins = []
+      joins <<  %(
+        LEFT JOIN users  ON insights.subject_id = users.id
+      )
+      if include?(:email)
+        joins << trait_join(:user, 'email', as: :email_trait)
+      end
+      
+      return joins
     end
+
+    def email
+      'email_trait.value AS email'
+    end
+
+   
 
     def where
       where = []
@@ -116,7 +131,7 @@ module Query
 
     def order
       order = []
-
+      order << "triggered_at desc"
       field = @options[:order_by]
       if field
         order << "#{field} #{@options[:desc] ? 'DESC' : ''}"

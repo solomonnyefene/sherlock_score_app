@@ -21,7 +21,7 @@ module Providers
       end
     end
     def send_data(data)
-      puts "BODY  #{data[:body]}"
+      
       response = connection.post(data[:url], data[:body])
       puts response.inspect
     end
