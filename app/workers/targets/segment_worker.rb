@@ -17,12 +17,13 @@ module Targets
         def perform(alert_id, message, refreshed_at, subject_id)
           self.alert = Alert.find(alert_id)
           self.user = message
+          self.subject_id = subject_id
           send_api_call
         end
     
         private
     
-        attr_accessor :alert, :user
+        attr_accessor :alert, :user, :subject_id
         delegate :target, to: :alert
         delegate :scope, to: :alert
     

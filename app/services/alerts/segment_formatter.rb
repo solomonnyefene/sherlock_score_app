@@ -10,6 +10,7 @@ module Alerts
 
         def format_messages(subjects)
             subjects.map  { |subject| {
+                subject_id: subject[:id],
                 url: endpoint, 
                 body: self.send(action, subject)}}
         end

@@ -46,7 +46,7 @@ module Alerts
             to: "jlkwarteng@gmail.com",
             tracking_id: tracking_ids[index],
             parent_subject_id: alert.user_scope? ? nil : subject[:id],
-            subject_id: contact_ids[index].to_i,
+             subject_id: subject[:id],
           }
         end
       end.flatten

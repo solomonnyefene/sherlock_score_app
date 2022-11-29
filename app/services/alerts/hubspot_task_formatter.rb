@@ -79,6 +79,7 @@ module Alerts
 
     def format_task(subject)
       {
+        subject_id: subject[:id],
         description: description,
         hubspot_owner_id: subject[:hubspot_owner_id],
         title: title,
