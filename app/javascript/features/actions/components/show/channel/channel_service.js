@@ -115,7 +115,7 @@ const segment = (stepData, stepProgress) => {
   }
 
   const connectionAuthorizationId =
-    response.connections[0].connection_authorization_id;
+    response.connections[0]?.connection_authorization_id;
 
   if (stepData.value.connectionAuthorizationId === connectionAuthorizationId)
     return;
