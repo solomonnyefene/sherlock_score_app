@@ -72,11 +72,12 @@ module Targets
     end
 
     def create_task
+      puts "THIS IS MESSAGE #{message}"
       result = api.create_engagement_note(**message.symbolize_keys)
      if result['status'] == 'error'
-      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
+      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: message[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
      else
-      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
+      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: message[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
       return
      end
       # error = Raven::Event.from_message(result['message'])

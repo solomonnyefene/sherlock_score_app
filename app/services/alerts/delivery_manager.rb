@@ -47,7 +47,7 @@ module Alerts
             VALUES (?,?,?,?,?,?,?,?,?)
           ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope == "acount" ? "group" : alert.scope, worker.execution_status)
         end
-        worker.new.perform(alert.id, message, refreshed_at, message[:subject_id])
+        worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
       end.length  
       alert.touch(:delivered_at)
       delivered_count

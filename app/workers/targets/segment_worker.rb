@@ -20,6 +20,10 @@ module Targets
           self.subject_id = subject_id
           send_api_call
         end
+
+        def self.execution_status
+          return TargetExecution.SCHEDULED
+        end
     
         private
     

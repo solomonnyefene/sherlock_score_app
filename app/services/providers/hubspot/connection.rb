@@ -122,7 +122,8 @@ module Providers
         description: nil,
         due_at: (24.hours.from_now.to_i * 1000),
         hubspot_owner_id: nil,
-        title:
+        title:,
+        subject_id:
       )
         post("engagements/v1/engagements", {
           associations: {
