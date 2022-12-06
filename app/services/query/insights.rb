@@ -44,11 +44,11 @@ module Query
         offset: nil,
 
         include: {
-            triggered_at: true,
-            email: true,
+          triggered_at: true,
+          email: false,
           alert_id: true,
           connection: true,
-          group_id: true,
+          group_id: false,
           subject_id: true,
           parent_subject_id: true,
           scope: true,
@@ -72,7 +72,8 @@ module Query
     end
 
     def select
-      includes.keys.flat_map { |field| send(field) }
+      select = includes.keys.flat_map { |field| send(field) }
+      select << "#{name_field} AS account_name" #if  @options[:scope] != "user"
     end
 
     def from
@@ -85,26 +86,43 @@ module Query
       joins <<  %(
         LEFT JOIN #{@options[:scope]}s  ON insights.subject_id = #{@options[:scope]}s.id
       )
-      if include?(:email)
+      if include?(:email) && @options[:scope] == 'user'
         joins << trait_join(:user, 'email', as: :email_trait)
       end
 
       if @options[:scope] == 'user'
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
+        joins << 'LEFT JOIN groups ON user_groups.group_id = groups.id'
       end
+      
+        joins << trait_join(:group, @options[:name_trait], as: :name_trait)
+      
 
       if include?(:account_name)
+
       end
       
       return joins
     end
 
     def email
-      'email_trait.value AS email'
+      'email_trait.value AS email'  if @options[:scope] == 'user'
     end
 
+
+    
+
+    def name_field
+      'name_trait.value' # if @options[:scope] != 'user'
+
+
+    end
+
+
+    
+
     def group_id
-      'user_groups.group_id as group_id'
+      'user_groups.group_id as group_id' if @options[:scope] != 'user'
     end
 
     

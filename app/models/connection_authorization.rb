@@ -78,7 +78,6 @@ class ConnectionAuthorization < ApplicationRecord
   
   def setup_initial_connection # JLK - This was a quick fix for preventing breaking segment integrations
     if self.integration == "segment" && self.connections.blank?
-      puts "CREATING>>>"
       score = self.product.scores.first
       self.connections.create!(product_id: self.product_id, integration: self.integration, score: score)
     end
