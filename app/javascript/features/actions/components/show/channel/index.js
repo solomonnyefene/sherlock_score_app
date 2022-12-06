@@ -28,6 +28,7 @@ export default ({
   stepProgress,
   showPremium,
   analyticsTrack,
+  props
 }) => {
   const updateProgress = (channelName) => {
     const newStepData = {
@@ -52,6 +53,8 @@ export default ({
     channelService[stepData.value.key](stepData, stepProgress);
   }
   const user = React.useContext(UserContext);
+  const  isIntegratedSegment = window.Score.product.integrated_segment;
+
   const { slackChannel } = stepData.value;
   const channel = slackChannel && slackChannel.label;
   const label = {
@@ -112,23 +115,26 @@ export default ({
           icon={<IntercomLogo />}
           title="Intercom"
         ></StepFlow>
+         {
+          isIntegratedSegment && 
+          <StepFlow
+            badge={
+              user.features.segment_connections
+                ? showPremium
+                  ? 'premium'
+                  : 'none'
+                : 'coming-soon'
+            }
+            description="Send events and traits to Segment"
+            flow="segment"
+            icon={<SegmentLogo  active={Boolean(stepData.value.key === 'segment')}/>}
+            title="Segment"
+          >
+            <Segment stepData={stepData} stepProgress={stepProgress} />
+          </StepFlow>
+         }
 
-        <StepFlow
-          badge={
-            user.features.segment_connections
-              ? showPremium
-                ? 'premium'
-                : 'none'
-              : 'coming-soon'
-          }
-          description="Send events and traits to Segment"
-          flow="segment"
-          icon={<SegmentLogo  active={Boolean(stepData.value.key === 'segment')}/>}
-          title="Segment"
-        >
-          <Segment stepData={stepData} stepProgress={stepProgress} />
-        </StepFlow>
-        <StepFlow
+         <StepFlow
           badge={showPremium ? 'premium' : 'none'}
           description="Unleash your imagination"
           flow="webhook"
