@@ -14,11 +14,11 @@ export default function SegmentPreview(props) {
           props.scope == 'user'
             ? 'Event'
             : 'Trait'}
-          Preview
+          &nbsp;Preview
         </h2>
         <small>
           When this action is fired, Sherlock will make the following call to
-          Segment
+          Segment:
         </small>
       </SectionTitle>
       <SectionContent>
@@ -27,6 +27,7 @@ export default function SegmentPreview(props) {
             whiteSpace: 'pre-wrap',
             border: '1px solid #dddddd',
             padding: '1em',
+            minWidth: 480
           }}
         >
           {props?.stepData?.action?.value?.key == 'create_event'
