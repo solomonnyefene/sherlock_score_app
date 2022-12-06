@@ -13,6 +13,7 @@ class App::InsightsController < ApplicationController
             alert_id: alert_id,
             status: params[:status],
             # **sort_params,
+            scope: alert.scope,
             limit: per_page,
             offset: @offset
           ).all

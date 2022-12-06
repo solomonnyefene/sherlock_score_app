@@ -4,7 +4,7 @@ import Segment from 'features/segments/stores/models/segment';
 import {
   Section,
   SectionTitle,
-  SectionContent
+  SectionContent,
 } from 'features/alerts/components/show/step';
 import { DEFAULT_SEGMENT } from 'features/segments/constants/defaults';
 import { SCOPES, LIST_TYPES } from 'features/filters/constants';
@@ -12,33 +12,33 @@ import styles from './custom.module.scss';
 import ConditionActivate from 'features/activation/components/index';
 import isValid from 'lib/is_valid';
 
-export const mapToRequest = trigger => {
+export const mapToRequest = (trigger) => {
   const scope = trigger.custom.scope.value;
 
   const custom = {
     scope: scope === 'user' ? 'user' : 'account',
     custom_filter: {
       type: trigger.custom[scope].type.value,
-      operands: trigger.custom[scope].operands
-    }
+      operands: trigger.custom[scope].operands,
+    },
   };
 
   const customSchemaValidate = [
     {
       key: 'scope',
-      message: 'Please select a scope type'
+      message: 'Please select a scope type',
     },
     {
       key: 'custom_filter',
       message: 'Missing conditions for custom alert',
-      validate: filter => !filter.operands.length
-    }
+      validate: (filter) => !filter.operands.length,
+    },
   ];
 
   return isValid(customSchemaValidate, custom);
 };
 
-export const isDone = trigger => {
+export const isDone = (trigger) => {
   const scope = trigger.custom.scope.value;
   return Boolean(trigger.custom[scope].operands.length);
 };
@@ -47,7 +47,7 @@ const createSegment = (operands, scope, type) => {
   const segment = {
     scope,
     name: '',
-    filter_definition: { type, operands }
+    filter_definition: { type, operands },
   };
 
   return new Segment(null, { ...DEFAULT_SEGMENT, ...segment });
@@ -62,17 +62,17 @@ const Custom = ({ stepData, completeStep }) => {
   const operands = stepData.value.custom[scope].operands;
   const segment = createSegment(operands, scope, type);
 
-  const scopeOptions = SCOPES.map(scopeName => ({
+  const scopeOptions = SCOPES.map((scopeName) => ({
     value: scopeName,
-    label: scopeName === 'group' ? 'account' : scopeName
+    label: scopeName === 'group' ? 'account' : scopeName,
   }));
 
-  const typeOptions = LIST_TYPES.map(type => ({
+  const typeOptions = LIST_TYPES.map((type) => ({
     ...type,
-    value: type.key
+    value: type.key,
   }));
 
-  const setType = newType => {
+  const setType = (newType) => {
     stepData.setValue({
       ...stepData.value,
       key: 'custom',
@@ -80,20 +80,20 @@ const Custom = ({ stepData, completeStep }) => {
         ...stepData.value.custom,
         [scope]: {
           ...stepData.value.custom[scope],
-          type: newType
-        }
-      }
+          type: newType,
+        },
+      },
     });
   };
 
-  const setScope = newScope => {
+  const setScope = (newScope) => {
     stepData.setValue({
       ...stepData.value,
       key: 'custom',
       custom: {
         ...stepData.value.custom,
-        scope: newScope
-      }
+        scope: newScope,
+      },
     });
 
     completeStep(!stepData.value.custom[newScope.value].operands.length);
@@ -109,9 +109,9 @@ const Custom = ({ stepData, completeStep }) => {
         ...stepData.value.custom,
         [scope]: {
           ...stepData.value.custom[scope],
-          operands: newOperands
-        }
-      }
+          operands: newOperands,
+        },
+      },
     });
 
     completeStep(!newOperands.length);

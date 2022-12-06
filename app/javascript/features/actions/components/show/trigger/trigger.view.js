@@ -132,7 +132,6 @@ const Trigger = ({ isEdit, scoresStore, stepData, stepProgress }) => {
           <Select
             css={css`
               max-width: 500px;
-
               & > div > div > div:first-child {
                 overflow: visible;
               }
@@ -147,7 +146,7 @@ const Trigger = ({ isEdit, scoresStore, stepData, stepProgress }) => {
         {stepFlowSwitch.map((props, index) => (
           <StepFlow {...props} key={index} />
         ))}
-      </StepFlowSwitch>
+       </StepFlowSwitch>
     </Step>
   );
 };

@@ -79,10 +79,13 @@ module Query
     def joins
       joins = []
       joins <<  %(
-        LEFT JOIN users  ON insights.subject_id = users.id
+        LEFT JOIN #{scope}s  ON insights.subject_id = #{scope}s.id
       )
       if include?(:email)
         joins << trait_join(:user, 'email', as: :email_trait)
+      end
+
+      if include?(:account_name)
       end
       
       return joins

@@ -4,6 +4,7 @@ import {
   SectionTitle,
 } from 'features/actions/components/show/step';
 export default function SegmentPreview(props) {
+  console.log('CURRENT SCOPE', props.scope);
   return (
     <div>
       <SectionTitle>

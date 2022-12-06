@@ -274,9 +274,12 @@ const Details = ({
   const confirmDeleteDialog = () => {
     deleteAction(id);
   };
-
+  const scopes = get(connections, `${selectedConnection}.scopes`, []);
   const selectedConnection = get(steps, 'channel.value.key');
-  const scope = steps.trigger.value.score.scope.value;
+  const key = steps.trigger.value.key;
+  const scopeObj = steps.trigger.value[key];
+  const scope = scopeObj && scopeObj.scope.value;
+
   let stepFour = (
     <PreviewStatus
       stepNumber={4}
@@ -295,10 +298,8 @@ const Details = ({
     />
   );
 
-  const scopes = get(connections, `${selectedConnection}.scopes`, []);
-  const key = steps.trigger.value.key;
-  const scopeObj = steps.trigger.value[key];
-  const SCOPE = scopeObj && scopeObj.scope.value;
+  console.log('THIS IS KEY', scopeObj);
+
   if (
     selectedConnection === 'hubspot' &&
     get(steps, 'action.value.detail.key') === 'timeline_event' &&
@@ -404,7 +405,7 @@ const Details = ({
             <>
               <Action
                 isEdit={isEdit}
-                scope={SCOPE}
+                scope={scope}
                 selectedConnection={selectedConnection}
                 stepData={steps.action}
                 stepProgress={stepProgress.action}

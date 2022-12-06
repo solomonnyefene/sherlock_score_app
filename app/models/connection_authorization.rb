@@ -21,6 +21,9 @@ class ConnectionAuthorization < ApplicationRecord
   scope :slack, -> { where(integration: 'slack') }
   scope :pipedrive, -> { where(integration: 'pipedrive') }
 
+  after_create :setup_initial_connection
+
+
   delegate :account, to: :product
 
   # Public: Return the credentials for the most recently created active
@@ -72,8 +75,16 @@ class ConnectionAuthorization < ApplicationRecord
       []
     end
   end
-
+  
+  def setup_initial_connection # JLK - This was a quick fix for preventing breaking segment integrations
+    if self.integration == "segment" && self.connections.blank?
+      puts "CREATING>>>"
+      score = self.product.scores.first
+      self.connections.create!(product_id: self.product_id, integration: self.integration, score: score)
+    end
+  end
   private
+  
 
   def google_auth_unique
     errors.add(:integration, 'already exists') if integration == 'google-oauth2' &&
