@@ -7,7 +7,9 @@ class ActionInsight
       :subject_id,
       :scope,
       :status,
-      :email
+      :email,
+      :account_name,
+      :group_id
     
     )
   
@@ -19,6 +21,7 @@ class ActionInsight
       self.parent_subject_id = insight["parent_subject_id"]
       self.subject_id = insight["subject_id"]
       self.scope = insight["scope"]
+      self.account_name = insight["account_name"]
       self.status = insight["status"]
       self.email = insight["email"]
     end

@@ -15,6 +15,7 @@ module Query
       subject_id
       scope
       status
+      group_id
     ].freeze
 
     def initialize(options)
@@ -47,6 +48,7 @@ module Query
             email: true,
           alert_id: true,
           connection: true,
+          group_id: true,
           subject_id: true,
           parent_subject_id: true,
           scope: true,
@@ -59,6 +61,7 @@ module Query
       super
 
       raise 'an alert ID is required' unless @options[:alert_id] 
+      raise 'scope is required' unless @options[:scope]
 
       if @options[:status].present?
         raise 'invalid status option' unless VALID_STATUSES.include?(@options[:status].to_sym)
@@ -77,12 +80,17 @@ module Query
     end
 
     def joins
+      puts "THIS IS SCOPE #{scope}"
       joins = []
       joins <<  %(
-        LEFT JOIN #{scope}s  ON insights.subject_id = #{scope}s.id
+        LEFT JOIN #{@options[:scope]}s  ON insights.subject_id = #{@options[:scope]}s.id
       )
       if include?(:email)
         joins << trait_join(:user, 'email', as: :email_trait)
+      end
+
+      if @options[:scope] == 'user'
+        joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
 
       if include?(:account_name)
@@ -94,6 +102,13 @@ module Query
     def email
       'email_trait.value AS email'
     end
+
+    def group_id
+      'user_groups.group_id as group_id'
+    end
+
+    
+    
 
    
 
