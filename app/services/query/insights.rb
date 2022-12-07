@@ -45,7 +45,7 @@ module Query
 
         include: {
           triggered_at: true,
-          email: false,
+          email: true,
           alert_id: true,
           connection: true,
           group_id: false,
@@ -106,7 +106,7 @@ module Query
     end
 
     def email
-      'email_trait.value AS email'  if @options[:scope] == 'user'
+      @options[:scope] == 'user' ? 'email_trait.value AS email'  : "'na' as email"
     end
 
 
