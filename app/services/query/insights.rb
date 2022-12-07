@@ -73,7 +73,7 @@ module Query
 
     def select
       select = includes.keys.flat_map { |field| send(field) }
-      select << "#{name_field} AS account_name" #if  @options[:scope] != "user"
+      select << "IFNULL(NULLIF(#{name_field}, ''), 'No Name') AS account_name" #if  @options[:scope] != "user"
     end
 
     def from
