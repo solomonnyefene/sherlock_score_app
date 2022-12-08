@@ -100,12 +100,17 @@ const hubspot = (stepData, stepProgress) => {
 };
 
 const segment = (stepData, stepProgress) => {
+  console.log('MOUNTING SEGMENT TINS', stepData);
   const fetchSegment = () => api.get(segmentConnections());
   const {
     data: response,
     loading,
     error,
-  } = useQuery('segmentConnections', fetchSegment);
+  } = useQuery('segmentConnections', fetchSegment, {
+    enabled: false,
+    retry: 2,
+    cacheTime: 0,
+  });
   if (error || loading || !response) {
     return {
       isEmpty: true,
@@ -113,12 +118,16 @@ const segment = (stepData, stepProgress) => {
       isLoading: loading,
     };
   }
+  console.log('THIS IS RESPONSE>>>>', response);
 
   const writeKey = response?.metadata?.write_key;
   const connectionAuthorizationId =
     response.connections[0]?.connection_authorization_id;
 
-  if (stepData.value.connectionAuthorizationId === connectionAuthorizationId)
+  if (
+    stepData.value.connectionAuthorizationId === connectionAuthorizationId &&
+    stepData.value?.writeKey === writeKey
+  )
     return;
 
   const newStepData = {

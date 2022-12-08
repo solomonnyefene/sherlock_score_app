@@ -83,16 +83,17 @@ const NoWriteKey = (props) => {
               className="mb-5"
               //  style={styles.body}
             >
-              <p className={{ lineHeight: 1.4 }}>
+              <p className={styles.copyText}>
                 In order to send Action data back to segment, you need to
                 provide Sherlock with your Segment Write Key. You can find
                 that&nbsp;
-                <Link
-                  to={`https://segment.com/docs/connections/find-writekey/`}
-                  color="blue"
+                <a
+                  href={`https://segment.com/docs/connections/find-writekey/`}
+                  style={{ color: '#2a73a1' }}
+                  target="_blank"
                 >
-                  here
-                </Link>
+                  <b>here</b>
+                </a>
               </p>
             </div>
             <SectionTitle marginBottom="0px">
@@ -131,14 +132,25 @@ const NoWriteKey = (props) => {
       </Modal>
       <SectionContent>
         <Button
-          css={{
-            marginTop: 20,
-          }}
+          className={styles.actionBtn}
           onClick={(e) => setIsOpened(true)}
           variant="primary"
         >
           Set Write Key
         </Button>
+        <p>&nbsp;</p>
+        <p className={styles.copyText}>
+          In order to send Action data back to Segment, you need to provide
+          Sherlock with your Segment Write Key. You can find that{' '}
+          <a
+            href={`https://segment.com/docs/connections/find-writekey/`}
+            style={{ color: '#2a73a1' }}
+            target="_blank"
+          >
+            <b>here</b>
+          </a>
+          .
+        </p>
       </SectionContent>
     </Section>
   );
