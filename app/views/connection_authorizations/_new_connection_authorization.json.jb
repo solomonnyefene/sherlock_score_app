@@ -1,0 +1,14 @@
+{
+  connections: connection_authorization.connections,
+  credentials: {
+    expires_at: connection_authorization.credentials && connection_authorization.credentials['expires_at'].presence || false,
+    api_token: api_token,
+    email: connection_authorization.credentials && connection_authorization.credentials['email'].presence || nil
+  },
+  id: connection_authorization.id,
+  integration: connection_authorization.integration,
+  metadata: connection_authorization.metadata,
+  product_id: connection_authorization.product_id,
+  user_id: connection_authorization.user_id,
+  scopes: connection_authorization.scopes
+}

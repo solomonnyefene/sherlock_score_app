@@ -1,1 +1,1 @@
-render @connection_authorization
+render partial: 'connection_authorizations/new_connection_authorization',  locals: {connection_authorization: @current_connection_authorization}

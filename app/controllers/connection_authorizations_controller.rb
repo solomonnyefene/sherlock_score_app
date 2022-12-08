@@ -26,15 +26,15 @@ class ConnectionAuthorizationsController < AuthenticatedController
   end
 
   def update
-    @connection_authorization = current_product.connection_authorizations.find(params[:id])
+    @current_connection_authorization = current_product.connection_authorizations.find(params[:id])
 
     # Partial updates get sent to this endpoint so we must ensure values
     # get merged instead and not overwritten.
-    @connection_authorization.update(
-      credentials: (@connection_authorization.credentials || {}).merge(
+    @current_connection_authorization.update(
+      credentials: (@current_connection_authorization.credentials || {}).merge(
         connection_authorization_params[:credentials] || {}
       ),
-      metadata: (@connection_authorization.metadata || {}).merge(
+      metadata: (@current_connection_authorization.metadata || {}).merge(
         connection_authorization_params[:metadata] || {}
       )
     )
@@ -58,7 +58,7 @@ class ConnectionAuthorizationsController < AuthenticatedController
   # api_token is a helper method that masks the sensitive api_token
   # value. All but the last four characters are masked.
   def api_token
-    creds = connection_authorization.credentials
+    creds = @current_connection_authorization&.credentials ||  connection_authorization.credentials
     if creds.present? && creds['api_token'].present?
       val = creds['api_token']
       masked = '●' * (val.length - 4)
