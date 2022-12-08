@@ -23,7 +23,7 @@ module Providers
     def send_data(data)
       
       response = connection.post(data[:url], data[:body])
-      puts response.inspect
+      
     end
     private
 
@@ -53,6 +53,7 @@ module Providers
 
       response.body
     rescue Faraday::ParsingError => e
+      
       log("#{method.to_s.upcase} #{path}: #{e}", :error)
 
       raise

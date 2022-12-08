@@ -46,19 +46,19 @@ module Targets
         end
 
         def send_api_call
-          puts "THIS IS USERR #{user.inspect}"
-          api.send_data(user)
+          response = api.send_data(user)
+          
+          if response&.status == 200
+            EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: user[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :segment, status: :succeeded)
+          else
+            EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: user[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :segment, status: :failed)
+          end
         end
 
-
-      
-       
         def api_credentials
           target.connection_authorization&.credentials
         end
     
-
-       
     end
     
 end
