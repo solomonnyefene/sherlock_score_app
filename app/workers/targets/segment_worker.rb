@@ -32,9 +32,7 @@ module Targets
         delegate :scope, to: :alert
     
         def api
-          puts "These are credentials"
-          puts api_credentials.inspect
-          @api ||= Providers::Segment.new(api_credentials['access_token'])
+          @api ||= Providers::Segment.new(write_key)
         end
 
         def action
@@ -47,7 +45,6 @@ module Targets
 
         def send_api_call
           response = api.send_data(user)
-          
           if response&.status == 200
             EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: user[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :segment, status: :succeeded)
           else
@@ -57,6 +54,10 @@ module Targets
 
         def api_credentials
           target.connection_authorization&.credentials
+        end
+
+        def write_key
+          target.connection_authorization&.metadata ? target.connection_authorization&.metadata['write_key'] : '' 
         end
     
     end
