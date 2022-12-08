@@ -114,6 +114,7 @@ const segment = (stepData, stepProgress) => {
     };
   }
 
+  const writeKey = response?.metadata?.write_key;
   const connectionAuthorizationId =
     response.connections[0]?.connection_authorization_id;
 
@@ -123,6 +124,7 @@ const segment = (stepData, stepProgress) => {
   const newStepData = {
     ...stepData.value,
     connectionAuthorizationId,
+    writeKey,
     // key: 'segment',
   };
 
