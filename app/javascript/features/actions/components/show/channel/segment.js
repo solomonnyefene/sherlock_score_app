@@ -43,6 +43,7 @@ const MissingSegmentIntegration = () => {
 };
 const setWriteKey = (key, stepData, setIsOpened, setLoading) => {
   setLoading(true);
+  console.log('CALLING SETTT>>>>');
   api
     .put(
       `/app/connection_authorizations/${stepData?.value?.connectionAuthorizationId}`,
@@ -53,8 +54,9 @@ const setWriteKey = (key, stepData, setIsOpened, setLoading) => {
     .then((response) => {
       const newStepData = {
         ...stepData.value,
-        writeKey: key,
+        writeKey: response?.metadata?.write_key,
       };
+      console.log('SETTING DATA', newStepData);
       stepData.setValue(newStepData);
       setLoading(false);
       setIsOpened(false);

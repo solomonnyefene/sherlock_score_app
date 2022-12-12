@@ -1,7 +1,7 @@
 class App::InsightsController < ApplicationController
     def show
         alert_id = params[:id]
-        per_page = 20
+        per_page = params[:per_page] || 10
         @offset = 0
     
         if params[:page].present?

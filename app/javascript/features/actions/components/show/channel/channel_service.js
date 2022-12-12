@@ -108,7 +108,7 @@ const segment = (stepData, stepProgress) => {
     error,
   } = useQuery('segmentConnections', fetchSegment, {
     enabled: false,
-    retry: 2,
+    retry: false,
     cacheTime: 0,
   });
   if (error || loading || !response) {
