@@ -298,8 +298,6 @@ const Details = ({
     />
   );
 
-  console.log('THIS IS KEY', scopeObj);
-
   if (
     selectedConnection === 'hubspot' &&
     get(steps, 'action.value.detail.key') === 'timeline_event' &&

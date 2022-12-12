@@ -43,7 +43,6 @@ const MissingSegmentIntegration = () => {
 };
 const setWriteKey = (key, stepData, setIsOpened, setLoading) => {
   setLoading(true);
-  console.log('CALLING SETTT>>>>');
   api
     .put(
       `/app/connection_authorizations/${stepData?.value?.connectionAuthorizationId}`,
@@ -52,14 +51,14 @@ const setWriteKey = (key, stepData, setIsOpened, setLoading) => {
       }
     )
     .then((response) => {
+      var write_key = response?.metadata?.write_key;
       const newStepData = {
         ...stepData.value,
-        writeKey: response?.metadata?.write_key,
+        writeKey: write_key,
       };
-      console.log('SETTING DATA', newStepData);
-      stepData.setValue(newStepData);
       setLoading(false);
       setIsOpened(false);
+      stepData.setValue(newStepData);
     });
 };
 
@@ -160,7 +159,6 @@ const NoWriteKey = (props) => {
 
 export default ({ stepData, stepProgress }) => {
   const segment = channelService[stepData.value.key](stepData, stepProgress);
-  console.log('THIS IS WRITEKEY', stepData?.value?.writeKey);
   if (segment && segment.isError) {
     return <MissingSegmentIntegration />;
   }

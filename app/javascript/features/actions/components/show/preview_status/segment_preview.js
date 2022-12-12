@@ -4,7 +4,6 @@ import {
   SectionTitle,
 } from 'features/actions/components/show/step';
 export default function SegmentPreview(props) {
-  console.log('CURRENT SCOPE', props.scope);
   return (
     <div>
       <SectionTitle>
@@ -28,7 +27,7 @@ export default function SegmentPreview(props) {
             whiteSpace: 'pre-wrap',
             border: '1px solid #dddddd',
             padding: '1em',
-            minWidth: 480
+            minWidth: 480,
           }}
         >
           {props?.stepData?.action?.value?.key == 'create_event'

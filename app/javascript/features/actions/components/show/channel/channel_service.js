@@ -100,7 +100,6 @@ const hubspot = (stepData, stepProgress) => {
 };
 
 const segment = (stepData, stepProgress) => {
-  console.log('MOUNTING SEGMENT TINS', stepData);
   const fetchSegment = () => api.get(segmentConnections());
   const {
     data: response,
@@ -118,9 +117,8 @@ const segment = (stepData, stepProgress) => {
       isLoading: loading,
     };
   }
-  console.log('THIS IS RESPONSE>>>>', response);
 
-  const writeKey = response?.metadata?.write_key;
+  const writeKey = response?.metadata?.write_key || stepData?.value?.writeKey;
   const connectionAuthorizationId =
     response.connections[0]?.connection_authorization_id;
 

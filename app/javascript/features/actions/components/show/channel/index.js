@@ -66,8 +66,6 @@ export default ({
 
   const { slackChannel } = stepData.value;
   const channel = slackChannel && slackChannel.label;
-  const { segment_write_key } = stepData.value.detail;
-  console.log('THIS IS STEPDATA', stepData);
 
   const label = {
     hubspot: 'Hubspot',

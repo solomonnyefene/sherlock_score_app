@@ -8,7 +8,6 @@ class App::InsightsController < ApplicationController
           @offset = (params[:page].to_i - 1) * per_page
         end
         alert = Alert.find(alert_id)
-        puts "THIS IS ALERT SCOPE #{alert.scope}"
         @insights ||= alert.product.query do |query|
           res = query.insights(
             alert_id: alert_id,
