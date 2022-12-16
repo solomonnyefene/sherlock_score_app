@@ -214,6 +214,8 @@ class AccountsTable extends React.Component {
 
     const columns = [...this.getColumns(), ...customTraits];
 
+    
+
     return (
       !isLoading && (
         <div>

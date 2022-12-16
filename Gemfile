@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '2.6.10'
+ruby '2.7.2'
 
 gem 'mysql2'
 gem 'rails', '~> 6.1'
@@ -44,7 +44,7 @@ gem 'mail', '~> 2.7'
 gem 'oauth2'
 gem 'oj'
 gem 'omniauth'
-gem 'omniauth-auth0', github: 'auth0/omniauth-auth0'
+gem 'omniauth-auth0'#, github: 'auth0/omniauth-auth0'
 gem 'omniauth-google-oauth2'
 gem 'omniauth-intercom'
 gem 'omniauth-rails_csrf_protection', '~> 0.1.2'

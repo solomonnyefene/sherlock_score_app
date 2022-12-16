@@ -46,7 +46,7 @@ class Tabs extends Component {
   renderTabs = tabs => {
     return (
       Boolean(tabs.length) && (
-        <span>{tabs.map(tab => this._renderTab(tab))}</span>
+        <span style={{padding:10}}>{tabs.map(tab => this._renderTab(tab))}</span>
       )
     );
   };

@@ -1,7 +1,7 @@
 class App::InsightsController < ApplicationController
     def show
         alert_id = params[:id]
-        per_page = params[:per_page] || 10
+        per_page = params[:per_page] || 20
         @offset = 0
     
         if params[:page].present?
@@ -23,10 +23,22 @@ class App::InsightsController < ApplicationController
           res.map{ |r| ActionInsight.new(r) }
         end
 
+        @insights_summary ||=  alert.product.query do |query|
+          query.insights_summary( 
+            alert_id: alert_id,
+            status: params[:status],
+            # **sort_params,
+            scope: alert.scope == "account" ? "group" :  alert.scope ,
+            ).first&.symbolize_keys
+        end
 
         
-        render json: @insights
+        render json: {results: @insights, summary: @insights_summary}
       end
+
+
+
+     
 
 
 end
