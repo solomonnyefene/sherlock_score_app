@@ -178,7 +178,6 @@ const Insights = (action) => {
     );
   }
 
-  console.log('INSIGHTS', insights);
   return (
     <>
       <Table

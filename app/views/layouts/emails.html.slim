@@ -8,8 +8,8 @@ html
     meta name="description" content="Make your product data meaningful and actionable with the leading engagement scoring application. Automatically score and rank users, accounts, segments, and features based on engagement. Connect scores will all your important tools."
     = csrf_meta_tags
 
-    = javascript_pack_tag 'application', 'data-turbolinks-track': 'reload'
-    = stylesheet_pack_tag 'application', 'data-turbolinks-track': 'reload'
+    = javascript_packs_with_chunks_tag 'application', 'data-turbolinks-track': 'reload'
+    = javascript_packs_with_chunks_tag 'application', 'data-turbolinks-track': 'reload'
     link href="https://app.sherlockscore.com/favicon.ico?v=2" rel="shortcut icon" type="image/png"
 
     script defer src="https://use.fontawesome.com/releases/v5.0.7/js/all.js"

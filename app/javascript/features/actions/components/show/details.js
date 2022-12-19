@@ -1,4 +1,4 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
 import isNil from 'lodash/isNil';
 import map from 'lodash/map';
 import some from 'lodash/some';
@@ -36,7 +36,7 @@ import { track } from 'util/track';
 import { useRole } from 'lib/hooks/useRole';
 import Authenticate from './Authenticate';
 import qs from 'qs';
-import Tabs from  "components/tabs";
+import Tabs from 'components/tabs';
 import Insights from './insights';
 import { UserContext } from '../../../../lib/context';
 
@@ -55,10 +55,6 @@ const STEPS = [
   },
 ];
 
-const PERMITTED = [
-  'derek@sherlockscore.com', 'jkwarteng@ext.copper.com', 'snyefene@ext.copper.com'
-];
-
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom', 'segment'];
 
 const Details = ({
@@ -72,29 +68,24 @@ const Details = ({
   action,
   connections,
 }) => {
-
-  const user = useContext(UserContext)
+  const user = useContext(UserContext);
 
   const renderTabs = () => {
     const TABS = [
       {
-        key:'action',
-        name:'Action',
-        render: () => <DETAILS action={action}/>
+        key: 'action',
+        name: 'Action',
+        render: () => <DETAILS action={action} />,
       },
 
-      PERMITTED.includes(user.email) &&
-        {
-          key:'insights',
-          name:'Insights',
-          render: () => <Insights action={action}/>
-        }
-     
-     ]
-     return <Tabs tabs={TABS} />;
-
-  }
-
+      {
+        key: 'insights',
+        name: 'Insights',
+        render: () => <Insights action={action} />,
+      },
+    ];
+    return <Tabs tabs={TABS} />;
+  };
 
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
@@ -374,53 +365,53 @@ const Details = ({
   const DETAILS = () => {
     return (
       <div className={styles.container}>
-      <div className={styles.sidebar}>
-        <Sidebar showHelp items={sidebarItems} />
-        <div className="mt-4">
-          <a
-            className="font-bold text-sherlockBlue"
-            href="https://support.sherlockscore.com/en/articles/4320315-sherlock-actions"
-            target="_blank"
-          >
-            Questions about actions?
-          </a>
+        <div className={styles.sidebar}>
+          <Sidebar showHelp items={sidebarItems} />
+          <div className="mt-4">
+            <a
+              className="font-bold text-sherlockBlue"
+              href="https://support.sherlockscore.com/en/articles/4320315-sherlock-actions"
+              target="_blank"
+            >
+              Questions about actions?
+            </a>
+          </div>
+        </div>
+        <div className={styles.steps}>
+          <Trigger
+            isEdit={isEdit}
+            stepData={steps.trigger}
+            stepProgress={stepProgress.trigger}
+          />
+          <Channel
+            isEdit={isEdit}
+            stepData={steps.channel}
+            stepProgress={stepProgress.connection}
+            premiumChannel={channelLimited}
+            showPremium={premiumLimited}
+            analyticsTrack={track}
+          />
+          {steps.trigger.value.key && (
+            <>
+              <Action
+                isEdit={isEdit}
+                scope={scope}
+                selectedConnection={selectedConnection}
+                stepData={steps.action}
+                stepProgress={stepProgress.action}
+                scopes={get(
+                  action,
+                  'target.connection_authorization_scopes',
+                  []
+                )}
+              />
+              {stepFour}
+            </>
+          )}
         </div>
       </div>
-      <div className={styles.steps}>
-        <Trigger
-          isEdit={isEdit}
-          stepData={steps.trigger}
-          stepProgress={stepProgress.trigger}
-        />
-        <Channel
-          isEdit={isEdit}
-          stepData={steps.channel}
-          stepProgress={stepProgress.connection}
-          premiumChannel={channelLimited}
-          showPremium={premiumLimited}
-          analyticsTrack={track}
-        />
-        {steps.trigger.value.key && (
-          <>
-            <Action
-              isEdit={isEdit}
-              scope={scope}
-              selectedConnection={selectedConnection}
-              stepData={steps.action}
-              stepProgress={stepProgress.action}
-              scopes={get(
-                action,
-                'target.connection_authorization_scopes',
-                []
-              )}
-            />
-            {stepFour}
-          </>
-        )}
-      </div>
-    </div>
-    )
-  }
+    );
+  };
 
   return (
     <>
@@ -447,16 +438,14 @@ const Details = ({
         ]}
         title={
           <PageTitle
-                badges={[pageTitleBadge()]}
-                editable
-                placeholder="Name your action"
-                {...actionTitle.valueBind}
-              />
-         }
+            badges={[pageTitleBadge()]}
+            editable
+            placeholder="Name your action"
+            {...actionTitle.valueBind}
+          />
+        }
       />
-       <div className={styles.tabs}>
-        {renderTabs()}
-       </div>
+      <div className={styles.tabs}>{renderTabs()}</div>
 
       <PlanUpgradeModal
         open={showUpgradeModal}
@@ -637,7 +626,6 @@ const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
 
   return isValid(schemaValidate, _action);
 };
-
 
 const stores = {
   scoresStore: 'scoresStore',

@@ -4,14 +4,14 @@ const dotenv = require('dotenv');
 
 const dotenvFiles = ['.env'];
 
-dotenvFiles.forEach(path => dotenv.config({ path }));
+dotenvFiles.forEach((path) => dotenv.config({ path }));
 
 environment.plugins.prepend(
   'Provide',
   new webpack.ProvidePlugin({
     $: 'jquery',
     jQuery: 'jquery',
-    jquery: 'jquery'
+    jquery: 'jquery',
   })
 );
 
@@ -20,4 +20,5 @@ environment.plugins.append(
   new webpack.EnvironmentPlugin(JSON.parse(JSON.stringify(process.env)))
 );
 
+environment.splitChunks();
 module.exports = environment;
