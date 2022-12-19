@@ -19,6 +19,7 @@ module ScoreAppRails
     config.autoload_paths << Rails.root.join('app/services/*')
     config.autoload_paths << Rails.root.join('app/view_models/*')
     config.autoload_paths << Rails.root.join('lib/**/*')
+    config.active_record.use_yaml_unsafe_load = true
 
     config.active_job.queue_adapter = :sidekiq
     # Settings in config/environments/* take precedence over those specified here.
