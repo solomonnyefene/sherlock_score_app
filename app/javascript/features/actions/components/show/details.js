@@ -55,6 +55,10 @@ const STEPS = [
   },
 ];
 
+const PERMITTED = [
+  'derek@sherlockscore.com', 'jkwarteng@ext.copper.com', 'snyefene@ext.copper.com'
+];
+
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom', 'segment'];
 
 const Details = ({
@@ -626,6 +630,7 @@ const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
 
   return isValid(schemaValidate, _action);
 };
+
 
 const stores = {
   scoresStore: 'scoresStore',

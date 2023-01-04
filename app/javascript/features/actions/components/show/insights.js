@@ -81,7 +81,6 @@ const Insights = (action) => {
     promise.then((insights) => {
       setInsights(insights.results);
       setLoading(false);
-      setLoading(false);
       setPage(newPage);
       newPage === 1 && setTotal(insights?.summary?.total_insights);
     });

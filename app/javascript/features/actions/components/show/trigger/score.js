@@ -235,17 +235,31 @@ const Score = ({ stepData }) => {
   const setAmount = event => {
     const value = event.target.value;
 
-    stepData.setValue({
-      ...stepData.value,
-      key: 'score',
-      score: {
-        ...stepData.value.score,
-        [scope]: {
-          ...stepData.value.score[scope],
-          amount: parseInt(value)
+    // stepData.setValue({
+    //   ...stepData.value,
+    //   key:'score',
+    //   score: {
+    //     ...stepData.value.score,
+    //     [scope]: {
+    //       ...stepData.value.score[scope],
+    //       amount: parseInt(value)
+    //     }
+    //   }
+    // });
+    
+    stepData = {
+      ...stepData,
+      value: {
+        ...stepData.value,
+        score:{
+          ...stepData.value.score,
+          [scope]:{
+            ...stepData.value.score[scope],
+            amount: parseInt(value)
+          }
         }
       }
-    });
+    }
   };
 
   const isTrend = scoreType === 'increase' || scoreType === 'decrease';
