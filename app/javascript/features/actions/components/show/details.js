@@ -82,6 +82,7 @@ const Details = ({
         render: () => <DETAILS action={action} />,
       },
 
+      window.location !== '/actions/new' && 
       {
         key: 'insights',
         name: 'Insights',
