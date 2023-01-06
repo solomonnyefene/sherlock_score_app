@@ -4,6 +4,7 @@ module OmniAuth
   module Strategies
     class Hubspot < OmniAuth::Strategies::OAuth2
       option :name, "hubspot"
+      # option :provider_ignores_state, true
 
       args [:client_id, :client_secret]
 

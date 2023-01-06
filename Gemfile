@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '2.6.10'
+ruby '2.7.2'
 
 gem 'mysql2'
 gem 'rails', '~> 6.1'
@@ -43,12 +43,13 @@ gem "lograge"
 gem 'mail', '~> 2.7'
 gem 'oauth2'
 gem 'oj'
-gem 'omniauth', '~> 1.9'
-gem 'omniauth-auth0', '2.5.0'
+gem 'omniauth'#, '~> 1.9'
+gem 'omniauth-auth0'#, '2.5.0'
 gem 'omniauth-google-oauth2'
 gem 'omniauth-intercom'
-gem 'omniauth-rails_csrf_protection', '~> 0.1.2'
+gem 'omniauth-rails_csrf_protection'#, '~> 0.1.2'
 gem 'omniauth-salesforce'
+gem 'omniauth-hubspot', git: 'https://github.com/chamaeleonidae/omniauth-hubspot'
 gem 'pretender'
 gem 'puma'
 gem 'rack-cors', '~> 1.1'

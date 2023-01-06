@@ -1,3 +1,12 @@
+GIT
+  remote: https://github.com/chamaeleonidae/omniauth-hubspot
+  revision: 3eaa1efca8eafa2aedaccd844216e2a98ab50299
+  specs:
+    omniauth-hubspot (0.1.1)
+      oauth2
+      omniauth
+      omniauth-oauth2
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -289,6 +298,8 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.5.8)
+    nokogiri (1.13.10-arm64-darwin)
+      racc (~> 1.4)
     nokogiri (1.13.10-x86_64-darwin)
       racc (~> 1.4)
     oauth2 (2.0.9)
@@ -536,6 +547,7 @@ GEM
     zeitwerk (2.6.6)
 
 PLATFORMS
+  arm64-darwin-22
   x86_64-darwin-21
 
 DEPENDENCIES
@@ -579,11 +591,12 @@ DEPENDENCIES
   mysql2
   oauth2
   oj
-  omniauth (~> 1.9)
-  omniauth-auth0 (= 2.5.0)
+  omniauth
+  omniauth-auth0
   omniauth-google-oauth2
+  omniauth-hubspot!
   omniauth-intercom
-  omniauth-rails_csrf_protection (~> 0.1.2)
+  omniauth-rails_csrf_protection
   omniauth-salesforce
   pretender
   pry
@@ -616,7 +629,7 @@ DEPENDENCIES
   webpacker-react
 
 RUBY VERSION
-   ruby 2.6.10p210
+   ruby 2.7.2p137
 
 BUNDLED WITH
    2.3.15

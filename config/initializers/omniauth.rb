@@ -2,8 +2,8 @@ module OmniAuth
   module Strategies
     autoload :Appcues,
              Rails.root.join('lib', 'omniauth', 'strategies', 'appcues')
-    autoload :Hubspot,
-             Rails.root.join('lib', 'omniauth', 'strategies', 'hubspot')
+    # autoload :Hubspot,
+    #          Rails.root.join('lib', 'omniauth', 'strategies', 'hubspot')
     autoload :Pipedrive,
              Rails.root.join('lib', 'omniauth', 'strategies', 'pipedrive')
     autoload :Segment,
@@ -27,7 +27,10 @@ Rails.application.config.middleware.use OmniAuth::Builder do
     config.full_host = ENV['APP_ROOT']
   end
 
-  on_failure { |env| OauthController.action(:error).call(env) }
+  on_failure { |env|
+  puts "THIS IS ERROR"
+  puts env.inspect
+  OauthController.action(:error).call(env) }
 
   provider OmniAuth::Strategies::Appcues
   provider OmniAuth::Strategies::Copper

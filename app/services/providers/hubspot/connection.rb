@@ -447,15 +447,12 @@ module Providers
       end
 
       def fetch_new_tokens
-        Rails.logger.send(level, "TOKEN #{refresh_token}")
-        puts "THIS IS TOKEN #{refresh_token}"
         refresh_client.post("/oauth/v1/token", {
           client_id: ENV["HUBSPOT_KEY"],
           client_secret: ENV["HUBSPOT_SECRET"],
           grant_type: :refresh_token,
           refresh_token: refresh_token,
         }).body.symbolize_keys.tap do |result|
-          Rails.logger.send(level, "RASING ERRORS")
           raise StandardError, result[:message] unless result[:access_token]
         end
       end
