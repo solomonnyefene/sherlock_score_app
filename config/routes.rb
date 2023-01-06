@@ -264,5 +264,5 @@ Rails.application.routes.draw do
     mount Flipper::UI.app(FLIPPER) => '/gatekeeper'
   end
 
-  get '*path', to: 'home#index'
+  # get '*path', to: 'home#index'
 end

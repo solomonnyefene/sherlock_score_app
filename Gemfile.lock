@@ -272,6 +272,7 @@ GEM
       mime-types-data (~> 3.2015)
     mime-types-data (3.2022.0105)
     mini_mime (1.1.2)
+    mini_portile2 (2.8.1)
     minitest (5.16.3)
     msgpack (1.6.0)
     multi_json (1.15.0)
@@ -289,6 +290,9 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.5.8)
+    nokogiri (1.13.10)
+      mini_portile2 (~> 2.8.0)
+      racc (~> 1.4)
     nokogiri (1.13.10-arm64-darwin)
       racc (~> 1.4)
     oauth2 (2.0.9)
@@ -584,7 +588,7 @@ DEPENDENCIES
   omniauth-auth0
   omniauth-google-oauth2
   omniauth-intercom
-  omniauth-rails_csrf_protection (~> 0.1.2)
+  omniauth-rails_csrf_protection
   omniauth-salesforce
   pretender
   pry
