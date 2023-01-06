@@ -82,16 +82,17 @@ const Details = ({
         render: () => <DETAILS action={action} />,
       },
 
-      window.location !== '/actions/new' && 
+      window.location.pathname !== '/actions/new' && 
       {
-        key: 'insights',
-        name: 'Insights',
+        key: 'history',
+        name: 'history',
         render: () => <Insights action={action} />,
       },
     ];
     return <Tabs tabs={TABS} />;
   };
 
+  console.log('WINDOW', window)
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
   const {
