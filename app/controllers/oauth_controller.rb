@@ -11,7 +11,6 @@ class OauthController < AuthenticatedController
 
     klass = "Oauth::#{auth.provider.camelize}".safe_constantize
     return unless klass
-    puts "AUTHING>>>>"
     Rails.logger.info("OauthController klass=#{klass} auth=#{auth} extra=#{auth.extra}")
     oauth_provider = klass.new(request, params, current_user)
     Rails.logger.info("OauthController oauth_provider=#{oauth_provider}")

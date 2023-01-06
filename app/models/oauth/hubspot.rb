@@ -31,6 +31,7 @@ module Oauth
     private
 
     def auth
+      puts "THIS IS REQUEST #{request.inspect}"
       @auth ||= request.env['omniauth.auth']
     end
   end
