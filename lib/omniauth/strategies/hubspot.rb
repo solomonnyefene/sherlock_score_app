@@ -13,6 +13,10 @@ module OmniAuth
         authorize_url: 'https://app.hubspot.com/oauth/authorize',
         token_url: 'oauth/v1/token'
       }
+
+      option :authorize_params, {
+        "Content-Type" => "application/x-www-form-urlencoded;charset=utf-8"
+      }
       
 
       # Public: Declares the callback URL that is passed to the OAuth2
@@ -31,9 +35,18 @@ module OmniAuth
       #         the query params.
       #
       # Returns String
+
+      def client
+        puts "THESE ARE OPTIONS #{options.client_id}"
+         
+        ::OAuth2::Client.new(options.client_id, options.client_secret, deep_symbolize(options.client_options))
+      end
       def callback_url
         full_host + script_name + callback_path
       end
     end
   end
 end
+
+
+OmniAuth.config.add_camelization 'hubspot', 'HubSpot'
