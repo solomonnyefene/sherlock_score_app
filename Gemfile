@@ -49,11 +49,7 @@ gem 'omniauth-google-oauth2'
 gem 'omniauth-intercom'
 gem 'omniauth-rails_csrf_protection'#, '~> 0.1.2'
 gem 'omniauth-salesforce'
-<<<<<<< HEAD
 gem 'omniauth-hubspot-full', github: 'romanos/omniauth-hubspot'
-=======
-gem 'omniauth-hubspot', git: 'https://github.com/chamaeleonidae/omniauth-hubspot'
->>>>>>> origin/main
 gem 'pretender'
 gem 'puma'
 gem 'rack-cors', '~> 1.1'
