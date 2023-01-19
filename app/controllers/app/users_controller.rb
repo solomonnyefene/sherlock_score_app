@@ -203,7 +203,7 @@ module App
       current_product.query do |query|
         query.privacy.create_user_deletion(user_id)
       end
-      UserDeletionWorker.perform_in(48.hours, current_product.id, user_id)
+      UserDeletionWorker.new.perform( current_product.id, user_id)
     end
 
     def stats

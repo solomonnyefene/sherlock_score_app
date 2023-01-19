@@ -30,6 +30,7 @@ module Query
       USER_DELETE_TABLES.each do |table|
         connection.query("DELETE FROM #{table} WHERE user_id = ?", user_id)
       end
+      connection.query("DELETE FROM users WHERE id = ?", user_id)
     end
 
     def create_user_deletion(user_id)
