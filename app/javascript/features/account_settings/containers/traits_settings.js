@@ -33,6 +33,10 @@ const DATA_TYPES = [
     label: 'Date / Time',
     value: 'datetime',
   },
+  {
+    label: 'Percentage',
+    value: 'percentage',
+  },
 ];
 
 @injectStores(stores)

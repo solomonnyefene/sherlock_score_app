@@ -640,7 +640,9 @@ module Query
      
      def converted_field(field)
        data_type = data_type(field)
-       if data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
+       if data_type.present? && data_type == 'percentage'
+        return "CONCAT(CAST(#{field} AS DECIMAL(16,2)) * 100, '%')"
+       elsif data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
          return "CAST(#{field} AS #{data_mapping[data_type.to_sym]} )"
        else
          return field
@@ -650,6 +652,7 @@ module Query
      def data_type(field)
        if @options[:data_types].present?
          field_id = field.to_s.split("_")&.last
+         puts "THIS IS FIELD_ID #{field_id}"
          row = @options[:data_types].find{|data| data["id"] == field_id.to_i && data["scope"]=="user" }
          curr_type = row["data_type"] if row.present?
          return curr_type
