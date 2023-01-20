@@ -634,15 +634,13 @@ module Query
     private
 
     def  data_mapping   
-      return  {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME"}
+      return  {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME", "percentage": "DECIMAL(16,6)"}
     end 
      
      
      def converted_field(field)
        data_type = data_type(field)
-       if data_type.present? && data_type == 'percentage'
-        return "CONCAT(CAST(#{field} AS DECIMAL(16,2)) * 100, '%')"
-       elsif data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
+       if data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
          return "CAST(#{field} AS #{data_mapping[data_type.to_sym]} )"
        else
          return field
