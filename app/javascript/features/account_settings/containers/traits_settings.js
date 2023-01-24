@@ -14,8 +14,7 @@ import _ from 'underscore';
 import styles from './traits_settings.module.scss';
 const ACCOUNT_ID_MAPPING = 'account_id_mapping';
 const ACCOUNT_DISPLAY_NAME_MAPPING = 'account_display_name_mapping';
-const INTERCOM_LINK =
-  'https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal';
+const INTERCOM_LINK = 'https://support.sherlockscore.com/en/articles/6137459-mapping-data-types-for-traits';
 const SUCCESS_EVENT = 'Account traits configured';
 const stores = {
   traitsStore: 'traitsStore',
