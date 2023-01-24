@@ -27,6 +27,9 @@ const CriteriaList = ({
         },
       }));
 
+      console.log('RESPONSE', response);
+      console.log('STEPS', typeof steps)
+
       setData(mappedSteps);
     });
   }, [score, scope, breakdown, activations]);
