@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import isNil from 'lodash/isNil';
 import map from 'lodash/map';
 import some from 'lodash/some';
@@ -37,8 +37,8 @@ import { useRole } from 'lib/hooks/useRole';
 import Authenticate from './Authenticate';
 import qs from 'qs';
 import Tabs from 'components/tabs';
-import Insights from './insights';
-import { UserContext } from '../../../../lib/context';
+import DetailsTab from './details_tab';
+import Insights from './insights_tab';
 
 const STEPS = [
   {
@@ -55,10 +55,6 @@ const STEPS = [
   },
 ];
 
-const PERMITTED = [
-  'derek@sherlockscore.com', 'jkwarteng@ext.copper.com', 'snyefene@ext.copper.com'
-];
-
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom', 'segment'];
 
 const Details = ({
@@ -72,27 +68,6 @@ const Details = ({
   action,
   connections,
 }) => {
-  const user = useContext(UserContext);
-
-  const renderTabs = () => {
-    const TABS = [
-      {
-        key: 'action',
-        name: 'Action',
-        render: () => <DETAILS action={action} />,
-      },
-
-      window.location.pathname !== '/actions/new' && 
-      {
-        key: 'history',
-        name: 'history',
-        render: () => <Insights action={action} />,
-      },
-    ];
-    return <Tabs tabs={TABS} />;
-  };
-
-  console.log('WINDOW', window)
   const [showDialog, setShowDialog] = React.useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
   const {
@@ -160,18 +135,13 @@ const Details = ({
     action: useBoolean(!isNewAction || !!presetAction.target.detail.key),
   };
 
-  const sidebarItems = STEPS.map((step) => ({
-    ...step,
-    done: stepProgress[step.key].value,
-  }));
 
   const channelLimited =
     PAID_CONNECTIONS.includes(steps.channel.value.key) && premiumLimited;
 
-  const anyStepIncomplete = some(stepProgress, (step) => !step.value);
 
-  const saveDisabled =
-    anyStepIncomplete || !actionTitle.value || channelLimited;
+  const anyStepIncomplete = some(stepProgress, (step) => !step.value);
+  const saveDisabled = anyStepIncomplete || !actionTitle.value || channelLimited;
 
   let saveError;
   if (anyStepIncomplete) {
@@ -181,6 +151,7 @@ const Details = ({
   }
 
   const trigger = steps.trigger.value;
+
   const save = (toggle) => {
     try {
       const actionToSave = {
@@ -368,55 +339,36 @@ const Details = ({
     );
   }
 
-  const DETAILS = () => {
-    return (
-      <div className={styles.container}>
-        <div className={styles.sidebar}>
-          <Sidebar showHelp items={sidebarItems} />
-          <div className="mt-4">
-            <a
-              className="font-bold text-sherlockBlue"
-              href="https://support.sherlockscore.com/en/articles/4320315-sherlock-actions"
-              target="_blank"
-            >
-              Questions about actions?
-            </a>
-          </div>
-        </div>
-        <div className={styles.steps}>
-          <Trigger
-            isEdit={isEdit}
-            stepData={steps.trigger}
-            stepProgress={stepProgress.trigger}
-          />
-          <Channel
-            isEdit={isEdit}
-            stepData={steps.channel}
-            stepProgress={stepProgress.connection}
-            premiumChannel={channelLimited}
-            showPremium={premiumLimited}
-            analyticsTrack={track}
-          />
-          {steps.trigger.value.key && (
-            <>
-              <Action
-                isEdit={isEdit}
-                scope={scope}
-                selectedConnection={selectedConnection}
-                stepData={steps.action}
-                stepProgress={stepProgress.action}
-                scopes={get(
-                  action,
-                  'target.connection_authorization_scopes',
-                  []
-                )}
-              />
-              {stepFour}
-            </>
-          )}
-        </div>
-      </div>
-    );
+  const renderTabs = () => {
+    const TABS = [
+      {
+        key: 'action',
+        name: 'Action',
+        render: () => <DetailsTab 
+          deleteAction={deleteAction}
+          history={history}
+          id={id}
+          save={save}
+          isEdit={isEdit}
+          actionTitle={actionTitle}
+          saveAction={saveAction}
+          scoresStore={scoresStore}
+          traitsStore={traitsStore}
+          action={action}
+          steps={steps}
+          stepProgress ={stepProgress }
+          connections={connections}
+         />,
+      },
+
+      window.location.pathname !== '/actions/new' && 
+      {
+        key: 'history',
+        name: 'history',
+        render: () => <Insights action={action} />,
+      },
+    ];
+    return <Tabs tabs={TABS} />;
   };
 
   return (
@@ -451,8 +403,9 @@ const Details = ({
           />
         }
       />
-      <div className={styles.tabs}>{renderTabs()}</div>
-
+      <div className={styles.container}>
+        {renderTabs()}
+      </div>
       <PlanUpgradeModal
         open={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
@@ -632,7 +585,6 @@ const normalizeDefault = ({ id, isNewAction, live, title: name }) => {
 
   return isValid(schemaValidate, _action);
 };
-
 
 const stores = {
   scoresStore: 'scoresStore',
