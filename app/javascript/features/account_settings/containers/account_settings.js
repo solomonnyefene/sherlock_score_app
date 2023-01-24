@@ -12,8 +12,7 @@ import { track } from 'util/track';
 
 const ACCOUNT_ID_MAPPING = 'account_id_mapping';
 const ACCOUNT_DISPLAY_NAME_MAPPING = 'account_display_name_mapping';
-const INTERCOM_LINK =
-  'https://intercom.help/sherlockscore/account-based-engagement/my-accounts-tab-isnt-populating-whats-the-deal';
+const INTERCOM_LINK = 'https://support.sherlockscore.com/en/articles/4320139-setting-up-for-account-level-engagement-scoring';
 const SUCCESS_EVENT = 'Account traits configured';
 
 const stores = {
