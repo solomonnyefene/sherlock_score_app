@@ -43,7 +43,7 @@ export default class TraitList extends React.Component {
   formatValue(trait) {
     console.log('THIS IS TRAIT', trait);
     if (trait.data_type == 'percentage') {
-      return parseFloat(trait.value) * 100 + '%';
+      return (parseFloat(trait.value) * 100).toFixed(1) + '%';
     } else {
       return trait.value;
     }
