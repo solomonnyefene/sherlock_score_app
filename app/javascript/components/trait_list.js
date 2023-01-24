@@ -15,20 +15,20 @@ export default class TraitList extends React.Component {
         value: PropTypes.oneOfType([
           PropTypes.string,
           PropTypes.number,
-          PropTypes.node
+          PropTypes.node,
         ]).isRequired,
-        visible: PropTypes.bool
+        visible: PropTypes.bool,
       })
     ).isRequired,
-    className: PropTypes.string
+    className: PropTypes.string,
   };
 
   static defaultProps = {
-    className: null
+    className: null,
   };
 
   state = {
-    showMore: false
+    showMore: false,
   };
 
   toggleShowMore() {
@@ -40,13 +40,20 @@ export default class TraitList extends React.Component {
       ? value
       : null;
   }
-
+  formatValue(trait) {
+    console.log('THIS IS TRAIT', trait);
+    if (trait.data_type == 'percentage') {
+      return parseFloat(trait.value) * 100 + '%';
+    } else {
+      return trait.value;
+    }
+  }
   render() {
     const { traits, className } = this.props;
     const { showMore } = this.state;
     let showMoreText;
 
-    if (some(traits, trait => !trait.visible)) {
+    if (some(traits, (trait) => !trait.visible)) {
       showMoreText = this.state.showMore
         ? 'Show less traits'
         : 'Show more traits';
@@ -54,13 +61,13 @@ export default class TraitList extends React.Component {
 
     const visibleTraits = showMore
       ? traits
-      : traits.filter(trait => trait.visible);
+      : traits.filter((trait) => trait.visible);
 
     return (
       <div className={styles.traitsContainer}>
         <h5>Traits</h5>
         <div className={classNames(styles.traits, className)}>
-          {visibleTraits.map(trait => (
+          {visibleTraits.map((trait) => (
             <div
               className={classNames(styles.trait, trait.className)}
               key={trait.id || trait.name}
@@ -70,7 +77,7 @@ export default class TraitList extends React.Component {
               </div>
               <div>
                 <TruncatedText
-                  value={trait.value}
+                  value={this.formatValue(trait)}
                   href={this.getHref(trait.value)}
                 />
               </div>

@@ -71,6 +71,7 @@ module App
             include: {
               name: true,
               value: true,
+              data_type: true
             }
           ).all
       
