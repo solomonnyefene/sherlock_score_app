@@ -39,7 +39,7 @@ import theme from '../theme';
 // Returns React.Node
 export const PlanUpgradeList = ({
   description,
-  // onPress = () => {},
+  onPress = () => {},
   plans = new Map(),
   title,
 }) => {
@@ -48,13 +48,15 @@ export const PlanUpgradeList = ({
     name: 'Monthly',
   });
 
-  const onPress = (id, name, currentPlan) => {
+  const _onPress = (id, name, currentPlan) => {
     if(name === 'Enterprise' && !currentPlan){
       const email = 'sales@sherlockscore.com';
       const subject = 'Quote on an enterprise plan'
-      window.location.href = `mailto:${email}?subject=${subject}}`
-    };
-    // TODO: write upgrade code here
+      window.location.href = `mailto:${email}?subject=${subject}`
+    }else{
+      onPress();
+    }
+    
   }
    
   return (
@@ -93,7 +95,7 @@ export const PlanUpgradeList = ({
                 interval={interval}
                 key={index}
                 name={name}
-                onPress={()=>onPress(id, name, currentPlan)}
+                onPress={()=>_onPress(id, name, currentPlan)}
               />
             )
           )}

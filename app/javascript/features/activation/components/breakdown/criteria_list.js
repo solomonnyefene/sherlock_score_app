@@ -27,10 +27,9 @@ const CriteriaList = ({
         },
       }));
 
-      console.log('RESPONSE', response);
-      console.log('STEPS', typeof steps)
-
-      setData(mappedSteps);
+      if(response){
+        setData(mappedSteps);
+      }
     });
   }, [score, scope, breakdown, activations]);
 
