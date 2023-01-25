@@ -48,7 +48,8 @@ class EditContainer extends Component {
     error: null,
     loading: false,
     showNotice: false,
-    type: null
+    type: null,
+    name: null
   };
 
   componentDidMount() {
@@ -129,7 +130,7 @@ class EditContainer extends Component {
   };
 
   _handleSave = () => {
-    const { activationPersistance } = this.state;
+    const {name,  activationPersistance } = this.state;
 
     const promises = [];
 
@@ -142,14 +143,16 @@ class EditContainer extends Component {
     return Promise.all(promises).then(() => {
       this._handleChange((score) => {
         score.cullUnweighted();
+        console.log('SCORE BEFORE UPDATE', score)
         if (score.isValid) {
           return score.update({
-            name: score.name,
+            name:name? name : score.name,
             config: score.config,
             filter: score.globalFilter
               ? score.globalFilter.toObject
               : score.filter,
           });
+          console.log('SCORE AFTER UPDATE', score)
         } else {
           return Promise.reject(score.errorMessage);
         }
@@ -207,11 +210,17 @@ class EditContainer extends Component {
     });
   };
 
+
+  _setName = (name, score) => {
+    this.setState({name: name})
+    score.set(name);
+  }
   render() {
     const { account, scoresStore, id,  hasAcl, history, product } = this.props;
 
     const { loading, error, showNotice, type, timer } = this.state;
     const score = scoresStore.scores.get(id);
+    console.log('SCORE', score)
 
     if (!score) {
       return null;
@@ -220,6 +229,7 @@ class EditContainer extends Component {
       location: { state: { openActivationTab = null } = {} },
     } = history;
 
+  
     return (
       <>
         {
@@ -234,9 +244,9 @@ class EditContainer extends Component {
           error={error}
           hasAcl={hasAcl}
           loading={loading}
-          name={score.name}
+          name={this.state.name || score.name}
           onCancel={this._handleCancel}
-          onChange={(attrs) => score.set(attrs)}
+          onChange = {(attrs)=> this._setName(attrs, score)}
           onChangeDefault={this._handleSetDefault}
           onDelete={this._handleDelete}
           onClone={this._handleClone}

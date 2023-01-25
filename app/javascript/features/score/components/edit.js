@@ -51,13 +51,12 @@ class Edit extends Component {
 
   state = {
     isOpen: false,
-    type: ''
+    type: '',
   };
 
   onChangeName = (name) => {
     const { onChange } = this.props;
-
-    onChange({ name });
+    onChange( name );
   };
 
   handleCancel = () => {
@@ -185,7 +184,8 @@ const MoreActionsButton = () => {
 
   renderHeader = () => {
     const { name, score } = this.props;
-
+    const {scoreName} = this.state;
+    
     const badges = [];
 
     if (score.default) {
