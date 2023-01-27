@@ -48,17 +48,6 @@ export const PlanUpgradeList = ({
     name: 'Monthly',
   });
 
-  const _onPress = (id, name, currentPlan) => {
-    if(name === 'Enterprise' && !currentPlan){
-      const email = 'sales@sherlockscore.com';
-      const subject = 'Quote on an enterprise plan'
-      window.location.href = `mailto:${email}?subject=${subject}`
-    }else{
-      onPress();
-    }
-    
-  }
-   
   return (
     <>
       <Header>
@@ -95,7 +84,7 @@ export const PlanUpgradeList = ({
                 interval={interval}
                 key={index}
                 name={name}
-                onPress={()=>_onPress(id, name, currentPlan)}
+                onPress={onPress}
               />
             )
           )}
