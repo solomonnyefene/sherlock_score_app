@@ -4,8 +4,20 @@ module App
 
     def index
       @score.product.query do |query|
+        @data_types =  query.traits(
+            scope: 'group',
+            include: { id: true, name: true , data_type: true}
+          ).map do |row|
+            row['scope'] = 'group'
+            row
+          end
         @account_list = accounts.all
 
+        trait_keys = @account_list[0]&.keys.select { |key| key.to_s.match(/^group_trait+/) }
+
+        @account_list = @account_list.map {|al|
+           trait_keys.each {|tk| al[tk] = formatValue(tk, al[tk])} 
+         al}
         respond_to do |format|
           format.json do
             @total = accounts.summary
@@ -156,6 +168,7 @@ module App
 
     def segments
       @score.product.query do |query|
+        
         @summary =
           Rails.cache.fetch(
             "#{@score.cache_key_with_version}/segments/account_summary",
@@ -244,7 +257,22 @@ module App
           **Oj.load(params[:semijoin], symbol_keys: true)
         )
     end
+    def formatValue(trait, val)
+      data_type = valueDataType(trait)
+      if data_type == "percentage"
+        return (val.to_f * 100).round(1).to_s + '%'
+      else
+        return val
+      end
+    end
 
+    def valueDataType(trait)
+      id = trait.split("_")[-1]
+      data_type = @data_types.find{|dt|  dt["id"].to_s == id.to_s }
+      current_data_type = data_type != nil ? data_type["data_type"] : nil
+      
+    end
+    
     def semijoin
       @semijoin ||= semijoin_filter.nil? ? nil : semijoin_filter.sql
     end

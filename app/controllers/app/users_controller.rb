@@ -58,15 +58,27 @@ module App
           semijoin_args: semijoin_args,
           **sort_params
         )
+        
 
         respond_to do |format|
           format.json do
+            @data_types =  query.traits(
+              scope: 'user',
+              include: { id: true, name: true , data_type: true}
+            ).map do |row|
+              row['scope'] = 'user'
+              row
+            end
             @user_list =
               Rails.cache.fetch(
                 "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_list",
                 expires_in: 2.minutes
               ) { user_list.all }
+                trait_keys = @user_list[0]&.keys.select { |key| key.to_s.match(/^user_trait+/) }
 
+              @user_list = @user_list.map {|al|
+                trait_keys.each {|tk| al[tk] = formatValue(tk, al[tk])} 
+              al}
             @total =
               Rails.cache.fetch(
                 "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_summary",
@@ -346,6 +358,22 @@ module App
 
     def mask
       @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
+    end
+
+    def formatValue(trait, val)
+      data_type = valueDataType(trait)
+      if data_type == "percentage"
+        return (val.to_f * 100).round(1).to_s + '%'
+      else
+        return val
+      end
+    end
+
+    def valueDataType(trait)
+      id = trait.split("_")[-1]
+      data_type = @data_types.find{|dt|  dt["id"].to_s == id.to_s }
+      current_data_type = data_type != nil ? data_type["data_type"] : nil
+      
     end
 
     def query_params
