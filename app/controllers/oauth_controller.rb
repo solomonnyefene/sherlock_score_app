@@ -32,7 +32,7 @@ class OauthController < AuthenticatedController
     provider = strategy.class.name.demodulize.downcase
     # Rails.logger.info("OauthController error=#{error} strategy=#{strategy} provider=#{provider}")
 
-    redirect_to "#{request.env['omniauth.origin']}/destinations/#{provider}?error=#{error_type}&provider=#{provider}"
+    redirect_to "#{request.env['omniauth.origin']}/destinations/#{provider}?error=#{error_type}&provider=#{provider}" 
   end
 
   private
