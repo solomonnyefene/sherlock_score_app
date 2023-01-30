@@ -20,6 +20,8 @@ import { withUseRole } from 'lib/hooks/useRole';
 import DropdownButton from './../../emails/components/index/button';
 import { faThumbsDown } from '@fortawesome/pro-light-svg-icons';
 import Icon from 'components/icon';
+import { Link } from 'react-router-dom';
+import styles from  './edit.module.scss'
 
 const CONFIRM_DELETE_MESSAGE =
   'Are you sure you want to delete this scoring profile?';
@@ -83,10 +85,9 @@ class Edit extends Component {
 
   handleClone= () => {
     const {onClone, loading} = this.props;
-
-    this.setState({ isOpen: false });
     
-    return !loading && onClone();
+    this.setState({ isOpen: false });
+    // return !loading && onClone();
   };
 
 
@@ -139,14 +140,50 @@ class Edit extends Component {
     const actions = [this.getSaveButton()];
 
 
+    const CustomTooltip = () => {
+      
+      return (
+        <div className={styles.tooltip}>
+          <div className={styles.tooltipTitle}>''''</div>
+          <div>llll</div>
+        </div>
+      );
+    };
+    
+const Message = () => {
+   return (
+    <div className={styles.talkbubble }>
+      Your have reached your<br/>
+      limit of scoring profiles.<br />
+      <Link style={{color:'blue'}}to="/my-account/plans">
+        Upgrade &nbsp;
+      </Link>
+      to unlock more.
+    </div>
+   )
+}
+
 const MoreActionsButton = () => {
+  const limit = window.Score.account.scoring_profiles_allowed;
+  const profilesCount = window.Score.scores.length;
+
   const options = [
     {
       id: 'act_1',
-      label: 'Clone profile',
+      label: <>
+            {profilesCount >= limit && <Message />}
+            <span style={{opacity: profilesCount >= limit && 0.5}}>
+                <Icon 
+                icon={Icon.CLONE} 
+                onHover={()=>setOpen(true)}
+                className={style.icon} /> 
+                Clone profile
+            </span>
+        </>
+      ,
       key: 'clone-profile',
-      icon: <Icon icon={Icon.CLONE} className={style.icon}/>,
-      onPress: () => this.setState({isOpen: true, type:'CLONE' }),
+      icon: null,
+      onPress: profilesCount < limit && (() => this.setState({isOpen: true, type:'CLONE' })),
     },
     {
       id: 'act_2',
@@ -184,8 +221,6 @@ const MoreActionsButton = () => {
 
   renderHeader = () => {
     const { name, score } = this.props;
-    const {scoreName} = this.state;
-    
     const badges = [];
 
     if (score.default) {

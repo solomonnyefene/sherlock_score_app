@@ -96,3 +96,30 @@
 .dropdown {
   padding: 10px 20px;
 }
+
+.talkbubble {
+  width: 220px;
+  height: 80px;
+  color: #fff;
+  background: black;
+  text-align: center;
+  line-height: 20px;
+  padding-top:10px;
+  position: absolute;
+  left: -230px;
+  top: -20px;
+  -moz-border-radius: 5px;
+  -webkit-border-radius: 5px;
+  border-radius: 5px;
+}
+.talkbubble::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 26px;
+  width: 0;
+  height: 0;
+  border-top: 13px solid transparent;
+  border-left: 26px solid  black;
+  border-bottom: 13px solid transparent;
+}
