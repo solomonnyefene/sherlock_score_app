@@ -57,8 +57,9 @@ class Edit extends Component {
   };
 
   onChangeName = (name) => {
-    const { onChange } = this.props;
-    onChange( name );
+    const { onChange, score } = this.props;
+    score.set({name: name})
+    onChange( name, score );
   };
 
   handleCancel = () => {
@@ -250,7 +251,7 @@ const MoreActionsButton = () => {
           <PageTitle
             badges={badges}
             editable
-            onChange={this.onChangeName}
+            onChange={(e)=>this.onChangeName(e)}
             placeholder="New score profile"
             value={name}
           />

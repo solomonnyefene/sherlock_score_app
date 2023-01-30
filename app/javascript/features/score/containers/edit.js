@@ -143,7 +143,6 @@ class EditContainer extends Component {
     return Promise.all(promises).then(() => {
       this._handleChange((score) => {
         score.cullUnweighted();
-        console.log('SCORE BEFORE UPDATE', score)
         if (score.isValid) {
           return score.update({
             name:name? name : score.name,
@@ -152,7 +151,6 @@ class EditContainer extends Component {
               ? score.globalFilter.toObject
               : score.filter,
           });
-          console.log('SCORE AFTER UPDATE', score)
         } else {
           return Promise.reject(score.errorMessage);
         }
@@ -213,14 +211,13 @@ class EditContainer extends Component {
 
   _setName = (name, score) => {
     this.setState({name: name})
-    score.set(name);
+    score.set({name:mame});
   }
   render() {
     const { account, scoresStore, id,  hasAcl, history, product } = this.props;
 
     const { loading, error, showNotice, type, timer } = this.state;
     const score = scoresStore.scores.get(id);
-    console.log('SCORE', score)
 
     if (!score) {
       return null;
@@ -229,7 +226,6 @@ class EditContainer extends Component {
       location: { state: { openActivationTab = null } = {} },
     } = history;
 
-  
     return (
       <>
         {

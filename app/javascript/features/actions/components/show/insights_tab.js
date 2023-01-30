@@ -58,7 +58,6 @@ const Insights = (action) => {
   const DATA = (page) => {
     const promise = Promise.resolve(fetchInsight(page));
     promise.then((insights) => {
-      console.log('THIS IS TOTAL', insights?.summary?.total_insights);
       setInsights(insights.results);
       setLoading(false);
       setPage(page);
