@@ -12,6 +12,8 @@ module OmniAuth
              Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
     autoload :Copper,
              Rails.root.join('lib', 'omniauth', 'strategies', 'copper')
+    autoload :Slack,
+             Rails.root.join('lib', 'omniauth', 'strategies', 'slack')
 
     class Slack < OmniAuth::Strategies::OAuth2
       private
