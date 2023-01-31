@@ -156,8 +156,8 @@ const Message = () => {
     <div className={styles.talkbubble }>
       Your have reached your<br/>
       limit of scoring profiles.<br />
-      <Link style={{color:'blue'}}to="/my-account/plans">
-        Upgrade &nbsp;
+      <Link to="/my-account/plans">
+        <u>Upgrade</u> &nbsp;
       </Link>
       to unlock more.
     </div>
