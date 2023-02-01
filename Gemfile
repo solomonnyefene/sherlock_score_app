@@ -41,7 +41,7 @@ gem 'jquery-rails'
 gem 'jwt', "~> 2.2"
 gem "lograge"
 gem 'mail', '~> 2.7'
-gem 'oauth2'
+gem 'oauth2', '1.4.7'
 gem 'oj'
 gem 'omniauth', '~> 1.9'
 gem 'omniauth-auth0', '2.5.0'
