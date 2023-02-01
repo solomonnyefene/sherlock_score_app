@@ -45,8 +45,8 @@ module App
         @new_score.reload
         Segment.create_defaults_for(@new_score)
         @new_score.enqueue
-        # RefreshWorker.new.perform([@score.id])
-        RefreshUserGroupsWorker.perform_async(@new_score.product_id, { refresh: true, delete_user_groups: true  })
+        RefreshWorker.new.perform([@score.id])
+        # RefreshUserGroupsWorker.perform_async(@new_score.product_id, { refresh: true, delete_user_groups: true  })
       else
         render_error status: 400, messages: @new_score.errors.full_messages
       end

@@ -27,9 +27,10 @@
 module Refreshers
   class UserScore < Refreshers::Score
     def refresh
-      super
+      
       cache_event_weights
       roll_off_historical_counts
+      super
     end
 
     def scope

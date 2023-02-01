@@ -74,7 +74,7 @@ module App
                 "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_list",
                 expires_in: 2.minutes
               ) { user_list.all }
-                trait_keys = @user_list[0]&.keys.select { |key| key.to_s.match(/^user_trait+/) }
+                trait_keys = @user_list[0]&.keys&.select { |key| key.to_s.match(/^user_trait+/) }
 
               @user_list = @user_list.map {|al|
                 trait_keys.each {|tk| al[tk] = formatValue(tk, al[tk])} 
