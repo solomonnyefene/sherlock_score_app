@@ -88,7 +88,7 @@ class Edit extends Component {
     const {onClone, loading} = this.props;
     
     this.setState({ isOpen: false });
-    // return !loading && onClone();
+    return !loading && onClone();
   };
 
 
