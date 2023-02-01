@@ -98,6 +98,10 @@ module OmniAuth
         access_token.params['bot']
       end
 
+      def client
+        ::OAuth2::Client.new(options.client_id, options.client_secret, deep_symbolize(options.client_options))
+      end
+
       private
 
       def callback_url

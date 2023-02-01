@@ -12,12 +12,9 @@ module OmniAuth
              Rails.root.join('lib', 'omniauth', 'strategies', 'segment')
     autoload :Copper,
              Rails.root.join('lib', 'omniauth', 'strategies', 'copper')
-    autoload :Slack,
-             Rails.root.join('lib', 'omniauth', 'strategies', 'slack')
 
     class Slack < OmniAuth::Strategies::OAuth2
       private
-
       def callback_url
         options[:redirect_uri] || (full_host + script_name + callback_path)
       end
