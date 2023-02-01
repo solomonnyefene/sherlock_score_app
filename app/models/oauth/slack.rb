@@ -31,7 +31,11 @@ module Oauth
         }
       )
     end
-
+    def callback
+      render plain: { access_token: request.env['omniauth.strategy'].access_token.to_hash,
+        auth_hash:  request.env['omniauth.auth']
+      }.to_yaml
+    end
     private
 
     # Finds or creates a Connection row for this product.
@@ -95,9 +99,10 @@ module Oauth
     # in two different places, for unknown reasons.
     #
     def access_token
-      response_data&.dig('access_token') ||
-        auth&.credentials&.token ||
-        auth.extra&.bot_info&.dig('bot_access_token') # legacy
+      request.env['omniauth.strategy'].access_token.to_hash
+      # response_data&.dig('access_token') ||
+      #   auth&.credentials&.token ||
+      #   auth.extra&.bot_info&.dig('bot_access_token') # legacy
     end
   end
 end
