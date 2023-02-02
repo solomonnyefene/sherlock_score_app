@@ -99,10 +99,9 @@ module Oauth
     # in two different places, for unknown reasons.
     #
     def access_token
-      request.env['omniauth.strategy'].access_token.to_hash
-      # response_data&.dig('access_token') ||
-      #   auth&.credentials&.token ||
-      #   auth.extra&.bot_info&.dig('bot_access_token') # legacy
+      response_data&.dig('access_token') ||
+        auth&.credentials&.token ||
+        auth.extra&.bot_info&.dig('bot_access_token') # legacy
     end
   end
 end
