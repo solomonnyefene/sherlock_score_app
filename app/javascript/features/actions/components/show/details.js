@@ -87,6 +87,7 @@ const Details = ({
     traitsStore
   );
 
+
   const getBodyTrack = () => ({
     'Action name': actionTitle.value,
     'Delivery type': steps.channel.value.key,

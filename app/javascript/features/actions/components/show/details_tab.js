@@ -122,7 +122,7 @@ const DetailsTab = ({
 
   if (
     selectedConnection === 'hubspot' &&
-    get(steps, 'action.value.detail.key') === 'timeline_event' &&
+    get(steps, `action.value.details.key`) === 'timeline_event' &&
     !scopes.includes('timeline')
   ) {
     stepFour = (
@@ -141,16 +141,17 @@ const DetailsTab = ({
               live: false,
               title: actionTitle.value,
             }),
-            ...normalizeTrigger,
-            ...normalizeFrequency,
-            ...normalizeTraits,
+            ...normalizeTrigger(steps.trigger.value),
+            ...normalizeFrequency(steps.action.value),
+            ...normalizeTraits({
+              scope:
+                trigger[trigger.key].scope.value ||
+                trigger[trigger.key].scope ||
+                action.alert.scope,
+              traits: steps.traits.value,
+            }),
           },
-          target: {
-            ...normalizeConnection(
-              steps.channel.value,
-              steps.action.value.detail
-            ),
-          },
+          target: normalizeConnection
         }}
       />
     );
