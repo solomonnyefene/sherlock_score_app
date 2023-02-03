@@ -5,12 +5,9 @@ import some from 'lodash/some';
 import get from 'lodash/get';
 import { Link } from 'react-router-dom';
 import { useBoolean, useInput } from 'react-hanger';
-
 import * as Triggers from 'features/actions/components/show/trigger';
 import AccessWarning from 'components/access_warning';
-import Action from 'features/actions/components/show/action';
 import Button from 'components/button_with_icon';
-import Channel from 'features/actions/components/show/channel';
 import Dialog from 'components/dialog';
 import Dropdown from 'components/menu_dropdown';
 import Notification from 'components/notification';
@@ -18,8 +15,6 @@ import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
 import PlanUpgradeModal from '../../../../components/plan_upgrade_modal';
 import PreviewStatus from './preview_status/preview_status';
-import Sidebar from '../../../../components/sidebar';
-import Trigger from 'features/actions/components/show/trigger/trigger.view';
 import genericNotification from 'util/generic_notification';
 import isValid from 'lib/is_valid';
 import loadSteps from './helpers/load_steps';
@@ -39,21 +34,6 @@ import qs from 'qs';
 import Tabs from 'components/tabs';
 import DetailsTab from './details_tab';
 import Insights from './insights_tab';
-
-const STEPS = [
-  {
-    key: 'trigger',
-    name: 'Trigger',
-  },
-  {
-    key: 'connection',
-    name: 'Connection',
-  },
-  {
-    key: 'action',
-    name: 'Action',
-  },
-];
 
 const PAID_CONNECTIONS = ['hubspot', 'webhook', 'intercom', 'segment'];
 
@@ -100,6 +80,7 @@ const Details = ({
   const presetAction = hasPresetAction
     ? JSON.parse(window.atob(searchParams.action))
     : { alert: {}, target: { detail: {} } };
+
   const steps = loadSteps(
     hasPresetAction ? presetAction : action,
     scoresStore,
@@ -135,10 +116,8 @@ const Details = ({
     action: useBoolean(!isNewAction || !!presetAction.target.detail.key),
   };
 
-
   const channelLimited =
     PAID_CONNECTIONS.includes(steps.channel.value.key) && premiumLimited;
-
 
   const anyStepIncomplete = some(stepProgress, (step) => !step.value);
   const saveDisabled = anyStepIncomplete || !actionTitle.value || channelLimited;
@@ -273,72 +252,7 @@ const Details = ({
   const confirmDeleteDialog = () => {
     deleteAction(id);
   };
-  const scopes = get(connections, `${selectedConnection}.scopes`, []);
-  const selectedConnection = get(steps, 'channel.value.key');
-  const key = steps.trigger.value.key;
-  const scopeObj = steps.trigger.value[key];
-  const scope = scopeObj && scopeObj.scope.value;
-
-  let stepFour = (
-    <PreviewStatus
-      stepNumber={4}
-      scope={scope}
-      SaveButton={SaveButton}
-      isEdit={isEdit}
-      isLive={isLive}
-      isNewAction={isNewAction}
-      onClickLiveButton={toggleLive}
-      onSaveAction={save}
-      premiumChannel={channelLimited}
-      stepData={steps}
-      title={actionTitle.value}
-      stepProgress={stepProgress}
-      action={action ? action.alert : {}}
-    />
-  );
-
-  if (
-    selectedConnection === 'hubspot' &&
-    get(steps, 'action.value.detail.key') === 'timeline_event' &&
-    !scopes.includes('timeline')
-  ) {
-    stepFour = (
-      <Authenticate
-        done={true}
-        isEdit={true}
-        stepNumber={4}
-        connection="Hubspot"
-        connectionKey={selectedConnection}
-        requiredScope="timeline"
-        actionToSave={{
-          alert: {
-            ...normalizeDefault({
-              id: id,
-              isNewAction,
-              live: false,
-              title: actionTitle.value,
-            }),
-            ...normalizeTrigger(steps.trigger.value),
-            ...normalizeFrequency(steps.action.value),
-            ...normalizeTraits({
-              scope:
-                trigger[trigger.key].scope.value ||
-                trigger[trigger.key].scope ||
-                action.alert.scope,
-              traits: steps.traits.value,
-            }),
-          },
-          target: {
-            ...normalizeConnection(
-              steps.channel.value,
-              steps.action.value.detail
-            ),
-          },
-        }}
-      />
-    );
-  }
-
+  
   const renderTabs = () => {
     const TABS = [
       {
@@ -349,6 +263,7 @@ const Details = ({
           history={history}
           id={id}
           save={save}
+          isLive={isLive}
           isEdit={isEdit}
           actionTitle={actionTitle}
           saveAction={saveAction}
@@ -356,8 +271,16 @@ const Details = ({
           traitsStore={traitsStore}
           action={action}
           steps={steps}
+          trigger={trigger}
+          SaveButton={SaveButton}
           stepProgress ={stepProgress }
           connections={connections}
+          isNewAction={isNewAction}
+          normalizeFrequency={normalizeFrequency}
+          normalizeTrigger={normalizeTrigger}
+          normalizeDefault={normalizeDefault}
+          normalizeTraits={normalizeTraits}
+          normalizeConnection={normalizeConnection}
          />,
       },
 

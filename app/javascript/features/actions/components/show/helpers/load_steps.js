@@ -149,7 +149,7 @@ export default (action, scoresStore, traitsStore) => {
   const isCustom = action.alert.filter_type === 'custom';
   const isNewUser = action.alert.filter_type === 'new_user';
   const isNewAccount = action.alert.filter_type === 'new_account';
-
+  
   return {
     action: actionStep,
     channel: useStateful({
@@ -157,10 +157,6 @@ export default (action, scoresStore, traitsStore) => {
       connectionAuthorizationId: action.target.connection_authorization_id,
       slackChannel: {
         value: action.target.detail.channel_id,
-      },
-      detail: {
-        trait: action.target.detail.trait,
-        trait_value: action.target.detail.trait_value,
       },
       intercom_tag_ids: action.target.detail.intercom_tag_ids,
     }),

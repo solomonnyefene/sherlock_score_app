@@ -72,6 +72,7 @@ const Details = ({
     trigger: useBoolean(!isNewAlert),
     frequency: useBoolean(!isNewAlert),
   };
+
   const { checkPermission } = useRole();
   const [
     hasEditPermission,
@@ -83,7 +84,7 @@ const Details = ({
     ...step,
     done: stepProgress[step.key].value,
   }));
-
+  
   const anyStepIncomplete = some(stepProgress, (step) => !step.value);
   const saveDisabled = anyStepIncomplete || !alertTitle.value;
 
