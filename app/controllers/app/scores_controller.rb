@@ -45,7 +45,7 @@ module App
         @new_score.reload
         Segment.create_defaults_for(@new_score)
         @new_score.enqueue
-        RefreshWorker.new.perform_async([@new_score.id])
+        RefreshWorker.perform_async([@new_score.id])
       else
         render_error status: 400, messages: @new_score.errors.full_messages
       end
