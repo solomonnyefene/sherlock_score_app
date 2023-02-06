@@ -39,9 +39,7 @@ module Refreshers
     def refresh
       
       delete_stale_scores
-      @curr_lambda = lambda
       calculate_scores
-
       delete_stale_scores_over_time
       calculate_scores_over_time
       add_events_not_triggered if slow_queries?
@@ -115,8 +113,8 @@ module Refreshers
             AND #{scope}_id IS NOT NULL
           GROUP BY 1
         ) activity USING (#{scope}_id)
-      ], @score.id, lookback_start, today, lookback_start, today, @curr_lambda, lookback_start - 1, today - 1,
-      @curr_lambda, lookback_start, @curr_lambda, today - @score.lookback * 2, today, @score.id, @score.id)
+      ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
+      lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id)
         Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Scores  ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
     end
 
@@ -164,7 +162,7 @@ module Refreshers
           WHERE days_ago <= ?
           GROUP BY 1, 2
         ) calculations
-      ], @score.id, today, today, @score.lookback, today, @score.lookback, @curr_lambda, today, today,
+      ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, today, today,
         @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
         Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Scores over time  ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
     end
@@ -212,6 +210,7 @@ module Refreshers
     end
 
     def lambda
+
       @lambda ||= begin
         if threshold.nil? || threshold.zero?
           0
