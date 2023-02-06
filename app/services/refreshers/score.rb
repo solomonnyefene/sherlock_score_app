@@ -210,8 +210,7 @@ module Refreshers
     end
 
     def lambda
-
-      @lambda ||= begin
+      @lambda = begin
         if threshold.nil? || threshold.zero?
           0
         else
