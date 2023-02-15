@@ -27,18 +27,29 @@ module Hubspot
 
     def scores
       @scores ||= product.query do |query|
-        group_id = query.users(matches: params[:domain], include: { group_id: true }).all.last
-        return [] unless group_id
+        # group_id = query.users(matches: params[:domain], include: { group_id: true }).all.last
+        group_id = query.misc.find_group_id_by_trait(scope: 'group', trait: 'hubspot_id', value: params[:associatedObjectId])
+        # return [] unless group_id
+        # ids = query
+        #       .groups(group_id: group_id['group_id'], include: { profile_list: true })
+        #       .first
+        # return [] unless ids
+        # profile_ids = ids['profile_ids']&.split(',')&.map(&:to_i) & active_score_ids
+        # return [] unless profile_ids
+
+          return [] unless group_id
         ids = query
-              .groups(group_id: group_id['group_id'], include: { profile_list: true })
+              .groups(group_id: group_id, include: { profile_list: true })
               .first
         return [] unless ids
         profile_ids = ids['profile_ids']&.split(',')&.map(&:to_i) & active_score_ids
         return [] unless profile_ids
+        
         product.scores.where(id: profile_ids).map do |score|
           result = query.groups(
             adoption_lookback: score.lookback,
-            group_id: group_id['group_id'],
+            # group_id: group_id['group_id'],
+            group_id: group_id,
             lookback: score.lookback,
             profile_id: score.id,
             profile_only: true,

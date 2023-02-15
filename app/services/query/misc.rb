@@ -20,6 +20,14 @@ module Query
       @timezone = timezone
     end
 
+    def find_group_id_by_trait(scope: , trait: , value:  )
+      trait_id_result = @connection.query("select id from  #{scope}_traits WHERE name = ? limit 1 ", trait)
+      trait_id =  trait_id_result.first['id'];
+      group_id_result = @connection.query("select #{scope}_id  FROM #{scope}_trait_values left join trait_values on trait_values.id = #{scope}_trait_values.last_value_id  where #{scope}_trait_values.trait_id = ?  and trait_values.value = ? limit 1", trait_id, value.to_s)
+      group_id =  group_id_result.first["#{scope}_id"];
+      group_id
+    end
+
     def delete_score(profile_id)
       @connection.transaction do
         PROFILE_TABLES.each do |table|
@@ -40,22 +48,22 @@ module Query
     end
 
     def blacklist_user(user_id)
-      @connection.query('INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)', user_id)
+      @connection.query("INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)", user_id)
     end
 
     def whitelist_user(user_id)
-      @connection.query('DELETE FROM user_blacklist WHERE user_id = ?', user_id)
+      @connection.query("DELETE FROM user_blacklist WHERE user_id = ?", user_id)
     end
 
     def blacklist_group(group_id)
-      @connection.query('INSERT IGNORE INTO group_blacklist (group_id) VALUES (?)', group_id)
+      @connection.query("INSERT IGNORE INTO group_blacklist (group_id) VALUES (?)", group_id)
     end
 
     def whitelist_group(group_id)
-      @connection.query('DELETE FROM group_blacklist WHERE group_id = ?', group_id)
+      @connection.query("DELETE FROM group_blacklist WHERE group_id = ?", group_id)
     end
 
-    def update_attribute( trait_id, data_type,  scope)
+    def update_attribute(trait_id, data_type, scope)
       @connection.query("UPDATE #{scope}_traits set data_type = ? where id = ?", data_type, trait_id)
     end
 
@@ -152,7 +160,7 @@ module Query
         WHERE group_id NOT IN (#{blacklisted_groups})
           AND profile_id = ?
         GROUP BY segment_id
-      ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
+      ], profile_id).to_a.map { |segment| [segment["id"], segment] }.to_h
     end
 
     def segment_user_info(profile_id)
@@ -165,7 +173,7 @@ module Query
           AND user_id NOT IN (#{blacklisted_group_users})
           AND profile_id = ?
         GROUP BY segment_id
-      ], profile_id).to_a.map { |segment| [segment['id'], segment] }.to_h
+      ], profile_id).to_a.map { |segment| [segment["id"], segment] }.to_h
     end
 
     def event_adoption_rate_over_time(profile_id, event_id, lookback, adoption_lookback)
@@ -198,7 +206,7 @@ module Query
             COUNT(DISTINCT CASE WHEN event_id = ? THEN group_id END) group_adoption,
             COUNT(DISTINCT user_id) active_users,
             COUNT(DISTINCT group_id) active_groups
-          FROM (#{adoption_days.join(' UNION ALL ')}) adoption_days
+          FROM (#{adoption_days.join(" UNION ALL ")}) adoption_days
           INNER JOIN (
             SELECT
               days_since_epoch,
@@ -219,13 +227,13 @@ module Query
         ORDER BY 1
 
       ], event_id, event_id, profile_id, today - lookback - adoption_lookback,
-          today, adoption_lookback, lookback).map do |row|
+                        today, adoption_lookback, lookback).map do |row|
 
         # The client returns a BigDecimal which is rendered as a string when serializing to JSON.
         # Just convert to a float here, as we will eventually render a percentage with one or zero
         # decimal places; we don't care about precision
-        row['user_adoption_rate'] = row['user_adoption_rate'].to_f
-        row['group_adoption_rate'] = row['group_adoption_rate'].to_f
+        row["user_adoption_rate"] = row["user_adoption_rate"].to_f
+        row["group_adoption_rate"] = row["group_adoption_rate"].to_f
         row
       end
     end
