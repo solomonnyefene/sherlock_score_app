@@ -1,17 +1,14 @@
-
-
 class Ability
   include CanCan::Ability
 
   def initialize(user)
-   
-     
     return false unless user
-    account = Activation.first&.account || Alert.account || Connection.account || ConnectionAuthorization.account || EmailSignature.account || Product.account || Score.account || Segment.account
+    # account = Activation.first&.account || Alert.account || Connection.account || ConnectionAuthorization.account || EmailSignature.account || Product.account || Score.account || Segment.account
+    account = user.accounts.first
     puts "THIS IS USER #{user.inspect}"
-    puts "THIS IS Account #{account}"
+    puts "THIS IS Account #{account.inspect}"
     user.permissions(account).each do |permission|
-        can permission.action.to_sym, permission.subject_class.constantize
+      can permission.action.to_sym, permission.subject_class.constantize
     end
 
     # alias_action :create, :read, :update, :destroy, to: :crud
@@ -58,8 +55,7 @@ class Ability
   def can_crud?(user, account)
     users = account.users
     subscription = account.subscription
-    # TODO 
+    # TODO
     # subscription.in_good_standing? && users.find_by(id: user.id).present?
   end
 end
-

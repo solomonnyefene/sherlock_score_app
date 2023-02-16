@@ -16,6 +16,7 @@ const CriteriaList = ({
 
   useEffect(() => {
     activations.loadActivations(score.id).then((response) => {
+      console.log("THIS IS SCOPE", scope);
       const { steps } = response && response.find((item) => item.scope === scope);
       const mappedSteps = toJS(steps).map((item, index) => ({
         percentage: breakdown
