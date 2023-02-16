@@ -88,7 +88,7 @@ class Score < ApplicationRecord
   end
 
   def notify_of_delay
-    message = { text: "Delayed Score Refresh\nScore: #{self.name} \nID: #{self.id} -#{self.admin_url}\nProduct: #{self.product.name} - #{self.product.id} - #{self.product.admin_url}" }.to_json
+    message = { text: "Delayed Score Refresh\nScore: #{self.name} \nID: #{self.id} -#{self.admin_url}\nProduct: #{self.product.product_name} - #{self.product.admin_url}" }.to_json
     Faraday.post(ENV["SHERLOCK_NOTIFICATIONS_URL"], message)
   end
 

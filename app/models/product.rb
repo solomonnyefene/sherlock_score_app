@@ -88,6 +88,10 @@ class Product < ApplicationRecord
     return "#{ENV["APP_ROOT"]}/admin/products/#{self.id}"
   end
 
+  def product_name
+    "Product ##{self.account.id} (#{self.account.products&.first&.name || self.account.owner&.company || "?"})"
+  end
+
   private
 
   def reporting_db_state
