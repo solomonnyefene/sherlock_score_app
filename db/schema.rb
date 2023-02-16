@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2022_02_28_091350) do
+ActiveRecord::Schema.define(version: 2023_02_16_154900) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -325,6 +325,7 @@ ActiveRecord::Schema.define(version: 2022_02_28_091350) do
     t.string "status", default: "completed", null: false
     t.text "status_message"
     t.datetime "status_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "last_refreshed_at"
     t.index ["product_id"], name: "index_scores_on_product_id"
   end
 

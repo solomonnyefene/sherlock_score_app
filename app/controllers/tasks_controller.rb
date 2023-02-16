@@ -1,8 +1,8 @@
 class TasksController < ApplicationController
   skip_before_action :verify_authenticity_token # per https://github.com/GeekPark/gpk_account/issues/183
 
-  http_basic_authenticate_with name: ENV.fetch('TASKS_AUTH_KEY', SecureRandom.hex),
-                               password: ''
+  http_basic_authenticate_with name: ENV.fetch("TASKS_AUTH_KEY", SecureRandom.hex),
+                               password: ""
 
   before_action :validate_create_params, only: [:create]
 
@@ -20,26 +20,27 @@ class TasksController < ApplicationController
 
   def jobs
     {
-      'group-traits' => Tracking::GroupTraitsWorker,
-      'hubspot-traits' => RefreshAllHubspotTraitsWorker,
-      'select-hubspot-traits' => RefreshSelectHubspotTraitsWorker,
-      'intercom-traits' => RefreshAllIntercomTraitsWorker,
-      'select-intercom-traits' => RefreshSelectIntercomTraitsWorker,
-      'pipedrive-traits' => RefreshAllPipedriveTraitsWorker,
-      'select-pipedrive-traits' => RefreshSelectPipedriveTraitsWorker,
-      'copper-traits' => RefreshAllCopperTraitsWorker,
-      'select-copper-traits' => RefreshSelectCopperTraitsWorker,
-      'received-data' => Tracking::ReceivedDataWorker,
-      'refresh-alerts' => RefreshAllAlertsWorker,
-      'refresh-select-alerts' => RefreshSelectAlertsWorker,
-      'refresh-connections' => RefreshAllConnectionsWorker,
-      'refresh-select-connections' => RefreshSelectConnectionsWorker,
-      'refresh-scores' => RefreshAllScoresWorker,
-      'refresh-select-scores' => RefreshSelectScoresWorker,
-      'refresh-user-groups' => RefreshAllUserGroupsWorker,
-      'refresh-select-user-groups' => RefreshSelectUserGroupsWorker,
-      'delete-groups' => DeleteAllGroupsWorker,
-      'trial-expired' => Tracking::TrialExpiredWorker,
+      "group-traits" => Tracking::GroupTraitsWorker,
+      "hubspot-traits" => RefreshAllHubspotTraitsWorker,
+      "select-hubspot-traits" => RefreshSelectHubspotTraitsWorker,
+      "intercom-traits" => RefreshAllIntercomTraitsWorker,
+      "select-intercom-traits" => RefreshSelectIntercomTraitsWorker,
+      "pipedrive-traits" => RefreshAllPipedriveTraitsWorker,
+      "select-pipedrive-traits" => RefreshSelectPipedriveTraitsWorker,
+      "copper-traits" => RefreshAllCopperTraitsWorker,
+      "select-copper-traits" => RefreshSelectCopperTraitsWorker,
+      "received-data" => Tracking::ReceivedDataWorker,
+      "refresh-alerts" => RefreshAllAlertsWorker,
+      "refresh-select-alerts" => RefreshSelectAlertsWorker,
+      "refresh-connections" => RefreshAllConnectionsWorker,
+      "refresh-select-connections" => RefreshSelectConnectionsWorker,
+      "refresh-scores" => RefreshAllScoresWorker,
+      "refresh-select-scores" => RefreshSelectScoresWorker,
+      "refresh-user-groups" => RefreshAllUserGroupsWorker,
+      "refresh-select-user-groups" => RefreshSelectUserGroupsWorker,
+      "delete-groups" => DeleteAllGroupsWorker,
+      "trial-expired" => Tracking::TrialExpiredWorker,
+      "failed-alerts" => ScoreProfileRefreshFailureAlertWorker,
     }
   end
 

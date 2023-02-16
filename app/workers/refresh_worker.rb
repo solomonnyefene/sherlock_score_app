@@ -24,7 +24,7 @@ class RefreshWorker
     return if score_ids.blank?
     scores = Score.where(id: score_ids)
     return unless scores.present?
-    
+
     scores.each do |score|
       next unless score&.account&.subscription&.in_good_standing?
       logger.info("RefreshWorker running in_good_standing score_ids=#{score_ids.join(",")}") # temp for debugging
@@ -35,7 +35,6 @@ class RefreshWorker
   private
 
   def execute_refreshes(score)
-    
     retries = 0
     begin
       score.transaction do
@@ -55,15 +54,16 @@ class RefreshWorker
       end
 
       logger.info("RefreshWorker complete score_ids=#{score.id}") # temp for debugging
-      Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'up', payload: "RefreshWorker complete score_ids=#{score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
+      Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker complete score_ids=#{score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
+      score.update_attribute(:last_refreshed_at, Time.now)
     rescue Mysql2::Error => error
       if (retries += 1) < 10
-        Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'up', payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
+        Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
         sleep retries
         retry
       else
         logger.warn("RefreshWorker Mysql2::Error score_ids=#{score.id}")
-        Logging::ApiLogger.log(channel: 'RefreshWorker', direction: 'up', payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
+        Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
         raise
       end
     end

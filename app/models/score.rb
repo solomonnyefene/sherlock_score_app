@@ -20,7 +20,7 @@ class Score < ApplicationRecord
   validates :lookback,
             inclusion: {
               in: VALID_LOOKBACKS,
-              message: "must be one of #{VALID_LOOKBACKS.join(', ')}"
+              message: "must be one of #{VALID_LOOKBACKS.join(", ")}",
             }
   validates :product, presence: true
 
@@ -55,8 +55,8 @@ class Score < ApplicationRecord
 
     @filter_tree ||= FilterTree::Filter.from_type(
       timezone: product.timezone,
-      scope: 'user',
-      **filter.to_h.deep_symbolize_keys
+      scope: "user",
+      **filter.to_h.deep_symbolize_keys,
     )
   end
 
@@ -66,14 +66,14 @@ class Score < ApplicationRecord
 
   def generate_permissions
     self.account.users.each do |user|
-        next if user.score_permissions.where(score: self).present?
-        permission = user.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: self )
-    end   
+      next if user.score_permissions.where(score: self).present?
+      permission = user.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: self)
+    end
   end
 
   def duplicate
     new_score = self.dup
-    new_name = "Copy of #{self.name}" 
+    new_name = "Copy of #{self.name}"
     if Score.find_by_name(new_name).present?
       number = new_name.scan(/\d+/).pop.to_i
       new_name += " - #{number + 1}"
@@ -81,10 +81,19 @@ class Score < ApplicationRecord
 
     new_score.name = new_name
     if new_score.save
-      new_score.reload.activations <<  self.activations.map(&:duplicate)
+      new_score.reload.activations << self.activations.map(&:duplicate)
       new_score.connections << self.connections.map(&:dup)
     end
     return new_score
+  end
+
+  def notify_of_delay
+    message = { text: "Delayed Score Refresh\nScore: #{self.name} \nID: #{self.id} -#{self.admin_url}\nProduct: #{self.product.name} - #{self.product.id} - #{self.product.admin_url}" }.to_json
+    Faraday.post(ENV["SHERLOCK_NOTIFICATIONS_URL"], message)
+  end
+
+  def admin_url
+    return "#{ENV["APP_ROOT"]}/admin/scores/#{self.id}"
   end
 
   private
@@ -92,14 +101,14 @@ class Score < ApplicationRecord
   delegate :account_limit, to: :account
 
   def account_limit?
-    errors.add(:limit, 'has been reached. Please upgrade your plan') if
+    errors.add(:limit, "has been reached. Please upgrade your plan") if
       product && account_limit&.scores && product.scores.count >= account_limit.scores
   end
 
   def config_conforms_to_spec
     filter_tree = FilterTree::ScoreConfig.new(
       timezone: product.timezone,
-      **config_hash
+      **config_hash,
     )
     return if filter_tree.valid?
 

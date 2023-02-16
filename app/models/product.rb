@@ -1,10 +1,10 @@
 class Product < ApplicationRecord
-  DISPLAY_TRAIT_FALLBACKS = ['name', 'account name', 'company name'].freeze
-  GROUP_SCOPE = 'group'.freeze
-  GROUP_SCOPE_TRAIT = 'group id'.freeze
+  DISPLAY_TRAIT_FALLBACKS = ["name", "account name", "company name"].freeze
+  GROUP_SCOPE = "group".freeze
+  GROUP_SCOPE_TRAIT = "group id".freeze
   # Provides a nonsense value so queries return nothing but do not fail
-  NO_TRAIT = 'name'.freeze
-  USER_SCOPE = 'user'.freeze
+  NO_TRAIT = "name".freeze
+  USER_SCOPE = "user".freeze
 
   audited
 
@@ -23,9 +23,9 @@ class Product < ApplicationRecord
   scope :active, lambda {
     includes(account: :subscription)
       .where(subscriptions: { status: :trialing })
-      .where('subscriptions.trial_end > ?', Time.zone.now)
+      .where("subscriptions.trial_end > ?", Time.zone.now)
       .or(includes(account: :subscription)
-            .where(subscriptions: { status: :active }))
+        .where(subscriptions: { status: :active }))
   }
 
   scope :with_connection, lambda { |integration|
@@ -54,23 +54,23 @@ class Product < ApplicationRecord
   end
 
   def query(&_block)
-    raise ArgumentError, 'No block was given' unless block_given?
+    raise ArgumentError, "No block was given" unless block_given?
 
     query_connection do |connection|
       yield ::Query::Factory.new(
-        connection,
-        activation_factory: ActivationFactory.new(self),
-        name_trait: display_trait,
-        name_trait_scope: display_trait_scope,
-        owner_email_trait: owner_email_trait,
-        owner_name_trait: owner_name_trait,
-        timezone: timezone,
-      )
+              connection,
+              activation_factory: ActivationFactory.new(self),
+              name_trait: display_trait,
+              name_trait_scope: display_trait_scope,
+              owner_email_trait: owner_email_trait,
+              owner_name_trait: owner_name_trait,
+              timezone: timezone,
+            )
     end
   end
 
   def query_connection(&block)
-    raise ArgumentError, 'No block was given' unless block_given?
+    raise ArgumentError, "No block was given" unless block_given?
 
     ::Query::Connection.open(reporting_database, &block)
   end
@@ -79,10 +79,13 @@ class Product < ApplicationRecord
     "Product:#{id}"
   end
 
-
   def clear_db(user)
-    return "Unauthorized" if  !user.admin
+    return "Unauthorized" if !user.admin
     clear_reporting_database
+  end
+
+  def admin_url
+    return "#{ENV["APP_ROOT"]}/admin/products/#{self.id}"
   end
 
   private
@@ -96,66 +99,66 @@ class Product < ApplicationRecord
       has_group_traits = query.traits(scope: :group, limit: 1).any?
 
       id_trait = if !account_id_mapping.nil?
-                   account_id_mapping
-                 elsif has_group_traits
-                   GROUP_SCOPE_TRAIT
-                 else
-                   NO_TRAIT
-                 end
+          account_id_mapping
+        elsif has_group_traits
+          GROUP_SCOPE_TRAIT
+        else
+          NO_TRAIT
+        end
 
       display_trait = if has_group_traits
-                        account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
-                          query.traits(scope: :group, name: trait, limit: 1).any?
-                        end
-                      else
-                        account_display_name_mapping
-                      end
+          account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
+            query.traits(scope: :group, name: trait, limit: 1).any?
+          end
+        else
+          account_display_name_mapping
+        end
 
       display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
-                              GROUP_SCOPE
-                            elsif has_group_traits && query.traits(scope: :group, name: display_trait, limit: 1).any?
-                              GROUP_SCOPE
-                            else
-                              USER_SCOPE
-                            end
+          GROUP_SCOPE
+        elsif has_group_traits && query.traits(scope: :group, name: display_trait, limit: 1).any?
+          GROUP_SCOPE
+        else
+          USER_SCOPE
+        end
 
       {
         display_trait: display_trait || NO_TRAIT,
         display_trait_scope: display_trait_scope,
         has_data: has_group_traits || query.misc.has_data?,
-        id_trait: id_trait
+        id_trait: id_trait,
       }
     end
   end
 
   def clear_reporting_database
     database = self.reporting_database
-      return if database.nil?
-      @connection = Mysql2::Client.new(
-        connect_timeout: 10000,
-        database: database,
-        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
-        host:  ENV['CLEARDB_HOST'],
-        password: ENV['CLEARDB_PASSWORD'],
-        port: ENV['CLEARDB_PORT'],
-        read_timeout: 100000,
-        reconnect: true,
-        username: ENV['CLEARDB_USERNAME'],
-        write_timeout: 100000,
-      )
-      sql = "SELECT Concat('TRUNCATE TABLE ',table_schema,'.',TABLE_NAME, ';') FROM INFORMATION_SCHEMA.TABLES where  table_schema  =  ('#{database}');"
-      result =  @connection.query(sql)
-       result.each do |res, val|
-        str = res.values[0]
-        next if str["#{database}.config"]
-        result =  @connection.query(str)
-      end
-      self.scores.delete_all
-      self.alerts.each do |al|
-        al.target.delete
-        al.action_histories.delete_all
-        al.delete
-      end
-      return true
+    return if database.nil?
+    @connection = Mysql2::Client.new(
+      connect_timeout: 10000,
+      database: database,
+      flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
+      host: ENV["CLEARDB_HOST"],
+      password: ENV["CLEARDB_PASSWORD"],
+      port: ENV["CLEARDB_PORT"],
+      read_timeout: 100000,
+      reconnect: true,
+      username: ENV["CLEARDB_USERNAME"],
+      write_timeout: 100000,
+    )
+    sql = "SELECT Concat('TRUNCATE TABLE ',table_schema,'.',TABLE_NAME, ';') FROM INFORMATION_SCHEMA.TABLES where  table_schema  =  ('#{database}');"
+    result = @connection.query(sql)
+    result.each do |res, val|
+      str = res.values[0]
+      next if str["#{database}.config"]
+      result = @connection.query(str)
+    end
+    self.scores.delete_all
+    self.alerts.each do |al|
+      al.target.delete
+      al.action_histories.delete_all
+      al.delete
+    end
+    return true
   end
 end
