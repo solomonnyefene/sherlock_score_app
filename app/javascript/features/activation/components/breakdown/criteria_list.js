@@ -18,6 +18,7 @@ const CriteriaList = ({
     activations.loadActivations(score.id).then((response) => {
       console.log("THIS IS SCOPE", scope);
       const { steps } = response && response.find((item) => item.scope === scope);
+      console.log("THIS IS STEPS", steps);
       const mappedSteps = toJS(steps).map((item, index) => ({
         percentage: breakdown
           ? percentage(breakdown[`avg_activation_step_${index}`])
@@ -28,9 +29,7 @@ const CriteriaList = ({
         },
       }));
 
-      if(response){
-        setData(mappedSteps);
-      }
+      setData(mappedSteps);
     });
   }, [score, scope, breakdown, activations]);
 

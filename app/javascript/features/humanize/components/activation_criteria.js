@@ -57,6 +57,21 @@ const HumanizeTrait = ({ value, scope }) => {
   );
 };
 
+const HumanizeFrequency = ({value, scope}) => {
+  console.log("VALUE", value);
+  console.log("SCOPE", scope);
+  return<Summary>
+    <Value>Frequency</Value>
+  </Summary>
+};
+const HumanizeGroupTrait= ({value, scope}) => {
+  console.log("VALUE", value);
+  console.log("SCOPE", scope);
+  return<Summary>
+    <Value>Frequency</Value>
+  </Summary>
+};
+
 const HumanizeSignedUpAt = ({ value, scope }) => {
   const userType = scope === 'user' ? 'User ' : 'Account';
 
@@ -103,10 +118,15 @@ const TYPE_MAP = {
   property: HumanizeTrait,
   signed_up_at: HumanizeSignedUpAt,
   last_active: HumanizeLastActive,
-  count: HumanizeCount
+  count: HumanizeCount,
+  group_trait: HumanizeGroupTrait,
+  frequency: HumanizeFrequency,
 };
 
+
+
 const HumanizeAccountCriteriaOperand = ({ value, scope }) => {
+  console.log("VALUE", value);
   const Humanizer = TYPE_MAP[value.type];
 
   return <Humanizer value={value} scope={scope} />;
