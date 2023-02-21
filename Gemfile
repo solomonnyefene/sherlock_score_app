@@ -7,7 +7,7 @@ ruby "2.7.2"
 
 gem "mysql2"
 gem "rails", "~> 6.1"
-gem "time-lord"
+
 gem "administrate"
 gem "anbt-sql-formatter"
 gem "api-ai-ruby"
