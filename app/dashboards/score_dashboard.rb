@@ -21,6 +21,7 @@ class ScoreDashboard < Administrate::BaseDashboard
     status: Field::String,
     status_message: Field::String,
     status_changed_at: Field::DateTime,
+    last_refreshed_at: Field::DateTime,
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -50,6 +51,7 @@ class ScoreDashboard < Administrate::BaseDashboard
     :status,
     :status_message,
     :status_changed_at,
+    :last_refreshed_at,
   ].freeze
 
   # FORM_ATTRIBUTES
