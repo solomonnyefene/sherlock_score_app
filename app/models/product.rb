@@ -53,7 +53,7 @@ class Product < ApplicationRecord
     reporting_db_state[:id_trait]
   end
 
-  def query(&_block)
+  def query(use_replica: true, &_block)
     raise ArgumentError, "No block was given" unless block_given?
 
     query_connection do |connection|
@@ -69,10 +69,9 @@ class Product < ApplicationRecord
     end
   end
 
-  def query_connection(&block)
+  def query_connection(use_replica: true, &block)
     raise ArgumentError, "No block was given" unless block_given?
-
-    ::Query::Connection.open(reporting_database, &block)
+    ::Query::Connection.open(reporting_database, use_replica: use_replica, &block)
   end
 
   def flipper_id

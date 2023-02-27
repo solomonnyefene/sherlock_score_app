@@ -9,20 +9,19 @@ module Query
     WRITE_TIMEOUT = 1200
     CONNECT_TIMEOUT = 200
     SQL_REPLICA_MATCHERS = [/\A\s*(select|with.+\)\s*select)\s/i].map(&:freeze).freeze
-    SQL_PRIMARY_MATCHERS          = [/\A\s*select.+for update\Z/i, /select.+lock in share mode\Z/i, /\A\s*select.+(nextval|currval|lastval|get_lock|release_lock|pg_advisory_lock|pg_advisory_unlock)\(/i].map(&:freeze).freeze
+    SQL_PRIMARY_MATCHERS = [/\A\s*select.+for update\Z/i, /select.+lock in share mode\Z/i, /\A\s*select.+(nextval|currval|lastval|get_lock|release_lock|pg_advisory_lock|pg_advisory_unlock)\(/i].map(&:freeze).freeze
 
-
-    def self.open(database, &_block)
-      raise ArgumentError, 'No block was given' unless block_given?
-
+    def self.open(database, use_replica:, &_block)
+      raise ArgumentError, "No block was given" unless block_given?
+      @use_replica = use_replica
       connection = new(
         database: database,
         debug: Rails.env.development?,
-        host: ENV['CLEARDB_HOST'],
-        replica_host: ENV['CLEARDB_REPLICA_HOST'],
-        pass: ENV['CLEARDB_PASSWORD'],
-        port: ENV['CLEARDB_PORT'],
-        user: ENV['CLEARDB_USERNAME']
+        host: ENV["CLEARDB_HOST"],
+        replica_host: ENV["CLEARDB_REPLICA_HOST"],
+        pass: ENV["CLEARDB_PASSWORD"],
+        port: ENV["CLEARDB_PORT"],
+        user: ENV["CLEARDB_USERNAME"],
       )
 
       begin
@@ -51,7 +50,7 @@ module Query
         connect_timeout: CONNECT_TIMEOUT,
         database: database,
         flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
-        host: ENV['ENABLE_READ_REPLICA'] == 'true' ? replica_host : host,
+        host: ENV["ENABLE_READ_REPLICA"] == "true" && @use_replica == true ? replica_host : host,
         password: pass,
         port: port,
         read_timeout: READ_TIMEOUT,
@@ -60,14 +59,13 @@ module Query
         write_timeout: WRITE_TIMEOUT,
       )
 
-      @debug = ENV.key?('DEBUGGER_ENABLED') || debug
+      @debug = ENV.key?("DEBUGGER_ENABLED") || debug
     end
 
     def query(sql, *args)
-      
       sql = sql.squish
       use_replica_result = use_replica?(sql)
-      current_connection = use_replica_result && ENV['ENABLE_READ_REPLICA'] == 'true' ?  @replica_connection : @connection
+      current_connection = use_replica_result && ENV["ENABLE_READ_REPLICA"] == "true" ? @replica_connection : @connection
       current_connection.abandon_results!
       start_time = Time.now
       failed = false
@@ -92,11 +90,11 @@ module Query
     end
 
     def transaction(&_block)
-      raise ArgumentError, 'No block was given' unless block_given?
+      raise ArgumentError, "No block was given" unless block_given?
       begin
-        @connection.query('START TRANSACTION')
+        @connection.query("START TRANSACTION")
         yield self
-        @connection.query('COMMIT')
+        @connection.query("COMMIT")
       rescue Mysql2::Error
         try_rollback
         raise
@@ -106,27 +104,27 @@ module Query
     def use_replica?(sql)
       select_position = sql =~ /SELECT/ix
       return false if (sql =~ /alert_history/i) || (sql =~ /alert_current_subjects/i) || (sql =~ /alert_previous_subjects/i)
-      read_query =  !select_position.nil? && select_position.to_i <= 3 && (sql=~ /FOR UPDATE/ix).to_i == 0 &&  !(sql =~ /delete/i)
+      read_query = !select_position.nil? && select_position.to_i <= 3 && (sql =~ /FOR UPDATE/ix).to_i == 0 && !(sql =~ /delete/i)
       return read_query
-
     end
 
     def sql_replica_matchers
       return SQL_REPLICA_MATCHERS
     end
+
     def sql_primary_matchers
       return SQL_PRIMARY_MATCHERS
     end
 
     def use_primary(sql)
-      return true if sql_primary_matchers.any?{|m| sql =~ m }
-      return false if sql_replica_matchers.any?{|m| sql =~ m }
+      return true if sql_primary_matchers.any? { |m| sql =~ m }
+      return false if sql_replica_matchers.any? { |m| sql =~ m }
     end
 
     private
 
     def try_rollback
-      @connection.query('ROLLBACK')
+      @connection.query("ROLLBACK")
     rescue Mysql2::Error => e
       Rails.logger.debug("Failed ROLLBACK: #{e.message}")
     end

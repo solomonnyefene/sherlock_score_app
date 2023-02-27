@@ -21,7 +21,7 @@ module Refreshers
 
     INSERT_BATCH_SIZE = 1_000
 
-    def initialize(product, connection, full_refresh: false, delete_user_groups: false)
+    def initialize(product, connection, full_refresh: false, delete_user_groups: false, new: false)
       @product = product
       @connection = connection
       @full_refresh = full_refresh
@@ -47,13 +47,13 @@ module Refreshers
     private
 
     def delete_implicit_groups
-      @connection.query('DELETE FROM `groups` WHERE id >= ?', MIN_IMPLICIT_GROUP_ID)
+      @connection.query("DELETE FROM `groups` WHERE id >= ?", MIN_IMPLICIT_GROUP_ID)
     end
 
     def refresh_implicit_groups
-      query_prefix = 'INSERT IGNORE INTO `groups` (id, tracking_id) VALUES '
+      query_prefix = "INSERT IGNORE INTO `groups` (id, tracking_id) VALUES "
       implicit_groups_with_ids.each_slice(INSERT_BATCH_SIZE) do |batch|
-        insert = query_prefix + Array.new(batch.length) { '(?,?)' }.join(',')
+        insert = query_prefix + Array.new(batch.length) { "(?,?)" }.join(",")
         @connection.query(insert, *batch.flatten)
       end
     end
@@ -71,19 +71,19 @@ module Refreshers
 
     def implicit_groups_with_ids
       next_id = starting_id
-      tracking_id_results = @connection.query(%[select tracking_id from groups]).to_a.map { |r| r['tracking_id'] }
+      tracking_id_results = @connection.query(%[select tracking_id from groups]).to_a.map { |r| r["tracking_id"] }
       @current_implicit_groups.map do |row|
-        next if tracking_id_results.include? row['value']
+        next if tracking_id_results.include? row["value"]
         id = next_id
         next_id += 1
-        [id, row['value']]
+        [id, row["value"]]
       end.compact
     end
 
     def starting_id
       @connection.query(%[
         SELECT COALESCE(MAX(id) + 1, ?) start_at FROM `groups` WHERE id >= ?
-      ], MIN_IMPLICIT_GROUP_ID, MIN_IMPLICIT_GROUP_ID).first['start_at']
+      ], MIN_IMPLICIT_GROUP_ID, MIN_IMPLICIT_GROUP_ID).first["start_at"]
     end
 
     def delete_user_groups
@@ -91,7 +91,6 @@ module Refreshers
     end
 
     def refresh_user_groups
-    
       @connection.query(%[
         INSERT IGNORE INTO user_groups (user_id, group_id)
         SELECT user_id, groups.id AS group_id

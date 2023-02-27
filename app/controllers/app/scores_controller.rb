@@ -37,15 +37,14 @@ module App
       authorize! :read, @score.product
     end
 
-
     def duplicate
       @score = Score.find(params[:score_id])
-      @new_score= @score.duplicate
+      @new_score = @score.duplicate
       if !@new_score.errors.full_messages.present?
         @new_score.reload
         Segment.create_defaults_for(@new_score)
         @new_score.enqueue
-        RefreshWorker.perform_async([@new_score.id])
+        RefreshWorker.perform_async([@new_score.id], use_replica: false)
       else
         render_error status: 400, messages: @new_score.errors.full_messages
       end
@@ -58,7 +57,7 @@ module App
         @score.reload
         Segment.create_defaults_for(@score)
         @score.enqueue
-        RefreshWorker.perform_async([@score.id])
+        RefreshWorker.perform_async([@score.id], use_replica: false)
       else
         render_error status: 400, messages: @score.errors.full_messages
       end

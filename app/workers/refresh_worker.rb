@@ -18,7 +18,7 @@ class RefreshWorker
   #   },
   # })
 
-  def perform(score_ids)
+  def perform(score_ids, use_replica = true)
     # temporary until current queue clears
     score_ids = score_ids.is_a?(Integer) ? [score_ids] : score_ids
     return if score_ids.blank?
@@ -28,17 +28,17 @@ class RefreshWorker
     scores.each do |score|
       next unless score&.account&.subscription&.in_good_standing?
       logger.info("RefreshWorker running in_good_standing score_ids=#{score_ids.join(",")}") # temp for debugging
-      execute_refreshes(score)
+      execute_refreshes(score, use_replica)
     end
   end
 
   private
 
-  def execute_refreshes(score)
+  def execute_refreshes(score, use_replica = true)
     retries = 0
     begin
       score.transaction do
-        score.product.query_connection do |connection|
+        score.product.query_connection(use_replica: false) do |connection|
           Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh
           connection.transaction do
             Refreshers::ProfileUsers.new(score, connection).refresh

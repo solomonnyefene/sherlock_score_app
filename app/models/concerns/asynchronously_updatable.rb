@@ -1,4 +1,4 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 module AsynchronouslyUpdatable
   extend ActiveSupport::Concern
@@ -7,9 +7,9 @@ module AsynchronouslyUpdatable
 
   included do
     validates :status, inclusion: {
-      in: ASYNC_STATUSES,
-      message: "must be one of #{ASYNC_STATUSES.map(&:inspect).join(', ')}"
-    }
+               in: ASYNC_STATUSES,
+               message: "must be one of #{ASYNC_STATUSES.map(&:inspect).join(", ")}",
+             }
     validates :status_changed_at, presence: true
 
     scope :enqueued, -> { where(status: :enqueued) }
@@ -44,23 +44,23 @@ module AsynchronouslyUpdatable
   end
 
   def start
-    update(status: :in_progress, status_message: '', status_changed_at: Time.current)
+    update(status: :in_progress, status_message: "", status_changed_at: Time.current)
   end
 
   def complete
-    update(status: :completed, status_message: '', status_changed_at: Time.current)
+    update(status: :completed, status_message: "", status_changed_at: Time.current)
   end
 
-  def cancel(reason: '')
+  def cancel(reason: "")
     update(status: :cancelled, status_message: reason, status_changed_at: Time.current)
   end
 
-  def error(message: '')
+  def error(message: "")
     update(status: :errored, status_message: message, status_changed_at: Time.current)
   end
 
   def transaction(&_block)
-    raise ArgumentError, 'No block was given' unless block_given?
+    raise ArgumentError, "No block was given" unless block_given?
 
     begin
       start
