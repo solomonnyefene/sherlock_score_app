@@ -11,7 +11,7 @@ module Query
     SQL_REPLICA_MATCHERS = [/\A\s*(select|with.+\)\s*select)\s/i].map(&:freeze).freeze
     SQL_PRIMARY_MATCHERS = [/\A\s*select.+for update\Z/i, /select.+lock in share mode\Z/i, /\A\s*select.+(nextval|currval|lastval|get_lock|release_lock|pg_advisory_lock|pg_advisory_unlock)\(/i].map(&:freeze).freeze
 
-    def self.open(database, use_replica:, &_block)
+    def self.open(database, use_replica: true, &_block)
       raise ArgumentError, "No block was given" unless block_given?
       @use_replica = use_replica
       connection = new(
