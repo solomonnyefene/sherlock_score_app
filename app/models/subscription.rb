@@ -1,3 +1,19 @@
+# == Schema Information
+#
+# Table name: subscriptions
+#
+#  id                          :bigint           not null, primary key
+#  account_id                  :bigint           not null
+#  status                      :string(255)      not null
+#  trial_end                   :datetime
+#  last_four                   :string(255)
+#  stripe_card_id              :string(255)
+#  stripe_customer_id          :string(255)
+#  stripe_subscription_id      :string(255)
+#  stripe_subscription_item_id :string(255)
+#  stripe_plan_id              :string(255)
+#  pricing_plan_id             :bigint
+#
 class Subscription < ApplicationRecord
   VALID_STATUSES = %w[trialing active past_due canceled unpaid].freeze
 

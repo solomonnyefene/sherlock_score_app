@@ -1,3 +1,14 @@
+# == Schema Information
+#
+# Table name: action_histories
+#
+#  id          :bigint           not null, primary key
+#  alert_id    :bigint           not null
+#  subject_ids :json
+#  payload     :json
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#
 # Public: Keep a record of actions that have been triggered.
 #
 #         We don't have a good way of keeping a history of the actions

@@ -1,3 +1,15 @@
+# == Schema Information
+#
+# Table name: targets
+#
+#  id                          :bigint           not null, primary key
+#  name                        :string(255)      not null
+#  detail                      :json
+#  alert_id                    :bigint           not null
+#  connection_authorization_id :bigint
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#
 # Public: A Target is used to record the details of a service that we
 #         want to send an Alert to, eg. Slack, Hubspot.
 class Target < ApplicationRecord

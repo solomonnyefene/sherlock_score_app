@@ -1,3 +1,14 @@
+# == Schema Information
+#
+# Table name: plan_limits
+#
+#  id         :bigint           not null, primary key
+#  name       :integer          default("alerts"), not null
+#  value      :integer
+#  plan_id    :bigint
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
 # Public: A model of the feature limits associated with a plan.
 #
 #         Each top-level plan (ie. Basic, Pro) has an associated

@@ -1,3 +1,12 @@
+# == Schema Information
+#
+# Table name: roles
+#
+#  id         :bigint           not null, primary key
+#  name       :string(255)
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
 class UserRole < ApplicationRecord
     self.validates :name, uniqueness: true
     has_and_belongs_to_many :user_permissions

@@ -1,3 +1,20 @@
+# == Schema Information
+#
+# Table name: scores
+#
+#  id                :bigint           not null, primary key
+#  product_id        :bigint           not null
+#  config            :json
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  name              :string(255)
+#  lookback          :integer          not null
+#  filter            :json
+#  status            :string(255)      default("completed"), not null
+#  status_message    :text(65535)
+#  status_changed_at :datetime         not null
+#  last_refreshed_at :datetime
+#
 FactoryBot.define do
   factory :score do
     product

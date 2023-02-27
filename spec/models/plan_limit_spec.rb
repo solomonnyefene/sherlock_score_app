@@ -1,3 +1,14 @@
+# == Schema Information
+#
+# Table name: plan_limits
+#
+#  id         :bigint           not null, primary key
+#  name       :integer          default("alerts"), not null
+#  value      :integer
+#  plan_id    :bigint
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
 require 'rails_helper'
 
 RSpec.describe PlanLimit, type: :model do

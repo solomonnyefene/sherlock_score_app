@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_16_154900) do
+ActiveRecord::Schema.define(version: 2023_02_16_173527) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -288,6 +288,14 @@ ActiveRecord::Schema.define(version: 2023_02_16_154900) do
     t.string "owner_name_trait", default: "owner_name"
     t.string "owner_email_trait", default: "owner_email"
     t.index ["account_id"], name: "index_products_on_account_id"
+  end
+
+  create_table "refreshes", charset: "latin1", force: :cascade do |t|
+    t.integer "score_id"
+    t.integer "duration"
+    t.string "status", default: "enqueued"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "roles", charset: "latin1", force: :cascade do |t|

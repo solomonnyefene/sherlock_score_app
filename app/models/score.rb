@@ -1,3 +1,20 @@
+# == Schema Information
+#
+# Table name: scores
+#
+#  id                :bigint           not null, primary key
+#  product_id        :bigint           not null
+#  config            :json
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  name              :string(255)
+#  lookback          :integer          not null
+#  filter            :json
+#  status            :string(255)      default("completed"), not null
+#  status_message    :text(65535)
+#  status_changed_at :datetime         not null
+#  last_refreshed_at :datetime
+#
 class Score < ApplicationRecord
   require "active_support/core_ext/numeric/time"
   VALID_LOOKBACKS = [1, 7, 30].freeze
@@ -14,6 +31,7 @@ class Score < ApplicationRecord
 
   has_many :score_user_permissions
   has_many :users, through: :score_user_permissions
+  has_many :refreshes
 
   delegate :account, to: :product
   validate :account_limit?, on: :create
@@ -83,6 +101,7 @@ class Score < ApplicationRecord
     new_score.name = new_name
     if new_score.save
       new_score.reload.activations << self.activations.map(&:duplicate)
+      new_score.connections << self.connections.map(&:dup)
     end
     return new_score
   end

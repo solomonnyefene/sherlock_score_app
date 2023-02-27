@@ -1,3 +1,15 @@
+# == Schema Information
+#
+# Table name: targets
+#
+#  id                          :bigint           not null, primary key
+#  name                        :string(255)      not null
+#  detail                      :json
+#  alert_id                    :bigint           not null
+#  connection_authorization_id :bigint
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#
 require 'rails_helper'
 
 RSpec.describe Target, type: :model do

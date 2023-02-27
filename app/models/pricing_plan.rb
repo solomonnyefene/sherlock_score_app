@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: pricing_plans
+#
+#  id              :bigint           not null, primary key
+#  plan_id         :bigint
+#  amount_in_cents :integer
+#  interval        :string(255)
+#  stripe_plan_id  :string(255)
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#
 # Public: A way of caching information about the price of a plan.
 #
 #         This allows us to have a single plan that has multiple pricing

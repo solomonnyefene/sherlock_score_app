@@ -1,3 +1,20 @@
+# == Schema Information
+#
+# Table name: account_limits
+#
+#  id                  :bigint           not null, primary key
+#  account_id          :bigint           not null
+#  mtu                 :integer
+#  seats               :integer
+#  actions             :integer
+#  segments            :integer
+#  scores              :integer
+#  premium_actions     :boolean          default(FALSE)
+#  stories             :boolean          default(FALSE)
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  premium_connections :boolean
+#
 # Public: Serves as a cache of the plan limits and licenses.
 #
 #         We want a way of overriding plan limits at account level.
