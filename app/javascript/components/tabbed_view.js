@@ -30,6 +30,7 @@ export default class TabbedView extends React.Component {
     const views = map(this.props.children, 'props');
     const activeTabName = this.state.activeTab;
     const activeTab = find(views, (view) => view.tab === activeTabName);
+    
 
     return (
       <>

@@ -7,6 +7,10 @@ import Select from 'react-select';
 import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
 import { useQuery, useMutation } from 'react-query';
+import SherolockSettingsOnwerAutomatic from './sherlock_settings_owner_automatic';
+import SherolockSettingsOnwerManual from './sherlock_settings_owner_manual';
+import styles from './sherlock_settings_owner.module.scss'
+
 
 // Public: Display a way to choose the trait to be used as account owner.
 //
@@ -26,7 +30,7 @@ import { useQuery, useMutation } from 'react-query';
 //
 // Returns React.Node
 export const SherlockSettingsOwner = ({
-  onChangeOwner = () => {},
+  onSave = () => {},
   onCloseMessage = () => {},
   ownerEmailTrait,
   ownerNameTrait,
@@ -41,12 +45,49 @@ export const SherlockSettingsOwner = ({
     value: ownerNameTrait,
     label: ownerNameTrait,
   });
+  const [checked, setChecked] = React.useState(false)
+  const [settingsType, setSettingsType] = React.useState(null);
 
-  const update = () =>
-    onChangeOwner({
+  const update = () => {
+    if(settingsType === "manual"){
+      onSave({
+        set_owner_manually: true,
+        apply_account_owner: checked 
+      })
+     };
+
+     onSave({
       owner_email_trait: email.value,
-      owner_name_trait: name.value,
-    });
+        owner_name_trait: name.value,
+        set_owner_manually: false,
+        apply_account_owner: false
+     });
+  };
+
+  const settingTypes = [
+  {
+    key: 'manual',
+    render: 
+            <SherolockSettingsOnwerManual
+               checked={checked}
+               active={settingsType} 
+               onCheck={()=>setChecked(!checked)}
+               onChange={(type)=>setSettingsType(type)}
+            />
+            },
+  {
+    key: 'automatic',
+    render: <SherolockSettingsOnwerAutomatic
+              traits={traits}
+              name={name}
+              email={email}
+              setEmail={setEmail}
+              active={settingsType} 
+              changeName={setName}
+              onChange={(type)=>setSettingsType(type)}
+           />,
+  }
+] 
 
   return (
     <>
@@ -64,39 +105,26 @@ export const SherlockSettingsOwner = ({
       <SherlockSettingsHeader />
       <div className="bg-white border border-solid border-gray-400 flex flex-col items-center justify-center m-8 p-8 pb-12 shadow-md">
         <h1 className="font-bold my-4 text-xl text-gray-900">
-          Select traits for owner name and email
+          Set Owners in Sherlock
         </h1>
-        <p>
-          Setting up owner traits allows you to segment accounts and users by
-          their owner.
+        <p className='mb-10'>
+          You can set Account and User onwers Manually or Automatically
+           based on a trait you are sending Sherlock
         </p>
-        <div className="grid grid-cols-2 col-gap-4 my-4">
-          <div className="w-64">
-            <label className="block text-center font-semibold">
-              Owner Name Trait
-            </label>
-            <Select
-              className="w-full my-4"
-              onChange={(e) => {
-                setName(e);
-              }}
-              options={traits}
-              value={name}
-            />
-          </div>
-          <div className="w-64">
-            <label className="block text-center font-semibold">
-              Owner Email Trait
-            </label>
-            <Select
-              className="w-full my-4"
-              onChange={setEmail}
-              options={traits}
-              value={email}
-            />
-          </div>
+      
+        <div className={styles.options_wrap}>
+          {
+            settingTypes.map(({key, render}) => {
+              return(
+                <div key={{key}}>
+                  {render}
+                </div>
+              )
+            })
+          }
         </div>
-        <Button variant="primary" onClick={update}>
+
+        <Button className="mt-4" variant="primary" onClick={update}>
           Save changes
         </Button>
       </div>
@@ -113,6 +141,7 @@ const WithData = () => {
   });
 
   const updateProduct = (params) => api.put('/app/product', params);
+
   const [mutate] = useMutation(updateProduct, {
     onSuccess: () => {
       setShowMessage(true);
@@ -121,14 +150,15 @@ const WithData = () => {
 
   if (loading) return null;
 
-  const traits = data.map(({ id, name }) => ({
+  const traits = data.map(({ id, name, scope }) => ({
     value: name,
     label: name,
+    scope: scope
   }));
 
   return (
     <SherlockSettingsOwner
-      onChangeOwner={mutate}
+      onSave={mutate}
       onCloseMessage={() => setShowMessage(false)}
       ownerEmailTrait={ownerEmailTrait}
       ownerNameTrait={ownerNameTrait}
@@ -138,4 +168,4 @@ const WithData = () => {
   );
 };
 
-export default WithData;
+export default React.memo(WithData);
