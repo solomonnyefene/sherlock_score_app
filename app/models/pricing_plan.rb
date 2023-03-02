@@ -12,10 +12,6 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #
-# Public: A way of caching information about the price of a plan.
-#
-#         This allows us to have a single plan that has multiple pricing
-#         structures, eg. annual or monthly.
 class PricingPlan < ApplicationRecord
   belongs_to :plan
   has_many :plan_licenses, dependent: :destroy

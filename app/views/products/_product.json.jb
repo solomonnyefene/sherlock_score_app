@@ -8,5 +8,7 @@
   name: product.name,
   owners: product.account.users.pluck(:email),
   owner_email_trait: product.owner_email_trait,
-  owner_name_trait: product.owner_name_trait
+  owner_name_trait: product.owner_name_trait,
+  set_owner_manually: product.set_owner_manually,
+  apply_account_owner: product.apply_account_owner
 }

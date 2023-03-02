@@ -11,20 +11,6 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
-# Public: Store the details of the licensed billing for a plan.
-#
-#         We want to place limits on our plans that allow us to
-#         bill customers for extra usage, eg. seats.
-#
-#         A PlanLicense allows us to set a unit price, along with
-#         an interval and a minimum threshold that is used to
-#         model this.
-#
-#         eg. On our basic plan we allow up to 3 seats and then
-#         charge $45/month for each seat used after that.
-#
-#         Stripe stores this as a subscription item, so we also
-#         store the unique ID for that.
 class PlanLicense < ApplicationRecord
   belongs_to :pricing_plan
   has_many :subscription_items, dependent: :nullify

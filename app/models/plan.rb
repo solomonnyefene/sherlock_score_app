@@ -11,8 +11,6 @@
 #  live_at     :datetime
 #  description :text(65535)
 #
-# Public: A top level record of a plan, with an association to allow for
-#         different pricing structures.
 class Plan < ApplicationRecord
   has_many :pricing_plans, dependent: :destroy
   has_many :plan_limits, dependent: :destroy

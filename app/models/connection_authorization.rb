@@ -11,13 +11,6 @@
 #  user_id     :string(255)      not null
 #  metadata    :json
 #
-# Public: Stores the credentials for a 3rd party integration.
-#
-#         We use this object to keep a record of an association between
-#         a `Product` and a 3rd party integration, such as Intercom.
-#
-#         As well as storing the credentials returned by the OAuth handshake,
-#         we also store the user who created the connection.
 class ConnectionAuthorization < ApplicationRecord
   belongs_to :product
   belongs_to :user

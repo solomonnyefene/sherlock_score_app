@@ -22,7 +22,9 @@ class ProductsController < KmAuthenticatedController
       :account_id_mapping,
       :name,
       :owner_email_trait,
-      :owner_name_trait
+      :owner_name_trait,
+      :set_owner_manually,
+      :apply_account_owner
     )
   end
 

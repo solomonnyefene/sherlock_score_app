@@ -10,8 +10,6 @@
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #
-# Public: A Target is used to record the details of a service that we
-#         want to send an Alert to, eg. Slack, Hubspot.
 class Target < ApplicationRecord
   belongs_to :alert
   belongs_to :connection_authorization, optional: true
