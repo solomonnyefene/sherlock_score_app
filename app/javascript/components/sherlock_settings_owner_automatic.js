@@ -4,6 +4,19 @@ import Select from 'react-select';
 import Radio from './core/radio';
 import styles from './sherlock_settings_owner.module.scss'
 
+const defaults = {
+    user: {
+        label: 'No owner trait',
+        key:'no_owner_traiter',
+        scope: 'user'
+    },
+    group: {
+        label: 'No owner trait',
+        key:'no_owner_traiter',
+        scope: 'group'
+    }
+}
+
 const SherolockSettingsOwnerAutomatic = ({
     active, onChange, setEmail, changeName, email, name, traits
 }) => {
@@ -14,7 +27,7 @@ const SherolockSettingsOwnerAutomatic = ({
     const accountTraits = traits.filter((trait) => { 
         return  trait.scope === 'group';
     });
-
+   
 
     return (
         <>
@@ -47,8 +60,8 @@ const SherolockSettingsOwnerAutomatic = ({
                      <Select
                         className="w-full my-4"
                         onChange={(name) => changeName(name)}
-                        options={userTraits}
-                        value={name}
+                        options={[defaults.user, ...userTraits]}
+                        value={name || defaults.user}
                     />
                     </div>
                     
@@ -60,8 +73,8 @@ const SherolockSettingsOwnerAutomatic = ({
                     <Select
                         className="w-full my-4"
                         onChange={(email)=>setEmail(email)}
-                        options={accountTraits}
-                        value={email}
+                        options={[defaults.group, ...accountTraits]}
+                        value={email || defaults.group.key}
                     />
                 </div>
                 </div>

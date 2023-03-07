@@ -37,6 +37,7 @@ export const SherlockSettingsOwner = ({
   showMessage,
   traits,
 }) => {
+
   const [email, setEmail] = React.useState({
     value: ownerEmailTrait,
     label: ownerEmailTrait,
@@ -45,8 +46,13 @@ export const SherlockSettingsOwner = ({
     value: ownerNameTrait,
     label: ownerNameTrait,
   });
-  const [checked, setChecked] = React.useState(false)
-  const [settingsType, setSettingsType] = React.useState(null);
+
+  const product =  window.Score.product;
+  const defaultSettingsType = product.setOwnerManually === "true" ? 'manual' : 'automatic';
+  let defaultCheked =  product.applyAccountOwner === "true" ? true : false;
+ 
+  const [checked, setChecked] = React.useState(defaultCheked);
+  const [settingsType, setSettingsType] = React.useState(defaultSettingsType);
 
   const update = () => {
     if(settingsType === "manual"){
@@ -54,14 +60,15 @@ export const SherlockSettingsOwner = ({
         set_owner_manually: true,
         apply_account_owner: checked 
       })
-     };
-
-     onSave({
-      owner_email_trait: email.value,
+    }else{
+      onSave({
+        owner_email_trait: email.value,
         owner_name_trait: name.value,
         set_owner_manually: false,
         apply_account_owner: false
-     });
+     })
+    }
+    window.scrollTo(0,0)
   };
 
   const settingTypes = [

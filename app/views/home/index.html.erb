@@ -16,6 +16,8 @@
     owners: <%= raw @owners.pluck(:email).to_json %>,
     ownerEmailTrait: "<%= current_product.owner_email_trait %>",
     ownerNameTrait: "<%= current_product.owner_name_trait %>",
+    applyAccountOwner: "<%= current_product.apply_account_owner %>",
+    setOwnerManually: "<%= current_product.set_owner_manually %>",
     timezone: "<%= @product.timezone %>"
   };
   window.Score.account = {
