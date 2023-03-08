@@ -5,29 +5,29 @@ module FilterTree
     include ParamConversion
 
     BASE_PARAMS = %I(dateRange negate).freeze
-    INVALID_DATE_RANGE = 'Date range must be a JSON object'.freeze
+    INVALID_DATE_RANGE = "Date range must be a JSON object".freeze
 
     SCOPES = %w[user account].freeze
 
     FILTERS = {
-      account_member: 'FilterTree::AccountMemberFilter',
-      activation_rate: 'FilterTree::ActivationRateFilter',
-      and: 'FilterTree::LogicalOperator',
-      count: 'FilterTree::CountFilter',
-      engagement_score: 'FilterTree::EngagementScoreFilter',
-      event: 'FilterTree::EventFilter',
-      account_events: 'FilterTree::AccountEventFilter',
-      frequency: 'FilterTree::FrequencyFilter',
-      group_trait: 'FilterTree::GroupTraitFilter',
-      last_active: 'FilterTree::LastActiveFilter',
-      or: 'FilterTree::LogicalOperator',
+      account_member: "FilterTree::AccountMemberFilter",
+      activation_rate: "FilterTree::ActivationRateFilter",
+      and: "FilterTree::LogicalOperator",
+      count: "FilterTree::CountFilter",
+      engagement_score: "FilterTree::EngagementScoreFilter",
+      event: "FilterTree::EventFilter",
+      account_events: "FilterTree::AccountEventFilter",
+      frequency: "FilterTree::FrequencyFilter",
+      group_trait: "FilterTree::GroupTraitFilter",
+      last_active: "FilterTree::LastActiveFilter",
+      or: "FilterTree::LogicalOperator",
       # FIXME: trait is known as "property" for legacy reasons:
-      property: 'FilterTree::TraitFilter',
-      score: 'FilterTree::ScoreFilter',
-      score_trend: 'FilterTree::ScoreTrendFilter',
-      signed_up_at: 'FilterTree::SignedUpAtFilter',
-      trait: 'FilterTree::TraitFilter',
-      xor: 'FilterTree::LogicalOperator'
+      property: "FilterTree::TraitFilter",
+      score: "FilterTree::ScoreFilter",
+      score_trend: "FilterTree::ScoreTrendFilter",
+      signed_up_at: "FilterTree::SignedUpAtFilter",
+      trait: "FilterTree::TraitFilter",
+      xor: "FilterTree::LogicalOperator",
     }.freeze
 
     INTERNAL_FILTER_TYPES = %w[account_member].freeze
@@ -37,13 +37,13 @@ module FilterTree
     attr_reader :scope, :type, :date_range_input, :negate, :profile_id, :timezone
 
     validates :scope, inclusion: {
-      in: SCOPES,
-      message: "must be one of #{SCOPES.map(&:inspect).join(', ')}"
-    }
+              in: SCOPES,
+              message: "must be one of #{SCOPES.map(&:inspect).join(", ")}",
+            }
     validates :type, inclusion: {
-      in: FILTER_TYPES,
-      message: "must be one of #{FILTER_TYPES.map(&:inspect).join(', ')}"
-    }
+             in: FILTER_TYPES,
+             message: "must be one of #{FILTER_TYPES.map(&:inspect).join(", ")}",
+           }
     validate :date_range_is_valid, if: :date_range_input
 
     def initialize(**attrs)
@@ -53,7 +53,6 @@ module FilterTree
       @timezone = attrs[:timezone]
       @date_range_input = attrs[:dateRange]
       @negate = ActiveModel::Type::Boolean.new.cast(attrs[:negate]) || false
-
       @sql = nil
       @args = nil
     end
@@ -62,7 +61,7 @@ module FilterTree
       {
         type: type,
         negate: negate,
-        dateRange: date_range&.to_h
+        dateRange: date_range&.to_h,
       }.compact.with_indifferent_access
     end
 
@@ -76,7 +75,7 @@ module FilterTree
         profile_id: attrs[:profile_id],
         score_id: attrs[:profile_id],
         enable_profiling: attrs[:enable_profiling],
-        **attrs
+        **attrs,
       )
     end
 
@@ -86,7 +85,7 @@ module FilterTree
       @date_range ||= FilterTree::Period.from_type(
         timezone: timezone,
         profile_id: profile_id,
-        **date_range_input
+        **date_range_input,
       )
     end
 
@@ -107,7 +106,7 @@ module FilterTree
     end
 
     def to_sql
-      raise RuntimeError, 'deprecated! use #sql and #args'
+      raise RuntimeError, "deprecated! use #sql and #args"
     end
 
     def sql

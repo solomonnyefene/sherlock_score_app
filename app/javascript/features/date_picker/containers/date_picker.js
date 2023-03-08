@@ -12,15 +12,15 @@ const propTypes = {
   options: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired
+      label: PropTypes.string.isRequired,
     })
-  )
+  ),
 };
 
 const defaultProps = {
   options: ALL,
   onChange: noop,
-  disabled: false
+  disabled: false,
 };
 
 @observer
@@ -29,7 +29,7 @@ class DatePickerContainer extends Component {
   static defaultProps = defaultProps;
 
   render() {
-    const {options, period, onChange, disabled } = this.props;
+    const { options, period, onChange, disabled } = this.props;
     return (
       <DatePicker
         disabled={disabled}

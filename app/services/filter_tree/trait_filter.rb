@@ -24,7 +24,7 @@ module FilterTree
         ::Query::Traits.new(
           scope: scope,
           name: trait,
-          include: { value: true }.merge("#{scope}_id".to_sym => true)
+          include: { value: true }.merge("#{scope}_id".to_sym => true),
         )
 
       @args = query.args
@@ -33,7 +33,7 @@ module FilterTree
         "
         SELECT #{scope}_id
         FROM (#{query.sql}) trait_list
-        WHERE #{coerce('value')} #{comparison_sql || 'IS NOT NULL'}
+        WHERE #{coerce("value")} #{comparison_sql || "IS NOT NULL"}
       "
 
       if negate

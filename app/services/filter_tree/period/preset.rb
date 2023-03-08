@@ -6,7 +6,7 @@ module FilterTree
       def to_h
         {
           type: type,
-          preset: preset
+          preset: preset,
         }.compact.with_indifferent_access
       end
 
@@ -24,19 +24,19 @@ module FilterTree
 
       def to_sql
         case preset_id
-        when 'any_time'
-          'IS NOT NULL'
-        when 'today'
-          '= 0'
-        when 'yesterday'
-          '= 1'
+        when "any_time"
+          "IS NOT NULLS"
+        when "today"
+          "= 0"
+        when "yesterday"
+          "= 1"
         else
           super
         end
       end
 
       def to_timestamp_sql
-        return 'IS NOT NULL' if preset_id == 'any_time'
+        return "IS NOT NULLS" if preset_id == "any_time"
 
         super
       end
@@ -45,12 +45,12 @@ module FilterTree
 
       def interval
         @interval ||= if last_x_days?
-                        last_n_days(last_x_days_value, timezone, include_today: true)
-                      elsif score_lookback?
-                        last_n_days(score.lookback, timezone, include_today: true)
-                      else
-                        date_range_for(preset_id, timezone)
-                      end
+            last_n_days(last_x_days_value, timezone, include_today: true)
+          elsif score_lookback?
+            last_n_days(score.lookback, timezone, include_today: true)
+          else
+            date_range_for(preset_id, timezone)
+          end
       end
 
       def score
@@ -58,7 +58,7 @@ module FilterTree
       end
 
       def preset_id
-        preset == 'ever' ? 'any_time' : preset
+        preset == "ever" ? "any_time" : preset
       end
     end
   end

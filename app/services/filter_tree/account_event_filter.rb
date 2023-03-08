@@ -3,21 +3,21 @@ module FilterTree
     OCCURRENCES = %w(at_least at_most exactly).freeze
 
     OPERATORS = {
-      at_least: '>=',
-      at_most: '<=',
-      exactly: '='
+      at_least: ">=",
+      at_most: "<=",
+      exactly: "=",
     }.freeze
 
     attr_reader :event, :frequency_occurrence, :frequency_value
 
     validates :frequency_occurrence, inclusion: {
-      in: OCCURRENCES,
-      message: "must be one of #{OCCURRENCES.map(&:inspect).join(', ')}"
-    }, allow_nil: true
+                             in: OCCURRENCES,
+                             message: "must be one of #{OCCURRENCES.map(&:inspect).join(", ")}",
+                           }, allow_nil: true
     validates :frequency_value, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
     validates :event, presence: true
     validates :scope, inclusion: { in: %w(user account), message: 'must be "user" or account' }
-    
+
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
@@ -31,7 +31,7 @@ module FilterTree
       super.merge(
         event: event,
         frequencyOccurrence: frequency_occurrence,
-        frequencyValue: frequency_value
+        frequencyValue: frequency_value,
       ).compact.with_indifferent_access
     end
 
@@ -42,11 +42,11 @@ module FilterTree
     private
 
     def account_sql
-      if !frequency_occurrence || (frequency_occurrence == 'at_least' && frequency_value == 1)
+      if !frequency_occurrence || (frequency_occurrence == "at_least" && frequency_value == 1)
         !negate ? groups_that_did_event : groups_that_did_not_do_event
-      elsif frequency_occurrence == 'equals' && frequency_value == 0
+      elsif frequency_occurrence == "equals" && frequency_value == 0
         !negate ? groups_that_did_not_do_event : groups_that_did_event
-      elsif frequency_occurrence == 'at_most' && frequency_value == 0
+      elsif frequency_occurrence == "at_most" && frequency_value == 0
         !negate ? groups_that_did_not_do_event : groups_that_did_event
       else
         "
@@ -64,7 +64,7 @@ module FilterTree
               #{user_in_profile}
             GROUP BY group_id
           ) matching_groups ON groups.id = matching_groups.group_id
-          WHERE #{negate ? 'NOT' : ''} (
+          WHERE #{negate ? "NOT" : ""} (
             IFNULL(event_count, 0) #{frequency_sql}
           )
         "
@@ -72,13 +72,11 @@ module FilterTree
     end
 
     def user_sql
-      
-        %[
+      %[
           SELECT user_id 
           FROM user_groups
           WHERE group_id IN ( #{account_sql})
         ]
-      
     end
 
     def users_that_did_event
@@ -144,7 +142,7 @@ module FilterTree
         @args << frequency_value
         "#{operator} ?"
       else
-        '>= 1'
+        ">= 1"
       end
     end
 
@@ -158,12 +156,11 @@ module FilterTree
 
     def date_range_sql
       return if ever?
-
       "AND (#{today} - days_since_epoch) #{date_range.to_sql}"
     end
 
     def ever?
-      !date_range_input.present? || date_range_input[:preset] == 'ever'
+      !date_range_input.present? || date_range_input[:preset] == "ever"
     end
   end
 end

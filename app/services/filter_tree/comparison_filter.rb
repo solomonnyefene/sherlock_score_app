@@ -13,6 +13,7 @@ module FilterTree
       greater_than_or_equal_to
       less_than_or_equal_to
       in_range
+      on
     ).freeze
 
     MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
@@ -26,27 +27,40 @@ module FilterTree
       in_range
     ).freeze
 
+    POSSILBLY_DATETIME_TYPES = %w(
+      preset
+      after
+      before
+      between
+      exactly
+      on
+    ).freeze
+
     OPERATORS = {
-      equals: '=',
-      greater_than: '>',
-      less_than: '<',
-      greater_than_or_equal_to: '>=',
-      less_than_or_equal_to: '<='
+      equals: "=",
+      exactly: "=",
+      on: "=",
+      greater_than: ">",
+      after: ">",
+      less_than: "<",
+      before: "<",
+      greater_than_or_equal_to: ">=",
+      less_than_or_equal_to: "<=",
     }.freeze
 
     LIKE_VALUES = {
       contains: 'LOWER(CONCAT("%", ?, "%"))',
       starts_with: 'LOWER(CONCAT(?, "%"))',
       begins_with: 'LOWER(CONCAT(?, "%"))',
-      ends_with: 'LOWER(CONCAT("%", ?))'
+      ends_with: 'LOWER(CONCAT("%", ?))',
     }.freeze
 
     attr_reader :comparison_mode, :comparison_string, :min, :max
 
     validates :comparison_mode, inclusion: {
-      in: COMPARISON_MODES,
-      message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(', ')}"
-    }, allow_nil: true
+                                  in: COMPARISON_MODES,
+                                  message: "must be one of #{COMPARISON_MODES.map(&:inspect).join(", ")}",
+                                }, allow_nil: true
     validates :comparison_string, presence: true, if: :comparison_string_required?
     validates :min, numericality: { only_integer: true, less_than_or_equal_to: :max }, if: :ranged?
     validates :max, numericality: { only_integer: true, greater_than_or_equal_to: :min }, if: :ranged?
@@ -57,8 +71,8 @@ module FilterTree
       @ambit = attrs[:ambit]
       @comparison_mode = attrs[:comparisonMode]
       @comparison_string = attrs[:comparisonString]
-      @min =  attrs[:comparisonRangeMin]
-      @max =  attrs[:comparisonRangeMax]
+      @min = attrs[:comparisonRangeMin]
+      @max = attrs[:comparisonRangeMax]
     end
 
     def to_h
@@ -66,8 +80,16 @@ module FilterTree
         comparisonMode: comparison_mode,
         comparisonString: comparison_string,
         comparisonRangeMin: min,
-        comparisonRangeMax: max
+        comparisonRangeMax: max,
       ).compact.with_indifferent_access
+    end
+
+    def date_range_type
+      date_range_input&.dig(:type)
+    end
+
+    def date_range_value
+      date_range_input&.dig(:date)
     end
 
     protected
@@ -79,37 +101,48 @@ module FilterTree
         # no FLOAT type, only SIGNED and DECIMAL. This particular expression appears to give better
         # results when comparing FLOAT values
         "((#{expr})+0)"
+      elsif in_datetime_type
+        puts "USING DATE RANGE TYPE #{expr}"
+        "DATE(#{expr})"
       else
+        puts "USING LOWER"
         "LOWER(#{expr})"
       end
     end
 
     private
 
+    def in_datetime_type
+      POSSILBLY_DATETIME_TYPES.include?(date_range_type)
+    end
+
     def ranged?
-      comparison_mode == 'in_range'
+      comparison_mode == "in_range"
     end
 
     def comparison_string_required?
-      comparison_mode && !MODES_WITHOUT_COMPARISON_STRING.include?(comparison_mode)
+      comparison_mode && !MODES_WITHOUT_COMPARISON_STRING.include?(comparison_mode) && !in_datetime_type
     end
 
     def comparison_sql
-      return unless comparison_mode
-      mode = comparison_mode.to_sym
+      return unless comparison_mode || in_datetime_type
+      mode = in_datetime_type ? date_range_type.to_sym : comparison_mode.to_sym
       if OPERATORS.key?(mode)
-        @args << comparison_string
+        puts "THIS IS DATE RANGE VAL #{date_range_value}"
+        args_val = in_datetime_type ? date_range_value : comparison_string
+        puts "THIS IS DATE RANGE VAL #{args_val}"
+        @args << args_val
         "#{OPERATORS[mode]} #{placeholder}"
       elsif LIKE_VALUES.key?(mode)
         # FIXME: what if the comparison string contains a % character?
         @args << comparison_string
         "LIKE #{LIKE_VALUES[mode]}"
-      elsif comparison_mode == 'empty'
+      elsif comparison_mode == "empty"
         # FIXME: should an empty (not-null) string "" match too?
-        'IS NULL'
-      elsif comparison_mode == 'in_range'
-        new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f/100).round(5) : min
-        new_max = @ambit.to_s.end_with?("_percentage") ? (max.to_f / 100).round(5)  : max
+        "IS NULL"
+      elsif comparison_mode == "in_range"
+        new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f / 100).round(5) : min
+        new_max = @ambit.to_s.end_with?("_percentage") ? (max.to_f / 100).round(5) : max
         @args << new_min
         @args << new_max
         "BETWEEN #{placeholder} AND #{placeholder}"
@@ -117,7 +150,7 @@ module FilterTree
     end
 
     def placeholder
-      coerce('?')
+      coerce("?")
     end
 
     def input_values

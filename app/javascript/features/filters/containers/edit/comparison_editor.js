@@ -5,14 +5,14 @@ import { injectStores } from 'lib/stores';
 import find from 'lodash/find';
 import isNil from 'lodash/isNil';
 import ComparisonEditor from 'features/filters/components/edit/comparison_editor';
-import filteredComparisonModes from  './filter_comparison_modes'
+import filteredComparisonModes from './filter_comparison_modes';
 import {
   NUMERIC_MODES,
-  GROUPED_COMPARISON_MODES
+  GROUPED_COMPARISON_MODES,
 } from 'features/filters/constants/index';
 
 const stores = {
-  scoresStore: 'scoresStore'
+  scoresStore: 'scoresStore',
 };
 
 @injectStores(stores)
@@ -31,15 +31,15 @@ class ComparisonEditorContainer extends Component {
             key: PropTypes.string,
             label: PropTypes.string,
             comparisonString: PropTypes.bool,
-            comparisonRange: PropTypes.bool
+            comparisonRange: PropTypes.bool,
           })
-        )
+        ),
       })
-    )
+    ),
   };
 
   static defaultProps = {
-    options: GROUPED_COMPARISON_MODES
+    options: GROUPED_COMPARISON_MODES,
   };
 
   _bound(value, min, max) {
@@ -59,7 +59,7 @@ class ComparisonEditorContainer extends Component {
 
   _handleChangeComparisonMode = ({ value }) => {
     const { filter } = this.props;
-
+    console.log('THIS IS VALUE', value);
     filter.updateComparisonMode(value);
   };
 
@@ -85,23 +85,23 @@ class ComparisonEditorContainer extends Component {
 
     filter.update({ comparisonRangeMax });
   };
-  
+
   _handleChangeDateRange = (target) => {
     const { filter } = this.props;
-    filter.update({target});
+    console.log('THIS IS DATE RAGE ', target);
+    filter.update({ target });
+    // filter.updateComparisonMode(target?.type ?? 'any_value');
   };
-  
 
   render() {
     const { filter, options, dataType, getSuggestions } = this.props;
     const isNumeric = !!find(NUMERIC_MODES, { key: filter.comparisonMode });
-    const filteredOptions = filteredComparisonModes(options, dataType)
+    const filteredOptions = filteredComparisonModes(options, dataType);
 
-    
     return (
       <ComparisonEditor
         filter={filter}
-        dataType={ dataType}
+        dataType={dataType}
         property={filter.property}
         comparisonMode={filter.comparisonMode}
         comparisonModes={filteredOptions}

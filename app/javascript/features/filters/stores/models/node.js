@@ -5,7 +5,7 @@ import Event from './event';
 import Property from './property';
 import Score from './score';
 import Count from './count';
-import Frequency from './frequency'
+import Frequency from './frequency';
 import SignedUpAt from './signed_up_at';
 import LastActive from './last_active';
 import ActivationRate from './activation_rate';
@@ -22,7 +22,7 @@ const FILTER_TYPES = {
   count: Count,
   frequency: Frequency,
   account_events: Event,
-  activation_rate: ActivationRate
+  activation_rate: ActivationRate,
 };
 
 const VALID_NODE_TYPES = Object.keys(FILTER_TYPES).concat([AND, OR]);
@@ -116,7 +116,6 @@ class Node extends Model {
 
   // Uncomputed b/c inherited, see: https://github.com/mobxjs/mobx/issues/527
   getObject() {
-
     const js = this.isList ? {} : this.filter.toObject;
 
     js.type = this.type;
@@ -129,7 +128,7 @@ class Node extends Model {
   }
 
   @action
-  setType = type => {
+  setType = (type) => {
     const FilterModel = FILTER_TYPES[type];
 
     this.type = type;
@@ -140,7 +139,8 @@ class Node extends Model {
   };
 
   @action
-  updateFilter = attributes => {
+  updateFilter = (attributes) => {
+    console.log('UPDATING FILTER', attributes);
     if (attributes && this.filter) {
       this.filter.update(attributes);
     }
@@ -155,12 +155,12 @@ class Node extends Model {
   };
 
   @action
-  setParentNode = node => {
+  setParentNode = (node) => {
     this.parentNode = node;
   };
 
   @action
-  nestNode = list => {
+  nestNode = (list) => {
     const parent = this.parentNode;
 
     if (parent) {

@@ -14,19 +14,17 @@ module FilterTree
       %(
         SELECT id AS group_id
         FROM (#{query.sql}) group_list
-        WHERE (activation_rate * 100) #{comparison_sql || '> 0'}
+        WHERE (activation_rate * 100) #{comparison_sql || "> 0"}
       )
     end
 
     def user_sql
       query = ::Query::Users.new(**query_params)
-
       @args = query.args
-
       %(
         SELECT id AS user_id
         FROM (#{query.sql}) user_list
-        WHERE (activation_rate * 100) #{comparison_sql || '> 0'}
+        WHERE (activation_rate * 100) #{comparison_sql || "> 0"}
       )
     end
 
@@ -38,7 +36,7 @@ module FilterTree
         respect_blacklist: false,
         implicit_sort: false,
         activation_factory: ActivationFactory.new(score),
-        include: { id: true, activation_rate: true }
+        include: { id: true, activation_rate: true },
       }
     end
 

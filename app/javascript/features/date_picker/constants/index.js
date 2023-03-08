@@ -1,9 +1,7 @@
 import moment from 'moment';
 
 const now = moment().format('YYYY-MM-DD');
-const yesterday = moment()
-  .subtract(1, 'day')
-  .format('YYYY-MM-DD');
+const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
 
 // Rolling Period Definitions
 export const LAST = {
@@ -16,7 +14,9 @@ export const LAST = {
   unit: 'day',
   units: 'days',
   suffix: '',
-  definition: 'dynamic'
+  definition: 'dynamic',
+  comparisonString: false,
+  comparisonRange: true,
 };
 export const TODAY = {
   key: 'today',
@@ -28,7 +28,7 @@ export const TODAY = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const YESTERDAY = {
   key: 'yesterday',
@@ -40,7 +40,7 @@ export const YESTERDAY = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const THIS_MONTH_TO_DATE = {
   key: 'this_month_to_date',
@@ -52,7 +52,7 @@ export const THIS_MONTH_TO_DATE = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const MORE_THAN = {
   key: 'more_than',
@@ -64,7 +64,7 @@ export const MORE_THAN = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const LESS_THAN = {
   key: 'less_than',
@@ -76,7 +76,7 @@ export const LESS_THAN = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const RANGE = {
   key: 'range',
@@ -88,7 +88,7 @@ export const RANGE = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const SCORE_LOOKBACK = {
   key: 'score_lookback',
@@ -100,7 +100,7 @@ export const SCORE_LOOKBACK = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 export const EXACTLY = {
   key: 'exactly',
@@ -112,7 +112,7 @@ export const EXACTLY = {
   unit: 'day',
   units: 'days',
   suffix: 'ago',
-  definition: 'dynamic'
+  definition: 'dynamic',
 };
 
 // Static Period Definitions
@@ -126,7 +126,7 @@ export const AFTER = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'static'
+  definition: 'static',
 };
 export const ON = {
   key: 'on',
@@ -138,7 +138,7 @@ export const ON = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'static'
+  definition: 'static',
 };
 export const BETWEEN = {
   key: 'between',
@@ -150,7 +150,7 @@ export const BETWEEN = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'static'
+  definition: 'static',
 };
 export const EVER = {
   key: 'ever',
@@ -162,7 +162,7 @@ export const EVER = {
   unit: '',
   units: '',
   suffix: '',
-  definition: 'static'
+  definition: 'static',
 };
 
 // Definitions for use as options in Period Pickers throughout the app.
@@ -175,7 +175,7 @@ export const DYNAMIC = [
   MORE_THAN,
   LESS_THAN,
   RANGE,
-  SCORE_LOOKBACK
+  SCORE_LOOKBACK,
 ];
 export const FIXED = [AFTER, ON, BETWEEN, EVER];
 export const ALL = [...DYNAMIC, ...FIXED];

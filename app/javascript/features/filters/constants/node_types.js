@@ -11,7 +11,6 @@ export const NODE_TYPES = [
     key: 'account_events',
     label: 'Account events',
   },
- 
   {
     key: 'group_trait',
     label: 'Account traits',
