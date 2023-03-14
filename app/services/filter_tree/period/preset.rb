@@ -25,7 +25,7 @@ module FilterTree
       def to_sql
         case preset_id
         when "any_time"
-          "IS NOT NULLS"
+          "IS NOT NULL"
         when "today"
           "= 0"
         when "yesterday"
@@ -36,7 +36,7 @@ module FilterTree
       end
 
       def to_timestamp_sql
-        return "IS NOT NULLS" if preset_id == "any_time"
+        return "IS NOT NULL" if preset_id == "any_time"
 
         super
       end

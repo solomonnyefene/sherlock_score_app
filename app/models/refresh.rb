@@ -10,6 +10,7 @@
 #  updated_at :datetime         not null
 #
 class Refresh < ApplicationRecord
+  after_create :invalidate_previous
   ENQUEUED = "enqueued"
   RUNNING = "running"
   COMPLETED = "completed"
@@ -24,5 +25,9 @@ class Refresh < ApplicationRecord
 
   def product_name
     self.product.product_name
+  end
+
+  def invalidate_previous
+    Refresh.where.not(id: self.id).where(score: self.score.id, status: [:enqueued, :running]).update_all(status: :failed)
   end
 end
