@@ -18,6 +18,7 @@ class Refresh < ApplicationRecord
   belongs_to :score
   delegate :product, to: :score
   delegate :last_successful, to: :score
+  default_scope { order(created_at: :desc) }
 
   def duration
     self.updated_at - self.created_at
