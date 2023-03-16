@@ -1,5 +1,6 @@
 module FilterTree
   class ComparisonFilter < FilterTree::Filter
+    include DateRangeHelpers
     COMPARISON_MODES = %w(
       any_value
       empty
@@ -13,7 +14,6 @@ module FilterTree
       greater_than_or_equal_to
       less_than_or_equal_to
       in_range
-      on
     ).freeze
 
     MODES_WITHOUT_COMPARISON_STRING = %w(any_value empty in_range).freeze
@@ -128,9 +128,9 @@ module FilterTree
       return unless comparison_mode || in_datetime_type
       mode = in_datetime_type ? date_range_type.to_sym : comparison_mode.to_sym
       if OPERATORS.key?(mode)
-        puts "THIS IS DATE RANGE VAL #{date_range_value}"
+        
         args_val = in_datetime_type ? date_range_value : comparison_string
-        puts "THIS IS DATE RANGE VAL #{args_val}"
+        
         @args << args_val
         "#{OPERATORS[mode]} #{placeholder}"
       elsif LIKE_VALUES.key?(mode)
@@ -140,6 +140,8 @@ module FilterTree
       elsif comparison_mode == "empty"
         # FIXME: should an empty (not-null) string "" match too?
         "IS NULL"
+      elsif in_datetime_type 
+        FilterTree::Period.from_type(**date_range_input).to_timestamp_sql
       elsif comparison_mode == "in_range"
         new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f / 100).round(5) : min
         new_max = @ambit.to_s.end_with?("_percentage") ? (max.to_f / 100).round(5) : max
