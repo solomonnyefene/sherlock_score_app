@@ -103,7 +103,7 @@ module FilterTree
         "((#{expr})+0)"
       elsif in_datetime_type
         puts "USING DATE RANGE TYPE #{expr}"
-        "UNIX_TIMESTAMP(DATE(#{expr}))"
+        "(UNIX_TIMESTAMP(DATE(#{(expr)})) * 1000)"
       else
         puts "USING LOWER"
         "LOWER(#{expr})"
