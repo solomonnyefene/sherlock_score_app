@@ -103,7 +103,7 @@ module FilterTree
         "((#{expr})+0)"
       elsif in_datetime_type
         puts "USING DATE RANGE TYPE #{expr}"
-        "DATE(#{expr})"
+        "UNIX_TIMESTAMP(DATE(#{expr}))"
       else
         puts "USING LOWER"
         "LOWER(#{expr})"
@@ -128,9 +128,8 @@ module FilterTree
       return unless comparison_mode || in_datetime_type
       mode = in_datetime_type ? date_range_type.to_sym : comparison_mode.to_sym
       if OPERATORS.key?(mode)
-        
         args_val = in_datetime_type ? date_range_value : comparison_string
-        
+
         @args << args_val
         "#{OPERATORS[mode]} #{placeholder}"
       elsif LIKE_VALUES.key?(mode)
@@ -140,7 +139,7 @@ module FilterTree
       elsif comparison_mode == "empty"
         # FIXME: should an empty (not-null) string "" match too?
         "IS NULL"
-      elsif in_datetime_type 
+      elsif in_datetime_type
         FilterTree::Period.from_type(**date_range_input).to_timestamp_sql
       elsif comparison_mode == "in_range"
         new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f / 100).round(5) : min
