@@ -130,6 +130,8 @@ module App
           profile_only: false,
           respect_blacklist: false,
           user_id: user_id,
+          set_owner_manually: @score.product.set_owner_manually,
+          apply_account_owner: @score.product.apply_account_owner,
           include: {
             activation_rate: true,
             activation_steps: true,
@@ -148,6 +150,7 @@ module App
             scoring_profile_events: true,
             segments: true,
             tracking_id: true,
+            owner_id: true,
             deleted_at: true,
             raw_score: true,
           }

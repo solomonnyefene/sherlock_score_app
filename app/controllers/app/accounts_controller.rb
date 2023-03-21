@@ -49,6 +49,8 @@ module App
             profile_id: @score.id,
             profile_only: false,
             respect_group_blacklist: false,
+            set_owner_manually: @score.product.set_owner_manually,
+            apply_account_owner: @score.product.apply_account_owner,
             include: {
               activation_rate: true,
               activation_steps: true,

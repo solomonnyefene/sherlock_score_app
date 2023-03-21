@@ -19,7 +19,7 @@
   },
   last_seen: @account[:last_seen],
   name: @account[:name],
-  owner_name: @account[:owner_name],
+  owner_name: @account[:owner_id].present? ? @score.product.account.users.find_by_id(@account[:owner_id])&.name : @account[:owner_name],
   owner_name_trait: owner_name_trait,
   overall_scored_events: @account[:overall_scored_events].to_i,
   raw_score: @account[:raw_score].to_i,

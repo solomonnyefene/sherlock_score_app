@@ -147,6 +147,8 @@ module Query
         # These trait values are returned with columns names formatted
         # as 'user_trait_{trait_name}'.
         trait_names: nil,
+        set_owner_manually: false, 
+        apply_account_owner: false,
 
         # Fields to include in the output
         include: {
@@ -309,6 +311,7 @@ module Query
             AND profile_users.profile_id = ?
         )
       end
+     
 
       if !requires_user_calculations? && (options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS))
         @args << @options[:profile_id]
@@ -347,7 +350,7 @@ module Query
       end
 
       if @options[:group_id] ||
-          include?(:group_id, :group_tracking_id, :group_url, :owner_email, :owner_name) ||
+          include?(:group_id, :group_tracking_id,:group_owner_id, :group_url, :owner_email, :owner_name) ||
           (include?(:group_name, :display_name_with_group) && @options[:name_trait_scope] == :group)
         joins << 'LEFT JOIN user_groups ON user_groups.user_id = users.id'
       end
@@ -368,7 +371,7 @@ module Query
         end
       end
 
-      if include?(:group_tracking_id)
+      if include?(:group_tracking_id) || include?(:group_owner_id) || include?(:owner_id) || @options[:set_owner_manually]
         joins << 'LEFT JOIN `groups` ON user_groups.group_id = `groups`.id'
       end
 
@@ -797,6 +800,9 @@ module Query
     def group_tracking_id
       'groups.tracking_id group_tracking_id'
     end
+    def owner_id
+      'groups.id group_owner_id'
+    end
 
     def id
       'users.id'
@@ -858,7 +864,8 @@ module Query
     end
 
     def owner_name
-      "COALESCE(owner_name_trait.value, account_owner_name.value, 'No Owner') AS owner_name"
+      # @options[:set_owner_manually] ? "COALESCE(groups.owner_id, 'Manual Owner') AS owner_id" :  "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
+      @options[:set_owner_manually] ?  "COALESCE(#{@options[:apply_account_owner] ? "groups" : "users"}.owner_id, 'Manual Owner') AS owner_id" : "COALESCE(owner_name_trait.value, account_owner_name.value, 'No Owner') AS owner_name"
     end
 
     def owner_name_trait

@@ -37,7 +37,7 @@ module Query
     end
 
     def update_owner_id(scope:, id: , owner_id:)
-      @connection.query("UPDATE  INTO #{scope}s SET owner_id = ? where id =  ? ", owner_id, id)
+      @connection.query("UPDATE  #{scope}s SET owner_id = ? where id =  ? ", owner_id, id)
     end
 
     def has_data?

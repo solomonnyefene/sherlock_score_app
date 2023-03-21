@@ -115,7 +115,7 @@ module Query
         # is false, groups outside the profile are included but have NULL scores
         profile_only: false,
         set_owner_manually: false, 
-        apply_account_owner: false,
+        apply_account_owner: false,        
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
         # Whether to omit blacklisted users/groups
@@ -275,6 +275,7 @@ module Query
     def select
       select = []
       select << 'groups.id' if include?(:id)
+      select << 'groups.owner_id' if include?(:id)
       select << 'groups.tracking_id' if include?(:tracking_id)
 
       select << "#{name_field} AS name" if include?(:name)
@@ -1026,7 +1027,7 @@ module Query
     end
 
     def owner_name
-      "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
+      @options[:set_owner_manually] ? "COALESCE(groups.owner_id, 'Manual Owner') AS owner_id" :  "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
     end
 
     def owner_name_trait
