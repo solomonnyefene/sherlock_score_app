@@ -114,6 +114,8 @@ module Query
         # profile if it has at least one non-blacklisted user that's part of the profile. If this
         # is false, groups outside the profile are included but have NULL scores
         profile_only: false,
+        set_owner_manually: false, 
+        apply_account_owner: false,
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
         # Whether to omit blacklisted users/groups

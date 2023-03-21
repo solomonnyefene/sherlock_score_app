@@ -6,11 +6,13 @@ CREATE TABLE `config` (
 CREATE TABLE `users` (
   id INT NOT NULL PRIMARY KEY,
   tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
+  owner_id VARCHAR(250)
 ) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `groups` (
   id INT NOT NULL PRIMARY KEY,
   tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
+  owner_id VARCHAR(250)
 ) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `events` (

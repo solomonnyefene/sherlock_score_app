@@ -218,6 +218,12 @@ module App
       UserDeletionWorker.new.perform( current_product.id, user_id)
     end
 
+    def set_owner
+      @score.product.query do |query|
+        query.misc.update_owner_id(scope: "user", id: params[:id] , owner_id: params[:owner_id] )
+      end
+    end
+
     def stats
       authorize! :read, @score
 

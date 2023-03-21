@@ -36,6 +36,10 @@ module Query
       end
     end
 
+    def update_owner_id(scope:, id: , owner_id:)
+      @connection.query("UPDATE  INTO #{scope}s SET owner_id = ? where id =  ? ", owner_id, id)
+    end
+
     def has_data?
       # note: there can't be traits/events/counts without there first being users/groups
       @connection.query(%(

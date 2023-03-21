@@ -189,6 +189,12 @@ module App
                           .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
         end
     end
+
+    def set_owner
+      @score.product.query do |query|
+        query.misc.update_owner_id(scope: "group", id: params[:id] , owner_id: params[:owner_id] )
+      end
+    end
     private
 
     def owner_name_trait
@@ -227,6 +233,7 @@ module App
         :segmentation_limit,
         :segmentation_trait_id,
         :segmentation_trait_value_id,
+        :owner_id,
         column: [],
         traits: []
       )
@@ -239,7 +246,7 @@ module App
 
     def query_params
       params
-        .permit(:by, :limit, :offset, :order)
+        .permit(:by, :limit, :offset, :order, :owner_id)
         .to_h
         .symbolize_keys
     end

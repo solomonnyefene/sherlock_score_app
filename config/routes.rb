@@ -159,9 +159,11 @@ Rails.application.routes.draw do
 
       get "/activity/:id/adoption", to: "activity#adoption"
       get "/accounts-stats", to: "accounts#stats"
+      post "/accounts/set_owner/:id", to: "accounts#set_owner"
       get "/accounts-segments", to: "accounts#segments"
       post "/reorder-segments", to: "segments#reorder_segments"
       get "/users-stats", to: "users#stats"
+      post  "/users/set_owner/:id", to: "users#set_owner"
       get "/users-segments", to: "users#segments"
       get "/traits/:trait(/:query)",
           constraints: { query: %r{[^/]+}, trait: %r{[^\/]+} },
