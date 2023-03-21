@@ -10,7 +10,6 @@ module FilterTree
 
     def self.from_type(**attrs)
       klass = TYPES[attrs[:type]&.to_sym] || FilterTree::Period::Base
-
       klass.new(attrs)
     end
   end

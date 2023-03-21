@@ -127,7 +127,7 @@ module FilterTree
     def comparison_sql
       return unless comparison_mode || in_datetime_type
       mode = in_datetime_type ? date_range_type.to_sym : comparison_mode.to_sym
-      if OPERATORS.key?(mode)
+      if OPERATORS.key?(mode) && !in_datetime_type
         args_val = in_datetime_type ? date_range_value : comparison_string
 
         @args << args_val
