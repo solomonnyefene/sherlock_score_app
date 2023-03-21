@@ -208,7 +208,7 @@ Rails.application.routes.draw do
     resources :subscription_items
     resources :subscriptions, except: %i[new create]
     resources :targets
-    resources :refreshes
+    resources :refreshes,  except: %i[edit new destroy]
     resources :users, except: %i[new create] do
       member { get "impersonate" }
     end

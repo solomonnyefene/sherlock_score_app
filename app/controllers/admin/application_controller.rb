@@ -29,5 +29,20 @@ module Admin
 
       Sentry.set_extras(params: params.to_unsafe_h, url: request.url)
     end
+
+    def scoped_resource
+      resources = resource_class.all
+      if request.env['PATH_INFO'] == '/admin/refreshes'
+        filter = params[:filter]
+        if filter ==  nil
+          resources
+        else
+          resources =  resources.where(status: filter)
+        end
+      else
+        resources 
+      end
+
+    end
   end
 end
