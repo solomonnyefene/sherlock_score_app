@@ -7,6 +7,8 @@ import isNil from 'lodash/isNil';
 import filter from 'lodash/filter';
 import replace from 'lodash/replace';
 import startsWith from 'lodash/startsWith';
+import { v4 as uuid } from 'uuid';
+import ReactTooltip from 'react-tooltip';
 
 import { date } from 'util/format';
 import { track } from 'util/track';
@@ -158,7 +160,18 @@ class AccountsTableContainer extends React.Component {
         accessor: (row) => row[row_id],
         render: ({ row }) => {
           const data = row && row[row_id];
-          return data ? (name === 'created_at' ? date(data, 'L') : data) : null;
+          return <span>
+                   <span data-tip data-for={`tooltip-${row_id}`} >
+                    {data ? (name === 'created_at' ? date(data, 'L') : data) : null}
+                  </span>
+                  <ReactTooltip
+                    id={`tooltip-${row_id}`}
+                    place="left"
+                    effect="solid"
+                    data-event-off="mouseleave">
+                      <span>{name === "created_at" ? date(data, 'L') : data}</span>
+                  </ReactTooltip>
+            </span>;
         },
       };
     });

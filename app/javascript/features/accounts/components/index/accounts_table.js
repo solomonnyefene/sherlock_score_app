@@ -2,6 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
 import { noop } from 'lodash';
+import { v4 as uuid } from 'uuid';
+import ReactTooltip from 'react-tooltip';
+
 
 import Table from 'components/new_table';
 import { round, numeric, lastActive, tenure, percentage } from 'util/format';
@@ -213,9 +216,6 @@ class AccountsTable extends React.Component {
     } = this.props;
 
     const columns = [...this.getColumns(), ...customTraits];
-
-    
-
     return (
       !isLoading && (
         <div>
@@ -240,10 +240,10 @@ class AccountsTable extends React.Component {
             pages={totalPages}
             pageSize={Math.min(perPage, total)}
             total={total}
+            allowOverflow={true}
             onPageChange={this.onPageChange}
             onChangeColumnSelection={onChangeColumnSelection}
             columnSelectionHeader="Account traits"
-            selectColumns={true}
             exportTable={exportTable}
           />
         </div>

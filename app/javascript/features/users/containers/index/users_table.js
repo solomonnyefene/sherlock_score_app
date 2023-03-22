@@ -13,6 +13,9 @@ import { injectStores } from 'lib/stores';
 import lookup from 'decorators/simple_lookup_with_pagination';
 import UsersTable from 'features/users/components/index/users_table';
 import { Normal } from 'components/new_table/cells';
+import { v4 as uuid } from 'uuid';
+import ReactTooltip from 'react-tooltip';
+
 
 const primaryColumns = [
   'display_name',
@@ -164,6 +167,22 @@ class UsersTableContainer extends React.Component {
           ) : (
             <Normal cellData={data} />
           );
+        },
+
+        render: ({ row }) => {
+          const data =  row[row_id];
+          return <span>
+                    <span data-tip data-for={`tooltip-${row_id}`} >
+                      {data? (name === 'created_at' ? date(data, 'L') : <Normal cellData={data} />) : '-'}
+                    </span>
+                  <ReactTooltip
+                    id={`tooltip-${row_id}`}
+                    place="left"
+                    effect="solid"
+                    data-event-off="mouseleave">
+                      <span>{name === "created_at" ? date(data, 'L') : data}</span>
+                  </ReactTooltip>
+            </span>;
         },
       };
     });
