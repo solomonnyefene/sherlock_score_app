@@ -5,14 +5,14 @@ CREATE TABLE `config` (
 
 CREATE TABLE `users` (
   id INT NOT NULL PRIMARY KEY,
-  tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
-  owner_id VARCHAR(250)
+  tracking_id VARCHAR(250) NOT NULL UNIQUE KEY,
+   owner_id VARCHAR(250)
 ) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `groups` (
   id INT NOT NULL PRIMARY KEY,
-  tracking_id VARCHAR(250) NOT NULL UNIQUE KEY
-  owner_id VARCHAR(250)
+  tracking_id VARCHAR(250) NOT NULL UNIQUE KEY,
+   owner_id VARCHAR(250)
 ) CHARSET utf8mb4 COLLATE utf8mb4_bin;
 
 CREATE TABLE `events` (
@@ -54,9 +54,9 @@ CREATE TABLE `group_trait_values` (
 );
 
 CREATE TABLE `user_event_counts_all_time` (
-  user_id  INT NOT NULL,
+  user_id INT NOT NULL,
   event_id INT NOT NULL,
-  count    INT NOT NULL,
+  count INT NOT NULL,
   PRIMARY KEY (user_id, event_id),
   INDEX (event_id)
 );
@@ -102,37 +102,33 @@ CREATE TABLE `profile_users` (
 );
 
 CREATE TABLE `user_groups` (
-  user_id   INT NOT NULL,
-  group_id  INT NOT NULL,
+  user_id INT NOT NULL,
+  group_id INT NOT NULL,
   PRIMARY KEY (user_id, group_id),
   INDEX (group_id, user_id)
 );
 
-CREATE TABLE `user_blacklist` (
-  user_id INT NOT NULL PRIMARY KEY
-);
+CREATE TABLE `user_blacklist` (user_id INT NOT NULL PRIMARY KEY);
 
-CREATE TABLE `group_blacklist` (
-  group_id INT NOT NULL PRIMARY KEY
-);
+CREATE TABLE `group_blacklist` (group_id INT NOT NULL PRIMARY KEY);
 
 CREATE TABLE `segment_current_users` (
   segment_id INT NOT NULL,
-  user_id    INT NOT NULL,
+  user_id INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, segment_id, user_id)
 );
 
 CREATE TABLE `segment_current_groups` (
   segment_id INT NOT NULL,
-  group_id   INT NOT NULL,
+  group_id INT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, segment_id, group_id)
 );
 
 CREATE TABLE `event_weights` (
   event_id INT NOT NULL,
-  weight   FLOAT NOT NULL,
+  weight FLOAT NOT NULL,
   profile_id INT NOT NULL,
   PRIMARY KEY (profile_id, event_id),
   INDEX (event_id)
@@ -196,13 +192,13 @@ CREATE TABLE `group_calculations_over_time` (
 );
 
 CREATE TABLE `alert_current_subjects` (
-  alert_id   INT NOT NULL,
+  alert_id INT NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, subject_id)
 );
 
 CREATE TABLE `alert_previous_subjects` (
-  alert_id   INT NOT NULL,
+  alert_id INT NOT NULL,
   subject_id INT NOT NULL,
   PRIMARY KEY (alert_id, subject_id)
 );
@@ -216,10 +212,9 @@ CREATE TABLE `alert_history` (
   PRIMARY KEY (alert_id, start_timestamp, event, subject_id)
 );
 
-
 CREATE TABLE `user_deletions` (
   user_id INT NOT NULL,
-  tracking_id VARCHAR(250) NOT NULL  PRIMARY KEY,
+  tracking_id VARCHAR(250) NOT NULL PRIMARY KEY,
   created_at INT NOT NULL
 );
 
@@ -229,24 +224,41 @@ CREATE TABLE `target_executions` (
   `refreshed_at` bigint(20) NOT NULL,
   `alert_id` int(11) NOT NULL,
   `target_id` int(11) NOT NULL,
-  `status` enum('action_required','scheduled','succeeded','failed','deleted') NOT NULL,
+  `status` enum(
+    'action_required',
+    'scheduled',
+    'succeeded',
+    'failed',
+    'deleted'
+  ) NOT NULL,
   `attempts` int(11) NOT NULL DEFAULT '0',
   `detail` json DEFAULT NULL,
   `requests` json DEFAULT NULL,
   `responses` json DEFAULT NULL,
-  `scope` enum('user','group') NOT NULL,
+  `scope` enum('user', 'group') NOT NULL,
   `parent_subject_id` int(11) DEFAULT NULL,
   `subject_id` int(11) NOT NULL,
-  PRIMARY KEY (`refreshed_at`,`alert_id`,`target_id`,`subject_id`)
+  PRIMARY KEY (
+    `refreshed_at`,
+    `alert_id`,
+    `target_id`,
+    `subject_id`
+  )
 );
 
 CREATE TABLE `insights` (
   `triggered_at` bigint(20) NOT NULL,
   `alert_id` int(11) NOT NULL,
   `connection` VARCHAR(250) NOT NULL,
-  `status` enum('failed','succeeded') NOT NULL,
-  `scope` enum('user','group') NOT NULL,
+  `status` enum('failed', 'succeeded') NOT NULL,
+  `scope` enum('user', 'group') NOT NULL,
   `parent_subject_id` int(11) DEFAULT NULL,
   `subject_id` int(11) NOT NULL,
-  PRIMARY KEY (`triggered_at`,`alert_id`,`connection`,`subject_id`, `scope`)
-) ;
+  PRIMARY KEY (
+    `triggered_at`,
+    `alert_id`,
+    `connection`,
+    `subject_id`,
+    `scope`
+  )
+);
