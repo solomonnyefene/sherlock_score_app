@@ -1,9 +1,4 @@
 {
-  owner_id:  @account[:owner_id]
-  owner_name: @account[:owner_id].present? ? @score.product.account.users.find_by_id(@account[:owner_id])&.name : @account[:owner_name],
-  owner_name_trait: owner_name_trait,
-}
-{
   owner_id:  @user[:owner_id]
   owner_name: @user[:owner_id].present? ? @score.product.account.users.find_by_id(@user[:owner_id])&.name : @user[:owner_name],
   owner_name_trait: owner_name_trait,
