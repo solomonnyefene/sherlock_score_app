@@ -7,12 +7,12 @@ import styles from './sherlock_settings_owner.module.scss'
 const defaults = {
     user: {
         label: 'No owner trait',
-        key:'no_owner_traiter',
+        key:'no_owner_trait',
         scope: 'user'
     },
     group: {
         label: 'No owner trait',
-        key:'no_owner_traiter',
+        key:'no_owner_trait',
         scope: 'group'
     }
 }
@@ -32,21 +32,25 @@ const SherolockSettingsOwnerAutomatic = ({
     return (
         <>
           <span style={{position:'absolute', left:'-30px'}}>
-            <Radio 
-                name={name} 
-                value="automatic" 
-                onChange={onChange}  
-                currentValue={active} 
-                />
+            <span style={{position:'relative', top: '11px'}}>
+                <Radio 
+                    name={name} 
+                    value="automatic" 
+                    onChange={onChange}  
+                    currentValue={active} 
+                    />
+                </span>
            </span>
          <div style={{position:'relative', display:'inline-block', width:'10px'}}>
          <div onClick={()=>onChange('automatic')} 
            style={{border: active === "automatic" && '1px solid #f2e335'}}
            className={styles.container}>
             <h2 className='font-semibold'>AUTOMATICALLY</h2>
-                <Subheading>
-                 Set Sherlock Owners automatically by selecting a user and account trait you want Sherlock to use.
+               <div style={{position:'relative', top:'-12px', width: '100%'}}>
+                 <Subheading fontSize="16px">
+                  Automatically set ownership to any teammates you have in Sherlock."
                 </Subheading>
+               </div>
             {
                 active === 'automatic' && 
             <div className="bg-white  mt-5 flex flex-col items-center justify-center ">                

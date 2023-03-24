@@ -4,6 +4,7 @@ import Icon from './core/icon';
 import Message from '../features/score/components/loading_bar';
 import React from 'react';
 import Select from 'react-select';
+import { Link } from 'react-router-dom';
 import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
 import { useQuery, useMutation } from 'react-query';
@@ -114,10 +115,15 @@ export const SherlockSettingsOwner = ({
         <h1 className="font-bold my-4 text-xl text-gray-900">
           Set Owners in Sherlock
         </h1>
-        <p className='mb-10'>
-          You can set Account and User onwers Manually or Automatically
-           based on a trait you are sending Sherlock
-        </p>
+        <div style={{width: '700px', margin: 'auto', textAlign:'center', lineHeight:1.5, marginBottom:'20px'}}>
+           Decide how you want Owners to be set in Sherlock.
+            MANUALLY will allow you to set each Account or User
+             Owner manually via a dropdown in Sherlock. 
+            AUTOMATICALLY will allow you to select a trait that
+             will be used to automatically set Owners. 
+             <br />
+             <Link to="test.com"><u>Learn more about setting Owners here.</u></Link>
+        </div>
       
         <div className={styles.options_wrap}>
           {

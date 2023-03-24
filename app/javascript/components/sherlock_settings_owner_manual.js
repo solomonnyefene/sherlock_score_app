@@ -12,31 +12,35 @@ const SherolockSettingsOwnerManual = ({
     return (
      <>
         <span style={{position:'absolute', left:'-30px'}}>
+          <span style={{position:'relative', top: '11px'}}>
             <Radio
-            name="manual" 
-            value="manual"
-            onChange={onChange} 
-            currentValue={active} 
-            />
+               name="manual" 
+               value="manual"
+               onChange={onChange} 
+               currentValue={active} 
+               />
+          </span>
          </span>
 
          <div onClick={()=>onChange('manual')}  
              style={{border: active === "manual" && '1px solid #f2e335'}}
             className={styles.container}>
-            <h2  className='font-semibold'>MANUALLY</h2>
-            <Subheading>
-               Set Owners Manually based on teammates you have in Sherlock.
-            </Subheading>
+            <h2 style={{margin: '0'}} className='font-semibold'>MANUALLY</h2>
+             <span style={{position: 'absolute', top: '12px'}}>
+               <Subheading fontSize="16px">
+                  Manually set ownership to any teammates you have in Sherlock.
+               </Subheading>
+             </span>
 
             {
                active === 'manual' && 
-               <div style={{margin: '50px 0px 25px 0px'}}>
+               <div style={{margin: '50px 0px 25px 0px', textAlign:'center'}}>
                   <input type="checkbox"
                     checked={checked} 
                     value={checked}
                     onChange={onCheck}
                     readOnly />&nbsp;
-                  <span>Apply any Account Owners to Users belonging to this Account</span>
+                  <span>Apply Account Owners to Users belonging to this Account</span>
                   <br />
                </div>
             }
