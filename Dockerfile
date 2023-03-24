@@ -1,24 +1,27 @@
-FROM ruby:2.6.5-alpine3.11
+# syntax=docker/dockerfile:1
 
-RUN apk add -U --no-cache \
-    bash \
-    build-base \
-    git \
-    ruby-dev libxml2-dev libxslt-dev mysql-dev \
-    tzdata \
-    npm yarn \
-    vim
+FROM ruby:2.7.6
 
-ENV APP_HOME /myapp
-WORKDIR $APP_HOME
+RUN curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg -o /root/yarn-pubkey.gpg && apt-key add /root/yarn-pubkey.gpg
+RUN echo "deb https://dl.yarnpkg.com/debian/ stable main" > /etc/apt/sources.list.d/yarn.list
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs yarn jq
 
-ADD Gemfile $APP_HOME/
-RUN gem install bundler
-RUN bundle install --jobs 4 --path vendor/bundle
 
-ADD yarn.lock $APP_HOME/
-ADD package.json $APP_HOME/
-ADD .npmrc $APP_HOME/
-RUN yarn --pure-lockfile
+RUN gem install bundler:2.3.5
+RUN mkdir /app
 
-COPY . $APP_HOME
+WORKDIR /app
+COPY Gemfile* /app
+RUN bundle install
+COPY . /app
+RUN mkdir /app/log
+RUN yarn install
+
+EXPOSE 3000
+
+# We need to pass --build-arg environment=staging or --build-arg environment=production parameter to our docker build command
+ARG environment
+ENV env_name $environment
+
+CMD ["/bin/sh", "-c", "./run.sh"]
+
