@@ -128,7 +128,12 @@ class UserDetails extends Component {
                 subtitle={nameTrait.value ? mailLink : ''}
                 connectedUrls={connected_urls}
               />
-              <Owner name={ownerName} />
+              <Owner
+                name={ownerName}
+                scoreId={scoreId} 
+                scope="users"
+                targetId={this.props.id}
+               />
               <Activation
                 scope="user"
                 activationRate={activation_rate}

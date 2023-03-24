@@ -139,7 +139,12 @@ class AccountDetails extends Component {
                 size={75}
                 title={displayName}
               />
-              <Owner name={ownerName} />
+              <Owner 
+                name={ownerName}
+                scoreId={scoreId} 
+                scope="accounts"
+                targetId={this.props.id}
+               />
               <Activation
                 activationRate={activation_rate}
                 activationSteps={activation_steps}
