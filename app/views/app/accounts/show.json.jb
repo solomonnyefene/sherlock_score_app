@@ -1,22 +1,9 @@
 {
   activation_rate: @account[:activation_rate].to_f,
-  activation_steps: @activation_steps,
   active_users: @account[:active_users],
-  adoption: {
-    changed: @adoption_changed,
-    lookback: lookback,
-    previous: @last_adoption_rate,
-    rate: @adoption_rate
-  },
   display_name: @account[:display_name],
   excluded: @account[:blacklisted],
   first_seen: @account[:first_seen],
-  frequency: {
-    changed: @frequency_change["changed"]&.round(),
-    count: @frequency_change["days_active"],
-    lookback: lookback,
-    previous: @frequency_change["previous_days_active"]
-  },
   last_seen: @account[:last_seen],
   name: @account[:name],
   owner_name: @account[:owner_id].present? ? @score.product.account.users.find_by_id(@account[:owner_id])&.name : @account[:owner_name],

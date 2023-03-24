@@ -22,7 +22,6 @@ module App
           format.json do
             @total = accounts.summary
           end
-
           format.csv do
             csv =
               QueryCsv.new(
@@ -195,7 +194,37 @@ module App
     def set_owner
       @score.product.query do |query|
         query.misc.update_owner_id(scope: "group", id: params[:id] , owner_id: params[:owner_id] )
+        @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
+        query.groups(
+          adoption_lookback: @score.lookback,
+          group_id: group_id,
+          profile_id: @score.id,
+          profile_only: false,
+          respect_group_blacklist: false,
+          set_owner_manually: @score.product.set_owner_manually,
+          apply_account_owner: @score.product.apply_account_owner,
+          include: {
+            activation_rate: true,
+            activation_steps: true,
+            active_users: true,
+            blacklisted: true,
+            display_name: true,
+            first_seen: true,
+            last_seen: true,
+            name: true,
+            overall_scored_events: true,
+            owner_name: true,
+            profile_users: true,
+            recently_scored_events: true,
+            scoring_profile_events: true,
+            segments: true,
+            tracking_id: true,
+            raw_score: true
+          }
+        ).first&.symbolize_keys
       end
+      end
+      
     end
     private
 
