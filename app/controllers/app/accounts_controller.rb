@@ -192,8 +192,9 @@ module App
     end
 
     def set_owner
+      group_id = params.require(:id)
       @score.product.query do |query|
-        query.misc.update_owner_id(scope: "group", id: params[:id] , owner_id: params[:owner_id] )
+        query.misc.update_owner_id(scope: "group", id: group_id , owner_id: params[:owner_id] )
         @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
         query.groups(
           adoption_lookback: @score.lookback,

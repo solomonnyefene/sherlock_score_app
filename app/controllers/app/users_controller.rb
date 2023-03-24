@@ -222,8 +222,40 @@ module App
     end
 
     def set_owner
+      user_id = params[:id]
       @score.product.query do |query|
-        query.misc.update_owner_id(scope: "user", id: params[:id] , owner_id: params[:owner_id] )
+        query.misc.update_owner_id(scope: "user", id: user_id , owner_id: params[:owner_id] )
+        @user = query.users(
+          adoption_lookback: @score.lookback,
+          profile_id: @score.id,
+          profile_only: false,
+          respect_blacklist: false,
+          user_id: user_id,
+          set_owner_manually: @score.product.set_owner_manually,
+          apply_account_owner: @score.product.apply_account_owner,
+          include: {
+            activation_rate: true,
+            activation_steps: true,
+            blacklisted: true,
+            email: true,
+            first_seen: true,
+            group_id: true,
+            id: true,
+            last_seen: true,
+            overall_scored_events: true,
+            owner_name: true,
+            owner_name_trait: true,
+            recently_scored_events: true,
+            score: true,
+            score_change: true,
+            scoring_profile_events: true,
+            segments: true,
+            tracking_id: true,
+            owner_id: true,
+            deleted_at: true,
+            raw_score: true,
+          }
+        ).first&.symbolize_keys
       end
     end
 

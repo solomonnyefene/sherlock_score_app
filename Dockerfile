@@ -16,7 +16,7 @@ RUN bundle install
 COPY . /app
 RUN mkdir /app/log
 RUN yarn install
-
+RUN RAILS_ENV=production bundle exec rake assets:precompile
 EXPOSE 3000
 
 # We need to pass --build-arg environment=staging or --build-arg environment=production parameter to our docker build command
