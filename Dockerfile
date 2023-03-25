@@ -16,6 +16,9 @@ RUN bundle install
 COPY . /app
 RUN mkdir /app/log
 RUN yarn install
+ENV RAILS_ASSETS_PRECOMPILE='true'
+ENV SECRET_KEY_BASE='23423423'
+RUN echo ${RAILS_ASSETS_PRECOMPILE}
 RUN RAILS_ENV=production bundle exec rake assets:precompile
 EXPOSE 3000
 

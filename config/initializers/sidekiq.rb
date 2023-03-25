@@ -1,3 +1,4 @@
+unless ENV['RAILS_ASSETS_PRECOMPILE'] == "true"
 require "sidekiq/throttled"
 Sidekiq::Throttled.setup!
 
@@ -23,4 +24,5 @@ Sidekiq.configure_client do |config|
   config.client_middleware do |chain|
     chain.add SidekiqUniqueJobs::Middleware::Client
   end
+end
 end

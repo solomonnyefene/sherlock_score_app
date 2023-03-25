@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   # TODO: Remove and move segment callbacks into onboarding namespace
   root to: "marketing#home"
 
-  get "users/sign_in", to: "marketing#home" if Gatekeeper.enabled?(:auth0)
+  get "users/sign_in", to: "marketing#home" if ENV['RAILS_ASSETS_PRECOMPILE'] != "true" && Gatekeeper.enabled?(:auth0) 
 
   devise_for :users, controllers: { registrations: "registrations" }
   devise_scope :user do
@@ -69,7 +69,7 @@ Rails.application.routes.draw do
   end
 
   namespace :app, defaults: { format: :json } do
-    mount Flipper::Api.app(FLIPPER) => "/gatekeeper"
+    mount Flipper::Api.app(FLIPPER) => "/gatekeeper" if ENV['RAILS_ASSETS_PRECOMPILE'] != "true"
     resources :insights
     resource :email_preview, only: :create
     resource :email_test, only: :create
@@ -263,7 +263,7 @@ Rails.application.routes.draw do
   mount Sidekiq::Web, at: "/sidekiq"
 
   constraints IsGatekeeper do
-    mount Flipper::UI.app(FLIPPER) => "/gatekeeper"
+    mount Flipper::UI.app(FLIPPER) => "/gatekeeper" if ENV['RAILS_ASSETS_PRECOMPILE'] != "true"
   end
 
   get "*path", to: "home#index"

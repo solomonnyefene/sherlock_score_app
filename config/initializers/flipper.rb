@@ -1,3 +1,4 @@
+unless ENV['RAILS_ASSETS_PRECOMPILE'] == "true"
 require_relative 'redis'
 require 'flipper/adapters/redis'
 
@@ -55,4 +56,5 @@ Flipper.register :plan_watson do |actor|
   account &&
     account.subscription.in_good_standing? &&
     account.subscription.stripe_plan_id.starts_with?('watson')
+end
 end

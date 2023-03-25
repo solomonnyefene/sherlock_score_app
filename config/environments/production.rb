@@ -63,9 +63,7 @@ Rails.application.configure do
   config.log_tags = [:request_id]
 
   # Use a different cache store in production.
-  config.cache_store = :mem_cache_store, ENV['MEMCACHEDCLOUD_SERVERS'].split(','), {
-    username: ENV['MEMCACHEDCLOUD_USERNAME'], password: ENV['MEMCACHEDCLOUD_PASSWORD']
-  }
+  config.cache_store = :redis_cache_store, { url: ENV['REDIS_URL'] }
 
   config.action_mailer.default_url_options = { host: 'app.sherlockscore.com' }
   config.action_mailer.delivery_method = :smtp
