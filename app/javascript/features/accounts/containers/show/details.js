@@ -82,7 +82,7 @@ class AccountDetails extends Component {
         raw_score,
         last_seen,
         name,
-        owner_name: ownerName,
+        owner_name,
         overall_scored_events,
         recently_scored_events,
         score_over_time,
@@ -140,7 +140,7 @@ class AccountDetails extends Component {
                 title={displayName}
               />
               <Owner 
-                name={ownerName}
+                ownerName={owner_name}
                 scoreId={scoreId} 
                 scope="accounts"
                 targetId={this.props.id}

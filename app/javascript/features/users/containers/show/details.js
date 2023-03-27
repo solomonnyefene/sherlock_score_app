@@ -129,7 +129,7 @@ class UserDetails extends Component {
                 connectedUrls={connected_urls}
               />
               <Owner
-                name={ownerName}
+                ownerName={ownerName}
                 scoreId={scoreId} 
                 scope="users"
                 targetId={this.props.id}
