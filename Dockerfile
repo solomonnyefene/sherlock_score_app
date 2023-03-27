@@ -18,8 +18,9 @@ RUN mkdir /app/log
 RUN yarn install
 ENV RAILS_ASSETS_PRECOMPILE='true'
 ENV SECRET_KEY_BASE='23423423'
-RUN echo ${RAILS_ASSETS_PRECOMPILE}
 RUN RAILS_ENV=production bundle exec rake assets:precompile
+ENV RAILS_ASSETS_PRECOMPILE=
+ENV SECRET_KEY_BASE=
 EXPOSE 3000
 
 # We need to pass --build-arg environment=staging or --build-arg environment=production parameter to our docker build command
