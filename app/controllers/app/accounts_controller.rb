@@ -234,7 +234,7 @@ module App
     end
     helper_method :owner_name_trait
 
-    def accounts
+  def accounts
       @accounts ||=
         Query::AccountList.new(
           params: index_params,

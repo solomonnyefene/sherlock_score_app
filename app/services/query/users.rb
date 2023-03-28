@@ -1067,11 +1067,7 @@ module Query
     end
 
     def activation_steps_sql
-      puts "THIS IS ACTIVATION"
-      puts activation.inspect
       return [] unless activation
-      puts "ACTIVATION PRESENT????"
-      puts activation.steps
       Array.new(activation.steps.length) { |i| "activation_step_#{i}.user_id IS NOT NULL" }
     end
 
