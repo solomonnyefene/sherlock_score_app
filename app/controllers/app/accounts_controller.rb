@@ -195,7 +195,7 @@ module App
       group_id = params.require(:id)
       @score.product.query do |query|
         query.misc.update_owner_id(scope: "group", id: group_id , owner_id: params[:owner_id] )
-        @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
+        @account = 
         query.groups(
           adoption_lookback: @score.lookback,
           group_id: group_id,
@@ -223,7 +223,7 @@ module App
             raw_score: true
           }
         ).first&.symbolize_keys
-      end
+      
       end
       
     end
