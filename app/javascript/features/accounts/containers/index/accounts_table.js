@@ -160,18 +160,8 @@ class AccountsTableContainer extends React.Component {
         accessor: (row) => row[row_id],
         render: ({ row }) => {
           const data = row && row[row_id];
-          return <span>
-                   <span data-tip data-for={`tooltip-${row_id}`} >
-                    {data ? (name === 'created_at' ? date(data, 'L') : data) : null}
-                  </span>
-                  <ReactTooltip
-                    id={`tooltip-${row_id}`}
-                    place="left"
-                    effect="solid"
-                    data-event-off="mouseleave">
-                      <span>{name === "created_at" ? date(data, 'L') : data}</span>
-                  </ReactTooltip>
-            </span>;
+          return <>{data ? (name === 'created_at' ? date(data, 'L') : data) : '-'} </>
+                  ;
         },
       };
     });
