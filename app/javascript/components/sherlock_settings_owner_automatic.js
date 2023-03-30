@@ -32,7 +32,7 @@ const SherolockSettingsOwnerAutomatic = ({
     return (
         <>
           <span style={{position:'absolute', left:'-30px'}}>
-            <span style={{position:'relative', top: '11px'}}>
+            <span style={{position:'relative'}}>
                 <Radio 
                     name={name} 
                     value="automatic" 
@@ -48,7 +48,7 @@ const SherolockSettingsOwnerAutomatic = ({
             <h2 className='font-semibold'>AUTOMATICALLY</h2>
                <div style={{position:'relative', top:'-12px', width: '100%'}}>
                  <Subheading fontSize="16px">
-                  Automatically set ownership to any teammates you have in Sherlock."
+                  Automatically set ownership based on a trait you are syncing with Sherlock."
                 </Subheading>
                </div>
             {

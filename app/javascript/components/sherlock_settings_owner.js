@@ -116,13 +116,8 @@ export const SherlockSettingsOwner = ({
           Set Owners in Sherlock
         </h1>
         <div style={{width: '700px', margin: 'auto', textAlign:'center', lineHeight:1.5, marginBottom:'20px'}}>
-           Decide how you want Owners to be set in Sherlock.
-            MANUALLY will allow you to set each Account or User
-             Owner manually via a dropdown in Sherlock. 
-            AUTOMATICALLY will allow you to select a trait that
-             will be used to automatically set Owners. 
-             <br />
-             <Link to="test.com"><u>Learn more about setting Owners here.</u></Link>
+           Decide how you want Owners to be set in Sherlock.<br />
+            <Link to="test.com"><u>Learn more about setting Owners here.</u></Link>
         </div>
       
         <div className={styles.options_wrap}>
