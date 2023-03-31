@@ -24,4 +24,5 @@ production:
   password: <%= ENV['APP_DATABASE_PASSWORD'] %>
   host: <%= ENV['APP_DATABASE_HOST'] %>
   port: <%= ENV['APP_DATABASE_PORT'] %>
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 1000 } %>
+  # pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 1000 } %>
+  pool:  1000 
