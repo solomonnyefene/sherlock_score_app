@@ -161,17 +161,23 @@ class UsersTableContainer extends React.Component {
         group: 'custom',
         accessor: (row) => row[row_id],
         render: ({ row }) => {
-          const data = row[row_id];
-          return name === 'created_at' ? (
-            date(data, 'L')
-          ) : (
-            <Normal cellData={data} />
-          );
-        },
-
-        render: ({ row }) => {
           const data =  row[row_id];
-          return <>{data? (name === 'created_at' ? date(data, 'L') : <Normal cellData={data} />) : '-'}          </>;
+          return <>
+               {
+                data? 
+                <span data-tip data-for={data}>
+                {name === 'created_at' ? date(data, 'L') : <Normal cellData={data} />}
+               </span>
+                :
+                '-'
+               }
+               {
+                data && 
+                <ReactTooltip id={data} effect="solid" place="top">
+                  {name === 'created_at' ? date(data, 'L') : data} 
+                </ReactTooltip>
+               }
+            </>;
         },
       };
     });
