@@ -12,14 +12,12 @@ const SherolockSettingsOwnerManual = ({
     return (
      <>
         <span style={{position:'absolute', left:'-30px'}}>
-          <span style={{position:'relative', top: '11px'}}>
             <Radio
-               name="manual" 
-               value="manual"
-               onChange={onChange} 
-               currentValue={active} 
-               />
-          </span>
+            name="manual" 
+            value="manual"
+            onChange={onChange} 
+            currentValue={active} 
+            />
          </span>
 
          <div onClick={()=>onChange('manual')}  
@@ -33,14 +31,14 @@ const SherolockSettingsOwnerManual = ({
              </span>
 
             {
-               active === 'manual' && 
-               <div style={{margin: '50px 0px 25px 0px', textAlign:'center'}}>
+               active === 'manual'  && 
+               <div style={{margin: '50px 0px 25px 0px', verticalAlign: 'middle'}}>
                   <input type="checkbox"
                     checked={checked} 
                     value={checked}
                     onChange={onCheck}
                     readOnly />&nbsp;
-                  <span>Apply Account Owners to Users belonging to this Account</span>
+                  <span style={{position:'relative', top:'-1.4px'}}>Apply Account Owners to Users belonging to this Account</span>
                   <br />
                </div>
             }
