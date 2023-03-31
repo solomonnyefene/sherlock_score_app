@@ -39,7 +39,6 @@ class AccountsTable extends React.Component {
 
   handleSort = ([{ id, desc }]) => {
     const { handleSort } = this.props;
-
     handleSort({ by: id, order: desc ? 'DESC' : 'ASC' });
   };
 
@@ -75,6 +74,16 @@ class AccountsTable extends React.Component {
         group: 'sherlock',
         accessor: (row) => row.name,
         render: ({ row }) => <Company value={row._original} />,
+      },
+      {
+        id: 'owner_name',
+        name: 'Owner',
+        type: 'normal',
+        width: 280,
+        show: !cols || cols.indexOf('owner_name') !== -1,
+        group: 'sherlock',
+        accessor: (row) => row.owner_name,
+        render: ({ row }) => (<>{row.owner_name || '-'}</> ),
       },
       {
         id: 'score',

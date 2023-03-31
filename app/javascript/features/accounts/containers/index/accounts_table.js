@@ -160,8 +160,7 @@ class AccountsTableContainer extends React.Component {
         accessor: (row) => row[row_id],
         render: ({ row }) => {
           const data = row && row[row_id];
-          return <>{data ? (name === 'created_at' ? date(data, 'L') : data) : '-'} </>
-                  ;
+          return <>{data ? (name === 'created_at' ? date(data, 'L') : data) : null}          </>
         },
       };
     });

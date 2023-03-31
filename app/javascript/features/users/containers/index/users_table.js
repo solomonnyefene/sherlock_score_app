@@ -171,9 +171,7 @@ class UsersTableContainer extends React.Component {
 
         render: ({ row }) => {
           const data =  row[row_id];
-          return <>
-                  {data? (name === 'created_at' ? date(data, 'L') : <Normal cellData={data} />) : '-'}
-            </>;
+          return <>{data? (name === 'created_at' ? date(data, 'L') : <Normal cellData={data} />) : '-'}          </>;
         },
       };
     });

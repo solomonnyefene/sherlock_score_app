@@ -67,7 +67,7 @@ class UsersTable extends React.Component {
 
     return [
       {
-        id: 'display_name',
+        id:'display_name',
         name: 'User',
         type: 'identity',
         width: 280,
@@ -77,6 +77,16 @@ class UsersTable extends React.Component {
         render: ({ row }) => (
           <Identity value={row._original} showGroup={showGroup} />
         ),
+      },
+      {
+        id: 'owner_name',
+        name: 'Owner',
+        type: 'normal',
+        width: 280,
+        show: !cols || cols.indexOf('owner_name') !== -1,
+        group: 'sherlock',
+        accessor: (row) => row.owner_name,
+        render: ({ row }) => (<>{row.owner_name || '-'}</> ),
       },
       {
         id: 'score',
