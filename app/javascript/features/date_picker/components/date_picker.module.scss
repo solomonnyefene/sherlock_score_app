@@ -3,11 +3,18 @@
 .container {
   display: grid;
   grid-template-columns: 212px 212px;
+  
+  .inputs_wrap{
+    margin-left: -21px;
+  }
+  .type_selector{
+    width: 187px;
+  }
 
   input[type="text"],
   input[type="date"],
   input[type="number"] {
-    width: 50px;
+    width: 67px;
     margin: 0 5px;
     padding: 8px;
     font-size: 16px;

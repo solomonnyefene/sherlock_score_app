@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer } from 'mobx-react';
+import styles from  './date_picker.module.scss';
 
 const propTypes = {
   start: PropTypes.number.isRequired,
@@ -23,7 +24,7 @@ class RollingInterval extends Component {
     const { start, end, disabled } = this.props;
 
     return (
-      <div>
+      <div className={styles.inputs_wrap}>
         <input
           disabled={disabled}
           type="number"
@@ -44,3 +45,4 @@ class RollingInterval extends Component {
 }
 
 export default RollingInterval;
+

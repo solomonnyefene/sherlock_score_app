@@ -54,12 +54,14 @@ class DatePicker extends Component {
 
     return (
       <div className={styles.container}>
-        <TypeSelector
-          disabled={disabled}
-          period={period}
-          options={options}
-          onChange={onChange}
-        />
+        <div className={styles.type_selector}>
+          <TypeSelector
+            disabled={disabled}
+            period={period}
+            options={options}
+            onChange={onChange}
+          />
+        </div>
         {!!DateEditor && (
           <DateEditor disabled={disabled} period={period} onChange={onChange} />
         )}
