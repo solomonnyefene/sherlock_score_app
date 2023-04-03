@@ -6,7 +6,7 @@ module Connections
     include Sidekiq::Worker
 
     sidekiq_options queue: :intercom,
-                    retry: 2
+                    retry: 0
 
     # Public: Fetch the user from Intercom by their email address
     #         and track their Intercom ID as a custom trait.
