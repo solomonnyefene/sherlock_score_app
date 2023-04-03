@@ -32,14 +32,14 @@ const SherolockSettingsOwnerAutomatic = ({
     return (
         <>
           <span style={{position:'absolute', left:'-30px'}}>
-            <span style={{position:'relative'}}>
+            <span className={styles.radio}>
                 <Radio 
                     name={name} 
                     value="automatic" 
                     onChange={onChange}  
                     currentValue={active} 
                     />
-                </span>
+              </span>
            </span>
          <div style={{position:'relative', display:'inline-block', width:'10px'}}>
          <div onClick={()=>onChange('automatic')} 
@@ -48,7 +48,7 @@ const SherolockSettingsOwnerAutomatic = ({
             <h2 className='font-semibold'>AUTOMATICALLY</h2>
                <div style={{position:'relative', top:'-12px', width: '100%'}}>
                  <Subheading fontSize="16px">
-                  Automatically set ownership based on a trait you are syncing with Sherlock."
+                  Automatically set ownership based on a trait you are syncing with Sherlock.
                 </Subheading>
                </div>
             {
@@ -61,12 +61,12 @@ const SherolockSettingsOwnerAutomatic = ({
                     </label>
                     
                     <div>
-                     <Select
-                        className="w-full my-4"
-                        onChange={(name) => changeName(name)}
-                        options={[defaults.user, ...userTraits]}
-                        value={name || defaults.user}
-                    />
+                        <Select
+                            className="w-full my-4"
+                            onChange={(name) => changeName(name)}
+                            options={[defaults.user, ...userTraits]}
+                            value={name || defaults.user}
+                        />
                     </div>
                     
                 </div>

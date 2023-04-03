@@ -12,12 +12,14 @@ const SherolockSettingsOwnerManual = ({
     return (
      <>
         <span style={{position:'absolute', left:'-30px'}}>
-            <Radio
+         <span  className={styles.radio}>
+             <Radio
             name="manual" 
             value="manual"
             onChange={onChange} 
             currentValue={active} 
             />
+         </span>
          </span>
 
          <div onClick={()=>onChange('manual')}  
