@@ -17,16 +17,12 @@ to display a collection of resources in an HTML table.
 
 [1]: http://www.rubydoc.info/gems/administrate/Administrate/Page/Collection
 %>
-<%# <%= debug   %> %>
 
-
-<select
-    style="margin-left: 77.3%; width: 130px; margin-bottom: 20px; padding: 8px"
-    name="career" id="career" onchange="location = this.value;">
-    <option  value="refreshes?filter=enqueued" >Enqueued</option>
-        <option value="refreshes?filter=running"  >Running</option>
-    <option value="refreshes?filter=failed"  >Failed</option>
-        <option value="refreshes?filter=completed" > completed</option>
+<select style="margin-left: 72.3%; width: 200px; margin-bottom: 20px; padding: 8px" name="career" id="career" onchange="location = this.value;">
+    <option  value="refreshes?filter=enqueued" <%=  request.env['QUERY_STRING'] == "filter=enqueued" && 'selected'  %>>Enqueued</option>
+    <option value="refreshes?filter=running"  <%=  request.env['QUERY_STRING'] == "filter=running" && 'selected'%> >Running</option>
+    <option value="refreshes?filter=failed"  <%=  request.env['QUERY_STRING'] == "filter=failed" && 'selected' %>>Failed</option>
+    <option value="refreshes?filter=completed" <%=  request.env['QUERY_STRING'] == "filter=completed" && 'selected'  %>> completed</option>
 </select>
 
 <table aria-labelledby="<%= table_title %>">
