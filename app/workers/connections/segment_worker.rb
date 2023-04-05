@@ -8,7 +8,8 @@ module Connections
     def perform(result)
       score_name = result['score_name']
       score_id = result['score_id']
-
+      connection_history =
+        ConnectionHistory.find(result['connection_history_id'])
       connection_authorization =
         ConnectionAuthorization.find(result['connection_authorization_id'])
 
@@ -53,8 +54,8 @@ module Connections
           end
         end
 
-      api.batch(user_requests)
-      api.batch(group_requests.flatten)
+      api.batch(user_requests, connection_history.id, "user")
+      api.batch(group_requests.flatten, connection_history.id, "group")
     end
   end
 end

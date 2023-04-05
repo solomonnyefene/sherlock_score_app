@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_02_115845) do
+ActiveRecord::Schema.define(version: 2023_03_31_144535) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -169,7 +169,7 @@ ActiveRecord::Schema.define(version: 2023_03_02_115845) do
 
   create_table "connection_histories", charset: "latin1", force: :cascade do |t|
     t.integer "connection_id"
-    t.integer "successful_account"
+    t.integer "successful_contacts"
     t.integer "successful_accounts"
     t.integer "failed_contacts"
     t.integer "failed_accounts"
@@ -297,7 +297,8 @@ ActiveRecord::Schema.define(version: 2023_03_02_115845) do
     t.string "account_display_name_mapping"
     t.string "owner_name_trait", default: "owner_name"
     t.string "owner_email_trait", default: "owner_email"
-    t.boolean "manual_owner", default: false
+    t.boolean "set_owner_manually", default: false
+    t.boolean "apply_account_owner", default: false
     t.index ["account_id"], name: "index_products_on_account_id"
   end
 

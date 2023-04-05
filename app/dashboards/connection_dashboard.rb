@@ -43,6 +43,7 @@ class ConnectionDashboard < Administrate::BaseDashboard
     :active,
     :default_segment,
     :integration,
+    connection_histories: Field::HasMany,
   ].freeze
 
   # FORM_ATTRIBUTES

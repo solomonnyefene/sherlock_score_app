@@ -18,6 +18,7 @@ class Connection < ApplicationRecord
   belongs_to :connection_authorization
   belongs_to :product
   belongs_to :score
+  has_many :connection_histories
 
   delegate :account, to: :score
 
@@ -25,9 +26,9 @@ class Connection < ApplicationRecord
   validates :score_id, presence: true
   validates :product_id, presence: true
   validates :integration, inclusion: {
-    in: VALID_INTEGRATIONS,
-    message: "must be one of: #{VALID_INTEGRATIONS.join(', ')}"
-  }
+                            in: VALID_INTEGRATIONS,
+                            message: "must be one of: #{VALID_INTEGRATIONS.join(", ")}",
+                          }
 
   scope :active, -> { where(active: true) }
   scope :connectable, -> { where(integration: VALID_INTEGRATIONS) }

@@ -59,6 +59,7 @@ module Connections
             custom_attributes_for(params['score_name'], params, 40)
           )
           Logging::ApiLogger.log(channel: 'salesforce', direction: 'up', payload: params['score_name'] + " " + response.body.to_s, response_code: response.status.to_s, account_id: nil, score_id: params['score_id'], response: response.body.to_s)
+          connection_history.upsert_successful_accounts if response.success?
         next if response.success?
         logfmt(
           level: :error,
@@ -67,6 +68,7 @@ module Connections
           body: response.body.to_json,
           account: account.to_json
         )
+        connection_history.upsert_failed_accounts 
       end
     end
 
@@ -76,6 +78,9 @@ module Connections
       @connection_authorization_id ||= @params[:connection_authorization_id]
     end
 
+    def connection_history_id
+      @connection_history_id ||= @params[:connection_history_id]
+    end
     def tracking_id
       @tracking_id ||= @params[:tracking_id]
     end
@@ -83,7 +88,10 @@ module Connections
     def product_id
       @product_id ||= @params[:product_id]
     end
-
+    def connection_history
+      @connection_history ||=
+        ConnectionHistory.find(connection_history_id)
+    end
     def connection_authorization
       @connection_authorization ||=
         ConnectionAuthorization.find(connection_authorization_id)

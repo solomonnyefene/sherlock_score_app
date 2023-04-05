@@ -36,6 +36,7 @@ module Connections
     attr_accessor :client, :result
 
     def create_client
+      self.connection_history = ConnectionHistory.find_by_id(result["connection_history_id"])
       credentials =
         ConnectionAuthorization.find(result["connection_authorization_id"])
           .credentials
@@ -120,15 +121,18 @@ module Connections
       log("Hubspot company sync total_groups=#{groups.size} updated_accounts=#{companies.size} score_id=#{score_id}")
 
       companies.each_slice(100) do |batch|
-        increase_throttle_limit if client.update_companies(batch)
+        res = client.update_companies(batch)
+        increase_throttle_limit if res
+        connection_history.upsert_successful_accounts(batch.length) if res
+
       end
     rescue ::Faraday::ClientError => e
       log("failed to update companies in Hubspot: ClientError status_code=#{e&.response&.dig(:status)} first_company=#{companies&.first}")
+      # connection_history.upsert_failed_accounts(batch.length) if res #NEED TO FIGURE OUT A WAY TO GET UNSYNCED COMPANIES
       decrease_throttle_limit
     end
 
     def update_users
-      
       contacts =
         users.map do |user|
           Providers::Hubspot::UserToContact.new(
@@ -139,11 +143,14 @@ module Connections
       log("Hubspot contact sync total_users=#{users.size} updated_contacts=#{contacts.size} score_id=#{score_id}")
 
       contacts.each_slice(100) do |batch|
-        increase_throttle_limit if client.update_contacts(batch)
+        res = client.update_contacts(batch)
+        increase_throttle_limit if res
+        connection_history.upsert_successful_accounts(batch.length) if res
       end
     rescue ::Faraday::ClientError => e
       log("failed to update contacts in Hubspot: ClientError status_code=#{e&.response&.dig(:status)} first_contact=#{contacts&.first}")
       decrease_throttle_limit
+      # connection_history.upsert_failed_contacts(batch.length) if res #NEED TO FIGURE OUT A WAY TO GET UNSYNCED CONTACTS
     end
 
     def increase_throttle_limit

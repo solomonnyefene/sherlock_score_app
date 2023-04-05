@@ -5,7 +5,8 @@ module Connections
 
     def perform(result)
       result.symbolize_keys!
-
+      @connection_history =
+        ConnectionHistory.find(result[:connection_history_id])
       @connection_authorization =
         ConnectionAuthorization.find(result[:connection_authorization_id])
       return unless @connection_authorization
@@ -68,6 +69,7 @@ module Connections
     def update_params_for(record)
       record.merge(
         connection_authorization_id: @connection_authorization.id,
+        connection_history_id: @connection_history.id,
         score_name: @score.name,
         product_id: @score.product_id, 
         score_id: @score.id

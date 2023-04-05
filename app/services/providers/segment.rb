@@ -12,18 +12,18 @@ module Providers
       @write_key = write_key
     end
 
-    def batch(requests)
+    def batch(requests, connection_history_id = nil, scope = "")
+      connection_history = ConnectionHistory.find_by_id(connection_history_id)
       requests.each_slice(BATCH_SIZE).each do |slice|
-        post('v1/batch', {
+        response = post('v1/batch', {
           batch: slice,
           context: context
         })
+        response.success? ? (scope == "user" ?  connection_history.upsert_successful_contacts(slice.length) : connection_history.upsert_successful_accounts(slice.length) ): nil
       end
     end
     def send_data(data)
-      
       response = connection.post(data[:url], data[:body])
-      
     end
     private
 
@@ -50,7 +50,6 @@ module Providers
         request.headers.merge(headers)
         request.body = params
       end
-
       response.body
     rescue Faraday::ParsingError => e
       

@@ -7,7 +7,7 @@ module Connections
 
     def perform(result)
       @result = result
-
+      
       users.each do |user|
         companies = companies_for_user(user)
 
@@ -16,6 +16,7 @@ module Connections
 
         IntercomUserUpdateWorker.perform_async(
           connection_authorization_id,
+          connection_history_id,
           {
             email: user['email'],
             custom_attributes: custom_attributes_for(score_name, user),
@@ -61,6 +62,9 @@ module Connections
 
     def score_name
       @score_name ||= @result['score_name']
+    end
+    def connection_history_id
+      @result['connection_history_id']
     end
 
     def connection_authorization_id

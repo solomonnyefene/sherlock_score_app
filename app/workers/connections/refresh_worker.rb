@@ -92,11 +92,13 @@ module Connections
           log("Delivering to downstream worker score_id=#{score_id} integration=#{integration} worker=#{worker} deliver_at=#{deliver_at}", :info)
           @current_enriched_users = enriched_users
           @current_enriched_groups = enriched_groups
-          params = enrich_params_for(connection)
+          
 
           # Copper and Hubspot currently get handled differently
           # in order to avoid persistent rate limits.
           #
+          ch = ConnectionHistory.create!(connection: connection )
+          params = enrich_params_for(connection, ch)
           unless worker.in?([WORKERS[:copper], WORKERS[:hubspot]])
             worker.perform_at(deliver_at.to_f, params)
             next
@@ -390,31 +392,33 @@ module Connections
         reformat_frequency(users)
       end
 
-      def shared_params(connection)
+      def shared_params(connection, connection_history)
         {
           connection_authorization_id: connection.connection_authorization_id,
           groups: @current_enriched_groups,
           product_id: product.id,
           score_id: score_id,
           score_name: score.name,
-          users: @current_enriched_users
+          users: @current_enriched_users,
+          connection_history_id: connection_history.id
         }.with_indifferent_access
       end
 
-      def slack_params_for(connection)
+      def slack_params_for(connection, connection_history)
         {
           config: connection.config,
           connection_authorization_id: connection.connection_authorization_id,
-          score_id: score_id
+          score_id: score_id,
+          connection_history_id: connection_history.id
         }
       end
 
-      def enrich_params_for(connection)
+      def enrich_params_for(connection, connection_history)
         case connection.integration.to_sym
         when :slack
-          slack_params_for(connection)
+          slack_params_for(connection, connection_history)
         else
-          shared_params(connection)
+          shared_params(connection, connection_history)
         end
       end
     end

@@ -15,9 +15,10 @@ module Connections
 
     attr_reader :connection_authorization_id
 
-    def perform(connection_authorization_id, user)
+    def perform(connection_authorization_id,connection_history_id,  user)
       auth = ConnectionAuthorization.find(connection_authorization_id)
       api = Providers::Intercom.new(auth.credentials['access_token'])
+      connection_history = ConnectionHistory.find_by_id(connection_history_id)
       response = api.update_user(user)
       log(
         [
@@ -49,6 +50,7 @@ module Connections
           user
         )
       elsif !response.success?
+        connection_history.upsert_successful_contacts
         log(
           [
             'msg="Unable to update intercom user."',
@@ -56,6 +58,8 @@ module Connections
             "body=#{response.body.to_json}"
           ].join(' ')
         )
+      elsif reponse.success?
+        connection_history.upsert_failed_contacts
       end
     end
 

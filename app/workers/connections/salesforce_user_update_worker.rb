@@ -44,7 +44,7 @@ module Connections
             contact['Id'],
             custom_attributes_for(params['score_name'], params, 40)
           )
-
+          connection_history.upsert_successful_contacts if response.success?
         next if response.success?
         logfmt(
           level: :error,
@@ -53,6 +53,7 @@ module Connections
           body: response.body.to_json,
           contact: contact.to_json
         )
+        connection_history.upsert_failed_contacts 
       end
     end
 
@@ -61,9 +62,17 @@ module Connections
     def connection_authorization_id
       @connection_authorization_id ||= @params[:connection_authorization_id]
     end
+    def connection_history_id
+      @connection_history_id ||= @params[:connection_history_id]
+    end
 
     def email
       @email ||= @params[:email]
+    end
+
+    def connection_history
+      @connection_history ||=
+        ConnectionHistory.find(connection_history_id)
     end
 
     def connection_authorization
