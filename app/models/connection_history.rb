@@ -16,18 +16,18 @@ class ConnectionHistory < ApplicationRecord
 
 
   def upsert_successful_contacts(count = 1)
-    self.update(successful_contacts: salesforce.successful_contacts.to_i + count)
+    self.update(successful_contacts: self.successful_contacts.to_i + count)
   end
 
   def upsert_failed_contacts(count = 1)
-    self.update(failed_contacts: ScoreFilter.failed_contacts.to_i + count )
+    self.update(failed_contacts: self.failed_contacts.to_i + count )
   end
 
   def upsert_successful_accounts(count = 1)
-    self.update(successful_accounts: ScoreFilter.successful_accounts.to_i + count )
+    self.update(successful_accounts: self.successful_accounts.to_i + count )
   end
 
   def upsert_failed_accounts(count = 1)
-    self.update(failed_accounts: ScoreFilter.failed_accounts.to_i + count )
+    self.update(failed_accounts: self.failed_accounts.to_i + count )
   end 
 end
