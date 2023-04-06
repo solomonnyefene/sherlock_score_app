@@ -33,7 +33,7 @@ module Connections
 
     private
 
-    attr_accessor :client, :result
+    attr_accessor :client, :result, :connection_history
 
     def create_client
       self.connection_history = ConnectionHistory.find_by_id(result["connection_history_id"])
