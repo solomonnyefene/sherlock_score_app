@@ -59,7 +59,7 @@ module Connections
             "body=#{response.body.to_json}"
           ].join(' ')
         )
-      elsif reponse.success?
+      elsif response.success?
         connection_history.upsert_failed_contacts
       end
     end
