@@ -47,6 +47,7 @@ module Connections
         IntercomUserUpdateWorker.perform_at(
           reset_in.to_f,
           connection_authorization_id,
+          connection_history_id,
           user
         )
       elsif !response.success?
