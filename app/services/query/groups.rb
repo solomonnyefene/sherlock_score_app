@@ -1027,7 +1027,8 @@ module Query
     end
 
     def owner_name
-      @options[:set_owner_manually] ? "COALESCE(groups.owner_id, 'Manual Owner') AS owner_id" :  "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
+      # @options[:set_owner_manually] ? "COALESCE(groups.owner_id, 'Manual Owner') AS owner_id" :  "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
+      "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
     end
 
     def owner_name_trait

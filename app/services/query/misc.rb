@@ -36,8 +36,14 @@ module Query
       end
     end
 
-    def update_owner_id(scope:, id: , owner_id:)
-      @connection.query("UPDATE  #{scope}s SET owner_id = ? where id =  ? ", owner_id, id)
+    def update_owner_name(scope:, id: , owner_name:)
+      id_result  = @connection.query("select id from  trait_values order by id desc limit 1 ")
+      trait_value_id =  id_result.first["id"].to_i + 1
+      trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)",trait_value_id, owner_name)
+      account_owner_result = @connection.query("select id from  #{scope}_traits where name = 'sherlock_owner_name_trait'  limit 1 ")&.first
+      account_owner_id = account_owner_result["id"] if account_owner_result.present?
+      return false unless account_owner_id.present?
+     @connection.query("INSERT INTO #{scope}_trait_values(#{scope}_id, trait_id, last_value_id)   VALUES (?, ?, ?)   ", id, account_owner_id,trait_value_id )
     end
 
     def has_data?
@@ -51,6 +57,10 @@ module Query
       )).any?
     end
 
+    def add_custom_owner_traits
+      @connection.query("INSERT IGNORE INTO group_traits(name, data_type) VALUES ('sherlock_owner_name_trait', 'string')")
+      @connection.query("INSERT IGNORE INTO user_traits(name, data_type) VALUES ('sherlock_owner_name_trait', 'string')")
+    end
     def blacklist_user(user_id)
       @connection.query("INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)", user_id)
     end

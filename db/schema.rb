@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_03_31_144535) do
+ActiveRecord::Schema.define(version: 2023_04_10_133047) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -299,6 +299,8 @@ ActiveRecord::Schema.define(version: 2023_03_31_144535) do
     t.string "owner_email_trait", default: "owner_email"
     t.boolean "set_owner_manually", default: false
     t.boolean "apply_account_owner", default: false
+    t.string "prev_owner_name_trait"
+    t.string "prev_owner_email_trait"
     t.index ["account_id"], name: "index_products_on_account_id"
   end
 

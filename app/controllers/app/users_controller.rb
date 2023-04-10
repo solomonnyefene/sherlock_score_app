@@ -223,8 +223,9 @@ module App
 
     def set_owner
       user_id = params[:id]
+      user = @score.product.users.find_by_id(params[:owner_id])
       @score.product.query do |query|
-        query.misc.update_owner_id(scope: "user", id: user_id , owner_id: params[:owner_id] )
+        query.misc.update_owner_name(scope: "user", id: user_id , owner_name: user&.name )
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,

@@ -31,11 +31,12 @@ class Product < ApplicationRecord
   has_many :connections, dependent: :destroy
   has_many :scores, dependent: :destroy
   has_many :segments, dependent: :destroy
-
+  delegate :users, to: :account
   validates :account_id, presence: true
   validates :km_key, presence: true
   validates :reporting_database, presence: true
   validates :timezone, presence: true, timezone: true
+  after_save :add_custom_owner_traits
 
   scope :active, lambda {
     includes(account: :subscription)
@@ -108,6 +109,12 @@ class Product < ApplicationRecord
     "Product ##{self.account.id} (#{self.account.products&.first&.name || self.account.owner&.company || "?"})"
   end
 
+  def set_custom_owner_traits
+    if self.owner_email_trait != "sherlock_owner_email_trait" && self.owner_name_trait != 'sherlock_owner_name_trait'
+      self.update(prev_owner_email_trait: self.owner_email_trait,prev_owner_name_trait: self.owner_email_trait, owner_email_trait: "sherlock_owner_email_trait", owner_name_trait: 'sherlock_owner_name_trait' )
+    end
+  end
+
   private
 
   def reporting_db_state
@@ -151,6 +158,13 @@ class Product < ApplicationRecord
     end
   end
 
+
+  def add_custom_owner_traits
+    self.query do |query|
+      query.misc.add_custom_owner_traits
+    end
+  end
+  
   def clear_reporting_database
     database = self.reporting_database
     return if database.nil?
