@@ -139,7 +139,8 @@ module Query
         score_change: true,
         segments: mask.include?(:segments),
         total_users: mask.include?(:total_users),
-        tracking_id: true
+        tracking_id: true,
+        owner_name: true
       }
     end
 

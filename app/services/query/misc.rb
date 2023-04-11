@@ -43,7 +43,7 @@ module Query
       account_owner_result = @connection.query("select id from  #{scope}_traits where name = 'sherlock_owner_name_trait'  limit 1 ")&.first
       account_owner_id = account_owner_result["id"] if account_owner_result.present?
       return false unless account_owner_id.present?
-     @connection.query("INSERT INTO #{scope}_trait_values(#{scope}_id, trait_id, last_value_id)   VALUES (?, ?, ?)   ", id, account_owner_id,trait_value_id )
+     @connection.query("INSERT IGNORE INTO #{scope}_trait_values(#{scope}_id, trait_id, last_value_id)   VALUES (?, ?, ?) on duplicate key update last_value_id = ?   ", id, account_owner_id,trait_value_id, trait_value_id )
     end
 
     def has_data?
@@ -58,8 +58,21 @@ module Query
     end
 
     def add_custom_owner_traits
-      @connection.query("INSERT IGNORE INTO group_traits(name, data_type) VALUES ('sherlock_owner_name_trait', 'string')")
-      @connection.query("INSERT IGNORE INTO user_traits(name, data_type) VALUES ('sherlock_owner_name_trait', 'string')")
+      group_trait_name_result  = @connection.query("select id from  group_traits where name = ?  limit 1 ", 'sherlock_owner_name_trait')
+      if group_trait_name_result.first.blank?
+        group_traits_result = @connection.query("select id from group_traits order by id desc limit 1 ")
+        trait_value_id =  group_traits_result.first["id"].to_i + 1
+        @connection.query("INSERT IGNORE INTO group_traits(id, name, data_type) VALUES (?, 'sherlock_owner_name_trait', 'string')",trait_value_id )
+      end
+      user_trait_name_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", 'sherlock_owner_name_trait')
+      if user_trait_name_result.first.blank?
+        user_traits_result = @connection.query("select id from  user_traits order by id desc limit 1 ")
+        trait_value_id =  user_traits_result.first["id"].to_i + 1
+        @connection.query("INSERT IGNORE INTO user_traits(id, name, data_type) VALUES (?, 'sherlock_owner_name_trait', 'string')", trait_value_id)
+      end
+      
+      
+      
     end
     def blacklist_user(user_id)
       @connection.query("INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)", user_id)

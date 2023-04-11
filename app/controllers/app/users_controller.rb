@@ -20,6 +20,7 @@ module App
         id: true,
         last_seen: mask.include?(:last_seen),
         name: true,
+        owner_name: true,
         score: true,
         score_change: true,
         tracking_id: true,
@@ -222,16 +223,18 @@ module App
     end
 
     def set_owner
-      user_id = params[:id]
+      @user_id = params[:id]
       user = @score.product.users.find_by_id(params[:owner_id])
+      
       @score.product.query do |query|
-        query.misc.update_owner_name(scope: "user", id: user_id , owner_name: user&.name )
+
+        query.misc.update_owner_name(scope: "user", id: @user_id , owner_name: user&.name )
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,
           profile_only: false,
           respect_blacklist: false,
-          user_id: user_id,
+          user_id: @user_id,
           set_owner_manually: @score.product.set_owner_manually,
           apply_account_owner: @score.product.apply_account_owner,
           include: {
