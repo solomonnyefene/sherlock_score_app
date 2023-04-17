@@ -160,9 +160,12 @@ class Product < ApplicationRecord
 
 
   def add_custom_owner_traits
+  begin
     self.query do |query|
       query.misc.add_custom_owner_traits
     end
+  rescue StandardError
+  end
   end
   
   def clear_reporting_database
