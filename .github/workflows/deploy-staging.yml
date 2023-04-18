@@ -1,10 +1,10 @@
 name: Staging CI
 
 on:
-  push:
-    branches: ["staging"]
   pull_request:
-    branches: ["staging"]
+  push:
+    branches: 
+      - staging
 
 jobs:
   build:
