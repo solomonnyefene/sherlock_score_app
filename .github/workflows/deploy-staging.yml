@@ -1,6 +1,7 @@
 name: Staging CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: 
