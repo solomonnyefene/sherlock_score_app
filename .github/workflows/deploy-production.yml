@@ -33,7 +33,7 @@ jobs:
           docker tag sherlock-production/sherlock-app:$IMAGE_TAG $ECR_REGISTRY/sherlock-production/sherlock-app:$IMAGE_TAG
           docker push $ECR_REGISTRY/sherlock-production/sherlock-app:$IMAGE_TAG
           echo "imagetag=$IMAGE_TAG" >> $GITHUB_OUTPUT
-      - name: Checkout kubernerets-config repo
+      - name: Checkout kubernetes-config repo
         uses: actions/checkout@v3
         with:
           repository: sherlockscore/kubernetes-config

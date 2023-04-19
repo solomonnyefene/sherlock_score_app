@@ -11,9 +11,9 @@ RUN gem install bundler:2.3.5
 RUN mkdir /app
 
 WORKDIR /app
-COPY Gemfile* /app
+COPY Gemfile* /app/
 RUN bundle install
-COPY . /app
+COPY . /app/
 RUN mkdir /app/log
 RUN yarn install
 ENV RAILS_ASSETS_PRECOMPILE='true'
