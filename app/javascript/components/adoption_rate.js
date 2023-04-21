@@ -1,7 +1,7 @@
 import React from 'react';
 
-import HelpText from 'components/help_text';
-import { percentage } from 'util/format';
+import HelpText from './help_text';
+import { percentage } from './../util/format';
 
 export default ({ scoredEvents, scoringProfileEvents, scope, suffix = '' }) => (
   <HelpText

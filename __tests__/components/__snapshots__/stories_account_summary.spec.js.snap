@@ -1,0 +1,47 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Stats renders correctly 1`] = `
+<div
+  className="css-1u5zhae-StoryContainer"
+>
+  <div
+    className="css-5remke-Header"
+  >
+    <div
+      className="css-mxd0z9-StoriesAccountSummary"
+    >
+      <img
+        className="css-ayouva-Image"
+        src=""
+      />
+      <div
+        className="css-fdpbk-HeaderContent"
+      >
+        <h4
+          className="css-1vuiftn-Title"
+        >
+          Welcome, my friend. I've prepared some insights on this account for you.
+        </h4>
+        <span
+          className="css-53vge1-Text"
+        >
+          It's quite the interesting tale! Click View Story to see more.
+        </span>
+      </div>
+    </div>
+    <button
+      className="css-1fdoj6g-StoriesAccountSummary undefined"
+      onClick={[Function]}
+      style={
+        Object {
+          "justifyContent": "flex-start",
+        }
+      }
+    >
+      <span>
+        View story
+      </span>
+    </button>
+  </div>
+</div>
+`;

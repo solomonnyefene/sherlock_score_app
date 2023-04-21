@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Tabs renders correctly 1`] = `
+<div>
+  <div>
+    <span
+      style={
+        Object {
+          "padding": 10,
+        }
+      }
+    >
+      <a
+        className="undefined"
+        onClick={[Function]}
+      />
+    </span>
+  </div>
+  <div />
+</div>
+`;

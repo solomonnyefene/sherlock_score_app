@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Signature edit modal renders correctly 1`] = `
+<div>
+  <h3 />
+  <input
+    data-testid="input"
+    onBlur={[Function]}
+    onInput={[Function]}
+    type="range"
+  />
+  <div>
+    NaN
+  </div>
+  <div>
+    <div
+      style={
+        Object {
+          "width": "NaN%",
+        }
+      }
+    />
+  </div>
+  <label>
+    
+  </label>
+</div>
+`;

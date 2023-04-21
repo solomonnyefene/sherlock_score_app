@@ -2,8 +2,8 @@ import React from 'react';
 import classnames from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import TooltipButton from 'components/core/tooltip_button';
-import styles from 'components/button_with_icon.module.scss';
+import TooltipButton from './core/tooltip_button';
+import styles from './button_with_icon.module.scss';
 
 export const VARIENTY_BUTTON = {
   outline: 'outline',

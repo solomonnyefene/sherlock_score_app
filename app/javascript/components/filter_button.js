@@ -3,7 +3,7 @@ import classnames from 'classnames';
 import MaterialIcon from 'material-icons-react';
 import PropTypes from 'prop-types';
 import isNil from 'lodash/isNil';
-import { numeric } from 'util/format';
+import { numeric } from '../util/format';
 import drag from './../../../public/drag.png'
 
 const DragIconStyle = {

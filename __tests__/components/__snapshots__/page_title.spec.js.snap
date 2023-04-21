@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`OwnerName renders correctly 1`] = `
+<div>
+  <div
+    data-testid="inputs-wrap"
+  >
+    <div
+      className=""
+      style={
+        Object {
+          "display": "inline-block",
+          "fontSize": NaN,
+        }
+      }
+    >
+      <input
+        disabled={true}
+        onChange={[Function]}
+        onKeyPress={[Function]}
+        onMouseOut={[Function]}
+        onMouseOver={[Function]}
+        style={
+          Object {
+            "boxSizing": "content-box",
+            "maxWidth": "25vw",
+            "textOverflow": "ellipsis",
+            "width": "1px",
+          }
+        }
+        value=""
+      />
+      <div
+        style={
+          Object {
+            "height": 0,
+            "left": 0,
+            "overflow": "scroll",
+            "position": "absolute",
+            "top": 0,
+            "visibility": "hidden",
+            "whiteSpace": "pre",
+          }
+        }
+      >
+        
+      </div>
+    </div>
+  </div>
+</div>
+`;

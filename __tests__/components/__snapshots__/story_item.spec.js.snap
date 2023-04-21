@@ -1,0 +1,7 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Story item renders correctly 1`] = `
+<li
+  className="css-1oo95xq-StoryItem"
+/>
+`;

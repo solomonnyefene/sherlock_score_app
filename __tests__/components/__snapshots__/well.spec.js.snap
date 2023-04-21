@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Truncated text renders correctly 1`] = `
+<div
+  className="well--container undefined"
+>
+  <header
+    data-testid="btn"
+    onClick={[Function]}
+  >
+    <Title>
+      test
+    </Title>
+  </header>
+  <div
+    className="well--body"
+  >
+    
+  </div>
+  <footer
+    className="well--footer"
+  >
+    footer
+  </footer>
+</div>
+`;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Identity as Component } from './identity';
 import { text } from '@storybook/addon-knobs';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 
 export const IdentityCell = props => {
   const defaults = {

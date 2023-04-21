@@ -9,16 +9,16 @@ exports[`BigButton renders correctly 1`] = `
     data-testid="id"
     onClick={[Function]}
   >
-    <Body
-      className="css-1v2z52c"
+    <p
+      className="css-1munff0-Body"
     >
       Example
-    </Body>
-    <Body
-      className="css-l15dp6"
+    </p>
+    <p
+      className="css-dl94rp-Body"
     >
       This is a description
-    </Body>
+    </p>
   </a>
 </div>
 `;
@@ -30,28 +30,27 @@ exports[`BigButton with a coming soon badge renders correctly 1`] = `
   <div
     className="css-171zvyf-Badge-ComingSoonBadge"
   >
-    <Body
-      className="css-aj4s9j-Badge"
-      strong={true}
+    <p
+      className="css-807hv-Body-Badge"
     >
       Coming Soon
-    </Body>
+    </p>
   </div>
   <a
     className="undefined"
     data-testid="id"
     onClick={[Function]}
   >
-    <Body
-      className="css-1v2z52c"
+    <p
+      className="css-1munff0-Body"
     >
       Example
-    </Body>
-    <Body
-      className="css-l15dp6"
+    </p>
+    <p
+      className="css-dl94rp-Body"
     >
       This is a description
-    </Body>
+    </p>
   </a>
 </div>
 `;
@@ -63,28 +62,27 @@ exports[`BigButton with a premium badge renders correctly 1`] = `
   <div
     className="css-17ak3v8-Badge-PremiumBadge"
   >
-    <Body
-      className="css-aj4s9j-Badge"
-      strong={true}
+    <p
+      className="css-807hv-Body-Badge"
     >
       Premium
-    </Body>
+    </p>
   </div>
   <a
     className=""
     data-testid="id"
     onClick={[Function]}
   >
-    <Body
-      className="css-1v2z52c"
+    <p
+      className="css-1munff0-Body"
     >
       Example
-    </Body>
-    <Body
-      className="css-l15dp6"
+    </p>
+    <p
+      className="css-dl94rp-Body"
     >
       This is a description
-    </Body>
+    </p>
   </a>
 </div>
 `;

@@ -6,12 +6,24 @@ jest.mock('../../app/javascript/api', () => ({ get: () => {} }));
 jest.mock('../../app/javascript/components/button_with_icon', () => 'Button');
 jest.mock('../../app/javascript/components/page_title', () => 'PageTitle');
 jest.mock('../../app/javascript/components/page_header', () => 'PageHeader');
+jest.mock('../../app/javascript/components/sherlock_settings_owner_automatic', () => 'SherlockSettingsOwnerAutomatic');
+jest.mock('../../app/javascript/components/sherlock_settings_owner_manual', () => 'SherlockSettingsOwnerManual');
+
 jest.mock('../../app/javascript/components/core/icon', () => 'Icon');
+jest.mock('../../app/javascript/components/sherlock_settings_owner.module.scss', () => ({}));
+
 jest.mock(
   '../../app/javascript/features/traits/stores/traits',
   () => 'traitsStore'
 );
 jest.mock('react-select', () => 'Select');
+jest.mock('react-select', () => 'Select');
+jest.mock('react-query', () => 'useQuery');
+jest.mock('react-query', () => 'useMutate');
+
+
+jest.mock('react-router-dom', () => ({ Link: () => 'Link' }));
+
 
 const defaultTraits = [
   { key: 'trait_1', label: 'trait_1' },
@@ -24,6 +36,14 @@ const defaultProps = {
   onChangeOwner: jest.fn()
 };
 
+describe('SherlockSettingsOwner', () => {
+  it('renders correctly', () => {
+    const component = renderer
+      .create(<SherlockSettingsOwner {...defaultProps} {...defaultTraits} />)
+      .toJSON();
+    expect(component).toMatchSnapshot();
+  });
+});
 describe('SherlockSettingsOwner', () => {
   it('renders correctly', () => {
     const component = renderer

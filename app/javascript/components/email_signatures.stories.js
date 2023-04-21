@@ -1,6 +1,6 @@
 import { Signatures as Component } from './email_signatures';
 import React from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 
 const defaultProps = {
   members: [

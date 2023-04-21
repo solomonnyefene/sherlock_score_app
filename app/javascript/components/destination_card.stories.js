@@ -1,6 +1,6 @@
 import React from 'react';
 import { DestinationCard as Component } from './destination_card';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 import { text } from '@storybook/addon-knobs';
 
 export const DestinationCard = () => (

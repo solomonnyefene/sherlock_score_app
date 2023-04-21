@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Radio renders correctly 1`] = `
+<label
+  className=""
+>
+  <input
+    checked={false}
+    data-testid="input"
+    disabled={false}
+    onChange={[Function]}
+    type="radio"
+    value=""
+  />
+</label>
+`;

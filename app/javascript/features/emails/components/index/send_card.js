@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
-import styled from '@emotion/styled';
+import styled from '@emotion/styled/';
 import Button from 'components/button_with_icon';
 import { useMutation, queryCache } from 'react-query';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import api from '../../../../api';
+import api from 'api';
 import { get } from 'lodash';
 import cx from 'classnames';
 import { _css } from 'components/styling';
 import ReactTooltip from 'react-tooltip';
 import valuesIn from 'lodash'
-import Dialog from './../../../../components/dialog'
+import Dialog from 'components/dialog'
 
 const TWO_DAYS_IN_SECONDS = 172800;
 const SCHEDULED = 'scheduled';

@@ -85,7 +85,8 @@ export default class TraitList extends React.Component {
           ))}
           {showMoreText && (
             <div
-              className={styles.showMore}
+              data-testid="more-text"
+              className={styles &&styles.showMore}
               onClick={() => this.toggleShowMore()}
             >
               {showMoreText}

@@ -4,7 +4,7 @@ import Icon from './core/icon';
 import Message from '../features/score/components/loading_bar';
 import React from 'react';
 import Select from 'react-select';
-import { Link } from 'react-router-dom';
+import { Router, Link } from 'react-router-dom';
 import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
 import { useQuery, useMutation } from 'react-query';
@@ -48,9 +48,12 @@ export const SherlockSettingsOwner = ({
     label: ownerNameTrait,
   });
 
-  const product =  window.Score.product;
-  const defaultSettingsType = product.setOwnerManually === "true" ? 'manual' : 'automatic';
-  let defaultCheked =  product.applyAccountOwner === "true" ? true : false;
+  const product =  window.Score && window.Score.product;
+  let defaultSettingsType, defaultCheked;
+  if(product){
+    defaultSettingsType = product.setOwnerManually === "true" ? 'manual' : 'automatic';
+    defaultCheked =  product.applyAccountOwner === "true" ? true : false;
+  }
  
   const [checked, setChecked] = React.useState(defaultCheked);
   const [settingsType, setSettingsType] = React.useState(defaultSettingsType);
@@ -124,7 +127,7 @@ export const SherlockSettingsOwner = ({
           {
             settingTypes.map(({key, render}) => {
               return(
-                <div key={{key}}>
+                <div key={key}>
                   {render}
                 </div>
               )

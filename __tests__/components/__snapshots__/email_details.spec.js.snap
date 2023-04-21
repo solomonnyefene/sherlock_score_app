@@ -27,10 +27,6 @@ Array [
     links={
       Array [
         Object {
-          "label": "Insights",
-          "to": "/emails/1/insights",
-        },
-        Object {
           "label": "Sequence",
           "to": "/emails/1",
         },
@@ -282,10 +278,6 @@ Array [
     }
     links={
       Array [
-        Object {
-          "label": "Insights",
-          "to": "/emails/new/insights",
-        },
         Object {
           "label": "Sequence",
           "to": "/emails/new",

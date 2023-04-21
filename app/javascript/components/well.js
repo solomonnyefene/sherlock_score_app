@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import classNames from 'classnames';
 
-import Icon from 'components/icon';
-import Title from 'components/title';
+import Icon from './icon';
+import Title from './title';
 
 class Well extends Component {
   constructor(props) {
@@ -35,7 +35,7 @@ class Well extends Component {
     const { collapsible, collapsed } = this.state;
 
     return (
-      <header onClick={this._toggleCollapse}>
+      <header data-testid="btn" onClick={()=>this._toggleCollapse}>
         <Title>
           {collapsible && (
             <Icon

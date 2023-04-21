@@ -3,7 +3,7 @@ import isString from 'lodash/isString';
 import isNumber from 'lodash/isNumber';
 import PropTypes from 'prop-types';
 
-import TooltipButton from 'components/core/tooltip_button';
+import TooltipButton from './core/tooltip_button';
 import styles from './truncated_text.module.scss';
 
 export default class TruncatedText extends React.Component {

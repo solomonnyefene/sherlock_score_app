@@ -1,6 +1,6 @@
 import React from 'react';
 import { EmailInsights as Component } from './email_insights';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 import { boolean, text } from '@storybook/addon-knobs';
 
 const contactsData = [

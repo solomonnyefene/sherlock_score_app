@@ -1,0 +1,55 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`It renders correctly renders correctly 1`] = `
+<SidePanelContainer
+  blueTheme={true}
+  rightPanelContent={
+    <ExternalResourceContainer
+      userRole="manager"
+    />
+  }
+>
+  <ResponsiveHeaderLogo  />
+  <div>
+    <Title>
+      Welcome to Sherlock
+    </Title>
+  </div>
+  <article>
+    <h3>
+      We're on the case!
+    </h3>
+    <Title>
+      Your events are being processed. After that's done, you can set up your first scoring profile.
+    </Title>
+  </article>
+  <article
+    className=""
+  >
+    <h3>
+      Quite eager to get started?
+    </h3>
+    <Title>
+      Very well, here's how to set up scoring profiles.
+    </Title>
+    <a
+      href="https://www.sherlockscore.com/blog/best-practices-for-creating-product-engagement-scores-in-sherlock/"
+      target="_blank"
+    >
+      Read blog post
+    </a>
+  </article>
+  <div>
+    <a
+      href="mailto:support@sherlockscore.com"
+    >
+      Need support?
+    </a>
+  </div>
+  <div>
+    <Title>
+      Welcome to Sherlock
+    </Title>
+  </div>
+</SidePanelContainer>
+`;

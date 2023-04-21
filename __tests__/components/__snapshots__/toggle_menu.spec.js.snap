@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Toggle menu renders correctly 1`] = `
+<button
+  data-testid="btn"
+  onClick={[Function]}
+/>
+`;

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import MetricsCard from 'components/metrics_card';
+import MetricsCard from '../components/metrics_card';
 import styles from './stats_bar.module.scss';
 
 export default ({ metrics }) => (

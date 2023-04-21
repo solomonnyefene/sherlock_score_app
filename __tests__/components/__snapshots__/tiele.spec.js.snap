@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Title renders correctly 1`] = `
+<h1
+  className="css-18w7tr5-Title"
+  title=""
+/>
+`;

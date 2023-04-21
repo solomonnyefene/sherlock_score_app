@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import moment from 'moment';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import Body from 'components/body';
-import Button from 'components/button_with_icon';
+import Body from './body';
+import Button from './button_with_icon';
 import sherlockIcon from '../../assets/images/sherlock_bug.png';
-import Subheading from 'components/subheading';
+import Subheading from './subheading';
 import { AccountEngagementStory } from './account_engagement_story';
-import { BulletList } from 'components/bullet_list';
+import { BulletList } from './bullet_list';
 import { Steps } from './stories_steps';
 import { StoryItem } from './story_item';
 import { css } from './styling';
-import { track } from 'util/track';
+import { track } from '../util/track';
 
 // Public: The account summary displays an overview of the latest metrics
 //         for the currently viewed account.

@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import OutsideClickHandler from 'react-outside-click-handler';
 
-import BaseModal from 'modals/base_modal';
+import BaseModal from './../modals/base_modal';
 
 export default class Popup extends React.Component {
   static propTypes = {

@@ -48,6 +48,7 @@ class Slider extends Component {
       <div className={styles.container}>
         <h3 className={styles.header}>{name}</h3>
         <input
+          data-testid="input"
           className={styles.rangeInput}
           disabled={this.props.disabled}
           type="range"

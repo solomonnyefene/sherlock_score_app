@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { UserContext } from 'lib/context';
-import PageHeader from 'components/page_header';
-import PageTitle from 'components/page_title';
+import { UserContext } from './../../lib/context';
+import PageHeader from './../../components/page_header';
+import PageTitle from './../../components/page_title';
 
 const LINKS = [
   {

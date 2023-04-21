@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { noop } from 'lodash';
-import Pagination from 'components/pagination';
+import Pagination from './pagination';
 
 import styles from './paginator.module.scss';
 

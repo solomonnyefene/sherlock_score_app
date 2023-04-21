@@ -42,6 +42,7 @@ class Radio extends Component {
       <label className={classNames(classes)}>
         <input
           type="radio"
+          data-testid="input"
           disabled={!!disabled}
           name={name}
           value={value}

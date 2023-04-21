@@ -1,6 +1,6 @@
 import React from 'react';
 import isArray from 'lodash/isArray';
-import PageTitle from 'components/page_title';
+import PageTitle from '../components/page_title';
 import styles from './segment_title.module.scss';
 import classnames from 'classnames';
 

@@ -5,8 +5,8 @@ import noop from 'lodash/noop';
 import AutosizeInput from 'react-input-autosize';
 import TruncatedText from './truncated_text';
  
-import { Badges } from 'components/badges';
-import Icon from 'components/core/icon';
+import { Badges } from './badges';
+import Icon from './core/icon';
 import styles from './page_title.module.scss';
 import { unset } from 'lodash';
  
@@ -89,7 +89,8 @@ class PageTitle extends Component {
    });
  
    return (
-     <AutosizeInput
+     <div data-testid="inputs-wrap" >
+       <AutosizeInput
        value={value}
        style={style}
        className={inputClasses}
@@ -102,6 +103,7 @@ class PageTitle extends Component {
        onKeyPress={this.onKeyPress}
        onChange={event => this.updateValue(event.target.value)}
      />
+     </div>
    );
  };
  
@@ -128,7 +130,7 @@ class PageTitle extends Component {
      <div className={styles.container}>
        {this.renderInput()}
        {(editable || hasBadges) && (
-         <div className={styles.extraContainer}>
+         <div data-testid="inputs-wrap" className={styles.extraContainer}>
            {this.renderEdit()}
            <Badges data={badges} />
          </div>

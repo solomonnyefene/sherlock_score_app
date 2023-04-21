@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Search filed renders correctly 1`] = `
+<TextInput
+  className={[Function]}
+  data-testid="search-filed"
+  onChange={[Function]}
+  placeholder=""
+/>
+`;

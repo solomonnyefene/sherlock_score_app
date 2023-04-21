@@ -1,0 +1,14 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Show filter button renders correctly 1`] = `
+<
+  items={
+    Array [
+      Object {
+        "key": "",
+        "name": "",
+      },
+    ]
+  }
+/>
+`;

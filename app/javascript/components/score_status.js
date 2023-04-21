@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
-import { injectStores } from 'lib/stores';
-import Notice from 'components/core/notice';
+import { injectStores } from './../lib/stores';
+import Notice from '../components/core/notice';
 
 const INCOMPLETE = "We're updating your score now!";
 const ERROR = 'There was an error updating your score.';

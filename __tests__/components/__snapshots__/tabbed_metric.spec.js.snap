@@ -1,0 +1,30 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Tabbed Metric renders correctly 1`] = `
+<div>
+  <div>
+    <div
+      className=""
+    >
+      <div
+        className=""
+        onClick={[Function]}
+      >
+        <MetricsCard
+          breakLine={false}
+          containerClassnames="undefined"
+          metrics={
+            Array [
+              Object {
+                "key": undefined,
+                "name": undefined,
+              },
+            ]
+          }
+        />
+      </div>
+    </div>
+  </div>
+  <div />
+</div>
+`;

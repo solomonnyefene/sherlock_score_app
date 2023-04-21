@@ -4,8 +4,8 @@ import { findWhere } from 'underscore';
 import classNames from 'classnames';
 
 import styles from './tabbed_metric.module.scss';
-import Select from 'components/km_select';
-import MetricsCard from 'components/metrics_card';
+import Select from './km_select';
+import MetricsCard from './metrics_card';
 
 const LOOKBACK_OPTIONS = [
   { name: 'Today', key: 0 },
@@ -134,7 +134,7 @@ class TabbedMetric extends Component {
             </div>
           )}
         </div>
-        <div>{activeTab.render()}</div>
+        <div>{activeTab && activeTab.render()}</div>
       </div>
     );
   }

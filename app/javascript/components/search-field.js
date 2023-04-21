@@ -20,6 +20,7 @@ export default ({ list, onSearch, placeholder = '', keys = [] }) => {
 
   return (
     <TextInput
+      data-testid="search-filed"
       className={styles.search}
       placeholder={placeholder}
       onChange={handleSearch}

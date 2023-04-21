@@ -2,7 +2,7 @@ import React from  'react';
 import Subheading from './subheading';
 import Select from 'react-select';
 import Radio from './core/radio';
-import styles from './sherlock_settings_owner.module.scss'
+import styles from './../components/sherlock_settings_owner.module.scss'
 
 const defaults = {
     user: {
@@ -20,11 +20,11 @@ const defaults = {
 const SherolockSettingsOwnerAutomatic = ({
     active, onChange, setEmail, changeName, email, name, traits
 }) => {
-    const userTraits = traits.filter((trait) => { 
+    const userTraits = (traits || []).filter((trait) => { 
         return trait.scope === 'user';
     });
 
-    const accountTraits = traits.filter((trait) => { 
+    const accountTraits = (traits || []).filter((trait) => { 
         return  trait.scope === 'group';
     });
    
@@ -34,7 +34,8 @@ const SherolockSettingsOwnerAutomatic = ({
           <span style={{position:'absolute', left:'-30px'}}>
             <span className={styles.radio}>
                 <Radio 
-                    name={name} 
+                    data-testid="radio-btn"
+                    name="automatic" 
                     value="automatic" 
                     onChange={onChange}  
                     currentValue={active} 
@@ -42,10 +43,11 @@ const SherolockSettingsOwnerAutomatic = ({
               </span>
            </span>
          <div style={{position:'relative', display:'inline-block', width:'10px'}}>
-         <div onClick={()=>onChange('automatic')} 
+         <div 
+            onClick={()=>onChange('automatic')} 
            style={{border: active === "automatic" && '1px solid #f2e335'}}
            className={styles.container}>
-            <h2 className='font-semibold'>AUTOMATICALLY</h2>
+            <h2 data-testid="setting-title" className='font-semibold'>AUTOMATICALLY</h2>
                <div style={{position:'relative', top:'-12px', width: '100%'}}>
                  <Subheading fontSize="16px">
                   Automatically set ownership based on a trait you are syncing with Sherlock.
@@ -90,3 +92,4 @@ const SherolockSettingsOwnerAutomatic = ({
     )
 }
 export default  React.memo(SherolockSettingsOwnerAutomatic);
+

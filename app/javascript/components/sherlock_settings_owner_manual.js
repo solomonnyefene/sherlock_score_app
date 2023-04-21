@@ -25,7 +25,7 @@ const SherolockSettingsOwnerManual = ({
          <div onClick={()=>onChange('manual')}  
              style={{border: active === "manual" && '1px solid #f2e335'}}
             className={styles.container}>
-            <h2 style={{margin: '0'}} className='font-semibold'>MANUALLY</h2>
+            <h2  data-testid="setting-option" style={{margin: '0'}} className='font-semibold'>MANUALLY</h2>
              <span style={{position: 'absolute', top: '12px'}}>
                <Subheading fontSize="16px">
                   Manually set ownership to any teammates you have in Sherlock.

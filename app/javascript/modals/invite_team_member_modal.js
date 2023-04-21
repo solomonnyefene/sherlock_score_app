@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import BaseModal from './base_modal';
-import TextInput from 'components/core/text_input';
-import Button from 'components/button_with_icon';
+import TextInput from '../components/core/text_input';
+import Button from '../components/button_with_icon';
 import Body from '../components/body';
-import api from 'api';
+import api from '../api';
 import { AccountContext } from '../lib/context';
 import { track } from '../util/track';
 

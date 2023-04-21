@@ -3,7 +3,6 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import { render, fireEvent } from '@testing-library/react'; 
 
-jest.mock('../../app/javascript/components/body', () => 'Body');
 jest.mock('../../app/javascript/components/big_button.module.scss', () => ({}));
 jest.mock('../../app/javascript/util/track', () => ({
   track: () => jest.fn()

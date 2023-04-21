@@ -1,6 +1,6 @@
 import Component from './access_warning';
 import React from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 import { select, text } from '@storybook/addon-knobs';
 
 export const AccessWarning = () => (

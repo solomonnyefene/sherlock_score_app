@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Title subtitle renders correctly 1`] = `
+<div>
+  <div
+    className="flex items-center pt-8 mb-2"
+  >
+    <h1
+      className="font-bold text-black text-xl"
+    >
+      
+    </h1>
+  </div>
+  <span
+    className="text-sm"
+  >
+    
+  </span>
+</div>
+`;

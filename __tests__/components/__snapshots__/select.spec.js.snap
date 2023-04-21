@@ -1,0 +1,58 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`select select component 1`] = `
+<div
+  className=""
+>
+  <div
+    className=""
+    onClick={[Function]}
+    onMouseOver={[Function]}
+  >
+    <span>
+      
+    </span>
+    <MaterialIcon
+      color="#000"
+      icon="arrow_drop_down"
+      size={22}
+    />
+  </div>
+  <div
+    className=""
+  >
+    <div />
+    <div>
+      <SearchField
+        keys={
+          Array [
+            "name",
+          ]
+        }
+        list={
+          Array [
+            Object {
+              "key": "",
+              "label": "",
+              "name": "",
+            },
+          ]
+        }
+        onSearch={[Function]}
+        placeholder="search events"
+      />
+    </div>
+    <ul>
+      <li
+        onClick={[Function]}
+      >
+        
+      </li>
+    </ul>
+    
+    <div>
+      Link
+    </div>
+  </div>
+</div>
+`;

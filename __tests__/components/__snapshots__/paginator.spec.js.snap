@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Pagination renders correctly 1`] = `
+<div>
+  <strong>
+    Showing:
+  </strong>
+  <span>
+     
+    <strong>
+      1
+      -
+      0
+    </strong>
+     
+    of 
+    0
+     
+  </span>
+  <Pagination
+    currentPage={0}
+    onPageChange={[Function]}
+    onPerPageChange={[Function]}
+    perPage={0}
+    total={0}
+  />
+</div>
+`;

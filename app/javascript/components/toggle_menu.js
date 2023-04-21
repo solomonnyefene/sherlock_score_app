@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styles from './toggle_menu.module.scss';
 
 const ToggleMenu = ({ toggleMenu, menuOpen }) => (
-  <button className={styles.toggleBtn} onClick={() => toggleMenu()}>
+  <button data-testid="btn" className={styles.toggleBtn} onClick={() => toggleMenu()}>
     <FontAwesomeIcon icon={menuOpen ? 'angle-left' : 'angle-right'} />
   </button>
 );

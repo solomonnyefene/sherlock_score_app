@@ -2,8 +2,8 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 
-import MetricSelector from 'components/select';
-import Metric from 'components/metric';
+import MetricSelector from './select';
+import Metric from './metric';
 import styles from './metrics_card.module.scss';
 
 export default class MetricsCard extends React.Component {

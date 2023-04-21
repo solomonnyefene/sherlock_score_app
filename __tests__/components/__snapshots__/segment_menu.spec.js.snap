@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Search filed renders correctly 1`] = `
+<div>
+  <div>
+    <FilterButton
+      active={false}
+      id={null}
+      label="All undefined"
+      onClick={[Function]}
+    />
+    <FilterButton
+      active={false}
+      id={null}
+      label="All active undefined"
+      onClick={[Function]}
+    />
+  </div>
+  <FilterSection
+    filterOptions={Array []}
+    isCustom={false}
+    onClick={[Function]}
+    sectionTitle="Priority segments"
+  />
+  <div
+    style={
+      Object {
+        "marginTop": "40px",
+      }
+    }
+  >
+    <FilterSection
+      filterOptions={Array []}
+      isCustom={true}
+      onAdd={[Function]}
+      onClick={[Function]}
+      onDelete={[Function]}
+      onDragEnd={[Function]}
+      sectionTitle="Custom segments"
+    />
+  </div>
+</div>
+`;

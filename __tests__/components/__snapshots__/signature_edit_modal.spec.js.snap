@@ -1,0 +1,45 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Signature edit modal renders correctly 1`] = `
+<Modal
+  className="bg-white w-4/5 border border-solid border-gray-300 p-5 rounded-sm"
+  overlayClassName="fixed flex justify-center items-center inset-0 bg-black-transparent"
+>
+  <h1
+    className="text-base font-bold mb-4"
+  >
+    Editing 
+    
+    's signature
+  </h1>
+  <TextEditor
+    noTitle={true}
+    onChange={[Function]}
+  />
+  <div
+    className="flex items-end justify-end mt-4"
+  >
+    <button
+      className="mr-4"
+      style={
+        Object {
+          "justifyContent": "center",
+        }
+      }
+    >
+      Cancel
+    </button>
+    <button
+      className=""
+      onClick={[Function]}
+      style={
+        Object {
+          "justifyContent": "center",
+        }
+      }
+    >
+      Save
+    </button>
+  </div>
+</Modal>
+`;

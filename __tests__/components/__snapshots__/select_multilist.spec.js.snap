@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`select_multilist renders correctly 1`] = `
+<div
+  className=""
+>
+  <div
+    className=""
+    onClick={[Function]}
+  >
+    <span />
+    <
+      icon="arrow_drop_down"
+      size={22}
+    />
+  </div>
+  <div
+    className=""
+  />
+</div>
+`;

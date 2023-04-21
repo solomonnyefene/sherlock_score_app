@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Adoption rate renders correctly 1`] = `
+<HelpText
+  label="-"
+  tooltip="This undefined has done undefined of your undefined scored event "
+/>
+`;

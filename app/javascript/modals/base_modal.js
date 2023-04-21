@@ -11,11 +11,11 @@ class BaseModal extends Component {
   }
 
   componentDidMount() {
-    modalRoot.appendChild(this.el);
+    modalRoot && modalRoot.appendChild(this.el);
   }
 
   componentWillUnmount() {
-    modalRoot.removeChild(this.el);
+    modalRoot && modalRoot.removeChild(this.el);
   }
 
   render() {

@@ -2,12 +2,12 @@ import React, { Component } from 'react';
 import { Redirect } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
-import Badge from 'components/badge';
+import Badge from '../components/badge';
 import styles from './segments.module.scss';
 import {
   usersSegmentPath,
   accountsSegmentPath,
-} from 'features/segments/routes/helpers';
+} from '../features/segments/routes/helpers';
 
 class Segments extends Component {
   static propTypes = {
@@ -56,6 +56,7 @@ class Segments extends Component {
       ) : (
         segments.map((segment) => (
           <div
+            data-testid="segments-wrap"
             key={segment.id}
             className={styles.segment}
             onClick={() => this._handleClick(segment.id)}

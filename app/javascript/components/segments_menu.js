@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 
-import FilterButton from 'components/filter_button';
-import FilterSection from 'components/filter_section';
+import FilterButton from '../components/filter_button';
+import FilterSection from '../components/filter_section';
 import styles from './segments_menu.module.scss';
 import {isEmpty} from 'lodash';
 import API from './../api';

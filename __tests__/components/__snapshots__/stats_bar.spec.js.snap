@@ -1,0 +1,24 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Stats renders correctly 1`] = `
+<div>
+  <div>
+    <h5
+      className=""
+    >
+      
+    </h5>
+    <Metric
+      metrics={
+        Array [
+          Object {
+            "key": "",
+            "name": "",
+          },
+        ]
+      }
+      name=""
+    />
+  </div>
+</div>
+`;

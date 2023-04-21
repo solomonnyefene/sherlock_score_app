@@ -4,7 +4,7 @@ import { injectStripe } from 'react-stripe-elements';
 
 import CheckoutCardField from './checkout_card_field';
 import CheckoutFormField from './checkout_form_field';
-import Title from 'components/title';
+import Title from '../../components/title';
 import styles from './checkout_form.module.scss';
 import { UserContext } from '../../lib/context';
 
