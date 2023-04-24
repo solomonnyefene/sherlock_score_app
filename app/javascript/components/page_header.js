@@ -46,9 +46,9 @@ const PageHeader = ({
 
   return (
     <div className={containerClasses}>
-      <div ssclassName={styles.title}>
+      <div className={styles.title}>
         <div>{title}</div>
-        <div data-testid="actions" className={styles.actions}>
+        <div className={styles.actions}>
           {actions.map((action, index) => (
             <React.Fragment key={`action-${index}`}>{action}</React.Fragment>
           ))}
@@ -56,7 +56,7 @@ const PageHeader = ({
       </div>
       {navbar && navbar}
       {showNavigation && (
-        <div data-testid="links-wrap" className={styles.navigation}>
+        <div className={styles.navigation}>
           {getLinks().map(({ label, to }) => (
             <div key={`header-link-to-${label}`} className={styles.link}>
               <NavLink exact to={to} activeClassName={styles.active}>

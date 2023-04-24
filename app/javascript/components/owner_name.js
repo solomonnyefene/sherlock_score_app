@@ -3,9 +3,8 @@ import React from 'react';
 import Select from 'react-select';
 import ReactTooltip from 'react-tooltip';
 import { Link } from 'react-router-dom';
-import api from '../api';
+import api from 'api';
 import { capitalize } from 'lodash';
-
 
 // Public: Display the owner name and provide a link to the settings page
 //         to modify the configuration of the value.
@@ -14,26 +13,22 @@ import { capitalize } from 'lodash';
 //
 // Return React.Node
 
-
 export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
   const [open, setOpen] = React.useState(false);
   const [data, setData] = React.useState([]);
   const [name, setName] = React.useState(null);
   const [notice, setNotice] = React.useState(false);
+  const product_id = window.Score.product.id;
   
-  let product_id, user, product;
-  if(window.Score && window.Score.product){
-    product_id = window.Score.product.id;
-    user = window.Score.user.email;
-    product = window.Score.product;
-  }
-
   const boxRef = React.useRef();
+
+  const user = window.Score.user.email;
   const permitted_users = [
     'derek@sherlockscore.com',
     'jkwarteng@ext.copper.com',
     'snyefene@ext.copper.com'
   ]
+
   const isPermitted = permitted_users.includes(user);
   
   const fetchData = () => api.get(`/accounts/${product_id}/accounts_users`);
@@ -66,8 +61,6 @@ export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
       }, 2000)
     });
   }
-  console.log('OPEN', open)
-  console.log('PERMITTED', isPermitted)
 
   return (
     <div className="relative" >
@@ -77,13 +70,13 @@ export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
           <p className="font-bold mr-2" >
             {
               open &&  isPermitted ?
-              <span data-testid="select-container" style={selectStyle} >
+              <div style={selectStyle} >
                  <Select
                    onChange={(e) => {setOwner(e)}}
                    options={options}
                    defaultValue={defaultOption}
                  />
-               </span>
+               </div>
               :
               <>
                {notice && <b><Icon className="text-black ml-1 " icon={Icon.CHECK}  style={{color:'green'}}/></b>}&nbsp;
@@ -98,7 +91,7 @@ export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
               !open &&
                <>
                 {
-                    product && product.setOwnerManually === "true" &&  isPermitted ?              
+                    window.Score.product.setOwnerManually === "true" &&  isPermitted ?              
                     <span onClick={()=>setOpen(!open)}><Icon className="text-black ml-1" icon={Icon.EDIT} /></span>
                     :
                     <Link to="/sherlock-settings/owners" data-tip data-for="owner-link">
