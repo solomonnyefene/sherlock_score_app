@@ -33,16 +33,16 @@ class SettingsDropdown extends Component {
     const actions = [
       {
         children: 'My account',
-        to: '/my-account'
+        to: '/my-account',
       },
-      features?.account_owner && {
+      {
         children: 'Sherlock Settings',
-        to: '/sherlock-settings/accounts'
+        to: '/sherlock-settings/accounts',
       },
       {
         children: 'Support Docs',
         target: '_blank',
-        href: 'https://support.sherlockscore.com'
+        href: 'https://support.sherlockscore.com',
       },
       {
         children: 'Log out',
@@ -50,8 +50,8 @@ class SettingsDropdown extends Component {
           process.env.AUTH0_DOMAIN
         }/v2/logout?returnTo=${encodeURIComponent(
           process.env.APP_ROOT + '/logout'
-        )}`
-      }
+        )}`,
+      },
     ].filter(Boolean);
 
     return (

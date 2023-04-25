@@ -228,7 +228,7 @@ module App
       
       @score.product.query do |query|
 
-        query.misc.update_owner_name(scope: "user", id: @user_id , owner_name: user&.name )
+        query.misc.update_owner(scope: "user", id: @user_id , owner_name: user&.name )
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,

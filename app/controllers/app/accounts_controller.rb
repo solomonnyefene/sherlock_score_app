@@ -192,12 +192,11 @@ module App
     end
 
     def set_owner
-      @score.product.set_custom_owner_traits # MOVE TO WHEN OWNER TRAITS CHANGES TO CUSTOM
       @group_id = params.require(:id)
       user = @score.product.users.find_by_id(params[:owner_id] )
       Rails.cache.delete("#{@score.cache_key_with_version}/accounts/#{@group_id}") 
       @score.product.query do |query|
-        query.misc.update_owner_name(scope: "group", id: @group_id , owner_name: user&.name )
+        query.misc.update_owner(scope: "group", id: @group_id , owner_name: user&.name )
         @account = 
         query.groups(
           adoption_lookback: @score.lookback,

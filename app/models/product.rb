@@ -37,6 +37,7 @@ class Product < ApplicationRecord
   validates :reporting_database, presence: true
   validates :timezone, presence: true, timezone: true
   after_save :add_custom_owner_traits
+  before_validation :set_custom_owner_traits
 
   scope :active, lambda {
     includes(account: :subscription)
@@ -110,10 +111,26 @@ class Product < ApplicationRecord
   end
 
   def set_custom_owner_traits
-    if self.owner_email_trait != "sherlock_owner_email_trait" && self.owner_name_trait != 'sherlock_owner_name_trait'
-      self.update(prev_owner_email_trait: self.owner_email_trait,prev_owner_name_trait: self.owner_email_trait, owner_email_trait: "sherlock_owner_email_trait", owner_name_trait: 'sherlock_owner_name_trait' )
+    if self.set_owner_manually_changed? == true  && self.set_owner_manually == true 
+      self[:prev_owner_email_trait] = self[:owner_email_trait]
+      self[:prev_owner_name_trait] =  self[:owner_email_trait]
+      self[:owner_email_trait] =  "owner_email_trait"
+      self[:owner_name_trait] =  'owner_name_trait'
+    elsif  self.set_owner_manually_changed? == true  && self.set_owner_manually == false 
+      self[:prev_owner_email_trait] =  self[:owner_email_trait]
+      self[:prev_owner_name_trait] =  self[:owner_name_trait]
+    else
     end
   end
+
+  def owner_email_trait
+    self.set_owner_manually ? self.prev_owner_email_trait : self[:owner_email_trait]
+  end
+
+  def owner_name_trait
+    self.set_owner_manually ? self.prev_owner_name_trait : self[:owner_name_trait]
+  end
+  
 
   private
 
