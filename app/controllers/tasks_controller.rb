@@ -41,6 +41,7 @@ class TasksController < ApplicationController
       "delete-groups" => DeleteAllGroupsWorker,
       "trial-expired" => Tracking::TrialExpiredWorker,
       "failed-alerts" => ScoreProfileRefreshFailureAlertWorker,
+      "delete-expired-databases" => ProductDatabaseDeletionWorker,
     }
   end
 

@@ -18,6 +18,17 @@ module ReportingDatabaseFactory
         end
       end
     end
+
+    
+  end
+  def self.drop(database)
+    begin
+    ::Query::Connection.open(nil) do |connection|
+      connection.query("DROP DATABASE #{database}")
+    end
+  rescue Mysql2::Error => e
+    puts e.inspect 
+  end
   end
 
   def self.set_config(database, timezone)

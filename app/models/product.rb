@@ -38,6 +38,7 @@ class Product < ApplicationRecord
   validates :timezone, presence: true, timezone: true
   after_save :add_custom_owner_traits
   before_validation :set_custom_owner_traits
+  delegate :subscription,  to: :account, allow_nil: true 
 
   scope :active, lambda {
     includes(account: :subscription)
@@ -46,6 +47,7 @@ class Product < ApplicationRecord
       .or(includes(account: :subscription)
         .where(subscriptions: { status: :active }))
   }
+  scope :inactive, lambda {where.not(id: Product.active)}
 
   scope :with_connection, lambda { |integration|
     includes(:connections, :connection_authorizations)
@@ -125,7 +127,19 @@ class Product < ApplicationRecord
 
   
   
-
+  def drop_reporting_database
+    return unless ['trial_expired', 'cancelled'].include? self.subscription.current_status.to_s
+    database = self.reporting_database
+    return if database.nil?
+    puts ReportingDatabaseFactory.drop(database)
+    self.scores.delete_all
+    self.alerts.each do |al|
+      al.target.delete
+      al.action_histories.delete_all
+      al.delete
+    end
+    return true
+  end
   private
 
   def reporting_db_state
@@ -178,6 +192,9 @@ class Product < ApplicationRecord
   rescue StandardError
   end
   end
+
+
+  
   
   def clear_reporting_database
     database = self.reporting_database
