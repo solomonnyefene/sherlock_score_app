@@ -3,9 +3,7 @@ class AuthenticatedController < ApplicationController
   helper_method :current_product, :current_account
 
   def current_product
-    puts "FETCHING CURRENT PRODUCT>>>> #{current_user.inspect}"
     @current_product ||= current_user&.products&.first
-    puts "FETCHING CURRENT PRODUCT>>>> #{@current_product.inspect}"
     @current_product
   end
   

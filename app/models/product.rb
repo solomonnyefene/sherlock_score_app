@@ -123,13 +123,7 @@ class Product < ApplicationRecord
     end
   end
 
-  def owner_email_trait
-    self.set_owner_manually ? self.prev_owner_email_trait : self[:owner_email_trait]
-  end
-
-  def owner_name_trait
-    self.set_owner_manually ? self.prev_owner_name_trait : self[:owner_name_trait]
-  end
+  
   
 
   private
