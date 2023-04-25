@@ -10,6 +10,14 @@ module Admin
     #     per(10)
     # end
 
+
+    def destroy
+      subscription = Subscription.find(params[:id])
+      user = subscription&.account&.users&.first
+      subscription.cancel(user) if user.present?
+      redirect_to admin_subscription_path(subscription), notice: "Successfully Cancelled"
+    end
+
     # Define a custom finder by overriding the `find_resource` method:
     # def find_resource(param)
     #   Subscription.find_by!(slug: param)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_10_133047) do
+ActiveRecord::Schema.define(version: 2023_04_25_161036) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -393,6 +393,7 @@ ActiveRecord::Schema.define(version: 2023_04_10_133047) do
     t.string "stripe_subscription_item_id"
     t.string "stripe_plan_id"
     t.bigint "pricing_plan_id"
+    t.datetime "cancelled_on"
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
     t.index ["pricing_plan_id"], name: "index_subscriptions_on_pricing_plan_id"
   end

@@ -72,19 +72,11 @@ class SubscriptionsController < KmAuthenticatedController
   end
 
   def destroy
-    Stripe::Subscription.delete(subscription.stripe_subscription_id)
-
+    
     emails = account&.users&.pluck(:email)
-
-    transaction = ActiveRecord::Base.transaction do
-      subscription.update(status: 'canceled')
-      account.accounts_users.destroy_all
-      current_user.destroy
-    end
-
+    transaction = subscription.cancel(current_user)
     if transaction
       Devise.sign_out_all_scopes ? sign_out : sign_out(:user)
-
       InternalSegmentTracker.canceled(emails)
 
       redirect_to after_sign_out_path_for(:user), notice: 'Your account has been successfully cancelled. We hope to see you again soon.'

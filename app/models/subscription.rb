@@ -51,6 +51,20 @@ class Subscription < ApplicationRecord
     !cancelled? && !paywalled?
   end
 
+
+  def cancel(user)
+    begin
+    Stripe::Subscription.cancel(self.stripe_subscription_id)
+  rescue StandardError => e
+  end
+    return ActiveRecord::Base.transaction do
+      self.update(status: 'canceled', cancelled_on: Time.now)
+      self.account.accounts_users.destroy_all
+      user.destroy
+    end
+
+  end
+
   def current_status
     return :trial_expired if paywalled?
 
