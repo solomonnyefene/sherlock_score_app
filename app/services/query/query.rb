@@ -8,6 +8,7 @@ module Query
     attr_reader :sql, :args, :timezone
 
     def initialize(options = {})
+    puts "THESE ARE OPTIONS #{options.inspect }"
       @options = defaults.merge(options)
       @timezone = @options[:timezone]
 

@@ -39,8 +39,9 @@ module Query
     def update_owner(scope:, id: , owner_name:, owner_email: "")
       id_result  = @connection.query("select id from  trait_values order by id desc limit 1 ")
       trait_value_id =  id_result.first["id"].to_i + 1
-      
-      account_owner_result = @connection.query("select id from  #{scope}_traits where name = 'owner_name_trait'  limit 1 ")&.first
+      account_owner_result = @connection.query("select id from  #{scope}_traits where name = 'owner_sherlock'  limit 1 ")&.first
+      traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
+      trait_value_id =  traite_value_id_result.first["id"].to_i + 1
       trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)",trait_value_id, owner_name) if account_owner_result.present?
       account_owner_id = account_owner_result["id"] if account_owner_result.present?
       return false unless account_owner_id.present?
@@ -58,18 +59,50 @@ module Query
       )).any?
     end
 
+    def update_group_users_owner(group_id, owner_name_value, owner_email_value='')
+     owner_name_trait = 'owner_sherlock'
+     owner_email_trait = 'owner_sherlock_email'
+     user_id_query =  @connection.query("SELECT user_id from user_groups where group_id = ? ", group_id)
+     user_ids =  user_id_query.map {|item, value| item["user_id"]}.to_a.uniq
+     user_trait_name_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", owner_name_trait)
+     user_trait_id = user_trait_name_result.first['id']
+     traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
+     trait_value_id =  traite_value_id_result.first["id"].to_i + 1
+      insert_trait_result = @connection.query("INSERT INTO trait_values (id, value) VALUES (?,?)",trait_value_id, owner_name_value )
+     user_ids.each do |user_id|
+      timestamp = Time.now.to_i
+      begin
+      @connection.query("INSERT into user_trait_values (user_id,trait_id, last_value_id, timestamp) VALUES (?,?,?, ?) on duplicate key update last_value_id = ?",user_id, user_trait_id,trait_value_id , timestamp, trait_value_id)
+      rescue StandardError
+      end
+     end
+    end
+
     def add_custom_owner_traits
-      group_trait_name_result  = @connection.query("select id from  group_traits where name = ?  limit 1 ", 'owner_name_trait')
+      group_trait_name_result  = @connection.query("select id from  group_traits where name = ?  limit 1 ", 'owner_sherlock')
       if group_trait_name_result.first.blank?
         group_traits_result = @connection.query("select id from group_traits order by id desc limit 1 ")
         trait_value_id =  group_traits_result.first["id"].to_i + 1
-        @connection.query("INSERT IGNORE INTO group_traits(id, name, data_type) VALUES (?, 'owner_name_trait', 'string')",trait_value_id )
+        @connection.query("INSERT IGNORE INTO group_traits(id, name, data_type) VALUES (?, 'owner_sherlock', 'string')",trait_value_id )
       end
-      user_trait_name_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", 'owner_name_trait')
+      group_trait_email_result  = @connection.query("select id from  group_traits where name = ?  limit 1 ", 'owner_email_sherlock')
+      if group_trait_email_result.first.blank?
+        group_traits_email_result = @connection.query("select id from  group_traits order by id desc limit 1 ")
+        trait_value_id =  group_traits_email_result.first["id"].to_i + 1
+        @connection.query("INSERT IGNORE INTO group_traits(id, name, data_type) VALUES (?, 'owner_email_sherlock', 'string')", trait_value_id)
+      end
+      user_trait_name_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", 'owner_sherlock')
       if user_trait_name_result.first.blank?
         user_traits_result = @connection.query("select id from  user_traits order by id desc limit 1 ")
         trait_value_id =  user_traits_result.first["id"].to_i + 1
-        @connection.query("INSERT IGNORE INTO user_traits(id, name, data_type) VALUES (?, 'owner_name_trait', 'string')", trait_value_id)
+        @connection.query("INSERT IGNORE INTO user_traits(id, name, data_type) VALUES (?, 'owner_sherlock', 'string')", trait_value_id)
+      end
+
+      user_trait_email_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", 'owner_email_sherlock')
+      if user_trait_email_result.first.blank?
+        user_traits_email_result = @connection.query("select id from  user_traits order by id desc limit 1 ")
+        trait_value_id =  user_traits_email_result.first["id"].to_i + 1
+        @connection.query("INSERT IGNORE INTO user_traits(id, name, data_type) VALUES (?, 'owner_email_sherlock', 'string')", trait_value_id)
       end
       
       

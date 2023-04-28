@@ -1,41 +1,40 @@
+import { PropTypes as MobxTypes, observer } from 'mobx-react';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { Route, Switch, Redirect, withRouter } from 'react-router-dom';
-import { observer, PropTypes as MobxTypes } from 'mobx-react';
+import { Redirect, Route, Switch, withRouter } from 'react-router-dom';
 
-import AccountDetails from 'features/accounts/containers/show/details';
 import Accounts from 'features/accounts/containers/index';
-import Activation from 'features/activation/containers/index';
-import Events from 'features/activity/containers/index';
-import ActivityDetails from 'features/activity/containers/show/index';
-import ActivationDetails from 'features/activation/containers/index/activation_details.js';
-import AlertDetails from 'features/alerts/containers/show/details';
-import Alerts from 'features/alerts/containers/index';
+import AccountDetails from 'features/accounts/containers/show/details';
 import Actions from 'features/actions/containers/index';
 import ActionDetails from 'features/actions/containers/show/details';
+import Activation from 'features/activation/containers/index';
+import ActivationDetails from 'features/activation/containers/index/activation_details.js';
+import Events from 'features/activity/containers/index';
+import ActivityDetails from 'features/activity/containers/show/index';
+import Alerts from 'features/alerts/containers/index';
+import AlertDetails from 'features/alerts/containers/show/details';
+import Dashboard from 'features/dashboard/containers/dashboard';
 import EmailsIndex from 'features/emails/components/index';
-import EmailInsights from '../components/email_insights';
-import EmailSignatures from '../components/email_signatures';
-import EmailModules from '../components/email_dynamic_modules';
-import EmailModule from '../components/email_module';
-import EmailsDetails from '../components/email_details';
+import EditScore from 'features/score/containers/edit';
 import Score from 'features/score/containers/index';
-import SherlockSettingsAccount from '../components/sherlock_settings_account';
-import SherlockSettingsOwner from '../components/sherlock_settings_owner';
-import SherlockSettingsGroupDataTypes from '../components/sherlock_settings_group_data_types';
-import SherlockSettingsDataTypes from '../components/sherlock_settings_data_types';
+import NewScore from 'features/score/containers/new';
+import Users from 'features/users/containers/index';
+import UserDetails from 'features/users/containers/show/details';
+import { injectStores } from 'lib/stores';
+import MyAccount from 'my_account';
 import {
   ConfigureDestination,
   ConnectDestination,
   Destinations,
 } from 'routes/destinations';
-import Dashboard from 'features/dashboard/containers/dashboard';
-import EditScore from 'features/score/containers/edit';
-import MyAccount from 'my_account';
-import NewScore from 'features/score/containers/new';
-import UserDetails from 'features/users/containers/show/details';
-import Users from 'features/users/containers/index';
-import { injectStores } from 'lib/stores';
+import EmailsDetails from '../components/email_details';
+import EmailModules from '../components/email_dynamic_modules';
+import EmailInsights from '../components/email_insights';
+import EmailModule from '../components/email_module';
+import EmailSignatures from '../components/email_signatures';
+import SherlockSettingsAccount from '../components/sherlock_settings_account';
+import SherlockSettingsDataTypes from '../components/sherlock_settings_data_types';
+import SherlockSettingsOwner from '../components/sherlock_settings_owner';
 import { UserContext } from '../lib/context';
 import FourOhFour from './FourOhFour';
 
@@ -344,21 +343,18 @@ class Router extends Component {
             <MyAccount.Plans account={account} subscription={subscription} />
           )}
         />
-        <GatekeeperRoute
+        <Route
           component={SherlockSettingsOwner}
-          condition="account_owner"
           exact
           path="/sherlock-settings/owners"
         />
-        <GatekeeperRoute
+        <Route
           component={SherlockSettingsDataTypes}
-          condition="account_owner"
           exact
           path="/sherlock-settings/data-types"
         />
-        <GatekeeperRoute
+        <Route
           component={SherlockSettingsAccount}
-          condition="account_owner"
           exact
           path="/sherlock-settings/accounts"
         />

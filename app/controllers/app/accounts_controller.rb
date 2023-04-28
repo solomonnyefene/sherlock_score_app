@@ -50,6 +50,7 @@ module App
             respect_group_blacklist: false,
             set_owner_manually: @score.product.set_owner_manually,
             apply_account_owner: @score.product.apply_account_owner,
+            owner_name_trait: owner_name_trait,
             include: {
               activation_rate: true,
               activation_steps: true,
@@ -70,6 +71,8 @@ module App
             }
           ).first&.symbolize_keys
         end
+        puts "THIS IS ACCOUNT"
+        puts @account.inspect 
 
         @activation_steps =
           @account.to_a
@@ -195,8 +198,10 @@ module App
       @group_id = params.require(:id)
       user = @score.product.users.find_by_id(params[:owner_id] )
       Rails.cache.delete("#{@score.cache_key_with_version}/accounts/#{@group_id}") 
+      
       @score.product.query do |query|
         query.misc.update_owner(scope: "group", id: @group_id , owner_name: user&.name )
+        query.misc.update_group_users_owner(@group_id, user&.name, user&.email) if @score.product.apply_account_owner == true 
         @account = 
         query.groups(
           adoption_lookback: @score.lookback,
@@ -204,6 +209,7 @@ module App
           profile_id: @score.id,
           profile_only: false,
           respect_group_blacklist: false,
+          owner_name_trait: owner_name_trait,
           set_owner_manually: @score.product.set_owner_manually,
           apply_account_owner: @score.product.apply_account_owner,
           include: {

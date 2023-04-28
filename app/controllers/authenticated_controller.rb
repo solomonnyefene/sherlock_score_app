@@ -8,9 +8,7 @@ class AuthenticatedController < ApplicationController
   end
   
   def current_account
-    puts "FETCHING CURRENT ACCOUNT>>>>"
     @current_account ||= current_product&.account
-    puts "FETCHING CURRENT PRODUCT>>>> #{@current_account.inspect}"
     @current_account
   end
 end

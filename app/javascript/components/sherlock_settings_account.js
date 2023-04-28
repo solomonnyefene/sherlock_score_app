@@ -21,7 +21,6 @@ export const SherlockSettingsAccount = ({ scoresStore, ...props }) => {
     } else {
       props.history.push(`/scores/${scores[0].id}/dashboard`);
     }
-
     // location.reload();
   };
   const product = new Product(React.useContext(ProductContext));

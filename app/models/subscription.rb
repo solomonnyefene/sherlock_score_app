@@ -62,7 +62,6 @@ class Subscription < ApplicationRecord
       self.account.accounts_users.destroy_all
       user.destroy
     end
-
   end
 
   def current_status

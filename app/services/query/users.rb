@@ -213,7 +213,7 @@ module Query
           email_insights: false,
           raw_score: false
         }
-      }
+      }.symbolize_keys
     end
 
     def check
@@ -866,7 +866,9 @@ module Query
     def owner_name
       # @options[:set_owner_manually] ? "COALESCE(groups.owner_id, 'Manual Owner') AS owner_id" :  "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
       # @options[:set_owner_manually] ?  "COALESCE(#{@options[:apply_account_owner] ? "groups" : "users"}.owner_id, 'Manual Owner') AS owner_id" : "COALESCE(owner_name_trait.value, account_owner_name.value, 'No Owner') AS owner_name"
-      "COALESCE(owner_name_trait.value, account_owner_name.value, 'No Owner') AS owner_name"
+      puts "THIS IS IT OPTIONS BEFORE>>> #{@options.inspect}"
+      puts "THIS IS IT>>> #{@options[:apply_account_owner] == true }"
+      "COALESCE(#{@options[:apply_account_owner] == true  ? 'owner_name_trait.value' :  'account_owner_name.value'}, 'No Owner') AS owner_name"
     end
 
     def owner_name_trait

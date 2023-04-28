@@ -116,8 +116,8 @@ class Product < ApplicationRecord
     if self.set_owner_manually_changed? == true  && self.set_owner_manually == true 
       self[:prev_owner_email_trait] = self[:owner_email_trait]
       self[:prev_owner_name_trait] =  self[:owner_email_trait]
-      self[:owner_email_trait] =  "owner_email_trait"
-      self[:owner_name_trait] =  'owner_name_trait'
+      self[:owner_email_trait] =  "owner_email_sherlock"
+      self[:owner_name_trait] =  'owner_sherlock'
     elsif  self.set_owner_manually_changed? == true  && self.set_owner_manually == false 
       self[:prev_owner_email_trait] =  self[:owner_email_trait]
       self[:prev_owner_name_trait] =  self[:owner_name_trait]
