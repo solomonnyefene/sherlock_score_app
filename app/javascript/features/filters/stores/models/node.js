@@ -140,7 +140,6 @@ class Node extends Model {
 
   @action
   updateFilter = (attributes) => {
-    console.log('UPDATING FILTER', attributes);
     if (attributes && this.filter) {
       this.filter.update(attributes);
     }

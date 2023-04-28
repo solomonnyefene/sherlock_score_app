@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
+import api from 'api';
+import Notice from 'components/core/notice';
+import { Elements, StripeProvider } from 'react-stripe-elements';
+import PlanUpgradeList from '../../components/plan_upgrade_list';
+import { fetchPlans } from '../../lib/plans';
 import CheckoutForm from '../../views/stripe/checkout_form';
 import Header from '../components/header';
-import Notice from 'components/core/notice';
-import PlanUpgradeList from '../../components/plan_upgrade_list';
-import api from 'api';
-import { Elements, StripeProvider } from 'react-stripe-elements';
-import { fetchPlans } from '../../lib/plans';
 
 /**
  * For new accounts that don't have card information on file, selecting a plan
@@ -30,7 +30,7 @@ const PlansTab = ({
   headerless,
   onClose = () => {},
   subscription: { status = 'trialing' } = {},
-  title
+  title,
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [planId, setPlanId] = useState(null);
@@ -45,14 +45,14 @@ const PlansTab = ({
     getPlans();
   }, []);
 
-  const upgradePlan = planId => {
+  const upgradePlan = (planId) => {
     const plan = Object.values(plans)
       .flat()
-      .find(plan => plan.id === planId);
+      .find((plan) => plan.id === planId);
     if (plan.name === 'Enterprise') {
       analytics.track('Upgrade requested', {
         'Plan name': plan.name,
-        Interval: plan.interval
+        Interval: plan.interval,
       });
       window.Intercom &&
         window.Intercom(
@@ -68,31 +68,31 @@ const PlansTab = ({
     }
   };
 
-  const createCustomer = cardToken => {
+  const createCustomer = (cardToken) => {
     const params = {
       stripe_card_id: cardToken.id,
-      last_four: cardToken.card.last4
+      last_four: cardToken.card.last4,
     };
 
     return api.post(`/accounts/${account.id}/customer`, params);
   };
 
-  const createSubscription = coupon => {
+  const createSubscription = (coupon) => {
     if (planId) {
       api
         .post(`/accounts/${account.id}/subscription`, {
           coupon: coupon,
-          plan_id: planId
+          plan_id: planId,
         })
         .then(({ status }) => {
           if (status === 200) {
             const plan = Object.values(plans)
               .flat()
-              .find(plan => plan.id === planId);
+              .find((plan) => plan.id === planId);
             analytics.track('Upgraded to paid', {
               'Plan name': plan.name,
               Interval: plan.interval,
-              MRR: plan.cost
+              MRR: plan.cost,
             });
             renderSuccess('Account updated!');
             setTimeout(() => window.location.reload(), 1000); // :(
@@ -104,11 +104,11 @@ const PlansTab = ({
     }
   };
 
-  const updateSubscription = planId => {
+  const updateSubscription = (planId) => {
     if (planId) {
       api
         .put(`/accounts/${account.id}/subscription`, {
-          plan_id: planId
+          plan_id: planId,
         })
         .then(({ status }) => {
           status === 200 ? renderSuccess('Account updated!') : renderError();
@@ -118,7 +118,7 @@ const PlansTab = ({
     }
   };
 
-  const openModal = planId => {
+  const openModal = (planId) => {
     setShowModal(true);
     setPlanId(planId);
   };
@@ -139,7 +139,7 @@ const PlansTab = ({
     }
   };
 
-  const renderSuccess = message => {
+  const renderSuccess = (message) => {
     noticeRef.current.show(message, 'success');
   };
 
@@ -153,7 +153,7 @@ const PlansTab = ({
       <Container borderless={borderless}>
         <Notice ref={noticeRef} />
         {showModal ? (
-          <StripeProvider apiKey={process.env.STRIPE_PUBLISHABLE_API_KEY}>
+          <StripeProvider apiKey={window.Score.stripe_publishable_api_key}>
             <Elements>
               <CheckoutForm
                 onSubmit={(cardToken, coupon) =>
@@ -165,7 +165,7 @@ const PlansTab = ({
         ) : (
           <PlanUpgradeList
             description={description}
-            onPress={id => upgradePlan(id)}
+            onPress={(id) => upgradePlan(id)}
             plans={plans}
             title={title}
           />
@@ -175,7 +175,7 @@ const PlansTab = ({
   );
 };
 
-const Container = props => (
+const Container = (props) => (
   <div
     css={[
       !props.borderless && {
@@ -186,9 +186,9 @@ const Container = props => (
         padding: '20px 50px 50px',
 
         '&.noPadding': {
-          padding: '0 !important'
-        }
-      }
+          padding: '0 !important',
+        },
+      },
     ]}
     {...props}
   />

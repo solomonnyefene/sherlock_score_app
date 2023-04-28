@@ -1,16 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
 import moment from 'moment';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMutation } from 'react-query';
 
-import Body from 'components/body';
-import Dialog from 'components/dialog';
-import Header from '../components/header';
-import Notice from 'components/core/notice';
-import StripeModal from 'modals/stripe_modal';
-import Table from 'components/table/simple';
 import api from 'api';
-import to from 'util/to';
+import Body from 'components/body';
+import Notice from 'components/core/notice';
+import Dialog from 'components/dialog';
+import Table from 'components/table/simple';
+import StripeModal from 'modals/stripe_modal';
 import { humanize, numeric, titleize } from 'util/format';
+import to from 'util/to';
+import Header from '../components/header';
 
 const CANCELLATION_ERROR =
   'There was an error cancelling your account.  Please contact us to resolve this issue.';
@@ -118,15 +118,13 @@ const BillingTab = ({ subscription, account }) => {
 
   const { last_four, status } = subscription;
 
-  const data = (invoices.status
-    ? []
-    : invoices
-  ).map(({ amount, date, status }) => [
-    moment(date).format('ll'),
-    `$${numeric(amount / 100)}`,
-    status,
-  ]);
-
+  const data = (invoices.status ? [] : invoices).map(
+    ({ amount, date, status }) => [
+      moment(date).format('ll'),
+      `$${numeric(amount / 100)}`,
+      status,
+    ]
+  );
   return (
     <>
       <Header />

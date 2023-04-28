@@ -51,6 +51,7 @@
   window.Score.score_permissions = <%= raw current_user.score_permissions_hash.to_json %>
   window.Score.permissions = <%= raw  UserRole.permissions.to_json %>
   window.Score.scores = <%= raw @scores.to_json %>
+  window.Score.stripe_publishable_api_key = "<%= ENV["STRIPE_PUBLISHABLE_API_KEY"] %>"
   <% if @last_export %>
     window.Score.lastExport = "<%= @last_export %>";
   <% end %>

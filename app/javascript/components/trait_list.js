@@ -41,7 +41,6 @@ export default class TraitList extends React.Component {
       : null;
   }
   formatValue(trait) {
-    console.log('THIS IS TRAIT', trait);
     if (trait.data_type == 'percentage') {
       return (parseFloat(trait.value) * 100).toFixed(1) + '%';
     } else {
@@ -86,7 +85,7 @@ export default class TraitList extends React.Component {
           {showMoreText && (
             <div
               data-testid="more-text"
-              className={styles &&styles.showMore}
+              className={styles && styles.showMore}
               onClick={() => this.toggleShowMore()}
             >
               {showMoreText}

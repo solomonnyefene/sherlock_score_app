@@ -59,7 +59,6 @@ class ComparisonEditorContainer extends Component {
 
   _handleChangeComparisonMode = ({ value }) => {
     const { filter } = this.props;
-    console.log('THIS IS VALUE', value);
     filter.updateComparisonMode(value);
   };
 
@@ -88,7 +87,6 @@ class ComparisonEditorContainer extends Component {
 
   _handleChangeDateRange = (target) => {
     const { filter } = this.props;
-    console.log('THIS IS DATE RAGE ', target);
     filter.update({ target });
     // filter.updateComparisonMode(target?.type ?? 'any_value');
   };

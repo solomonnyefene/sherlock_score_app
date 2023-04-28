@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const userJSON = window.Score.user || {};
   const permissionsJSON = window.Score.permissions || [];
   const scorePermissionsJSON = window.Score.score_permissions || {};
+  const stringPublishableApiKey = window.Score.stripe_publishable_api_key
 
   const queryConfig = {
     refetchAllOnWindowFocus: false,

@@ -1,22 +1,21 @@
-import BaseModal from './base_modal';
-import CheckoutForm from 'views/stripe/checkout_form';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import styles from './modal.module.scss';
 import { Elements, StripeProvider } from 'react-stripe-elements';
+import CheckoutForm from 'views/stripe/checkout_form';
+import BaseModal from './base_modal';
+import styles from './modal.module.scss';
 
 class StripeModal extends Component {
   static propTypes = {
     onClose: PropTypes.func.isRequired,
-    onSubmit: PropTypes.func.isRequired
+    onSubmit: PropTypes.func.isRequired,
   };
 
   render() {
     const { onSubmit, onClose } = this.props;
-
     return (
       <BaseModal>
-        <StripeProvider apiKey={process.env.STRIPE_PUBLISHABLE_API_KEY}>
+        <StripeProvider apiKey={window.Score.stripe_publishable_api_key}>
           <Elements>
             <div>
               <div onClick={onClose} className={styles.screen} />

@@ -20,7 +20,7 @@ import { pluralize } from 'util/format';
 // Return React.Node
 const HumanizeEvent = ({
   value: { event, frequency_occurrence, frequency_value, date_range },
-  scope
+  scope,
 }) => {
   const frequency = find(FREQUENCIES, { value: frequency_occurrence });
   const userType = scope === 'account' ? 'Account' : 'User';
@@ -57,19 +57,19 @@ const HumanizeTrait = ({ value, scope }) => {
   );
 };
 
-const HumanizeFrequency = ({value, scope}) => {
-  console.log("VALUE", value);
-  console.log("SCOPE", scope);
-  return<Summary>
-    <Value>Frequency</Value>
-  </Summary>
+const HumanizeFrequency = ({ value, scope }) => {
+  return (
+    <Summary>
+      <Value>Frequency</Value>
+    </Summary>
+  );
 };
-const HumanizeGroupTrait= ({value, scope}) => {
-  console.log("VALUE", value);
-  console.log("SCOPE", scope);
-  return<Summary>
-    <Value>Frequency</Value>
-  </Summary>
+const HumanizeGroupTrait = ({ value, scope }) => {
+  return (
+    <Summary>
+      <Value>Frequency</Value>
+    </Summary>
+  );
 };
 
 const HumanizeSignedUpAt = ({ value, scope }) => {
@@ -123,22 +123,19 @@ const TYPE_MAP = {
   frequency: HumanizeFrequency,
 };
 
-
-
 const HumanizeAccountCriteriaOperand = ({ value, scope }) => {
-  console.log("VALUE", value);
   const Humanizer = TYPE_MAP[value.type];
 
   return <Humanizer value={value} scope={scope} />;
 };
 
-const Summary = props => (
+const Summary = (props) => (
   <span css={{ color: '#4d556a', width: '70%' }} {...props} />
 );
-const Value = props => <strong {...props} />;
+const Value = (props) => <strong {...props} />;
 
 HumanizeAccountCriteriaOperand.propTypes = {
-  value: PropTypes.object.isRequired
+  value: PropTypes.object.isRequired,
 };
 
 export default HumanizeAccountCriteriaOperand;

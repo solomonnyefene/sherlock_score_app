@@ -43,7 +43,7 @@
       "value": "Score application v1.0"
     },
     "STRIPE_PUBLISHABLE_API_KEY": {
-      "value": "123abc"
+      "value": "123abdc"
     }
   },
   "addons": [
