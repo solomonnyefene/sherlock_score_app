@@ -275,7 +275,6 @@ module Query
     def select
       select = []
       select << 'groups.id' if include?(:id)
-      select << 'groups.owner_id' if include?(:id)
       select << 'groups.tracking_id' if include?(:tracking_id)
 
       select << "#{name_field} AS name" if include?(:name)
