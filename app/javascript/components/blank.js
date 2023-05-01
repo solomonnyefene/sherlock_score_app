@@ -29,7 +29,7 @@ export default class Blank extends Component {
         <div className={styles && styles.topMarketingText}>
           <Title>Welcome to Sherlock</Title>
         </div>
-        <article className={styles && tyle.article}>
+        <article className={styles && styles.article}>
           <h3>We're on the case!</h3>
           <Title>
             Your events are being processed. After that's done, you can set up
