@@ -7,7 +7,7 @@ class RefreshUserGroupsWorker
   def perform(product_id, options = {})
     product = Product.active.find_by_id(product_id)
     return unless product
-
+    options = options.with_indifferent_access
     full_refresh = options['refresh']
     delete_user_groups = options['delete_user_groups']
 

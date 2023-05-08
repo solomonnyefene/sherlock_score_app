@@ -47,9 +47,9 @@ class SettingsDropdown extends Component {
       {
         children: 'Log out',
         href: `https://${
-          process.env.AUTH0_DOMAIN
+          window.Score.auth0_domain
         }/v2/logout?returnTo=${encodeURIComponent(
-          process.env.APP_ROOT + '/logout'
+          window.Score.app_root + '/logout'
         )}`,
       },
     ].filter(Boolean);

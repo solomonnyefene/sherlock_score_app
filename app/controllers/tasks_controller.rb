@@ -5,9 +5,16 @@ class TasksController < ApplicationController
                                password: ""
 
   before_action :validate_create_params, only: [:create]
-
+  INLINE_TASK = ['failed-alerts'].freeze
   def show
-    jobs[params[:id]]&.perform_async
+    if INLINE_TASK.include?(params[:id])
+      Thread.new do 
+        jobs[params[:id]]&.new.perform
+      end
+    else
+      jobs[params[:id]]&.perform_async
+    end
+    
     head :accepted
   end
 

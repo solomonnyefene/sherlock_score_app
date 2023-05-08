@@ -32,8 +32,7 @@ module Refreshers
     def refresh
       # delete_implicit_groups if @full_refresh
       refresh_implicit_groups
-
-      delete_user_groups if @delete_user_groups
+      delete_user_groups if @delete_user_groups 
       refresh_user_groups
     end
 
