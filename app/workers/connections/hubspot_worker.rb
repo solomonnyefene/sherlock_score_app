@@ -140,6 +140,8 @@ module Connections
           ).call
         end.compact
 
+        contacts = contacts.filter {|u| u[:email].present?}
+
       log("Hubspot contact sync total_users=#{users.size} updated_contacts=#{contacts.size} score_id=#{score_id}")
 
       contacts.each_slice(100) do |batch|
