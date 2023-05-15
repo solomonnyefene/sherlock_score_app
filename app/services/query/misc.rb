@@ -78,35 +78,11 @@ module Query
      end
     end
 
-    def add_custom_owner_traits
-      group_trait_name_result  = @connection.query("select id from  group_traits where name = ?  limit 1 ", 'owner_sherlock')
-      if group_trait_name_result.first.blank?
-        group_traits_result = @connection.query("select id from group_traits order by id desc limit 1 ")
-        trait_value_id =  group_traits_result.first["id"].to_i + 1
-        @connection.query("INSERT IGNORE INTO group_traits(id, name, data_type) VALUES (?, 'owner_sherlock', 'string')",trait_value_id )
-      end
-      group_trait_email_result  = @connection.query("select id from  group_traits where name = ?  limit 1 ", 'owner_email_sherlock')
-      if group_trait_email_result.first.blank?
-        group_traits_email_result = @connection.query("select id from  group_traits order by id desc limit 1 ")
-        trait_value_id =  group_traits_email_result.first["id"].to_i + 1
-        @connection.query("INSERT IGNORE INTO group_traits(id, name, data_type) VALUES (?, 'owner_email_sherlock', 'string')", trait_value_id)
-      end
-      user_trait_name_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", 'owner_sherlock')
-      if user_trait_name_result.first.blank?
-        user_traits_result = @connection.query("select id from  user_traits order by id desc limit 1 ")
-        trait_value_id =  user_traits_result.first["id"].to_i + 1
-        @connection.query("INSERT IGNORE INTO user_traits(id, name, data_type) VALUES (?, 'owner_sherlock', 'string')", trait_value_id)
-      end
-
-      user_trait_email_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", 'owner_email_sherlock')
-      if user_trait_email_result.first.blank?
-        user_traits_email_result = @connection.query("select id from  user_traits order by id desc limit 1 ")
-        trait_value_id =  user_traits_email_result.first["id"].to_i + 1
-        @connection.query("INSERT IGNORE INTO user_traits(id, name, data_type) VALUES (?, 'owner_email_sherlock', 'string')", trait_value_id)
-      end
-      
-      
-      
+    def add_custom_owner_traits 
+      create_trait(scope: "group", name:'owner_sherlock')
+      create_trait(scope: "group", name:'owner_email_sherlock')
+      create_trait(scope: "user", name:'owner_sherlock')
+      create_trait(scope: "user", name:'owner_email_sherlock')
     end
     def blacklist_user(user_id)
       @connection.query("INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)", user_id)
@@ -223,7 +199,14 @@ module Query
         GROUP BY segment_id
       ], profile_id).to_a.map { |segment| [segment["id"], segment] }.to_h
     end
-
+    def create_trait(scope:, name:, data_type: "string")
+      existing_trait_result  = @connection.query("select id from  #{scope}_traits where name = ?  limit 1 ", name)
+      if existing_trait_result.first.blank?
+      traits_result = @connection.query("select id from  #{scope}_traits order by id desc limit 1 ")
+        trait_value_id =  traits_result.first["id"].to_i + 1
+      @connection.query("Insert into #{scope}_traits(id, name, data_type) value (?, ?, ?) ", trait_value_id, name, data_type)
+      end
+    end
     def segment_user_info(profile_id)
       @connection.query(%[
         SELECT
