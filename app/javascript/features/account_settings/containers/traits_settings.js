@@ -63,7 +63,10 @@ class TraitsSettings extends Component {
   }
 
   traitsList = (traits) => {
-    return traits.map((trait, index) => {
+    const _traits = traits.filter((trait) =>
+     trait.name !== "owner_email_sherlock" && trait.name !== "owner_sherlock" 
+    );
+    return _traits.map((trait, index) => {
       return (
         <div
           className="my-4 grid grid-cols-2 place-items-center justify-items-end col-gap-4"
