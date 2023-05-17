@@ -29,7 +29,6 @@ class Connection < ApplicationRecord
                             in: VALID_INTEGRATIONS,
                             message: "must be one of: #{VALID_INTEGRATIONS.join(", ")}",
                           }
-
   scope :active, -> { where(active: true) }
   scope :connectable, -> { where(integration: VALID_INTEGRATIONS) }
 end

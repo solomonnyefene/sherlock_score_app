@@ -79,9 +79,7 @@ module Refreshers
 
     def subjects_sql
       raise RuntimeError if @alert.filters.empty?
-
       semijoins = @alert.filters.map { |filter_tree| "id IN (#{filter_tree.sql})" }
-
       %(
         SELECT ?, id subject_id
         FROM `#{@alert.scope == 'user' ? 'user' : 'group'}s`

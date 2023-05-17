@@ -140,6 +140,32 @@ class Product < ApplicationRecord
     end
     return true
   end
+
+  def group_first_user(group_id)
+    self.query do |q|
+      u = q.users(
+          group_id: group_id,
+          order_by: :first_seen,
+          desc: false,
+          limit: 1,
+          include: {
+            id: true,
+            first_seen: true}
+          )
+          first_user_id =  u.first["id"] if u.first.present?
+          return first_user_id
+        
+    end
+  end
+  def update_first_signed_up_user
+    self.query do |q|
+       q.groups.each do |g|
+          user_id = group_first_user(g["id"])
+          q.misc.set_first_user(group_id: g["id"], user_id: user_id) if user_id.present?
+          
+        end
+      end
+  end
   private
 
   def reporting_db_state

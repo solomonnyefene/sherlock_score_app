@@ -49,6 +49,7 @@ class TasksController < ApplicationController
       "trial-expired" => Tracking::TrialExpiredWorker,
       "failed-alerts" => ScoreProfileRefreshFailureAlertWorker,
       "delete-expired-databases" => ProductDatabaseDeletionWorker,
+      "update-group-first-users" => UpdateFirstSignedUpUserWorker,
     }
   end
 

@@ -59,6 +59,18 @@ module Query
       )).any?
     end
 
+    def set_first_user(group_id:, user_id: )
+      @connection.query("UPDATE groups set first_user_id = ? where id = ?", user_id, group_id)
+    end
+
+    def get_first_user_tracking_id(group_id)
+      user_id =  @connection.query("select users.tracking_id from  groups left join users on groups.first_user_id = users.id  where groups.id = ?", group_id)
+      return nil if user_id.blank?
+      user_tracking_id = user_id.first["tracking_id"]
+      return user_tracking_id
+      
+    end
+
     def update_group_users_owner(group_id, owner_name_value, owner_email_value='')
      owner_name_trait = 'owner_sherlock'
      owner_email_trait = 'owner_sherlock_email'

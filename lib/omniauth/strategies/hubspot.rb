@@ -38,7 +38,6 @@ module OmniAuth
       # Returns String
 
       def client
-        puts "THESE ARE OPTIONS #{options.client_id}"
          
         ::OAuth2::Client.new(options.client_id, options.client_secret, deep_symbolize(options.client_options))
       end

@@ -249,7 +249,7 @@ module App
           score: @score,
           sort_params: sort_params
         )
-    end
+  end
 
     def cache_params_hash
       [

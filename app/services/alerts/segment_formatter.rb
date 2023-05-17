@@ -9,6 +9,7 @@ module Alerts
         end
 
         def format_messages(subjects)
+            puts subjects.inspect
             subjects.map  { |subject| {
                 subject_id: subject[:id],
                 url: endpoint, 
@@ -31,9 +32,9 @@ module Alerts
             target.detail.dig("trait_value")
         end
         def create_event(subject)
-            
-            {
-            "userId": subject[:tracking_id],
+            subject_tracking_id =  scope == "user" ? subject[:tracking_id]: alert.product.query {|q| q.misc.get_first_user_tracking_id(subject[:id]) }
+            payload = {
+            "userId": subject_tracking_id,
             "type": "track",
             "event": "#{event_name}",
             "properties": {
@@ -41,6 +42,7 @@ module Alerts
                 "action name": "Action Name"
             }
             }
+            return payload
         end
         
         def scope
