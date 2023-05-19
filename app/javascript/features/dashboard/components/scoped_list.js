@@ -46,7 +46,6 @@ export default class ScopedList extends React.Component {
           {views.map((tab, index) => (
             <span
               key={tab.tab}
-              data-testid="view"
               className={classnames({
                 [styles.active]: view.tab === tab.tab,
                 [styles.tab]: true

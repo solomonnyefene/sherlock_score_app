@@ -6,14 +6,14 @@ import styles from './actions.module.scss';
 import Dropdown from 'components/menu_dropdown';
 
 const Button = (
-  <div className={styles && styles.button}>
+  <div className={styles.button}>
     More
     <MaterialIcon icon="arrow_drop_down" size={22} />
   </div>
 );
 
 const Actions = ({ actions }) => (
-  <div className={styles && styles.container}>
+  <div className={styles.container}>
     <Dropdown
       openLeft
       key="dropdown"

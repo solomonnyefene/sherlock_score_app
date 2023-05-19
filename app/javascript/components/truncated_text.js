@@ -74,7 +74,7 @@ export default class TruncatedText extends React.Component {
             {...hrefProps}
           />
         )}
-        <div data-testid="div" className={styles.text} ref={ref => this.setTextContainer(ref)}>
+        <div className={styles.text} ref={ref => this.setTextContainer(ref)}>
           {value}
         </div>
       </div>

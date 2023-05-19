@@ -33,7 +33,6 @@ export default ({
 
   return (
     <Modal
-      data-testid="modal"
       actions={actions}
       body={<Body />}
       onClose={onClose}

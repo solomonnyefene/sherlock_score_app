@@ -75,8 +75,9 @@ const HUMANIZE_DELTA = {
   30: '30 days ago',
 };
 
+export default
 @injectStores(stores)
-export default class Kpi extends React.Component {
+class Kpi extends React.Component {
   static propTypes = {
     className: PropTypes.string,
     kpis: PropTypes.arrayOf(

@@ -43,15 +43,14 @@ module.exports = function(api) {
       'emotion',
       '@babel/syntax-dynamic-import',
       require('babel-plugin-macros'),
+      isTestEnv && require('babel-plugin-dynamic-import-node'),
+      require('@babel/plugin-transform-destructuring').default,
       [
-        require('@babel/plugin-proposal-decorators').default,
+        require('@babel/plugin-proposal-decorators'),
         {
           legacy: true
         }
       ],
-      isTestEnv && require('babel-plugin-dynamic-import-node'),
-      require('@babel/plugin-transform-destructuring').default,
-
       [
         require('@babel/plugin-proposal-class-properties').default,
         {

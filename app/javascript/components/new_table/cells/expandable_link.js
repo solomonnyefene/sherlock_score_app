@@ -24,7 +24,6 @@ class ExpandableLink extends Component {
 
     return (
       <div
-        data-testid="div"
         className={styles.container}
         onMouseEnter={() => this.setState({ hover: true })}
         onMouseLeave={() => this.setState({ hover: false })}

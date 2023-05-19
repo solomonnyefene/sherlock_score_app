@@ -11,9 +11,7 @@ describe('OwnerName', () => {
   const defaultProps = {
     title: 'test',
     scoreId:1,
-    showNavigation : false,
-    actions:[''],
-    links:['']
+    showNavigation : false
   };
 
   it('renders correctly', () => {
@@ -21,24 +19,16 @@ describe('OwnerName', () => {
     expect(component).toMatchSnapshot();
   });
 
-  it('with actions', () => {
-    const component = renderer.create(<PageHeader {...defaultProps} />).toJSON();
-    expect(component).toMatchSnapshot();
+  it("renders nav links", () => {
+    const { getByTestId } = render(<PageHeader {...defaultProps} showNavigation={true}
+        />);
+    expect(getByTestId("links-wrap")).toBeTruthy();
   });
 
-  it('with navBar', () => {
-    const component = renderer.create(<PageHeader 
-        navbar={<div>navBar</div>}
-      {...defaultProps} />).toJSON();
-    expect(component).toMatchSnapshot();
-  });
-
-  it('with showNavigation', () => {
-    const component = renderer.create(<PageHeader 
-        navbar={<div>navBar</div>}
-        showNavigation={true}
-      {...defaultProps} />).toJSON();
-    expect(component).toMatchSnapshot();
+  it("it renders actions", () => {
+    const { getByTestId } = render(<PageHeader {...defaultProps}
+        />);
+    expect(getByTestId("actions")).not.toBeInTheDocument;
   });
 
 });

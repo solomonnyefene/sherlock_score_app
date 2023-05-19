@@ -17,7 +17,7 @@ export const BulletList = ({ steps = [] }) =>
       }}
     >
       {steps.map(step => (
-        <li key={step} css={{ margin: '0.5rem 2rem' }}>
+        <li css={{ margin: '0.5rem 2rem' }}>
           <em>{step}</em>
         </li>
       ))}

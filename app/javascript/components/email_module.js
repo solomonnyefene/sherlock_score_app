@@ -107,7 +107,6 @@ export const EmailModule = ({
                 content={intro}
                 className="h-24"
                 noTitle
-                data-testid="text-editor"
                 onChange={setIntro}
               />
               <span className="mt-12 mb-3 text-base font-bold">
@@ -124,7 +123,6 @@ export const EmailModule = ({
                 {[...steps.values()].map((step) => (
                   <div className="my-4">
                     <Card
-                      data-testid="card"
                       active={step.active}
                       description={step.description}
                       onContentChange={updateStep(step.id)}

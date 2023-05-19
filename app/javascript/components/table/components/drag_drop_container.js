@@ -2,12 +2,14 @@ import React, { Component, useEffect, useState } from "react";
 import ReactDOM from "react-dom";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
+// fake data generator
 const getItems = count =>
 	Array.from({ length: count }, (v, k) => k).map(k => ({
 		id: `item-${k}`,
 		content: `item ${k}`
 	}));
 
+// a little function to help us with reordering the result
 const reorder = (list, startIndex, endIndex) => {
 	const result = Array.from(list);
 	const [removed] = result.splice(startIndex, 1);
@@ -19,11 +21,15 @@ const reorder = (list, startIndex, endIndex) => {
 const grid = 8;
 
 const getItemStyle = (isDragging, draggableStyle) => ({
+	// some basic styles to make the items look a bit nicer
 	userSelect: "none",
 	padding: grid * 2,
 	margin: `0 0 ${grid}px 0`,
 
+	// change background colour if dragging
 	background: isDragging ? "lightgreen" : "grey",
+
+	// styles we need to apply on draggables
 	...draggableStyle
 });
 
@@ -80,6 +86,8 @@ const DragAndDropContainer = props => {
 		});
 	};
 
+	// Normally you would want to split things out into separate components.
+	// But in this example everything is just done in one place for simplicity
 	return (
 		<DragDropContext onDragEnd={onDragEnd} onDragUpdate={onDragUpdate}>
 			<Droppable droppableId="droppable">
@@ -124,4 +132,5 @@ const DragAndDropContainer = props => {
 	);
 };
 
+// Put the thing into the DOM!
 export default  DragAndDropContainer 

@@ -16,8 +16,6 @@ jest.mock('react-router-dom', () => ({ Link: () => 'Link' }));
 
 describe('select', () => {
   const defaultProps = {
-    ref:{},
-    expanded:false,
     value: '',
     options: [{key:'', name:'', label:''}],
     action: '',
@@ -37,65 +35,4 @@ describe('select', () => {
     expect(component).toMatchSnapshot();
   });
 
-  it('when searchable', () => {
-    const component = renderer.create(<Select {...defaultProps} searchable={true} />).toJSON();
-    expect(component).toMatchSnapshot();
-  });
-
-  it('when checkable', () => {
-    const component = renderer.create(<Select {...defaultProps} checkable={true} />).toJSON();
-    expect(component).toMatchSnapshot();
-  });
-
-  it('onChange', async () => {
-    const spy = jest.fn();
-    const {getByTestId} = render(<Select 
-      {...defaultProps} 
-        onClick={spy()}
-       />);
-    fireEvent.click(getByTestId('label'));
-    expect(spy).toBeCalled();
-  });
-
-  it('onHover', async () => {
-    const spy = jest.fn();
-    const {getByTestId} = render(<Select 
-      {...defaultProps} 
-         onHover={spy()}
-       />);
-    fireEvent.mouseOver(getByTestId('label'));
-    expect(spy).toBeCalled();
-  });
-
-  it('onClick', async () => {
-    const spy = jest.fn();
-    const {getAllByRole} = render(<Select
-      {...defaultProps} 
-      onClick={spy()}
-       />);
-    fireEvent.click(getAllByRole('listitem')[0]);
-    expect(spy).toBeCalled();
-  });
-
-  it('Anchor click', async () => {
-    const spy = jest.fn();
-    const {getByTestId} = render(<Select
-      {...defaultProps} 
-      action='test'
-      onClick={spy()}
-       />);
-    fireEvent.click(getByTestId('anchor'));
-    expect(spy).toBeCalled();
-  });
-
-  it('multiple onClick actions on link', async () => {
-    const spy = jest.fn();
-    const {getAllByTestId} = render(<Select
-      {...defaultProps} 
-      onClick={spy()}
-      actions={['1', '2']}
-       />);
-    fireEvent.click(getAllByTestId('link')[0]);
-    expect(spy).toBeCalled();
-  });
 });

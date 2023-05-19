@@ -1,25 +1,52 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Dialog renders correctly 1`] = `
-<Modal
-  actions={
-    Array [
-      Object {
-        "onClick": [Function],
-        "text": "Confirm",
-        "variant": "primary",
-      },
-      Object {
-        "onClick": [Function],
-        "text": "Cancel",
-        "variant": "normal",
-      },
-    ]
-  }
-  body={<Body />}
-  data-testid="modal"
-  onClose={[MockFunction]}
-  opened={true}
-  title="test"
-/>
+<BaseModal>
+  <div>
+    <div
+      className="css-y1y9qe-BackScreen"
+      onClick={[MockFunction]}
+    />
+    <div
+      className="css-1of6iga-Modal"
+    >
+      <div
+        className="css-1kadehg-Content"
+      >
+        <h1
+          className="css-1w24xil-Title"
+        >
+          Remove member from team
+        </h1>
+        <p
+          className="css-11059q6-Question"
+        >
+          Are you sure you want to remove 
+          example@email.com
+           from your team?
+          <br />
+          This action cannot be undone.
+        </p>
+      </div>
+      <div
+        className="css-ccxyto-ButtonContainer"
+      >
+        <Button
+          className="css-ghqcqb-ConfirmDialog"
+          onClick={[MockFunction]}
+          variant="danger"
+        >
+          Remove from team
+        </Button>
+        <Button
+          className="css-hiv08p-ConfirmDialog"
+          onClick={[MockFunction]}
+          variant="outline"
+        >
+          Nevermind
+        </Button>
+      </div>
+    </div>
+  </div>
+</BaseModal>
 `;

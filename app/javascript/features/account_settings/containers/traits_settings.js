@@ -77,7 +77,6 @@ class TraitsSettings extends Component {
           </div>
           <div className="w-64">
             <Select
-              data-testid="select"
               className="w-full"
               value={DATA_TYPES.find((type) => type.value == trait.data_type)}
               options={DATA_TYPES}

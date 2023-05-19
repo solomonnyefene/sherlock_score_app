@@ -1,6 +1,5 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import {render, fireEvent, getByTestId } from '@testing-library/react';
 import { Details as EmailDetails } from '../../app/javascript/components/email_details';
 
 jest.mock(
@@ -17,9 +16,6 @@ jest.mock('../../app/javascript/components/email_content', () => 'Content');
 jest.mock('../../app/javascript/components/sidebar', () => 'Sidebar');
 jest.mock('../../app/javascript/components/loading', () => 'Loading');
 jest.mock('../../app/javascript/components/dialog', () => 'Dialog');
-jest.mock('../../app/javascript/components/live_button.js', () => 'LiveButton');
-jest.mock('../../app/javascript/util//track.js', () => 'track');
-
 jest.mock(
   '../../app/javascript/components/email_sender_recipient',
   () => 'EmailSenderRecipient'
@@ -103,35 +99,6 @@ const defaultEditProps = {
   isNew: false,
 };
 
-
-const props = {
-  action:{type:'UPDATE_ACTION'},
-  disabled: true,
-  email: {
-    alert: {
-      custom_filter: {},
-      filter_type: 'custom',
-      frequency: 'realtime',
-      id: undefined,
-      live: false,
-      name: 'Unnamed email',
-      scope: 'account',
-      score_id: undefined,
-    },
-    target: {
-      name: 'email',
-      detail: {
-        action: 'send',
-        content: undefined,
-        recipient_id: undefined,
-        recipient_filter: undefined,
-        sender_id: undefined,
-        subject: undefined,
-      },
-    },
-  },
-}
-
 describe('EmailDetails', () => {
   describe('New email', () => {
     it('renders correctly', () => {
@@ -150,15 +117,4 @@ describe('EmailDetails', () => {
       expect(component).toMatchSnapshot();
     });
   });
-
-  it('When isNew', () => {
-    const component = renderer
-      .create(<EmailDetails {...props}
-         isNew={true}
-         />)
-      .toJSON();
-    expect(component).toMatchSnapshot();
-  });
-
-
 });

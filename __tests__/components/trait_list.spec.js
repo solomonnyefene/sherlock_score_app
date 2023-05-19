@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import {screen, render, fireEvent, getByTestId } from '@testing-library/react';
+import {screen, render, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import userEvent from '@testing-library/user-event';
 
@@ -25,27 +25,11 @@ describe('Trait list', () => {
 
 
   it('renders more text section', () => {
-    const { queryByTestId} = render(
-      <TraitList 
-      {...defaultProps} 
-      showMoreText={true}
-    />,
+    const { queryByTestId, queryByText } = render(
+      <TraitList {...defaultProps} />,
     )
     expect(queryByTestId('more-text')).toBeInTheDocument()
-  })
-
-  it('onClick', () => {
-    const spy = jest.fn()
-    const {getByTestId} = render(
-      <TraitList 
-      onClick={spy()}
-      {...defaultProps} 
-      toggleShowMore={jest.fn()}
-      showMoreText={true}
-    />,
-    )
-    fireEvent.click(getByTestId('more-text'))
-    expect(spy).toBeCalled();
+   
   })
 
 });

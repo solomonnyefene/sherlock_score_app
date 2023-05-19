@@ -8,60 +8,9 @@ exports[`OwnerName renders correctly 1`] = `
     <div>
       test
     </div>
-    <div>
-      
-    </div>
-  </div>
-</div>
-`;
-
-exports[`OwnerName with actions 1`] = `
-<div
-  className=""
->
-  <div>
-    <div>
-      test
-    </div>
-    <div>
-      
-    </div>
-  </div>
-</div>
-`;
-
-exports[`OwnerName with navBar 1`] = `
-<div
-  className=""
->
-  <div>
-    <div>
-      test
-    </div>
-    <div>
-      
-    </div>
-  </div>
-  <div>
-    navBar
-  </div>
-</div>
-`;
-
-exports[`OwnerName with showNavigation 1`] = `
-<div
-  className=""
->
-  <div>
-    <div>
-      test
-    </div>
-    <div>
-      
-    </div>
-  </div>
-  <div>
-    navBar
+    <div
+      data-testid="actions"
+    />
   </div>
 </div>
 `;

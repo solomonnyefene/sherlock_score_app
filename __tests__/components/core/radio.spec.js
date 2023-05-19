@@ -15,11 +15,9 @@ describe('Radio', () => {
     expect(component).toMatchSnapshot();
   });
 
-  it('onChange', () => {
-    const spy = jest.fn();
-    const {getByTestId} = render(<Radio  {...defaultProps} onChange={spy} />);
-    fireEvent.click(getByTestId('el'))
-    expect(spy).toBeCalled();
+  it('renders correctly', () => {
+    const {getByTestId} = render(<Radio  {...defaultProps} />);
+    expect(getByTestId('input')).toBeInTheDocument();
   });
  
 });

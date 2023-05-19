@@ -129,7 +129,6 @@ export const StoriesAccountSummary = ({
             variant="primary"
             key="edit-score-save"
             icon="expand-alt"
-            data-testid="btn"
             text={expanded ? 'Hide story' : 'View story'}
             onClick={() => {
               if (!expanded) {

@@ -37,7 +37,7 @@ class EditableText extends Component {
   }
 
   _updateWidth() {
-    const width = this._pre && this._pre.offsetWidth + 32;
+    const width = this._pre.offsetWidth + 32;
 
     this.setState({ width });
   }
@@ -54,7 +54,6 @@ class EditableText extends Component {
     return (
       <div className={s.container}>
         <input
-          data-testid="input"
           disabled={disabled}
           ref={n => {
             this.input = n;
@@ -66,7 +65,7 @@ class EditableText extends Component {
           style={{ width }}
         />
         {!disabled && (
-          <span data-testid="el" className={s.edit} onClick={() => this.input.focus()}>
+          <span className={s.edit} onClick={() => this.input.focus()}>
             <Icon icon={Icon.EDIT} />
           </span>
         )}

@@ -68,7 +68,6 @@ const EmailContent = ({
                 name="email_action"
                 type="radio"
                 value="draft"
-                data-testid="input"
               />
               Saved as a draft in your inbox
             </label>
@@ -129,7 +128,6 @@ const EmailContent = ({
     </Step>
   );
 };
-
 
 const WithData = (props) => {
   const { data = [] } = useQuery(['traits'], () => api.get(`/app/traits`));

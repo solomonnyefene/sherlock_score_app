@@ -97,7 +97,6 @@ class Pagination extends Component {
             role="button"
             href="javascript://"
             className="pagination--link"
-            data-testid="anchor"
             onClick={
               isCurrent
                 ? preventDefault
@@ -132,7 +131,6 @@ class Pagination extends Component {
           aria-label="Next"
           aria-disabled={isLast}
           disabled={isLast}
-          data-testid="anchor"
           onClick={
             isLast ? preventDefault : this._onPageChange.bind(this, page + 1)
           }

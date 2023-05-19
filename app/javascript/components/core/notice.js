@@ -64,6 +64,14 @@ class Notice extends Component {
     onClose && onClose();
   }
 
+  show(message, type) {
+    this.setState({
+      message: message,
+      type: type,
+      visible: true
+    });
+  }
+
   render() {
     const { containerClass, children } = this.props;
     const { type, visible, message } = this.state;
@@ -81,7 +89,7 @@ class Notice extends Component {
         <div className={className}>
           <Icon icon={this._getIcon()} marginRight />
           <span className="notice-text">{children || message}</span>
-          <span data-testid="close" onClick={() => this.close()} className="notice-close">
+          <span onClick={() => this.close()} className="notice-close">
             <Icon icon={Icon.CLOSE} />
           </span>
         </div>

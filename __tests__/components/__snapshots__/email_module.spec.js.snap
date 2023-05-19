@@ -42,7 +42,6 @@ Array [
           <TextEditor
             className="h-24"
             content={Array []}
-            data-testid="text-editor"
             noTitle={true}
             onChange={[Function]}
           />
@@ -158,7 +157,6 @@ Array [
           </span>
           <TextEditor
             className="h-24"
-            data-testid="text-editor"
             noTitle={true}
             onChange={[Function]}
           />
@@ -274,7 +272,6 @@ Array [
           </span>
           <TextEditor
             className="h-24"
-            data-testid="text-editor"
             noTitle={true}
             onChange={[Function]}
           />

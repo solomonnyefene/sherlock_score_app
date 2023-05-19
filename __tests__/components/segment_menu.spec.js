@@ -9,11 +9,10 @@ jest.mock('../../app/javascript/components/filter_section', () => "FilterSection
 jest.mock('../../app/javascript/components/segments_menu.module.scss', () => "");
 
 
-
+// segments_menu.module.scss
+// public/drag.png
 jest.mock('material-icons-react', () => "");
 jest.mock('./../../public/drag.png', () => "drag");
-jest.mock('../../app/javascript/components/filter_section.js', () => "FilterSection");
-
 
 describe('Search filed', () => {
 
@@ -21,15 +20,4 @@ describe('Search filed', () => {
     const component = renderer.create(<Component  />).toJSON();
     expect(component).toMatchSnapshot();
   });
-
-  
-  // it('onDrag', async () => {
-  //   const spy = jest.fn();
-  //   const {getByTestId} = render(<Component
-  //       onClick={spy()}
-  //      />);
-  //   fireEvent.click(getByTestId('filter-section'));
-  //   expect(spy).toBeCalled();
-  // });
-
 });

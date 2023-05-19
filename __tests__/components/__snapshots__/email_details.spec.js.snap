@@ -5,8 +5,12 @@ Array [
   <PageHeader
     actions={
       Array [
+        <ReturnButton
+          id={1}
+          isEdit={true}
+          isNew={false}
+        />,
         <MoreActionsButton
-          data-testid="more-action"
           deleteEmail={[Function]}
         />,
         false,
@@ -16,6 +20,7 @@ Array [
           isEdit={true}
           isNew={false}
           save={[Function]}
+          track={[Function]}
         />,
       ]
     }
@@ -46,7 +51,6 @@ Array [
     }
   />,
   <Dialog
-    data-testid="dialog"
     message="Are you sure you want to delete this email?"
     onClose={[Function]}
     onConfirm={[Function]}
@@ -256,6 +260,10 @@ Array [
   <PageHeader
     actions={
       Array [
+        <ReturnButton
+          isEdit={true}
+          isNew={true}
+        />,
         false,
         false,
         <SaveButton
@@ -264,6 +272,7 @@ Array [
           isEdit={true}
           isNew={true}
           save={[Function]}
+          track={[Function]}
         />,
       ]
     }
@@ -294,7 +303,6 @@ Array [
     }
   />,
   <Dialog
-    data-testid="dialog"
     message="Are you sure you want to delete this email?"
     onClose={[Function]}
     onConfirm={[Function]}
@@ -404,169 +412,6 @@ Array [
           }
         }
         isEdit={true}
-        isLive={false}
-        pause={[Function]}
-        progress={false}
-        save={[Function]}
-        setLive={[Function]}
-      />
-    </div>
-  </div>,
-]
-`;
-
-exports[`EmailDetails When isNew 1`] = `
-Array [
-  <PageHeader
-    actions={
-      Array [
-        false,
-        false,
-        <SaveButton
-          disabled={true}
-          isEdit={false}
-          isNew={true}
-          save={[Function]}
-        />,
-      ]
-    }
-    links={
-      Array [
-        Object {
-          "label": "Sequence",
-          "to": "/emails/undefined",
-        },
-      ]
-    }
-    showNavigation={true}
-    title={
-      <PageTitle
-        badges={
-          Array [
-            Object {
-              "text": "Draft",
-              "type": "inverted",
-            },
-          ]
-        }
-        editable={true}
-        onChange={[Function]}
-        placeholder="Name your email"
-        value="Unnamed email"
-      />
-    }
-  />,
-  <Dialog
-    data-testid="dialog"
-    message="Are you sure you want to delete this email?"
-    onClose={[Function]}
-    onConfirm={[Function]}
-    opened={false}
-    title="Confirm"
-  />,
-  <div
-    className="flex flex-auto m-8"
-  >
-    <div
-      className="flex flex-1 pr-4"
-    >
-      <Sidebar
-        items={
-          Array [
-            Object {
-              "done": true,
-              "name": "Account or User",
-            },
-            Object {
-              "done": false,
-              "name": "Entry conditions",
-            },
-            Object {
-              "done": false,
-              "name": "Sender and Recipient",
-            },
-            Object {
-              "done": false,
-              "name": "Content",
-            },
-            Object {
-              "done": true,
-              "name": "Preview and status",
-            },
-          ]
-        }
-      />
-    </div>
-    <div
-      className="css-1h2zqka-Details"
-    >
-      <UserAccount
-        isEdit={false}
-        onUpdate={[Function]}
-        value="account"
-      />
-      <Conditions
-        isEdit={false}
-        onUpdate={[Function]}
-        onUpdateScore={[Function]}
-        progress={false}
-        scope="account"
-        stepData={Object {}}
-      />
-      <EmailSenderRecipient
-        isEdit={false}
-        onUpdate={[Function]}
-        progress={false}
-        scope="account"
-        stepData={
-          Object {
-            "action": "send",
-            "content": undefined,
-            "recipient_filter": undefined,
-            "recipient_id": undefined,
-            "sender_id": undefined,
-            "subject": undefined,
-          }
-        }
-        to={true}
-      />
-      <Content
-        action="send"
-        isEdit={false}
-        onUpdateAction={[Function]}
-        onUpdateContent={[Function]}
-        onUpdateSubject={[Function]}
-        progress={false}
-        scope="account"
-      />
-      <Preview
-        action="send"
-        email={
-          Object {
-            "alert": Object {
-              "custom_filter": Object {},
-              "filter_type": "custom",
-              "frequency": "realtime",
-              "id": undefined,
-              "live": false,
-              "name": "Unnamed email",
-              "scope": "account",
-              "score_id": undefined,
-            },
-            "target": Object {
-              "detail": Object {
-                "action": "send",
-                "content": undefined,
-                "recipient_filter": undefined,
-                "recipient_id": undefined,
-                "sender_id": undefined,
-                "subject": undefined,
-              },
-              "name": "email",
-            },
-          }
-        }
-        isEdit={false}
         isLive={false}
         pause={[Function]}
         progress={false}

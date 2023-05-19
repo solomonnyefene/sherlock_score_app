@@ -30,7 +30,6 @@ exports[`Search filed renders correctly 1`] = `
     }
   >
     <FilterSection
-      data-testid="filter-section"
       filterOptions={Array []}
       isCustom={true}
       onAdd={[Function]}

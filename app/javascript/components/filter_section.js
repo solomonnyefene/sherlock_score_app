@@ -3,7 +3,7 @@ import MaterialIcon from 'material-icons-react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
-import FilterButton from './filter_button';
+import FilterButton from 'components/filter_button';
 import styles from './filter_section.module.scss';
 
 const grid = 8;
@@ -115,7 +115,6 @@ const FilterSection = ({
                                   snapshot.isDragging,
                                   provided.draggableProps.style
                                 )}
-                                data-testid="div"
                                 onMouseOver={() => handleMouseOver(id)}
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
