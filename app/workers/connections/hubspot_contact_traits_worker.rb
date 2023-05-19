@@ -110,11 +110,18 @@ module Connections
         hubspot_id: contact['id'],
         hubspot_portal_id: account['portalId'],
         hubspot_lifecycle_stage: contact.dig('properties', 'lifecyclestage'),
-        hubspot_match_message: "Match Found",
-        hubspot_url: "https://app.hubspot.com/contacts/#{account['portalId']}/contact/#{contact['id']}"
+        hubspot_match_message: "Match Found"
       }
       .merge(owner_traits(contact))
+      .merge(profile_url(contact))
       .compact
+    end
+
+    def profile_url(contact)
+      return {} unless contact.key?("id") && account.key?("portalId")
+      {
+        hubspot_profile_url: "https://app.hubspot.com/contacts/#{account["portalId"]}/contact/#{contact["id"]}",
+      }
     end
 
     def owner_traits(contact)
