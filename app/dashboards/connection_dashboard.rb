@@ -17,6 +17,7 @@ class ConnectionDashboard < Administrate::BaseDashboard
     active: Field::Boolean,
     default_segment: Field::Number,
     integration: Field::String,
+    connection_histories: Field::HasMany,
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -36,6 +37,7 @@ class ConnectionDashboard < Administrate::BaseDashboard
   SHOW_PAGE_ATTRIBUTES = [
     :id,
     :connection_authorization,
+    :connection_histories,
     :product,
     :score,
     :custom_segment_id,
@@ -43,7 +45,7 @@ class ConnectionDashboard < Administrate::BaseDashboard
     :active,
     :default_segment,
     :integration,
-    connection_histories: Field::HasMany,
+    
   ].freeze
 
   # FORM_ATTRIBUTES

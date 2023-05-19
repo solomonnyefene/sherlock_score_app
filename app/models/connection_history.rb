@@ -14,6 +14,8 @@
 class ConnectionHistory < ApplicationRecord
   belongs_to :connection
 
+  default_scope {order(created_at: :desc)}
+
 
   def upsert_successful_contacts(count = 1)
     self.update(successful_contacts: self.successful_contacts.to_i + count)

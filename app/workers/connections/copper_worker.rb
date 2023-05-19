@@ -105,11 +105,13 @@ module Connections
         fields: fields,
         score_name: score_name
       ).call
-
+      connection_history.upsert_successful_contacts
       increase_throttle_limit if client.update_company(id, company)
     rescue ::Faraday::ResourceNotFound
+      connection_history.upsert_failed_contacts
       log("failed to update group in copper: 404 NOT FOUND company_id=#{company['id']} copper_id=#{id}")
     rescue ::Faraday::ClientError => e
+      connection_history.upsert_failed_contacts
       log("failed to update group in copper: ClientError company_id=#{company['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
       decrease_throttle_limit
     end
@@ -139,13 +141,15 @@ module Connections
         user: user,
         fields: fields,
       ).call
-
+      connection_history.upsert_successful_contacts
       increase_throttle_limit if client.update_lead(id, lead)
     rescue ::Faraday::ResourceNotFound
       log("failed to update lead in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+      connection_history.upsert_failed_contacts
       unset_copper_user(user)
     rescue ::Faraday::ClientError => e
       log("failed to update lead in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
+      connection_history.upsert_failed_contacts
       decrease_throttle_limit
     end
 
@@ -158,13 +162,15 @@ module Connections
         user: user,
         fields: fields,
       ).call
-
+      connection_history.upsert_successful_contacts
       increase_throttle_limit if client.update_person(id, person)
     rescue ::Faraday::ResourceNotFound
       log("failed to update person in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
       unset_copper_user(user)
+      connection_history.upsert_failed_contacts
     rescue ::Faraday::ClientError => e
       log("failed to update person in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
+      connection_history.upsert_failed_contacts
       decrease_throttle_limit
     end
 
@@ -202,6 +208,11 @@ module Connections
           value: v
         })
       end.compact
+    end
+
+
+    def connection_history
+      ConnectionHistory.find_by_id(result["connection_history_id"])
     end
 
     def users

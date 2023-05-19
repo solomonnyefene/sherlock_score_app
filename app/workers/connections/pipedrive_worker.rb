@@ -60,8 +60,10 @@ module Connections
         org['id'],
         updates(group, organization_fields)
       )
+      connection_history.upsert_successful_accounts
     rescue => e
       log("failed to update organization in pipedrive - group_id=#{group['id']} pipedrive_id=#{org.present? && org['id']} err=#{e.message}")
+      connection_history.upsert_failed_accounts
     end
 
     def update_user(user)
@@ -72,8 +74,10 @@ module Connections
         person['id'],
         updates(user, person_fields)
       )
+      connection_history.upsert_successful_contacts
     rescue => e
       log("failed to update person in pipedrive - user_id=#{user['id']} pipedrive_id=#{person.present? && person['id']} err=#{e.message}")
+      connection_history.upsert_failed_contacts
     end
 
     def updates(subject, fields)
@@ -88,6 +92,10 @@ module Connections
 
     def users
       @users ||= result['users']
+    end
+
+    def connection_history
+      ConnectionHistory.find_by_id(result["connection_history_id"])
     end
 
     def groups

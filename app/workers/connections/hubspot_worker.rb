@@ -124,7 +124,6 @@ module Connections
         res = client.update_companies(batch)
         increase_throttle_limit if res
         connection_history.upsert_successful_accounts(batch.length) if res
-
       end
     rescue ::Faraday::ClientError => e
       log("failed to update companies in Hubspot: ClientError status_code=#{e&.response&.dig(:status)} first_company=#{companies&.first}")
@@ -147,7 +146,7 @@ module Connections
       contacts.each_slice(100) do |batch|
         res = client.update_contacts(batch)
         increase_throttle_limit if res
-        connection_history.upsert_successful_accounts(batch.length) if res
+        connection_history.upsert_successful_contacts(batch.length) if res
       end
     rescue ::Faraday::ClientError => e
       log("failed to update contacts in Hubspot: ClientError status_code=#{e&.response&.dig(:status)} first_contact=#{contacts&.first}")

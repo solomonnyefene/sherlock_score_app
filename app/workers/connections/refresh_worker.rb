@@ -82,7 +82,6 @@ module Connections
           integration = connection.integration.to_sym
           worker = WORKERS[integration]
           next unless worker
-
           deliver_at = schedule_delivery_for(integration)
 
           if !should_deliver?(integration, deliver_at)

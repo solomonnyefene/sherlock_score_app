@@ -51,7 +51,7 @@ module Connections
           user
         )
       elsif !response.success?
-        connection_history.upsert_successful_contacts
+        connection_history.upsert_failed_contacts
         log(
           [
             'msg="Unable to update intercom user."',
@@ -60,7 +60,7 @@ module Connections
           ].join(' ')
         )
       elsif response.success?
-        connection_history.upsert_failed_contacts
+        connection_history.upsert_successful_contacts
       end
     end
 
