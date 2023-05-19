@@ -123,7 +123,8 @@ module Connections
       {
         hubspot_id: company["companyId"],
         hubspot_portal_id: company["portalId"],
-        hubspot_match_message: "Match Found" 
+        hubspot_match_message: "Match Found",
+        hubspot_url: "https://app.hubspot.com/contacts/#{company['portalId']}/companies/#{company["companyId"]}"
       }
         .merge(owner_traits(company))
         .merge(profile_url(company))

@@ -110,8 +110,8 @@ module Connections
         hubspot_id: contact['id'],
         hubspot_portal_id: account['portalId'],
         hubspot_lifecycle_stage: contact.dig('properties', 'lifecyclestage'),
-        hubspot_match_message: "Match Found"
-        
+        hubspot_match_message: "Match Found",
+        hubspot_url: "https://app.hubspot.com/contacts/#{account['portalId']}/contact/#{contact['id']}"
       }
       .merge(owner_traits(contact))
       .compact
