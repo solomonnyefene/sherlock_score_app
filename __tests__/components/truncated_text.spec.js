@@ -11,13 +11,36 @@ jest.mock('../../app/javascript/components/core/tooltip_button.js', ()=> 'Toolti
 describe('Truncated text', () => {
   const props = {
     title: '',
-    hrerProps:{href:''},
+    hrefProps:{href:''},
     href:'',
-    value:''
+    value:'test'
  }
   it('renders correctly', () => {
     const component = renderer.create(<TruncatedText  {...props} />).toJSON();
     expect(component).toMatchSnapshot();
   });
+
+  it('when value is not a number and not a string', () => {
+    const component = renderer.create(<TruncatedText 
+       {...props}
+       value={['']}
+        />).toJSON();
+    expect(component).toMatchSnapshot();
+  });
+
+  it('onClick', () => {
+    const spy = jest.fn()
+    const {getByTestId} = render(
+      <TruncatedText
+      onClick={spy()}
+      {...props} 
+      toggleShowMore={jest.fn()}
+      showMoreText={true}
+    />,
+    )
+    fireEvent.click(getByTestId('div'))
+    expect(spy).toBeCalled();
+  })
+
 
 });

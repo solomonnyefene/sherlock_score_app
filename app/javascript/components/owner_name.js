@@ -3,7 +3,7 @@ import React from 'react';
 import Select from 'react-select';
 import ReactTooltip from 'react-tooltip';
 import { Link } from 'react-router-dom';
-import api from 'api';
+import api from './../../../app/javascript/api';
 import { capitalize } from 'lodash';
 
 // Public: Display the owner name and provide a link to the settings page
@@ -18,11 +18,16 @@ export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
   const [data, setData] = React.useState([]);
   const [name, setName] = React.useState(null);
   const [notice, setNotice] = React.useState(false);
-  const product_id = window.Score.product.id;
+
+  let product_id, user;
+
+  if(window.Score){
+    product_id = window.Score.product.id;
+    user = window.Score.user.email;
+  }
   
   const boxRef = React.useRef();
 
-  const user = window.Score.user.email;
   const permitted_users = [
     'derek@sherlockscore.com',
     'jkwarteng@ext.copper.com',
@@ -69,9 +74,10 @@ export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
         <div className="flex">
           <p className="font-bold mr-2" >
             {
-              open &&  isPermitted ?
+              open?
               <div style={selectStyle} >
                  <Select
+                  data-testid="select"
                    onChange={(e) => {setOwner(e)}}
                    options={options}
                    defaultValue={defaultOption}
@@ -91,8 +97,8 @@ export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
               !open &&
                <>
                 {
-                    window.Score.product.setOwnerManually === "true" &&  isPermitted ?              
-                    <span onClick={()=>setOpen(!open)}><Icon className="text-black ml-1" icon={Icon.EDIT} /></span>
+                    window.Score && window.Score.product.setOwnerManually === "true" &&  isPermitted ?              
+                    <span data-testid="el" onClick={()=>setOpen(!open)}><Icon className="text-black ml-1" icon={Icon.EDIT} /></span>
                     :
                     <Link to="/sherlock-settings/owners" data-tip data-for="owner-link">
                     <Icon className="text-black ml-1" icon={Icon.EDIT} />

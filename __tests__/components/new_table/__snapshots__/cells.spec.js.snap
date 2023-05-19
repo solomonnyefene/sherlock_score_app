@@ -1,0 +1,590 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Table/cessls/Action  Rate_compare &  renders correctly 1`] = `
+Array [
+  <div
+    className="__react_component_tooltip t2f0fa198-1d53-44f1-9c1d-91111b6a2a82 place-top type-dark"
+    data-id="tooltip"
+    id="details-undefined"
+  >
+    <style
+      aria-hidden="true"
+      dangerouslySetInnerHTML={
+        Object {
+          "__html": "
+  	.t2f0fa198-1d53-44f1-9c1d-91111b6a2a82 {
+	    color: #fff;
+	    background: #222;
+	    border: 1px solid transparent;
+	    border-radius: undefinedpx;
+	    padding: 8px 21px;
+  	}
+
+  	.t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-top {
+        margin-top: -10px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-top::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: 2;
+        width: 20px;
+        height: 12px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-top::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        bottom: -6px;
+        left: 50%;
+        margin-left: -6px;
+        transform: rotate(135deg);
+    }
+
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-bottom {
+        margin-top: 10px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-bottom::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 18px;
+        height: 10px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-bottom::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        top: -6px;
+        left: 50%;
+        margin-left: -6px;
+        transform: rotate(45deg);
+    }
+
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-left {
+        margin-left: -10px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-left::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 10px;
+        height: 18px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-left::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        right: -6px;
+        top: 50%;
+        margin-top: -6px;
+        transform: rotate(45deg);
+    }
+
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-right {
+        margin-left: 10px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-right::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 10px;
+        height: 18px;
+    }
+    .t2f0fa198-1d53-44f1-9c1d-91111b6a2a82.place-right::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        left: -6px;
+        top: 50%;
+        margin-top: -6px;
+        transform: rotate(-135deg);
+    }
+  ",
+        }
+      }
+    />
+    <div>
+      <div
+        className="undefined undefined"
+      >
+        <span>
+          EVENT: 
+        </span>
+      </div>
+      <div
+        className="
+              undefined
+              undefined
+              undefined
+              undefined
+            "
+      >
+        <div>
+          <span />
+          <span
+            className=""
+          >
+            undefined%
+          </span>
+        </div>
+        <div>
+          <span>
+            
+          </span>
+          <span
+            className=""
+          >
+            undefined%
+          </span>
+        </div>
+      </div>
+      <div
+        className="undefined undefined"
+      >
+        <span>
+          Adoption rate of this segment is
+          <span
+            className=""
+          >
+             WORSE 
+          </span>
+          than
+           
+          
+        </span>
+      </div>
+    </div>
+  </div>,
+  <div
+    data-for="details-undefined"
+    data-tip={true}
+  >
+    <div
+      className=""
+    >
+      <div>
+        <div
+          style={
+            Object {
+              "left": "NaN%",
+            }
+          }
+        >
+          <div />
+        </div>
+      </div>
+    </div>
+    <div>
+      <span>
+        Worse
+      </span>
+      <span>
+        Even
+      </span>
+      <span>
+        Better
+      </span>
+    </div>
+  </div>,
+]
+`;
+
+exports[`Table/cessls/Action  Rate_compare &  renders correctly 2`] = `
+<div
+  className="__react_component_tooltip t66021742-46fc-408d-a499-dca55c382ad9 place-top type-dark"
+  data-id="tooltip"
+  id="details-undefined"
+>
+  <style
+    aria-hidden="true"
+    dangerouslySetInnerHTML={
+      Object {
+        "__html": "
+  	.t66021742-46fc-408d-a499-dca55c382ad9 {
+	    color: #fff;
+	    background: #222;
+	    border: 1px solid transparent;
+	    border-radius: undefinedpx;
+	    padding: 8px 21px;
+  	}
+
+  	.t66021742-46fc-408d-a499-dca55c382ad9.place-top {
+        margin-top: -10px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-top::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: 2;
+        width: 20px;
+        height: 12px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-top::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        bottom: -6px;
+        left: 50%;
+        margin-left: -6px;
+        transform: rotate(135deg);
+    }
+
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-bottom {
+        margin-top: 10px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-bottom::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 18px;
+        height: 10px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-bottom::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        top: -6px;
+        left: 50%;
+        margin-left: -6px;
+        transform: rotate(45deg);
+    }
+
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-left {
+        margin-left: -10px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-left::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 10px;
+        height: 18px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-left::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        right: -6px;
+        top: 50%;
+        margin-top: -6px;
+        transform: rotate(45deg);
+    }
+
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-right {
+        margin-left: 10px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-right::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 10px;
+        height: 18px;
+    }
+    .t66021742-46fc-408d-a499-dca55c382ad9.place-right::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        left: -6px;
+        top: 50%;
+        margin-top: -6px;
+        transform: rotate(-135deg);
+    }
+  ",
+      }
+    }
+  />
+  <div>
+    <div
+      className="undefined undefined"
+    >
+      <span>
+        EVENT: 
+      </span>
+    </div>
+    <div
+      className="
+              undefined
+              undefined
+              undefined
+              undefined
+            "
+    >
+      <div>
+        <span />
+        <span
+          className=""
+        >
+          undefined%
+        </span>
+      </div>
+      <div>
+        <span>
+          
+        </span>
+        <span
+          className=""
+        >
+          undefined%
+        </span>
+      </div>
+    </div>
+    <div
+      className="undefined undefined"
+    >
+      <span>
+        Adoption rate of this segment is
+        <span
+          className=""
+        >
+           WORSE 
+        </span>
+        than
+         
+        
+      </span>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Table/cessls/Action  expandableLink renders correctly 1`] = `
+<div
+  data-testid="div"
+  onMouseEnter={[Function]}
+  onMouseLeave={[Function]}
+>
+  <div
+    onClick={[MockFunction]}
+  />
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 1`] = `
+<div
+  className=""
+>
+  <div
+    className="undefined"
+    onClick={[Function]}
+  >
+    <div
+      className=""
+    >
+      <div
+        className=""
+      >
+        More
+        <MaterialIcon
+          icon="arrow_drop_down"
+          size={22}
+        />
+      </div>
+    </div>
+    <div
+      className="undefined"
+      style={
+        Object {
+          "left": "-160px",
+        }
+      }
+    >
+      <ul>
+        <li
+          onClick={[Function]}
+          value=""
+        />
+      </ul>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 2`] = `<strong />`;
+
+exports[`Table/cessls/Action  renders correctly 3`] = `
+<div>
+  <div />
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 4`] = `
+<div>
+  <span>
+    -
+  </span>
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 5`] = `
+<div>
+  <div
+    className="recharts-wrapper"
+    style={
+      Object {
+        "cursor": "default",
+        "height": 34,
+        "position": "relative",
+        "width": 34,
+      }
+    }
+  >
+    <svg
+      className="recharts-surface"
+      height={34}
+      version="1.1"
+      viewBox="0 0 34 34"
+      width={34}
+    >
+      <defs>
+        <clipPath
+          id="recharts1-clip"
+        >
+          <rect
+            height={24}
+            width={24}
+            x={5}
+            y={5}
+          />
+        </clipPath>
+      </defs>
+    </svg>
+  </div>
+  <div />
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 6`] = `
+<stores
+  actions={
+    Array [
+      Object {
+        "key": "",
+        "value": "",
+      },
+    ]
+  }
+  cellData={
+    Object {
+      "actions": Array [
+        Object {
+          "id": 1,
+          "name": "",
+          "onChange": [MockFunction],
+          "value": 3,
+        },
+        Object {
+          "id": 1,
+          "name": "",
+          "onChange": [MockFunction],
+          "value": 4,
+        },
+      ],
+      "rowData": Object {},
+    }
+  }
+  select={
+    Object {
+      "value": "",
+    }
+  }
+  stores={
+    Object {
+      "scoresStore": "scoresStore",
+    }
+  }
+/>
+`;
+
+exports[`Table/cessls/Action  renders correctly 7`] = `
+<div>
+  <span>
+    -
+  </span>
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 8`] = `
+<div
+  className="css-33wbog-Data"
+>
+  
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 9`] = `
+<div>
+  <div>
+    0
+    %
+  </div>
+  <div>
+    <div
+      style={
+        Object {
+          "width": "undefined%",
+        }
+      }
+    />
+  </div>
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 10`] = `
+<div>
+  <span>
+    NaN%
+  </span>
+</div>
+`;
+
+exports[`Table/cessls/Action  renders correctly 11`] = `"-"`;
+
+exports[`Table/cessls/Action  renders correctly 12`] = `null`;
+
+exports[`Table/cessls/Action  renders correctly 13`] = `<div />`;

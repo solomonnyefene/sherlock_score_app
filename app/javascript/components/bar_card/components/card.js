@@ -6,16 +6,7 @@ import Body from 'components/body';
 import Humanize from 'features/humanize/containers/humanize';
 
 const Card = ({ data: { percentage, info }, scope }) => (
-  <Container>
-    <InfoContainer>
-      <Humanize scope={scope} type="operand" value={info} />
-      <PercentageContainer>
-        <Percentage>{percentage}</Percentage>
-        <PercentageText>Passed</PercentageText>
-      </PercentageContainer>
-    </InfoContainer>
-    <Bar width={percentage} />
-  </Container>
+     <div>jjjj</div>
 );
 
 const Container = props => (

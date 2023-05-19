@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { clone } from 'underscore';
 
 import styles from './text_input.module.scss';
-import Keycodes from 'util/keycodes';
+import Keycodes from './../../util/keycodes';
 
 export default class TextInput extends React.Component {
   static propTypes = {
@@ -72,6 +72,7 @@ export default class TextInput extends React.Component {
       <React.Fragment>
         <Input
           {...props}
+          data-testid="input"
           ref={component => (this._input = component)}
           onChange={this._onChange}
           onBlur={this._onBlur}

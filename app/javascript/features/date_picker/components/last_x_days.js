@@ -25,6 +25,7 @@ class LastXDays extends Component {
     return (
       <div>
         <input
+          data-testid="input"
           disabled={disabled}
           type="number"
           onChange={this.handleChange}

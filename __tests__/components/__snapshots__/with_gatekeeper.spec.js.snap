@@ -3,15 +3,6 @@
 exports[`WIthGatekeeper renders correctly 1`] = `
 <withGatekeeper
   actorId="3"
-  data={
-    Object {
-      "features": Object {
-        "enabled": true,
-        "featureName": "test",
-      },
-    }
-  }
-  featureName="test"
   id={3}
 />
 `;

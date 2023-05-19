@@ -47,7 +47,7 @@ export default class TabbedView extends React.Component {
              view && !view.hidden && (
                 <span
                   key={view.tab}
-                  dataTestId='span'
+                  data-testid='span'
                   onClick={() => this.setActiveTab(view.tab)}
                 >
                   <TabbedView.Tab isActive={activeTabName === view.tab}>

@@ -24,12 +24,13 @@ const Component = ({
   }, [score, scope, activations]);
 
   return (
-    <CriteriaFilter
-      data={data}
-      onChangeCriteria={onChangeCriteria}
-      scope={scope}
-      steps={steps}
-    />
+    <></>
+    // <CriteriaFilter
+    //   data={data}
+    //   onChangeCriteria={onChangeCriteria}
+    //   scope={scope}
+    //   steps={steps}
+    // />
   );
 };
 

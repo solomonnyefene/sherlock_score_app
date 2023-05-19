@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Card renders correctly when input is disabled 1`] = `
+<div>
+  <input
+    data-testid="input"
+    disabled={true}
+    onChange={[Function]}
+    onKeyPress={[Function]}
+    onKeyUp={[Function]}
+    style={
+      Object {
+        "width": null,
+      }
+    }
+    value="test"
+  />
+  <pre>
+    test
+  </pre>
+</div>
+`;
+
+exports[`Card renders correctly when input is not disabled 1`] = `
+<div>
+  <input
+    data-testid="input"
+    disabled={false}
+    onChange={[Function]}
+    onKeyPress={[Function]}
+    onKeyUp={[Function]}
+    style={
+      Object {
+        "width": null,
+      }
+    }
+    value="test"
+  />
+  <span
+    data-testid="el"
+    onClick={[Function]}
+  >
+    <i
+      className="react-icon fa fa-pencil-alt"
+    />
+  </span>
+  <pre>
+    test
+  </pre>
+</div>
+`;

@@ -2,6 +2,7 @@
 
 exports[`Tabbed view renders correctly 1`] = `
 <div
+  className=""
   style={null}
 />
 `;

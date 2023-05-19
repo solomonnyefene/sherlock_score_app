@@ -1,5 +1,7 @@
 import AccountSettings from '../features/account_settings/containers/account_settings';
-import Product from '../models/product';
+// import Product from '../models/product';
+import Product from 'models/product';
+
 import React from 'react';
 import { ProductContext } from '../lib/context';
 import { SherlockSettingsHeader } from './sherlock_settings_header';
@@ -23,13 +25,20 @@ export const SherlockSettingsAccount = ({ scoresStore, ...props }) => {
     }
     // location.reload();
   };
-  const product = new Product(React.useContext(ProductContext));
-
+  let  product;
+  if(window.Score){
+    product = new Product(React.useContext(ProductContext));
+  }
+  
   return (
     <>
       <SherlockSettingsHeader />
       <div className="border border-gray-400 m-8 shadow-md">
-        <AccountSettings onSave={handleSave} product={product} {...props} />
+        <AccountSettings
+            data-testid="el"
+            onSave={handleSave}
+           product={product} {...props} 
+          />
       </div>
     </>
   );

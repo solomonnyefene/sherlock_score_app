@@ -6,7 +6,7 @@ exports[`Radio renders correctly 1`] = `
 >
   <input
     checked={false}
-    data-testid="input"
+    data-testid="el"
     disabled={false}
     onChange={[Function]}
     type="radio"

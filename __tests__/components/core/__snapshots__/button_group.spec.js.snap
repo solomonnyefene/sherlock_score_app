@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Icon renders correctly 1`] = `
+<div
+  className="buttongroup buttongroup-undefined"
+/>
+`;
+
+exports[`Icon when icon type is object 1`] = `
+<div
+  className="buttongroup buttongroup-undefined"
+>
+  <button
+    className="focus:outline-none button buttongroup--button small"
+    data-testid="btn"
+    disabled={false}
+    onClick={[Function]}
+  >
+    
+  </button>
+</div>
+`;

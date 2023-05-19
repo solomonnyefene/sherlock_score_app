@@ -45,7 +45,7 @@ const FilterButton = ({
   };
 
   return (
-    <div style={{cursor:'cross' }} className={containerClasses} onClick={() => onClick(id)}>
+    <div  style={{cursor:'cross' }} className={containerClasses} onClick={() => onClick(id)}>
       <div className={buttonClasses}>
         {indicateDraggable &&  <img src={drag} style={DragIconStyle} />  }
         
@@ -53,6 +53,7 @@ const FilterButton = ({
         <div style={{marginLeft:'30px'}}>{isNil(count) ? '-' : numeric(count)}</div>
         {onDelete && (
           <div
+            data-testid="delete-btn"
             className="opacity-0 group-hover:opacity-100 transition duration-100 ease-out "
             onClick={handleDelete}  >
             &nbsp; &nbsp; &nbsp;<MaterialIcon icon="close" size={16} />

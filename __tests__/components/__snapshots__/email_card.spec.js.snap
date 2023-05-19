@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`EmailCard renders correctly 1`] = `
+<div
+  className="css-dtoe8u-Container"
+  context={Object {}}
+  disabled={false}
+  secondary=""
+>
+  <span
+    className="css-r12wwa-EmojiContainer"
+  >
+    
+  </span>
+  <span
+    className="css-14lowmu-Title"
+  >
+    
+  </span>
+  <p
+    className="css-1cmc3l3-Text"
+  >
+    
+  </p>
+  Link
+</div>
+`;

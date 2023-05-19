@@ -15,6 +15,7 @@ export default ({ buttons, onClick = noop, value, className }) => (
           onClick={() => {
             onClick(_button.value);
           }}
+          data-testid="btn"
         />
       </li>
     ))}

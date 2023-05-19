@@ -1,0 +1,123 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Dashboard ScopedList 1`] = `
+<stores
+  className="test"
+  eventPath="https://"
+  events={
+    Array [
+      Object {
+        "id": 1,
+        "name": "test event",
+        "type": "",
+      },
+    ]
+  }
+  scoresStore={
+    Object {
+      "currentScoreId": "19",
+    }
+  }
+  stores={
+    Object {
+      "scoresStore": "scoresStore",
+    }
+  }
+  topUsers={
+    Array [
+      Object {
+        "name": "derect@scoreapp.com",
+        "score": "0.1",
+        "type": "",
+      },
+    ]
+  }
+  views={
+    Array [
+      Object {
+        "tab": "",
+        "title": "",
+      },
+    ]
+  }
+/>
+`;
+
+exports[`Dashboard configure_accounts 1`] = `
+<stores
+  className="test"
+  eventPath="https://"
+  events={
+    Array [
+      Object {
+        "id": 1,
+        "name": "test event",
+        "type": "",
+      },
+    ]
+  }
+  scoresStore={
+    Object {
+      "currentScoreId": "19",
+    }
+  }
+  stores={
+    Object {
+      "scoresStore": "scoresStore",
+    }
+  }
+  topUsers={
+    Array [
+      Object {
+        "name": "derect@scoreapp.com",
+        "score": "0.1",
+        "type": "",
+      },
+    ]
+  }
+/>
+`;
+
+exports[`Dashboard scoped_list_view 1`] = `
+<stores
+  className="test"
+  eventPath="https://"
+  events={
+    Array [
+      Object {
+        "id": 1,
+        "name": "test event",
+        "type": "",
+      },
+    ]
+  }
+  labels={
+    Array [
+      Object {
+        "fill": "",
+        "name": "",
+        "value": "",
+      },
+    ]
+  }
+  scoresStore={
+    Object {
+      "currentScoreId": "19",
+    }
+  }
+  stores={
+    Object {
+      "scoresStore": "scoresStore",
+    }
+  }
+  topUsers={
+    Array [
+      Object {
+        "name": "derect@scoreapp.com",
+        "score": "0.1",
+        "type": "",
+      },
+    ]
+  }
+/>
+`;

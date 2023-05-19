@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`BulletList renders correctly 1`] = `
+<ul
+  className="css-1xucqf6-BulletList"
+>
+  <li
+    className="css-1bfnp-BulletList"
+  >
+    <em>
+      
+    </em>
+  </li>
+</ul>
+`;

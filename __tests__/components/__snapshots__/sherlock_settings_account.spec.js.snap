@@ -1,0 +1,23 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SherlockSettingsAccount renders correctly 1`] = `
+Array [
+  "SherlockSettingsHeader",
+  <div
+    className="border border-gray-400 m-8 shadow-md"
+  >
+    <AccountSettings
+      data-testid="el"
+      handleSave={[MockFunction]}
+      onSave={[MockFunction]}
+      window={
+        Object {
+          "Score": Object {
+            "scores": Array [],
+          },
+        }
+      }
+    />
+  </div>,
+]
+`;

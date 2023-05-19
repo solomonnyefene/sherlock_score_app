@@ -2,8 +2,12 @@
 
 exports[`Truncated text renders correctly 1`] = `
 <div>
-  <div>
-    
+  <div
+    data-testid="div"
+  >
+    test
   </div>
 </div>
 `;
+
+exports[`Truncated text when value is not a number and not a string 1`] = `""`;

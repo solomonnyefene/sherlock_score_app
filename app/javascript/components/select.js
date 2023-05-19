@@ -145,6 +145,7 @@ export default class Select extends Component {
         }}
       >
         <div
+          data-testid="label"
           className={valueClasses}
           onClick={this.handleLabelClick}
           onMouseOver={this.handleLabelHover}
@@ -192,15 +193,15 @@ export default class Select extends Component {
             ))}
           </ul>
           {action && (
-            <div className={styles.action}>
+            <div data-testid="anchor" className={styles.action}>
               <a onClick={this.onAction}>{action}</a>
             </div>
           )}
           {actions &&
             actions.map((_action, index) => (
-              <div key={index} className={styles.actions}>
+              <div  data-testid="link" key={index} className={styles.actions}>
                 {_action.href ? (
-                  <a {..._action} />
+                  <a  {..._action} />
                 ) : (
                   <Link
                     onClick={_ => this.setState({ expanded: false })}

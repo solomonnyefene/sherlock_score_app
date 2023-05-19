@@ -1,0 +1,138 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Container renders correctly 1`] = `
+<div
+  style={
+    Object {
+      "padding": "0 30px",
+    }
+  }
+>
+  <div>
+    <h1
+      className="css-18w7tr5-Title"
+    >
+      Quite eager to get started?
+    </h1>
+  </div>
+  <div>
+    <div>
+      <p>
+        <div />
+      </p>
+      <p>
+        <div>
+          <div />
+          <div />
+        </div>
+      </p>
+      <a
+        href=""
+        target="_blank"
+      >
+        . . .
+      </a>
+    </div>
+    <div>
+      <p>
+        <div />
+      </p>
+      <p>
+        <div>
+          <div />
+          <div />
+        </div>
+      </p>
+      <a
+        href=""
+        target="_blank"
+      >
+        . . .
+      </a>
+    </div>
+    <div>
+      <p>
+        <div />
+      </p>
+      <p>
+        <div>
+          <div />
+          <div />
+        </div>
+      </p>
+      <a
+        href=""
+        target="_blank"
+      >
+        . . .
+      </a>
+    </div>
+    <div>
+      <p>
+        <div />
+      </p>
+      <p>
+        <div>
+          <div />
+          <div />
+        </div>
+      </p>
+      <a
+        href=""
+        target="_blank"
+      >
+        . . .
+      </a>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ExternalResource renders correctly 1`] = `
+<div>
+  <p>
+    []
+  </p>
+  <p>
+    
+  </p>
+  <a
+    href=""
+    target="_blank"
+  >
+    . . .
+  </a>
+</div>
+`;
+
+exports[`ExternalResourceList renders correctly 1`] = `
+<div
+  style={
+    Object {
+      "padding": "0 30px",
+    }
+  }
+>
+  <div>
+    <h1
+      className="css-18w7tr5-Title"
+    >
+      Quite eager to get started?
+    </h1>
+  </div>
+  <div>
+    <div>
+      <p />
+      <p>
+        
+      </p>
+      <a
+        href=""
+        target="_blank"
+      >
+        . . .
+      </a>
+    </div>
+  </div>
+</div>
+`;

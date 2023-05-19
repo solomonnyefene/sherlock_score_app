@@ -1,0 +1,412 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`DragDropContainer 1`] = `
+<div
+  data-rbd-droppable-context-id="0"
+  data-rbd-droppable-id="droppable"
+  style={
+    Object {
+      "background": "lightgrey",
+      "padding": 8,
+      "width": 250,
+    }
+  }
+>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-0"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-0"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 0
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-1"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-1"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 1
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-2"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-2"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 2
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-3"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-3"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 3
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-4"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-4"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 4
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-5"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-5"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 5
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-6"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-6"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 6
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-7"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-7"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 7
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-8"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-8"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 8
+  </div>
+  <div
+    aria-describedby="rbd-hidden-text-0-hidden-text-0"
+    data-rbd-drag-handle-context-id="0"
+    data-rbd-drag-handle-draggable-id="item-9"
+    data-rbd-draggable-context-id="0"
+    data-rbd-draggable-id="item-9"
+    draggable={false}
+    onDragStart={[Function]}
+    onTransitionEnd={null}
+    role="button"
+    style={
+      Object {
+        "background": "grey",
+        "margin": "0 0 8px 0",
+        "padding": 16,
+        "transform": null,
+        "transition": null,
+        "userSelect": "none",
+      }
+    }
+    tabIndex={0}
+  >
+    item 9
+  </div>
+  <div
+    style={
+      Object {
+        "background": "tomato",
+        "height": undefined,
+        "left": undefined,
+        "position": "absolute",
+        "top": undefined,
+        "width": undefined,
+      }
+    }
+  />
+</div>
+`;
+
+exports[`HeaderRow 1`] = `
+<tr>
+  <td
+    className=""
+    onClick={[Function]}
+    style={
+      Object {
+        "maxWidth": 200,
+        "width": 200,
+      }
+    }
+    title=""
+  >
+    
+  </td>
+  <td
+    className=""
+    onClick={[Function]}
+    style={
+      Object {
+        "maxWidth": 200,
+        "width": 200,
+      }
+    }
+    title=""
+  >
+    
+  </td>
+</tr>
+`;
+
+exports[`Row 1`] = `
+<tr
+  onClick={[Function]}
+>
+  <td
+    style={
+      Object {
+        "maxWidth": 200,
+        "width": 200,
+      }
+    }
+  >
+    <div>
+      <span>
+        -
+      </span>
+    </div>
+  </td>
+  <td
+    style={
+      Object {
+        "maxWidth": 200,
+        "width": 200,
+      }
+    }
+  >
+    <div>
+      <span>
+        -
+      </span>
+    </div>
+  </td>
+</tr>
+`;
+
+exports[`Simple 1`] = `
+<div>
+  <div
+    style={
+      Object {
+        "overflow": "visible",
+        "width": 0,
+      }
+    }
+  >
+    <div
+      className=""
+      style={
+        Object {
+          "width": 0,
+        }
+      }
+    >
+      <div
+        style={
+          Object {
+            "marginLeft": 0,
+          }
+        }
+      >
+        <div
+          style={
+            Object {
+              "width": 0,
+            }
+          }
+        />
+        <table
+          style={
+            Object {
+              "width": "100%",
+            }
+          }
+        >
+          <thead>
+            <tr>
+              <td
+                className="undefined"
+                onClick={[Function]}
+                style={
+                  Object {
+                    "maxWidth": 200,
+                    "width": 200,
+                  }
+                }
+                title=""
+              >
+                
+              </td>
+              <td
+                className="undefined"
+                onClick={[Function]}
+                style={
+                  Object {
+                    "maxWidth": 200,
+                    "width": 200,
+                  }
+                }
+                title=""
+              >
+                
+              </td>
+            </tr>
+          </thead>
+          <tbody />
+        </table>
+        <div />
+      </div>
+    </div>
+  </div>
+</div>
+`;

@@ -26,6 +26,7 @@ class StaticInterval extends Component {
     return (
       <div className={styles.staticInterval}>
         <input
+          data-testid="input"
           disabled={disabled}
           type="date"
           min="1970-01-01"

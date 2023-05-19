@@ -7,6 +7,7 @@ exports[`Signature edit modal renders correctly 1`] = `
     data-testid="input"
     onBlur={[Function]}
     onInput={[Function]}
+    step={1}
     type="range"
   />
   <div>

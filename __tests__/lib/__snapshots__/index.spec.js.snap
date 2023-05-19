@@ -1,0 +1,5 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Files in root Compose 1`] = `null`;
+
+exports[`Files in root DaysAgo 1`] = `"May 09"`;

@@ -31,6 +31,7 @@ exports[`Stats renders correctly 1`] = `
     </div>
     <button
       className="css-1fdoj6g-StoriesAccountSummary undefined"
+      data-testid="btn"
       onClick={[Function]}
       style={
         Object {

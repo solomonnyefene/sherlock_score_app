@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`GmailConnection renders correctly 1`] = `
+Array [
+  <Title>
+    Connect your Gmail account
+  </Title>,
+  <p
+    className="css-xqfyms-Body"
+  >
+    And send automated emails from your inbox
+  </p>,
+  <div
+    className="mt-4"
+  >
+    <p>
+      Loading...
+    </p>
+  </div>,
+]
+`;

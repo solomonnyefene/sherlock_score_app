@@ -87,6 +87,7 @@ class ButtonGroup extends Component {
 
     return (
       <button
+        data-testid="btn"
         ref={option.key}
         key={index}
         disabled={disabled || loading}
@@ -108,7 +109,7 @@ class ButtonGroup extends Component {
 
     return (
       <div className={classNames(parentClasses)}>
-        {options.map((option, index) => this._renderOption(option, index))}
+        {(options || []).map((option, index) => this._renderOption(option, index))}
       </div>
     );
   }

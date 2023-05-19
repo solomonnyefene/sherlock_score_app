@@ -246,7 +246,7 @@ export default class ActivityTable extends React.Component {
             getTheadProps={() => ({ className: styles.tableHeader })}
           />
           <div className={styles.unscoredToggle}>
-            <a onClick={this.toggleShowUnscored}>
+            <a data-testid="toggle" onClick={this.toggleShowUnscored}>
               {`${this.state.showUnscored ? 'Hide' : 'Show'} unscored events`}
             </a>
           </div>

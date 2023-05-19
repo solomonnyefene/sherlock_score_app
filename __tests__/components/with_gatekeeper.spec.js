@@ -9,7 +9,7 @@ jest.mock('../../app/javascript/api.js', () => 'api');
 describe('WIthGatekeeper', () => {
   const props = {
     id: 3,
-    actorId:'3',
+    actorId:'3'
   }
 
 

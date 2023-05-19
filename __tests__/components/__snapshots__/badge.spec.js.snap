@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Badge renders correctly 1`] = `
+<div
+  className=""
+  data-for="tooltip-6f7ec380-7175-4ef8-b227-fc354ba701d9"
+  data-tip={true}
+/>
+`;

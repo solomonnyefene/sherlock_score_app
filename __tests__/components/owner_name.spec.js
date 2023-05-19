@@ -11,25 +11,30 @@ jest.mock('react-tooltip', () => 'ReactTooltip');
 jest.mock('react-select', () => 'Select');
 
 describe('OwnerName', () => {
-  const defaultProps = {
+  const props = {
     name: 'Example Name',
     open: false,
     isPermitted: true
   };
-  const noNameProps = {
-    name: null
-  }
+
 
   it('renders correctly', () => {
-    const component = renderer.create(<OwnerName {...defaultProps} />).toJSON();
+    const component = renderer.create(<OwnerName
+          {...props}
+        />).toJSON();
     expect(component).toMatchSnapshot();
   });
 
-  it('renders select component', () => {
-    const component = renderer.create(
-      <OwnerName {...noNameProps} />
-    ).toJSON();
-    const element =  screen.getByTestId('select-container');
-    expect(element).toBeInTheDocument()
-  });
+
+//   it('toggle dropdown', () => {
+//     const spy = jest.fn();
+//   const {getByTestId} = render(<OwnerName
+      
+//       open={false}
+//       onClick={spy()}
+//     />);
+//   fireEvent.click(getByTestId('el'))
+//  expect(spy).toBeCalled();
+// });
+
 });

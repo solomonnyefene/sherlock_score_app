@@ -1,0 +1,34 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`GmailConnectionCard renders correctly 1`] = `
+<div
+  className="mb-4"
+>
+  <div
+    className="border border-gray-500 border-solid items-center shadow flex justify-between p-4 mb-4"
+  >
+    <p
+      className="mb-0 pr-2 css-pal9jc-Body"
+    />
+    <button
+      className="css-1ghcbd3-Action undefined"
+      onClick={[Function]}
+      style={
+        Object {
+          "justifyContent": "flex-start",
+        }
+      }
+    >
+      <span>
+        Connected
+      </span>
+    </button>
+  </div>
+  <button
+    className="css-f4l43w-DeleteButton"
+    onClick={[Function]}
+  >
+    Disconnect
+  </button>
+</div>
+`;

@@ -56,6 +56,7 @@ class Actions extends Component {
 
     return (
       <select
+        data-testid="select"
         disabled={disabled}
         onChange={e => this._handleChange(e)}
         value={selected.value}

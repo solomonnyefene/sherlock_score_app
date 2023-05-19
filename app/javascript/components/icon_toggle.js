@@ -4,12 +4,18 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import styles from './icon_toggle.module.scss';
 
-export default ({ icons, active, onClick }) => (
-  <div className={styles.container}>
+export default ({icons, active, onClick}) => {
+  function handleClick(index, onClick){
+    return  ()=>onClick(index)
+  }
+
+   return (
+    <div className={styles.container}>
     {icons.map((icon, index) => (
       <a
-        key={icon.icon}
-        onClick={() => onClick(index)}
+        data-testid="link"
+        key={`${icon.icon} ${index}`}
+        onClick={()=>handleClick(index, onClick)}
         className={classnames({
           [styles.icon]: true,
           [styles.active]: index === active
@@ -19,4 +25,5 @@ export default ({ icons, active, onClick }) => (
       </a>
     ))}
   </div>
-);
+   )
+}

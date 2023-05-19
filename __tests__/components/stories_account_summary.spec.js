@@ -8,7 +8,12 @@ jest.mock('../../app/javascript/components/select.module.scss', () => "");
 jest.mock('../../app/javascript/components/search-field.module.scss', () => "");
 jest.mock('../../app/javascript/components/core/text_input.module.scss', () => "");
 jest.mock('../../app/javascript/components/body', () => "Body");
+jest.mock('../../app/javascript/components/bullet_list', () => "BulletList");
 jest.mock('../../app/javascript/components/account_engagement_story', () => "AccountEngagementStory");
+jest.mock('../../app/javascript/components/stories_steps', () => "StoriesSteps");
+jest.mock('../../app/javascript/util/track.js', () => "track");
+jest.mock('../../app/javascript/components//styling.js', () => "Styling");
+
 
 jest.mock('../../app/assets/images/sherlock_bug.png', () => "");
 
@@ -30,3 +35,33 @@ describe('Stats', () => {
   });
 
 });
+
+
+// it('onClick', () => {
+//   const spy = jest.fn();
+//   const {getByTestId} = render(<StoriesAccountSummary 
+//      onClick={spy()}
+//       steps={['']}
+//       expanded={true}
+//     />)
+//     fireEvent.change(getByTestId('btn'))
+
+//   expect(spy).toBeCalled();
+// });
+
+// it('when active', () => {
+//   const component = renderer.create(<StoriesAccountSummary 
+//      activity="active"
+//      expanded={true}
+//      />).toJSON();
+//   expect(component).toMatchSnapshot();
+// });
+// it('when not active', () => {
+//   const component = renderer.create(<StoriesAccountSummary 
+//      activity=""
+//      expanded={true}
+//      tenure=""
+//      />).toJSON();
+//   expect(component).toMatchSnapshot();
+// });
+

@@ -1,0 +1,96 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`new_table/components  Pagination renders correctly 1`] = `
+<ul
+  aria-label="Pagination"
+>
+  <li
+    className=""
+  >
+    <a
+      aria-disabled={false}
+      aria-label="Previous"
+      className="pagination--link"
+      disabled={false}
+      href="javascript://"
+      onClick={[Function]}
+      role="button"
+      tabIndex="0"
+    >
+      <MaterialIcon
+        icon="keyboard_arrow_left"
+        size={18}
+      />
+    </a>
+  </li>
+  <li
+    className="undefined"
+  >
+    <a
+      aria-disabled={true}
+      aria-label="Next"
+      className="pagination--link"
+      data-testid="anchor"
+      disabled={true}
+      href="javascript://"
+      onClick={[Function]}
+      role="button"
+      tabIndex="0"
+    >
+      <MaterialIcon
+        icon="keyboard_arrow_right"
+        size={18}
+      />
+    </a>
+  </li>
+</ul>
+`;
+
+exports[`new_table/components  Paginator renders correctly 1`] = `
+<div>
+  <strong>
+    Showing:
+  </strong>
+  <span>
+     
+    <strong>
+      1
+      -
+      NaN
+    </strong>
+     
+    of 
+     
+  </span>
+  <span
+    className="pagination--empty"
+  />
+</div>
+`;
+
+exports[`new_table/components  renders correctly 1`] = `
+<div
+  className=""
+>
+  <div
+    className=""
+    data-testid="label"
+    onClick={[Function]}
+    onMouseOver={[Function]}
+  >
+    <span>
+      Edit columns
+    </span>
+    <MaterialIcon
+      color="#000"
+      icon="arrow_drop_down"
+      size={22}
+    />
+  </div>
+  <div
+    className="undefined"
+  >
+    <ul />
+  </div>
+</div>
+`;

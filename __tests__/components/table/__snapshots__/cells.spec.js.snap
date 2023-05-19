@@ -1,0 +1,140 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Table/cells/Blank  renders correctly 1`] = `
+<div>
+  <div />
+</div>
+`;
+
+exports[`Table/cells/Bold  renders correctly 1`] = `<strong />`;
+
+exports[`Table/cells/Dash  renders correctly 1`] = `
+<div>
+  <span>
+    -
+  </span>
+</div>
+`;
+
+exports[`Table/cells/Donut  renders correctly 1`] = `
+<div>
+  <div />
+  <div
+    className="recharts-wrapper"
+    style={
+      Object {
+        "cursor": "default",
+        "height": 34,
+        "position": "relative",
+        "width": 34,
+      }
+    }
+  >
+    <svg
+      className="recharts-surface"
+      height={34}
+      version="1.1"
+      viewBox="0 0 34 34"
+      width={34}
+    >
+      <defs>
+        <clipPath
+          id="recharts1-clip"
+        >
+          <rect
+            height={24}
+            width={24}
+            x={5}
+            y={5}
+          />
+        </clipPath>
+      </defs>
+    </svg>
+  </div>
+</div>
+`;
+
+exports[`Table/cells/Identity  renders correctly 1`] = `
+<identity
+  cellData={
+    Object {
+      "id": 1,
+      "name": "test",
+    }
+  }
+  display_name="test"
+  rowData={Object {}}
+  scoresStore=""
+  select={
+    Object {
+      "value": "",
+    }
+  }
+  user={Object {}}
+/>
+`;
+
+exports[`Table/cells/Normal  renders correctly 1`] = `
+<div>
+  <span>
+    -
+  </span>
+</div>
+`;
+
+exports[`Table/cells/Number  renders correctly 1`] = `
+<div>
+  <span>
+    -
+  </span>
+</div>
+`;
+
+exports[`Table/cells/Percent  renders correctly 1`] = `
+<div>
+  <div>
+    %
+  </div>
+  <div>
+    <div
+      style={
+        Object {
+          "width": "undefined%",
+        }
+      }
+    />
+  </div>
+</div>
+`;
+
+exports[`Table/cells/PercentChange  renders correctly 1`] = `
+<div>
+  <span>
+    NaN%
+  </span>
+</div>
+`;
+
+exports[`Table/cells/ScoreChange  renders correctly 1`] = `null`;
+
+exports[`Table/cessls/Action  renders correctly 1`] = `
+<select
+  data-testid="select"
+  onChange={[Function]}
+  value=""
+>
+  <option
+    disabled={true}
+    hidden={true}
+    value=""
+  >
+    More
+  </option>
+  <option
+    value={3}
+  />
+  <option
+    value={4}
+  />
+</select>
+`;

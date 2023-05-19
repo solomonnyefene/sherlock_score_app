@@ -1,0 +1,183 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Notice renders correctly 1`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;
+
+exports[`Notice when type danger 1`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice notice-danger"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;
+
+exports[`Notice when type error 1`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice notice-error"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;
+
+exports[`Notice when type save 1`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice notice-save"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;
+
+exports[`Notice when type success 1`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice notice-success"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;
+
+exports[`Notice when type success 2`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice notice-alert"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;
+
+exports[`Notice when type wait 1`] = `
+<div
+  className="content-row"
+>
+  <div
+    className="notice notice-wait"
+  >
+    <Icon
+      marginRight={true}
+    />
+    <span
+      className="notice-text"
+    >
+      testing
+    </span>
+    <span
+      className="notice-close"
+      data-testid="close"
+      onClick={[Function]}
+    >
+      <Icon />
+    </span>
+  </div>
+</div>
+`;

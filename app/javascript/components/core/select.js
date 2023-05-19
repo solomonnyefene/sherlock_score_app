@@ -52,14 +52,14 @@ class Select extends Component {
     const { options } = this.props;
 
     return options.map((group) => (
-      <optgroup key={`group_${group.name}`} label={group.name}>
+      <optgroup data-testid="option"  key={`group_${group.name}`} label={group.name}>
         {this._renderOptions(group.options)}
       </optgroup>
     ));
   }
 
   _renderOptions(options) {
-    return options.map((option) => (
+    return (options || []).map((option) => (
       <option key={result(option, 'key')} value={result(option, 'key')}>
         {result(option, 'name')}
       </option>
@@ -78,6 +78,7 @@ class Select extends Component {
     return (
       <div className={classNames('core-select', containerClass)}>
         <select
+          data-testid="select"
           {...selectProps}
           onChange={(e) => this._selectionChanged(e)}
           disabled={this.props.readOnly}

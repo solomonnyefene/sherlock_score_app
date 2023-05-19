@@ -326,14 +326,15 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
         links={getLinks()}
         showNavigation
         actions={[
-          <ReturnButton
-            id={state.email.alert?.id}
-            isEdit={isEdit}
-            isNew={isNew}
-            key="return-button"
-          />,
+          // <ReturnButton
+          //   id={state.email.alert?.id}
+          //   isEdit={isEdit}
+          //   isNew={isNew}
+          //   key="return-button"
+          // />,
           !isNew && (
             <MoreActionsButton
+              data-testid="more-action"
               deleteEmail={() => setShowDelete(true)}
               key="more-actions-button"
             />
@@ -368,6 +369,7 @@ export const Details = ({ email, id, isEdit = false, isNew = false, save }) => {
         }
       />
       <Dialog
+        data-testid="dialog"
         message="Are you sure you want to delete this email?"
         onConfirm={deleteEmail}
         onClose={() => setShowDelete(false)}

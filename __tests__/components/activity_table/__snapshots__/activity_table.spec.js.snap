@@ -1,0 +1,335 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ActivityTable renders correctly 1`] = `
+<div>
+  <div>
+    <div
+      className="core-select select-container"
+    >
+      <select
+        data-testid="select-el"
+        onChange={[Function]}
+        value={7}
+      >
+        <option
+          value={0}
+        >
+          Today
+        </option>
+        <option
+          value={1}
+        >
+          Yesterday
+        </option>
+        <option
+          value={7}
+        >
+          Last 7 days
+        </option>
+        <option
+          value={30}
+        >
+          Last 30 days
+        </option>
+        <option
+          value={-1}
+        >
+          Ever
+        </option>
+      </select>
+      <span>
+        <
+          icon="arrow_drop_down"
+          size={22}
+        />
+      </span>
+    </div>
+  </div>
+  <div>
+    <div>
+      <div>
+        <h5>
+          Segment Adoption
+        </h5>
+      </div>
+    </div>
+    <div
+      className="ReactTable"
+      style={Object {}}
+    >
+      <div
+        className="rt-table"
+        role="grid"
+      >
+        <div
+          className="rt-thead -header"
+          style={
+            Object {
+              "minWidth": "450px",
+            }
+          }
+        >
+          <div
+            className="rt-tr"
+            role="row"
+          >
+            <div
+              className="rt-th -cursor-pointer"
+              onClick={[Function]}
+              role="columnheader"
+              style={
+                Object {
+                  "flex": "100 0 auto",
+                  "maxWidth": null,
+                  "width": "100px",
+                }
+              }
+              tabIndex="-1"
+            >
+              <div
+                className=""
+              >
+                <span>
+                  Event
+                </span>
+              </div>
+            </div>
+            <div
+              className="rt-th -sort-desc -cursor-pointer"
+              onClick={[Function]}
+              role="columnheader"
+              style={
+                Object {
+                  "flex": "250 0 auto",
+                  "maxWidth": "250px",
+                  "width": "250px",
+                }
+              }
+              tabIndex="-1"
+            >
+              <div
+                className=""
+              >
+                <span>
+                  Account Adoption
+                </span>
+                <div
+                  className="__react_component_tooltip t8a7f404a-2598-45b0-beb7-873f8947ff7c place-top type-dark"
+                  data-id="tooltip"
+                  id="tooltip-adoption"
+                >
+                  <style
+                    aria-hidden="true"
+                    dangerouslySetInnerHTML={
+                      Object {
+                        "__html": "
+  	.t8a7f404a-2598-45b0-beb7-873f8947ff7c {
+	    color: #fff;
+	    background: #222;
+	    border: 1px solid transparent;
+	    border-radius: undefinedpx;
+	    padding: 8px 21px;
+  	}
+
+  	.t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-top {
+        margin-top: -10px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-top::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: 2;
+        width: 20px;
+        height: 12px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-top::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        bottom: -6px;
+        left: 50%;
+        margin-left: -6px;
+        transform: rotate(135deg);
+    }
+
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-bottom {
+        margin-top: 10px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-bottom::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 18px;
+        height: 10px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-bottom::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        top: -6px;
+        left: 50%;
+        margin-left: -6px;
+        transform: rotate(45deg);
+    }
+
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-left {
+        margin-left: -10px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-left::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 10px;
+        height: 18px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-left::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        right: -6px;
+        top: 50%;
+        margin-top: -6px;
+        transform: rotate(45deg);
+    }
+
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-right {
+        margin-left: 10px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-right::before {
+        content: \\"\\";
+        background-color: inherit;
+        position: absolute;
+        z-index: -1;
+        width: 10px;
+        height: 18px;
+    }
+    .t8a7f404a-2598-45b0-beb7-873f8947ff7c.place-right::after {
+        content: \\"\\";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-top-right-radius: undefinedpx;
+        border: 1px solid transparent;
+        background-color: #222;
+        z-index: -2;
+        left: -6px;
+        top: 50%;
+        margin-top: -6px;
+        transform: rotate(-135deg);
+    }
+  ",
+                      }
+                    }
+                  />
+                  <div>
+                    Percentage of Accounts in this segment that performed this event.
+                  </div>
+                </div>
+                <div
+                  data-for="tooltip-adoption"
+                  data-tip={true}
+                >
+                  <i
+                    className="fa fa-info-circle"
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              className="rt-th"
+              onClick={[Function]}
+              role="columnheader"
+              style={
+                Object {
+                  "flex": "100 0 auto",
+                  "maxWidth": null,
+                  "width": "100px",
+                }
+              }
+              tabIndex="-1"
+            >
+              <div
+                className=""
+              >
+                <ComparisonBase
+                  getAdoption={[Function]}
+                  lookback={7}
+                  onComparisonBaseChange={[Function]}
+                  options={
+                    Array [
+                      Object {
+                        "id": 0,
+                        "key": 0,
+                        "name": "All accounts",
+                      },
+                      Object {
+                        "id": -1,
+                        "key": -1,
+                        "name": "All active accounts",
+                      },
+                    ]
+                  }
+                  scope="group"
+                  segmentId={-1}
+                  segmentName="All active accounts"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          className="rt-tbody"
+          style={
+            Object {
+              "minWidth": "450px",
+            }
+          }
+        />
+      </div>
+      <div
+        className="rt-noData"
+      >
+        No results found.
+      </div>
+      <div
+        className="-loading"
+      >
+        <div
+          className="-loading-inner"
+        >
+          <span
+            className="fa fa-circle-notch fa-spin"
+          />
+        </div>
+      </div>
+    </div>
+    <div>
+      <a
+        data-testid="toggle"
+        onClick={[Function]}
+      >
+        Show unscored events
+      </a>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ActivityTable route helpers 1`] = `"/app/scores/undefined/events?order=undefined&by=undefined&limit=undefined&offset=undefined&lookback=undefined&user_segment=2"`;

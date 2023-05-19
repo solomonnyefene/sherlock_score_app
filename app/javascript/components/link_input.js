@@ -9,6 +9,7 @@ const LinkInput = ({ value, onClickApply }) => {
   return (
     <Container>
       <Input
+        data-testid="input"
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
       />

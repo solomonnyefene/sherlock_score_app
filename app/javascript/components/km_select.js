@@ -83,6 +83,7 @@ class Select extends Component {
     return (
       <div className={classNames('core-select', containerClass)}>
         <select
+          data-testid="select-el"
           {...selectProps}
           onChange={e => this._selectionChanged(e)}
           className={styles.select}

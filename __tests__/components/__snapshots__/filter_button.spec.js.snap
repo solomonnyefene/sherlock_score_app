@@ -1,0 +1,32 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`FilterButton renders correctly 1`] = `
+<div
+  className="group cursor-pointer text-sm flex justify-between ml-10"
+  onClick={[Function]}
+  style={
+    Object {
+      "cursor": "cross",
+    }
+  }
+>
+  <div
+    className="flex items-center justify-between flex-1 py-2 pl-2 pr-4 border border-transparent border-solid"
+  >
+    <div
+      className="flex-1 ml-2"
+    >
+      
+    </div>
+    <div
+      style={
+        Object {
+          "marginLeft": "30px",
+        }
+      }
+    >
+      -
+    </div>
+  </div>
+</div>
+`;

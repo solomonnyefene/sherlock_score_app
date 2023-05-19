@@ -91,6 +91,7 @@ export default ({
       />
       <div style={{marginTop:'40px'}}>
         <FilterSection
+          data-testid="filter-section"
           isCustom={true}
           filterOptions={customSegments}
           scope={scope}

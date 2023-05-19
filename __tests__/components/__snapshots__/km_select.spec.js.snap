@@ -1,0 +1,103 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`KmSelect renders correctly 1`] = `
+<div
+  className="core-select select-container"
+>
+  <select
+    data-testid="select-el"
+    onChange={[Function]}
+    setSelectedItem={
+      Object {
+        "key": "",
+        "value": "",
+      }
+    }
+    useGroup={false}
+  >
+    <option
+      value=""
+    >
+      test
+    </option>
+    <option
+      value=""
+    >
+      
+    </option>
+  </select>
+  <span>
+    <MaterialIcon
+      icon="arrow_drop_down"
+      size={22}
+    />
+  </span>
+</div>
+`;
+
+exports[`KmSelect when useGroups = true 1`] = `
+<div
+  className="core-select select-container"
+>
+  <select
+    data-testid="select-el"
+    onChange={[Function]}
+    setSelectedItem={
+      Object {
+        "key": "",
+        "value": "",
+      }
+    }
+    useGroup={true}
+  >
+    <option
+      value=""
+    >
+      test
+    </option>
+    <option
+      value=""
+    >
+      
+    </option>
+  </select>
+  <span>
+    <MaterialIcon
+      icon="arrow_drop_down"
+      size={22}
+    />
+  </span>
+</div>
+`;
+
+exports[`KmSelect when useGroups = true 2`] = `
+<div
+  className="core-select select-container"
+>
+  <select
+    _renderOptGroups={[MockFunction]}
+    _renderOptions={[MockFunction]}
+    data-testid="select-el"
+    onChange={[Function]}
+    setSelectedItem={[MockFunction]}
+    useGroup={true}
+  >
+    <option
+      value=""
+    >
+      label
+    </option>
+    <option
+      value=""
+    >
+      
+    </option>
+  </select>
+  <span>
+    <MaterialIcon
+      icon="arrow_drop_down"
+      size={22}
+    />
+  </span>
+</div>
+`;
