@@ -8,7 +8,7 @@ import StaticDate from 'features/date_picker/containers/static_date';
 import StaticInterval from 'features/date_picker/containers/static_interval';
 import RollingDate from 'features/date_picker/containers/rolling_date';
 import RollingInterval from 'features/date_picker/containers/rolling_interval';
-
+import  UpcomingXDays from 'features/date_picker/containers/upcoming_X_days'  
 import styles from 'features/date_picker/components/date_picker.module.scss';
 
 const DATE_EDITORS = {
@@ -24,7 +24,8 @@ const DATE_EDITORS = {
   on: StaticDate,
   between: StaticInterval,
   score_lookback: null,
-  ever: null
+  ever: null,
+  upcoming_x_days: UpcomingXDays
 };
 
 const propTypes = {

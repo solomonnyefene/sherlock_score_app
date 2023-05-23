@@ -6,7 +6,8 @@ module FilterTree
       TYPES = %w(before after between on preset).freeze
       PRESETS = %w(today yesterday this_month_to_date ever score_lookback).freeze
       LAST_X_DAYS = /\Alast_(\d+)_days/i
-      ALL_PRESETS = PRESETS + [LAST_X_DAYS]
+      UPCOMING_X_DAYS = /\Aupcoming_(\d+)_days/i
+      ALL_PRESETS = PRESETS + [LAST_X_DAYS, UPCOMING_X_DAYS]
       REQUIRES_DATE = %w(before after between on).freeze
       DATE_WITHOUT_TIME = /\A\d{4}-\d{2}-\d{2}\z/
 
@@ -86,7 +87,7 @@ module FilterTree
       end
 
       def preset?
-        type == 'preset' && !preset.to_s.match(LAST_X_DAYS)
+        type == 'preset' && !preset.to_s.match(LAST_X_DAYS) && !preset.to_s.match(UPCOMING_X_DAYS)
       end
 
       def ever?
@@ -99,6 +100,10 @@ module FilterTree
 
       def last_x_days?
         type == 'preset' && preset.to_s.match(LAST_X_DAYS)
+      end
+
+      def upcoming_x_days?
+        type == 'preset' && preset.to_s.match(UPCOMING_X_DAYS)
       end
 
       def relative_date

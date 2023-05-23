@@ -13,6 +13,8 @@ import Intercom from './intercom';
 import { height } from '@fortawesome/pro-solid-svg-icons/faTag';
 import SegmentTrait from './segment_trait';
 import SegmentEvent from './segment_event';
+import SegmentAccountEvent from './segment_account_event';
+
 
 const descriptions = {
   user: "Send a new user event to Segment using 'identify' call",
@@ -105,6 +107,17 @@ export default ({
             <SegmentEvent stepData={stepData} />
           </StepFlow>
         ) : null}
+
+        {
+          scope === 'group' && 
+           <StepFlow
+            flow="create_event"
+            title="Create Account event"
+            description="Create  an account event to be sent to segment using 'track call' "
+         >
+            <SegmentAccountEvent stepData={stepData} />
+          </StepFlow>
+        }
 
         <StepFlow
           flow="create_trait"

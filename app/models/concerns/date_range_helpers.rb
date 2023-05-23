@@ -60,6 +60,12 @@ module DateRangeHelpers
       interval_from(n.days.ago.beginning_of_day, end_at)
     end
   end
+  def upcoming_n_days(n, timezone = 'UTC', include_today: false)
+    Time.use_zone(timezone) do
+      start_at = (include_today ? 0 : 1).days.ago.end_of_day
+      interval_from(start_at, n.days.from_now.beginning_of_day)
+    end
+  end
 
   def this_month_to_date(timezone = 'UTC')
     Time.use_zone(timezone) do

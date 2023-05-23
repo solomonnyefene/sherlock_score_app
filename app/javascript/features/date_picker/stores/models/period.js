@@ -2,7 +2,7 @@ import { observable, computed, action, set } from 'mobx';
 import { Model } from 'lib/stores';
 import { toInteger, find, omitBy, isNil } from 'lodash';
 import moment from 'moment';
-import { ALL, LAST } from '../../constants';
+import { ALL, LAST, WITHIN_UPCOMING } from '../../constants';
 
 const VALID_TYPES = ['preset', 'between', 'before', 'after', 'on'];
 const VALID_PRESETS = [
@@ -17,6 +17,8 @@ const DURATION = /^-P(\d+)D(\/-P\d+D)?$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const LAST_X_DAYS = /^last_(\d+)_days$/i;
+const UPCOMING_X_DAYS = /^upcoming_(\d+)_days$/i;
+
 
 /**
  *  There are four different types of periods:
@@ -143,6 +145,9 @@ class Period extends Model {
     if (this.isLastXDays) {
       return LAST;
     }
+    if (this.isUpcomingXDays) {
+      return WITHIN_UPCOMING;
+    }
 
     const criteria = {
       type: this.type,
@@ -221,6 +226,23 @@ class Period extends Model {
     return toInteger((this.preset || '').match(LAST_X_DAYS)[1]);
   }
 
+
+
+  @computed
+  get isUpcomingXDays() {
+    return this.isPreset && UPCOMING_X_DAYS.test(this.preset);
+  }
+
+  @computed
+  get upcomingXDays() {
+    if (!this.isUpcomingXDays) {
+      return 0;
+    }
+
+    return toInteger((this.preset || '').match(UPCOMING_X_DAYS)[1]);
+  }
+
+
   @computed
   get toObject() {
     const js = { type: this.type };
@@ -248,6 +270,12 @@ class Period extends Model {
   setLastXDays = numberOfDays => {
     this.preset = `last_${toInteger(numberOfDays)}_days`;
   };
+
+  @action
+  setUpcomingXDays = numberOfDays => {
+    this.preset = `upcoming_${toInteger(numberOfDays)}_days`;
+  };
+
 
   @action
   setInterval = newInterval => {

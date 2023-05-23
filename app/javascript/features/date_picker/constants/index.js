@@ -114,6 +114,20 @@ export const EXACTLY = {
   suffix: 'ago',
   definition: 'dynamic',
 };
+export const WITHIN_UPCOMING = {
+  key: 'upcoming_x_days',
+  value: 'upcoming_x_days',
+  type: 'preset',
+  preset: 'upcoming_x_days',
+  label: 'within upcoming',
+  rolling: true,
+  unit: 'day',
+  units: 'days',
+  suffix: '',
+  definition: 'dynamic',
+  comparisonString: false,
+  comparisonRange: true,
+};
 
 // Static Period Definitions
 export const AFTER = {
@@ -174,6 +188,7 @@ export const DYNAMIC = [
   THIS_MONTH_TO_DATE,
   MORE_THAN,
   LESS_THAN,
+  WITHIN_UPCOMING,
   RANGE,
   SCORE_LOOKBACK,
 ];

@@ -21,6 +21,9 @@ module FilterTree
       def last_x_days_value
         preset.to_s.match(LAST_X_DAYS)[1].to_i
       end
+      def upcoming_x_days_value
+        preset.to_s.match(UPCOMING_X_DAYS)[1].to_i
+      end
 
       def to_sql
         case preset_id
@@ -46,6 +49,8 @@ module FilterTree
       def interval
         @interval ||= if last_x_days?
             last_n_days(last_x_days_value, timezone, include_today: true)
+        elsif upcoming_x_days?
+          upcoming_n_days(upcoming_x_days_value, timezone, include_today: true)
           elsif score_lookback?
             last_n_days(score.lookback, timezone, include_today: true)
           else
