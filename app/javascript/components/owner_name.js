@@ -13,114 +13,127 @@ import { capitalize } from 'lodash';
 //
 // Return React.Node
 
-export const OwnerName = ({ownerName, targetId,  scoreId, scope, ...props}) => {
+export const OwnerName = ({
+  ownerName,
+  targetId,
+  scoreId,
+  scope,
+  ...props
+}) => {
   const [open, setOpen] = React.useState(false);
   const [data, setData] = React.useState([]);
   const [name, setName] = React.useState(null);
   const [notice, setNotice] = React.useState(false);
   const product_id = window.Score.product.id;
-  
+
   const boxRef = React.useRef();
 
-  const user = window.Score.user.email;
-  const permitted_users = [
-    'derek@sherlockscore.com',
-    'jkwarteng@ext.copper.com',
-    'snyefene@ext.copper.com'
-  ]
-
-  const isPermitted = permitted_users.includes(user);
-  
   const fetchData = () => api.get(`/accounts/${product_id}/accounts_users`);
-  const _setOwner = (ownerId) => api.post(`/app/scores/${scoreId}/${scope}/set_owner/${targetId}?owner_id=${ownerId}`);
+  const _setOwner = (ownerId) =>
+    api.post(
+      `/app/scores/${scoreId}/${scope}/set_owner/${targetId}?owner_id=${ownerId}`
+    );
 
   React.useEffect(() => {
     const promise = Promise.resolve(fetchData());
     promise.then((result) => {
-      setData(result.accounts_users)
+      setData(result.accounts_users);
     });
   }, []);
 
   const options = (data || []).map((d) => {
-    return {value: d.id, label:  d.name}
-  })
+    return { value: d.id, label: d.name };
+  });
 
   const defaultOption = options.filter((option) => {
     return capitalize(option.label) === capitalize(ownerName);
   });
 
-  const setOwner = ({value, label}) => {
-    const promise = Promise.resolve(_setOwner( value));
+  const setOwner = ({ value, label }) => {
+    const promise = Promise.resolve(_setOwner(value));
     promise.then((result) => {
       setName(result.owner_name);
       setNotice(true);
       setOpen(false);
 
       setInterval(() => {
-         setNotice(false);
-      }, 2000)
+        setNotice(false);
+      }, 2000);
     });
-  }
+  };
 
   return (
-    <div className="relative" >
+    <div className="relative">
       <div className="group border-solid border-b border-gray-300 px-6 py-4 flex flex-1 justify-between">
         <p>Owner</p>
         <div className="flex">
-          <p className="font-bold mr-2" >
-            {
-              open &&  isPermitted ?
-              <div style={selectStyle} >
-                 <Select
-                   onChange={(e) => {setOwner(e)}}
-                   options={options}
-                   defaultValue={defaultOption}
-                 />
-               </div>
-              :
+          <p className="font-bold mr-2">
+            {open ? (
+              <div style={selectStyle}>
+                <Select
+                  onChange={(e) => {
+                    setOwner(e);
+                  }}
+                  options={options}
+                  defaultValue={defaultOption}
+                />
+              </div>
+            ) : (
               <>
-               {notice && <b><Icon className="text-black ml-1 " icon={Icon.CHECK}  style={{color:'green'}}/></b>}&nbsp;
-               {(name? name : ownerName) || 'No name' }
+                {notice && (
+                  <b>
+                    <Icon
+                      className="text-black ml-1 "
+                      icon={Icon.CHECK}
+                      style={{ color: 'green' }}
+                    />
+                  </b>
+                )}
+                &nbsp;
+                {(name ? name : ownerName) || 'No name'}
               </>
-            }
-         
+            )}
           </p>
 
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            {
-              !open &&
-               <>
-                {
-                    window.Score.product.setOwnerManually === "true" &&  isPermitted ?              
-                    <span onClick={()=>setOpen(!open)}><Icon className="text-black ml-1" icon={Icon.EDIT} /></span>
-                    :
-                    <Link to="/sherlock-settings/owners" data-tip data-for="owner-link">
+            {!open && (
+              <>
+                {window.Score.product.setOwnerManually === 'true' ? (
+                  <span onClick={() => setOpen(!open)}>
                     <Icon className="text-black ml-1" icon={Icon.EDIT} />
-                    </Link>
-                }
-               </>
-            }
+                  </span>
+                ) : (
+                  <Link
+                    to="/sherlock-settings/owners"
+                    data-tip
+                    data-for="owner-link"
+                  >
+                    <Icon className="text-black ml-1" icon={Icon.EDIT} />
+                  </Link>
+                )}
+              </>
+            )}
           </div>
-           
+
           <ReactTooltip
             effect="solid"
             id="owner-link"
             place="bottom"
-            type="dark">
+            type="dark"
+          >
             <p className="px-2 py-1">Owner trait settings</p>
           </ReactTooltip>
         </div>
       </div>
-        
     </div>
   );
 };
 export default OwnerName;
 
 const selectStyle = {
-  position:'relative',
+  position: 'relative',
   margin: '0px 10px',
   width: '180px',
   marginRight: '-20px',
-  marginTop:'-5px'
-}
+  marginTop: '-5px',
+};
