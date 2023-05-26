@@ -98,7 +98,8 @@ export const OwnerName = ({
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             {!open && (
               <>
-                {window.Score.product.setOwnerManually === 'true' ? (
+                {window.Score.product.set_owner_manually === 'true' ||
+                window.Score.product.set_owner_manually === true ? (
                   <span onClick={() => setOpen(!open)}>
                     <Icon className="text-black ml-1" icon={Icon.EDIT} />
                   </span>

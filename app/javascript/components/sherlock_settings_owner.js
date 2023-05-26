@@ -10,8 +10,7 @@ import { SherlockSettingsHeader } from './sherlock_settings_header';
 import { useQuery, useMutation } from 'react-query';
 import SherolockSettingsOnwerAutomatic from './sherlock_settings_owner_automatic';
 import SherolockSettingsOnwerManual from './sherlock_settings_owner_manual';
-import styles from './sherlock_settings_owner.module.scss'
-
+import styles from './sherlock_settings_owner.module.scss';
 
 // Public: Display a way to choose the trait to be used as account owner.
 //
@@ -38,7 +37,6 @@ export const SherlockSettingsOwner = ({
   showMessage,
   traits,
 }) => {
-
   const [email, setEmail] = React.useState({
     value: ownerEmailTrait,
     label: ownerEmailTrait,
@@ -48,57 +46,61 @@ export const SherlockSettingsOwner = ({
     label: ownerNameTrait,
   });
 
-  const product =  window.Score && window.Score.product;
+  const product = window.Score && window.Score.product;
   let defaultSettingsType, defaultCheked;
-  if(product){
-    defaultSettingsType = product.setOwnerManually === "true" ? 'manual' : 'automatic';
-    defaultCheked =  product.applyAccountOwner === "true" ? true : false;
+  if (product) {
+    defaultSettingsType =
+      product.setOwnerManually === 'true' ? 'manual' : 'automatic';
+    defaultCheked = product.applyAccountOwner === 'true' ? true : false;
   }
- 
+
   const [checked, setChecked] = React.useState(defaultCheked);
   const [settingsType, setSettingsType] = React.useState(defaultSettingsType);
 
   const update = () => {
-    if(settingsType === "manual"){
+    if (settingsType === 'manual') {
       onSave({
         set_owner_manually: true,
-        apply_account_owner: checked 
-      })
-    }else{
+        apply_account_owner: checked,
+      });
+    } else {
       onSave({
         owner_email_trait: email.value,
         owner_name_trait: name.value,
         set_owner_manually: false,
-        apply_account_owner: false
-     })
+        apply_account_owner: false,
+      });
     }
-    window.scrollTo(0,0)
+    window.scrollTo(0, 0);
   };
 
   const settingTypes = [
-  {
-    key: 'manual',
-    render: 
-            <SherolockSettingsOnwerManual
-               checked={checked}
-               active={settingsType} 
-               onCheck={()=>setChecked(!checked)}
-               onChange={(type)=>setSettingsType(type)}
-            />
-            },
-  {
-    key: 'automatic',
-    render: <SherolockSettingsOnwerAutomatic
-              traits={traits}
-              name={name}
-              email={email}
-              setEmail={setEmail}
-              active={settingsType} 
-              changeName={setName}
-              onChange={(type)=>setSettingsType(type)}
-           />,
-  }
-] 
+    {
+      key: 'manual',
+      render: (
+        <SherolockSettingsOnwerManual
+          checked={checked}
+          active={settingsType}
+          onCheck={() => setChecked(!checked)}
+          onChange={(type) => setSettingsType(type)}
+        />
+      ),
+    },
+    {
+      key: 'automatic',
+      render: (
+        <SherolockSettingsOnwerAutomatic
+          traits={traits}
+          name={name}
+          email={email}
+          setEmail={setEmail}
+          active={settingsType}
+          changeName={setName}
+          onChange={(type) => setSettingsType(type)}
+        />
+      ),
+    },
+  ];
 
   return (
     <>
@@ -118,21 +120,26 @@ export const SherlockSettingsOwner = ({
         <h1 className="font-bold my-4 text-xl text-gray-900">
           Set Owners in Sherlock
         </h1>
-        <div style={{width: '700px', margin: 'auto', textAlign:'center', lineHeight:1.5, marginBottom:'20px'}}>
-           Decide how you want Owners to be set in Sherlock.<br />
-            <Link to="#"><u>Learn more about setting Owners here.</u></Link>
+        <div
+          style={{
+            width: '700px',
+            margin: 'auto',
+            textAlign: 'center',
+            lineHeight: 1.5,
+            marginBottom: '20px',
+          }}
+        >
+          Decide how you want Owners to be set in Sherlock.
+          <br />
+          <Link to="#">
+            <u>Learn more about setting Owners here.</u>
+          </Link>
         </div>
-      
+
         <div className={styles.options_wrap}>
-          {
-            settingTypes.map(({key, render}) => {
-              return(
-                <div key={key}>
-                  {render}
-                </div>
-              )
-            })
-          }
+          {settingTypes.map(({ key, render }) => {
+            return <div key={key}>{render}</div>;
+          })}
         </div>
 
         <Button className="mt-4" variant="primary" onClick={update}>
@@ -145,7 +152,8 @@ export const SherlockSettingsOwner = ({
 
 const WithData = () => {
   const [showMessage, setShowMessage] = React.useState(false);
-  const { ownerEmailTrait, ownerNameTrait } = React.useContext(ProductContext);
+  const { owner_email_trait, owner_name_trait } =
+    React.useContext(ProductContext);
   const fetchTraits = () => api.get('/app/traits');
   const { data = [], loading } = useQuery('traits', fetchTraits, {
     refetchOnMount: false,
@@ -154,7 +162,8 @@ const WithData = () => {
   const updateProduct = (params) => api.put('/app/product', params);
 
   const [mutate] = useMutation(updateProduct, {
-    onSuccess: () => {
+    onSuccess: (data) => {
+      window.Score.product = data;
       setShowMessage(true);
     },
   });
@@ -164,15 +173,15 @@ const WithData = () => {
   const traits = data.map(({ id, name, scope }) => ({
     value: name,
     label: name,
-    scope: scope
+    scope: scope,
   }));
 
   return (
     <SherlockSettingsOwner
       onSave={mutate}
       onCloseMessage={() => setShowMessage(false)}
-      ownerEmailTrait={ownerEmailTrait}
-      ownerNameTrait={ownerNameTrait}
+      ownerEmailTrait={owner_email_trait}
+      ownerNameTrait={owner_name_trait}
       showMessage={showMessage}
       traits={traits}
     />

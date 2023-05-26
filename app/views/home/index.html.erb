@@ -14,10 +14,10 @@
     km_key: "<%= @product.km_key %>",
     name: "<%= @product.name %>",
     owners: <%= raw @owners.pluck(:email).to_json %>,
-    ownerEmailTrait: "<%= current_product.owner_email_trait %>",
-    ownerNameTrait: "<%= current_product.owner_name_trait %>",
-    applyAccountOwner: "<%= current_product.apply_account_owner %>",
-    setOwnerManually: "<%= current_product.set_owner_manually %>",
+    owner_email_trait: "<%= current_product.owner_email_trait %>",
+    owner_name_trait: "<%= current_product.owner_name_trait %>",
+    apply_account_owner: "<%= current_product.apply_account_owner %>",
+    set_owner_manually: "<%= current_product.set_owner_manually %>",
     timezone: "<%= @product.timezone %>"
   };
   window.Score.account = {
