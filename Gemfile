@@ -11,6 +11,7 @@ gem "rails", "~> 6.1"
 gem "administrate"
 gem "anbt-sql-formatter"
 gem "api-ai-ruby"
+gem 'sidekiq_alive'
 gem "audited", "~> 5.0"
 gem "auth0", "~> 4.11"
 gem "bootsnap", require: false
