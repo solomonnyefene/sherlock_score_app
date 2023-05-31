@@ -8,6 +8,7 @@ class ProductsController < KmAuthenticatedController
       if updated_mapping?
         current_product.scores.each(&:enqueue)
         RefreshUserGroupsWorker.perform_async(current_product.id, { refresh: true, delete_user_groups: true  })
+        current_product.scores.each(&:touch)
       end
     else
       render_error status: 400, messages: current_product.errors.full_messages
