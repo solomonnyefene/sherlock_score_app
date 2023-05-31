@@ -50,7 +50,7 @@ export const SherlockSettingsOwner = ({
   let defaultSettingsType, defaultCheked;
   if (product) {
     defaultSettingsType =
-      product.setOwnerManually === 'true' ? 'manual' : 'automatic';
+      product.set_owner_manually === 'true' ? 'manual' : 'automatic';
     defaultCheked = product.applyAccountOwner === 'true' ? true : false;
   }
 
