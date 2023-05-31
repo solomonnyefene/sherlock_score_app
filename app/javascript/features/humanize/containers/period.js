@@ -8,7 +8,7 @@ const DATE_FORMAT = 'll';
 @observer
 class HumanizePeriodContainer extends Component {
   static propTypes = {
-    value: MobxTypes.observableObject.isRequired
+    value: MobxTypes.observableObject.isRequired,
   };
 
   _getDate() {
@@ -32,6 +32,10 @@ class HumanizePeriodContainer extends Component {
       return value.lastXDays;
     }
 
+    if (value.isUpcomingXDays) {
+      return value.upcomingXDays;
+    }
+
     if (value.hasDuration) {
       return value.toDays;
     }
@@ -50,7 +54,9 @@ class HumanizePeriodContainer extends Component {
     return (
       <HumanizePeriod
         label={label}
-        presetOnly={value.isPreset && !value.isLastXDays}
+        presetOnly={
+          value.isPreset && !value.isLastXDays && !value.isUpcomingXDays
+        }
         unit={unit}
         units={units}
         suffix={suffix}
