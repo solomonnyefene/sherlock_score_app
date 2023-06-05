@@ -60,6 +60,9 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            ENV['AUTH0_DOMAIN'],
            authorize_params: { access_type: 'offline' },
            callback_path: '/auth/auth0/callback',
+           upstream_params:{
+            prompt:{ value: "select_account" }
+          },
            scope: 'openid email profile offline_access'
   provider :google_oauth2,
            ENV['GOOGLE_OAUTH_CLIENT_ID'],
