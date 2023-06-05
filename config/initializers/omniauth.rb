@@ -58,7 +58,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            ENV['AUTH0_CLIENT_ID'],
            ENV['AUTH0_CLIENT_SECRET'],
            ENV['AUTH0_DOMAIN'],
-           authorize_params: { access_type: 'offline' },
+           authorize_params: { access_type: 'offline', prompt: "select_account" },
            callback_path: '/auth/auth0/callback',
            
            scope: 'openid email profile offline_access'
