@@ -36,6 +36,7 @@ const path = ({
   account,
   columns,
   format,
+  owner_name
 }) => {
   let url = `/app/scores/${scoresStore.currentScoreId}/`;
 
@@ -56,6 +57,9 @@ const path = ({
   const query = [];
   if (segment) {
     query.push(`segment=${segment}`);
+  }
+  if (account) {
+    query.push(`owner_name=${owner_name}`);
   }
   if (order) {
     query.push(`order=${order}`);
@@ -88,7 +92,9 @@ const path = ({
 const shouldUpdate = (prevProps, props) =>
   prevProps.currentScore.id !== props.currentScore.id ||
   prevProps.segment !== props.segment ||
-  prevProps.account !== props.account;
+  prevProps.account !== props.account ||
+  prevProps.owner_name !== props.owner_name;
+
 
 const defaults = () => ({
   order: 'DESC',
@@ -228,6 +234,7 @@ class UsersTableContainer extends React.Component {
       lookup,
       offset,
       handleSort,
+      owner_name,
       handleOffset,
       scoresStore: {
         currentScore: { lookback },

@@ -17,22 +17,20 @@ export const OwnerName = ({
   ownerName,
   targetId,
   scoreId,
+  setOwner,
+  setOpen,
   scope,
+  open,
+  name,
+  showNotice,
   ...props
 }) => {
-  const [open, setOpen] = React.useState(false);
   const [data, setData] = React.useState([]);
-  const [name, setName] = React.useState(null);
-  const [notice, setNotice] = React.useState(false);
   const product_id = window.Score.product.id;
 
   const boxRef = React.useRef();
 
   const fetchData = () => api.get(`/accounts/${product_id}/accounts_users`);
-  const _setOwner = (ownerId) =>
-    api.post(
-      `/app/scores/${scoreId}/${scope}/set_owner/${targetId}?owner_id=${ownerId}`
-    );
 
   React.useEffect(() => {
     const promise = Promise.resolve(fetchData());
@@ -49,17 +47,8 @@ export const OwnerName = ({
     return capitalize(option.label) === capitalize(ownerName);
   });
 
-  const setOwner = ({ value, label }) => {
-    const promise = Promise.resolve(_setOwner(value));
-    promise.then((result) => {
-      setName(result.owner_name);
-      setNotice(true);
-      setOpen(false);
-
-      setInterval(() => {
-        setNotice(false);
-      }, 2000);
-    });
+  const _setOwner = ({ value, label }) => {
+    setOwner(value, scope, targetId, scoreId)
   };
 
   return (
@@ -72,7 +61,7 @@ export const OwnerName = ({
               <div style={selectStyle}>
                 <Select
                   onChange={(e) => {
-                    setOwner(e);
+                    _setOwner(e);
                   }}
                   options={options}
                   defaultValue={defaultOption}
@@ -80,7 +69,7 @@ export const OwnerName = ({
               </div>
             ) : (
               <>
-                {notice && (
+                {showNotice && (
                   <b>
                     <Icon
                       className="text-black ml-1 "
@@ -100,7 +89,7 @@ export const OwnerName = ({
               <>
                 {window.Score.product.set_owner_manually === 'true' ||
                 window.Score.product.set_owner_manually === true ? (
-                  <span onClick={() => setOpen(!open)}>
+                  <span onClick={() => setOpen()}>
                     <Icon className="text-black ml-1" icon={Icon.EDIT} />
                   </span>
                 ) : (

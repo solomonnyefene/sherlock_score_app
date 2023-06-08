@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import isUndefined from 'lodash/isUndefined';
 import moment from 'moment';
+import api from 'api';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Activation from 'features/activation/containers/details/index';
@@ -53,6 +54,9 @@ class AccountDetails extends Component {
 
   state = {
     lookback: 30,
+    open:false,
+    name: null,
+    showNotice:false
   };
 
   constructor(props) {
@@ -67,6 +71,40 @@ class AccountDetails extends Component {
 
     return [<GlobalSearch product={product} />, <ConfigureProfileButton />];
   };
+
+
+  _setOwner = (ownerId, scope, targetId, scoreId) =>
+  api.post(
+    `/app/scores/${scoreId}/${scope}/set_owner/${targetId}?owner_id=${ownerId}`
+  );
+
+setOwner = (ownerId, scope, targetId) => {
+
+  const {
+    scoresStore: {
+      currentScoreId: scoreId,
+    },
+  } =  this.props;
+
+    const promise = Promise.resolve(this._setOwner(
+       ownerId, scope, targetId, scoreId
+    ));
+
+    promise.then((result) => {
+      this.setState({
+        open: false,
+        name: result.owner_name,
+        showNotice: true
+      })
+
+      setInterval(() => {
+          this.setState({
+            showNotice: false
+          })
+      }, 2000);
+    });
+  };
+
 
   render() {
     const {
@@ -139,12 +177,19 @@ class AccountDetails extends Component {
                 size={75}
                 title={displayName}
               />
-              <Owner 
+
+               <Owner
                 ownerName={owner_name}
                 scoreId={scoreId} 
                 scope="accounts"
                 targetId={this.props.id}
+                open={this.state.open}
+                name={this.state.name}
+                showNotice={this.state.showNotice}
+                setOpen={()=> this.setState({open: true})}
+                setOwner={(ownerId, scope, targetId) => this.setOwner(ownerId, scope, targetId)}
                />
+
               <Activation
                 activationRate={activation_rate}
                 activationSteps={activation_steps}
@@ -193,7 +238,7 @@ class AccountDetails extends Component {
             <Card css={{ margin: '2rem 0 5rem' }}>
               <TabbedView>
                 <TabbedView.View tab="users" label="Users">
-                  <UsersTable account={id} showGroup={false} />
+                  <UsersTable account={id} owner_name={this.state.name} showGroup={false} />
                 </TabbedView.View>
                 <TabbedView.View tab="activity" label="Activity">
                   <ActivityTable

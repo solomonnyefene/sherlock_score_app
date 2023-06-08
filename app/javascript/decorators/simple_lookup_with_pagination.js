@@ -15,7 +15,7 @@ const lookup = options => ComposedComponent =>
   class LookupWithPagination extends Component {
     static propTypes = {
       scoresStore: MobxTypes.observableObject.isRequired,
-      currentScore: MobxTypes.observableObject.isRequired
+      currentScore: MobxTypes.observableObject.isRequired,
     };
 
     constructor(props) {
@@ -32,11 +32,14 @@ const lookup = options => ComposedComponent =>
     };
 
     componentDidMount() {
+    
       this._performLookup();
     }
 
     componentDidUpdate(prevProps) {
+
       if (options.shouldUpdate(prevProps, this.props)) {
+      
         this.setState({ lookup: null }, () => this._performLookup());
       }
     }
