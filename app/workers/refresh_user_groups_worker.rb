@@ -19,13 +19,13 @@ class RefreshUserGroupsWorker
           RefreshWorker.perform_async(scores.ids)
         else
           Refreshers::UserGroups.new(product, connection, full_refresh: false, delete_user_groups: delete_user_groups).refresh
-          scores.each { |score|
-          Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} starting", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
-          # Refreshers::ProfileUsers.new(score, connection).refresh
-          # Refreshers::UserScore.new(score, connection).refresh
-          Refreshers::GroupScore.new(score, connection).refresh
-          Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} ending", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
-        }
+        #   scores.each { |score|
+        #   Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} starting", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
+        #   # Refreshers::ProfileUsers.new(score, connection).refresh
+        #   # Refreshers::UserScore.new(score, connection).refresh
+        #   Refreshers::GroupScore.new(score, connection).refresh
+        #   Logging::ApiLogger.log(channel: 'RefreshUserGroupsWorker', direction: 'up', payload: "Running RefreshUserGroupsWorker for score_ids=#{score.id} ending", response_code: "Starting #{Time.now}", account_id: nil, score_id: score.id,  response:"")
+        # }
           
         end
       end
