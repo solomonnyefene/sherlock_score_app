@@ -64,6 +64,14 @@ class AccountDetails extends Component {
     analytics.track('Account detail page viewed');
   }
 
+  componentDidUpdate(){
+    if(this.state.name === null){
+      this.setState({
+        name: this.props.lookup.owner_name
+      })
+    }
+  }
+
   setLookback = (lookback) => this.setState({ lookback });
 
   getHeaderActions = () => {
@@ -179,7 +187,7 @@ setOwner = (ownerId, scope, targetId) => {
               />
 
                <Owner
-                ownerName={owner_name}
+                ownerName={this.state.name}
                 scoreId={scoreId} 
                 scope="accounts"
                 targetId={this.props.id}
