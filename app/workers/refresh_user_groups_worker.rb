@@ -16,7 +16,7 @@ class RefreshUserGroupsWorker
         
         scores = product.scores
         if full_refresh
-          RefreshWorker.perform_async(scores.ids)
+          RefreshWorker.perform_async(scores.ids, true , true)
         else
           Refreshers::UserGroups.new(product, connection, full_refresh: false, delete_user_groups: delete_user_groups).refresh
         #   scores.each { |score|
