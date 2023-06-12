@@ -234,7 +234,6 @@ class UsersTableContainer extends React.Component {
       lookup,
       offset,
       handleSort,
-      owner_name,
       handleOffset,
       scoresStore: {
         currentScore: { lookback },

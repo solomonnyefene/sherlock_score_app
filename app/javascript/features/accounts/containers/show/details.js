@@ -192,7 +192,6 @@ setOwner = (ownerId, scope, targetId) => {
                 scope="accounts"
                 targetId={this.props.id}
                 open={this.state.open}
-                name={this.state.name}
                 showNotice={this.state.showNotice}
                 setOpen={()=> this.setState({open: true})}
                 setOwner={(ownerId, scope, targetId) => this.setOwner(ownerId, scope, targetId)}

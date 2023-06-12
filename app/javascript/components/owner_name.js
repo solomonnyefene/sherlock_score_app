@@ -21,9 +21,7 @@ export const OwnerName = ({
   setOpen,
   scope,
   open,
-  name,
   showNotice,
-  ...props
 }) => {
   const [data, setData] = React.useState([]);
   const product_id = window.Score.product.id;
