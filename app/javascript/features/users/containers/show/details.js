@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import find from 'lodash/find';
+import api from 'api';
 import { observer, PropTypes as MobxTypes } from 'mobx-react';
 
 import Activation from 'features/activation/containers/details/index';
@@ -47,10 +48,21 @@ class UserDetails extends Component {
 
   state = {
     lookback: 7,
+    open:false,
+    name: null,
+    showNotice:false
   };
 
   componentDidMount() {
     track('Person detail page viewed');
+  }
+
+  componentDidUpdate(){
+    if(this.state.name === null){
+      this.setState({
+        name: this.props.lookup.owner_name
+      })
+    }
   }
 
   onLookbackChange = ({ key }) => {
@@ -65,6 +77,39 @@ class UserDetails extends Component {
       <ConfigureProfileButton />,
     ];
   };
+
+  _setOwner = (ownerId, scope, targetId, scoreId) =>
+  api.post(
+    `/app/scores/${scoreId}/${scope}/set_owner/${targetId}?owner_id=${ownerId}`
+  );
+
+  setOwner = (ownerId, scope, targetId) => {
+
+  const {
+    scoresStore: {
+      currentScoreId: scoreId,
+    },
+  } =  this.props;
+
+    const promise = Promise.resolve(this._setOwner(
+       ownerId, scope, targetId, scoreId
+    ));
+
+    promise.then((result) => {
+      this.setState({
+        open: false,
+        name: result.owner_name,
+        showNotice: true
+      })
+
+      setInterval(() => {
+          this.setState({
+            showNotice: false
+          })
+      }, 2000);
+    });
+  };
+
 
   render() {
     const { id, scoresStore } = this.props;
@@ -105,6 +150,8 @@ class UserDetails extends Component {
 
     const scoreOverTime = excluded ? [] : score_over_time;
 
+    const {name, open, showNotice} = this.state;
+
     return (
       <>
         <PageHeader
@@ -133,7 +180,12 @@ class UserDetails extends Component {
                 scoreId={scoreId} 
                 scope="users"
                 targetId={this.props.id}
+                open={this.state.open}
+                showNotice={this.state.showNotice}
+                setOpen={()=> this.setState({open: true})}
+                setOwner={(ownerId, scope, targetId) => this.setOwner(ownerId, scope, targetId)}
                />
+
               <Activation
                 scope="user"
                 activationRate={activation_rate}
