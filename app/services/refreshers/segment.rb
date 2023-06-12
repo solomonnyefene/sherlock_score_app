@@ -38,7 +38,7 @@ module Refreshers
 
     def refresh_current_subjects
       @connection.query(%[
-        INSERT IGNORE INTO segment_current_#{@subject}s
+        INSERT INTO segment_current_#{@subject}s
         (segment_id, #{@subject}_id, profile_id)
           SELECT ?, #{@subject}_id, ?
           FROM (#{@filter_tree.sql}) subjects
