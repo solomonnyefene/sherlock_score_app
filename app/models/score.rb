@@ -45,7 +45,7 @@ class Score < ApplicationRecord
 
   include AsynchronouslyUpdatable
 
-  after_save :generate_permissions
+  after_create :generate_permissions
 
   attr_accessor :actives,
                 :average_activation_rate,
