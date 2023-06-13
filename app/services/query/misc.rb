@@ -37,8 +37,8 @@ module Query
     end
 
     def update_owner(scope:, id: , owner_name:, owner_email: "")
-      id_result  = @connection.query("select id from  trait_values order by id desc limit 1 ")
-      trait_value_id =  id_result.first["id"].to_i + 1
+      # id_result  = @connection.query("select id from  trait_values order by id desc limit 1 ")
+      # trait_value_id =  id_result.first["id"].to_i + 1
       account_owner_result = @connection.query("select id from  #{scope}_traits where name = 'owner_sherlock'  limit 1 ")&.first
       traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
       trait_value_id =  traite_value_id_result.first["id"].to_i + 1

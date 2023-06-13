@@ -1,4 +1,4 @@
 {
-  owner_id:  @user_id,
+  owner_id:  @owner_id,
   owner_name: @user[:owner_id].present? ? @score.product.account.users.find_by_id(@user[:owner_id])&.name : @user[:owner_name]
 }

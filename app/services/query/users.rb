@@ -674,12 +674,22 @@ module Query
 
     def account_owner_name_trait_join
       @args << @options[:owner_name_trait]
+      if @options[:set_owner_manually]
+        %(
+          LEFT JOIN user_trait_values account_owner_name_values
+            ON account_owner_name_values.trait_id = (SELECT id FROM user_traits WHERE name = ? LIMIT 1)
+            AND account_owner_name_values.user_id = user_groups.user_id
+          LEFT JOIN trait_values account_owner_name ON account_owner_name.id = account_owner_name_values.last_value_id
+        )
+      else
+      
       %(
         LEFT JOIN group_trait_values account_owner_name_values
           ON account_owner_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ? LIMIT 1)
           AND account_owner_name_values.group_id = user_groups.group_id
         LEFT JOIN trait_values account_owner_name ON account_owner_name.id = account_owner_name_values.last_value_id
       )
+    end
     end
 
     # Field definitions for :include
