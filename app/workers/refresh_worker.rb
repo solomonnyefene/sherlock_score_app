@@ -44,11 +44,15 @@ class RefreshWorker
           Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh if update_user_groups
           connection.transaction do
             Refreshers::ProfileUsers.new(score, connection).refresh
+            GC.start
             Refreshers::UserScore.new(score, connection).refresh
+            GC.start
             Refreshers::GroupScore.new(score, connection).refresh
+            GC.start
             score.segments.each do |segment|
               segment.transaction do
                 Refreshers::Segment.new(segment, connection).refresh
+                GC.start
               end
             end
           end
