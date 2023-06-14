@@ -24,11 +24,11 @@ export const OwnerName = ({
   showNotice,
 }) => {
   const [data, setData] = React.useState([]);
-  const product_id = window.Score.product.id;
+  const account_id = window.Score.product.account_id;
 
   const boxRef = React.useRef();
 
-  const fetchData = () => api.get(`/accounts/${product_id}/accounts_users`);
+  const fetchData = () => api.get(`/accounts/${account_id}/accounts_users`);
 
   React.useEffect(() => {
     const promise = Promise.resolve(fetchData());
@@ -46,7 +46,7 @@ export const OwnerName = ({
   });
 
   const _setOwner = ({ value, label }) => {
-    setOwner(value, scope, targetId, scoreId)
+    setOwner(value, scope, targetId, scoreId);
   };
 
   return (
