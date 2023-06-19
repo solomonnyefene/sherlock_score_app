@@ -14,7 +14,7 @@ const CS_POSTS = [
     buttonLabel: 'Read post',
     id: 1,
     title: 'Take action with Sherlock',
-    link: 'https://support.sherlockscore.com/en/articles/3691022-sherlock-actions'
+    link: 'https://support.sherlockscore.com/en/articles/4318258-getting-started-with-your-sherlock-account'
   },
   {
     type: 'support',
@@ -22,7 +22,7 @@ const CS_POSTS = [
     buttonLabel: 'Read post',
     id: 2,
     title: 'Conecting Sherlock to other tools',
-    link: 'https://support.sherlockscore.com/en/articles/3028028-connecting-your-sherlock-data-to-other-tools'
+    link: 'https://support.sherlockscore.com/en/articles/4320163-connecting-your-sherlock-data-to-other-tools'
   }
 ];
 
@@ -63,6 +63,7 @@ const OTHER_POSTS = [
     link: 'https://support.sherlockscore.com/en/articles/4318268-best-practices-for-creating-engagement-score-in-sherlock'
   }
 ];
+
 
 const EMPTY_POST = {
   link: '',
