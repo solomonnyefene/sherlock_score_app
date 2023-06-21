@@ -7,34 +7,31 @@ import Body from '../components/body';
 import api from '../api';
 import { AccountContext } from '../lib/context';
 import { track } from '../util/track';
-import {
-    Section
-  } from '../features/actions/components/show/step';
-  
+import { Section } from '../features/actions/components/show/step';
 
 const EditUserModal = (props) => {
   const [loading, setLoading] = React.useState(false);
   const [name, setName] = React.useState(null);
 
-  const {
-    limits: { seats: { count, limited } = {} } = { seats: {} },
-  } = React.useContext(AccountContext);
+  const { limits: { seats: { count, limited } = {} } = { seats: {} } } =
+    React.useContext(AccountContext);
 
-  const handleEdit= () => {
+  const handleEdit = () => {
     // if (loading || isDisabled()) return;
 
     setLoading(true);
-    track('Team member added');
+    track('Team member name updated');
 
-    // api
-    //   .post(`/accounts/${props.accountId}/accounts_users`, {
-    //     emails,
-    //   })
-    //   .then((r) => {
-    //     setLoading(false);
-    //     props.refetch();
-    //     props.onClose();
-    //   });
+    api
+      .put(`/accounts/${props.accountId}/accounts_users/${user.id}`, {
+        name: name,
+        user_id: user.id,
+      })
+      .then((r) => {
+        setLoading(false);
+        props.refetch();
+        props.onClose();
+      });
   };
 
   const onEmailChange = (e) => {
@@ -45,12 +42,10 @@ const EditUserModal = (props) => {
     setName(e);
   };
 
-
-
   const isDisabled = () => {
-   if(name === null){
-    return true
-   }
+    if (name === null) {
+      return true;
+    }
 
     return false;
   };
@@ -71,16 +66,16 @@ const EditUserModal = (props) => {
             </Header>
             <Content>
               <Section>
-              <EmailInput
-                disabled={true}
-                onChange={(e) => onEmailChange(e)}
-                value={user.email}
+                <EmailInput
+                  disabled={true}
+                  onChange={(e) => onEmailChange(e)}
+                  value={user.email}
                 />
               </Section>
-              
+
               <Section>
                 <TextInput
-                    css={{
+                  css={{
                     border: '1px solid #cccccc',
                     borderRadius: 4,
                     fontSize: 18,
@@ -89,21 +84,19 @@ const EditUserModal = (props) => {
                     transition: 'all 200ms ease-in-out',
                     WebkitTransition: 'all 200ms ease-in-out',
                     width: 280,
-                    }}
-                    disabled={isDisabled}
-                    onChange={(e) => onNameChange(e)}
-                    value={name || user.name}
-                    {...props}
-            />
+                  }}
+                  disabled={isDisabled}
+                  onChange={(e) => onNameChange(e)}
+                  value={name || user.name}
+                  {...props}
+                />
               </Section>
-             
-
             </Content>
             <Button
               disabled={isDisabled()}
               variant="primary"
               onClick={handleEdit}
-              css={{ margin: 20, display:'inline-block' }}
+              css={{ margin: 20, display: 'inline-block' }}
             >
               {/* {loading ? 'Saving...' : 'Saving'} */}
               Save
@@ -111,7 +104,7 @@ const EditUserModal = (props) => {
 
             <Button
               onClick={onClose}
-              css={{ margin: 20, display:'inline-block' }}
+              css={{ margin: 20, display: 'inline-block' }}
             >
               Cancel
             </Button>
@@ -125,7 +118,6 @@ const EditUserModal = (props) => {
 EditUserModal.propTypes = {
   onClose: PropTypes.func.isRequired,
 };
-
 
 const Modal = (props) => (
   <div
@@ -151,21 +143,20 @@ const Modal = (props) => (
 );
 
 const BackScreen = (props) => (
-    <div
-      css={{
-        background: 'rgba(0, 0, 0, 0.5)',
-        bottom: '0',
-        left: '0',
-        paddingBottom: 30,
-        position: 'fixed',
-        right: '0',
-        top: '0',
-        zIndex: '999',
-      }}
-      {...props}
-    />
-  );
-  
+  <div
+    css={{
+      background: 'rgba(0, 0, 0, 0.5)',
+      bottom: '0',
+      left: '0',
+      paddingBottom: 30,
+      position: 'fixed',
+      right: '0',
+      top: '0',
+      zIndex: '999',
+    }}
+    {...props}
+  />
+);
 
 const CloseModal = (props) => (
   <button
@@ -203,13 +194,11 @@ const EmailInput = (props) => (
       transition: 'all 200ms ease-in-out',
       WebkitTransition: 'all 200ms ease-in-out',
       width: 280,
-      opacity: 0.5
+      opacity: 0.5,
     }}
     {...props}
   />
 );
-
-
 
 const CloseIcon = () => (
   <svg
@@ -223,6 +212,5 @@ const CloseIcon = () => (
     <path d="M0 0h24v24H0z" fill="none" />
   </svg>
 );
-
 
 export default EditUserModal;

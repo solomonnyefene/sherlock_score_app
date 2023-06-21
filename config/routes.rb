@@ -32,7 +32,7 @@ Rails.application.routes.draw do
   resources :accounts, only: :index, defaults: { format: :json } do
     resource :customer, only: %i[create update]
     resource :subscription, only: %i[create update destroy]
-    resources :accounts_users, only: %i[create index] do
+    resources :accounts_users, only: %i[create index update] do
       resources :score_permissions, only: %i[create]
     end
     put "accounts_users", to: "accounts_users#update", member: true

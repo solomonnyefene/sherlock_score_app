@@ -19,8 +19,9 @@ class AccountsUsersController < KmAuthenticatedController
 
   def update
     @accounts_user = AccountsUser.find_by(account_id: @account.id, user_id: update_params[:user_id])
-    @accounts_user.role = update_params[:role]
-    unless @accounts_user.save
+    @accounts_user.role = update_params[:role] if update_params[:role].present? 
+   
+    unless @accounts_user.save &&  @accounts_user.user.update(name: update_params[:name])
       render_error status: 400, messages: @accounts_user.errors.full_messages and return
     end
 
@@ -43,7 +44,7 @@ class AccountsUsersController < KmAuthenticatedController
   end
 
   def update_params
-    params.permit(:user_id, :role)
+    params.permit(:user_id, :role, :name)
   end
 
   def update_subscription
