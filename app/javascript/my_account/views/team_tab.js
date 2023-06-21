@@ -4,6 +4,8 @@ import Button from '../../components/button_with_icon';
 import Dialog from '../components/dialog';
 import Header from '../components/header';
 import InviteTeamMemberModal from 'modals/invite_team_member_modal';
+import EditUserModal from 'modals/edit_user_modal';
+
 import Notice from 'components/core/notice';
 import Select from 'components/select';
 import SelectButton from 'features/emails/components/index/button';
@@ -13,6 +15,16 @@ import to from 'util/to';
 import { UserContext } from '../../lib/context';
 import { useRole } from 'lib/hooks/useRole';
 import { lastActive } from 'util/format';
+import Modal from 'react-modal';
+
+import {
+  Section,
+  SectionTitle,
+  SectionContent,
+} from 'features/actions/components/show/step';
+// import styles from './segment.module.scss';
+import Input from 'components/input';
+
 
 const OPTIONS = [
   { children: 'Make manager', to: '/my-account' },
@@ -46,10 +58,16 @@ const StatusSelect = ({ label }) => {
   );
 };
 
-const COLUMNS = ({ show, setShow, showActions, update, destroy, user }) => [
+const COLUMNS = ({ show, setShow, showActions, update, destroy, user, setUserToEdit}) => [
+  {
+    id: 'name',
+    name: 'Name',
+    type: 'normal',
+    accessor: (row) => row.name || '-',
+  },
   {
     id: 'email',
-    name: 'Name',
+    name: 'Email',
     type: 'normal',
     accessor: (row) => row.email,
   },
@@ -83,7 +101,7 @@ const COLUMNS = ({ show, setShow, showActions, update, destroy, user }) => [
           name: '',
           render: ({
             row: {
-              _original: { id, role, email },
+              _original: { id, role, name, email },
             },
           }) => {
             if (user.role == 'owner' && id == user.id) {
@@ -94,7 +112,7 @@ const COLUMNS = ({ show, setShow, showActions, update, destroy, user }) => [
                   <SelectButton
                     label="More"
                     options={
-                      show && getOptions(id, role, email, update, destroy)
+                      show && getOptions(id, role, email, name, update, destroy, setUserToEdit)
                     }
                   />
                 </ButtonWrapper>
@@ -115,7 +133,7 @@ const MESSAGES = {
   invitationSent: 'Team member invatation successfully sent',
 };
 
-const getOptions = (id, role, email, update, destroy) => {
+const getOptions = (id, role, email, name, update, destroy, setUserToEdit) => {
   var options = [];
   const user = React.useContext(UserContext);
   if (user.role != 'owner' && role === 'Owner') {
@@ -155,6 +173,13 @@ const getOptions = (id, role, email, update, destroy) => {
     onPress: () => destroy(id, role, email),
   });
 
+  options.push({
+    id: 'act_5',
+    label: 'Edit User',
+    key: 'edit-user',
+    onPress: () => setUserToEdit({id:id, email:email, name: name}),
+  });
+
   return options;
 };
 
@@ -166,6 +191,7 @@ const TeamTab = ({ account }) => {
   const [message, setMessage] = useState('');
   const user = useContext(UserContext);
   const [show, setShow] = useState(true);
+  const [userToEdit,  setUserToEdit] = useState(null);
 
   const fetchData = useCallback(async () => {
     const response = await api.get(`/accounts/${account.id}/accounts_users`);
@@ -275,6 +301,7 @@ const TeamTab = ({ account }) => {
           onClose={() => setMessage('')}
         />
       )}
+
       <Container>
         <HeaderContainer>
           <Heading>Members</Heading>
@@ -297,6 +324,7 @@ const TeamTab = ({ account }) => {
               show: show,
               showActions,
               setShow: setShow,
+              setUserToEdit: setUserToEdit,
               update: updateRole,
               destroy: openConfirmModal,
               user,
@@ -314,6 +342,13 @@ const TeamTab = ({ account }) => {
             accountId={account.id}
             refetch={handleRefetch}
             onClose={() => setShowModal(false)}
+          />
+        )}
+        {userToEdit && (
+          <EditUserModal
+            accountId={account.id}
+            user={userToEdit}
+            onClose={() => setUserToEdit(null)}
           />
         )}
         {showConfirmModal && (
