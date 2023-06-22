@@ -201,7 +201,7 @@ module App
       
       @score.product.query do |query|
         query.misc.update_owner(scope: "group", id: @group_id , owner_name: user&.name )
-        query.misc.update_group_users_owner(@group_id, user&.name, user&.email) if @score.product.apply_account_owner == true 
+        UpdateUsersOwnerWorker.perform_async(group_id: @group_id, owner_name: user&.name, owner_email: user&.email) if @score.product.apply_account_owner == true     
         @account = 
         query.groups(
           adoption_lookback: @score.lookback,
