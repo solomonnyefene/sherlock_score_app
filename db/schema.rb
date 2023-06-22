@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_04_25_161036) do
+ActiveRecord::Schema.define(version: 2023_06_22_101235) do
 
   create_table "account_limits", charset: "latin1", force: :cascade do |t|
     t.bigint "account_id", null: false
@@ -123,7 +123,7 @@ ActiveRecord::Schema.define(version: 2023_04_25_161036) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
-  create_table "api_logs", charset: "utf8mb4", collation: "utf8mb4_bin", force: :cascade do |t|
+  create_table "api_logs", charset: "latin1", force: :cascade do |t|
     t.string "channel"
     t.text "payload"
     t.integer "score_id"
@@ -297,8 +297,8 @@ ActiveRecord::Schema.define(version: 2023_04_25_161036) do
     t.string "account_display_name_mapping"
     t.string "owner_name_trait", default: "owner_name"
     t.string "owner_email_trait", default: "owner_email"
-    t.boolean "set_owner_manually", default: false
-    t.boolean "apply_account_owner", default: false
+    t.boolean "set_owner_manually", default: true
+    t.boolean "apply_account_owner", default: true
     t.string "prev_owner_name_trait"
     t.string "prev_owner_email_trait"
     t.index ["account_id"], name: "index_products_on_account_id"
