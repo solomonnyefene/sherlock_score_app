@@ -13,6 +13,7 @@
 #  stripe_subscription_item_id :string(255)
 #  stripe_plan_id              :string(255)
 #  pricing_plan_id             :bigint
+#  cancelled_on                :datetime
 #
 FactoryBot.define do
   factory :subscription do

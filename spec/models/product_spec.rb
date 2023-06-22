@@ -14,6 +14,10 @@
 #  account_display_name_mapping :string(255)
 #  owner_name_trait             :string(255)      default("owner_name")
 #  owner_email_trait            :string(255)      default("owner_email")
+#  set_owner_manually           :boolean          default(FALSE)
+#  apply_account_owner          :boolean          default(FALSE)
+#  prev_owner_name_trait        :string(255)
+#  prev_owner_email_trait       :string(255)
 #
 require 'rails_helper'
 

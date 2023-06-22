@@ -13,6 +13,7 @@
 #  stripe_subscription_item_id :string(255)
 #  stripe_plan_id              :string(255)
 #  pricing_plan_id             :bigint
+#  cancelled_on                :datetime
 #
 class Subscription < ApplicationRecord
   VALID_STATUSES = %w[trialing active past_due canceled unpaid].freeze
