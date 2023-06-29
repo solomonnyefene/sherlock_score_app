@@ -2,7 +2,7 @@ unless ENV['RAILS_ASSETS_PRECOMPILE'] == "true"
 require "sidekiq/throttled"
 Sidekiq::Throttled.setup!
 
-Sidekiq.logger.level = Logger::INFO
+Sidekiq.logger.level = Rails.logger.level
 
 Sidekiq.configure_server do |config|
   config.redis = { url: ENV["REDIS_URL"] }

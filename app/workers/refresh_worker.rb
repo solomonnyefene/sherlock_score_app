@@ -6,7 +6,7 @@ class RefreshWorker
                   retry: 5,
                   lock: :until_and_while_executing,
                   on_conflict: :reject,
-                  lock_ttl: 12000
+                  lock_ttl: 2.hours
 
   # sidekiq_throttle({
   #   concurrency: {
