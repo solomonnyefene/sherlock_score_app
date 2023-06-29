@@ -29,6 +29,6 @@ class Refresh < ApplicationRecord
   end
 
   def invalidate_previous
-    Refresh.where.not(id: self.id).where(score: self.score.id, status: [:enqueued, :running]).update_all(status: :failed)
+    # Refresh.where.not(id: self.id).where(score: self.score.id, status: [:enqueued, :running]).update_all(status: :failed)
   end
 end
