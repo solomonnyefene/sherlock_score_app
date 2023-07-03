@@ -37,6 +37,7 @@ ActiveRecord::Schema.define(version: 2023_06_22_101235) do
     t.boolean "integrated_segment"
     t.boolean "received_data", default: false, null: false
     t.datetime "received_data_at"
+    t.integer "owner_id"
   end
 
   create_table "accounts_users", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -123,7 +124,7 @@ ActiveRecord::Schema.define(version: 2023_06_22_101235) do
     t.index ["segment_id"], name: "index_alerts_on_segment_id"
   end
 
-  create_table "api_logs", charset: "latin1", force: :cascade do |t|
+  create_table "api_logs", charset: "utf8mb4", collation: "utf8mb4_bin", force: :cascade do |t|
     t.string "channel"
     t.text "payload"
     t.integer "score_id"
@@ -448,6 +449,7 @@ ActiveRecord::Schema.define(version: 2023_06_22_101235) do
     t.bigint "invited_by_id"
     t.integer "invitations_count", default: 0
     t.boolean "admin", default: false, null: false
+    t.integer "owner_id"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["invitation_token"], name: "index_users_on_invitation_token", unique: true

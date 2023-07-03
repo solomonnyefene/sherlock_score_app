@@ -76,16 +76,6 @@ class AccountsTable extends React.Component {
         render: ({ row }) => <Company value={row._original} />,
       },
       {
-        id: 'owner_name',
-        name: 'Owner',
-        type: 'normal',
-        width: 280,
-        show: !cols || cols.indexOf('owner_name') !== -1,
-        group: 'sherlock',
-        accessor: (row) => row.owner_name,
-        render: ({ row }) => (<>{row.owner_name || '-'}</> ),
-      },
-      {
         id: 'score',
         name: 'Score',
         type: 'donut',
