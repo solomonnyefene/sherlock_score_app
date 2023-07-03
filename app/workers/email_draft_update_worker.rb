@@ -1,7 +1,7 @@
   class EmailDraftUpdateWorker
     include Sidekiq::Worker
 
-    sidekiq_options queue: :alert, lock: :until_executed
+    sidekiq_options queue: :alert, lock: :until_executed,  lock_ttl: 2.hours
 
     # Public: Send the message as an email
     #

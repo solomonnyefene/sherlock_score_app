@@ -2,7 +2,7 @@ class RefreshAlertWorker
   include Sidekiq::Worker
   include Sidekiq::Throttled::Worker
 
-  sidekiq_options queue: "interactive",  lock: :until_and_while_executing, on_conflict: :reject
+  sidekiq_options queue: "interactive",  lock: :until_and_while_executing, on_conflict: :reject,  lock_ttl: 2.hours
 
   sidekiq_throttle({
     concurrency: {

@@ -26,3 +26,4 @@ Sidekiq.configure_client do |config|
   end
 end
 end
+SidekiqUniqueJobs.config.lock_info = true
