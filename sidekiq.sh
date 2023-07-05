@@ -3,4 +3,4 @@ for s in $(cat /mnt/secret/k8s-sherlock-${env_name} | jq -r "to_entries|map(\"\(
   do 
     export $s 
   done
-bundle exec  sidekiq
+bundle exec  sidekiq -e production
