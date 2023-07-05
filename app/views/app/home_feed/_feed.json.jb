@@ -1,0 +1,9 @@
+{
+    id: feed["id"],
+    timestamp: feed['timestamp'],
+    activation: feed['activation'],
+    engagement: feed['engagement'],
+    subject_id: feed['subject_id'],
+    value: feed['value'],
+    naration: feed['naration'],
+}

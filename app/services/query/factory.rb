@@ -74,6 +74,10 @@ module Query
       wrap(SegmentationTotal, options)
     end
 
+    def home_feed(**options)
+      wrap(HomeFeed, options)
+    end
+
     def segmentation_sherlock(**options)
       wrap(SegmentationSherlock, options)
     end

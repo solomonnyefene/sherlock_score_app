@@ -137,6 +137,14 @@ module Query
       ), profile_id, user_id).to_a
     end
 
+    def create_home_feed_entry(data)
+      puts data.inspect
+      data = data.with_indifferent_access
+        @connection.query(%[
+          INSERT INTO home_feeds(timestamp, activation, engagement, subject_id, scope, value, naration ) value (?, ?, ?, ?, ? ,?, ? )
+        ], Time.now.to_i, data['activation'].to_s, data['engagement'].to_s, data['subject_id'], data['scope'], data['value'], data['naration'])
+    end
+
     def score_over_time_for_account(profile_id, group_id)
       @connection.query(%[
         SELECT

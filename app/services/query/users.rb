@@ -4,6 +4,7 @@ module Query
       activation_rate
       activation_steps
       active
+
       adoption_rate_overall
       adoption_rate_recent
       email_insights,
@@ -149,7 +150,7 @@ module Query
         trait_names: nil,
         set_owner_manually: false, 
         apply_account_owner: false,
-
+        score_has_changed: false,
         # Fields to include in the output
         include: {
           # A boolean column for each activation step
@@ -162,6 +163,7 @@ module Query
 
           # The amount of activation steps the user has completed
           activation_total: false,
+          
 
           active: false,
           adoption_rate_overall: false,
@@ -525,6 +527,7 @@ module Query
       end
 
       where << "(#{active?})" if @options[:active]
+      where << "(#{score_has_changed?})" if @options[:score_has_changed]
       where << "(#{new?})" if @options[:new]
 
       where << 'event_count.count > 0' if @options[:event_id]
@@ -569,7 +572,7 @@ module Query
         where << "users.id IN (#{filter_tree.sql})"
       end
 
-      where << 'score_change != 0' if @options[:score_changed]
+      where << 'score_change != 0 or score_change is not null ' if @options[:score_changed]
       where << where_steps_include if @options[:steps_include]&.any?
       where << where_steps_exclude if @options[:steps_exclude]&.any?
       where << activation_filter if @options[:activation_filter]
@@ -1001,6 +1004,14 @@ module Query
       # - they have a non-zero score (i.e. did a scored event within the lookback period), OR
       # - they've done a scored event today
       "IFNULL(user_calculations.score > 0, FALSE) || user_calculations.last_seen = #{today}"
+    end
+
+    def score_has_changed?
+      # - Checking for only users with changes in their scores. 
+      %[(
+        user_calculations.score IS NOT NULL
+    AND
+        user_calculations.score_change >= 0.1)]
     end
 
     # Private: Define a filter for a user who was active during the current

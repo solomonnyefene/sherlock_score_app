@@ -71,6 +71,7 @@ Rails.application.routes.draw do
   namespace :app, defaults: { format: :json } do
     mount Flipper::Api.app(FLIPPER) => "/gatekeeper" if ENV['RAILS_ASSETS_PRECOMPILE'] != "true"
     resources :insights
+   
     resource :email_preview, only: :create
     resource :email_test, only: :create
     resource :event_list, only: :show
@@ -101,6 +102,7 @@ Rails.application.routes.draw do
     resources :target_executions, controller: "/target_executions", only: %i[index update]
 
     resources :products, only: :update do
+      resources :home_feed, only: :index
       resource :event_list, only: :show
       resources :traits, only: :index
       get "/slack/channels", to: "slack#channels"

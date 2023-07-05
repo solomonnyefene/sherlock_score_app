@@ -1,0 +1,2 @@
+module App::HomeFeedHelper
+end
