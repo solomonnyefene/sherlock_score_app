@@ -6,32 +6,45 @@ import Button from '../components/button_with_icon';
 import Body from '../components/body';
 import api from '../api';
 import { AccountContext } from '../lib/context';
+import Subheading from '../components/subheading';
 import { track } from '../util/track';
-import { Section } from '../features/actions/components/show/step';
+import Notice from '../components/core/notice';
+import { Section, SectionTitle } from '../features/actions/components/show/step';
 
 const EditUserModal = (props) => {
   const [loading, setLoading] = React.useState(false);
   const [name, setName] = React.useState(null);
+  const [error, setError] = React.useState(false);
 
   const { limits: { seats: { count, limited } = {} } = { seats: {} } } =
     React.useContext(AccountContext);
+  
+ 
+  const update = (page) =>
+  api.put(`/accounts/${props.accountId}/accounts_users/${user.id}`,
+  {
+    name: name,
+     user_id: user.id,
+  }
+  );
 
   const handleEdit = () => {
-    // if (loading || isDisabled()) return;
-
     setLoading(true);
     track('Team member name updated');
 
-    api
-      .put(`/accounts/${props.accountId}/accounts_users/${user.id}`, {
-        name: name,
-        user_id: user.id,
-      })
-      .then((r) => {
-        setLoading(false);
-        props.refetch();
-        props.onClose();
-      });
+    const promise = Promise.resolve(update());
+    setLoading(true)
+
+    promise.then((res) => {
+      setLoading(false);
+      props.refetch();
+      props.onClose();
+    });
+    promise.catch((err) => {
+     setError(true);
+     setLoading(false)
+    });
+      
   };
 
   const onEmailChange = (e) => {
@@ -64,8 +77,10 @@ const EditUserModal = (props) => {
             <Header>
               <h3>Edit User</h3>
             </Header>
+            {error && <Notice type="error" message='Failed to update user name' />}
             <Content>
               <Section>
+               <Subheading>Email</Subheading>
                 <EmailInput
                   disabled={true}
                   onChange={(e) => onEmailChange(e)}
@@ -74,6 +89,7 @@ const EditUserModal = (props) => {
               </Section>
 
               <Section>
+                <Subheading>Name</Subheading>
                 <TextInput
                   css={{
                     border: '1px solid #cccccc',
@@ -98,8 +114,7 @@ const EditUserModal = (props) => {
               onClick={handleEdit}
               css={{ margin: 20, display: 'inline-block' }}
             >
-              {/* {loading ? 'Saving...' : 'Saving'} */}
-              Save
+              {loading ? 'Saving...' : 'Save'}
             </Button>
 
             <Button

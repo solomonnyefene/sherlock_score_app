@@ -130,6 +130,7 @@ const MESSAGES = {
   addMember: 'has been made a member',
   removedOwner: 'has been removed as owner',
   removedTeam: 'has been removed from team',
+  editUser: 'User name succussfully updated',
   invitationSent: 'Team member invatation successfully sent',
 };
 
@@ -285,8 +286,12 @@ const TeamTab = ({ account }) => {
     setShowConfirmModal(false);
   };
 
-  const handleRefetch = () => {
-    displayMessage(MESSAGES.invitationSent);
+  const handleRefetch = (action) => {
+    if(action){
+      displayMessage(MESSAGES.editUser);
+    }else{
+      displayMessage(MESSAGES.invitationSent);
+    };
     fetchData();
   };
 
@@ -344,10 +349,11 @@ const TeamTab = ({ account }) => {
             onClose={() => setShowModal(false)}
           />
         )}
-        {userToEdit && (
+        {userToEdit !== null && (
           <EditUserModal
             accountId={account.id}
             user={userToEdit}
+            refetch={()=>handleRefetch('editUser')}
             onClose={() => setUserToEdit(null)}
           />
         )}
