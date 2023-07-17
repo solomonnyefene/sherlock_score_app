@@ -5,6 +5,7 @@
     engagement: feed['engagement'],
     subject_id: feed['subject_id'],
     value: feed['value'],
-    alert_type: feed['alert_type],
+    alert_type: feed['alert_type'],
     naration: feed['naration'],
+    meta: fee['meta']
 }
