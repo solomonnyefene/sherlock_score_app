@@ -23,10 +23,13 @@ module Query
     def find_group_id_by_trait(scope: , trait: , value:  )
       trait_id_result = @connection.query("select id from  #{scope}_traits WHERE name = ? limit 1 ", trait)
       trait_id =  trait_id_result.first['id'];
+      puts "THIS IS VALUE #{value}"
       group_id_result = @connection.query("select #{scope}_id  FROM #{scope}_trait_values left join trait_values on trait_values.id = #{scope}_trait_values.last_value_id  where #{scope}_trait_values.trait_id = ?  and trait_values.value = ? limit 1", trait_id, value.to_s)
-      group_id =  group_id_result.first["#{scope}_id"];
+      group_id_data =  group_id_result.first || {}
+      group_id =  group_id_data["#{scope}_id"]
       group_id
     end
+    
 
     def delete_score(profile_id)
       @connection.transaction do
@@ -110,6 +113,20 @@ module Query
 
     def whitelist_group(group_id)
       @connection.query("DELETE FROM group_blacklist WHERE group_id = ?", group_id)
+    end
+
+    def update_trait_value(scope:, trait_name:, value:, id:)
+      trait_result = @connection.query("select id from  #{scope}_traits where name = '#{trait_name}'  limit 1 ")&.first
+      if trait_result.blank?
+         @connection.query("insert into  #{scope}_traits(value) VALUES(?) ", trait_name)&.first
+        trait_result = @connection.query("select id from  #{scope}_traits where name = '#{trait_name}'  limit 1 ")&.first
+      end
+      traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
+      trait_value_id =  traite_value_id_result.first["id"].to_i + 1
+      trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)",trait_value_id, value) if trait_result.present?
+      puts trait_result.inspect
+      trait_last_value_result = @connection.query("update #{scope}_trait_values set  last_value_id = ? ,  timestamp = ?  where  #{scope}_id = ? and  trait_id = ? ", trait_value_id, Time.now.to_i, id,trait_result["id"]) if trait_result.present?
+      # account_owner_id = account_owner_result["id"] if account_owner_result.present?
     end
 
     def update_attribute(trait_id, data_type, scope)

@@ -19,12 +19,13 @@
 .DS_Store
 /vendor/bundle
 .env
+/public/*.csv
 /spec/examples.txt
 /public/packs
 /public/packs-test
 /node_modules
 /app/javascript/config.js
-
+**.csv
 /public/packs
 /public/packs-test
 /node_modules
