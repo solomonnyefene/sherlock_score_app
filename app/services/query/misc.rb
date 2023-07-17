@@ -141,8 +141,8 @@ module Query
       puts data.inspect
       data = data.with_indifferent_access
         @connection.query(%[
-          INSERT INTO home_feeds(timestamp, activation, engagement, subject_id, scope, value, naration ) value (?, ?, ?, ?, ? ,?, ? )
-        ], Time.now.to_i, data['activation'].to_s, data['engagement'].to_s, data['subject_id'], data['scope'], data['value'], data['naration'])
+          INSERT INTO home_feeds(timestamp, activation, engagement, subject_id, scope, value, naration, alert_id, type, meta  ) value (?, ?, ?, ?, ? ,?, ?, ?, ?, ?)
+        ], Time.now.to_i, data[:activation].to_s, data[:engagement].to_s, data[:subject_id], data[:scope], data[:value], data[:naration], data[:alert_id],  data[:type], data[:meta].to_json)
     end
 
     def score_over_time_for_account(profile_id, group_id)

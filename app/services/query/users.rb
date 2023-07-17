@@ -18,6 +18,7 @@ module Query
       recently_scored_events
       score
       score_change
+      raw_score_change_1d
       score_change_1d
       score_change_30d
       score_change_7d
@@ -39,6 +40,7 @@ module Query
       last_seen_days_ago
       score
       score_change
+      raw_score_change_1d
       score_change_1d
       score_change_30d
       score_change_7d
@@ -130,6 +132,7 @@ module Query
         activation_filter: nil,
 
         score_changed: false,
+        raw_score_changed: false,
 
         # Segmentation breakdown
         segmentation_trait_id: nil,
@@ -197,10 +200,10 @@ module Query
           deleted_at: false,
 
           # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          raw_score_change_1d: false,
           score_change_1d: false,
           score_change_7d: false,
           score_change_30d: false,
-
           score_last_period: false,
           score_trend_intercept_30d: false,
           score_trend_intercept_7d: false,
@@ -329,7 +332,9 @@ module Query
       if (@options[:respect_blacklist] && @options[:respect_user_blacklist]) || include?(:blacklisted)
         joins << "LEFT JOIN (#{blacklisted_users}) blacklisted_users ON blacklisted_users.user_id = users.id"
       end
-
+      if include?(:raw_score_change_1d)
+        joins << calculations_over_time_join(:user, 1, as: :calculations_1d_ago)
+      end
       if include?(:score_change_1d)
         joins << calculations_over_time_join(:user, 1, as: :calculations_1d_ago)
       end
@@ -527,11 +532,10 @@ module Query
       end
 
       where << "(#{active?})" if @options[:active]
-      where << "(#{score_has_changed?})" if @options[:score_has_changed]
       where << "(#{new?})" if @options[:new]
 
       where << 'event_count.count > 0' if @options[:event_id]
-
+      where << "(#{score_has_changed?})" if @options[:score_has_changed]
       where << "users.id #{is_in(@options[:user_id])}" if @options[:user_id]
       where << "user_groups.group_id #{is_in(@options[:group_id])}" if @options[:group_id]
 
@@ -939,6 +943,10 @@ module Query
       'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
     end
 
+    def raw_score_change_1d
+      'IFNULL(user_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) AS raw_score_change_1d'
+    end
+
     def score_change_7d
       'IFNULL(user_calculations.score, 0.0) - IFNULL(calculations_7d_ago.score, 0.0) AS score_change_7d'
     end
@@ -1006,14 +1014,15 @@ module Query
       "IFNULL(user_calculations.score > 0, FALSE) || user_calculations.last_seen = #{today}"
     end
 
+  
     def score_has_changed?
-      # - Checking for only users with changes in their scores. 
+      # - Checking for only users with changes in their raw_scores. 
       %[(
-        user_calculations.score IS NOT NULL
-    AND
-        user_calculations.score_change >= 0.1)]
+        user_calculations.raw_score IS NOT NULL
+        
+        AND
+        IFNULL(user_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) >= 0.1)]
     end
-
     # Private: Define a filter for a user who was active during the current
     #          scoring period and was inactive during the previous one.
     #

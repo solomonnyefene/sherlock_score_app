@@ -13,6 +13,7 @@ module Alerts
       @connection = connection
       self.end_time = (end_time || Time.zone.now) 
       self.start_time = start_time || alert.delivered_at || 0
+      puts "THIS IS START_TIME FOR ALERT #{alert.delivered_at} - #{alert.delivered_at.to_i}"
     end
 
     def deliver?

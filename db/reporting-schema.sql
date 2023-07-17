@@ -80,6 +80,21 @@ CREATE TABLE `user_event_counts_by_week` (
   PRIMARY KEY (user_id, event_id, weeks_since_epoch)
 );
 
+CREATE TABLE `home_feeds` (
+  timestamp bigint(20) NOT NULL,
+  activation VARCHAR(250) NOT NULL,
+  engagement VARCHAR(250) NOT NULL,
+  subject_id int(11) NOT NULL,
+  subject_name VARCHAR(250) DEFAULT NULL,
+  alert_id int(11) DEFAULT NULL,
+  scope enum('user', 'group') NOT NULL,
+  value VARCHAR(250) DEFAULT NULL,
+  naration VARCHAR(250) DEFAULT NULL,
+  type VARCHAR(250) DEFAULT NULL,
+  meta JSON,
+  PRIMARY KEY (subject_id, scope, timestamp)
+);
+
 CREATE TABLE `user_event_counts_by_month` (
   user_id INT NOT NULL,
   event_id INT NOT NULL,

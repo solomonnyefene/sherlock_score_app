@@ -40,17 +40,22 @@ module Alerts
       Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
-      delivered_count = messages.each do |message|
-        if message[:subject_id].present?
-          connection.query(%[
-            INSERT IGNORE INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
-            VALUES (?,?,?,?,?,?,?,?,?)
-          ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope == "acount" ? "group" : alert.scope, worker.execution_status)
-        end
-        worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
-      end.length  
-      alert.touch(:delivered_at)
-      delivered_count
+      alert.product.query do |query|
+        home_feed = HomeFeed.new(query: query)
+        puts "THESE ARE MESSAGES #{messages.inspect}"
+        delivered_count = messages.each do |message|
+            if message[:subject_id].present?
+              connection.query(%[
+                INSERT IGNORE INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
+                VALUES (?,?,?,?,?,?,?,?,?)
+              ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope == "account" ? "group" : alert.scope, worker.execution_status)
+            end
+            home_feed.create({ subject_id: message[:subject_id], scope: alert.scope == "account" ? "group" : alert.scope , alert_id: alert.id, naration: "has triggered the action", type: "alert", meta: {subject_name: alert.name} })
+            worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
+          end.length  
+          alert.touch(:delivered_at)
+          delivered_count
+      end
     end
 
     attr_accessor :alert, :connection, :formatter, :ids, :worker, :refreshed_at
@@ -59,6 +64,7 @@ module Alerts
     
 
     def messages
+      puts "Subjects #{subjects.inspect}"
       @messages ||= formatter.format_messages(subjects).compact
     end
 

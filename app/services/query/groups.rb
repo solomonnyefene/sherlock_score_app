@@ -19,6 +19,7 @@ module Query
       recently_scored_events
       score
       score_change
+      raw_score_change_1d
       score_change_1d
       score_change_30d
       score_change_7d
@@ -59,6 +60,7 @@ module Query
       last_seen_days_ago
       score
       score_change
+      raw_score_change_1d
       score_change_1d
       score_change_30d
       score_change_7d
@@ -125,6 +127,7 @@ module Query
         respect_group_blacklist: true,
         no_profiling: true,
         score_changed: false,
+        raw_score_changed: false,
         # Only include groups that are part of this segment
         segment_id: nil,
         # Only include groups that are present in the specified semijoin query
@@ -147,6 +150,7 @@ module Query
         # These trait values are returned with columns names formatted
         # as 'user_trait_{trait_name}'.
         trait_names: nil,
+        score_has_changed: false,
 
         include: {
           # Fields to include in the output
@@ -182,6 +186,7 @@ module Query
           score: false,
           score_change: false,
           # Score change when compared to the score at certain points in time (1. 7 or 30 days ago)
+          raw_score_change_1d: false,
           score_change_1d: false,
           score_change_7d: false,
           score_change_30d: false,
@@ -358,7 +363,11 @@ module Query
       if include?(:score_trend_intercept_30d)
         select << 'group_calculations.score_trend_intercept_30d'
       end
-
+      
+      if include?(:raw_score_change_1d)
+        select <<
+          'IFNULL(group_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) AS raw_score_change_1d'
+      end
       if include?(:score_change_1d)
         select <<
           'IFNULL(group_calculations.score, 0.0) - IFNULL(calculations_1d_ago.score, 0.0) AS score_change_1d'
@@ -621,7 +630,10 @@ module Query
           ) group_segments ON group_segments.group_id = groups.id
         "
       end
-
+      if include?(:raw_score_change_1d)
+        joins <<
+          calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
+      end
       if include?(:score_change_1d)
         joins <<
           calculations_over_time_join(:group, 1, as: :calculations_1d_ago)
@@ -797,6 +809,8 @@ module Query
           'groups.id IN (SELECT group_id FROM segment_current_groups WHERE segment_id = ? AND profile_id = ?)'
       end
 
+      where << "(#{score_has_changed?})" if @options[:score_has_changed]
+
       if @options[:matches]
         fields = %w[groups.tracking_id] + [name_field]
         clauses =
@@ -828,6 +842,7 @@ module Query
       where << 'event_count.count > 0' if @options[:event_id]
 
       where << 'score_change != 0' if @options[:score_changed]
+      where << "#{score_has_changed?}" if @options[:raw_score_changed]
       where << where_steps_include if @options[:steps_include]&.any?
       where << where_steps_exclude if @options[:steps_exclude]&.any?
 
@@ -1151,6 +1166,15 @@ module Query
 
     def user_scoped_name?
       include?(:display_name, :name) && @options[:name_trait_scope] == :user
+    end
+
+    def score_has_changed?
+      # - Checking for only users with changes in their scores. 
+      %[(
+        group_calculations.raw_score IS NOT NULL
+        
+        AND
+        IFNULL(group_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) >= 0.1)]
     end
 
     def name_field
