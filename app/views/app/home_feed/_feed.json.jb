@@ -7,5 +7,5 @@
     value: feed['value'],
     alert_type: feed['alert_type'],
     naration: feed['naration'],
-    meta: fee['meta']
+    meta: feed['meta']
 }
