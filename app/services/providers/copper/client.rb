@@ -34,8 +34,22 @@ module Providers
         Rails.logger.info("#{self.class}: Faraday::ServerError #update_person person_id=#{id}")
       end
 
+      def update_persons(updates)
+        client.post("/developer_api/v1/people/bulk_update", updates).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #update_persons updates=#{updates.join(',')}")
+      end
+
       def create_person(fields)
         client.post("/developer_api/v1/people", fields).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #create_person fields=#{fields.join(',')}")
+      end
+
+      def create_persons(persons)
+        client.post("/developer_api/v1/people/bulk_create", persons).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #create_persons persons=#{persons.join(',')}")
       end
 
       def fetch_lead_by_email(email)
@@ -59,8 +73,22 @@ module Providers
         Rails.logger.info("#{self.class}: Faraday::ServerError #update_lead lead_id=#{id}")
       end
 
+      def update_leads(updates)
+        client.post("/developer_api/v1/leads/bulk_update", updates).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #update_leads updates=#{updates.join(',')}")
+      end
+
       def create_lead(id, fields)
         client.post("/developer_api/v1/leads", fields).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #create_lead lead_id=#{id}")
+      end
+
+      def create_leads(leads)
+        client.post("/developer_api/v1/leads/bulk_create", leads).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #create_leads leads=#{leads.join(',')}")
       end
 
       # This method is used to locate the "Copper ID" custom field
@@ -101,8 +129,22 @@ module Providers
         Rails.logger.info("#{self.class}: Faraday::ServerError #update_company company_id=#{id}")
       end
 
+      def update_companies(updates)
+        client.post("/developer_api/v1/companies/bulk_update", updates).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #update_companies updates=#{updates.join(',')}")
+      end
+
       def create_company(fields)
         client.post("/developer_api/v1/companies", fields).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #create_company fields=#{fields.join(',')}")
+      end
+
+      def create_companies(companies)
+        client.post("/developer_api/v1/companies/bulk_create", companies).body
+      rescue ::Faraday::ServerError
+        Rails.logger.info("#{self.class}: Faraday::ServerError #create_companies companies=#{companies.join(',')}")
       end
 
       # Search all companies.

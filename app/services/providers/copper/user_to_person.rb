@@ -3,9 +3,11 @@ module Providers
     # Public: This class provides a way to map the results of a user
     #         query to a format specified by the Copper API.
     class UserToPerson
-      def initialize(score_name:, mapper: Providers::TraitMapper, user:, fields:)
+      def initialize(score_name:, mapper: Providers::TraitMapper, entity:, fields:, copper_id: nil)
         self.fields = fields
-        self.user = user.symbolize_keys
+        self.user = entity.symbolize_keys
+        # `copper_id` is required for Copper's Bulk Dev API; if nil, do not convert to 0.
+        self.copper_id = copper_id&.to_i
         self.traits = mapper
           .traits_for_score(score_name, prefix: true)
           .filter do |trait|
@@ -18,14 +20,19 @@ module Providers
       #
       # Returns a Hash
       def call
+        return {
+          custom_fields: traits_to_fields
+        } unless Helper.bulk_api_enabled?
+
         {
+          id: copper_id,
           custom_fields: traits_to_fields
         }
       end
 
       private
 
-      attr_accessor :traits, :user, :fields
+      attr_accessor :copper_id, :traits, :user, :fields
 
       def traits_to_fields
         traits.map do |trait|

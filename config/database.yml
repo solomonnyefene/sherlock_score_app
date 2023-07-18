@@ -14,8 +14,12 @@ development: &development
 # Warning: The test database will be erased and regenerated when running tests.
 # Do not set this db to the same as development or production!
 test:
-  <<: *development
-  database: <%= ENV['APP_DATABASE_TEST_DATABASE'] || 'sherlock_app_test' %>
+  <<: *default
+  database: 'sherlock_app_test'
+  username: 'root'
+  password: ''
+  host: 'localhost'
+  port: 3306
 
 production:
   <<: *default
@@ -25,4 +29,4 @@ production:
   host: <%= ENV['APP_DATABASE_HOST'] %>
   port: <%= ENV['APP_DATABASE_PORT'] %>
   # pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 1000 } %>
-  pool:  1000 
+  pool:  1000

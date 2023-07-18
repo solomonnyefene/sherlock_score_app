@@ -18,11 +18,19 @@ module Connections
       copper: CopperWorker
     }.freeze
 
+    HIGH_VOLUME_JOBS = [
+      CopperWorker,
+      HubspotWorker
+    ].freeze
+
+    # Switch to toggle Copper Dev API endpoints
+    ENABLE_COPPER_BULK_API = true
+
     # Number of records passed per downstream worker.
     #
     UPDATES_PER_WORKER = {
-      copper:  1,   # Copper does not currently offer a batch API.
-      hubspot: 100  # Hubspot's batch API accepts 100 records per update.
+      CopperWorker: 1,    # only refrenced if ENABLE_COPPER_BULK_API == false
+      HubspotWorker: 100  # Hubspot's batch API accepts 100 records per update.
     }.freeze
 
     WORKER_USER_TRAITS = {
@@ -91,59 +99,100 @@ module Connections
           log("Delivering to downstream worker score_id=#{score_id} integration=#{integration} worker=#{worker} deliver_at=#{deliver_at}", :info)
           @current_enriched_users = enriched_users
           @current_enriched_groups = enriched_groups
-          
 
           # Copper and Hubspot currently get handled differently
           # in order to avoid persistent rate limits.
           #
           ch = ConnectionHistory.create!(connection: connection )
           params = enrich_params_for(connection, ch)
-          unless worker.in?([WORKERS[:copper], WORKERS[:hubspot]])
-            worker.perform_at(deliver_at.to_f, params)
+
+          if worker.in? HIGH_VOLUME_JOBS
+            process_high_volume_jobs(params, worker)
             next
           end
 
-          if worker == WORKERS[:copper]
-            params['users'] = dedupe_by_email(params['users'])
-          end
-
-          updates_per_job = UPDATES_PER_WORKER[integration]
-          enqueue_high_volume_jobs(params, worker, updates_per_job)
+          worker.perform_at(deliver_at.to_f, params)
         end
-      end
-    end
-
-    def enqueue_high_volume_jobs(params, worker, updates_per_job)
-      log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
-      params['users']&.each_slice(updates_per_job) do |users|
-        next if worker == CopperWorker && previously_enqueued_this_period(users.first, 'user')
-        #
-        # Enqueue 1 new job per updates_per_job users at a time. No groups.
-        #
-        users_params = params.dup.tap do |param|
-          param['users']  = users
-          param['groups'] = []
-        end
-        worker.perform_async(users_params)
-      end
-
-      group_counter = 0
-      params['groups']&.each_slice(updates_per_job) do |groups|
-        next if worker == CopperWorker && previously_enqueued_this_period(groups.first, 'group')
-        #
-        # Enqueue 1 new job per updates_per_job groups at a time. No users.
-        #
-        groups_params = params.dup.tap do |param|
-          param['groups'] = groups
-          param['users']  = []
-        end
-        worker.perform_async(groups_params)
       end
     end
 
     private
 
     attr_accessor :integrations, :full, :score_id, :params
+
+    def process_high_volume_jobs(params, worker)
+      if worker == CopperWorker && ENABLE_COPPER_BULK_API
+        enqueue_copper_workers(params)
+      else
+        enqueue_high_volume_jobs(params, worker, UPDATES_PER_WORKER[worker])
+      end
+    end
+
+    # For the CopperWorker we only want to pass a single entity_type per job execution,
+    # to ensure that each worker is calling Copper's Bulk API with maximum number of
+    # records that can be sent (to improve efficiency and reduce queue sizes on Sidekiq).
+    #
+    # This also simplifies the scheduling of retries for failed API requests.
+    #
+    # The downstream job doesn't know which entity it will get, so we need to pass
+    # an empty set for the other entity_types not being refreshed.
+    #
+    def enqueue_copper_workers(params)
+      copper_sync = Providers::Copper::Helper.new(params)
+      copper_sync.partition_leads_from_users!
+
+      collections = [
+        copper_sync.leads,
+        copper_sync.persons,
+        copper_sync.groups
+      ]
+
+      collections.each_with_index do |collection, index|
+        entity_type = Providers::Copper::Helper.entity_types(index)
+        num_updates = Providers::Copper::Helper.updates_per_entity(entity_type)
+
+        collection.each_slice(num_updates) do |entities|
+          return if copper_sync.previously_enqueued_this_period?(entities, entity_type)
+
+          job_params = copper_sync.params.dup.tap do |param|
+            param['entities']    = entities
+            param['entity_type'] = entity_type
+            param['users']       = []
+            param['groups']      = []
+          end
+
+          CopperWorker.perform_async(job_params)
+        end
+      end
+
+      log("enqueue_copper_worker score_id=#{score_id} users_count=#{params['users']&.count} leads_count=#{params['leads']&.count} groups_count=#{params['groups']&.count}", :info)
+    end
+
+    def enqueue_high_volume_jobs(params, worker, num_records)
+      log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
+
+      collections = [
+        params['users'],
+        params['groups']
+      ]
+
+      collections.each_with_index do |collection, index|
+        entity_type = index.zero? ? 'user' : 'group'
+
+        collection&.each_slice(num_records) do |entities|
+          next if worker == CopperWorker && previously_enqueued_this_period(entities.first, entity_type)
+          #
+          # Enqueue 1 new job per num_records Users XOR Groups at a time.
+          #
+          job_params = params.dup.tap do |param|
+            param['users']  = entity_type == 'user'  ? entities : []
+            param['groups'] = entity_type == 'group' ? entities : []
+          end
+
+          worker.perform_async(job_params)
+        end
+      end
+    end
 
     def changes_only
       !full
@@ -330,52 +379,6 @@ module Connections
         users.map do |user|
           user.merge('frequency' => user['frequency'].split('/')[0])
         end
-      end
-
-      # Papertrail logs show that the CopperWorker is running 6 to 8 times per 24 hours.
-      # The cause is likely multiple lambda functions are triggering these refreshes. The
-      # real fix is to rationalize the timing of those functions. However since those
-      # lambdas serve additional integrations beyond Copper, for the interim we will
-      # simply check if the Copper sync has already run within the desired period.
-      #
-      # If the job previously ran, skip the update. If not, run the job and update cache
-      # with the current timestamp.
-      #
-      # We are performing this check at the user/group level (rather than the job level)
-      # in the even the job crashes mid-cycle and gets retried by Sidekiq (i.e, in the
-      # event that some users were updated in Copper while others were not).
-      #
-      def previously_enqueued_this_period(entity, entity_type)
-        cache_key = "#{entity_type}:#{entity['id']}"
-        last_sync = Time.at(Rails.cache.read(cache_key).to_i)
-        now       = Time.now
-
-        if now - last_sync > 10.hours
-          Rails.cache.write(cache_key, now, expires_in: 1.day)
-          false   # not enqueued this period
-        else
-          true    # already enqueued
-        end
-      end
-
-      # For the Copper 2928 sync. In Sherlock, there can be multiple users
-      # associated with a single email address. However in Copper 2928 the
-      # email address is a unique ID and there is currently no way to track
-      # this one-to-many relationship in the custom fields.
-      #
-      def dedupe_by_email(users)
-        deduped_users = []
-        copper_cache = Hash.new(0)
-        users.each do |user|
-          email = user['email']
-          copper_cache[email] += 1
-          log("dedupe_by_email email=#{email} count=#{copper_cache[email]}", :info)
-          if copper_cache[email] < 2
-            deduped_users << user
-            log("dedupe_by_email deduped_users=#{deduped_users.count}", :info)
-          end
-        end
-        deduped_users
       end
 
       def enriched_groups

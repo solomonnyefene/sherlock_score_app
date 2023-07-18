@@ -3,9 +3,10 @@ module Providers
     # Public: This class provides a way to map the results of a group
     #         query to a format specified by the Copper API.
     class GroupToCompany
-      def initialize(group:, copper_id:, score_name:, mapper: Providers::TraitMapper, fields:)
-        self.group = group.symbolize_keys
-        self.copper_id = copper_id
+      def initialize(entity:, copper_id:, score_name:, mapper: Providers::TraitMapper, fields:)
+        self.group = entity.symbolize_keys
+        # `copper_id` is required for Copper's Bulk Dev API; if nil, do not convert to 0.
+        self.copper_id = copper_id&.to_i
         self.fields = fields
         self.traits = mapper
           .traits_for_score(score_name, prefix: true)
@@ -19,7 +20,12 @@ module Providers
       #
       # Returns a Hash
       def call
+        return {
+          custom_fields: traits_to_properties
+        } unless Helper.bulk_api_enabled?
+
         {
+          id: copper_id,
           custom_fields: traits_to_properties
         }
       end

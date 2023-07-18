@@ -62,7 +62,7 @@ module Providers
             name: "Segments",
             type: :string,
             value: lambda do |record|
-              value_from_record(:segments, record)&.join(", ")
+              value_from_record(:segments, record).try(:join, ", ")
             end,
           },
           {

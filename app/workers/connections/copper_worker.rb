@@ -50,6 +50,25 @@ module Connections
       create_client
       check_setup
 
+      if Providers::Copper::Helper.bulk_api_enabled?
+        process_bulk_request
+      else
+        process_requests
+      end
+    end
+
+    private
+
+    attr_accessor :client, :result, :fields, :mapper, :api_token, :payload
+
+    def process_bulk_request
+      generate_bulk_update_attrs
+      send_bulk_update
+
+      log("CopperWorker product_id=#{result['product_id']} response=#{@response.to_s} failures=#{@failures.to_s}")
+    end
+
+    def process_requests
       users.each do |user|
         update_user(user)
       end
@@ -58,13 +77,8 @@ module Connections
         update_group(group)
       end
 
-      # Temp log this job to get visibility on frequency and time of day.
       log("CopperWorker success product_id=#{result['product_id']} user_id=#{users.first&.dig('id')} group_id=#{groups.first&.dig('id')}")
     end
-
-    private
-
-    attr_accessor :client, :result, :fields, :mapper, :api_token
 
     def score_name
       result['score_name']
@@ -95,12 +109,49 @@ module Connections
       end
     end
 
+    def generate_bulk_update_attrs
+      @payload = []
+      klass = Providers::Copper::Helper.to(entity_type)
+      entities.each do |entity|
+        next unless (id = copper_id(entity))
+
+        to = klass.new(
+          score_name: score_name,
+          fields:     fields,
+          entity:     entity,
+          copper_id:  id,
+        ).call
+
+        @payload << to
+      end
+    end
+
+    def send_bulk_update
+      connection_history_entity = entity_type == 'groups' ? 'accounts' : 'contacts'
+
+      client_method = Providers::Copper::Helper.client(entity_type)
+      api_resource  = Providers::Copper::Helper.endpoint(entity_type)
+      @response     = client.send(client_method.to_sym, {
+        "#{api_resource}": payload
+      })
+
+      @failures = @response.select { |r| r['success'] == false }
+      log("CopperWorker Error entity=#{client_method} failures=#{@failures.try(:to_s)}")
+
+      increase_throttle_limit
+      connection_history.send("upsert_successful_#{connection_history_entity}".to_sym)
+    rescue ::Faraday::ClientError => e
+      decrease_throttle_limit
+      connection_history.send("upsert_failed_#{connection_history_entity}".to_sym)
+      log("CopperWorker ClientError company_id=#{company['id']} status_code=#{e&.response&.dig(:status)}")
+    end
+
     def update_group(group)
       id = copper_id(group)
       return unless id
 
       company = Providers::Copper::GroupToCompany.new(
-        group: group,
+        entity: group,
         copper_id: id,
         fields: fields,
         score_name: score_name
@@ -138,7 +189,8 @@ module Connections
 
       lead = Providers::Copper::UserToLead.new(
         score_name: score_name,
-        user: user,
+        entity: user,
+        user_id: id,
         fields: fields,
       ).call
       connection_history.upsert_successful_contacts
@@ -159,7 +211,8 @@ module Connections
 
       person = Providers::Copper::UserToPerson.new(
         score_name: score_name,
-        user: user,
+        entity: user,
+        user_id: id,
         fields: fields,
       ).call
       connection_history.upsert_successful_contacts
@@ -210,7 +263,6 @@ module Connections
       end.compact
     end
 
-
     def connection_history
       ConnectionHistory.find_by_id(result["connection_history_id"])
     end
@@ -221,6 +273,14 @@ module Connections
 
     def groups
       @groups ||= result['groups']
+    end
+
+    def entities
+      @entities ||= result['entities']
+    end
+
+    def entity_type
+      @entity_type = result['entity_type']
     end
 
     def score_name

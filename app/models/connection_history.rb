@@ -31,5 +31,5 @@ class ConnectionHistory < ApplicationRecord
 
   def upsert_failed_accounts(count = 1)
     self.update(failed_accounts: self.failed_accounts.to_i + count )
-  end 
+  end
 end

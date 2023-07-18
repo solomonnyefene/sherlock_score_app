@@ -11,8 +11,8 @@ module Query
       results.to_a
     end
 
-    def first
-      results.first
+    def first(num=1)
+      results.first(num)
     end
 
     def any?
