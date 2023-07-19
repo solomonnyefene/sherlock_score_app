@@ -135,8 +135,9 @@ module Connections
         "#{api_resource}": payload
       })
 
-      @failures = @response.select { |r| r['success'] == false }
-      log("CopperWorker Error entity=#{client_method} failures=#{@failures.try(:to_s)}")
+      if (@failures = @response.select { |r| r['success'] == false }).present?
+        log("CopperWorker Error entity=#{client_method} failures=#{@failures.try(:to_s)}")
+      end
 
       increase_throttle_limit
       connection_history.send("upsert_successful_#{connection_history_entity}".to_sym)
