@@ -4,7 +4,6 @@ module Query
       activation_rate
       activation_steps
       active
-
       adoption_rate_overall
       adoption_rate_recent
       email_insights,
@@ -151,7 +150,7 @@ module Query
         # These trait values are returned with columns names formatted
         # as 'user_trait_{trait_name}'.
         trait_names: nil,
-        set_owner_manually: false, 
+        set_owner_manually: false,
         apply_account_owner: false,
         score_has_changed: false,
         # Fields to include in the output
@@ -166,7 +165,6 @@ module Query
 
           # The amount of activation steps the user has completed
           activation_total: false,
-          
 
           active: false,
           adoption_rate_overall: false,
@@ -316,7 +314,7 @@ module Query
             AND profile_users.profile_id = ?
         )
       end
-     
+
 
       if !requires_user_calculations? && (options?(:active) || include?(*FIELDS_THAT_NEED_CALCULATIONS))
         @args << @options[:profile_id]
@@ -500,7 +498,7 @@ module Query
       end
 
       if include?(:frequency, :frequency_raw)
-        included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
+        included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join
         joins << included
       end
 
@@ -643,11 +641,11 @@ module Query
     end
     private
 
-    def  data_mapping   
+    def  data_mapping
       return  {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME", "percentage": "DECIMAL(16,6)"}
-    end 
-     
-     
+    end
+
+
      def converted_field(field)
        data_type = data_type(field)
        if data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
@@ -656,7 +654,7 @@ module Query
          return field
        end
      end
- 
+
      def data_type(field)
        if @options[:data_types].present?
          field_id = field.to_s.split("_")&.last
@@ -667,7 +665,7 @@ module Query
        else
        end
      end
- 
+
 
     def account_owner_email_trait_join
       @args << @options[:owner_email_trait]
@@ -689,7 +687,7 @@ module Query
           LEFT JOIN trait_values account_owner_name ON account_owner_name.id = account_owner_name_values.last_value_id
         )
       else
-      
+
       %(
         LEFT JOIN group_trait_values account_owner_name_values
           ON account_owner_name_values.trait_id = (SELECT id FROM group_traits WHERE name = ? LIMIT 1)
@@ -1014,14 +1012,15 @@ module Query
       "IFNULL(user_calculations.score > 0, FALSE) || user_calculations.last_seen = #{today}"
     end
 
-  
     def score_has_changed?
-      # - Checking for only users with changes in their raw_scores. 
-      %[(
-        user_calculations.raw_score IS NOT NULL
-        
-        AND
-        IFNULL(user_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) >= 0.1)]
+      # - Checking for only users with changes in their raw_scores.
+      %[
+        (
+          user_calculations.raw_score IS NOT NULL
+          AND
+          IFNULL(user_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) >= 0.1
+        )
+      ]
     end
     # Private: Define a filter for a user who was active during the current
     #          scoring period and was inactive during the previous one.

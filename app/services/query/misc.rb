@@ -22,14 +22,13 @@ module Query
 
     def find_group_id_by_trait(scope: , trait: , value:  )
       trait_id_result = @connection.query("select id from  #{scope}_traits WHERE name = ? limit 1 ", trait)
-      trait_id =  trait_id_result.first['id'];
-      puts "THIS IS VALUE #{value}"
+      trait_id =  trait_id_result.first['id']
       group_id_result = @connection.query("select #{scope}_id  FROM #{scope}_trait_values left join trait_values on trait_values.id = #{scope}_trait_values.last_value_id  where #{scope}_trait_values.trait_id = ?  and trait_values.value = ? limit 1", trait_id, value.to_s)
-      group_id_data =  group_id_result.first || {}
+      group_id_data = group_id_result.first || {}
       group_id =  group_id_data["#{scope}_id"]
       group_id
     end
-    
+
 
     def delete_score(profile_id)
       @connection.transaction do
@@ -71,7 +70,7 @@ module Query
       return nil if user_id.blank?
       user_tracking_id = user_id.first["tracking_id"]
       return user_tracking_id
-      
+
     end
 
     def update_group_users_owner(group_id, owner_name_value, owner_email_value='')
@@ -93,7 +92,7 @@ module Query
      end
     end
 
-    def add_custom_owner_traits 
+    def add_custom_owner_traits
       create_trait(scope: "group", name:'owner_sherlock')
       create_trait(scope: "group", name:'owner_email_sherlock')
       create_trait(scope: "user", name:'owner_sherlock')
@@ -155,11 +154,33 @@ module Query
     end
 
     def create_home_feed_entry(data)
-      puts data.inspect
       data = data.with_indifferent_access
-        @connection.query(%[
-          INSERT INTO home_feeds(timestamp, activation, engagement, subject_id, scope, value, naration, alert_id, type, meta  ) value (?, ?, ?, ?, ? ,?, ?, ?, ?, ?)
-        ], Time.now.to_i, data[:activation].to_s, data[:engagement].to_s, data[:subject_id], data[:scope], data[:value], data[:naration], data[:alert_id],  data[:type], data[:meta].to_json)
+      @connection.query(
+        %[
+          INSERT INTO home_feeds(
+            timestamp,
+            activation,
+            engagement,
+            subject_id,
+            scope,
+            value,
+            naration,
+            alert_id,
+            type,
+            meta
+          ) value (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ],
+        Time.now.to_i,
+        data[:activation].to_s,
+        data[:engagement].to_s,
+        data[:subject_id],
+        data[:scope],
+        data[:value],
+        data[:naration],
+        data[:alert_id],
+        data[:type],
+        data[:meta].to_json
+      )
     end
 
     def score_over_time_for_account(profile_id, group_id)

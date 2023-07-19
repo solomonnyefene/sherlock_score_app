@@ -102,7 +102,7 @@ class User < ApplicationRecord
   def self.owner_of_account(account_id)
     AccountsUser.find_by(accounts_users: { account_id: account_id, role: :owner })&.user
   end
-  
+
   def permissions(account)
     self.accounts_users.where(account: account).first&.user_permissions || []
   end
@@ -113,20 +113,20 @@ class User < ApplicationRecord
 
   def generate_score_permissions
     self.products.each do |product|
-          product.scores.each do |score| 
+          product.scores.each do |score|
             next if self.score_permissions.where(score: score).present?
             permission = self.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: score )
           end
-      
-    end  
+
+    end
   end
 
   def score_permissions_hash
     score_hash = Hash.new
     self.score_permissions.each do |score_permission|
-      score_hash[score_permission.score_id] =  score_permission
+      score_hash[score_permission.score_id] = score_permission
     end
-  return score_hash
+    score_hash
   end
 
   private
@@ -144,5 +144,5 @@ class User < ApplicationRecord
       quantity: account.users.where(invitation_token: nil).count,
     )
   end
-  
+
 end

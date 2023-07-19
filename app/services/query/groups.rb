@@ -116,8 +116,8 @@ module Query
         # profile if it has at least one non-blacklisted user that's part of the profile. If this
         # is false, groups outside the profile are included but have NULL scores
         profile_only: false,
-        set_owner_manually: false, 
-        apply_account_owner: false,        
+        set_owner_manually: false,
+        apply_account_owner: false,
         # Profile ID to use when fetching scores and other profile-scoped calculations (e.g. last_seen)
         profile_id: nil,
         # Whether to omit blacklisted users/groups
@@ -363,7 +363,7 @@ module Query
       if include?(:score_trend_intercept_30d)
         select << 'group_calculations.score_trend_intercept_30d'
       end
-      
+
       if include?(:raw_score_change_1d)
         select <<
           'IFNULL(group_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) AS raw_score_change_1d'
@@ -761,10 +761,10 @@ module Query
       @options[:trait_names]&.each do |trait|
         joins << trait_join(:group, trait, as: "group_trait_#{trait}")
       end
-    
+
 
       if include?(:frequency, :frequency_raw)
-        included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join 
+        included = @options[:no_profiling] ?  frequency_join_without_profile : frequency_join
         joins << included
       end
 
@@ -923,27 +923,25 @@ module Query
 
     private
 
-    def  data_mapping   
-     return  {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME", "percentage": "DECIMAL(16,6)"}
-    end 
-    
-    
+    def  data_mapping
+     {"float": "DECIMAL(16,3)", "integer": "SIGNED", "datetime": "DATETIME", "percentage": "DECIMAL(16,6)"}
+    end
+
+
     def converted_field(field)
       data_type = data_type(field)
      if data_type.present? && data_type != 'string' && data_mapping[data_type.to_sym].present?
-        return "CAST(#{field} AS #{data_mapping[data_type.to_sym]} )"
+        "CAST(#{field} AS #{data_mapping[data_type.to_sym]} )"
       else
-        return field
+        field
       end
     end
 
     def data_type(field)
       if @options[:data_types].present?
         field_id = field.to_s.split("_")&.last
-        row = @options[:data_types].find{|data| data["id"] == field_id.to_i && data["scope"]=="group" }
-        curr_type = row["data_type"] if row.present?
-        return curr_type
-      else
+        row = @options[:data_types].find{ |data| data["id"] == field_id.to_i && data["scope"]=="group" }
+        row&.dig("data_type")
       end
     end
 
@@ -1169,12 +1167,14 @@ module Query
     end
 
     def score_has_changed?
-      # - Checking for only users with changes in their scores. 
-      %[(
-        group_calculations.raw_score IS NOT NULL
-        
-        AND
-        IFNULL(group_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) >= 0.1)]
+      # - Checking for only users with changes in their scores.
+      %[
+        (
+          group_calculations.raw_score IS NOT NULL
+          AND
+          IFNULL(group_calculations.raw_score, 0.0) - IFNULL(calculations_1d_ago.raw_score, 0.0) >= 0.1
+        )
+      ]
     end
 
     def name_field
