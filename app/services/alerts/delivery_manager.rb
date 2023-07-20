@@ -50,7 +50,7 @@ module Alerts
                 VALUES (?,?,?,?,?,?,?,?,?)
               ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope == "account" ? "group" : alert.scope, worker.execution_status)
             end
-            home_feed.create({ subject_id: message[:subject_id], scope: alert.scope == "account" ? "group" : alert.scope , alert_id: alert.id, naration: "has triggered the action", type: "alert", meta: {subject_name: alert.name} })
+            home_feed.create({ subject_id: message[:subject_id], scope: alert.scope == "account" ? "group" : alert.scope , alert_id: alert.id, naration: "has triggered the action", type: "alert", meta: {subject_name: alert.name} }) if message[:subject_id].present?
             worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
           end.length  
           alert.touch(:delivered_at)
