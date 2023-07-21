@@ -139,7 +139,7 @@ module Connections
     #
     def enqueue_copper_workers(params)
       copper_sync = Providers::Copper::Helper.new(params)
-      copper_sync.partition_leads_from_users!
+      copper_sync.filter_entities_for_sync!
 
       collections = [
         copper_sync.leads,

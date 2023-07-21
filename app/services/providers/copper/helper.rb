@@ -36,9 +36,14 @@ module Providers
       def initialize(params)
         @seen       = Set.new
         @params     = params
-        @groups     = params['groups']
+        @groups     = []
         @leads      = []
         @persons    = []
+      end
+
+      def filter_entities_for_sync!
+        partition_leads_from_users!
+        filter_groups!
       end
 
       # This method has been further extended to partition users into
@@ -51,7 +56,8 @@ module Providers
       #
       def partition_leads_from_users!
         params['users'].each do |entity|
-          next if (email = entity['email']) && seen.include?(email)
+          next if entity.dig('traits', 'copper_id').blank? ||
+                    ((email = entity['email']).present? && seen.include?(email))
 
           case entity.dig('traits', 'copper_entity_type')
           when 'lead'
@@ -61,6 +67,14 @@ module Providers
           end
 
           seen.add email
+        end
+      end
+
+      def filter_groups!
+        params['groups'].each do |entity|
+          next if entity.dig('traits', 'copper_id').blank?
+
+          groups << entity
         end
       end
 

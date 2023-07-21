@@ -41,9 +41,9 @@ RSpec.describe Providers::Copper::Helper do
 
   let(:helper) { Providers::Copper::Helper.new(params) }
 
-  before { helper.partition_leads_from_users! }
+  before { helper.filter_entities_for_sync! }
 
-  describe '.partition_leads_from_users!' do
+  describe '.filter_entities_for_sync!' do
     it 'filters leads from persons' do
       expect(helper.leads).to   eq([lead])
       expect(helper.persons).to eq([user])
