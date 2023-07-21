@@ -15,30 +15,41 @@ const PageHeader = ({
   title,
   navbar,
 }) => {
+  const user = window.Score.user;
   const getLinks = () => {
+
+    let _links = [
+      {
+        label: 'Dashboard',
+        to: `/scores/${scoreId}/dashboard`,
+      },
+      {
+        label: 'Users',
+        to: `/scores/${scoreId}/users`,
+      },
+      {
+        label: 'Accounts',
+        to: `/scores/${scoreId}/accounts`,
+      },
+      {
+        label: 'Activation',
+        to: `/scores/${scoreId}/activation`,
+      },
+      {
+        label: 'Events',
+        to: `/scores/${scoreId}/events`,
+      },
+    ]
+    
+    if (user.features.home_feed) {
+      _links.unshift({
+        label:'Home',
+        to: `/scores/${scoreId}/home`
+      });
+    }
+
     return (
-      links || [
-        {
-          label: 'Dashboard',
-          to: `/scores/${scoreId}/dashboard`,
-        },
-        {
-          label: 'Users',
-          to: `/scores/${scoreId}/users`,
-        },
-        {
-          label: 'Accounts',
-          to: `/scores/${scoreId}/accounts`,
-        },
-        {
-          label: 'Activation',
-          to: `/scores/${scoreId}/activation`,
-        },
-        {
-          label: 'Events',
-          to: `/scores/${scoreId}/events`,
-        },
-      ]
+      links || _links
     );
   };
 
