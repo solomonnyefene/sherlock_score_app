@@ -30,6 +30,8 @@ class DatePickerContainer extends Component {
 
   render() {
     const { options, period, onChange, disabled } = this.props;
+    console.log('OPERIONS', options)
+    console.log('PERIOD', period)
 
     return (
       <DatePicker

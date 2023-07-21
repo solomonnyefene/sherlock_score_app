@@ -11,7 +11,6 @@ class Gatekeeper
     stories
     connections_service
     acl
-    home_feed
     intercom_tags
     segment_connections
   ].freeze

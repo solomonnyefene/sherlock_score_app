@@ -29,7 +29,7 @@ task update_group_names: [:environment] do
         
      results.each_with_index do |rr, ind|
         next if ind == 0
-        result = query.misc.find_group_id_by_trait(scope: 'group', trait: "tracking_id", value: rr[0])
+        result = query.misc.find_group_id_by_trait(scope: 'group', trait: "tracking id", value: rr[0].downcase)
         puts "THIS IS RESULT "
         puts result.inspect
         query.misc.update_trait_value(scope: "group", trait_name: "name", value: rr[1], id: result ) if result.present?
