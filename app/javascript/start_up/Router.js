@@ -27,8 +27,6 @@ import {
   ConnectDestination,
   Destinations,
 } from 'routes/destinations';
-
-import Home from 'features/home/containers/home';
 import EmailsDetails from '../components/email_details';
 import EmailModules from '../components/email_dynamic_modules';
 import EmailInsights from '../components/email_insights';
@@ -37,7 +35,6 @@ import EmailSignatures from '../components/email_signatures';
 import SherlockSettingsAccount from '../components/sherlock_settings_account';
 import SherlockSettingsDataTypes from '../components/sherlock_settings_data_types';
 import SherlockSettingsOwner from '../components/sherlock_settings_owner';
-
 import { UserContext } from '../lib/context';
 import FourOhFour from './FourOhFour';
 
@@ -217,13 +214,6 @@ class Router extends Component {
           render={(props) => <ActivationDetails {...props} {...routeProps} />}
         />
         <GatekeeperRoute
-          condition="home_feed"
-          exact
-          path="/scores/:id/home"
-          redirect="/dashboard"
-          render={(props) => <Home  product={product}  />}
-        />
-         <GatekeeperRoute
           condition="workflows"
           exact
           path="/actions"
