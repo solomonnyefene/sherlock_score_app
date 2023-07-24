@@ -36,6 +36,9 @@ module Connections
     #
     sidekiq_throttle({
       threshold: {
+        concurrency: {
+          limit: 5
+        },
         limit: ->(result) do
           Providers::Copper::JobThreshold.new(result['product_id']).current_limit
         end,

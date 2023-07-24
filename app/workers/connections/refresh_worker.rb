@@ -177,8 +177,9 @@ module Connections
       ]
 
       collections.each_with_index do |collection, index|
-        entity_type = index.zero? ? 'user' : 'group'
+        next if collection.blank?
 
+        entity_type = index.zero? ? 'user' : 'group'
         collection&.each_slice(num_records) do |entities|
           next if worker == CopperWorker && previously_enqueued_this_period(entities.first, entity_type)
           #
