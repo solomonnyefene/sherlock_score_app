@@ -123,8 +123,12 @@ module Query
       traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
       trait_value_id =  traite_value_id_result.first["id"].to_i + 1
       trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)",trait_value_id, value) if trait_result.present?
-      puts trait_result.inspect
+      check_result = @connection.query("select * from group_trait_values where group_id = ? and trait_id = ?", id,trait_result["id"])
+      if check_result.first && check_result.first["trait_id"].present? 
       trait_last_value_result = @connection.query("update #{scope}_trait_values set  last_value_id = ? ,  timestamp = ?  where  #{scope}_id = ? and  trait_id = ? ", trait_value_id, Time.now.to_i, id,trait_result["id"]) if trait_result.present?
+      else
+        trait_last_value_result = @connection.query("insert into #{scope}_trait_values( last_value_id, timestamp,  #{scope}_id, trait_id)   values(? ,?  ,? , ? )", trait_value_id, Time.now.to_i, id,trait_result["id"]) if trait_result.present?
+      end
       # account_owner_id = account_owner_result["id"] if account_owner_result.present?
     end
 
