@@ -77,6 +77,7 @@ module.exports = function(api) {
           async: false
         }
       ],
+      ["@babel/plugin-proposal-private-property-in-object", { "loose": true }],
       require('@babel/plugin-proposal-export-namespace-from').default
     ].filter(Boolean)
   };

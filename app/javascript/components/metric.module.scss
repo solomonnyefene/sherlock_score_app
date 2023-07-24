@@ -36,6 +36,6 @@ $metricFontSize: 38;
 
 .donutWrapper {
   & > div {
-    margin: ((($metricDonutSize - $metricFontSize) / 2) * -1px) auto;
+    margin: (calc(($metricDonutSize - $metricFontSize) / 2) * -1px) auto;
   }
 }

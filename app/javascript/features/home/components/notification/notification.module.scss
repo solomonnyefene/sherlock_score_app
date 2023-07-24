@@ -1,0 +1,41 @@
+.notification{
+    
+    position:relative;
+    width: 1079px;
+    border: 1px solid #DDDDDD;
+    height: 100px;
+    background: #FFFFFF;
+    padding: 30px 10px 30px 30px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    .emoji{
+        position: absolute;
+        right: 1068px;
+        margin-top: 10px;
+    }
+    .avatar, .description{
+        display: inline-block;
+        vertical-align: middle
+    }
+    .name{
+        color: #5A8FDB;
+        margin-right: 10px;
+        font-size: 16px;
+    }
+    .moment{
+        margin-bottom: 10px;
+        font-size: 13px;
+        opacity: 0.7;
+    }
+    .stats{
+        position: absolute;
+        top:25px;
+        right:20px; 
+        text-align: right;
+        vertical-align: middle;
+    }
+    .inline{
+        position: relative;
+        display: inline-block;
+    }
+}
