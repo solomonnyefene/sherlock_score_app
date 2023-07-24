@@ -31,7 +31,7 @@ module Connections
     UPDATES_PER_WORKER = {
       CopperWorker: 1,    # only refrenced if ENABLE_COPPER_BULK_API == false
       HubspotWorker: 100  # Hubspot's batch API accepts 100 records per update.
-    }.freeze
+    }.with_indifferent_access.freeze
 
     WORKER_USER_TRAITS = {
       hubspot: [
