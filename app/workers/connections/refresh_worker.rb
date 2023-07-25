@@ -105,7 +105,6 @@ module Connections
           #
           ch = ConnectionHistory.create!(connection: connection )
           params = enrich_params_for(connection, ch)
-
           if worker.in? HIGH_VOLUME_JOBS
             process_high_volume_jobs(params, worker)
             next
@@ -124,7 +123,7 @@ module Connections
       if worker == CopperWorker && ENABLE_COPPER_BULK_API
         enqueue_copper_workers(params)
       else
-        enqueue_high_volume_jobs(params, worker, UPDATES_PER_WORKER[worker])
+        enqueue_high_volume_jobs(params, worker, UPDATES_PER_WORKER[worker.name.demodulize])
       end
     end
 
@@ -165,11 +164,11 @@ module Connections
         end
       end
 
-      log("enqueue_copper_worker score_id=#{score_id} users_count=#{params['users']&.count} leads_count=#{params['leads']&.count} groups_count=#{params['groups']&.count}", :info)
+      log("enqueue_copper_worker score_id=#{score_id} users_count=#{params['users']&.count} leads_count=#{params['leads']&.count} groups_count=#{params['groups']&.count} ", :info)
     end
 
     def enqueue_high_volume_jobs(params, worker, num_records)
-      log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count}", :info)
+      log("enqueue_high_volume_jobs score_id=#{score_id} users_count=#{params['users']&.count} groups_count=#{params['groups']&.count} num_records=#{num_records} worker=#{worker}", :info)
 
       collections = [
         params['users'],

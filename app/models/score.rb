@@ -111,6 +111,11 @@ class Score < ApplicationRecord
     Faraday.post(ENV["SHERLOCK_NOTIFICATIONS_URL"], message)
   end
 
+  def self.notify_no_delays
+    message = { text: "*No Delayed Scores :tada:*\nAll Scores are Fully Caught up\nTime: #{Time.now}}" }.to_json
+    Faraday.post(ENV["SHERLOCK_NOTIFICATIONS_URL"], message)
+  end
+
   def admin_url
     return "#{ENV["APP_ROOT"]}/admin/scores/#{self.id}"
   end
