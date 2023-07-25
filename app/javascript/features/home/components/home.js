@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, {useState, useEffect, useRef } from 'react';
 import GlobalSearch from 'features/global_search/containers/index';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
@@ -10,6 +10,7 @@ import NotificationCard from './notification/index';
 import Filters from './filters/index';
 import Divider from './divider';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 const ACCOUNT = 'account';
@@ -45,8 +46,10 @@ const Home = ({name, scoreId, product, ...props}) => {
   })
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    isEmpty(data) && fetchData();
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isLoading]);
 
   const handleScroll = () => {
     if (window.innerHeight + document.documentElement.scrollTop !== document.documentElement.offsetHeight || isLoading) {
@@ -72,14 +75,10 @@ const Home = ({name, scoreId, product, ...props}) => {
     }
   };
   
-  useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isLoading]);
-
-
   const handleScopeChange = async (_scope) => {
     setScope(_scope);
+    setData([]);
+    setIsLoading(true)
     fetchData();
   };
 
@@ -130,12 +129,13 @@ const Home = ({name, scoreId, product, ...props}) => {
     <div className={styles.container}>
      {renderHeader()}
 
-     <div style={{minHeight: '500px', overflow:'hidden'}}>
+     <div   style={{minHeight: '500px', overflow:'hidden'}}>
      <InfiniteScroll
       dataLength={data.length}
-      next={fetchData}
+      next={()=>fetchData()}
       hasMore={true}
       loader={<p>Loading...</p>}
+      // scrollableTarget="scrollableDiv"
       endMessage={<p>No more data to load.</p>}
     >
           <div className={styles.notificationsContainer}>
