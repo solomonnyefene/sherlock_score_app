@@ -33,17 +33,7 @@ const Home = ({name, scoreId, product, ...props}) => {
   //   return moment(item.timestamp).isSame(moment())
   // })
 
-  const _temporal_data  =  data.map((d) => {
-    if(d.naration.endsWith("increased by")){
-      d.alert_type = "score_change_increase"
-    }
-    if(d.naration.endsWith("decresed by")){
-      d.alert_type = "score_change_decrease"
-    }else{
-      d.alert_type = 'action'
-    }
-    return d;
-  })
+
 
   useEffect(() => {
     isEmpty(data) && fetchData();
@@ -70,9 +60,10 @@ const Home = ({name, scoreId, product, ...props}) => {
       setPage(prevPage => prevPage + 1);
     } catch (error) {
       setError(error);
-    } finally {
-      setIsLoading(false);
     }
+    //  finally {
+    //   setIsLoading(false);
+    // }
   };
   
   const handleScopeChange = async (_scope) => {
@@ -117,6 +108,7 @@ const Home = ({name, scoreId, product, ...props}) => {
       </div>
     );
   };
+  console.log('DATA', data)
 
   return(
     <>
@@ -143,28 +135,26 @@ const Home = ({name, scoreId, product, ...props}) => {
             <Divider label="Today" />
 
             <div className='mt-10'>
-              {
-                _temporal_data .map((item) => {
-                  return <>
-                    <NotificationCard
-                    data={item} 
-                    key={item.time_stamp}/>
-                  </>
+            {
+                data.map((item, i) => {
+                  return <NotificationCard
+                     data={item} 
+                  key={`key-${i}`}
+                />
                 })
               }
-              </div>
+            </div>
           </div>
 
           <div className={styles.section}>
             <Divider label="Yesterday" />
             <div className='mt-10'>
               {
-                _temporal_data .map((item) => {
-                  return <>
-                  <NotificationCard
-                    data={item} 
-                    key={item.time_stamp}/>
-                  </>
+                data.map((item, i) => {
+                  return <NotificationCard
+                     data={item} 
+                     key={`key-${i}`}
+                />
                 })
               }
             </div>
@@ -181,10 +171,9 @@ const Home = ({name, scoreId, product, ...props}) => {
     </div>
      {error && <p>Error: {error.message}</p>}
     </div>
-    
   </>
   )
 }
 
-export default Home;
+export default React.memo(Home);
 
