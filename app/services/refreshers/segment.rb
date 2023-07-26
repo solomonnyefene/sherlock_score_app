@@ -7,12 +7,25 @@
 #
 module Refreshers
   class Segment
+
+    HOME_FEED_MESSAGES = {
+       "Red Hot 🔥": "'s score has increased by",
+        "Ice Cold ❄️": "'s score has decreased by", 
+       "✨ New accounts": "has been added to",
+       "Activated accounts": "has become fully activated",
+       "Activated users": "has become fully activated",
+       "❄️ Ice cold accounts": "s score has decreased by",
+       "🔥 Red hot accounts": "s score has increased by",
+        "🚨 Recently inactive": "has been marked as inactive", 
+        "✨ New users": "has been added to",
+        "🔥 Red hot": "'s score has increased by", 
+        "❄️ Ice cold": "'s score has decreased by",
+    }.with_indifferent_access
     def initialize(segment, connection)
       @segment = segment
       @connection = connection
       @filter_tree = segment.filter_tree
       @subject = segment.scope == 'account' ? 'group' : 'user'
-
       @segment_id = @segment.id
       @profile_id = @segment.score_id
     end
@@ -22,7 +35,7 @@ module Refreshers
 
       delete_current_subjects
       refresh_current_subjects
-
+      populate_home_feed
       @segment.update(refreshed_at: Time.now)
     end
 
@@ -34,6 +47,24 @@ module Refreshers
         WHERE profile_id = ?
         AND segment_id = ?
       ], @profile_id, @segment_id)
+    end
+
+    def populate_home_feed
+      return unless HOME_FEED_MESSAGES.keys.include?(@segment.name) 
+      @segment.product.query do |query|
+      home_feed = HomeFeed.new(query: query)
+      subjects = @connection.query(%[
+        select * from segment_current_#{@subject}s
+        where 
+        segment_id = ? and  profile_id = ?
+      ], @segment.id,  @profile_id,)
+      puts "THESE ARE SUBJECTS #{subjects}"
+      subjects.each do |subj|
+        puts subj.inspect
+        home_feed.create({ subject_id: subj["#{@subject}_id"], scope: @segment.scope == "account" ? "group" : @segment.scope , alert_id: @segment.id, naration: HOME_FEED_MESSAGES[@segment.name], type: "segment", meta: {subject_name: @segment.name} }) if subj["#{@subject}_id"].present?
+      end
+      
+      end
     end
 
     def refresh_current_subjects
