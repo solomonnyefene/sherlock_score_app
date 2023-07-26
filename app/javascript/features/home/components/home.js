@@ -9,12 +9,12 @@ import GroupButton from 'components/group_button';
 import NotificationCard from './notification/index';
 import Filters from './filters/index';
 import Divider from './divider';
-import moment from 'moment';
-import { isEmpty } from 'lodash';
+import api from 'api'
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 const ACCOUNT = 'account';
 const USER = 'user';
+const PAGE_SIZE = 20
 
 const Home = ({name, scoreId, product, ...props}) => {
   const[scope, setScope] = React.useState(ACCOUNT);
@@ -24,6 +24,8 @@ const Home = ({name, scoreId, product, ...props}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
+  const [skip, setSkip] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
 
   // const todaysFeed = _data.filter((item) => {
   //   return moment(item.timestamp).isSame(moment())
@@ -34,38 +36,26 @@ const Home = ({name, scoreId, product, ...props}) => {
   // })
 
 
-
   useEffect(() => {
-    isEmpty(data) && fetchData();
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    fetchData();
   }, [isLoading]);
 
-  const handleScroll = () => {
-    if (window.innerHeight + document.documentElement.scrollTop !== document.documentElement.offsetHeight || isLoading) {
-      return;
-    }
-    fetchData();
-  };
-
   const fetchData = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch(`/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}`);
-      const _data = await response.json();
-  
-      setData(prevData => [...prevData, ..._data]);
-      setPage(prevPage => prevPage + 1);
-    } catch (error) {
-      setError(error);
+    setIsLoading(true)
+    const response = await api.get(
+      `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&offset=${skip}`
+    );
+    if (response.length > 0) {
+      setData(data.concat(response));
+      setSkip(skip +  PAGE_SIZE);
+      setPage(page + 1)
+      setIsLoading(false)
+    } else {
+      setHasMore(false);
+      setIsLoading(false)
     }
-    //  finally {
-    //   setIsLoading(false);
-    // }
   };
-  
+
   const handleScopeChange = async (_scope) => {
     setScope(_scope);
     setData([]);
@@ -108,7 +98,6 @@ const Home = ({name, scoreId, product, ...props}) => {
       </div>
     );
   };
-  console.log('DATA', data)
 
   return(
     <>
@@ -121,40 +110,43 @@ const Home = ({name, scoreId, product, ...props}) => {
     <div className={styles.container}>
      {renderHeader()}
 
-     <div   style={{minHeight: '500px', overflow:'hidden'}}>
+     <div style={{minHeight: '500px', overflow:'hidden'}}>
      <InfiniteScroll
       dataLength={data.length}
       next={()=>fetchData()}
-      hasMore={true}
       loader={<p>Loading...</p>}
+      hasMore={hasMore}
       // scrollableTarget="scrollableDiv"
       endMessage={<p>No more data to load.</p>}
     >
           <div className={styles.notificationsContainer}>
           <div className={styles.section}>
-            <Divider label="Today" />
+            <Divider label={isLoading? 'Loading ...'? 'Today'} />
 
             <div className='mt-10'>
-            {
-                data.map((item, i) => {
-                  return <NotificationCard
-                     data={item} 
-                  key={`key-${i}`}
-                />
+              {
+                data.map((item) => {
+                  return <>
+                    <NotificationCard
+                    data={item} 
+                    key={item.time_stamp}/>
+                  </>
                 })
               }
+              {isLoading && 'Loading ---'}
             </div>
           </div>
 
           <div className={styles.section}>
-            <Divider label="Yesterday" />
+          <Divider label={isLoading? 'Loading ...'? 'Yesterday'} />
             <div className='mt-10'>
               {
-                data.map((item, i) => {
-                  return <NotificationCard
-                     data={item} 
-                     key={`key-${i}`}
-                />
+                data.map((item) => {
+                  return <>
+                  <NotificationCard
+                    data={item} 
+                    key={item.time_stamp}/>
+                  </>
                 })
               }
             </div>
@@ -175,5 +167,5 @@ const Home = ({name, scoreId, product, ...props}) => {
   )
 }
 
-export default React.memo(Home);
+export default Home;
 
