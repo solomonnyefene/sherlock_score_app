@@ -7,5 +7,6 @@ class HomeFeed
 
     def create(payload)
         query.misc.create_home_feed_entry(payload)
+        ActionCable.server.broadcast 'home_feed_channel', message: payload
     end
 end

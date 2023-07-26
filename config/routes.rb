@@ -68,6 +68,8 @@ Rails.application.routes.draw do
     resource :usage, only: :show, defaults: { format: :json }
   end
 
+  mount ActionCable.server => '/cable'
+
   namespace :app, defaults: { format: :json } do
     mount Flipper::Api.app(FLIPPER) => "/gatekeeper" if ENV['RAILS_ASSETS_PRECOMPILE'] != "true"
     resources :insights
