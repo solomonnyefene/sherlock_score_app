@@ -30,10 +30,23 @@ module Query
         where << "subject_id = ?  and scope = ?"
       end
       if @options[:subject_id].blank? && @options[:scope]
-
         @args << @options[:scope]
         where << "scope = ?"
       end
+
+      def limit
+        @options[:offset] || 20
+      end
+
+      def offset
+      @options[:offset] || 0
+      end
+
+
+      def order
+        ["timestamp desc"]
+      end
+
 
       if @options[:alert_id]
         where << "alert_id #{is_in(@options[:alert_id])}"
