@@ -51,6 +51,7 @@ class TasksController < ApplicationController
       "failed-alerts" => ScoreProfileRefreshFailureAlertWorker,
       "delete-expired-databases" => ProductDatabaseDeletionWorker,
       "update-group-first-users" => UpdateFirstSignedUpUserWorker,
+      "delete-stale-feeds" => AllStaleHomeFeedDeletionWorker,
     }
   end
 

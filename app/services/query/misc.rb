@@ -156,7 +156,25 @@ module Query
         ORDER BY 1
       ), profile_id, user_id).to_a
     end
-
+    def delete_stale_home_feeds
+      
+      @connection.query(
+        %[
+          DELETE FROM home_feeds
+          WHERE timestamp  < ?
+             OR timestamp NOT IN (
+                SELECT timestamp
+                FROM (
+                   SELECT timestamp
+                   FROM home_feeds
+                   ORDER BY timestamp DESC
+                   LIMIT 200
+                ) AS subquery
+             );
+        ], (Time.now - 2.weeks).to_i,
+        
+      )
+    end
     def create_home_feed_entry(data)
       data = data.with_indifferent_access
       @connection.query(
