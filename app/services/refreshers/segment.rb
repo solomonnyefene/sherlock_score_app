@@ -51,8 +51,8 @@ module Refreshers
 
     def populate_home_feed
       return unless HOME_FEED_MESSAGES.keys.include?(@segment.name) 
-      @segment.product.query do |query|
-      home_feed = HomeFeed.new(query: query)
+      
+      home_feed = HomeFeed.new(product_id:  @segment.product_id)
       subjects = @connection.query(%[
         select * from segment_current_#{@subject}s
         where 
@@ -62,8 +62,6 @@ module Refreshers
       subjects.each do |subj|
         puts subj.inspect
         home_feed.create({ subject_id: subj["#{@subject}_id"], scope: @segment.scope == "account" ? "group" : @segment.scope , alert_id: @segment.id, naration: HOME_FEED_MESSAGES[@segment.name], type: "segment", meta: {subject_name: @segment.name} }) if subj["#{@subject}_id"].present?
-      end
-      
       end
     end
 

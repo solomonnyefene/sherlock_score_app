@@ -1,13 +1,15 @@
 class HomeFeed
-    attr_accessor :query
+    attr_accessor :product_id, :query
     def initialize(params)
-        self.query = params[:query]
+        self.product_id = params[:product_id]
+        Product.find(product_id).query do |query|
+            self.query = query 
+        end
         raise "blank_query" unless query.present?
     end
 
     def create(payload)
-        query.misc.create_home_feed_entry(payload)
-        ActionCable.server.broadcast 'home_feed_channel', message: payload
+        HomeFeedWorker.perform_async(self.product_id, payload)
     end
 
     def delete_stale_feed

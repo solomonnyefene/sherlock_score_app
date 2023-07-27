@@ -40,8 +40,8 @@ module Alerts
       Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
-      alert.product.query do |query|
-        home_feed = HomeFeed.new(query: query)
+      
+        home_feed = HomeFeed.new(product_id: alert.product_id)
         puts "THESE ARE MESSAGES #{messages.inspect}"
         delivered_count = messages.each do |message|
             if message[:subject_id].present?
@@ -55,7 +55,7 @@ module Alerts
           end.length  
           alert.touch(:delivered_at)
           delivered_count
-      end
+      
     end
 
     attr_accessor :alert, :connection, :formatter, :ids, :worker, :refreshed_at
