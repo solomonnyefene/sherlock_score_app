@@ -103,8 +103,8 @@ module Providers
           id: tag_id.to_s,
           intercom_scope =>  [json_body]
         })
-        Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s)
-        if result&.body&.ok
+        Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "#{result.inspect} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:result.to_s) 
+        if result.status == 200 
           return true
         else
           result&.body.to_s
