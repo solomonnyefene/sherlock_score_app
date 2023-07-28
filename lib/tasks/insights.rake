@@ -10,8 +10,7 @@ namespace :insights do
 
     Query::Debugger.disable do
       data_provider.debug
-
-      puts insights_generator.generate
+      insights_generator.generate
     end
   end
 end

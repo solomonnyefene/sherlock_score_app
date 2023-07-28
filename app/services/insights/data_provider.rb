@@ -57,7 +57,6 @@ module Insights
       protected
 
       def debug_block(name, &_block)
-        puts "#{name}:"
         pp yield
         puts
       end

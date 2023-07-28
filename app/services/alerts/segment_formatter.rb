@@ -9,7 +9,6 @@ module Alerts
         end
 
         def format_messages(subjects)
-            puts subjects.inspect
             subjects.map  { |subject| {
                 subject_id: subject[:id],
                 url: endpoint, 

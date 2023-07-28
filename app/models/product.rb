@@ -135,7 +135,7 @@ class Product < ApplicationRecord
     return unless ['trial_expired', 'cancelled'].include? self.subscription.current_status.to_s
     database = self.reporting_database
     return if database.nil?
-    puts ReportingDatabaseFactory.drop(database)
+    ReportingDatabaseFactory.drop(database)
     self.scores.delete_all
     self.alerts.each do |al|
       al.target.delete

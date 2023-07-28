@@ -658,7 +658,6 @@ module Query
      def data_type(field)
        if @options[:data_types].present?
          field_id = field.to_s.split("_")&.last
-         puts "THIS IS FIELD_ID #{field_id}"
          row = @options[:data_types].find{|data| data["id"] == field_id.to_i && data["scope"]=="user" }
          curr_type = row["data_type"] if row.present?
          return curr_type
@@ -881,8 +880,6 @@ module Query
     def owner_name
       # @options[:set_owner_manually] ? "COALESCE(groups.owner_id, 'Manual Owner') AS owner_id" :  "COALESCE(owner_name_trait.value, 'No Owner') AS owner_name"
       # @options[:set_owner_manually] ?  "COALESCE(#{@options[:apply_account_owner] ? "groups" : "users"}.owner_id, 'Manual Owner') AS owner_id" : "COALESCE(owner_name_trait.value, account_owner_name.value, 'No Owner') AS owner_name"
-      puts "THIS IS IT OPTIONS BEFORE>>> #{@options.inspect}"
-      puts "THIS IS IT>>> #{@options[:apply_account_owner] == true }"
       "COALESCE(#{@options[:apply_account_owner] == true  ? 'owner_name_trait.value' :  'account_owner_name.value'}, 'No Owner') AS owner_name"
     end
 
@@ -1194,8 +1191,6 @@ module Query
     end
 
     def completed_steps
-      puts "DATA"
-      puts activation_steps_sql.inspect
       "(#{activation_steps_sql.map { |step| "CAST(#{step} AS UNSIGNED)" }.join(' + ')})"
     end
 

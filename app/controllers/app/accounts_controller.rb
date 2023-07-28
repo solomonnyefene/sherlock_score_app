@@ -71,9 +71,6 @@ module App
             }
           ).first&.symbolize_keys
         end
-        puts "THIS IS ACCOUNT"
-        puts @account.inspect 
-
         @activation_steps =
           @account.to_a
                   .select { |k, _| k.to_s.starts_with?('activation_step_') }

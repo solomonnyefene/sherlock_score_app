@@ -81,7 +81,6 @@ module Query
     end
 
     def joins
-      puts "THIS IS SCOPE #{scope}"
       joins = []
       joins <<  %(
         LEFT JOIN #{@options[:scope]}s  ON insights.subject_id = #{@options[:scope]}s.id

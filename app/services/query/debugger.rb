@@ -45,8 +45,6 @@ module Query
       summary = @failed ? 'FAILED' : "#{elapsed.round(3)}s"
 
       pretty_summary = summary.rjust(6).colorize(color: color, background: background)
-
-      puts "[#{pretty_summary}] #{pretty_sql.yellow}"
     end
 
     private
@@ -98,7 +96,6 @@ module Query
     end
 
     def escape(arg)
-      puts arg.inspect 
       if arg.is_a?(Integer) || arg.is_a?(Float) || arg =~ /^[0-9]+(\.[0-9]+)?$/
         arg.to_s
       elsif arg.nil?

@@ -40,9 +40,7 @@ module Alerts
       Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
-      
         home_feed = HomeFeed.new(product_id: alert.product_id)
-        puts "THESE ARE MESSAGES #{messages.inspect}"
         delivered_count = messages.each do |message|
             if message[:subject_id].present?
               connection.query(%[
@@ -64,7 +62,6 @@ module Alerts
     
 
     def messages
-      puts "Subjects #{subjects.inspect}"
       @messages ||= formatter.format_messages(subjects).compact
     end
 

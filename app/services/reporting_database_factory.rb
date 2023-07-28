@@ -27,7 +27,7 @@ module ReportingDatabaseFactory
       connection.query("DROP DATABASE #{database}")
     end
   rescue Mysql2::Error => e
-    puts e.inspect 
+    
   end
   end
 

@@ -35,7 +35,6 @@ module App
       current_product.query do |query|
         keys.each do |scope|
           traits[scope].each_with_index do |trait, index|
-            puts original_traits[scope][index]["data_type"] == trait["data_type"]
             next if original_traits[scope][index]["data_type"] == trait["data_type"]
             query.misc.update_attribute(trait["id"], trait["data_type"], trait[:scope])
           end

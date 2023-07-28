@@ -29,8 +29,6 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   end
 
   on_failure { |env|
-  puts "THIS IS ERROR"
-  # puts env.inspect
   OauthController.action(:error).call(env) }
 
   provider OmniAuth::Strategies::Appcues

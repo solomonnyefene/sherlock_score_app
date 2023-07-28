@@ -58,9 +58,7 @@ module Refreshers
         where 
         segment_id = ? and  profile_id = ?
       ], @segment.id,  @profile_id,)
-      puts "THESE ARE SUBJECTS #{subjects}"
       subjects.each do |subj|
-        puts subj.inspect
         home_feed.create({ subject_id: subj["#{@subject}_id"], scope: @segment.scope == "account" ? "group" : @segment.scope , channel_id: @segment.id,channel_type: "segment",channel_name: @segment.name,  naration: HOME_FEED_MESSAGES[@segment.name], type: "segment" }) if subj["#{@subject}_id"].present?
       end
     end

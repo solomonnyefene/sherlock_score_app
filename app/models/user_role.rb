@@ -21,11 +21,8 @@ class UserRole < ApplicationRecord
         file = File.read("./files/role_permission.json")
         data_hash = JSON.parse(file)
         approved_permissions =  data_hash[self.name]
-        puts "THIS IS APPROVED PERMISSIONS #{approved_permissions}"
         UserPermission.all.pluck(:subject_class).uniq.each do |subject_class|
-            puts "THIS IS IT #{approved_permissions[subject_class]}"
             approved_permissions[subject_class]&.each do |action|
-                puts "THIS IS ACTION #{subject_class} #{action}"
                 permission = UserPermission.where(subject_class: subject_class, action: action).first
                 if permission.present? && !self.user_permissions.exists?(permission.id)
                 self.user_permissions <<  permission

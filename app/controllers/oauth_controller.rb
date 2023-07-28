@@ -1,6 +1,5 @@
 class OauthController < AuthenticatedController
   def authorize
-    puts "AUTHING>>>> #{request.env['omniauth.auth'].inspect}"
     auth = request.env['omniauth.auth']
     Rails.logger.info("OauthController extra=#{auth&.extra} params=#{params} current_user=#{current_user&.id}")
 

@@ -5,8 +5,6 @@ class Ability
     return false unless user
     # account = Activation.first&.account || Alert.account || Connection.account || ConnectionAuthorization.account || EmailSignature.account || Product.account || Score.account || Segment.account
     account = user.accounts.first
-    puts "THIS IS USER #{user.inspect}"
-    puts "THIS IS Account #{account.inspect}"
     user.permissions(account).each do |permission|
       can permission.action.to_sym, permission.subject_class.constantize
     end

@@ -6,7 +6,6 @@ module FilterTree
     validates :scope, inclusion: { in: %w(user account), message: 'must be "user" or "account"' }
 
     def initialize(**attrs)
-      puts "INITINGG>>>>"
       convert_kwargs_to_camel_case!(attrs)
       super(attrs)
 
@@ -20,7 +19,6 @@ module FilterTree
     end
 
     def build_query
-      puts "FROM GROUP TRAIT"
       query = ::Query::Traits.new(
         scope: :group,
         name: trait,

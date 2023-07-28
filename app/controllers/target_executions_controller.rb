@@ -4,7 +4,6 @@ class TargetExecutionsController < AuthenticatedController
   # TODO Pagination and ordering
   def index
     ids = all_alerts.map { |a| a.id }
-    puts ids
     per_page = 20
     @offset = 0
 
