@@ -38,3 +38,5 @@ build
 .out
 node_modules
 .byebug_history
+/config/master.key
+/config/credentials.yml.enc

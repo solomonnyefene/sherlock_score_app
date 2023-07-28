@@ -8,7 +8,6 @@ class App::HomeFeedController < KmAuthenticatedController
     end
 
     def filters
-        HomeFeed.new(product_id: @product.filters
-
+        HomeFeed.new(product_id: @product.filters)
     end
 end
