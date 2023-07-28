@@ -61,7 +61,7 @@ module Refreshers
       puts "THESE ARE SUBJECTS #{subjects}"
       subjects.each do |subj|
         puts subj.inspect
-        home_feed.create({ subject_id: subj["#{@subject}_id"], scope: @segment.scope == "account" ? "group" : @segment.scope , alert_id: @segment.id, naration: HOME_FEED_MESSAGES[@segment.name], type: "segment", meta: {subject_name: @segment.name} }) if subj["#{@subject}_id"].present?
+        home_feed.create({ subject_id: subj["#{@subject}_id"], scope: @segment.scope == "account" ? "group" : @segment.scope , channel_id: @segment.id,channel_type: "segment",channel_name: @segment.name,  naration: HOME_FEED_MESSAGES[@segment.name], type: "segment" }) if subj["#{@subject}_id"].present?
       end
     end
 

@@ -104,7 +104,11 @@ Rails.application.routes.draw do
     resources :target_executions, controller: "/target_executions", only: %i[index update]
 
     resources :products, only: :update do
-      resources :home_feed, only: :index
+      resources :home_feed, only: :index do 
+        collection do
+          get :filters
+        end
+      end
       resource :event_list, only: :show
       resources :traits, only: :index
       get "/slack/channels", to: "slack#channels"

@@ -5,6 +5,6 @@ class HomeFeedWorker
         prod.query do |query|
             query.misc.create_home_feed_entry(payload)
         end
-        ActionCable.server.broadcast 'home_feed_channel', message: payload
+        ActionCable.server.broadcast "home_feed_channel_#{product_id}", message: payload
     end
 end

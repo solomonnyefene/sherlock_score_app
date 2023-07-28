@@ -1,11 +1,18 @@
 class HomeFeed
-    attr_accessor :product_id, :query
+    attr_accessor :product_id
     def initialize(params)
         self.product_id = params[:product_id]
-        Product.find(product_id).query do |query|
-            self.query = query 
-        end
-        raise "blank_query" unless query.present?
+    end
+
+    def query
+        @query ||=  Product.find(product_id).query do |query|
+            @query = query 
+        end 
+        return @query
+    end
+
+    def filters
+        query.misc.home_feed_filters
     end
 
     def create(payload)

@@ -86,13 +86,21 @@ CREATE TABLE `home_feeds` (
   engagement VARCHAR(250) NOT NULL,
   subject_id int(11) NOT NULL,
   subject_name VARCHAR(250) DEFAULT NULL,
-  alert_id int(11) DEFAULT NULL,
+  channel_name VARCHAR(250) DEFAULT NULL,
+  channel_id int(11) DEFAULT NULL,
+  channel_type VARCHAR(250) DEFAULT NULL,
   scope enum('user', 'group') NOT NULL,
   value VARCHAR(250) DEFAULT NULL,
   naration VARCHAR(250) DEFAULT NULL,
   type VARCHAR(250) DEFAULT NULL,
   meta JSON,
-  PRIMARY KEY (subject_id, scope, timestamp)
+  PRIMARY KEY (
+    subject_id,
+    scope,
+    channel_name,
+    channel_id,
+    timestamp
+  )
 );
 
 CREATE TABLE `user_event_counts_by_month` (

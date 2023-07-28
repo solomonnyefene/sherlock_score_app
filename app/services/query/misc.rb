@@ -156,6 +156,11 @@ module Query
         ORDER BY 1
       ), profile_id, user_id).to_a
     end
+
+
+    def home_feed_filters
+      
+    end
     def delete_stale_home_feeds
       
       @connection.query(
@@ -184,10 +189,13 @@ module Query
             activation,
             engagement,
             subject_id,
+            subject_name,
             scope,
             value,
             naration,
-            alert_id,
+            channel_id,
+            channel_name,
+            channel_type,
             type,
             meta
           ) value (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
