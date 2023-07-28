@@ -73,7 +73,10 @@ const NotificationCard = ({data}) => {
          </div>
          <div className={styles.description}>
 
-            <div className={styles.moment}>{moment(_data.timestamp).format('lll')}</div>
+            <div className={styles.moment}>
+              {moment(_data.timestamp).format('MMM DD')} at &nbsp;
+              {moment(_data.timestamp).format('hh:mm A')}
+            </div>
            
             <div>
               <span className={styles.name}>{_data.subject}</span>

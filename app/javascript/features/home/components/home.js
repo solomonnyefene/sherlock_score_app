@@ -2,7 +2,6 @@ import React, {useState, useEffect, useRef } from 'react';
 import GlobalSearch from 'features/global_search/containers/index';
 import PageHeader from 'components/page_header';
 import PageTitle from 'components/page_title';
-import styles from 'features/home/components/home.module.scss';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 import Subheading from 'components/subheading';
 import GroupButton from 'components/group_button';
@@ -10,6 +9,7 @@ import NotificationCard from './notification/index';
 import Filters from './filters/index';
 import Divider from './divider';
 import api from 'api'
+import styles from './home.module.scss'
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { isEmpty } from 'lodash';
 
@@ -36,9 +36,10 @@ const Home = ({name, scoreId, product, ...props}) => {
   //   return moment(item.timestamp).isSame(moment())
   // })
 
-
   useEffect(() => {
-    fetchData();
+    if(isEmpty(data)){
+      fetchData();
+    }
   }, []);
 
   const fetchData = async () => {
@@ -110,56 +111,37 @@ const Home = ({name, scoreId, product, ...props}) => {
     />
     <div className={styles.container}>
      {renderHeader()}
-
-     <div style={{minHeight: '500px', overflow:'hidden'}}>
-     <InfiniteScroll
-      dataLength={data.length}
-      next={()=>fetchData()}
-      loader={<p>Loading...</p>}
-      hasMore={hasMore}
-      // scrollableTarget="scrollableDiv"
-      endMessage={<p>No more data to load.</p>}
-    >
-          <div className={styles.notificationsContainer}>
-          <div className={styles.section}>
-            <Divider label={isLoading && isEmpty(data)? 'Loading ...': 'Today'} />
-            <div className='mt-10'>
-              {
-                data.map((item) => {
-                  return <>
-                    <NotificationCard
-                    data={item} 
-                    key={item.time_stamp}/>
-                  </>
-                })
-              }
+     <>
+      <div style={{display:'flex'}}>
+        <div style={notificationsStyle}>
+            <InfiniteScroll
+              dataLength={data.length}
+              next={()=>fetchData()}
+              hasMore={true}
+              loader={<p style={loadingStyle}>Loading...</p>}
+              endMessage={<p style={loadingStyle}>No more data to show</p>} >
+            {
+              data.map((item) => {
+                return <>
+                <NotificationCard
+                  data={item} 
+                  key={item.time_stamp}/>
+                </>
+              })
+            }
+            </InfiniteScroll>
+        </div>
+        <div style={filtersStyle}>
+            <div className={styles.filtersContainer}>
+              <Filters 
+                scope={scope}
+                active={filter}
+                setFilter={(value)=>handleFilter(value)}
+              />
             </div>
-          </div>
-
-          <div className={styles.section}>
-          <Divider label={isLoading && isEmpty(data)? 'Loading ...':'Yesterday'} />
-            <div className='mt-10'>
-              {
-                data.map((item) => {
-                  return <>
-                  <NotificationCard
-                    data={item} 
-                    key={item.time_stamp}/>
-                  </>
-                })
-              }
-            </div>
-          </div>
-          </div>
-          <div className={styles.filtersContainer}>
-            <Filters 
-              scope={scope}
-              active={filter}
-              setFilter={(value)=>handleFilter(value)}
-            />
-          </div>
-      </InfiniteScroll>
-    </div>
+        </div>
+      </div>
+    </>
      {error && <p>Error: {error.message}</p>}
     </div>
   </>
@@ -167,4 +149,23 @@ const Home = ({name, scoreId, product, ...props}) => {
 }
 
 export default React.memo(Home);
+
+const notificationsStyle = {
+  height:'inherit',
+  width:'1086px',
+  overflow:'hidden',
+}
+const filtersStyle = {
+  width:'200px'
+}
+const filters = {
+  position:'relative',
+  top:'0px'
+}
+const loadingStyle = {
+  padding:'20px',
+  background:'#fff',
+  textAlign:'center',
+  fontWeight:'600'
+}
 
