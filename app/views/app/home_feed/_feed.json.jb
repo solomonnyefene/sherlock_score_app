@@ -4,8 +4,12 @@
     activation: feed['activation'],
     engagement: feed['engagement'],
     subject_id: feed['subject_id'],
+    subject_name: feed['subject_name'],
+    channel_id: feed['channel_id'],
+    channel_name: feed['channel_name'],
+    channel_type: feed['channel_type'],
     value: feed['value'],
-    alert_type: feed['alert_type'],
     naration: feed['naration'],
+    scope: feed['scope'],
     meta: feed['meta']
 }

@@ -198,16 +198,19 @@ module Query
             channel_type,
             type,
             meta
-          ) value (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) value (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)
         ],
         Time.now.to_i,
         data[:activation].to_s,
         data[:engagement].to_s,
         data[:subject_id],
+        data[:subject_name],
         data[:scope],
         data[:value],
         data[:naration],
-        data[:alert_id],
+        data[:channel_id],
+        data[:channel_name],
+        data[:channel_type],
         data[:type],
         data[:meta].to_json
       )
