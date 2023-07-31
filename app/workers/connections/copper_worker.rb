@@ -36,7 +36,7 @@ module Connections
     #
     sidekiq_throttle({
       concurrency: {
-        limit: 8
+        limit: 10
       },
       threshold: {
         limit: ->(result) do
