@@ -70,6 +70,7 @@ module Providers
 
 
     def tag_entity(entity, tag_id, scope)
+      entity = entity.with_indifferent_access
       intercom_scope = scope == "user" ? "users" : "companies"
       Logging::ApiLogger.log(channel: 'IntercomWorker', direction: 'up', payload: "TAGGING #{entity} - #{tag_id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"N/A")
       if tag_id.is_a?(Array)
