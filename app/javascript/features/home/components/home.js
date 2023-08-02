@@ -10,6 +10,7 @@ import Filters from './filters/index';
 import Divider from './divider';
 import api from 'api'
 import styles from './home.module.scss'
+import Notice from 'components/core/notice';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { isEmpty } from 'lodash';
 
@@ -43,19 +44,28 @@ const Home = ({name, scoreId, product, ...props}) => {
   }, []);
 
   const fetchData = async () => {
-    setIsLoading(true)
-    const response = await api.get(
-      `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&offset=${skip}`
-    );
-    if (response.length > 0) {
-      setData(data.concat(response));
-      setSkip(skip +  PAGE_SIZE);
-      setPage(page + 1)
+    try {
+      setIsLoading(true)
+      const response = await api.get(
+        `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&offset=${skip}`
+      );
+      if (response.length > 0) {
+        setData(data.concat(response));
+        setSkip(skip +  PAGE_SIZE);
+        setPage(page + 1)
+        setIsLoading(false)
+      } else {
+        setHasMore(false);
+        setIsLoading(false)
+      }
+    } catch (error) {
       setIsLoading(false)
-    } else {
-      setHasMore(false);
-      setIsLoading(false)
+      setError(error)
     }
+
+
+
+   
   };
 
   const handleScopeChange = async (_scope) => {
@@ -109,40 +119,59 @@ const Home = ({name, scoreId, product, ...props}) => {
       showNavigation
       title={<PageTitle value={`${name} profile`} />}
     />
+
     <div className={styles.container}>
      {renderHeader()}
-     <>
-      <div style={{display:'flex'}}>
-        <div style={notificationsStyle}>
-            <InfiniteScroll
-              dataLength={data.length}
-              next={()=>fetchData()}
-              hasMore={true}
-              loader={<p style={loadingStyle}>Loading...</p>}
-              endMessage={<p style={loadingStyle}>No more data to show</p>} >
-            {
-              data.map((item) => {
-                return <>
-                <NotificationCard
-                  data={item} 
-                  key={item.time_stamp}/>
-                </>
-              })
-            }
-            </InfiniteScroll>
-        </div>
-        <div style={filtersStyle}>
-            <div className={styles.filtersContainer}>
-              <Filters 
-                scope={scope}
-                active={filter}
-                setFilter={(value)=>handleFilter(value)}
-              />
-            </div>
+     <div>
+     {/* { error &&  <Notice type="error" message={error} /> } */}
+      <div>
+        <div  style={{display:'flex'}}>
+          <div style={notificationsStyle}>
+              <InfiniteScroll
+                dataLength={data.length}
+                next={()=>fetchData()}
+                hasMore={true}
+                loader={isLoading && <p style={loadingStyle}>Loading...</p>}
+                endMessage={<p style={loadingStyle}>No more data to show</p>} >
+                <>
+                {!isLoading && <Divider label="Today"/>}
+                {
+                  data.slice(0, 4).map((item) => {
+                    return <>
+                    <NotificationCard
+                      data={item} 
+                      key={item.time_stamp}/>
+                    </>
+                  })
+                }
+                <div style={wrapperStyle}>
+                 {!isLoading && <Divider label="Yesterday"/>}
+                </div>
+                {
+                  data.map((item) => {
+                    return <>
+                    <NotificationCard
+                      data={item} 
+                      key={item.time_stamp}/>
+                    </>
+                  })
+                }
+               </>
+              </InfiniteScroll>
+          </div>
+          <div style={filtersStyle}>
+              <div className={styles.filtersContainer}>
+                <Filters 
+                  scope={scope}
+                  active={filter}
+                  setFilter={(value)=>handleFilter(value)}
+                />
+              </div>
+          </div>
         </div>
       </div>
-    </>
-     {error && <p>Error: {error.message}</p>}
+    </div>
+     {/* {error && <p>Error: {error.message}</p>} */}
     </div>
   </>
   )
@@ -167,5 +196,8 @@ const loadingStyle = {
   background:'#fff',
   textAlign:'center',
   fontWeight:'600'
+}
+const wrapperStyle = {
+  margin: '40px 0px 20px 0px'
 }
 
