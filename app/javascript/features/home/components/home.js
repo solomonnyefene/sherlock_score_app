@@ -9,6 +9,7 @@ import NotificationCard from './notification/index';
 import Filters from './filters/index';
 import Divider from './divider';
 import api from 'api'
+import moment from 'moment';
 import styles from './home.module.scss'
 import Notice from 'components/core/notice';
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -29,13 +30,19 @@ const Home = ({name, scoreId, product, ...props}) => {
   const [skip, setSkip] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
-  // const todaysFeed = _data.filter((item) => {
-  //   return moment(item.timestamp).isSame(moment())
-  // })
+  const todaysFeed = data.filter((item) => {
+    return moment(item).format('MMM DD') === (moment().format('MMM DD'))
+  })
 
-  // const yesterdaysFeed = _data.filter((item) => {
-  //   return moment(item.timestamp).isSame(moment())
-  // })
+  const yesterdaysFeed = data.filter((item) => {
+    return moment(item).format('MMM DD') === moment().subtract(1, 'days')
+  })
+ 
+  const previousFeeds = data.filter((item) => {
+    return moment(item).format('MMM DD') ===  moment().subtract(1, 'days') 
+  })
+
+  console.log('PREVIEWS', previousFeeds)
 
   useEffect(() => {
     if(isEmpty(data)){
@@ -50,7 +57,7 @@ const Home = ({name, scoreId, product, ...props}) => {
         `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&offset=${skip}`
       );
       if (response.length > 0) {
-        setData(data.concat(response));
+        setData([...response, ...data]);
         setSkip(skip +  PAGE_SIZE);
         setPage(page + 1)
         setIsLoading(false)
@@ -62,9 +69,6 @@ const Home = ({name, scoreId, product, ...props}) => {
       setIsLoading(false)
       setError(error)
     }
-
-
-
    
   };
 
@@ -136,18 +140,6 @@ const Home = ({name, scoreId, product, ...props}) => {
                 <>
                 {!isLoading && <Divider label="Today"/>}
                 {
-                  data.slice(0, 4).map((item) => {
-                    return <>
-                    <NotificationCard
-                      data={item} 
-                      key={item.time_stamp}/>
-                    </>
-                  })
-                }
-                <div style={wrapperStyle}>
-                 {!isLoading && <Divider label="Yesterday"/>}
-                </div>
-                {
                   data.map((item) => {
                     return <>
                     <NotificationCard
@@ -156,6 +148,21 @@ const Home = ({name, scoreId, product, ...props}) => {
                     </>
                   })
                 }
+      
+                <div style={yesterday}>
+                 {!isLoading && <Divider label="Yesterday"/>}
+                  {
+                    yesterdaysFeed.map((item) => {
+                      return <>
+                      <NotificationCard
+                        data={item} 
+                        key={item.time_stamp}/>
+                      </>
+                    }) 
+                  }
+                </div>
+
+
                </>
               </InfiniteScroll>
           </div>
@@ -199,5 +206,8 @@ const loadingStyle = {
 }
 const wrapperStyle = {
   margin: '40px 0px 20px 0px'
+}
+const yesterday = {
+  marginTop:'30px'
 }
 

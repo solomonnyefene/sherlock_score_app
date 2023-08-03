@@ -74,12 +74,13 @@ const getColor = (naration) => {
  return '#5A8FDB';
 }
 
-const NotificationCard = ({data}) => {
+ const NotificationCard = ({data}) => {
   const Point = (value) => {
     if(value === 0){return 'point'};
     if(value > 0){return 'points'};
   }
-    return (
+  
+return (
       <div className={styles.notification}>
 
          <span className={styles.emoji}>
@@ -90,23 +91,24 @@ const NotificationCard = ({data}) => {
             <Avatar email={data.subject} />
          </div>
          <div className={styles.description}>
-
+ 
             <div className={styles.moment}>
-              {moment(data.timestamp).format('MMM DD')} at &nbsp;
-              {moment(data.timestamp).format('hh:mm A')}
+              {moment(data.timestamp * 1000).format('MMM DD')} at &nbsp;
+              {moment(data.timestamp * 1000).format('hh:mm A')}
             </div>
            
             <div>
               <span className={styles.name}>{data.subject_name || 'Unknown'}</span>
-              <span>{data.naration}</span>&nbsp;
+              <span>{data.naration}</span>
               {
-                data.naration.endsWith("increased by") ||  data.naration.endsWith("decreased by") && 
+                data.naration.includes("increased by") || data.naration.includes("decreased by")?
                  <span  style={{color: getColor(data.naration)}}>
                     {data.value? parseFloat(data.value).toFixed(2) : 0} 
                     &nbsp;&nbsp;{Point(parseFloat(data.value || 0))}&nbsp;
-                    {data.naration.endsWith("increased by")? '↑' : '↓'}
-                 </span>
+                    {data.naration.includes("increased by")? '↑' : '↓'}
+                 </span>: ''
               }
+              
               {
                 data.naration.endsWith("triggered the action") && 
                 <span  style={{color: getColor(data.naration)}}>
@@ -123,10 +125,10 @@ const NotificationCard = ({data}) => {
                 Engagement: {round((data.engagement || 0) * 100, 1)}&nbsp;&nbsp;
                 <div style={{display:'inline-block', verticalAlign:'middle'}}>
                   <Donut
-                  percent={round((data.engagement || 0) * 100, 1)}
-                  radius={12}
-                  strokeWidth={6}
-                  showNum={false}
+                    percent={round((data.engagement || 0) * 100, 1)}
+                    radius={12}
+                    strokeWidth={6}
+                    showNum={false}
                   />
                 </div>
             </div>
