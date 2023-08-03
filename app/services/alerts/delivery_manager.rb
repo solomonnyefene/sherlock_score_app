@@ -48,9 +48,12 @@ module Alerts
                 VALUES (?,?,?,?,?,?,?,?,?)
               ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope == "account" ? "group" : alert.scope, worker.execution_status)
             end
-            home_feed.create({ subject_id: message[:subject_id] || message[:id], subject_name: message[:display_name], scope: alert.scope == "account" ? "group" : alert.scope , channel_id: alert.id, channel_type: "alert", channel_name: alert.name, naration: "has triggered the action", type: "alert"}) if message[:subject_id].present?
+            
             worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
-          end.length  
+          end.length 
+          subjects.each do |subj|
+            home_feed.create({ subject_id: subj[:id], subject_name: subj[:display_name], value: alert.name, activation: subj[:activation_rate], engagement: subj[:score], scope: alert.scope == "account" ? "group" : alert.scope , channel_id: alert.id, channel_type: "alert", channel_name: alert.name, naration: "has triggered the action", type: "alert"}) if subj[:id].present? 
+          end
           alert.touch(:delivered_at)
           delivered_count
       

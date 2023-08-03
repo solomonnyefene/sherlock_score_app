@@ -58,8 +58,9 @@ module Refreshers
         where 
         segment_id = ? and  profile_id = ?
       ], @segment.id,  @profile_id,)
-      subjects.each do |subj|
-        home_feed.create({ subject_id: subj["#{@subject}_id"], scope: @segment.scope == "account" ? "group" : @segment.scope , channel_id: @segment.id,channel_type: "segment",channel_name: @segment.name,  naration: HOME_FEED_MESSAGES[@segment.name], type: "segment" }) if subj["#{@subject}_id"].present?
+      enriched_subjects =  Segments::Query.new(segment: @segment, connection: @connection,  ids: subjects.collect{|s| s["#{@subject}_id"]}.uniq).run
+      enriched_subjects.each do |subj|
+        home_feed.create({ subject_id: subj[:id],subject_name: subj[:display_name],value: subj[:score_change_1d], activation: subj[:activation_rate], engagement: subj[:score],   scope: @segment.scope == "account" ? "group" : @segment.scope , channel_id: @segment.id,channel_type: "segment",channel_name: @segment.name,  naration: HOME_FEED_MESSAGES[@segment.name], type: "segment" }) if subj[:id].present?
       end
     end
 

@@ -101,6 +101,7 @@ module Alerts
         adoption_rate_overall: display_traits_mask.include?(:adoption_rate_overall),
         adoption_rate_recent: display_traits_mask.include?(:adoption_rate_recent),
         display_name: true,
+        score_change_1d: true,
         first_seen: display_traits_mask.include?(:first_seen),
         id: true,
         last_seen: display_traits_mask.include?(:last_seen),

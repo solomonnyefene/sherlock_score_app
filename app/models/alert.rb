@@ -28,7 +28,7 @@
 #
 class Alert < ApplicationRecord
   COMMON_TRAITS = %w[
-    activation_rate
+  activation_rate
     adoption_rate_overall
     adoption_rate_recent
     first_seen

@@ -182,7 +182,8 @@ module Query
     end
     def create_home_feed_entry(data)
       data = data.with_indifferent_access
-      @connection.query(
+      
+       @connection.query(
         %[
           INSERT INTO home_feeds(
             timestamp,
@@ -212,7 +213,7 @@ module Query
         data[:channel_name],
         data[:channel_type],
         data[:type],
-        data[:meta].to_json
+        (data[:meta] || {}).to_json
       )
     end
 
