@@ -99,12 +99,12 @@ return (
            
             <div>
               <span className={styles.name}>{data.subject_name || 'Unknown'}</span>
-              <span>{data.naration}</span>
+              <span>{data.naration}&nbsp;</span>
               {
                 data.naration.includes("increased by") || data.naration.includes("decreased by")?
                  <span  style={{color: getColor(data.naration)}}>
-                    {data.value? parseFloat(data.value).toFixed(2) : 0} 
-                    &nbsp;&nbsp;{Point(parseFloat(data.value || 0))}&nbsp;
+                    {data.value > 0? parseFloat(data.value).toFixed(2) : 0} &nbsp;
+                    {Point(parseFloat(data.value || 0))}&nbsp;
                     {data.naration.includes("increased by")? '↑' : '↓'}
                  </span>: ''
               }

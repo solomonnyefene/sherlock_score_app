@@ -1,19 +1,20 @@
 import React, {useState, useEffect, useRef } from 'react';
-import GlobalSearch from 'features/global_search/containers/index';
-import PageHeader from 'components/page_header';
-import PageTitle from 'components/page_title';
-import { ConfigureProfileButton } from 'components/configure_profile_button';
-import Subheading from 'components/subheading';
-import GroupButton from 'components/group_button';
-import NotificationCard from './notification/index';
-import Filters from './filters/index';
-import Divider from './divider';
 import api from 'api'
 import moment from 'moment';
+import Divider from './divider';
+import { isEmpty } from 'lodash';
+import Filters from './filters/index';
 import styles from './home.module.scss'
 import Notice from 'components/core/notice';
+import PageTitle from 'components/page_title';
+import Subheading from 'components/subheading';
+import PageHeader from 'components/page_header';
+import GroupButton from 'components/group_button';
+import NotificationCard from './notification/index';
+import { ActionCable } from 'react-actioncable-provider';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { isEmpty } from 'lodash';
+import GlobalSearch from 'features/global_search/containers/index';
+import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const ACCOUNT = 'account';
 const USER = 'user';
@@ -31,18 +32,12 @@ const Home = ({name, scoreId, product, ...props}) => {
   const [hasMore, setHasMore] = useState(true);
 
   const todaysFeed = data.filter((item) => {
-    return moment(item).format('MMM DD') === (moment().format('MMM DD'))
+    return moment(item.timestamp).isSame(moment())
   })
 
   const yesterdaysFeed = data.filter((item) => {
-    return moment(item).format('MMM DD') === moment().subtract(1, 'days')
+    return moment(item.timestamp).isSame(moment())
   })
- 
-  const previousFeeds = data.filter((item) => {
-    return moment(item).format('MMM DD') ===  moment().subtract(1, 'days') 
-  })
-
-  console.log('PREVIEWS', previousFeeds)
 
   useEffect(() => {
     if(isEmpty(data)){
@@ -92,6 +87,14 @@ const Home = ({name, scoreId, product, ...props}) => {
     ];
   };
 
+  const handleReceivedFeeds = response => {
+    console.log('RES1', response)
+    const { new_data } = response;
+    this.setState({
+      data: [[...new_data], ...this.state.data, ]
+    });
+  };
+
   const renderHeader = () => {
     return (
       <div
@@ -129,6 +132,10 @@ const Home = ({name, scoreId, product, ...props}) => {
      <div>
      {/* { error &&  <Notice type="error" message={error} /> } */}
       <div>
+       <ActionCable
+          channel={{channel: 'home_feed_channel' }}
+          onReceived={handleReceivedFeeds}
+        />
         <div  style={{display:'flex'}}>
           <div style={notificationsStyle}>
               <InfiniteScroll
@@ -140,7 +147,7 @@ const Home = ({name, scoreId, product, ...props}) => {
                 <>
                 {!isLoading && <Divider label="Today"/>}
                 {
-                  data.map((item) => {
+                  data.slice(0, 4).map((item) => {
                     return <>
                     <NotificationCard
                       data={item} 
@@ -152,17 +159,15 @@ const Home = ({name, scoreId, product, ...props}) => {
                 <div style={yesterday}>
                  {!isLoading && <Divider label="Yesterday"/>}
                   {
-                    yesterdaysFeed.map((item) => {
+                    data.map((item) => {
                       return <>
                       <NotificationCard
                         data={item} 
                         key={item.time_stamp}/>
                       </>
-                    }) 
+                    })
                   }
                 </div>
-
-
                </>
               </InfiniteScroll>
           </div>
