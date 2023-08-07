@@ -2,7 +2,7 @@ import React, {useState, useEffect, useRef } from 'react';
 import api from 'api'
 import moment from 'moment';
 import Divider from './divider';
-import { isEmpty } from 'lodash';
+import { isEmpty, valuesIn } from 'lodash';
 import Filters from './filters/index';
 import styles from './home.module.scss'
 import Notice from 'components/core/notice';
@@ -16,20 +16,19 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import GlobalSearch from 'features/global_search/containers/index';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 
-const ACCOUNT = 'account';
 const USER = 'user';
 const PAGE_SIZE = 20
+const ACCOUNT = 'account';
 
 const Home = ({name, scoreId, product, ...props}) => {
-  const[scope, setScope] = React.useState(ACCOUNT);
-  const [filter, setFilter] = React.useState('everything');
-
-  const [data, setData] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [page, setPage] = useState(1);
   const [skip, setSkip] = useState(0);
+  let [data, setData] = useState([]);
+  const [page, setPage] = useState(1);
+  const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(true);
+  const[scope, setScope] = React.useState(ACCOUNT);
+  const [isLoading, setIsLoading] = useState(false);
+  const [filter, setFilter] = React.useState('everything');
 
   const todaysFeed = data.filter((item) => {
     return moment(item.timestamp).isSame(moment())
@@ -49,7 +48,7 @@ const Home = ({name, scoreId, product, ...props}) => {
     try {
       setIsLoading(true)
       const response = await api.get(
-        `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&offset=${skip}`
+        `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&size=${PAGE_SIZE}`
       );
       if (response.length > 0) {
         setData([...response, ...data]);
@@ -64,7 +63,6 @@ const Home = ({name, scoreId, product, ...props}) => {
       setIsLoading(false)
       setError(error)
     }
-   
   };
 
   const handleScopeChange = async (_scope) => {
@@ -88,10 +86,9 @@ const Home = ({name, scoreId, product, ...props}) => {
   };
 
   const handleReceivedFeeds = response => {
-    console.log('RES1', response)
-    const { new_data } = response;
+    console.log('NEW DATA', response)
     this.setState({
-      data: [[...new_data], ...this.state.data, ]
+      data: [[...response], ...this.state.data, ]
     });
   };
 
