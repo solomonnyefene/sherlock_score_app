@@ -92,6 +92,10 @@ const Home = ({ name, scoreId, product, ...props }) => {
     });
   };
 
+  const onConnected = (res) => {
+    console.log('Connected.>>>>', res);
+  };
+
   const renderHeader = () => {
     return (
       <div
@@ -127,10 +131,10 @@ const Home = ({ name, scoreId, product, ...props }) => {
       <div className={styles.container}>
         {renderHeader()}
         <div>
-          {/* { error &&  <Notice type="error" message={error} /> } */}
           <div>
             <ActionCable
-              channel="home_feed_channel"
+              channel="HomeFeedChannel"
+              onConnected={onConnected}
               onReceived={handleReceivedFeeds}
             />
             <div style={{ display: 'flex' }}>

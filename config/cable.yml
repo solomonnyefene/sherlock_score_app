@@ -1,6 +1,7 @@
 development:
   url: redis://127.0.0.1:6379
-  adapter: async
+  adapter: redis
+  channel_prefix: score_app_rails_production
 
 test:
   adapter: test
