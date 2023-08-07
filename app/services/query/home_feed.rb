@@ -35,11 +35,11 @@ module Query
       end
 
       def limit
-        @options[:offset] || 20
+        @options[:size] || 20
       end
 
       def offset
-      @options[:offset] || 0
+      (((@options[:page].to_s.empty? ? "1" : @options[:page]).to_i || 1) - 1) * limit
       end
 
 
