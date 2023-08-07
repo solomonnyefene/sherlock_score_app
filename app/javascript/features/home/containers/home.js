@@ -10,7 +10,7 @@ const stores = {
   scoresStore: 'scoresStore',
 };
 
-const API_WS_ROOT = 'ws://localhost:3000/cable'
+const API_WS_ROOT = window.Score.websocket_root;
 
 @withRouter
 @injectStores(stores)
@@ -33,11 +33,7 @@ class HomeContainer extends Component {
 
     return (
       <ActionCableProvider url={API_WS_ROOT}>
-        <Home   
-          name={score.name}
-          product={product}
-          scoreId={score.id}
-        />                  
+        <Home name={score.name} product={product} scoreId={score.id} />
       </ActionCableProvider>
     );
   }

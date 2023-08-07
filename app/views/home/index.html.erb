@@ -54,6 +54,7 @@
   window.Score.stripe_publishable_api_key = "<%= ENV["STRIPE_PUBLISHABLE_API_KEY"] %>"
   window.Score.auth0_domain = "<%= ENV["AUTH0_DOMAIN"] %>"
   window.Score.app_root = "<%= ENV["APP_ROOT"] %>"
+  window.Score.websocket_root = "<%= ENV["WEBSOCKET_ROOT"] %>"
   <% if @last_export %>
     window.Score.lastExport = "<%= @last_export %>";
   <% end %>
