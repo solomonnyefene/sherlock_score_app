@@ -37,7 +37,7 @@ module Providers
       def update_persons(updates)
         client.post("/developer_api/v1/people/bulk_update", updates).body
       rescue ::Faraday::ServerError
-        Rails.logger.info("#{self.class}: Faraday::ServerError #update_persons updates=#{updates.join(',')}")
+        Rails.logger.info("#{self.class}: Faraday::ServerError #update_persons updates=#{updates.to_json}")
       end
 
       def create_person(fields)
@@ -76,7 +76,7 @@ module Providers
       def update_leads(updates)
         client.post("/developer_api/v1/leads/bulk_update", updates).body
       rescue ::Faraday::ServerError
-        Rails.logger.info("#{self.class}: Faraday::ServerError #update_leads updates=#{updates.join(',')}")
+        Rails.logger.info("#{self.class}: Faraday::ServerError #update_leads updates=#{updates.to_json}")
       end
 
       def create_lead(id, fields)
@@ -132,7 +132,7 @@ module Providers
       def update_companies(updates)
         client.post("/developer_api/v1/companies/bulk_update", updates).body
       rescue ::Faraday::ServerError
-        Rails.logger.info("#{self.class}: Faraday::ServerError #update_companies updates=#{updates.join(',')}")
+        Rails.logger.info("#{self.class}: Faraday::ServerError #update_companies updates=#{updates.to_json}")
       end
 
       def create_company(fields)
