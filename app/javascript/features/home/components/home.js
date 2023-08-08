@@ -86,10 +86,10 @@ const Home = ({ name, scoreId, product, ...props }) => {
   };
 
   const handleReceivedFeeds = (response) => {
-    const {new_records} = response;
-    console.log('RESPONSE', response)
+    const {message} = response;
+    console.log('RESPONSE', message)
     this.setState({
-      data: [...new_records, ...this.state.data],
+      data: [...message, ...this.state.data],
     });
   };
 
@@ -169,7 +169,7 @@ const Home = ({ name, scoreId, product, ...props }) => {
                           </>
                         );
                       })}
-                    </div>
+                    </div>  
                   </>
                 </InfiniteScroll>
               </div>
