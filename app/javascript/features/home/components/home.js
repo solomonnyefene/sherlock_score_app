@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import api from 'api';
 import moment from 'moment';
 import Divider from './divider';
-import { isEmpty, valuesIn } from 'lodash';
+import { isEmpty} from 'lodash';
 import Filters from './filters/index';
 import styles from './home.module.scss';
 import Notice from 'components/core/notice';
@@ -86,9 +86,10 @@ const Home = ({ name, scoreId, product, ...props }) => {
   };
 
   const handleReceivedFeeds = (response) => {
-    console.log('NEW DATA', response);
+    const {new_records} = response;
+    console.log('RESPONSE', response)
     this.setState({
-      data: [[...response], ...this.state.data],
+      data: [...new_records, ...this.state.data],
     });
   };
 
