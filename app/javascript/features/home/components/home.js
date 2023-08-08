@@ -87,10 +87,7 @@ const Home = ({ name, scoreId, product, ...props }) => {
 
   const handleReceivedFeeds = (response) => {
     const {message} = response;
-    console.log('RESPONSE', message)
-    this.setState({
-      data: [...message, ...this.state.data],
-    });
+    setData([message, ...this.state.data])
   };
 
   const onConnected = (res) => {
