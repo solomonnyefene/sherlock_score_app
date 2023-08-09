@@ -6,6 +6,7 @@ import { isEmpty} from 'lodash';
 import Filters from './filters/index';
 import styles from './home.module.scss';
 import Notice from 'components/core/notice';
+import NewFeedsCount from  './new_feeds_count'
 import PageTitle from 'components/page_title';
 import Subheading from 'components/subheading';
 import PageHeader from 'components/page_header';
@@ -25,10 +26,11 @@ const Home = ({ name, scoreId, product, ...props }) => {
   let [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [error, setError] = useState(null);
+  const [newFeed, setNewFeed] = useState([])
   const [hasMore, setHasMore] = useState(true);
-  const [scope, setScope] = React.useState(ACCOUNT);
+  const [scope, setScope] = useState(ACCOUNT);
   const [isLoading, setIsLoading] = useState(false);
-  const [filter, setFilter] = React.useState('everything');
+  const [filter, setFilter] = useState('everything');
 
   const todaysFeed = data.filter((item) => {
     return moment(item.timestamp).isSame(moment());
@@ -87,12 +89,15 @@ const Home = ({ name, scoreId, product, ...props }) => {
 
   const handleReceivedFeeds = (response) => {
     const {message} = response;
-    setData([message, ...this.state.data])
+    // setData([message, ...this.state.data]);
+    setNewFeed([message, ...newFeed])
   };
 
-  const onConnected = (res) => {
-    console.log('Connected.>>>>', res);
-  };
+  const pushNew = () => {
+    console.log('NEW FEED PUSH')
+    setData(newFeed);
+    setNewFeed([]);
+  }
 
   const renderHeader = () => {
     return (
@@ -117,6 +122,7 @@ const Home = ({ name, scoreId, product, ...props }) => {
     );
   };
 
+  console.log('NEW FEED', newFeed)
   return (
     <>
       <PageHeader
@@ -132,9 +138,14 @@ const Home = ({ name, scoreId, product, ...props }) => {
           <div>
             <ActionCable
               channel="HomeFeedChannel"
-              onConnected={onConnected}
               onReceived={handleReceivedFeeds}
             />
+            {!isEmpty(newFeed) &&
+              <NewFeedsCount 
+               count={newFeed.length} 
+               onClick={pushNew}
+             />
+            }
             <div style={{ display: 'flex' }}>
               <div style={notificationsStyle}>
                 <InfiniteScroll
@@ -149,7 +160,10 @@ const Home = ({ name, scoreId, product, ...props }) => {
                     {data.slice(0, 4).map((item) => {
                       return (
                         <>
-                          <NotificationCard data={item} key={item.time_stamp} />
+                         <NotificationCard 
+                          data={item} 
+                          key={item.time_stamp}
+                          />
                         </>
                       );
                     })}
@@ -159,9 +173,7 @@ const Home = ({ name, scoreId, product, ...props }) => {
                       {data.map((item) => {
                         return (
                           <>
-                            <NotificationCard
-                              data={item}
-                              key={item.time_stamp}
+                            <NotificationCard data={item} key={item.time_stamp}
                             />
                           </>
                         );
