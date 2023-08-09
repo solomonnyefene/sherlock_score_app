@@ -301,7 +301,7 @@ module Connections
             include: {
               activation_rate: true,
               active_user_percentage: true,
-              most_engaged_user_name: true, 
+              # most_engaged_user_name: true, 
               active_users: true,
               adoption_rate_overall: true,
               adoption_rate_recent: true,
