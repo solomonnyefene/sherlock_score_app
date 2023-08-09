@@ -94,8 +94,8 @@ const Home = ({ name, scoreId, product, ...props }) => {
   };
 
   const pushNew = () => {
-    console.log('NEW FEED PUSH')
-    setData(newFeed);
+    console.log('PUSHed')
+    setData([...newFeed, ...data]);
     setNewFeed([]);
   }
 
@@ -122,7 +122,6 @@ const Home = ({ name, scoreId, product, ...props }) => {
     );
   };
 
-  console.log('NEW FEED', newFeed)
   return (
     <>
       <PageHeader

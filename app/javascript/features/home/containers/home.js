@@ -9,7 +9,6 @@ import { ActionCableProvider } from 'react-actioncable-provider';
 const stores = {
   scoresStore: 'scoresStore',
 };
-
 const API_WS_ROOT = window.Score.websocket_root;
 
 @withRouter
