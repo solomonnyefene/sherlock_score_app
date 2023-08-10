@@ -89,7 +89,6 @@ const Home = ({ name, scoreId, product, ...props }) => {
 
   const handleReceivedFeeds = (response) => {
     const {message} = response;
-    // setData([message, ...this.state.data]);
     setNewFeed([message, ...newFeed])
   };
 
@@ -139,12 +138,7 @@ const Home = ({ name, scoreId, product, ...props }) => {
               channel="HomeFeedChannel"
               onReceived={handleReceivedFeeds}
             />
-            {!isEmpty(newFeed) &&
-              <NewFeedsCount 
-               count={newFeed.length} 
-               onClick={pushNew}
-             />
-            }
+          
             <div style={{ display: 'flex' }}>
               <div style={notificationsStyle}>
                 <InfiniteScroll
@@ -156,6 +150,12 @@ const Home = ({ name, scoreId, product, ...props }) => {
                 >
                   <>
                     {!isLoading && <Divider label="Today" />}
+                    {!isEmpty(newFeed) &&
+                      <NewFeedsCount 
+                      count={newFeed.length} 
+                      onClick={pushNew}
+                    />
+                    }
                     {data.slice(0, 4).map((item) => {
                       return (
                         <>
