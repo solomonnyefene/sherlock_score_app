@@ -8,7 +8,6 @@
     display: inline-block;
     height: 600px;
     width: 70%;
-    background: red;
   }
  
   .filtersContainer{
@@ -20,12 +19,13 @@
     background: #fff;
   }
   .divider{
-    margin-bottom: 20px;
+     position:'relative';
+     margin-bottom: 35px;
     .history_label{
       position:relative;
-      width: 100px;
+      width: 150px;
       top: 10px;
-      margin-bottom: 30px;
+      margin-bottom: 20px;
       border: 1px solid silver;
       border-radius: 20px;
       padding: 7px;
@@ -42,7 +42,6 @@
   display: inline-block;
   height: 600px;
   width: 70%;
-  background: yellow;
 }
 .notificationsContainer{
   display: inline-block;

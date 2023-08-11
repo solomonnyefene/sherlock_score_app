@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect} from 'react';
 import api from 'api';
 import moment from 'moment';
 import Divider from './divider';
-import { isEmpty} from 'lodash';
+import { isEmpty, keysIn, valuesIn} from 'lodash';
 import Filters from './filters/index';
 import styles from './home.module.scss';
 import Notice from 'components/core/notice';
+import formattedFeeds from './formatted_feeds'
 import NewFeedsCount from  './new_feeds_count'
 import PageTitle from 'components/page_title';
 import Subheading from 'components/subheading';
@@ -21,8 +22,7 @@ const USER = 'user';
 const PAGE_SIZE = 20;
 const ACCOUNT = 'account';
 
-const Home = ({ name, scoreId, product, ...props }) => {
-  const [skip, setSkip] = useState(0);
+const Home = ({ name, scoreId, product}) => {
   let [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [error, setError] = useState(null);
@@ -32,18 +32,8 @@ const Home = ({ name, scoreId, product, ...props }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [filter, setFilter] = useState('everything');
 
-  const todaysFeed = data.filter((item) => {
-    return moment(item.timestamp).isSame(moment());
-  });
-
-  const yesterdaysFeed = data.filter((item) => {
-    return moment(item.timestamp).isSame(moment());
-  });
-
   useEffect(() => {
-    if (isEmpty(data)) {
-      fetchData();
-    }
+    if (isEmpty(data)) { fetchData();}
   }, []);
 
   const fetchData = async () => {
@@ -54,7 +44,6 @@ const Home = ({ name, scoreId, product, ...props }) => {
       );
       if (response.length > 0) {
         setData([...response, ...data]);
-        setSkip(skip + PAGE_SIZE);
         setPage(page + 1);
         setIsLoading(false);
       } else {
@@ -87,15 +76,21 @@ const Home = ({ name, scoreId, product, ...props }) => {
     ];
   };
 
-  const handleReceivedFeeds = (response) => {
+  const onReceivedFeeds = (response) => {
     const {message} = response;
     setNewFeed([message, ...newFeed])
   };
 
-  const pushNew = () => {
-    console.log('PUSHed')
+  const pushNewFeed = () => {
     setData([...newFeed, ...data]);
     setNewFeed([]);
+  }
+
+  const getLabel = (timestamp) => {
+    const days = moment().diff(moment(timestamp).format('MMM DD YYYY'), 'days');
+    if(days === 0){return 'Today'};
+    if(days === 1){return 'Yesterday'};
+    if(days > 1 ){return moment(timestamp * 1000).format('dddd, MMM DD')};
   }
 
   const renderHeader = () => {
@@ -121,6 +116,7 @@ const Home = ({ name, scoreId, product, ...props }) => {
     );
   };
 
+  const _data = Object.values(formattedFeeds(data));
   return (
     <>
       <PageHeader
@@ -129,16 +125,13 @@ const Home = ({ name, scoreId, product, ...props }) => {
         showNavigation
         title={<PageTitle value={`${name} profile`} />}
       />
-
       <div className={styles.container}>
         {renderHeader()}
-        <div>
           <div>
             <ActionCable
               channel="HomeFeedChannel"
-              onReceived={handleReceivedFeeds}
-            />
-          
+              onReceived={onReceivedFeeds}
+            />       
             <div style={{ display: 'flex' }}>
               <div style={notificationsStyle}>
                 <InfiniteScroll
@@ -146,38 +139,29 @@ const Home = ({ name, scoreId, product, ...props }) => {
                   next={() => fetchData()}
                   hasMore={true}
                   loader={isLoading && <p style={loadingStyle}>Loading...</p>}
-                  endMessage={<p style={loadingStyle}>No more data to show</p>}
-                >
+                  endMessage={<p style={loadingStyle}>No more data to show</p>}>
                   <>
-                    {!isLoading && <Divider label="Today" />}
-                    {!isEmpty(newFeed) &&
-                      <NewFeedsCount 
-                      count={newFeed.length} 
-                      onClick={pushNew}
-                    />
+                   
+                    { _data.map((feeds) => {
+                         return (
+                          <div css={{marginBottom:'30px'}}>
+                           <Divider label={getLabel(feeds[0].timestamp)} />
+                            {!isEmpty(newFeed)  && getLabel(feeds[0].timestamp) === 'Today' &&
+                            <NewFeedsCount 
+                                count={newFeed.length} 
+                                onClick={pushNewFeed}
+                              />
+                            }
+                            <div css={{margTop:'30px'}}>
+                              {feeds.map((feed) => {
+                                return  <NotificationCard data={feed} key={feed.timestamp} />
+                                })
+                              }
+                            </div>
+                          </div>  
+                         )
+                      })
                     }
-                    {data.slice(0, 4).map((item) => {
-                      return (
-                        <>
-                         <NotificationCard 
-                          data={item} 
-                          key={item.time_stamp}
-                          />
-                        </>
-                      );
-                    })}
-
-                    <div style={yesterday}>
-                      {!isLoading && <Divider label="Yesterday" />}
-                      {data.map((item) => {
-                        return (
-                          <>
-                            <NotificationCard data={item} key={item.time_stamp}
-                            />
-                          </>
-                        );
-                      })}
-                    </div>  
                   </>
                 </InfiniteScroll>
               </div>
@@ -192,15 +176,12 @@ const Home = ({ name, scoreId, product, ...props }) => {
               </div>
             </div>
           </div>
-        </div>
-        {/* {error && <p>Error: {error.message}</p>} */}
       </div>
     </>
   );
 };
 
 export default React.memo(Home);
-
 const notificationsStyle = {
   height: 'inherit',
   width: '1086px',
@@ -209,19 +190,10 @@ const notificationsStyle = {
 const filtersStyle = {
   width: '200px',
 };
-const filters = {
-  position: 'relative',
-  top: '0px',
-};
+
 const loadingStyle = {
   padding: '20px',
   background: '#fff',
   textAlign: 'center',
   fontWeight: '600',
-};
-const wrapperStyle = {
-  margin: '40px 0px 20px 0px',
-};
-const yesterday = {
-  marginTop: '30px',
 };
