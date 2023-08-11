@@ -17,7 +17,7 @@ class HomeFeed
 
     def create(payload)
         return unless Gatekeeper.enabled?(:home_feed, Product.find(self.product_id))
-        HomeFeedWorker.perform_async(self.product_id, payload)
+        HomeFeedWorker.perform_async({product_id: self.product_id, payload: payload}.as_json)
     end
 
     def delete_stale_feed
