@@ -107,8 +107,9 @@ module Connections
 
       group = params['group']
       users = params['users']
-
+      puts "<<<>>>>>"
       if group.present?
+        puts "<<<>>>>> groups present"
         fetch_or_create_company(group, createNewRecords)
         if company
           log("CopperCompanyAndPeopleTraitsWorker update group company=#{company.slice('id','name')&.to_json}")
@@ -210,6 +211,7 @@ module Connections
         company = nil
         company = client.fetch_company_by_id(group['internal_company_id']) if group['internal_company_id']
         company = client.fetch_company_by_name(group['name']) unless company
+        puts "company >>>>> #{company.inspect}"
 
         self.company = company
 

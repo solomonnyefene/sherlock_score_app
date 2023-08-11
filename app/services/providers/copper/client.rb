@@ -117,6 +117,7 @@ module Providers
 
       def fetch_company_by_name(name)
         companies = search_companies(name: name)
+        puts "company info >>> #{companies.inspect}"
         return if companies.blank?
 
         # todo: companies are not uniquely named in Copper

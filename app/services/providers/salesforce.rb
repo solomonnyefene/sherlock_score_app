@@ -172,7 +172,7 @@ module Providers
       response = get(url, { q: soql }, authorized_json_headers)
 
       unless response.success?
-        log("query error for ##{connection_authorization_id}: #{response.body.to_json}", :warn)
+        log("query error for ##{connection_authorization_id}: #{response.body.to_json}", :error)
       end
 
       response

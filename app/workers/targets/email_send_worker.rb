@@ -56,7 +56,7 @@ module Targets
     def send_message
       email_lock = redlock.lock(lock_key, LOCK_TTL)
       if !email_lock
-        log("failed to acquire lock, possible duplicate", :warn)
+        log("failed to acquire lock, possible duplicate", :error)
         return
       end
 

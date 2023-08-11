@@ -64,7 +64,7 @@ class RefreshWorker
         sleep retries
         retry
       else
-        logger.warn("RefreshWorker Mysql2::Error score_ids=#{score.id}")
+        logger.error("RefreshWorker Mysql2::Error score_ids=#{score.id}")
         Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
         raise
       end

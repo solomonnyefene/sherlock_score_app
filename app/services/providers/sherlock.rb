@@ -24,6 +24,7 @@ module Providers
     #
     # Returns a Faraday::Response
     def send_event(event_name, tracking_id)
+      puts "SENDING EVENT>>>>>>"
       post '/v1/events', {
         api_key: api_key,
         event: event_name,
@@ -42,6 +43,7 @@ module Providers
     #
     # Returns a Faraday::Response
     def update_group(tracking_id, traits)
+      puts "UPDATING GROUP EVENT>>>>>>"
       post '/v1/groups', {
         api_key: api_key,
         group_id: tracking_id,
@@ -61,6 +63,7 @@ module Providers
     #
     # Returns a Faraday::Response
     def update_user(tracking_id, traits)
+      puts "UPDATING USER EVENT>>>>>>"
       post '/v1/users', {
         api_key: api_key,
         timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
