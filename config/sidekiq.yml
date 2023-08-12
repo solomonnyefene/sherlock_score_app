@@ -8,4 +8,4 @@
   - ["copper", 13]
   - ["ui", 20]
   - ["refreshworkers", 20]
-  - ["sidekiq-alive-sherlock", 1]
+  - ["sidekiq-alive-sherlock", 25]
