@@ -156,10 +156,13 @@ module Query
         ORDER BY 1
       ), profile_id, user_id).to_a
     end
-
-
-    def home_feed_filters
-      
+    def home_feed_filters(scope)
+      @connection.query(
+        %[
+          select channel_name, channel_type, scope, type FROM home_feeds where scope = ? group by channel_name, channel_type, scope , type order by scope
+          
+        ] ,scope   
+        ).to_a
     end
     def delete_stale_home_feeds
       

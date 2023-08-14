@@ -13,6 +13,14 @@ class App::HomeFeedController < KmAuthenticatedController
     end
 
     def filters
-        HomeFeed.new(product_id: @product.id)
+        scope = params[:scope]
+        @filters = @product.query do |query|
+            query.misc.home_feed_filters(scope)
+        end 
+        @filters.map  do |f|
+            f[:icon] = HomeFeed.get_icon(f)
+        end
+        
+        render json: @filters.as_json, status: :ok
     end
 end

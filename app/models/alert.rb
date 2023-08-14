@@ -284,7 +284,6 @@ class Alert < ApplicationRecord
     def requires_score?
       TYPE_REQUIRES_SCORE.include?(filter_type)
     end
-
     def check_filter(field, filter_definition)
       unless filter_definition.is_a?(Hash)
         errors.add(field, "is not a JSON object")

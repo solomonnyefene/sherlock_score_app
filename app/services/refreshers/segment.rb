@@ -9,17 +9,17 @@ module Refreshers
   class Segment
 
     HOME_FEED_MESSAGES = {
-       "Red Hot 🔥": "'s score has increased by",
-        "Ice Cold ❄️": "'s score has decreased by", 
-       "✨ New accounts": "has been added to",
-       "Activated accounts": "has become fully activated",
-       "Activated users": "has become fully activated",
-       "❄️ Ice cold accounts": "s score has decreased by",
-       "🔥 Red hot accounts": "s score has increased by",
-        "🚨 Recently inactive": "has been marked as inactive", 
-        "✨ New users": "has been added to",
-        "🔥 Red hot": "'s score has increased by", 
-        "❄️ Ice cold": "'s score has decreased by",
+       "Red Hot 🔥": {naration: "'s score has increased by", type: "red_hot"},
+        "Ice Cold ❄️": {naration:  "'s score has decreased by", type: "ice_cold"}, 
+       "✨ New accounts":  {naration: "has been added to", type: "new"},
+       "Activated accounts":  {naration: "has become fully activated", type: "full_activation"},
+       "Activated users":  {naration: "has become fully activated", type: "full_activation"},
+       "❄️ Ice cold accounts":  {naration: "s score has decreased by", type: "ice_cold"},
+       "🔥 Red hot accounts":  {naration: "s score has increased by", type: "red_hot"},
+        "🚨 Recently inactive":  {naration: "has been marked as inactive", type: "inactive"}, 
+        "✨ New users":  {naration: "has been added to", type: "new"},
+        "🔥 Red hot":  {naration: "'s score has increased by", type: "red_hot"}, 
+        "❄️ Ice cold": {naration:  "'s score has decreased by", type: "ice_code"},
     }.with_indifferent_access
     def initialize(segment, connection)
       @segment = segment
@@ -56,11 +56,11 @@ module Refreshers
       subjects = @connection.query(%[
         select * from segment_current_#{@subject}s
         where 
-        segment_id = ? and  profile_id = ?
-      ], @segment.id,  @profile_id,)
+        segment_id = ? and  profile_id = ? and segment_current_#{@subject}s.#{@subject}_id not in (select subject_id from home_feeds where channel_id = ? and channel_type = 'segment')
+      ], @segment.id,  @profile_id, @segment.id)
       enriched_subjects =  Segments::Query.new(segment: @segment, connection: @connection,  ids: subjects.collect{|s| s["#{@subject}_id"]}.uniq).run
       enriched_subjects.each do |subj|
-        home_feed.create({ subject_id: subj[:id],subject_name: subj[:display_name],value: subj[:score_change_1d], activation: subj[:activation_rate], engagement: subj[:score],   scope: @segment.scope == "account" ? "group" : @segment.scope , channel_id: @segment.id,channel_type: "segment",channel_name: @segment.name,  naration: HOME_FEED_MESSAGES[@segment.name], type: "segment" }) if subj[:id].present?
+        home_feed.create({ subject_id: subj[:id],subject_name: subj[:display_name],value: subj[:score_change_1d], activation: subj[:activation_rate], engagement: subj[:score],   scope: @segment.scope == "account" ? "group" : @segment.scope , channel_id: @segment.id,channel_type: "segment",channel_name: @segment.name,  naration: HOME_FEED_MESSAGES[@segment.name][:naration], type: HOME_FEED_MESSAGES[@segment.name][:type] }) if subj[:id].present?
       end
     end
 

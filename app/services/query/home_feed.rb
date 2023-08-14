@@ -50,15 +50,9 @@ module Query
         curr_page = curr_page.to_i < 1 ? 1 : curr_page.to_i
         return curr_page - 1
       end
-
-
       def order
         ["timestamp desc"]
       end
-
-
-     
-
       where
     end
   end
