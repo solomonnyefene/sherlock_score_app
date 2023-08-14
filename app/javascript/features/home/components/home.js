@@ -20,7 +20,7 @@ import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const USER = 'user';
 const PAGE_SIZE = 20;
-const ACCOUNT = 'account';
+const ACCOUNT = 'group';
 
 const Home = ({ name, scoreId, product}) => {
   let [data, setData] = useState([]);
