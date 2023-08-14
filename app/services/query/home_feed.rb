@@ -24,14 +24,17 @@ module Query
         @args << @options[:type]
         where << "type = ? "
       end
-      if @options[:subject_id] && @options[:scope]
-        @args << @options[:subject_id]
-        @args << @options[:scope]
-        where << "subject_id = ?  and scope = ?"
-      end
-      if @options[:subject_id].blank? && @options[:scope]
+      if  @options[:scope]
         @args << @options[:scope]
         where << "scope = ?"
+      end
+      if @options[:subject_id] 
+        @args << @options[:subject_id]
+        @args << @options[:scope]
+        where << "subject_id = ?"
+      end
+      if @options[:alert_id]
+        where << "alert_id #{is_in(@options[:alert_id])}"
       end
 
       def limit
@@ -54,9 +57,7 @@ module Query
       end
 
 
-      if @options[:alert_id]
-        where << "alert_id #{is_in(@options[:alert_id])}"
-      end
+     
 
       where
     end
