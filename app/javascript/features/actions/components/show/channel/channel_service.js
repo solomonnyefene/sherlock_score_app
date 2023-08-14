@@ -140,6 +140,47 @@ const segment = (stepData, stepProgress) => {
   return newStepData;
 };
 
+const copper = (stepData, stepProgress) => {
+  const fetchCopper = () => api.get(CopperConnections());
+  const {
+    data: response,
+    loading,
+    error,
+  } = useQuery('copperConnections', fetchCopper, {
+    enabled: false,
+    retry: false,
+    cacheTime: 0,
+  });
+  if (error || loading || !response) {
+    return {
+      isEmpty: true,
+      isError: error,
+      isLoading: loading,
+    };
+  }
+
+  const writeKey = response?.metadata?.write_key || stepData?.value?.writeKey;
+  const connectionAuthorizationId =
+    response.connections[0]?.connection_authorization_id;
+
+  if (
+    stepData.value.connectionAuthorizationId === connectionAuthorizationId &&
+    stepData.value?.writeKey === writeKey
+  )
+    return;
+
+  const newStepData = {
+    ...stepData.value,
+    connectionAuthorizationId,
+    writeKey,
+    // key: 'segment',
+  };
+
+  stepData.setValue(newStepData);
+  stepProgress.setValue(true);
+  return newStepData;
+};
+
 const intercom = (stepData, stepProgress) => {
   const intercom_tag_ids =
     (stepData.value.detail ? stepData.value.detail.intercom_tag_ids : []) || [];
@@ -251,5 +292,6 @@ export default {
   slack,
   intercom,
   segment,
+  copper,
   webhook: noop,
 };

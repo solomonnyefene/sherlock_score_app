@@ -1,10 +1,13 @@
 import React from 'react';
 
 import Hubspot from './hubspot';
+import Copper from './copper';
 import HubspotLogo from 'features/actions/assets/hubspot';
 import WebhookLogo from 'features/actions/assets/webhook';
 import IntercomLogo from 'features/actions/assets/intercom';
 import { SegmentLogo } from 'features/actions/assets/segment';
+import { CopperLogo } from 'features/actions/assets/copper';
+
 import PayInvite from './pay_invite';
 import Slack from './slack';
 import { Link } from 'react-router-dom';
@@ -73,6 +76,7 @@ export default ({
     webhook: 'Webhooks',
     intercom: 'Intercom',
     segment: 'Segment',
+    copper: 'Copper',
   };
 
   const preview = (
@@ -145,6 +149,21 @@ export default ({
           >
             <Segment stepData={stepData} stepProgress={stepProgress} />
           </StepFlow>
+          {
+            user.features.home_feed && 
+            <StepFlow
+              badge={showPremium ? 'premium' : 'none'}
+              description="Update records in Copper"
+              flow="copper"
+              icon={<CopperLogo 
+                active={Boolean(stepData.value.key === 'copper')}
+              />}
+              title="Copper"
+            >
+             <Copper stepData={stepData} stepProgress={stepProgress} />
+            </StepFlow>
+          }
+         
           <StepFlow
             badge={showPremium ? 'premium' : 'none'}
             description="Unleash your imagination"

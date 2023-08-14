@@ -130,6 +130,21 @@ export default ({
         </StepFlow>
       </StepFlowSwitch>
     ),
+    copper: () => (
+      <StepFlowSwitch>
+       
+        <StepFlow
+          flow="create_copper_accion"
+          title="Create Copper Action"
+          description="Put some description here"
+        >
+          {/* <SegmentTrait stepData={stepData} /> */}
+          <div>
+            Some content here 
+          </div>
+        </StepFlow>
+      </StepFlowSwitch>
+    ),
     hubspot: () => (
       <StepFlowSwitch>
         <StepFlow
@@ -159,6 +174,7 @@ export default ({
       );
     },
   };
+
   return (
     <Step
       description={
