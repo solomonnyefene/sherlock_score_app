@@ -149,9 +149,8 @@ export default ({
           >
             <Segment stepData={stepData} stepProgress={stepProgress} />
           </StepFlow>
-
           {
-            user.features.copper_action && 
+            user.features.home_feed && 
             <StepFlow
               badge={showPremium ? 'premium' : 'none'}
               description="Update records in Copper"
@@ -164,6 +163,7 @@ export default ({
              <Copper stepData={stepData} stepProgress={stepProgress} />
             </StepFlow>
           }
+         
           <StepFlow
             badge={showPremium ? 'premium' : 'none'}
             description="Unleash your imagination"
