@@ -5,7 +5,7 @@ module Providers
     #         Helper to organize the transformation of RefreshWorker query
     #         results data into Copper Dev API compatible objects.
     class Helper
-      ENTITY_TYPES = ['leads', 'users', 'groups'].freeze
+      ENTITY_TYPES = ["leads", "users", "groups"].freeze
 
       UPDATES_PER_ENTITY = {
         leads:  10,
@@ -26,9 +26,9 @@ module Providers
       }.with_indifferent_access.freeze
 
       ENDPOINT_MAPPING = {
-        leads:  'leads',
-        users:  'people',
-        groups: 'companies',
+        leads:  "leads",
+        users:  "people",
+        groups: "companies",
       }.with_indifferent_access.freeze
 
       attr_accessor :groups, :seen, :leads, :persons, :params
@@ -55,14 +55,14 @@ module Providers
       # this one-to-many relationship in the custom fields.
       #
       def partition_leads_from_users!
-        params['users'].each do |entity|
-          next if entity.dig('traits', 'copper_id').blank? ||
-                    ((email = entity['email']).present? && seen.include?(email))
+        params["users"].each do |entity|
+          next if entity.dig("traits", "copper_id").blank? ||
+                    ((email = entity["email"]).present? && seen.include?(email))
 
-          case entity.dig('traits', 'copper_entity_type')
-          when 'lead'
+          case entity.dig("traits", "copper_entity_type")
+          when "lead"
             leads << entity
-          when 'contact'
+          when "contact"
             persons << entity
           end
 
@@ -71,8 +71,8 @@ module Providers
       end
 
       def filter_groups!
-        params['groups'].each do |entity|
-          next if entity.dig('traits', 'copper_id').blank?
+        params["groups"].each do |entity|
+          next if entity.dig("traits", "copper_id").blank?
 
           groups << entity
         end
@@ -92,8 +92,8 @@ module Providers
       # event that some users were updated in Copper while others were not).
       #
       def previously_enqueued_this_period?(entities, entity_type)
-        entity_id   = entities.last.dig('id')
-        entity_type = entities.last.dig('traits', 'copper_entity_type')
+        entity_id   = entities.last.dig("id")
+        entity_type = entities.last.dig("traits", "copper_entity_type")
         return false unless entity_id && entity_type
 
         cache_key = "#{entity_type}:#{entity_id}"

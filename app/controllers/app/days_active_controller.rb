@@ -14,12 +14,12 @@ module App
           user_id: params[:user_id]
         ).all
         @over_time.each do |record|
-          user_ids = record.delete('user_ids')
-          next unless record['count'].positive?
-          record['users'] = query.users(
+          user_ids = record.delete("user_ids")
+          next unless record["count"].positive?
+          record["users"] = query.users(
             order_by: :score,
             profile_id: @score.id,
-            user_id: user_ids.split(','),
+            user_id: user_ids.split(","),
             include: {
               activation_rate: true,
               email: true,
@@ -37,9 +37,9 @@ module App
 
     private
 
-    def lookback
-      params[:lookback]&.to_i || 30
-    end
-    helper_method :lookback
+      def lookback
+        params[:lookback]&.to_i || 30
+      end
+      helper_method :lookback
   end
 end

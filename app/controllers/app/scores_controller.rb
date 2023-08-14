@@ -92,32 +92,32 @@ module App
 
     private
 
-    def create_params
-      params.permit(:product_id).merge(update_params)
-    end
+      def create_params
+        params.permit(:product_id).merge(update_params)
+      end
 
-    def update_params
-      {
-        config: params[:config]&.permit! || @score&.config,
-        filter: params[:filter]&.permit!,
-        lookback: params[:lookback] || lookback_in_days,
-        name: params[:name] || @score.name,
-        status: :enqueued,
-        status_changed_at: Time.current,
-      }
-    end
+      def update_params
+        {
+          config: params[:config]&.permit! || @score&.config,
+          filter: params[:filter]&.permit!,
+          lookback: params[:lookback] || lookback_in_days,
+          name: params[:name] || @score.name,
+          status: :enqueued,
+          status_changed_at: Time.current,
+        }
+      end
 
-    def lookback_in_days
-      return params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config] && params[:config][:lookback]
-      return @score.lookback
-    end
+      def lookback_in_days
+        return params[:config][:lookback].to_i / (24 * 60 * 60 * 1000) if params[:config] && params[:config][:lookback]
+        return @score.lookback
+      end
 
-    def scope
-      user_scope? ? :users : :groups
-    end
+      def scope
+        user_scope? ? :users : :groups
+      end
 
-    def user_scope?
-      params[:scope]&.to_sym == :users
-    end
+      def user_scope?
+        params[:scope]&.to_sym == :users
+      end
   end
 end

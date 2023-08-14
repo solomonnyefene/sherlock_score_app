@@ -46,8 +46,8 @@ module Targets
       self.message = message
       self.subject_id = subject_id
 
-      case target.detail['key']
-      when 'timeline_event'
+      case target.detail["key"]
+      when "timeline_event"
         logger.info("HubspotWorker: timeline_event matched. alert #{alert_id}")
         create_timeline_event
       else
@@ -61,49 +61,49 @@ module Targets
 
     private
 
-    attr_accessor :target, :message, :subject_id, :alert
+      attr_accessor :target, :message, :subject_id, :alert
 
-    def api
-      @api ||= Providers::Hubspot::Connection.new(api_credentials)
-    end
-
-    def api_credentials
-      target.connection_authorization.credentials.symbolize_keys
-    end
-
-    def create_task
-      result = api.create_engagement_note(**message.symbolize_keys)
-     if result['status'] == 'error'
-      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: message[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
-     else
-      EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: message[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
-      return
-     end
-      # error = Raven::Event.from_message(result['message'])
-      # Raven.send_event(error)
-    end
-
-    def create_timeline_event
-      logger.info("create_timeline_event executed")
-      res = api.create_or_update_timeline_event(**message.symbolize_keys)
-      logger.info(res.status)
-      logger.info(res.body)
-      logger.info("create_timeline_event executed end")
-      if res.status == 'error'
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
-      else
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
-        return
+      def api
+        @api ||= Providers::Hubspot::Connection.new(api_credentials)
       end
-      # return unless result['status'] == 'error'
-      # error = Raven::Event.from_message(result['message'])
-      # Raven.send_event(error)
-    end
 
-    def track
-      InternalSegmentTracker.task_created(
-        user_ids: alert.product&.account&.users&.pluck('email').to_a
-      )
-    end
+      def api_credentials
+        target.connection_authorization.credentials.symbolize_keys
+      end
+
+      def create_task
+        result = api.create_engagement_note(**message.symbolize_keys)
+        if result["status"] == "error"
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: message[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
+        else
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: message[:subject_id], scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
+          return
+        end
+        # error = Raven::Event.from_message(result['message'])
+        # Raven.send_event(error)
+      end
+
+      def create_timeline_event
+        logger.info("create_timeline_event executed")
+        res = api.create_or_update_timeline_event(**message.symbolize_keys)
+        logger.info(res.status)
+        logger.info(res.body)
+        logger.info("create_timeline_event executed end")
+        if res.status == "error"
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :failed)
+        else
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :hubspot, status: :succeeded)
+          return
+        end
+        # return unless result['status'] == 'error'
+        # error = Raven::Event.from_message(result['message'])
+        # Raven.send_event(error)
+      end
+
+      def track
+        InternalSegmentTracker.task_created(
+          user_ids: alert.product&.account&.users&.pluck("email").to_a
+        )
+      end
   end
 end

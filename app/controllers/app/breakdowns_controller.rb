@@ -35,20 +35,20 @@ module App
 
     private
 
-    def scope
-      params[:scope] || :group
-    end
-
-    def trait_name
-      if scope == "user"
-        :name
-      else
-        @score.product.account_display_name_mapping || :account_name
+      def scope
+        params[:scope] || :group
       end
-    end
 
-    def trait_name_scope
-      scope.to_sym == :group ? @score.product.display_trait_scope : nil
-    end
+      def trait_name
+        if scope == "user"
+          :name
+        else
+          @score.product.account_display_name_mapping || :account_name
+        end
+      end
+
+      def trait_name_scope
+        scope.to_sym == :group ? @score.product.display_trait_scope : nil
+      end
   end
 end

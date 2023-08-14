@@ -10,7 +10,7 @@ module Providers
   #         traits.
   class Sherlock
     def initialize(api_key)
-      raise ArgumentError, 'missing api_key' unless api_key.present?
+      raise ArgumentError, "missing api_key" unless api_key.present?
       self.api_key = api_key
     end
 
@@ -25,10 +25,10 @@ module Providers
     # Returns a Faraday::Response
     def send_event(event_name, tracking_id)
       puts "SENDING EVENT>>>>>>"
-      post '/v1/events', {
+      post "/v1/events", {
         api_key: api_key,
         event: event_name,
-        timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
+        timestamp: Time.zone.now.to_datetime.strftime("%Q").to_i,
         user_id: tracking_id
       }
     end
@@ -44,12 +44,12 @@ module Providers
     # Returns a Faraday::Response
     def update_group(tracking_id, traits)
       puts "UPDATING GROUP EVENT>>>>>>"
-      post '/v1/groups', {
+      post "/v1/groups", {
         api_key: api_key,
         group_id: tracking_id,
-        timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
+        timestamp: Time.zone.now.to_datetime.strftime("%Q").to_i,
         traits: traits,
-        type: 'group'
+        type: "group"
       }
     end
 
@@ -64,9 +64,9 @@ module Providers
     # Returns a Faraday::Response
     def update_user(tracking_id, traits)
       puts "UPDATING USER EVENT>>>>>>"
-      post '/v1/users', {
+      post "/v1/users", {
         api_key: api_key,
-        timestamp: Time.zone.now.to_datetime.strftime('%Q').to_i,
+        timestamp: Time.zone.now.to_datetime.strftime("%Q").to_i,
         traits: traits,
         user_id: tracking_id
       }
@@ -74,20 +74,20 @@ module Providers
 
     private
 
-    attr_accessor :api_key
+      attr_accessor :api_key
 
-    delegate :post, to: :client
+      delegate :post, to: :client
 
-    def client
-      @client ||= Faraday.new(url: ENV['SHERLOCK_TRACKER_API_URL']) do |connection|
-        connection.request :json
-        connection.use :instrumentation
-        connection.use Faraday::Response::ParseJson
-        # connection.response :logger, ::Logger.new(STDOUT), bodies: true
+      def client
+        @client ||= Faraday.new(url: ENV["SHERLOCK_TRACKER_API_URL"]) do |connection|
+          connection.request :json
+          connection.use :instrumentation
+          connection.use Faraday::Response::ParseJson
+          # connection.response :logger, ::Logger.new(STDOUT), bodies: true
 
-        # Adapter needs to be set after all middleware
-        connection.adapter Faraday.default_adapter
+          # Adapter needs to be set after all middleware
+          connection.adapter Faraday.default_adapter
+        end
       end
-    end
   end
 end

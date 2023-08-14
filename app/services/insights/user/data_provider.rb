@@ -85,35 +85,35 @@ module Insights
 
         private
 
-        def calculations_over_time
-          @calculations_over_time ||= @product.query do |query|
-            query.users_over_time(
-              profile_id: @score.id,
-              user_id: @user_id,
-              include: CALCULATIONS_OVER_TIME.map { |key| [key, true] }.to_h
-            ).map(&:symbolize_keys).map do |row|
-              row[:date] = @now.to_date - row.delete(:days_ago)
-              row
+          def calculations_over_time
+            @calculations_over_time ||= @product.query do |query|
+              query.users_over_time(
+                profile_id: @score.id,
+                user_id: @user_id,
+                include: CALCULATIONS_OVER_TIME.map { |key| [key, true] }.to_h
+              ).map(&:symbolize_keys).map do |row|
+                row[:date] = @now.to_date - row.delete(:days_ago)
+                row
+              end
             end
           end
-        end
 
-        def calculations
-          @calculations ||= @product.query do |query|
-            result = query.users(
-              profile_id: @score.id,
-              user_id: @user_id,
-              respect_blacklist: false,
-              adoption_lookback: @score.lookback,
-              include: CALCULATIONS.map { |key| [key, true] }.to_h,
-            ).first&.symbolize_keys || {}
+          def calculations
+            @calculations ||= @product.query do |query|
+              result = query.users(
+                profile_id: @score.id,
+                user_id: @user_id,
+                respect_blacklist: false,
+                adoption_lookback: @score.lookback,
+                include: CALCULATIONS.map { |key| [key, true] }.to_h,
+              ).first&.symbolize_keys || {}
 
-            result[:overall_scored_event_ids] = parse_id_list(result[:overall_scored_event_ids])
-            result[:recently_scored_event_ids] = parse_id_list(result[:recently_scored_event_ids])
+              result[:overall_scored_event_ids] = parse_id_list(result[:overall_scored_event_ids])
+              result[:recently_scored_event_ids] = parse_id_list(result[:recently_scored_event_ids])
 
-            result
+              result
+            end
           end
-        end
       end
 
       concerning :Debugging do

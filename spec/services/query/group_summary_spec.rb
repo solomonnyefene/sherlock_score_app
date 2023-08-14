@@ -1,12 +1,12 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Query::GroupSummary do
   # these tests have been ported from the legacy reporting layer
   # they're a bit of a mess, but they provide good coverage
-  describe 'legacy accessors' do
+  describe "legacy accessors" do
     let(:profile) { fixtures.profile(1) }
 
-    describe '#group_stats' do
+    describe "#group_stats" do
       let(:lookback) { 7 }
       let(:options) { {} }
 
@@ -21,7 +21,7 @@ RSpec.describe Query::GroupSummary do
           segment_id: options[:segment_id],
           active: options[:active_groups],
           adoption_lookback: lookback,
-          timezone: 'UTC',
+          timezone: "UTC",
           include: {
             active_groups: true,
             active_groups_yesterday: true,
@@ -66,24 +66,24 @@ RSpec.describe Query::GroupSummary do
 
       it { should eq empty_stats }
 
-      context 'when there are groups' do
-        let!(:group1) { fixtures.group('acme') }
-        let!(:group2) { fixtures.group('xyz') }
-        let!(:group3) { fixtures.group('abc') }
+      context "when there are groups" do
+        let!(:group1) { fixtures.group("acme") }
+        let!(:group2) { fixtures.group("xyz") }
+        let!(:group3) { fixtures.group("abc") }
 
         it { should eq empty_stats }
 
-        context 'when there are users' do
-          let!(:user1) { fixtures.user('123') }
-          let!(:user2) { fixtures.user('456') }
-          let!(:user3) { fixtures.user('789') }
-          let!(:user4) { fixtures.user('000') }
-          let!(:user5) { fixtures.user('012') }
-          let!(:user6) { fixtures.user('023') }
+        context "when there are users" do
+          let!(:user1) { fixtures.user("123") }
+          let!(:user2) { fixtures.user("456") }
+          let!(:user3) { fixtures.user("789") }
+          let!(:user4) { fixtures.user("000") }
+          let!(:user5) { fixtures.user("012") }
+          let!(:user6) { fixtures.user("023") }
 
           it { should eq empty_stats }
 
-          context 'when users belong to groups' do
+          context "when users belong to groups" do
             before do
               group1.users(user1, user2)
               group2.users(user3, user4)
@@ -92,7 +92,7 @@ RSpec.describe Query::GroupSummary do
 
             it { should eq empty_stats }
 
-            context 'when the users are active' do
+            context "when the users are active" do
               before do
                 # group1:
                 user1
@@ -128,7 +128,7 @@ RSpec.describe Query::GroupSummary do
 
               it { should eq empty_stats }
 
-              context 'when the users are part of the profile' do
+              context "when the users are part of the profile" do
                 before { profile.users(user1, user2, user3, user4, user5, user6) }
 
                 let(:expected_results) do
@@ -147,8 +147,8 @@ RSpec.describe Query::GroupSummary do
                   }
                 end
 
-                context 'when the events are not part of the scoring profile' do
-                  it 'is group stats' do
+                context "when the events are not part of the scoring profile" do
+                  it "is group stats" do
                     should eq expected_results.merge(
                       avg_adoption_rate: 0.0,
                       avg_overall_adoption_rate: 0.0
@@ -156,15 +156,15 @@ RSpec.describe Query::GroupSummary do
                   end
                 end
 
-                context 'when the events are part of the scoring profile' do
+                context "when the events are part of the scoring profile" do
                   before { profile.weights(page_view: 1, signed_up: 10, ran_report: 100) }
 
                   it { should eq expected_results }
 
-                  context 'when limiting results to active groups' do
-                    let(:options) { {active_groups: true} }
+                  context "when limiting results to active groups" do
+                    let(:options) { { active_groups: true } }
 
-                    it 'is active group stats' do
+                    it "is active group stats" do
                       should eq(
                         active_groups: 2,
                         active_groups_yesterday: 2,
@@ -181,10 +181,10 @@ RSpec.describe Query::GroupSummary do
                     end
                   end
 
-                  context 'when a group is blacklisted' do
+                  context "when a group is blacklisted" do
                     before { group1.blacklist }
 
-                    it 'is omitted' do
+                    it "is omitted" do
                       should eq(
                         active_groups: 1,
                         active_groups_yesterday: 2,
@@ -201,13 +201,13 @@ RSpec.describe Query::GroupSummary do
                     end
                   end
 
-                  context 'when users are blacklisted' do
+                  context "when users are blacklisted" do
                     before do
                       user1.blacklist
                       user2.blacklist
                     end
 
-                    it 'they are omitted from results' do
+                    it "they are omitted from results" do
                       should eq(
                         active_groups: 1,
                         active_groups_yesterday: 2,
@@ -224,15 +224,15 @@ RSpec.describe Query::GroupSummary do
                     end
                   end
 
-                  context 'when limiting results to just a segment' do
-                    let(:options) { {segment_id: 23} }
+                  context "when limiting results to just a segment" do
+                    let(:options) { { segment_id: 23 } }
 
                     before do
                       group2.segment(profile, 23)
                       group3.segment(profile, 23)
                     end
 
-                    it 'they are omitted from results' do
+                    it "they are omitted from results" do
                       should eq(
                         active_groups: 1,
                         active_groups_yesterday: 2,
@@ -256,7 +256,7 @@ RSpec.describe Query::GroupSummary do
       end
     end
 
-    describe '#count_groups' do
+    describe "#count_groups" do
       let(:options) { {} }
 
       subject do
@@ -265,31 +265,31 @@ RSpec.describe Query::GroupSummary do
           profile_id: profile.id,
           profile_only: true,
           segment_id: options[:segment_id],
-          timezone: 'UTC',
+          timezone: "UTC",
           include: {
             total_groups: true
           }
-        ).pluck_first('total_groups')
+        ).pluck_first("total_groups")
       end
 
       it { should eq 0 }
 
-      context 'when there are groups' do
-        let!(:group1) { fixtures.group('acme') }
-        let!(:group2) { fixtures.group('abc') }
-        let!(:group3) { fixtures.group('xyz') }
+      context "when there are groups" do
+        let!(:group1) { fixtures.group("acme") }
+        let!(:group2) { fixtures.group("abc") }
+        let!(:group3) { fixtures.group("xyz") }
 
         it { should eq 0 }
 
-        context 'when there are users' do
-          let!(:user1) { fixtures.user('123') }
-          let!(:user2) { fixtures.user('456') }
-          let!(:user3) { fixtures.user('000') }
-          let!(:user4) { fixtures.user('010') }
+        context "when there are users" do
+          let!(:user1) { fixtures.user("123") }
+          let!(:user2) { fixtures.user("456") }
+          let!(:user3) { fixtures.user("000") }
+          let!(:user4) { fixtures.user("010") }
 
           it { should eq 0 }
 
-          context 'when the users belong to groups' do
+          context "when the users belong to groups" do
             before do
               group1.users(user1, user2)
               group2.users(user3)
@@ -297,7 +297,7 @@ RSpec.describe Query::GroupSummary do
 
             it { should eq 0 }
 
-            context 'when the users belong to the profile' do
+            context "when the users belong to the profile" do
               before do
                 user1.profiles(profile)
                 user2.profiles(profile)
@@ -305,59 +305,59 @@ RSpec.describe Query::GroupSummary do
                 user4.profiles(profile)
               end
 
-              it 'is the number of groups that have profile users' do
+              it "is the number of groups that have profile users" do
                 should eq 2
               end
 
-              context 'when only considering active groups' do
-                let(:options) { {active_groups: true} }
+              context "when only considering active groups" do
+                let(:options) { { active_groups: true } }
 
                 it { should eq 0 }
 
-                context 'when a group is active' do
+                context "when a group is active" do
                   before { group2.calculations(profile, score: 0.5) } # => only group2 is active
 
-                  it 'is the number of active groups' do
+                  it "is the number of active groups" do
                     should eq 1
                   end
                 end
               end
 
-              context 'when only considering groups from a segment' do
-                let(:options) { {segment_id: 23} }
+              context "when only considering groups from a segment" do
+                let(:options) { { segment_id: 23 } }
 
                 it { should eq 0 }
 
-                context 'when a group belongs to the segment' do
+                context "when a group belongs to the segment" do
                   before { group2.segment(profile, 23) }
 
-                  it 'is the number of groups in the segment' do
+                  it "is the number of groups in the segment" do
                     should eq 1
                   end
                 end
               end
 
-              context 'when a group is blacklisted' do
+              context "when a group is blacklisted" do
                 before { group2.blacklist }
 
-                it 'is omitted' do
+                it "is omitted" do
                   should eq 1
                 end
               end
 
-              context 'when a user is blacklisted' do
-                context 'when the user belongs to a group that has other non-blacklisted users' do
+              context "when a user is blacklisted" do
+                context "when the user belongs to a group that has other non-blacklisted users" do
                   before { user1.blacklist }
 
-                  it 'does not affect count' do
+                  it "does not affect count" do
                     should eq 2
                   end
                 end
 
-                context 'when the user is the only member of a group' do
+                context "when the user is the only member of a group" do
                   before { user3.blacklist }
 
-                  it 'is omitted count' do
+                  it "is omitted count" do
                     should eq 1
                   end
                 end
@@ -369,11 +369,11 @@ RSpec.describe Query::GroupSummary do
     end
   end
 
-  describe 'include -> frequency' do
-    describe 'when a single user has a single tracked event' do
+  describe "include -> frequency" do
+    describe "when a single user has a single tracked event" do
       let!(:user) do
         fixtures
-          .user('1')
+          .user("1")
           .group(group)
           .profiles(profile)
           .events_by_day(page_view: 0)
@@ -387,27 +387,27 @@ RSpec.describe Query::GroupSummary do
           }
         }
       end
-      let(:group) { fixtures.group('test') }
+      let(:group) { fixtures.group("test") }
       let(:params) { default_params }
       let(:profile) { fixtures.profile(score.id) }
       let(:score) { create :score }
 
-      subject { factory.group_summary(params).first['frequency'] }
+      subject { factory.group_summary(params).first["frequency"] }
 
       it { should eq 1 }
     end
 
-    describe 'when two users have multiple tracked events' do
+    describe "when two users have multiple tracked events" do
       let!(:another_user) do
         fixtures
-          .user('2')
+          .user("2")
           .group(group_2)
           .profiles(profile)
           .events_by_day(page_view: [-1, -2, -3])
       end
       let!(:user) do
         fixtures
-          .user('1')
+          .user("1")
           .group(group)
           .profiles(profile)
           .events_by_day(page_view: 0)
@@ -421,40 +421,40 @@ RSpec.describe Query::GroupSummary do
           }
         }
       end
-      let(:group) { fixtures.group('test') }
-      let(:group_2) { fixtures.group('test-2') }
+      let(:group) { fixtures.group("test") }
+      let(:group_2) { fixtures.group("test-2") }
       let(:params) { default_params }
       let(:profile) { fixtures.profile(score.id) }
       let(:score) { create :score }
 
-      subject { factory.group_summary(params).first['frequency'] }
+      subject { factory.group_summary(params).first["frequency"] }
 
       it { should eq 2 }
     end
   end
 
-  describe 'include -> avg_activation_steps' do
-    describe 'with 2 users and some completed activation steps' do
+  describe "include -> avg_activation_steps" do
+    describe "with 2 users and some completed activation steps" do
       let!(:activation) do
         create(:activation, score: score, scope: :account, steps: steps)
       end
       let!(:another_user) do
         fixtures
-          .user('2')
+          .user("2")
           .group(another_group)
           .profiles(profile)
-          .events_all_time('visited site' => 1)
+          .events_all_time("visited site" => 1)
       end
       let!(:inactive_user) do
         fixtures
-          .user('3')
+          .user("3")
           .group(inactive_group)
-          .traits(name: 'Inactive User')
+          .traits(name: "Inactive User")
           .profiles(profile)
       end
       let!(:score) { create :score }
-      let(:another_group) { fixtures.group('another') }
-      let(:inactive_group) { fixtures.group('inactive') }
+      let(:another_group) { fixtures.group("another") }
+      let(:inactive_group) { fixtures.group("inactive") }
       let(:params) do
         {
           activation_factory: ActivationFactory.new(score.product),
@@ -468,12 +468,12 @@ RSpec.describe Query::GroupSummary do
       let(:steps) do
         [
           {
-            type: 'event',
-            event: 'visited site'
+            type: "event",
+            event: "visited site"
           },
           {
-            type: 'event',
-            event: 'signed_up'
+            type: "event",
+            event: "signed_up"
           }
         ]
       end

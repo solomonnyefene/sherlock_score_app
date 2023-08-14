@@ -50,10 +50,10 @@ class Ability
 
   private
 
-  def can_crud?(user, account)
-    users = account.users
-    subscription = account.subscription
-    # TODO
-    # subscription.in_good_standing? && users.find_by(id: user.id).present?
-  end
+    def can_crud?(user, account)
+      users = account.users
+      subscription = account.subscription
+      # TODO
+      # subscription.in_good_standing? && users.find_by(id: user.id).present?
+    end
 end

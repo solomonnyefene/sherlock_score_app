@@ -1,1 +1,1 @@
-render partial: 'invoices/invoice', collection: @invoices, as: :invoice
+render partial: "invoices/invoice", collection: @invoices, as: :invoice

@@ -1,6 +1,6 @@
-require 'devise'
-require_relative 'request_macros'
-require_relative 'feature_macros'
+require "devise"
+require_relative "request_macros"
+require_relative "feature_macros"
 
 module DeviseRequestSpecHelpers
   include Warden::Test::Helpers

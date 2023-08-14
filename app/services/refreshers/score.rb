@@ -37,7 +37,6 @@ module Refreshers
     end
 
     def refresh
-      
       delete_stale_scores
       calculate_scores
       delete_stale_scores_over_time
@@ -48,19 +47,19 @@ module Refreshers
     end
 
     def delete_stale_scores
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Deleting Stale Scores starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Deleting Stale Scores starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
       @connection.query("DELETE FROM #{scope}_calculations WHERE profile_id = ?", @score.id)
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Deleting Stale Scores ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Deleting Stale Scores ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
     end
 
     def delete_stale_scores_over_time
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Deleting Stale Scores over time starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Deleting Stale Scores over time starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
       @connection.query("DELETE FROM #{scope}_calculations_over_time WHERE profile_id = ?", @score.id)
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Deleting Stale Scores over time ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Deleting Stale Scores over time ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
     end
 
     def calculate_scores
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Scores starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Calculating Scores starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
       lookback_start = today - @score.lookback
 
       @connection.query(%[
@@ -115,11 +114,11 @@ module Refreshers
         ) activity USING (#{scope}_id)
       ], @score.id, lookback_start, today, lookback_start, today, lambda, lookback_start - 1, today - 1,
       lambda, lookback_start, lambda, today - @score.lookback * 2, today, @score.id, @score.id)
-        Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Scores  ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Calculating Scores  ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
     end
 
     def calculate_scores_over_time
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Scores over time  starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Calculating Scores over time  starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
       @connection.query(%[
         INSERT INTO #{scope}_calculations_over_time (
           profile_id,
@@ -164,11 +163,11 @@ module Refreshers
         ) calculations
       ], @score.id, today, today, @score.lookback, today, @score.lookback, lambda, today, today,
         @score.lookback, @score.id, today, @score.lookback, MAX_LOOKBACK - @score.lookback)
-        Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Scores over time  ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Calculating Scores over time  ending score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
     end
 
     def calculate_trend(lookback)
-      Logging::ApiLogger.log(channel: 'Refreshers::Score', direction: 'up', payload: "Refreshers::Score Calculating Trend   starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::Score", direction: "up", payload: "Refreshers::Score Calculating Trend   starting score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
       lookback_start = today - lookback
 
       sx = Array.new(lookback) { |i| lookback_start + i }.sum
@@ -206,7 +205,7 @@ module Refreshers
     end
 
     def lookback_days
-      Array.new(MAX_LOOKBACK) { |i| "SELECT #{i} days_ago" }.join(' UNION ALL ')
+      Array.new(MAX_LOOKBACK) { |i| "SELECT #{i} days_ago" }.join(" UNION ALL ")
     end
 
     def lambda
@@ -236,7 +235,7 @@ module Refreshers
         ORDER BY 1
         LIMIT 1
         OFFSET ?
-      ], @score.lookback, @score.id, quantile_count).first.try(:[], 'threshold')
+      ], @score.lookback, @score.id, quantile_count).first.try(:[], "threshold")
     end
 
     def quantile_count
@@ -252,7 +251,7 @@ module Refreshers
           AND (group_id IS NULL OR group_id NOT IN (#{blacklisted_groups}))
           AND #{scope}_id IS NOT NULL
           AND profile_id = ?
-      ], QUANTILE, @score.lookback, @score.id).first['quantile_count'].to_i
+      ], QUANTILE, @score.lookback, @score.id).first["quantile_count"].to_i
     end
 
     def add_events_not_triggered

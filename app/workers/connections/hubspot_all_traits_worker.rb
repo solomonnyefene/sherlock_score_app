@@ -16,7 +16,7 @@ module Connections
     #                         sync data with.
     #
     # Return nil
-  
+
     def perform(params)
       self.params = params.with_indifferent_access
       self.product = Product.find(self.params[:product_id])
@@ -45,48 +45,46 @@ module Connections
     attr_accessor :product, :params
     private
 
-    
+      # Private: Fetch a list of all users that do not have a `hubspot_id` trait.
+      #
+      # Returns an Array of Hashes { email, tracking_id }
+      def users
+        @users ||=
+          product.query do |query|
+            query.users(
+              custom_filter: {
+                comparison_mode: "any_value",
+                negate: true,
+                property: "hubspot_id",
+                type: "trait"
+              },
+              include: {
+                tracking_id: true,
+                email: true
+              }
+            ).all.map(&:symbolize_keys)
+          end
+      end
 
-    # Private: Fetch a list of all users that do not have a `hubspot_id` trait.
-    #
-    # Returns an Array of Hashes { email, tracking_id }
-    def users
-      @users ||=
-        product.query do |query|
-          query.users(
-            custom_filter: {
-              comparison_mode: 'any_value',
-              negate: true,
-              property: 'hubspot_id',
-              type: 'trait'
-            },
-            include: {
-              tracking_id: true,
-              email: true
-            }
-          ).all.map(&:symbolize_keys)
-        end
-    end
-
-    # Private: Fetch a list of all groups that do not have a `hubspot_id` trait.
-    #
-    # Returns an Array of Hashes { name, tracking_id }
-    def groups
-      @groups ||=
-        product.query do |query|
-          query.groups(
-            custom_filter: {
-              comparison_mode: 'any_value',
-              negate: true,
-              property: 'hubspot_id',
-              type: 'trait'
-            },
-            include: {
-              tracking_id: true,
-              name: true
-            }
-          ).all.map(&:symbolize_keys)
-        end
-    end
+      # Private: Fetch a list of all groups that do not have a `hubspot_id` trait.
+      #
+      # Returns an Array of Hashes { name, tracking_id }
+      def groups
+        @groups ||=
+          product.query do |query|
+            query.groups(
+              custom_filter: {
+                comparison_mode: "any_value",
+                negate: true,
+                property: "hubspot_id",
+                type: "trait"
+              },
+              include: {
+                tracking_id: true,
+                name: true
+              }
+            ).all.map(&:symbolize_keys)
+          end
+      end
   end
 end

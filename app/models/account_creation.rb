@@ -25,43 +25,43 @@ class AccountCreation
 
   private
 
-  attr_accessor :user
+    attr_accessor :user
 
-  def account
-    @account ||= user.accounts.create!
-  end
+    def account
+      @account ||= user.accounts.create!
+    end
 
-  def account_limits
-    account.create_account_limit(
-      actions: 15,
-      mtu: 100,
-      premium_actions: 1,
-      premium_connections: 1,
-      scores: 5,
-      seats: 7,
-      segments: 10,
-      stories: 0
-    )
-  end
+    def account_limits
+      account.create_account_limit(
+        actions: 15,
+        mtu: 100,
+        premium_actions: 1,
+        premium_connections: 1,
+        scores: 5,
+        seats: 7,
+        segments: 10,
+        stories: 0
+      )
+    end
 
-  def create_reporting_database
-    ReportingDatabaseFactory.create(reporting_database_name)
-  end
+    def create_reporting_database
+      ReportingDatabaseFactory.create(reporting_database_name)
+    end
 
-  def key
-    @key ||= SecureRandom.hex(20)
-  end
+    def key
+      @key ||= SecureRandom.hex(20)
+    end
 
-  def product
-    @product ||= account.products.create(
-      account_display_name_mapping: 'name',
-      account_id_mapping: 'group id',
-      km_key: key,
-      reporting_database: reporting_database_name
-    )
-  end
+    def product
+      @product ||= account.products.create(
+        account_display_name_mapping: "name",
+        account_id_mapping: "group id",
+        km_key: key,
+        reporting_database: reporting_database_name
+      )
+    end
 
-  def reporting_database_name
-    @reporting_database_name ||= "sherlock_data_#{key}"
-  end
+    def reporting_database_name
+      @reporting_database_name ||= "sherlock_data_#{key}"
+    end
 end

@@ -1,12 +1,12 @@
 
-require 'faraday/logging/formatter'
+require "faraday/logging/formatter"
 
 module Providers
   module Copper
     class Client
       private
 
-      attr_accessor :api_token, :email, :entries
+        attr_accessor :api_token, :email, :entries
 
       public
 
@@ -153,8 +153,8 @@ module Providers
       #
       # NOTE pagination is not supported as all of Sherlock's cases expect fairly small
       # result sets (< 3)
-      def search_companies(page_size: 25, sort_by: 'name', **fields)
-        client.post('/developer_api/v1/companies/search', {
+      def search_companies(page_size: 25, sort_by: "name", **fields)
+        client.post("/developer_api/v1/companies/search", {
           page_size: page_size,
           sort_by: sort_by
         }.merge(**fields)).body
@@ -168,19 +168,19 @@ module Providers
       def fetch_all_person_fields
         fields = fetch_all_custom_fields
         return []
-        fields.filter { |f| f['available_on'].include? 'person' }
+        fields.filter { |f| f["available_on"].include? "person" }
       end
 
       def fetch_all_lead_fields
         fields = fetch_all_custom_fields
         return []
-        fields.filter { |f| f['available_on'].include? 'lead' }
+        fields.filter { |f| f["available_on"].include? "lead" }
       end
 
       def fetch_all_company_fields
         fields = fetch_all_custom_fields
         return []
-        fields.filter { |f| f['available_on'].include? 'company' }
+        fields.filter { |f| f["available_on"].include? "company" }
       end
 
       def create_custom_field(name:, data_type:, available_on:, options: nil, currency: nil)
@@ -196,36 +196,36 @@ module Providers
       end
 
       def fetch_account
-        client.get('https://api.prosperworks.com/developer_api/v1/account').body
+        client.get("https://api.prosperworks.com/developer_api/v1/account").body
       end
 
       private
 
-      def client
-        @client ||= begin
-                      Faraday.new(url: "https://api.prosperworks.com") do |connection|
-                        connection.headers['X-PW-AccessToken'] = api_token
-                        connection.headers['X-PW-Application'] = 'developer_api'
-                        connection.headers['X-PW-UserEmail'] = email
-                        connection.request :json
-                        connection.request :retry, {
-                          retry_statuses: [429],
-                          max: 10,
-                          interval: 10,
-                          interval_randomness: 0.5,
-                          backoff_factor: 2
-                        }
-                        connection.options.params_encoder = Faraday::FlatParamsEncoder
-                        connection.use :instrumentation
-                        connection.use Faraday::Response::ParseJson
-                        connection.use Faraday::Response::RaiseError
-                        connection.use RecorderMiddleware, entries
+        def client
+          @client ||= begin
+                        Faraday.new(url: "https://api.prosperworks.com") do |connection|
+                          connection.headers["X-PW-AccessToken"] = api_token
+                          connection.headers["X-PW-Application"] = "developer_api"
+                          connection.headers["X-PW-UserEmail"] = email
+                          connection.request :json
+                          connection.request :retry, {
+                            retry_statuses: [429],
+                            max: 10,
+                            interval: 10,
+                            interval_randomness: 0.5,
+                            backoff_factor: 2
+                          }
+                          connection.options.params_encoder = Faraday::FlatParamsEncoder
+                          connection.use :instrumentation
+                          connection.use Faraday::Response::ParseJson
+                          connection.use Faraday::Response::RaiseError
+                          connection.use RecorderMiddleware, entries
 
-                        # Adapter needs to be set after all middleware
-                        connection.adapter Faraday.default_adapter
+                          # Adapter needs to be set after all middleware
+                          connection.adapter Faraday.default_adapter
+                        end
                       end
-                    end
-      end
+        end
     end
   end
 end

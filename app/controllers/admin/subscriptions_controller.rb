@@ -10,7 +10,6 @@ module Admin
     #     per(10)
     # end
 
-
     def destroy
       subscription = Subscription.find(params[:id])
       user = subscription&.account&.users&.first

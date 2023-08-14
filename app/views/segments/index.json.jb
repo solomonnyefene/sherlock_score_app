@@ -1,1 +1,1 @@
-render partial: 'segments/segment', collection: @segments, as: :segment
+render partial: "segments/segment", collection: @segments, as: :segment

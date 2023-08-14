@@ -41,17 +41,17 @@ class Target < ApplicationRecord
   end
 
   def outreach_draft?
-    outreach? and self.detail['action'].to_sym == :draft
+    outreach? and self.detail["action"].to_sym == :draft
   end
 
   private
 
-  def valid_authorization
-    if connection_authorization&.integration&.to_sym != name.to_sym
-      errors.add(
-        :connection_authorization_id,
-        "is not a valid #{name.capitalize} authorization"
-      )
+    def valid_authorization
+      if connection_authorization&.integration&.to_sym != name.to_sym
+        errors.add(
+          :connection_authorization_id,
+          "is not a valid #{name.capitalize} authorization"
+        )
+      end
     end
-  end
 end

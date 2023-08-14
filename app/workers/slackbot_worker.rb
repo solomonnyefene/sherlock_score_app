@@ -7,7 +7,7 @@
 class SlackbotWorker
   include Sidekiq::Worker
 
-  sidekiq_options queue: 'interactive'
+  sidekiq_options queue: "interactive"
 
   attr_reader :request_params
 
@@ -24,19 +24,19 @@ class SlackbotWorker
 
   private
 
-  def message
-    @message ||= Slackbot::IncomingMessage::Base.from_message(request_params)
-  end
+    def message
+      @message ||= Slackbot::IncomingMessage::Base.from_message(request_params)
+    end
 
-  def connection_authorization
-    @connection_authorization ||= ConnectionAuthorization.for_team_id(request_params[:team_id]).first
-  end
+    def connection_authorization
+      @connection_authorization ||= ConnectionAuthorization.for_team_id(request_params[:team_id]).first
+    end
 
-  def product
-    @product ||= connection_authorization&.product
-  end
+    def product
+      @product ||= connection_authorization&.product
+    end
 
-  def track
-    InternalSegmentTracker.ran_slack_command(product&.account&.users&.pluck('email').to_a)
-  end
+    def track
+      InternalSegmentTracker.ran_slack_command(product&.account&.users&.pluck("email").to_a)
+    end
 end

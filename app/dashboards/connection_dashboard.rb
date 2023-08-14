@@ -45,7 +45,7 @@ class ConnectionDashboard < Administrate::BaseDashboard
     :active,
     :default_segment,
     :integration,
-    
+
   ].freeze
 
   # FORM_ATTRIBUTES

@@ -8,7 +8,7 @@ module Intercom
     def initialize(id:, label:, style: nil, url: nil)
       @id = id
       @label = label
-      @style = style || 'link'
+      @style = style || "link"
       @url = url
       validate
     end
@@ -19,30 +19,30 @@ module Intercom
         id: id,
         label: label,
         style: style,
-        type: 'button'
+        type: "button"
       }
     end
 
     private
 
-    attr_accessor :id, :label, :style, :url
+      attr_accessor :id, :label, :style, :url
 
-    def action
-      return { type: 'submit' } unless url
-      {
-        type: 'url',
-        url: url
-      }
-    end
+      def action
+        return { type: "submit" } unless url
+        {
+          type: "url",
+          url: url
+        }
+      end
 
-    def validate
-      raise 'label is required' unless label
-      raise 'ID is required' unless id
-      raise "style must be one of: #{valid_styles.join(', ')}" unless valid_styles.include?(style)
-    end
+      def validate
+        raise "label is required" unless label
+        raise "ID is required" unless id
+        raise "style must be one of: #{valid_styles.join(', ')}" unless valid_styles.include?(style)
+      end
 
-    def valid_styles
-      %w[link primary secondary]
-    end
+      def valid_styles
+        %w[link primary secondary]
+      end
   end
 end

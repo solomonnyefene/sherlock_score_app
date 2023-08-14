@@ -1,20 +1,20 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Connections::HubspotAllTraitsWorker do
-  describe '#perform' do
-    let(:user_a) { create(:user, email: 'abc@bar.com') }
-    let(:user_b) { create(:user, email: 'xyz@bar.com') }
+  describe "#perform" do
+    let(:user_a) { create(:user, email: "abc@bar.com") }
+    let(:user_b) { create(:user, email: "xyz@bar.com") }
     let(:account) { create(:account) }
     let(:product) { create(:product, account: account) }
 
-    let(:credentials) {{
-      'access_token' => 'abc',
-      'refresh_token' => '123'
+    let(:credentials) { {
+      "access_token" => "abc",
+      "refresh_token" => "123"
     }}
     let(:params) do
       {
-        'credentials' => credentials,
-        'product_id' => "#{product.id}"
+        "credentials" => credentials,
+        "product_id" => "#{product.id}"
       }
     end
 
@@ -26,7 +26,7 @@ RSpec.describe Connections::HubspotAllTraitsWorker do
       create(:accounts_user, account: account, user: user_b)
     end
 
-    it 'triggers correct jobs with correct params' do
+    it "triggers correct jobs with correct params" do
       subject
 
       # Not querying users/groups for some reason....
@@ -34,16 +34,16 @@ RSpec.describe Connections::HubspotAllTraitsWorker do
       expect(hubspot_contact_traits_jobs.size).to equal(1)
       expect(hubspot_contact_traits_jobs[0]["args"].first).to eq({
         "api_key" => product.api_key,
-        "credentials"=> credentials,
-        "users"=>[]
+        "credentials" => credentials,
+        "users" => []
       })
 
       hubspot_company_traits_jobs = Connections::HubspotCompanyTraitsWorker.jobs
       expect(hubspot_company_traits_jobs.size).to equal(1)
       expect(hubspot_company_traits_jobs[0]["args"].first).to eq({
         "api_key" => product.api_key,
-        "credentials"=> credentials,
-        "groups"=>[]
+        "credentials" => credentials,
+        "groups" => []
       })
     end
   end

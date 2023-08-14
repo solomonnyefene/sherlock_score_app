@@ -14,7 +14,7 @@ module Admin
       @product = Product.find(params[:id])
       result = @product.clear_db(current_user)
       if result
-      redirect_to reporting_db_admin_product_path(@product), notice: "DB Cleared"
+        redirect_to reporting_db_admin_product_path(@product), notice: "DB Cleared"
       else
         redirect_to reporting_db_admin_product_path(@product), alert: result
       end
@@ -32,9 +32,9 @@ module Admin
         @traits = %w[user group].flat_map do |scope|
           query.traits(
             scope: scope,
-            include: { id: true, name: true , data_type: true}
+            include: { id: true, name: true , data_type: true }
           ).map do |row|
-            row['scope'] = scope
+            row["scope"] = scope
             row
           end
         end

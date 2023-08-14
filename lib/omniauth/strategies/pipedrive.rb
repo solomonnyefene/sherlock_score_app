@@ -1,4 +1,4 @@
-require 'omniauth'
+require "omniauth"
 
 module OmniAuth
   module Strategies
@@ -15,9 +15,9 @@ module OmniAuth
       args [:client_id, :client_secret]
 
       option :client_options, {
-        site: 'https://api-proxy.pipedrive.com',
-        authorize_url: 'https://oauth.pipedrive.com/oauth/authorize',
-        token_url: 'https://oauth.pipedrive.com/oauth/token'
+        site: "https://api-proxy.pipedrive.com",
+        authorize_url: "https://oauth.pipedrive.com/oauth/authorize",
+        token_url: "https://oauth.pipedrive.com/oauth/token"
       }
 
       def request_phase
@@ -33,14 +33,14 @@ module OmniAuth
           params = JSON.parse(request.body.read)
           log(:info, "uninstall callback received from pipedrive - pipedrive_company_id=#{params[:company_id]} pipedrive_user_id=#{params[:user_id]} uninstall_timestamp=#{params[:timestamp]}")
           auth = if request.env["HTTP_AUTHORIZATION"].present?
-                    request.env["HTTP_AUTHORIZATION"].split(' ').last
+            request.env["HTTP_AUTHORIZATION"].split(" ").last
                  else
-                    nil
-                 end
+                   nil
+          end
           PipedriveUninstallCallbackWorker.perform_async(params.merge({ authorization: auth }))
           return [ 200, {}, [] ]
         else
-          request.env['omniauth.origin'] = '/destinations/pipedrive'
+          request.env["omniauth.origin"] = "/destinations/pipedrive"
           super
         end
       end
@@ -49,23 +49,23 @@ module OmniAuth
         options[:redirect_uri] || (full_host + script_name + callback_path)
       end
 
-      uid { raw_info['id'].to_s }
+      uid { raw_info["id"].to_s }
 
       credentials do
-        hash = {"token" => access_token.token}
+        hash = { "token" => access_token.token }
         hash["refresh_token"] = access_token.refresh_token if access_token.expires? && access_token.refresh_token
         hash["expires_at"] = access_token.expires_at if access_token.expires?
         hash["expires"] = access_token.expires?
-        hash["token_type"] = access_token.params['token_type']
-        hash["scope"] = access_token.params['scope']
-        hash["api_domain"] = access_token.params['api_domain']
+        hash["token_type"] = access_token.params["token_type"]
+        hash["scope"] = access_token.params["scope"]
+        hash["api_domain"] = access_token.params["api_domain"]
         hash
       end
 
       info do
         {
-          name: raw_info['name'],
-          email: raw_info['email']
+          name: raw_info["name"],
+          email: raw_info["email"]
         }
       end
 

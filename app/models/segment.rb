@@ -25,13 +25,13 @@ class Segment < ApplicationRecord
 
   belongs_to :product, touch: true
   belongs_to :score, touch: true
-  belongs_to :created_by_user, class_name: 'User', optional: :default?
+  belongs_to :created_by_user, class_name: "User", optional: :default?
 
-  has_many :alerts, :dependent => :destroy
+  has_many :alerts, dependent: :destroy
 
   delegate :account, to: :product
 
-  attribute :kind, :string, default: 'custom'
+  attribute :kind, :string, default: "custom"
 
   validates :product_id, presence: true
   validates :name, presence: true
@@ -41,8 +41,8 @@ class Segment < ApplicationRecord
 
   before_validation :default_status_changed_at
 
-  scope :user, -> { where(scope: 'user') }
-  scope :account, -> { where(scope: 'account') }
+  scope :user, -> { where(scope: "user") }
+  scope :account, -> { where(scope: "account") }
   scope :default, -> { where(default: true) }
   scope :custom, -> { where(default: false) }
 
@@ -57,11 +57,11 @@ class Segment < ApplicationRecord
   end
 
   def account_scoped?
-    scope == 'account'
+    scope == "account"
   end
 
   def user_scoped?
-    scope == 'user'
+    scope == "user"
   end
 
   def filter_tree
@@ -69,7 +69,7 @@ class Segment < ApplicationRecord
       **config,
       timezone: product.timezone,
       profile_id: score_id,
-      scope: scope, 
+      scope: scope,
       enable_profiling: true
     )
   end
@@ -83,7 +83,7 @@ class Segment < ApplicationRecord
         name: app_segment.name,
         default: app_segment.default?,
         order_number: app_segment.order_number,
-        count: reporting_db_segment ? reporting_db_segment['count'].to_i : 0
+        count: reporting_db_segment ? reporting_db_segment["count"].to_i : 0
       }
     end
   end
@@ -91,486 +91,486 @@ class Segment < ApplicationRecord
   def self.defaults_for(score)
     [
       {
-        name: '✨ New accounts',
+        name: "✨ New accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'preset',
-                preset: 'score_lookback'
+                type: "preset",
+                preset: "score_lookback"
               },
               score_id: score.id,
-              type: 'signed_up_at'
+              type: "signed_up_at"
             }
           ]
         }
       },
       {
-        name: 'Most engaged - accounts',
+        name: "Most engaged - accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 75,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: 'Slightly engaged - accounts',
+        name: "Slightly engaged - accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 50,
-              type: 'score'
+              type: "score"
             },
             {
               negate: false,
-              comparison_mode: 'less_than',
+              comparison_mode: "less_than",
               score_id: score.id,
               comparison_string: 75,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: 'Passive - accounts',
+        name: "Passive - accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 25,
-              type: 'score'
+              type: "score"
             },
             {
               negate: false,
-              comparison_mode: 'less_than',
+              comparison_mode: "less_than",
               score_id: score.id,
               comparison_string: 50,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: 'Least engaged - accounts',
+        name: "Least engaged - accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than',
+              comparison_mode: "greater_than",
               score_id: score.id,
               comparison_string: 0,
-              type: 'score'
+              type: "score"
             },
             {
               negate: false,
-              comparison_mode: 'less_than',
+              comparison_mode: "less_than",
               score_id: score.id,
               comparison_string: 25,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: '🔥 Red hot accounts',
+        name: "🔥 Red hot accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 10,
-              type: 'score_trend'
+              type: "score_trend"
             }
           ]
         }
       },
       {
-        name: '❄️ Ice cold accounts',
+        name: "❄️ Ice cold accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: true,
-              comparison_mode: 'greater_than',
+              comparison_mode: "greater_than",
               score_id: score.id,
               comparison_string: 10,
-              type: 'score_trend'
+              type: "score_trend"
             }
           ]
         }
       },
       {
-        name: '🚨 Recently inactive',
+        name: "🚨 Recently inactive",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'between',
-                date: '-P60D/-P30D'
+                type: "between",
+                date: "-P60D/-P30D"
               },
               score_id: score.id,
-              type: 'last_active'
+              type: "last_active"
             }
           ]
         }
       },
       {
-        name: 'Mature accounts',
+        name: "Mature accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'before',
-                date: '-P180D'
+                type: "before",
+                date: "-P180D"
               },
-              type: 'signed_up_at'
+              type: "signed_up_at"
             }
           ]
         }
       },
       {
-        name: 'Multi-user accounts',
+        name: "Multi-user accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               score_id: score.id,
-              ambit: 'total',
-              comparison_mode: 'greater_than',
-              comparison_string: '1',
-              type: 'count'
+              ambit: "total",
+              comparison_mode: "greater_than",
+              comparison_string: "1",
+              type: "count"
             }
           ]
         }
       },
       {
-        name: 'Active today',
+        name: "Active today",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'preset',
-                preset: 'today'
+                type: "preset",
+                preset: "today"
               },
               score_id: score.id,
-              type: 'last_active'
+              type: "last_active"
             }
           ]
         }
       },
       {
-        name: 'Activated accounts',
+        name: "Activated accounts",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'account',
+        scope: "account",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
               score_id: score.id,
-              comparison_mode: 'equals',
+              comparison_mode: "equals",
               comparison_string: 100,
-              type: 'activation_rate'
+              type: "activation_rate"
             }
           ]
         }
       },
       {
-        name: '✨ New users',
+        name: "✨ New users",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'preset',
-                preset: 'score_lookback'
+                type: "preset",
+                preset: "score_lookback"
               },
               score_id: score.id,
-              type: 'signed_up_at'
+              type: "signed_up_at"
             }
           ]
         }
       },
       {
-        name: 'Most engaged',
+        name: "Most engaged",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 75,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: 'Slightly engaged',
+        name: "Slightly engaged",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 50,
-              type: 'score'
+              type: "score"
             },
             {
               negate: false,
-              comparison_mode: 'less_than',
+              comparison_mode: "less_than",
               score_id: score.id,
               comparison_string: 75,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: 'Passive',
+        name: "Passive",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 25,
-              type: 'score'
+              type: "score"
             },
             {
               negate: false,
-              comparison_mode: 'less_than',
+              comparison_mode: "less_than",
               score_id: score.id,
               comparison_string: 50,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: 'Least engaged',
+        name: "Least engaged",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than',
+              comparison_mode: "greater_than",
               score_id: score.id,
               comparison_string: 0,
-              type: 'score'
+              type: "score"
             },
             {
               negate: false,
-              comparison_mode: 'less_than',
+              comparison_mode: "less_than",
               score_id: score.id,
               comparison_string: 25,
-              type: 'score'
+              type: "score"
             }
           ]
         }
       },
       {
-        name: '🚨 Recently inactive',
+        name: "🚨 Recently inactive",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'between',
-                date: '-P60D/-P30D'
+                type: "between",
+                date: "-P60D/-P30D"
               },
               score_id: score.id,
-              type: 'last_active'
+              type: "last_active"
             }
           ]
         }
       },
       {
-        name: '🔥 Red hot',
+        name: "🔥 Red hot",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
-              comparison_mode: 'greater_than_or_equal_to',
+              comparison_mode: "greater_than_or_equal_to",
               score_id: score.id,
               comparison_string: 10,
-              type: 'score_trend'
+              type: "score_trend"
             }
           ]
         }
       },
       {
-        name: '❄️ Ice cold',
+        name: "❄️ Ice cold",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: true,
-              comparison_mode: 'greater_than',
+              comparison_mode: "greater_than",
               score_id: score.id,
               comparison_string: 10,
-              type: 'score_trend'
+              type: "score_trend"
             }
           ]
         }
       },
       {
-        name: 'Mature users',
+        name: "Mature users",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'before',
-                date: '-P180D'
+                type: "before",
+                date: "-P180D"
               },
-              type: 'signed_up_at'
+              type: "signed_up_at"
             }
           ]
         }
       },
       {
-        name: 'Active today',
+        name: "Active today",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               date_range: {
-                type: 'preset',
-                preset: 'today'
+                type: "preset",
+                preset: "today"
               },
               score_id: score.id,
-              type: 'last_active'
+              type: "last_active"
             }
           ]
         }
       },
       {
-        name: 'Activated users',
+        name: "Activated users",
         score_id: score.id,
         product_id: score.product.id,
         default: true,
-        scope: 'user',
+        scope: "user",
         filter_definition: {
-          type: 'and',
+          type: "and",
           operands: [
             {
               negate: false,
               score_id: score.id,
-              comparison_mode: 'equals',
+              comparison_mode: "equals",
               comparison_string: 100,
-              type: 'activation_rate'
+              type: "activation_rate"
             }
           ]
         }
@@ -586,20 +586,20 @@ class Segment < ApplicationRecord
 
   private
 
-  def default_status_changed_at
-    return unless new_record?
-    self.status_changed_at ||= Time.current
-  end
-
-  def config_conforms_to_spec
-    if filter_tree.invalid?
-      filter_tree.errors.full_messages.each do |message|
-        errors.add(:base, message)
-      end
-    elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
-      # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
-      # class is responsible for profile user and user/group blacklist masking
-      errors.add(:base, 'Invalid top-level filter type')
+    def default_status_changed_at
+      return unless new_record?
+      self.status_changed_at ||= Time.current
     end
-  end
+
+    def config_conforms_to_spec
+      if filter_tree.invalid?
+        filter_tree.errors.full_messages.each do |message|
+          errors.add(:base, message)
+        end
+      elsif !filter_tree.is_a?(FilterTree::LogicalOperator)
+        # the top-level filter tree node *must* be a LogicalOperator (And/Or), as this
+        # class is responsible for profile user and user/group blacklist masking
+        errors.add(:base, "Invalid top-level filter type")
+      end
+    end
 end

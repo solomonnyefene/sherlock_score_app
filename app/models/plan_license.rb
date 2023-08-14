@@ -31,11 +31,11 @@ class PlanLicense < ApplicationRecord
     plan = stripe_plan_id.match(/mau|seats/)
     return 1 unless plan
     case plan[0]
-    when 'mau'
+    when "mau"
       account.products.first.query do |query|
         query.misc.count_all_users_within_lookback(lookback: 30) / 100
       end
-    when 'seats'
+    when "seats"
       account.users.count
     else
       1

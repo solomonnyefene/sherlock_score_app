@@ -9,5 +9,5 @@
 #  updated_at    :datetime         not null
 #
 class UserPermission < ApplicationRecord
-    validates :subject_class, uniqueness: {scope: :action}
+  validates :subject_class, uniqueness: { scope: :action }
 end

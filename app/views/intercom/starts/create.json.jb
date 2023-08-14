@@ -1,12 +1,12 @@
 if @user
   profiles = if score_options.size > 1
-               [
-                 Intercom::Dropdown.new(
-                   id: 'profile_id',
-                   options: score_options,
-                   value: current_score_id
-                 ).render
-               ]
+    [
+      Intercom::Dropdown.new(
+        id: "profile_id",
+        options: score_options,
+        value: current_score_id
+      ).render
+    ]
              else
                [{
                  align: "left",
@@ -14,7 +14,7 @@ if @user
                  text: score.name,
                  type: "text"
                }]
-             end
+  end
 
   user_data = Intercom::DataTable.new(
     [
@@ -23,27 +23,27 @@ if @user
       { adoption: "#{((@user[:adoption_rate_recent] || 0) * 100).to_i}%" },
       { frequency: "#{@user[:frequency] || 0} days" },
       { activation: "#{((@user[:activation_rate] || 0) * 100).to_i}%" },
-      { tenure: tenure ? time_ago_in_words(tenure) : 'Unknown' },
-      { segments: segments.join(', ') }
+      { tenure: tenure ? time_ago_in_words(tenure) : "Unknown" },
+      { segments: segments.join(", ") }
     ]
   ).render
 
   view_more = Intercom::Button.new(
-    id: 'view-more',
-    label: 'Show account details',
-    style: 'secondary'
+    id: "view-more",
+    label: "Show account details",
+    style: "secondary"
   ).render
 
   user_link = Intercom::Button.new(
-    id: 'view-sherlock',
-    label: 'View in Sherlock',
+    id: "view-sherlock",
+    label: "View in Sherlock",
     url: "https://app.sherlockscore.com/scores/#{current_score_id}/users/#{@user[:id]}"
   ).render
 
   view_less = Intercom::Button.new(
-    id: 'view-less',
-    label: 'Hide account details',
-    style: 'secondary'
+    id: "view-less",
+    label: "Hide account details",
+    style: "secondary"
   ).render
 
   divider = { type: "divider" }
@@ -59,37 +59,37 @@ if @user
         { adoption: "#{((@group[:adoption_rate_recent] || 0) * 100).to_i}%" },
         { frequency: "#{@group[:frequency] || 0} days" },
         { activation: "#{((@group[:activation_rate] || 0) * 100).to_i}%" },
-        { tenure: group_tenure ? time_ago_in_words(group_tenure) : 'Unknown' },
-        { segments: group_segments.join(', ') }
+        { tenure: group_tenure ? time_ago_in_words(group_tenure) : "Unknown" },
+        { segments: group_segments.join(", ") }
       ]
     ).render
   end
 
   account_link = Intercom::Button.new(
-    id: 'view-account-link',
-    label: 'View account in Sherlock',
+    id: "view-account-link",
+    label: "View account in Sherlock",
     url: "https://app.sherlockscore.com/scores/#{current_score_id}/accounts/#{@user[:group_id]}"
   ).render
 end
 
 components = if @user
-               all = profiles + [user_data, Intercom::Spacer.new('xs').render, user_link]
-               all.concat(
-                 if extended?
-                   [
-                     Intercom::Spacer.new.render,
-                     divider,
-                     account_details,
-                     Intercom::Spacer.new('xs').render,
-                     account_link,
-                     Intercom::Spacer.new('xs').render,
-                     view_less
-                   ]
-                 else
-                   [view_more]
-                 end
-               )
-               all
+  all = profiles + [user_data, Intercom::Spacer.new("xs").render, user_link]
+  all.concat(
+    if extended?
+      [
+        Intercom::Spacer.new.render,
+        divider,
+        account_details,
+        Intercom::Spacer.new("xs").render,
+        account_link,
+        Intercom::Spacer.new("xs").render,
+        view_less
+      ]
+    else
+      [view_more]
+    end
+  )
+  all
              else
                [
                  {
@@ -99,12 +99,12 @@ components = if @user
                    type: "text"
                  },
                  Intercom::Button.new(
-                   id: 'help',
-                   label: 'Unexpected? Find more info here',
-                   url: 'https://support.sherlockscore.com/en/articles/4320164-why-am-i-getting-an-error-with-my-intercom-inbox-integration'
+                   id: "help",
+                   label: "Unexpected? Find more info here",
+                   url: "https://support.sherlockscore.com/en/articles/4320164-why-am-i-getting-an-error-with-my-intercom-inbox-integration"
                  ).render
                ]
-             end
+end
 
 {
   canvas: {

@@ -92,7 +92,7 @@ class UserDashboard < Administrate::BaseDashboard
       resources
         .includes(accounts: :subscription)
         .where(subscriptions: { status: :trialing })
-        .where('subscriptions.trial_end > ?', Time.zone.now)
+        .where("subscriptions.trial_end > ?", Time.zone.now)
     }
   }.freeze
 

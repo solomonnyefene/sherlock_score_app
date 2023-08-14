@@ -5,24 +5,24 @@ module Connections
 
     def perform(result)
       connection_authorization =
-        ConnectionAuthorization.find(result['connection_authorization_id'])
-        connection_history = ConnectionHistory.find(result['connection_history_id'])
+        ConnectionAuthorization.find(result["connection_authorization_id"])
+      connection_history = ConnectionHistory.find(result["connection_history_id"])
       return unless connection_authorization
 
       api =
         Providers::Appcues.new(
-          connection_authorization.credentials['access_token']
+          connection_authorization.credentials["access_token"]
         )
 
-      score_name = result['score_name']
+      score_name = result["score_name"]
 
-      result['users'].each do |user|
+      result["users"].each do |user|
         response =
           api.update_profile(
-            user['tracking_id'],
+            user["tracking_id"],
             custom_attributes_for(score_name, user)
           )
-          connection_history.upsert_successful_contacts  unless response.status != 200
+        connection_history.upsert_successful_contacts  unless response.status != 200
         next unless response.status != 200
         log(
           [
@@ -30,7 +30,7 @@ module Connections
             "status=#{response.status}",
             "headers=#{response.headers.to_json}",
             "body=#{response.body.to_json}"
-          ].join(' ')
+          ].join(" ")
         )
         connection_history.upsert_failed_accounts  unless response.status != 200
       end
@@ -38,8 +38,8 @@ module Connections
 
     private
 
-    def log(message, level = :error)
-      logger.send(level, "#{self.class}: #{message}")
-    end
+      def log(message, level = :error)
+        logger.send(level, "#{self.class}: #{message}")
+      end
   end
 end

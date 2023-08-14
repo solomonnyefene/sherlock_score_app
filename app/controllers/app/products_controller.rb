@@ -6,7 +6,7 @@ module App
       authorize! :update, @product
 
       if @product.has_data?
-        render_error status: 403, messages: ['Unable to change timezone']
+        render_error status: 403, messages: ["Unable to change timezone"]
       end
       ReportingDatabaseFactory.set_config(@product.reporting_database, params[:timezone])
       @product.update(params.permit(:timezone))

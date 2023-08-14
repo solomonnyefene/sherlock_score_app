@@ -1,7 +1,7 @@
 {
   total: @total.to_i,
   offset: @sort_params[:offset].to_i,
-  order: @sort_params[:desc] ? 'DESC' : 'ASC',
+  order: @sort_params[:desc] ? "DESC" : "ASC",
   limit: @sort_params[:limit].to_i,
   by: @sort_params[:order_by],
   results: @user_list,

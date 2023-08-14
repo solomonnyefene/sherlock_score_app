@@ -30,23 +30,23 @@ class SegmentsController < KmAuthenticatedController
 
   private
 
-  def queue_segment_runner
-    @product.scores.map do |score|
-      RefreshWorker.perform_async(
-        [score.id]
-      )
+    def queue_segment_runner
+      @product.scores.map do |score|
+        RefreshWorker.perform_async(
+          [score.id]
+        )
+      end
     end
-  end
 
-  def create_params
-    update_params.merge(created_by_user_id: current_user.id)
-  end
+    def create_params
+      update_params.merge(created_by_user_id: current_user.id)
+    end
 
-  def update_params
-    params.permit(:name, :score_id).merge(filter_definition_params)
-  end
+    def update_params
+      params.permit(:name, :score_id).merge(filter_definition_params)
+    end
 
-  def filter_definition_params
-    { filter_definition: params[:filter_definition]&.permit! }.compact
-  end
+    def filter_definition_params
+      { filter_definition: params[:filter_definition]&.permit! }.compact
+    end
 end

@@ -1,1 +1,1 @@
-render partial: 'app/traits/trait', collection: @traits, as: :trait
+render partial: "app/traits/trait", collection: @traits, as: :trait

@@ -10,50 +10,50 @@ module Query
   class AdoptionOverTime < ::Query::Query
     private
 
-    def defaults
-      {
-        days_ago: 7,
-        events: [],
-        group_id: nil,
-        profile_id: nil,
-        lookback: 7,
-        user_id: nil
-      }
-    end
-
-    def select
-      [
-        "days_ago",
-        events_by_user(from: today - days_ago - lookback, lookback: lookback, name: 'adoption_rate', to: today)
-      ]
-    end
-
-    def from
-      days_in_period(days_ago: days_ago)
-    end
-
-    def where
-      conditions = []
-      conditions << "days_ago <= #{days_ago}"
-      conditions
-    end
-
-    def days_in_period(days_ago:)
-      days = Array.new(days_ago + lookback + 1) do |day|
-        %(SELECT #{day} days_ago)
+      def defaults
+        {
+          days_ago: 7,
+          events: [],
+          group_id: nil,
+          profile_id: nil,
+          lookback: 7,
+          user_id: nil
+        }
       end
 
-      %[(#{days.join(' UNION ALL ')}) days]
-    end
+      def select
+        [
+          "days_ago",
+          events_by_user(from: today - days_ago - lookback, lookback: lookback, name: "adoption_rate", to: today)
+        ]
+      end
 
-    def events_by_user(from:, lookback:, name: 'events_by_user', to:)
-      @args << profile_id
-      @args << from
-      @args << to
-      @args.concat(event_names)
-      @args << group_id if group_id?
-      @args << user_id if user_id?
-      %[(
+      def from
+        days_in_period(days_ago: days_ago)
+      end
+
+      def where
+        conditions = []
+        conditions << "days_ago <= #{days_ago}"
+        conditions
+      end
+
+      def days_in_period(days_ago:)
+        days = Array.new(days_ago + lookback + 1) do |day|
+          %(SELECT #{day} days_ago)
+        end
+
+        %[(#{days.join(' UNION ALL ')}) days]
+      end
+
+      def events_by_user(from:, lookback:, name: "events_by_user", to:)
+        @args << profile_id
+        @args << from
+        @args << to
+        @args.concat(event_names)
+        @args << group_id if group_id?
+        @args << user_id if user_id?
+        %[(
         SELECT
           CAST(IFNULL((COUNT(DISTINCT event_id) / #{scored_events_count}) * 100, 0) AS UNSIGNED) adoption
         FROM user_event_counts_by_day
@@ -71,42 +71,42 @@ module Query
           #{'AND user_id = ?' if user_id?}
           AND #{today} - days_since_epoch - days_ago BETWEEN 0 AND #{lookback}
       ) #{name}]
-    end
+      end
 
-    def days_ago
-      @options[:days_ago]
-    end
+      def days_ago
+        @options[:days_ago]
+      end
 
-    def event_names
-      @options[:events]
-    end
+      def event_names
+        @options[:events]
+      end
 
-    def group_id
-      @options[:group_id]
-    end
+      def group_id
+        @options[:group_id]
+      end
 
-    def group_id?
-      !user_id? && group_id.present?
-    end
+      def group_id?
+        !user_id? && group_id.present?
+      end
 
-    def scored_events_count
-      @options[:events].size
-    end
+      def scored_events_count
+        @options[:events].size
+      end
 
-    def lookback
-      @options[:lookback] - 1
-    end
+      def lookback
+        @options[:lookback] - 1
+      end
 
-    def profile_id
-      @options[:profile_id]
-    end
+      def profile_id
+        @options[:profile_id]
+      end
 
-    def user_id
-      @options[:user_id]
-    end
+      def user_id
+        @options[:user_id]
+      end
 
-    def user_id?
-      user_id.present?
-    end
+      def user_id?
+        user_id.present?
+      end
   end
 end

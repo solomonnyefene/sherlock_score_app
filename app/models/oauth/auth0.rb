@@ -13,11 +13,11 @@ module Oauth
     def update_connection_authorization
       connection_authorization.update(
         credentials: {
-          access_token: auth['credentials']['token'],
-          expires_at: auth['credentials']['expires_at'],
-          refresh_token: auth['credentials']['refresh_token']
+          access_token: auth["credentials"]["token"],
+          expires_at: auth["credentials"]["expires_at"],
+          refresh_token: auth["credentials"]["refresh_token"]
         },
-        metadata: auth['extra']
+        metadata: auth["extra"]
       )
       update_identities
     end
@@ -26,12 +26,12 @@ module Oauth
 
     private
 
-    def auth
-      @auth ||= request.env['omniauth.auth']
-    end
+      def auth
+        @auth ||= request.env["omniauth.auth"]
+      end
 
-    def update_identities
-      UpdateIdentitiesWorker.perform_async(user.id)
-    end
+      def update_identities
+        UpdateIdentitiesWorker.perform_async(user.id)
+      end
   end
 end

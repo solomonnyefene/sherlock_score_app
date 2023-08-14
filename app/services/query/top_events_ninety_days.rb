@@ -18,23 +18,23 @@ module Query
     #
     # Returns String
     def sql
-      [select, from, group_by].join(' ')
+      [select, from, group_by].join(" ")
     end
 
     attr_reader :args
 
     private
 
-    attr_writer :args
+      attr_writer :args
 
-    def select
-      %[SELECT
+      def select
+        %[SELECT
         GROUP_CONCAT(name ORDER BY scored_weight DESC, name ASC) top_events_90_days,
         group_id]
-    end
+      end
 
-    def from
-      %[FROM (
+      def from
+        %[FROM (
         SELECT name, (SUM(count) * weight) AS scored_weight, group_id
         FROM user_event_counts_by_day
           INNER JOIN profile_users USING (user_id)
@@ -45,14 +45,14 @@ module Query
           AND event_weights.profile_id = ?
         GROUP BY group_id, name, weight
       ) grouped_names]
-    end
+      end
 
-    def group_by
-      %(GROUP BY group_id)
-    end
+      def group_by
+        %(GROUP BY group_id)
+      end
 
-    def ninety_days_ago
-      (Time.zone.now.to_i / 86_400) - 90
-    end
+      def ninety_days_ago
+        (Time.zone.now.to_i / 86_400) - 90
+      end
   end
 end

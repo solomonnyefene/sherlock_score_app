@@ -12,8 +12,8 @@ module App
           lookback: @score.lookback,
           user_id: params[:user_id]
         ).all
-        @first = @over_time.first['count']
-        last = @over_time.last['count']
+        @first = @over_time.first["count"]
+        last = @over_time.last["count"]
         @changed = ((@first - last) / last.to_f) * 100 if last.positive?
       end
     end
@@ -22,8 +22,8 @@ module App
 
     private
 
-    def lookback
-      params[:lookback]&.to_i || 30
-    end
+      def lookback
+        params[:lookback]&.to_i || 30
+      end
   end
 end

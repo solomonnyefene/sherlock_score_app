@@ -20,21 +20,21 @@ module Intercom
 
     def render
       {
-        type: 'data-table',
+        type: "data-table",
         items: items
       }
     end
 
     private
 
-    attr_accessor :object
+      attr_accessor :object
 
-    def items
-      object.map do |entry|
-        record = entry.to_a.flatten
-        FieldValue.new(key: record[0], value: record[1]).render
+      def items
+        object.map do |entry|
+          record = entry.to_a.flatten
+          FieldValue.new(key: record[0], value: record[1]).render
+        end
       end
-    end
   end
 
   class FieldValue
@@ -45,7 +45,7 @@ module Intercom
 
     def render
       {
-        type: 'field-value',
+        type: "field-value",
         field: key,
         value: value.to_s
       }
@@ -53,6 +53,6 @@ module Intercom
 
     private
 
-    attr_accessor :key, :value
+      attr_accessor :key, :value
   end
 end

@@ -1,8 +1,8 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Tracking::GroupTraitsWorker do
-  describe '#perform' do
-    describe 'when the product is connected to Intercom' do
+  describe "#perform" do
+    describe "when the product is connected to Intercom" do
       let!(:product) do
         build_stubbed(
           :product,
@@ -24,7 +24,7 @@ RSpec.describe Tracking::GroupTraitsWorker do
       let(:user) { build_stubbed :user }
 
       before do
-        stub_const('InternalSegmentTracker', tracker)
+        stub_const("InternalSegmentTracker", tracker)
         allow(Account)
           .to receive(:active)
           .and_return(double(find_in_batches: [[account]]))
@@ -32,23 +32,23 @@ RSpec.describe Tracking::GroupTraitsWorker do
         described_class.new.perform
       end
 
-      xit 'adds the Intercom connection as a group trait' do
+      xit "adds the Intercom connection as a group trait" do
         expect(tracker)
           .to have_received(:group_call)
           .with(
             user.email,
             product.id,
             {
-              'Active alerts' => 0,
-              'Active connections' => 0,
-              'Connection-Appcues' => false,
-              'Connection-Hubspot' => false,
-              'Connection-Intercom' => true,
-              'Connection-Salesforce' => false,
-              'Connection-Segment' => false,
-              'Connection-Slack' => false,
-              'MTU Limit' => 500,
-              'MTUs' => 0
+              "Active alerts" => 0,
+              "Active connections" => 0,
+              "Connection-Appcues" => false,
+              "Connection-Hubspot" => false,
+              "Connection-Intercom" => true,
+              "Connection-Salesforce" => false,
+              "Connection-Segment" => false,
+              "Connection-Slack" => false,
+              "MTU Limit" => 500,
+              "MTUs" => 0
             }
           )
       end

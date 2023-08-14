@@ -5,7 +5,7 @@ module Tracking
   class TrialExpiredWorker
     include Sidekiq::Worker
 
-    sidekiq_options queue: 'background'
+    sidekiq_options queue: "background"
 
     def perform
       Subscription.where(%[
@@ -27,11 +27,11 @@ module Tracking
 
     private
 
-    def expired_trial_group_traits(account_name, subscription_status)
-      {
-        'Account Name' => account_name,
-        'Account Status' => subscription_status
-      }
-    end
+      def expired_trial_group_traits(account_name, subscription_status)
+        {
+          "Account Name" => account_name,
+          "Account Status" => subscription_status
+        }
+      end
   end
 end

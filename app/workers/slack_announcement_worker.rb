@@ -9,7 +9,7 @@ class SlackAnnouncementWorker
 
   def self.schedule(timestamp, connection_authorization_id, user_id, message)
     scheduled_jobs = Sidekiq::ScheduledSet.new.find do |worker|
-      worker.klass == 'SlackAnnouncementWorker' && worker.args.first['user_id'] == user_id
+      worker.klass == "SlackAnnouncementWorker" && worker.args.first["user_id"] == user_id
     end
 
     if scheduled_jobs.present?
@@ -28,9 +28,9 @@ class SlackAnnouncementWorker
   end
 
   def perform(args)
-    connection_authorization_id = args['connection_authorization_id']
-    user_id = args['user_id']
-    message = args['message']
+    connection_authorization_id = args["connection_authorization_id"]
+    user_id = args["user_id"]
+    message = args["message"]
 
     auth = ConnectionAuthorization.find(connection_authorization_id)
     slack = Providers::Slack.new(auth.credentials)

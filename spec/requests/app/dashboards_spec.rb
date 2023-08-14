@@ -1,21 +1,21 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe '/app/scores/:score_id/dashboard/' do
+RSpec.describe "/app/scores/:score_id/dashboard/" do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
   let!(:score) do
-    fixtures.event('visited site')
+    fixtures.event("visited site")
     create(:score, product: product)
   end
 
-  context 'when signed in' do
+  context "when signed in" do
     before do
       sign_in(user)
     end
 
-    context 'index' do
-      it 'renders' do
+    context "index" do
+      it "renders" do
         get "/app/scores/#{score.id}/dashboards"
 
         expect(json.keys).to include(*%i[
@@ -25,9 +25,9 @@ RSpec.describe '/app/scores/:score_id/dashboard/' do
     end
   end
 
-  context 'when not signed in' do
-    context 'summary' do
-      it 'renders an error' do
+  context "when not signed in" do
+    context "summary" do
+      it "renders an error" do
         get "/app/scores/#{score.id}/dashboards"
 
         expect(response.status).to eq(401)

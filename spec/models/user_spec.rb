@@ -35,7 +35,7 @@
 #  invitations_count      :integer          default(0)
 #  admin                  :boolean          default(FALSE), not null
 #
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe User do
   it { should have_many :accounts_users }
@@ -46,17 +46,17 @@ RSpec.describe User do
 
   it { should validate_presence_of :email }
 
-  describe '#display_name' do
+  describe "#display_name" do
     let(:user) { build :user }
 
     subject { user.display_name }
 
-    describe 'with only an email' do
+    describe "with only an email" do
       it { should eq user.email }
     end
 
-    describe 'with a name' do
-      let(:user) { build :user, name: 'Example' }
+    describe "with a name" do
+      let(:user) { build :user, name: "Example" }
 
       it { should eq "Example (#{user.email})" }
     end

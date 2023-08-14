@@ -3,15 +3,15 @@
 module Query
   module Snippets
     def blacklisted_users
-      'SELECT user_id FROM user_blacklist'
+      "SELECT user_id FROM user_blacklist"
     end
 
     def blacklisted_groups
-      'SELECT group_id FROM group_blacklist'
+      "SELECT group_id FROM group_blacklist"
     end
 
     def blacklisted_group_users
-      'SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id)'
+      "SELECT user_id FROM user_groups INNER JOIN group_blacklist USING (group_id)"
     end
 
     def tenure(trait_value)
@@ -36,8 +36,8 @@ module Query
             IF(#{trait_value} RLIKE '^[0-9]{9,10}$', FROM_UNIXTIME(#{trait_value}),
               CONVERT_TZ(
                 CONCAT(REPLACE(STR_TO_DATE(
-                IF(INSTR( #{trait_value}, '.') > 0 , 
-				        LEFT(#{trait_value}, LOCATE('.', #{trait_value}) - 1), 
+                IF(INSTR( #{trait_value}, '.') > 0 ,
+				        LEFT(#{trait_value}, LOCATE('.', #{trait_value}) - 1),
                 REPLACE(LEFT(#{trait_value}, 19), ' ', 'T')),
                 '%Y-%m-%dT%H:%i:%S'),' ', 'T'), '+00:00'),
                 IF(INSTR( #{trait_value}, '.') > 0 ,  '+00:00'  , RIGHT(REPLACE(#{trait_value}, 'Z', '+00:00'), 6)),
@@ -48,13 +48,13 @@ module Query
     end
 
     def today
-      raise 'a timezone is required' unless timezone
+      raise "a timezone is required" unless timezone
 
       tz = if timezone.is_a?(String)
-             ActiveSupport::TimeZone.new(timezone)
+        ActiveSupport::TimeZone.new(timezone)
            else
              timezone
-           end
+      end
 
       # the number of days since epoch (1970-01-01) in the specified timezone
       @today ||= Time.utc(*tz.now.to_a).to_i / 86_400

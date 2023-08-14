@@ -1,11 +1,11 @@
-require 'redlock'
+require "redlock"
 
 module Redlock
-    class LockManager
-        @client = lock_manager = Redlock::Client.new([ ENV['REDIS_URL'] ])
+  class LockManager
+    @client = lock_manager = Redlock::Client.new([ ENV["REDIS_URL"] ])
 
-        def self.client
-            @client
-        end
+    def self.client
+      @client
     end
+  end
 end

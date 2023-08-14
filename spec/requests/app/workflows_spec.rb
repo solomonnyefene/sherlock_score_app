@@ -1,20 +1,20 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'Workflows' do
-  let!(:score) { create(:score, name: 'My score', product: product) }
+RSpec.describe "Workflows" do
+  let!(:score) { create(:score, name: "My score", product: product) }
   let(:connection_authorization) do
     create(:connection_authorization, product: product)
   end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let(:segment) { create(:segment, product: product, score: score, scope: scope) }
-  let(:scope) { 'user' }
+  let(:scope) { "user" }
   let(:user) { create(:user, :registered) }
 
-  describe 'when signed in' do
+  describe "when signed in" do
     before { sign_in(user) }
 
-    describe 'GET app/products/{productId}/workflows' do
+    describe "GET app/products/{productId}/workflows" do
       let!(:alert) do
         create :alert,
                product: product,
@@ -33,11 +33,11 @@ RSpec.describe 'Workflows' do
 
       before { get url }
 
-      it 'renders a 200' do
+      it "renders a 200" do
         expect(response.status).to eq(200)
       end
 
-      describe 'the returned keys' do
+      describe "the returned keys" do
         subject { json[0].keys }
 
         it { should include :action }
@@ -51,7 +51,7 @@ RSpec.describe 'Workflows' do
       end
     end
 
-    describe 'GET app/products/{productId}/workflows/{workflowId}' do
+    describe "GET app/products/{productId}/workflows/{workflowId}" do
       let!(:target) do
         create(
           :target,
@@ -70,11 +70,11 @@ RSpec.describe 'Workflows' do
 
       before { get url }
 
-      it 'renders a 200' do
+      it "renders a 200" do
         expect(response.status).to eq(200)
       end
 
-      describe 'the :alert keys' do
+      describe "the :alert keys" do
         subject { json[:alert].keys }
 
         it { should include :activation_filter }
@@ -94,7 +94,7 @@ RSpec.describe 'Workflows' do
         it { should include :segment_id }
       end
 
-      describe 'the :target keys' do
+      describe "the :target keys" do
         subject { json[:target].keys }
 
         it { should include :connection_authorization_id }
@@ -103,24 +103,24 @@ RSpec.describe 'Workflows' do
       end
     end
 
-    describe 'POST app/products/{productId}/workflows' do
+    describe "POST app/products/{productId}/workflows" do
       let(:default_params) do
         {
           workflow: {
             alert: {
-              filter_type: 'segment',
-              frequency: 'realtime',
-              name: 'Best alert',
-              scope: 'user',
+              filter_type: "segment",
+              frequency: "realtime",
+              name: "Best alert",
+              scope: "user",
               score_id: score.id,
               segment_id: segment.id
             },
             target: {
               connection_authorization_id: connection_authorization.id,
               detail: {
-                channel_id: '12345',
+                channel_id: "12345",
               },
-              name: 'slack'
+              name: "slack"
             }
           }
         }
@@ -130,35 +130,35 @@ RSpec.describe 'Workflows' do
 
       before { post url, params: params }
 
-      it 'renders a 201' do
+      it "renders a 201" do
         expect(response.status).to eq(201)
       end
 
-      it 'creates an Alert' do
+      it "creates an Alert" do
         expect(Alert.count).to eq 1
       end
 
-      it 'creates a Target' do
+      it "creates a Target" do
         expect(Target.count).to eq 1
       end
 
-      describe 'with an invalid `alert` payload' do
+      describe "with an invalid `alert` payload" do
         let(:params) do
-          default_params.deep_merge({ workflow: { alert: { name: '' } } })
+          default_params.deep_merge({ workflow: { alert: { name: "" } } })
         end
 
-        it 'renders a 400 status code' do
+        it "renders a 400 status code" do
           expect(response.status).to eq(400)
         end
 
-        it 'renders the error message' do
+        it "renders the error message" do
           expect(json)
             .to match(hash_including(messages: ["Name can't be blank"]))
         end
       end
     end
 
-    describe 'PATCH app/products/{productId}/workflows/{workflowId}' do
+    describe "PATCH app/products/{productId}/workflows/{workflowId}" do
       let!(:target) do
         create :target, alert: alert, connection_authorization: connection_authorization
       end
@@ -176,16 +176,16 @@ RSpec.describe 'Workflows' do
         {
           workflow: {
             alert: {
-              filter_type: 'segment',
-              frequency: 'realtime',
-              name: 'Updated Name',
-              scope: 'user',
+              filter_type: "segment",
+              frequency: "realtime",
+              name: "Updated Name",
+              scope: "user",
               score_id: score.id,
               segment_id: segment.id
             },
             target: {
               detail: {
-                task_name: 'Do this',
+                task_name: "Do this",
               }
             }
           }
@@ -196,35 +196,35 @@ RSpec.describe 'Workflows' do
 
       before { patch url, params: params }
 
-      it 'renders a 200' do
+      it "renders a 200" do
         expect(response.status).to eq(200)
       end
 
-      it 'updates the Alert' do
-        expect(alert.reload.name).to eq 'Updated Name'
+      it "updates the Alert" do
+        expect(alert.reload.name).to eq "Updated Name"
       end
 
-      it 'updates the Target' do
-        expect(target.reload.detail['task_name']).to eq 'Do this'
+      it "updates the Target" do
+        expect(target.reload.detail["task_name"]).to eq "Do this"
       end
 
-      describe 'with an invalid `alert` payload' do
+      describe "with an invalid `alert` payload" do
         let(:params) do
-          default_params.deep_merge({ workflow: { alert: { name: '' } } })
+          default_params.deep_merge({ workflow: { alert: { name: "" } } })
         end
 
-        it 'renders a 400 status code' do
+        it "renders a 400 status code" do
           expect(response.status).to eq(400)
         end
 
-        it 'renders the error message' do
+        it "renders the error message" do
           expect(json)
             .to match(hash_including(messages: ["Name can't be blank"]))
         end
       end
     end
 
-    describe 'DELETE app/products/{productId}/workflows/{workflowId}' do
+    describe "DELETE app/products/{productId}/workflows/{workflowId}" do
       let!(:target) do
         create(
           :target,
@@ -243,15 +243,15 @@ RSpec.describe 'Workflows' do
 
       before { delete url }
 
-      it 'renders a 204' do
+      it "renders a 204" do
         expect(response.status).to eq(204)
       end
 
-      it 'deletes the target' do
+      it "deletes the target" do
         expect(Target.exists?(target.id)).to be false
       end
 
-      it 'deletes the alert' do
+      it "deletes the alert" do
         expect(Alert.exists?(alert.id)).to be false
       end
     end

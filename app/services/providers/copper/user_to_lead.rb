@@ -32,17 +32,17 @@ module Providers
 
       private
 
-      attr_accessor :traits, :user, :fields, :copper_id
+        attr_accessor :traits, :user, :fields, :copper_id
 
-      def traits_to_fields
-        traits.map do |trait|
-          field_id = fields[trait[:display_name]]
-          {
-            custom_field_definition_id: field_id,
-            value: trait[:value].call(user)
-          }
+        def traits_to_fields
+          traits.map do |trait|
+            field_id = fields[trait[:display_name]]
+            {
+              custom_field_definition_id: field_id,
+              value: trait[:value].call(user)
+            }
+          end
         end
-      end
     end
   end
 end

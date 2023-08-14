@@ -122,22 +122,22 @@ class Score < ApplicationRecord
 
   private
 
-  delegate :account_limit, to: :account
+    delegate :account_limit, to: :account
 
-  def account_limit?
-    errors.add(:limit, "has been reached. Please upgrade your plan") if
-      product && account_limit&.scores && product.scores.count >= account_limit.scores
-  end
-
-  def config_conforms_to_spec
-    filter_tree = FilterTree::ScoreConfig.new(
-      timezone: product.timezone,
-      **config_hash,
-    )
-    return if filter_tree.valid?
-
-    filter_tree.errors.full_messages.each do |message|
-      errors.add(:base, message)
+    def account_limit?
+      errors.add(:limit, "has been reached. Please upgrade your plan") if
+        product && account_limit&.scores && product.scores.count >= account_limit.scores
     end
-  end
+
+    def config_conforms_to_spec
+      filter_tree = FilterTree::ScoreConfig.new(
+        timezone: product.timezone,
+        **config_hash,
+      )
+      return if filter_tree.valid?
+
+      filter_tree.errors.full_messages.each do |message|
+        errors.add(:base, message)
+      end
+    end
 end

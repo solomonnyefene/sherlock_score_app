@@ -37,16 +37,16 @@ module Providers
 
       private
 
-      attr_accessor :group, :hubspot_id, :traits
+        attr_accessor :group, :hubspot_id, :traits
 
-      def traits_to_properties
-        traits.map do |trait|
-          {
-            name: trait[:name].downcase,
-            value: trait[:value].call(group)
-          }
+        def traits_to_properties
+          traits.map do |trait|
+            {
+              name: trait[:name].downcase,
+              value: trait[:value].call(group)
+            }
+          end
         end
-      end
     end
   end
 end

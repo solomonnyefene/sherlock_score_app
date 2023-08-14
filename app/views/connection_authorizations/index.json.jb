@@ -3,7 +3,7 @@
   hash[connection_authorization.integration] = {
     connections: connection_authorization.connections,
     credentials: {
-      expires_at: connection_authorization.credentials['expires_at'] || false
+      expires_at: connection_authorization.credentials["expires_at"] || false
     },
     id: connection_authorization.id,
     integration: connection_authorization.integration,

@@ -9,7 +9,7 @@ class HomeController < KmAuthenticatedController
     received_data_at = @account.received_data_at
 
     @has_data = if received_data_at.nil?
-                  false
+      false
                 else
                   # if we have received data, ignore it until after midnight on the day it's
                   # first detected. We don't include data from today when building scores, so
@@ -18,16 +18,16 @@ class HomeController < KmAuthenticatedController
                   timezone = ActiveSupport::TimeZone.new(@product.timezone)
                   received_data_at = timezone.at(received_data_at.to_i)
                   received_data_at.to_date < timezone.now.to_date
-                end
+    end
 
     @admin_authenticated = current_user != true_user
     @timezones = timezones
 
     @accounts_user = AccountsUser.find_by(user_id: current_user.id, account_id: @account.id)
-    @owners = @account.users.select { |u| u.accounts_users.first.role === 'owner' }
+    @owners = @account.users.select { |u| u.accounts_users.first.role === "owner" }
     @scores = @product.scores.map do |score|
       score
-        .slice('id', 'name', 'config', 'filter', 'status', 'status_changed_at', 'lookback')
+        .slice("id", "name", "config", "filter", "status", "status_changed_at", "lookback")
         .merge(default: score.default_for?(current_user))
     end
     @features = Gatekeeper.features.each_with_object({}) do |feature, memo|
@@ -37,17 +37,17 @@ class HomeController < KmAuthenticatedController
 
   private
 
-  def timezones
-    ActiveSupport::TimeZone.all.map do |timezone|
-      {
-        value: timezone.tzinfo.name,
-        label: timezone.name
-      }
+    def timezones
+      ActiveSupport::TimeZone.all.map do |timezone|
+        {
+          value: timezone.tzinfo.name,
+          label: timezone.name
+        }
+      end
     end
-  end
 
-  def account_limits
-    @account_limits ||= @account.account_limit&.limits
-  end
-  helper_method :account_limits
+    def account_limits
+      @account_limits ||= @account.account_limit&.limits
+    end
+    helper_method :account_limits
 end

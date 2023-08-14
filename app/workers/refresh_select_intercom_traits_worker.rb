@@ -8,7 +8,7 @@ class RefreshSelectIntercomTraitsWorker
       credentials =
         product.connection_authorizations.active_credentials(:intercom)
       Connections::IntercomAllUsersTraitsWorker.perform_async(
-        access_token: credentials['access_token'],
+        access_token: credentials["access_token"],
         product_id: product.id
       )
     end

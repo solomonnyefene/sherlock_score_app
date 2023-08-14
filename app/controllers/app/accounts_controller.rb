@@ -4,20 +4,20 @@ module App
 
     def index
       @score.product.query do |query|
-        @data_types =  query.traits(
-            scope: 'group',
-            include: { id: true, name: true , data_type: true}
+        @data_types = query.traits(
+            scope: "group",
+            include: { id: true, name: true , data_type: true }
           ).map do |row|
-            row['scope'] = 'group'
+            row["scope"] = "group"
             row
           end
         @account_list = accounts.all
 
         trait_keys = @account_list[0]&.keys.select { |key| key.to_s.match(/^group_trait+/) }
 
-        @account_list = @account_list.map {|al|
-           trait_keys.each {|tk| al[tk] = formatValue(tk, al[tk])} 
-         al}
+        @account_list = @account_list.map { |al|
+           trait_keys.each { |tk| al[tk] = formatValue(tk, al[tk]) }
+           al}
         respond_to do |format|
           format.json do
             @total = accounts.summary
@@ -39,7 +39,7 @@ module App
 
     def show
       group_id = params.require(:id)
-      
+
       @score.product.query do |query|
         @account = Rails.cache.fetch("#{@score.cache_key_with_version}/accounts/#{group_id}") do
           query.groups(
@@ -73,7 +73,7 @@ module App
         end
         @activation_steps =
           @account.to_a
-                  .select { |k, _| k.to_s.starts_with?('activation_step_') }
+                  .select { |k, _| k.to_s.starts_with?("activation_step_") }
                   .sort
                   .map { |_, v| v == 1 }
 
@@ -87,7 +87,6 @@ module App
               data_type: true
             }
           ).all
-      
 
           @score_over_time =
             Rails.cache.fetch(
@@ -102,7 +101,7 @@ module App
             lookback: @score.lookback
           ).first || {}
 
-          @traits.push({ name: 'frequency', value: @frequency_change["days_active"] })
+          @traits.push({ name: "frequency", value: @frequency_change["days_active"] })
 
           adoption =
             Rails.cache.fetch(
@@ -129,9 +128,9 @@ module App
       end
 
       if @account
-        @segments = @score.segments.where(id: @account[:segments].to_s.split(','))
+        @segments = @score.segments.where(id: @account[:segments].to_s.split(","))
       else
-        render_error(status: 404, messages: ['Account not found.'])
+        render_error(status: 404, messages: ["Account not found."])
       end
     end
 
@@ -169,37 +168,37 @@ module App
 
     def segments
       @score.product.query do |query|
-        
-        @summary =
-          Rails.cache.fetch(
-            "#{@score.cache_key_with_version}/segments/account_summary",
-            expires_in: 8.hours
-          ) do
-            query.group_summary(
-              profile_id: @score.id,
-              profile_only: true,
-              include: {
-                active_groups: true,
-                total_groups: true
-              }
-            ).first&.symbolize_keys
-          end
-        @segments = @score.segments
-                          .account
-                          .order(:order_number)
-                          .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
+
+          @summary =
+            Rails.cache.fetch(
+              "#{@score.cache_key_with_version}/segments/account_summary",
+              expires_in: 8.hours
+            ) do
+              query.group_summary(
+                profile_id: @score.id,
+                profile_only: true,
+                include: {
+                  active_groups: true,
+                  total_groups: true
+                }
+              ).first&.symbolize_keys
+            end
+          @segments = @score.segments
+                            .account
+                            .order(:order_number)
+                            .enrich_with_reporting_db_segments(query.misc.segment_account_info(@score.id))
         end
     end
 
     def set_owner
       @group_id = params.require(:id)
-      user = @score.product.users.find_by_id(params[:owner_id] )
-      Rails.cache.delete("#{@score.cache_key_with_version}/accounts/#{@group_id}") 
-      
+      user = @score.product.users.find_by_id(params[:owner_id])
+      Rails.cache.delete("#{@score.cache_key_with_version}/accounts/#{@group_id}")
+
       @score.product.query do |query|
-        query.misc.update_owner(scope: "group", id: @group_id , owner_name: user&.name )
-        UpdateUsersOwnerWorker.perform_async(group_id: @group_id, owner_name: user&.name, owner_email: user&.email) if @score.product.apply_account_owner == true     
-        @account = 
+        query.misc.update_owner(scope: "group", id: @group_id , owner_name: user&.name)
+        UpdateUsersOwnerWorker.perform_async(group_id: @group_id, owner_name: user&.name, owner_email: user&.email) if @score.product.apply_account_owner == true
+        @account =
         query.groups(
           adoption_lookback: @score.lookback,
           group_id: @group_id,
@@ -228,101 +227,99 @@ module App
             raw_score: true
           }
         ).first&.symbolize_keys
-      
+
       end
-      
     end
     private
 
-    def owner_name_trait
-      @score.product.owner_name_trait
-    end
-    helper_method :owner_name_trait
-
-  def accounts
-      @accounts ||=
-        Query::AccountList.new(
-          params: index_params,
-          score: @score,
-          sort_params: sort_params
-        )
-  end
-
-    def cache_params_hash
-      [
-        mask.hash,
-        params[:active],
-        params[:segment],
-        params[:segmentation_limit],
-        params[:segmentation_trait_id],
-        params[:segmentation_trait_value_id],
-        params[:activation_filter],
-        params[:semijoin],
-        params[:traits].hash,
-        sort_params.hash
-      ].hash
-    end
-
-    def index_params
-      params.permit(
-        :active,
-        :segment,
-        :segmentation_limit,
-        :segmentation_trait_id,
-        :segmentation_trait_value_id,
-        :owner_id,
-        column: [],
-        traits: []
-      )
-    end
-
-    def lookback
-      params[:lookback]&.to_i || 30
-    end
-    helper_method :lookback
-
-    def query_params
-      params
-        .permit(:by, :limit, :offset, :order, :owner_id)
-        .to_h
-        .symbolize_keys
-    end
-
-    def sort_params
-      @sort_params ||=
-        SortParam.new(format: request.format, params: query_params).to_h
-    end
-
-    def semijoin_filter
-      @semijoin_filter ||= params[:semijoin].nil? ? nil :
-        FilterTree::Filter.from_type(
-          timezone: @score.product.timezone,
-          profile_id: @score.id,
-          **Oj.load(params[:semijoin], symbol_keys: true)
-        )
-    end
-    def formatValue(trait, val)
-      data_type = valueDataType(trait)
-      if data_type == "percentage"
-        return (val.to_f * 100).round(1).to_s + '%'
-      else
-        return val
+      def owner_name_trait
+        @score.product.owner_name_trait
       end
-    end
+      helper_method :owner_name_trait
 
-    def valueDataType(trait)
-      id = trait.split("_")[-1]
-      data_type = @data_types.find{|dt|  dt["id"].to_s == id.to_s }
-      current_data_type = data_type != nil ? data_type["data_type"] : nil
-      
-    end
-    
-    def semijoin
-      @semijoin ||= semijoin_filter.nil? ? nil : semijoin_filter.sql
-    end
+      def accounts
+        @accounts ||=
+          Query::AccountList.new(
+            params: index_params,
+            score: @score,
+            sort_params: sort_params
+          )
+      end
 
-    def semijoin_args
-      @semijoin_args ||= semijoin_filter.nil? ? nil : semijoin_filter.args
-    end
+      def cache_params_hash
+        [
+          mask.hash,
+          params[:active],
+          params[:segment],
+          params[:segmentation_limit],
+          params[:segmentation_trait_id],
+          params[:segmentation_trait_value_id],
+          params[:activation_filter],
+          params[:semijoin],
+          params[:traits].hash,
+          sort_params.hash
+        ].hash
+      end
+
+      def index_params
+        params.permit(
+          :active,
+          :segment,
+          :segmentation_limit,
+          :segmentation_trait_id,
+          :segmentation_trait_value_id,
+          :owner_id,
+          column: [],
+          traits: []
+        )
+      end
+
+      def lookback
+        params[:lookback]&.to_i || 30
+      end
+      helper_method :lookback
+
+      def query_params
+        params
+          .permit(:by, :limit, :offset, :order, :owner_id)
+          .to_h
+          .symbolize_keys
+      end
+
+      def sort_params
+        @sort_params ||=
+          SortParam.new(format: request.format, params: query_params).to_h
+      end
+
+      def semijoin_filter
+        @semijoin_filter ||= params[:semijoin].nil? ? nil :
+          FilterTree::Filter.from_type(
+            timezone: @score.product.timezone,
+            profile_id: @score.id,
+            **Oj.load(params[:semijoin], symbol_keys: true)
+          )
+      end
+      def formatValue(trait, val)
+        data_type = valueDataType(trait)
+        if data_type == "percentage"
+          return (val.to_f * 100).round(1).to_s + "%"
+        else
+          return val
+        end
+      end
+
+      def valueDataType(trait)
+        id = trait.split("_")[-1]
+        data_type = @data_types.find { |dt|  dt["id"].to_s == id.to_s }
+        current_data_type = data_type != nil ? data_type["data_type"] : nil
+      end
+
+      def semijoin
+        @semijoin ||= semijoin_filter.nil? ? nil : semijoin_filter.sql
+      end
+
+      def semijoin_args
+        @semijoin_args ||= semijoin_filter.nil? ? nil : semijoin_filter.args
+      end
   end
 end

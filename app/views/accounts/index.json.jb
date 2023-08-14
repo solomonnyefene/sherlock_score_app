@@ -1,1 +1,1 @@
-render partial: 'accounts/account', collection: @accounts, as: :account
+render partial: "accounts/account", collection: @accounts, as: :account

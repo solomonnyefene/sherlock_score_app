@@ -23,7 +23,7 @@ class PricingPlan < ApplicationRecord
   validates :interval,
             inclusion: {
               in: %w[year month overage],
-              message: 'must be one of year, month or overage'
+              message: "must be one of year, month or overage"
             },
             presence: true,
             uniqueness: { case_sensitive: false, scope: :plan_id }
@@ -33,8 +33,8 @@ class PricingPlan < ApplicationRecord
   delegate :description, :name, to: :plan
 
   scope :live, -> { includes(:plan).where.not(plans: { live_at: nil }) }
-  scope :annual, -> { where(interval: 'year').includes(plan: :plan_limits) }
-  scope :monthly, -> { where(interval: 'month').includes(plan: :plan_limits) }
+  scope :annual, -> { where(interval: "year").includes(plan: :plan_limits) }
+  scope :monthly, -> { where(interval: "month").includes(plan: :plan_limits) }
 
   def amount
     @amount ||= amount_in_cents / 100

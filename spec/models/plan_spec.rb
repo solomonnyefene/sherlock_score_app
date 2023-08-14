@@ -9,7 +9,7 @@
 #  live_at     :datetime
 #  description :text(65535)
 #
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Plan, type: :model do
   it { should validate_presence_of(:name) }

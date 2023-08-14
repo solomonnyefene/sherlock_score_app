@@ -32,20 +32,20 @@ class ScoresController < KmAuthenticatedController
 
   private
 
-  def create_params
-    params.permit(:product_id).merge(update_params)
-  end
+    def create_params
+      params.permit(:product_id).merge(update_params)
+    end
 
-  def update_params
-    {
-      config: params.require(:config).permit!,
-      lookback: params[:lookback] || lookback_in_days,
-      status: :enqueued,
-      status_changed_at: Time.current,
-    }
-  end
+    def update_params
+      {
+        config: params.require(:config).permit!,
+        lookback: params[:lookback] || lookback_in_days,
+        status: :enqueued,
+        status_changed_at: Time.current,
+      }
+    end
 
-  def lookback_in_days
-    params[:config][:lookback] / (24 * 60 * 60 * 1000) if params[:config][:lookback]
-  end
+    def lookback_in_days
+      params[:config][:lookback] / (24 * 60 * 60 * 1000) if params[:config][:lookback]
+    end
 end

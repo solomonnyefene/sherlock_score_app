@@ -12,12 +12,12 @@ class Auth0User
   # Returns a Hash of tokens
   def tokens(provider)
     identity = identities.find do |identity|
-      identity['provider'] == provider
+      identity["provider"] == provider
     end
     if identity
       return {
-        access_token: identity['access_token'],
-        refresh_token: identity['refresh_token']
+        access_token: identity["access_token"],
+        refresh_token: identity["refresh_token"]
       }
     end
     {}
@@ -32,22 +32,22 @@ class Auth0User
   #
   # Returns Array of Objects
   def identities
-    user['identities']
+    user["identities"]
   end
 
   private
 
-  attr_accessor :user_id
+    attr_accessor :user_id
 
-  def client
-    @client ||= Auth0Client.new(
-      client_id: ENV['AUTH0_MANAGEMENT_CLIENT_ID'],
-      client_secret: ENV['AUTH0_MANAGEMENT_CLIENT_SECRET'],
-      domain: ENV['AUTH0_MANAGEMENT_DOMAIN']
-    )
-  end
+    def client
+      @client ||= Auth0Client.new(
+        client_id: ENV["AUTH0_MANAGEMENT_CLIENT_ID"],
+        client_secret: ENV["AUTH0_MANAGEMENT_CLIENT_SECRET"],
+        domain: ENV["AUTH0_MANAGEMENT_DOMAIN"]
+      )
+    end
 
-  def user
-    @user ||= client.user(user_id)
-  end
+    def user
+      @user ||= client.user(user_id)
+    end
 end

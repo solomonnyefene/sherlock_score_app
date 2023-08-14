@@ -1,6 +1,6 @@
 module Oauth
   class Salesforce < Oauth::Base
-    SALESFORCE_INTEGRATION = 'salesforce'.freeze
+    SALESFORCE_INTEGRATION = "salesforce".freeze
 
     def request_token; end
 
@@ -9,19 +9,19 @@ module Oauth
     end
 
     def update_connection_authorization
-      auth = request.env['omniauth.auth']
+      auth = request.env["omniauth.auth"]
 
       connection_authorization.update(
         integration: SALESFORCE_INTEGRATION,
         product_id: @product.id,
         user_id: @user.id,
-        metadata: auth['info'],
+        metadata: auth["info"],
         credentials: {
-          access_token: auth['credentials']['token'],
-          refresh_token: auth['credentials']['refresh_token'],
+          access_token: auth["credentials"]["token"],
+          refresh_token: auth["credentials"]["refresh_token"],
           # NOTE Salesforce credential expiration varies by instance,
           # so we'll have to check every request...
-          expires_at: auth['credentials']['expires']
+          expires_at: auth["credentials"]["expires"]
         }
       )
 
@@ -30,18 +30,18 @@ module Oauth
       # Prep the fields and permissions
       unless sf.has_custom_field_permissions
         connection_authorization.destroy
-        raise 'invalid_permissions'
+        raise "invalid_permissions"
       end
     end
 
     private
 
-    # Finds or creates a Connection row for this product.
-    def salesforce_connection_authorization
-      ConnectionAuthorization.find_or_initialize_by(
-        product_id: @product.id,
-        integration: SALESFORCE_INTEGRATION
-      )
-    end
+      # Finds or creates a Connection row for this product.
+      def salesforce_connection_authorization
+        ConnectionAuthorization.find_or_initialize_by(
+          product_id: @product.id,
+          integration: SALESFORCE_INTEGRATION
+        )
+      end
   end
 end

@@ -129,18 +129,18 @@ module FilterTree
 
     private
 
-    def date_range_provided?
-      date_range_input.is_a?(Hash)
-    end
-
-    def date_range_is_valid
-      if date_range_provided? && date_range.invalid?
-        date_range.errors.full_messages.each do |message|
-          errors.add(:base, message)
-        end
-      elsif !date_range_provided? && date_range_input.present?
-        errors.add(:base, INVALID_DATE_RANGE)
+      def date_range_provided?
+        date_range_input.is_a?(Hash)
       end
-    end
+
+      def date_range_is_valid
+        if date_range_provided? && date_range.invalid?
+          date_range.errors.full_messages.each do |message|
+            errors.add(:base, message)
+          end
+        elsif !date_range_provided? && date_range_input.present?
+          errors.add(:base, INVALID_DATE_RANGE)
+        end
+      end
   end
 end

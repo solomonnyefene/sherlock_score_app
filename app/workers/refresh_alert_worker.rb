@@ -6,7 +6,7 @@ class RefreshAlertWorker
 
   sidekiq_throttle({
     concurrency: {
-      limit: 1, :key_suffix => ->(id) { id },
+      limit: 1, key_suffix: ->(id) { id },
     },
   })
 
@@ -25,13 +25,13 @@ class RefreshAlertWorker
       end
 
       frequency = case alert.frequency
-        when "realtime"
-          Alerts::RealtimeFrequency.new(alert, connection, now)
-        when "daily"
-          Alerts::DailyFrequency.new(alert, connection, now)
+                  when "realtime"
+                    Alerts::RealtimeFrequency.new(alert, connection, now)
+                  when "daily"
+                    Alerts::DailyFrequency.new(alert, connection, now)
         else
-          raise "unsupported frequency: #{alert.frequency.inspect}"
-        end
+                    raise "unsupported frequency: #{alert.frequency.inspect}"
+      end
 
       break unless frequency.deliver?
 
@@ -66,40 +66,40 @@ class RefreshAlertWorker
 
   private
 
-  attr_accessor :alert
+    attr_accessor :alert
 
-  def alert_live?
-    alert.live && alert&.account&.subscription&.in_good_standing?
-  end
+    def alert_live?
+      alert.live && alert&.account&.subscription&.in_good_standing?
+    end
 
-  def formatter_class
-    {
-      email: Alerts::EmailFormatter,
-      hubspot: Alerts::HubspotTaskFormatter,
-      slack: Alerts::SlackFormatter,
-      webhook: Alerts::WebhookFormatter,
-      intercom: Alerts::IntercomFormatter,
-      segment: Alerts::SegmentFormatter,
-    }
-  end
+    def formatter_class
+      {
+        email: Alerts::EmailFormatter,
+        hubspot: Alerts::HubspotTaskFormatter,
+        slack: Alerts::SlackFormatter,
+        webhook: Alerts::WebhookFormatter,
+        intercom: Alerts::IntercomFormatter,
+        segment: Alerts::SegmentFormatter,
+      }
+    end
 
-  def target
-    alert.target
-  end
+    def target
+      alert.target
+    end
 
-  def target_name
-    target.name.to_sym
-  end
+    def target_name
+      target.name.to_sym
+    end
 
-  def worker_class
-    {
-      email: Targets::EmailSendWorker,
-      email_draft: Targets::EmailDraftWorker,
-      hubspot: Targets::HubspotWorker,
-      slack: Targets::SlackWorker,
-      webhook: Targets::WebhookWorker,
-      intercom: Targets::IntercomWorker,
-      segment: Targets::SegmentWorker
-    }
-  end
+    def worker_class
+      {
+        email: Targets::EmailSendWorker,
+        email_draft: Targets::EmailDraftWorker,
+        hubspot: Targets::HubspotWorker,
+        slack: Targets::SlackWorker,
+        webhook: Targets::WebhookWorker,
+        intercom: Targets::IntercomWorker,
+        segment: Targets::SegmentWorker
+      }
+    end
 end

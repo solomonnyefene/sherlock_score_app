@@ -17,18 +17,18 @@ module App
 
     private
 
-    def connections
-      @connections ||=
-        current_product
-          .connection_authorizations
-          .includes(user: [:email_signature])
-          .where(integration: "google-oauth2")
-    end
+      def connections
+        @connections ||=
+          current_product
+            .connection_authorizations
+            .includes(user: [:email_signature])
+            .where(integration: "google-oauth2")
+      end
 
-    helper_method :connections
+      helper_method :connections
 
-    def email_signature_params
-      params.permit(content: {})
-    end
+      def email_signature_params
+        params.permit(content: {})
+      end
   end
 end

@@ -19,61 +19,61 @@ module FilterTree
 
       private
 
-      def interval
-        date.to_s.split('/')
-      end
-
-      def start_of_interval
-        interval.first
-      end
-
-      def end_of_interval
-        interval.last
-      end
-
-      def rolling_start?
-        iso_duration?(start_of_interval)
-      end
-
-      def rolling_end?
-        iso_duration?(end_of_interval)
-      end
-
-      def iso_duration?(possible_duration)
-        ISO8601::Duration.new(possible_duration.to_s).present?
-      rescue ISO8601::Errors::UnknownPattern
-        false
-      end
-
-      def static_start_date
-        Time.use_zone(timezone) do
-          Time.zone.parse(start_of_interval)
+        def interval
+          date.to_s.split("/")
         end
-      end
 
-      def static_end_date
-        Time.use_zone(timezone) do
-          if no_timestamp?(end_of_interval)
-            Time.zone.parse(end_of_interval).end_of_day
-          else
-            Time.zone.parse(end_of_interval)
+        def start_of_interval
+          interval.first
+        end
+
+        def end_of_interval
+          interval.last
+        end
+
+        def rolling_start?
+          iso_duration?(start_of_interval)
+        end
+
+        def rolling_end?
+          iso_duration?(end_of_interval)
+        end
+
+        def iso_duration?(possible_duration)
+          ISO8601::Duration.new(possible_duration.to_s).present?
+        rescue ISO8601::Errors::UnknownPattern
+          false
+        end
+
+        def static_start_date
+          Time.use_zone(timezone) do
+            Time.zone.parse(start_of_interval)
           end
         end
-      end
 
-      def rolling_start_date
-        now.advance(ISO8601::Duration.new(start_of_interval).atoms)
-      end
-
-      def rolling_end_date
-        now.advance(ISO8601::Duration.new(end_of_interval).atoms)
-      end
-
-      def start_precedes_end
-        if start_date && end_date && start_date >= end_date
-          errors.add(:date, 'interval start does not precede end')
+        def static_end_date
+          Time.use_zone(timezone) do
+            if no_timestamp?(end_of_interval)
+              Time.zone.parse(end_of_interval).end_of_day
+            else
+              Time.zone.parse(end_of_interval)
+            end
+          end
         end
-      end
+
+        def rolling_start_date
+          now.advance(ISO8601::Duration.new(start_of_interval).atoms)
+        end
+
+        def rolling_end_date
+          now.advance(ISO8601::Duration.new(end_of_interval).atoms)
+        end
+
+        def start_precedes_end
+          if start_date && end_date && start_date >= end_date
+            errors.add(:date, "interval start does not precede end")
+          end
+        end
     end
   end
 end

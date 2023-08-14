@@ -23,20 +23,20 @@ module Providers
 
     private
 
-    def format_request(env)
-      {
-        method: env.method,
-        url: env.url,
-        headers: env.request_headers,
-        body: env.request_body
-      }
-    end
+      def format_request(env)
+        {
+          method: env.method,
+          url: env.url,
+          headers: env.request_headers,
+          body: env.request_body
+        }
+      end
 
-    def format_response(env)
-      {
-        headers: env.response_headers,
-        body: env.response_body
-      }
-    end
+      def format_response(env)
+        {
+          headers: env.response_headers,
+          body: env.response_body
+        }
+      end
   end
 end

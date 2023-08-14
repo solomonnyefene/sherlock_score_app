@@ -13,14 +13,14 @@
 #  received_data                :boolean          default(FALSE), not null
 #  received_data_at             :datetime
 #
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Account do
   it { expect(subject).to have_many :products }
   it { expect(subject).to have_many :accounts_users }
   it { expect(subject).to have_many(:users).through(:accounts_users) }
 
-  describe 'scopes' do
+  describe "scopes" do
     let!(:inactive_account) do
       subscription = create(:subscription, status: :unpaid)
       create(:account, subscription: subscription)
@@ -31,25 +31,25 @@ RSpec.describe Account do
       create(:account, subscription: subscription)
     end
 
-    describe '.active' do
-      context 'when subscription is active' do
-        it 'returns the account' do
+    describe ".active" do
+      context "when subscription is active" do
+        it "returns the account" do
           expect(Account.active).to include active_account
         end
       end
 
-      context 'when subscription is inactive' do
-        it 'omits the account' do
+      context "when subscription is inactive" do
+        it "omits the account" do
           expect(Account.active).to_not include inactive_account
         end
       end
     end
   end
 
-  describe '#tracking_status' do
+  describe "#tracking_status" do
     let(:account) { create(:account) }
 
-    context 'when an account has no subscription' do
+    context "when an account has no subscription" do
       before { account.subscription&.destroy }
 
       it 'is "trial"' do
@@ -57,9 +57,9 @@ RSpec.describe Account do
       end
     end
 
-    context 'when subscription is on trial' do
+    context "when subscription is on trial" do
       let!(:subscription) do
-        create(:subscription, account: account, status: 'trialing')
+        create(:subscription, account: account, status: "trialing")
       end
 
       it 'is "trial"' do
@@ -67,9 +67,9 @@ RSpec.describe Account do
       end
     end
 
-    context 'when subscription is past due' do
+    context "when subscription is past due" do
       let!(:subscription) do
-        create(:subscription, account: account, status: 'past_due')
+        create(:subscription, account: account, status: "past_due")
       end
 
       it 'is "trial"' do
@@ -77,9 +77,9 @@ RSpec.describe Account do
       end
     end
 
-    context 'when subscription is unpaid' do
+    context "when subscription is unpaid" do
       let!(:subscription) do
-        create(:subscription, account: account, status: 'unpaid')
+        create(:subscription, account: account, status: "unpaid")
       end
 
       it 'is "trial"' do
@@ -87,9 +87,9 @@ RSpec.describe Account do
       end
     end
 
-    context 'when subscription is cancelled' do
+    context "when subscription is cancelled" do
       let!(:subscription) do
-        create(:subscription, account: account, status: 'canceled')
+        create(:subscription, account: account, status: "canceled")
       end
 
       it 'is "cancelled"' do
@@ -97,9 +97,9 @@ RSpec.describe Account do
       end
     end
 
-    context 'when subscription is active' do
+    context "when subscription is active" do
       let!(:subscription) do
-        create(:subscription, account: account, status: 'active')
+        create(:subscription, account: account, status: "active")
       end
 
       it 'is "paid"' do

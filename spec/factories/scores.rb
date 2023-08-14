@@ -26,8 +26,8 @@ FactoryBot.define do
         event_weights: [
           {
             filter: {
-              type: 'event',
-              event: 'visited site'
+              type: "event",
+              event: "visited site"
             },
             weight: 1
           }

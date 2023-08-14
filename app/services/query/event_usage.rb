@@ -23,30 +23,30 @@ module Query
     #
     # Returns String
     def sql
-      [select, from, where, group_by].join(' ')
+      [select, from, where, group_by].join(" ")
     end
 
     attr_reader :args
 
     private
 
-    attr_accessor :direction, :lookback, :profile_id
-    attr_writer :args
+      attr_accessor :direction, :lookback, :profile_id
+      attr_writer :args
 
-    def decreased?
-      direction == :decreased
-    end
+      def decreased?
+        direction == :decreased
+      end
 
-    def select
-      "SELECT
+      def select
+        "SELECT
           GROUP_CONCAT(
             name ORDER BY movement #{decreased? ? 'ASC' : 'DESC'}, name
           ) AS event_usage_#{direction},
           group_id"
-    end
+      end
 
-    def from
-      "FROM (SELECT
+      def from
+        "FROM (SELECT
           IF(
             IFNULL(previous.total, 0) = 0 AND current.total > 0,
             1,
@@ -77,28 +77,28 @@ module Query
       }
         ) AS previous USING (group_id, name)
       ) event_usage"
-    end
+      end
 
-    def where
-      "WHERE movement IS NOT NULL AND movement #{decreased? ? '< -' : '> '}0.3"
-    end
+      def where
+        "WHERE movement IS NOT NULL AND movement #{decreased? ? '< -' : '> '}0.3"
+      end
 
-    def group_by
-      'GROUP BY group_id'
-    end
+      def group_by
+        "GROUP BY group_id"
+      end
 
-    def current_period_start
-      today - (lookback - 1)
-    end
+      def current_period_start
+        today - (lookback - 1)
+      end
 
-    def current_period_end
-      today
-    end
+      def current_period_end
+        today
+      end
 
-    def events_between(finish:, profile_id:, start:)
-      args.concat([profile_id, start, finish])
+      def events_between(finish:, profile_id:, start:)
+        args.concat([profile_id, start, finish])
 
-      'SELECT IFNULL(sum(count), 0) total, name, group_id
+        'SELECT IFNULL(sum(count), 0) total, name, group_id
           FROM user_event_counts_by_day
             INNER JOIN profile_users USING (user_id)
             INNER JOIN user_groups USING (user_id)
@@ -107,18 +107,18 @@ module Query
             AND days_since_epoch between ? and ?
           GROUP BY group_id, name
           ORDER BY 1'
-    end
+      end
 
-    def previous_period_start
-      today - lookback - (lookback - 1)
-    end
+      def previous_period_start
+        today - lookback - (lookback - 1)
+      end
 
-    def previous_period_end
-      today - lookback
-    end
+      def previous_period_end
+        today - lookback
+      end
 
-    def today
-      Time.zone.now.to_i / 86_400
-    end
+      def today
+        Time.zone.now.to_i / 86_400
+      end
   end
 end

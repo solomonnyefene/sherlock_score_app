@@ -17,26 +17,26 @@ class TrackedUserWithEmailQuery
 
   private
 
-  attr_accessor :query, :score_ids
+    attr_accessor :query, :score_ids
 
-  def all_users
-    score_ids
-      .map do |id|
-        query
-          .users(
-            profile_id: id,
-            profile_only: true,
-            include: {
-              id: true,
-              email: true,
-              group_tracking_id: true,
-              group_name: true,
-              group_id: true,
-              tracking_id: true
-            }
-          )
-          .all
-          .map(&:symbolize_keys)
-      end.flatten.compact.uniq
-  end
+    def all_users
+      score_ids
+        .map do |id|
+          query
+            .users(
+              profile_id: id,
+              profile_only: true,
+              include: {
+                id: true,
+                email: true,
+                group_tracking_id: true,
+                group_name: true,
+                group_id: true,
+                tracking_id: true
+              }
+            )
+            .all
+            .map(&:symbolize_keys)
+        end.flatten.compact.uniq
+    end
 end

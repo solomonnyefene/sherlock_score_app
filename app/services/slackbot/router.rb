@@ -17,33 +17,33 @@ module Slackbot
     # private
 
     def self.default
-      { controller: 'Slackbot::Controllers::HelpController', action: 'topics' }
+      { controller: "Slackbot::Controllers::HelpController", action: "topics" }
     end
 
     def self.match_commands(command)
       # /sherlock user
       if command.args == %w[user]
-        { controller: 'Slackbot::Controllers::HelpController', action: 'users_topic' }
+        { controller: "Slackbot::Controllers::HelpController", action: "users_topic" }
 
       # /sherlock user alice@example.com
-      elsif command.args.first == 'user'
-        { controller: 'Slackbot::Controllers::UsersController', action: 'show' }
+      elsif command.args.first == "user"
+        { controller: "Slackbot::Controllers::UsersController", action: "show" }
 
       # /sherlock account
       elsif command.args == %w[account]
-        { controller: 'Slackbot::Controllers::HelpController', action: 'accounts_topic' }
+        { controller: "Slackbot::Controllers::HelpController", action: "accounts_topic" }
 
       # /sherlock account watson media ltd.
-      elsif command.args.first == 'account'
-        { controller: 'Slackbot::Controllers::AccountsController', action: 'show' }
+      elsif command.args.first == "account"
+        { controller: "Slackbot::Controllers::AccountsController", action: "show" }
 
       # /sherlock top users
       elsif command.args == %w[top users]
-        { controller: 'Slackbot::Controllers::UsersController', action: 'top' }
+        { controller: "Slackbot::Controllers::UsersController", action: "top" }
 
       # /sherlock top accounts
       elsif command.args == %w[top accounts]
-        { controller: 'Slackbot::Controllers::AccountsController', action: 'top' }
+        { controller: "Slackbot::Controllers::AccountsController", action: "top" }
 
       else
         default
@@ -51,8 +51,8 @@ module Slackbot
     end
 
     def self.match_webhooks(message)
-      if message.callback_id == 'help_topic'
-        { controller: 'Slackbot::Controllers::HelpController', action: 'topic' }
+      if message.callback_id == "help_topic"
+        { controller: "Slackbot::Controllers::HelpController", action: "topic" }
       else
         default
       end

@@ -1,17 +1,17 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'POST /webhooks/slack/action' do
+RSpec.describe "POST /webhooks/slack/action" do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:slack) { Providers::Slack.new(payload: slack_event, credentials: credentials) }
-  let(:slack_event) { { foo: 'bar' } }
-  let(:team_id) { '123abc' }
-  let(:credentials) { { access_token: 'abc123' } }
-  let(:response_url) { 'https://www.example.com' }
-  let(:command) { '/sherlock' }
+  let(:slack_event) { { foo: "bar" } }
+  let(:team_id) { "123abc" }
+  let(:credentials) { { access_token: "abc123" } }
+  let(:response_url) { "https://www.example.com" }
+  let(:command) { "/sherlock" }
   let(:success) { double(:response, success?: true) }
   let!(:auth) do
     create(:connection_authorization, {
-      integration: 'slack',
+      integration: "slack",
       credentials: credentials,
       metadata: {
         team_id: team_id
@@ -19,10 +19,10 @@ RSpec.describe 'POST /webhooks/slack/action' do
     })
   end
 
-  let!(:event) { fixtures.event('visited site', id = 1) }
+  let!(:event) { fixtures.event("visited site", id = 1) }
 
   def post_action
-    post '/connections/webhooks/slack/action', params: params, as: :json
+    post "/connections/webhooks/slack/action", params: params, as: :json
   end
 
   subject { post_action }
@@ -31,10 +31,10 @@ RSpec.describe 'POST /webhooks/slack/action' do
     allow(Providers::Slack).to receive(:new).with(credentials.stringify_keys).and_return(slack)
     allow(slack).to receive(:respond_with_url).and_return(success)
 
-    stub_request(:post, 'https://api.segment.io/v1/batch')
+    stub_request(:post, "https://api.segment.io/v1/batch")
   end
 
-  context 'when a `/sherlock` command is sent' do
+  context "when a `/sherlock` command is sent" do
     let(:params) do
       {
         team_id: team_id,
@@ -43,31 +43,31 @@ RSpec.describe 'POST /webhooks/slack/action' do
       }
     end
 
-    it 'responds with the help topics template' do
+    it "responds with the help topics template" do
       Sidekiq::Testing.inline! do
         subject
 
         expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: 'Hello! What would you like to look up?',
+          text: "Hello! What would you like to look up?",
           attachments: [
             {
-              text: '',
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              callback_id: 'help_topic',
-              color: '#3AA3E3',
-              attachment_type: 'default',
+              text: "",
+              fallback: "Upgrade your Slack client to use messages like these.",
+              callback_id: "help_topic",
+              color: "#3AA3E3",
+              attachment_type: "default",
               actions: [
                 {
-                  type: 'button',
-                  name: 'topic',
-                  text: 'Users',
-                  value: 'users'
+                  type: "button",
+                  name: "topic",
+                  text: "Users",
+                  value: "users"
                 },
                 {
-                  type: 'button',
-                  name: 'topic',
-                  text: 'Accounts',
-                  value: 'accounts'
+                  type: "button",
+                  name: "topic",
+                  text: "Accounts",
+                  value: "accounts"
                 }
               ]
             }
@@ -82,14 +82,14 @@ RSpec.describe 'POST /webhooks/slack/action' do
       {
         payload: {
           response_url: response_url,
-          callback_id: 'help_topic',
+          callback_id: "help_topic",
           team: {
             id: team_id
           },
           actions: [
             {
-              type: 'button',
-              name: 'topic',
+              type: "button",
+              name: "topic",
               value: value
             }
           ]
@@ -98,39 +98,39 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
 
     context 'when the "users" button is clicked' do
-      let(:value) { 'users' }
+      let(:value) { "users" }
 
-      it 'responds with the user slash commands' do
+      it "responds with the user slash commands" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`.'
+            text: "See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`."
           })
         end
       end
     end
 
     context 'when the "accounts" button is clicked' do
-      let(:value) { 'accounts' }
+      let(:value) { "accounts" }
 
-      it 'responds with the account slash commands' do
+      it "responds with the account slash commands" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.'
+            text: "See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`."
           })
         end
       end
     end
 
-    context 'when no action is provided' do
+    context "when no action is provided" do
       let(:params) do
         {
           payload: {
             response_url: response_url,
-            callback_id: 'help_topic',
+            callback_id: "help_topic",
             team: {
               id: team_id
             },
@@ -139,31 +139,31 @@ RSpec.describe 'POST /webhooks/slack/action' do
         }
       end
 
-      it 'responds with the base help prompt' do
+      it "responds with the base help prompt" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'Hello! What would you like to look up?',
+            text: "Hello! What would you like to look up?",
             attachments: [
               {
-                text: '',
-                fallback: 'Upgrade your Slack client to use messages like these.',
-                callback_id: 'help_topic',
-                color: '#3AA3E3',
-                attachment_type: 'default',
+                text: "",
+                fallback: "Upgrade your Slack client to use messages like these.",
+                callback_id: "help_topic",
+                color: "#3AA3E3",
+                attachment_type: "default",
                 actions: [
                   {
-                    type: 'button',
-                    name: 'topic',
-                    text: 'Users',
-                    value: 'users'
+                    type: "button",
+                    name: "topic",
+                    text: "Users",
+                    value: "users"
                   },
                   {
-                    type: 'button',
-                    name: 'topic',
-                    text: 'Accounts',
-                    value: 'accounts'
+                    type: "button",
+                    name: "topic",
+                    text: "Accounts",
+                    value: "accounts"
                   }
                 ]
               }
@@ -173,52 +173,52 @@ RSpec.describe 'POST /webhooks/slack/action' do
       end
     end
 
-    context 'when an unknown action is provided' do
+    context "when an unknown action is provided" do
       let(:params) do
         {
           payload: {
             response_url: response_url,
-            callback_id: 'help_topic',
+            callback_id: "help_topic",
             team: {
               id: team_id
             },
             actions: [
               {
-                type: 'button',
-                name: 'topic',
-                text: 'foo',
-                value: 'bar'
+                type: "button",
+                name: "topic",
+                text: "foo",
+                value: "bar"
               }
             ]
           }.to_json
         }
       end
 
-      it 'responds with the base help prompt' do
+      it "responds with the base help prompt" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'Hello! What would you like to look up?',
+            text: "Hello! What would you like to look up?",
             attachments: [
               {
-                text: '',
-                fallback: 'Upgrade your Slack client to use messages like these.',
-                callback_id: 'help_topic',
-                color: '#3AA3E3',
-                attachment_type: 'default',
+                text: "",
+                fallback: "Upgrade your Slack client to use messages like these.",
+                callback_id: "help_topic",
+                color: "#3AA3E3",
+                attachment_type: "default",
                 actions: [
                   {
-                    type: 'button',
-                    name: 'topic',
-                    text: 'Users',
-                    value: 'users'
+                    type: "button",
+                    name: "topic",
+                    text: "Users",
+                    value: "users"
                   },
                   {
-                    type: 'button',
-                    name: 'topic',
-                    text: 'Accounts',
-                    value: 'accounts'
+                    type: "button",
+                    name: "topic",
+                    text: "Accounts",
+                    value: "accounts"
                   }
                 ]
               }
@@ -229,34 +229,34 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
-  context 'when an empty `/sherlock user` command is sent' do
+  context "when an empty `/sherlock user` command is sent" do
     let(:params) do
       {
         team_id: team_id,
         response_url: response_url,
         command: command,
-        text: 'user   '
+        text: "user   "
       }
     end
 
-    it 'responds with the user help topic template' do
+    it "responds with the user help topic template" do
       Sidekiq::Testing.inline! do
         subject
 
         expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: 'See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`.'
+          text: "See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`."
         })
       end
     end
   end
 
-  context 'when a `/sherlock user query` command is sent' do
-    let(:email) { 'alice@example.com' }
+  context "when a `/sherlock user query` command is sent" do
+    let(:email) { "alice@example.com" }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product) }
     let!(:auth) do
       create(:connection_authorization, {
-        integration: 'slack',
+        integration: "slack",
         product: product,
         credentials: credentials,
         metadata: {
@@ -281,23 +281,23 @@ RSpec.describe 'POST /webhooks/slack/action' do
         score: score,
         product: product,
         active: true,
-        integration: 'slack'
+        integration: "slack"
       })
     end
 
-    context 'when no users exist' do
-      it 'responds with no results' do
+    context "when no users exist" do
+      it "responds with no results" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'No results.'
+            text: "No results."
           })
         end
       end
     end
 
-    context 'when a single user exists' do
+    context "when a single user exists" do
       let(:user) { fixtures.user(email, id = 1) }
 
       before do
@@ -307,7 +307,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
           .events_by_day({ event => -1 })
       end
 
-      it 'responds with the user card' do
+      it "responds with the user card" do
         Sidekiq::Testing.inline! do
           subject
 
@@ -316,24 +316,24 @@ RSpec.describe 'POST /webhooks/slack/action' do
             attachments: [
               {
 
-                fallback: 'Upgrade your Slack client to use messages like these.',
-                color: '#E3E4E6',
+                fallback: "Upgrade your Slack client to use messages like these.",
+                color: "#E3E4E6",
                 mrkdwn: true,
-                mrkdwn_in: ['text'],
+                mrkdwn_in: ["text"],
                 title: email,
-                thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
+                thumb_url: "https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060",
                 text: [
-                  'Score: *0.0* (0.0)',
-                  'Activation rate: 0.0%',
-                  'Adoption rate - ever: 0.0%',
+                  "Score: *0.0* (0.0)",
+                  "Activation rate: 0.0%",
+                  "Adoption rate - ever: 0.0%",
                   "Adoption rate - last #{score.lookback} days: 100.0%",
-                  'Last active: _Unknown_',
-                  'Tenure: _Unknown_',
-                  'Segments: _None_',
-                  '',
-                  '*Top activity* _(last 7 days)_',
-                  ' - visited site: 1 time',
-                  ''
+                  "Last active: _Unknown_",
+                  "Tenure: _Unknown_",
+                  "Segments: _None_",
+                  "",
+                  "*Top activity* _(last 7 days)_",
+                  " - visited site: 1 time",
+                  ""
                 ].join("\n")
               }
             ]
@@ -341,8 +341,8 @@ RSpec.describe 'POST /webhooks/slack/action' do
         end
       end
 
-      context 'when the user has segments, tenure, etc.' do
-        let!(:segment) { create(:segment, score: score, product: product, scope: 'user', name: 'Foobar') }
+      context "when the user has segments, tenure, etc." do
+        let!(:segment) { create(:segment, score: score, product: product, scope: "user", name: "Foobar") }
 
         before do
           user
@@ -350,7 +350,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
             .segment(score.id, segment.id)
         end
 
-        it 'responds with the user card' do
+        it "responds with the user card" do
           Sidekiq::Testing.inline! do
             subject
 
@@ -358,24 +358,24 @@ RSpec.describe 'POST /webhooks/slack/action' do
               text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
               attachments: [
                 {
-                  fallback: 'Upgrade your Slack client to use messages like these.',
-                  color: '#E3E4E6',
+                  fallback: "Upgrade your Slack client to use messages like these.",
+                  color: "#E3E4E6",
                   mrkdwn: true,
-                  mrkdwn_in: ['text'],
+                  mrkdwn_in: ["text"],
                   title: email,
-                  thumb_url: 'https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060',
+                  thumb_url: "https://www.gravatar.com/avatar/c160f8cc69a4f0bf2b0362752353d060",
                   text: [
-                    'Score: *0.0* (0.0)',
-                    'Activation rate: 0.0%',
-                    'Adoption rate - ever: 0.0%',
+                    "Score: *0.0* (0.0)",
+                    "Activation rate: 0.0%",
+                    "Adoption rate - ever: 0.0%",
                     "Adoption rate - last #{score.lookback} days: 100.0%",
-                    'Last active: _Unknown_',
-                    'Tenure: 2 days',
-                    'Segments: Foobar',
-                    '',
-                    '*Top activity* _(last 7 days)_',
-                    ' - visited site: 1 time',
-                    ''
+                    "Last active: _Unknown_",
+                    "Tenure: 2 days",
+                    "Segments: Foobar",
+                    "",
+                    "*Top activity* _(last 7 days)_",
+                    " - visited site: 1 time",
+                    ""
                   ].join("\n")
                 }
               ]
@@ -385,34 +385,34 @@ RSpec.describe 'POST /webhooks/slack/action' do
       end
     end
 
-    context 'when multiple users exists' do
+    context "when multiple users exists" do
       before do
         fixtures
-          .user('alice2@example.com', id = 2)
-          .traits(email: 'alice2@example.com')
+          .user("alice2@example.com", id = 2)
+          .traits(email: "alice2@example.com")
           .profiles(score.id)
           .events_by_day({ event => -1 })
 
         fixtures
-          .user('alice3@example.com', id = 3)
-          .traits(email: 'alice3@example.com')
+          .user("alice3@example.com", id = 3)
+          .traits(email: "alice3@example.com")
           .profiles(score.id)
           .events_by_day({ event => -1 })
       end
 
-      it 'responds with the list view' do
+      it "responds with the list view" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'Alas! Our search has proven fruitful. I have discovered 2 results:',
+            text: "Alas! Our search has proven fruitful. I have discovered 2 results:",
             attachments: [
               {
-                fallback: 'Upgrade your Slack client to use messages like these.',
-                color: '#E3E4E6',
+                fallback: "Upgrade your Slack client to use messages like these.",
+                color: "#E3E4E6",
                 text: "*User | Score | Change*\n<http://localhost:3000/scores/#{score.id}/users/2|alice2@example.com> *0.0* (0.0)\n<http://localhost:3000/scores/#{score.id}/users/3|alice3@example.com> *0.0* (0.0)\n_To see more about an individual user, simply use `/sherlock user email`._",
                 mrkdwn: true,
-                mrkdwn_in: ['text'],
+                mrkdwn_in: ["text"],
               }
             ]
           })
@@ -421,34 +421,34 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
-  context 'when an empty `/sherlock account` command is sent' do
+  context "when an empty `/sherlock account` command is sent" do
     let(:params) do
       {
         team_id: team_id,
         response_url: response_url,
         command: command,
-        text: 'account   '
+        text: "account   "
       }
     end
 
-    it 'responds with the account help topic template' do
+    it "responds with the account help topic template" do
       Sidekiq::Testing.inline! do
         subject
 
         expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.'
+          text: "See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`."
         })
       end
     end
   end
 
-  context 'when a `/sherlock account query` command is sent' do
-    let(:name) { 'watson' }
+  context "when a `/sherlock account query` command is sent" do
+    let(:name) { "watson" }
     let(:product) { create(:product) }
     let(:score) { create(:score, product: product, id: 1) }
     let!(:auth) do
       create(:connection_authorization, {
-        integration: 'slack',
+        integration: "slack",
         product: product,
         credentials: credentials,
         metadata: {
@@ -461,7 +461,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
         team_id: team_id,
         response_url: response_url,
         command: command,
-        text: 'account   watson    '
+        text: "account   watson    "
       }
     end
 
@@ -473,101 +473,101 @@ RSpec.describe 'POST /webhooks/slack/action' do
         score: score,
         product: product,
         active: true,
-        integration: 'slack'
+        integration: "slack"
       })
     end
 
-    context 'when no accounts exist' do
-      it 'responds with no results' do
+    context "when no accounts exist" do
+      it "responds with no results" do
         Sidekiq::Testing.inline! do
           subject
 
           expect(slack).to have_received(:respond_with_url).with(response_url, {
-            text: 'No results.'
+            text: "No results."
           })
         end
       end
     end
 
-    context 'when there are active users' do
-      let!(:user1) { fixtures.user('123', id = 1).profiles(score.id) }
-      let!(:user2) { fixtures.user('456', id = 2).profiles(score.id) }
-      let!(:user3) { fixtures.user('789', id = 3).profiles(score.id) }
+    context "when there are active users" do
+      let!(:user1) { fixtures.user("123", id = 1).profiles(score.id) }
+      let!(:user2) { fixtures.user("456", id = 2).profiles(score.id) }
+      let!(:user3) { fixtures.user("789", id = 3).profiles(score.id) }
 
-      let!(:group1) { fixtures.group('11', id = 4).users(user1, user2) }
-      let!(:group2) { fixtures.group('22', id = 5).users(user3) }
+      let!(:group1) { fixtures.group("11", id = 4).users(user1, user2) }
+      let!(:group2) { fixtures.group("22", id = 5).users(user3) }
 
       before do
         fixtures
           .profile(score.id)
           .weights({
-            'visited site' => 10
+            "visited site" => 10
           })
 
         user1
           .calculations(score.id, raw_score: 900, score: 0.125, score_yesterday: 0.0, score_last_period: 0.375, score_change: 0.125)
           .events_by_day({
-            'visited site' => [0, -1, -2, -3, -90]
+            "visited site" => [0, -1, -2, -3, -90]
           })
 
         user2
           .calculations(score.id, raw_score: 1200, score: 0.25, score_yesterday: 0.125, score_last_period: 0.25, score_change: -0.125)
           .events_by_day({
-            'visited site' => -3
+            "visited site" => -3
           })
 
         user3
           .calculations(score.id, raw_score: 1200, score: 0.75, score_yesterday: 0.25, score_last_period: 0.0, score_change: 0.5)
           .events_by_day({
-            'visited site' => -1
+            "visited site" => -1
           })
 
         group1.calculations(score.id, score: 0.1875, score_change: 0.0625)
         group2.calculations(score.id, score: 0.75, score_change: 0.5)
       end
 
-      context 'when one account matches the input query' do
-        before { group1.traits(name: 'Watson Media LTD') }
+      context "when one account matches the input query" do
+        before { group1.traits(name: "Watson Media LTD") }
 
-        it 'responds with the detail view' do
+        it "responds with the detail view" do
           Sidekiq::Testing.inline! do
             subject
 
             expect(slack).to have_received(:respond_with_url).with(response_url, {
-              text: 'Ultimately the truth will reveal itself. I believe this is the result for which you search:',
+              text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
               attachments: [
                 {
-                  fallback: 'Upgrade your Slack client to use messages like these.',
-                  color: '#E3E4E6',
-                  title: 'Watson Media LTD',
+                  fallback: "Upgrade your Slack client to use messages like these.",
+                  color: "#E3E4E6",
+                  title: "Watson Media LTD",
                   text: [
-                    'Score: *18.8* (+6.3)',
-                    'Activation rate: 0.0%',
-                    'Adoption rate - ever: 0.0%',
+                    "Score: *18.8* (+6.3)",
+                    "Activation rate: 0.0%",
+                    "Adoption rate - ever: 0.0%",
                     "Adoption rate - last #{score.lookback} days: 100.0%",
-                    'Last active: _Unknown_',
-                    'Tenure: _Unknown_',
-                    'Segments: _None_',
-                    '',
-                    '*Top users*',
-                    '<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)',
-                    '<http://localhost:3000/scores/1/users/1|123> *12.5* (+12.5)',
-                    '',
-                    '',
-                    '*Top activity* _(last 7 days)_',
-                    ' - visited site: 5 times',
-                    ''
+                    "Last active: _Unknown_",
+                    "Tenure: _Unknown_",
+                    "Segments: _None_",
+                    "",
+                    "*Top users*",
+                    "<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)",
+                    "<http://localhost:3000/scores/1/users/1|123> *12.5* (+12.5)",
+                    "",
+                    "",
+                    "*Top activity* _(last 7 days)_",
+                    " - visited site: 5 times",
+                    ""
                   ].join("\n"),
                   mrkdwn: true,
-                  mrkdwn_in: ['text']
+                  mrkdwn_in: ["text"]
                 }
               ]
             })
           end
         end
 
-        context 'when the account has segments, tenure, etc.' do
-          let!(:segment) { create(:segment, score: score, product: product, scope: 'account', name: 'Foobar') }
+        context "when the account has segments, tenure, etc." do
+          let!(:segment) { create(:segment, score: score, product: product, scope: "account", name: "Foobar") }
 
           before do
             group1
@@ -575,37 +575,37 @@ RSpec.describe 'POST /webhooks/slack/action' do
               .segment(score.id, segment.id)
           end
 
-          it 'responds with the detail view' do
+          it "responds with the detail view" do
             Sidekiq::Testing.inline! do
               subject
 
               expect(slack).to have_received(:respond_with_url).with(response_url, {
-                text: 'Ultimately the truth will reveal itself. I believe this is the result for which you search:',
+                text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
                 attachments: [
                   {
-                    fallback: 'Upgrade your Slack client to use messages like these.',
-                    color: '#E3E4E6',
-                    title: 'Watson Media LTD',
+                    fallback: "Upgrade your Slack client to use messages like these.",
+                    color: "#E3E4E6",
+                    title: "Watson Media LTD",
                     text: [
-                      'Score: *18.8* (+6.3)',
-                      'Activation rate: 0.0%',
-                      'Adoption rate - ever: 0.0%',
+                      "Score: *18.8* (+6.3)",
+                      "Activation rate: 0.0%",
+                      "Adoption rate - ever: 0.0%",
                       "Adoption rate - last #{score.lookback} days: 100.0%",
-                      'Last active: _Unknown_',
-                      'Tenure: 2 days',
-                      'Segments: Foobar',
-                      '',
-                      '*Top users*',
-                      '<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)',
-                      '<http://localhost:3000/scores/1/users/1|123> *12.5* (+12.5)',
-                      '',
-                      '',
-                      '*Top activity* _(last 7 days)_',
-                      ' - visited site: 5 times',
-                      ''
+                      "Last active: _Unknown_",
+                      "Tenure: 2 days",
+                      "Segments: Foobar",
+                      "",
+                      "*Top users*",
+                      "<http://localhost:3000/scores/1/users/2|456> *25.0* (-12.5)",
+                      "<http://localhost:3000/scores/1/users/1|123> *12.5* (+12.5)",
+                      "",
+                      "",
+                      "*Top activity* _(last 7 days)_",
+                      " - visited site: 5 times",
+                      ""
                     ].join("\n"),
                     mrkdwn: true,
-                    mrkdwn_in: ['text']
+                    mrkdwn_in: ["text"]
                   }
                 ]
               })
@@ -613,30 +613,30 @@ RSpec.describe 'POST /webhooks/slack/action' do
           end
         end
 
-        context 'when multiple accounts match the input query' do
+        context "when multiple accounts match the input query" do
           before do
-            group1.traits(name: 'Watson Media LTD')
-            group2.traits(name: 'Watson Inc.')
+            group1.traits(name: "Watson Media LTD")
+            group2.traits(name: "Watson Inc.")
           end
 
-          it 'responds with the list view' do
+          it "responds with the list view" do
             Sidekiq::Testing.inline! do
               subject
 
               expect(slack).to have_received(:respond_with_url).with(response_url, {
-                text: 'Alas! Our search has proven fruitful. I have discovered 2 results:',
+                text: "Alas! Our search has proven fruitful. I have discovered 2 results:",
                 attachments: [
                   {
-                    fallback: 'Upgrade your Slack client to use messages like these.',
-                    color: '#E3E4E6',
+                    fallback: "Upgrade your Slack client to use messages like these.",
+                    color: "#E3E4E6",
                     text: [
-                      '*Account | Score | Change*',
-                      '<http://localhost:3000/scores/1/accounts/5|Watson Inc.> *75.0* (+50.0)',
-                      '<http://localhost:3000/scores/1/accounts/4|Watson Media LTD> *18.8* (+6.3)',
-                      '_To see more about an individual account, simply use `/sherlock account account-name`._'
+                      "*Account | Score | Change*",
+                      "<http://localhost:3000/scores/1/accounts/5|Watson Inc.> *75.0* (+50.0)",
+                      "<http://localhost:3000/scores/1/accounts/4|Watson Media LTD> *18.8* (+6.3)",
+                      "_To see more about an individual account, simply use `/sherlock account account-name`._"
                     ].join("\n"),
                     mrkdwn: true,
-                    mrkdwn_in: ['text']
+                    mrkdwn_in: ["text"]
                   }
                 ]
               })
@@ -647,7 +647,7 @@ RSpec.describe 'POST /webhooks/slack/action' do
     end
   end
 
-  context 'when an empty request is sent' do
+  context "when an empty request is sent" do
     let(:params) do
       {
         team_id: team_id,
@@ -655,31 +655,31 @@ RSpec.describe 'POST /webhooks/slack/action' do
       }
     end
 
-    it 'responds with the help topics template' do
+    it "responds with the help topics template" do
       Sidekiq::Testing.inline! do
         subject
 
         expect(slack).to have_received(:respond_with_url).with(response_url, {
-          text: 'Hello! What would you like to look up?',
+          text: "Hello! What would you like to look up?",
           attachments: [
             {
-              text: '',
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              callback_id: 'help_topic',
-              color: '#3AA3E3',
-              attachment_type: 'default',
+              text: "",
+              fallback: "Upgrade your Slack client to use messages like these.",
+              callback_id: "help_topic",
+              color: "#3AA3E3",
+              attachment_type: "default",
               actions: [
                 {
-                  type: 'button',
-                  name: 'topic',
-                  text: 'Users',
-                  value: 'users'
+                  type: "button",
+                  name: "topic",
+                  text: "Users",
+                  value: "users"
                 },
                 {
-                  type: 'button',
-                  name: 'topic',
-                  text: 'Accounts',
-                  value: 'accounts'
+                  type: "button",
+                  name: "topic",
+                  text: "Accounts",
+                  value: "accounts"
                 }
               ]
             }

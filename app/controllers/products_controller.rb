@@ -17,22 +17,22 @@ class ProductsController < KmAuthenticatedController
 
   private
 
-  def update_params
-    @update_params ||= params.permit(
-      :account_display_name_mapping,
-      :account_id_mapping,
-      :name,
-      :owner_email_trait,
-      :owner_name_trait,
-      :set_owner_manually,
-      :apply_account_owner
-    )
-  end
+    def update_params
+      @update_params ||= params.permit(
+        :account_display_name_mapping,
+        :account_id_mapping,
+        :name,
+        :owner_email_trait,
+        :owner_name_trait,
+        :set_owner_manually,
+        :apply_account_owner
+      )
+    end
 
-  def updated_mapping?
-    update_params.key?(:account_id_mapping) ||
-      update_params.key?(:account_display_name_mapping) ||
-      update_params.key?(:owner_email_trait) ||
-      update_params.key?(:owner_name_trait)
-  end
+    def updated_mapping?
+      update_params.key?(:account_id_mapping) ||
+        update_params.key?(:account_display_name_mapping) ||
+        update_params.key?(:owner_email_trait) ||
+        update_params.key?(:owner_name_trait)
+    end
 end

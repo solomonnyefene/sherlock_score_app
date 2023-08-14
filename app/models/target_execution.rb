@@ -1,22 +1,22 @@
 class TargetExecution
   def self.ACTION_REQUIRED
-    'action_required'
+    "action_required"
   end
 
   def self.SCHEDULED
-    'scheduled'
+    "scheduled"
   end
 
   def self.SUCCEEDED
-    'succeeded'
+    "succeeded"
   end
 
   def self.FAILED
-    'failed'
+    "failed"
   end
 
   def self.DELETED
-    'deleted'
+    "deleted"
   end
 
   def self.STATUSES
@@ -47,8 +47,8 @@ class TargetExecution
 
   private
 
-  def initialize(execution)
-    execution.map { |k,v| self.send("#{k}=", v) }
-    self.detail = JSON.parse(self.detail.presence || '{}')
-  end
+    def initialize(execution)
+      execution.map { |k, v| self.send("#{k}=", v) }
+      self.detail = JSON.parse(self.detail.presence || "{}")
+    end
 end

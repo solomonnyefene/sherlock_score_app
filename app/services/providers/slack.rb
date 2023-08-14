@@ -16,14 +16,12 @@ module Providers
     def join_channel(channel)
       return unless credentials
 
-      post("#{API_URL}/api/conversations.join", {channel: channel, scope: "channels:join"}.merge(post_params), form_headers)
-      
+      post("#{API_URL}/api/conversations.join", { channel: channel, scope: "channels:join" }.merge(post_params), form_headers)
     end
     def member_of_channel(channel)
       return unless credentials
-        
-      return post("#{API_URL}/api/conversations.info", {channel: channel}.merge(post_params), form_headers)
-      
+
+      return post("#{API_URL}/api/conversations.info", { channel: channel }.merge(post_params), form_headers)
     end
 
     def respond_with_url(url, message)
@@ -86,58 +84,58 @@ module Providers
 
     private
 
-    def open_im(user_id)
-      return unless credentials
-      post("#{API_URL}/api/conversations.open", {
-        users: user_id, # comma separated if multiple
-        token: credentials["access_token"],
-      }, form_headers)
-    end
-
-    def post_params
-      { token: credentials["access_token"] }
-    end
-
-    def form_headers
-      { content_type: "application/x-www-form-urlencoded" }
-    end
-
-    def log(message, level = :info)
-      Rails.logger.send(level, "Slack: #{message}")
-    end
-
-    def post(path, params = {}, headers = {})
-      request(:post, path, params, headers)
-    end
-
-    def request(method, path, params = {}, headers = {})
-      faraday.send(method) do |request|
-        request.path = path
-        request.headers["Content-Type"] = headers[:content_type]
-        request.headers.merge(headers)
-        request.body = params
+      def open_im(user_id)
+        return unless credentials
+        post("#{API_URL}/api/conversations.open", {
+          users: user_id, # comma separated if multiple
+          token: credentials["access_token"],
+        }, form_headers)
       end
-    rescue Faraday::ParsingError => e
-      log("#{method.to_s.upcase} #{path}: #{e}", :error)
 
-      raise
-    end
+      def post_params
+        { token: credentials["access_token"] }
+      end
 
-    def faraday
-      # Use `https:` as a prefix because slack uses
-      # different subdomains. This is the only way
-      # to swap out urls?
-      @faraday ||= Faraday.new(url: "https:") do |conn|
-        conn.request :url_encoded
-        conn.request :json
-        conn.use FaradayMiddleware::Mashify
-        conn.use Faraday::Response::ParseJson
-        conn.adapter Faraday.default_adapter
+      def form_headers
+        { content_type: "application/x-www-form-urlencoded" }
+      end
 
-        if ENV.key?("REQUEST_DEBUG")
-          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+      def log(message, level = :info)
+        Rails.logger.send(level, "Slack: #{message}")
+      end
+
+      def post(path, params = {}, headers = {})
+        request(:post, path, params, headers)
+      end
+
+      def request(method, path, params = {}, headers = {})
+        faraday.send(method) do |request|
+          request.path = path
+          request.headers["Content-Type"] = headers[:content_type]
+          request.headers.merge(headers)
+          request.body = params
+        end
+      rescue Faraday::ParsingError => e
+        log("#{method.to_s.upcase} #{path}: #{e}", :error)
+
+        raise
+      end
+
+      def faraday
+        # Use `https:` as a prefix because slack uses
+        # different subdomains. This is the only way
+        # to swap out urls?
+        @faraday ||= Faraday.new(url: "https:") do |conn|
+          conn.request :url_encoded
+          conn.request :json
+          conn.use FaradayMiddleware::Mashify
+          conn.use Faraday::Response::ParseJson
+          conn.adapter Faraday.default_adapter
+
+          if ENV.key?("REQUEST_DEBUG")
+            conn.response :logger, ::Logger.new(STDOUT), bodies: true
+          end
         end
       end
-    end
   end
 end

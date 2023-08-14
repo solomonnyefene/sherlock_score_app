@@ -1,7 +1,7 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Providers::Copper::CheckSetup do
-  describe '.run' do
+  describe ".run" do
     let(:client) do
       double :client,
              fetch_all_custom_fields: [],
@@ -14,7 +14,7 @@ RSpec.describe Providers::Copper::CheckSetup do
       ]
     end
 
-    let(:score_name) { 'Example' }
+    let(:score_name) { "Example" }
 
     subject do
       described_class.run(

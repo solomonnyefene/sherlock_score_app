@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Alerts::DeliveryManager do
   let(:product) { create(:product) }
@@ -23,15 +23,15 @@ RSpec.describe Alerts::DeliveryManager do
   let(:worker) { double(:worker, perform_async: true) }
 
   before do
-    stub_const('Alerts::Query', double(new: query))
+    stub_const("Alerts::Query", double(new: query))
   end
 
-  describe '#deliver' do
+  describe "#deliver" do
     subject { manager.deliver }
 
     it { should eq 1 }
 
-    it 'queues a job to deliver the message' do
+    it "queues a job to deliver the message" do
       subject
       expect(worker).to have_received(:perform_async)
     end

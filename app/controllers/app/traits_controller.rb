@@ -14,18 +14,18 @@ module App
 
     def index
       @traits =
-        # cache current_product do
+          # cache current_product do
           current_product.query do |query|
             scope.flat_map do |scope|
               query.traits(
                 include: { id: true, name: true, data_type: true },
                 order_by: :name,
-                order_direction: 'ASC',
+                order_direction: "ASC",
                 scope: scope
               ).all
             end
           end
-        # end
+      # end
     end
 
     def update
@@ -46,7 +46,7 @@ module App
           query.traits(
             include: { id: true, name: true, data_type: true },
             order_by: :name,
-            order_direction: 'ASC',
+            order_direction: "ASC",
             scope: scope
           ).all
         end
@@ -66,27 +66,27 @@ module App
               matches: params[:query],
               include: { value: true, data_type: true },
               limit: 10
-            ).pluck('value')
+            ).pluck("value")
           end
 
         if @results.empty?
           render_error status: 404,
-                       messages: ['Unable to find trait values for query']
+                       messages: ["Unable to find trait values for query"]
         end
       else
-        render_error status: 400, messages: ['Missing required params']
+        render_error status: 400, messages: ["Missing required params"]
       end
     end
 
     private
 
-    def scope
-      @scope ||=
-        params[:scope].present? ? params[:scope].split(',') : %w[user group]
-    end
+      def scope
+        @scope ||=
+          params[:scope].present? ? params[:scope].split(",") : %w[user group]
+      end
 
-    def update_params
-      # trait_id, data_type, scope
-    end
+      def update_params
+        # trait_id, data_type, scope
+      end
   end
 end

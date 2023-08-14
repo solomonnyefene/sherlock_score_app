@@ -14,18 +14,18 @@ module Fixtures
     end
 
     def blacklist
-      @factory.insert(:group_blacklist, {group_id: id})
+      @factory.insert(:group_blacklist, { group_id: id })
       self
     end
 
     def users(*users)
-      rows = users.map { |user| {group_id: @id, user_id: @factory.user(user).id} }
+      rows = users.map { |user| { group_id: @id, user_id: @factory.user(user).id } }
       @factory.insert(:user_groups, *rows)
       self
     end
 
     def segment(profile, segment_id)
-      @factory.insert(:segment_current_groups, {group_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
+      @factory.insert(:segment_current_groups, { group_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id })
       self
     end
 
@@ -47,7 +47,7 @@ module Fixtures
       rows = calculations_by_day.map do |row|
         days_ago = row[:days_ago]
         unless days_ago.is_a?(Integer) && days_ago <= 0
-          raise 'invalid score over time: expected relative days_ago (int <= 0)', ArgumentError
+          raise "invalid score over time: expected relative days_ago (int <= 0)", ArgumentError
         end
 
         {
@@ -66,9 +66,9 @@ module Fixtures
 
     private
 
-    def today
-      # the number of days since epoch (1970-01-01) in the specified timezone
-      @today ||= Time.utc(*@factory.timezone.now.to_a).to_i / 86_400
-    end
+      def today
+        # the number of days since epoch (1970-01-01) in the specified timezone
+        @today ||= Time.utc(*@factory.timezone.now.to_a).to_i / 86_400
+      end
   end
 end

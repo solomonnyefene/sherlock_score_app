@@ -25,22 +25,22 @@ module Refreshers
 
     private
 
-    def delete_profile_users
-      @connection.query('DELETE FROM profile_users WHERE profile_id = ?', @score.id)
-    end
+      def delete_profile_users
+        @connection.query("DELETE FROM profile_users WHERE profile_id = ?", @score.id)
+      end
 
-    def refresh_all_users
-      @connection.query(%[
+      def refresh_all_users
+        @connection.query(%[
         INSERT IGNORE INTO  profile_users (user_id, profile_id)
         SELECT id as user_id, #{@score.id} FROM users
       ])
-    end
+      end
 
-    def refresh_filtered_users
-      @connection.query(%[
+      def refresh_filtered_users
+        @connection.query(%[
         INSERT IGNORE INTO profile_users (user_id, profile_id)
         SELECT user_id, #{@score.id} FROM (#{@filter_tree.sql}) subjects
       ], *@filter_tree.args)
-    end
+      end
   end
 end

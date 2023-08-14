@@ -13,14 +13,14 @@ module Oauth
       connection_authorization.update(
         user_id: user.id,
         credentials: {
-          access_token: auth['credentials']['token'],
-          expires_at: auth['credentials']['expires_at'],
-          refresh_token: auth['credentials']['refresh_token'],
-          token_type: auth['credentials']['token_type'],
-          scope: auth['credentials']['scope'],
-          api_domain: auth['credentials']['api_domain']
+          access_token: auth["credentials"]["token"],
+          expires_at: auth["credentials"]["expires_at"],
+          refresh_token: auth["credentials"]["refresh_token"],
+          token_type: auth["credentials"]["token_type"],
+          scope: auth["credentials"]["scope"],
+          api_domain: auth["credentials"]["api_domain"]
         },
-        metadata: auth['extra']
+        metadata: auth["extra"]
       )
       product.scores.each do |score|
         Connections::RefreshWorker.perform_async({
@@ -33,8 +33,8 @@ module Oauth
 
     private
 
-    def auth
-      @auth ||= request.env['omniauth.auth']
-    end
+      def auth
+        @auth ||= request.env["omniauth.auth"]
+      end
   end
 end

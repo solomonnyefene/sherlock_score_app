@@ -44,22 +44,22 @@ class CustomersController < KmAuthenticatedController
 
   private
 
-  def create_params
-    {
-      email: current_user.email,
-      source: params.require(:stripe_card_id)
-    }
-  end
+    def create_params
+      {
+        email: current_user.email,
+        source: params.require(:stripe_card_id)
+      }
+    end
 
-  def subscription
-    @subscription ||= @account.subscription
-  end
+    def subscription
+      @subscription ||= @account.subscription
+    end
 
-  def log_stripe_errors
-    logger.error "Stripe error: No secret key set. key=#{ENV['STRIPE_SECRET_API_KEY'].inspect}"
-  end
+    def log_stripe_errors
+      logger.error "Stripe error: No secret key set. key=#{ENV['STRIPE_SECRET_API_KEY'].inspect}"
+    end
 
-  def no_stripe_key?
-    ENV['STRIPE_SECRET_API_KEY'].blank?
-  end
+    def no_stripe_key?
+      ENV["STRIPE_SECRET_API_KEY"].blank?
+    end
 end

@@ -9,7 +9,7 @@
 #  updated_at         :datetime         not null
 #  user_role_id       :integer
 #
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe RolesUserPermission, type: :model do
   pending "add some examples to (or delete) #{__FILE__}"

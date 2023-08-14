@@ -1,6 +1,6 @@
 {
   accounts_users: render(
-    partial: 'accounts_users/accounts_user',
+    partial: "accounts_users/accounts_user",
     collection: @users,
     as: :user
   )

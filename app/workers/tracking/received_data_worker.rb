@@ -13,7 +13,7 @@ module Tracking
   class ReceivedDataWorker
     include Sidekiq::Worker
 
-    sidekiq_options queue: 'background'
+    sidekiq_options queue: "background"
 
     def perform
       Account.active.no_data.each do |account|

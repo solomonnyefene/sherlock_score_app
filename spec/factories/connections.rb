@@ -20,6 +20,6 @@ FactoryBot.define do
     default_segment { 1 }
     config { {} }
     active { false }
-    integration { 'slack' }
+    integration { "slack" }
   end
 end

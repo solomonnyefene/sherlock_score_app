@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Refreshers::UserScore do
   let!(:gatekeeper) { allow(Gatekeeper).to receive(:enabled?).and_return(true) }
@@ -8,7 +8,7 @@ RSpec.describe Refreshers::UserScore do
   let(:score) do
     event_weights =
       weights.map do |name, weight|
-        { filter: { type: 'event', event: name.to_s }, weight: weight }
+        { filter: { type: "event", event: name.to_s }, weight: weight }
       end
 
     config = { event_weights: event_weights, lookback: lookback * 86_400_000 }
@@ -18,21 +18,20 @@ RSpec.describe Refreshers::UserScore do
   let(:today) { Time.now.utc.to_i / 86_400 }
   let(:weights) { { visited_site: 1, ran_report: 10 } }
 
-
   before do
     fixtures.event(:visited_site, id = 1)
     fixtures.event(:ran_report, id = 2)
   end
 
-  describe '#refresh' do
+  describe "#refresh" do
     subject { refresher.refresh }
 
-    context 'when replacing event weights in the reporting database' do
+    context "when replacing event weights in the reporting database" do
       let(:event_weights) do
         fixtures.select(:event_weights, :profile_id, :event_id, :weight)
       end
 
-      it 'caches event weights' do
+      it "caches event weights" do
         subject
 
         expect(event_weights).to eq [
@@ -41,7 +40,7 @@ RSpec.describe Refreshers::UserScore do
         ]
       end
 
-      context 'when there are existing rows' do
+      context "when there are existing rows" do
         before do
           fixtures.insert(
             :event_weights,
@@ -53,7 +52,7 @@ RSpec.describe Refreshers::UserScore do
           )
         end
 
-        it 'replaces event weights for the current score only' do
+        it "replaces event weights for the current score only" do
           subject
 
           expect(event_weights).to eq [
@@ -66,7 +65,7 @@ RSpec.describe Refreshers::UserScore do
       end
     end
 
-    context 'when rolling off historical counts' do
+    context "when rolling off historical counts" do
       let(:counts_by_day) do
         fixtures.select(
           :user_event_counts_by_day,
@@ -77,15 +76,15 @@ RSpec.describe Refreshers::UserScore do
         )
       end
 
-      context 'when there are no counts' do
-        it 'is a noop' do
+      context "when there are no counts" do
+        it "is a noop" do
           subject
 
           expect(counts_by_day).to be_empty
         end
       end
 
-      context 'when there are counts' do
+      context "when there are counts" do
         before do
           fixtures.insert(
             :user_event_counts_by_day,
@@ -98,7 +97,7 @@ RSpec.describe Refreshers::UserScore do
           )
         end
 
-        it 'rolls off historical counts' do
+        it "rolls off historical counts" do
           subject
 
           expect(counts_by_day).to eq [
@@ -117,7 +116,7 @@ RSpec.describe Refreshers::UserScore do
       end
     end
 
-    context 'when calculating user scores' do
+    context "when calculating user scores" do
       def round(f)
         f.round(3)
       end
@@ -155,8 +154,8 @@ RSpec.describe Refreshers::UserScore do
                 .each { |row| row[:score] = round(row[:score]) }
       end
 
-      context 'when there are no users' do
-        it 'is a noop' do
+      context "when there are no users" do
+        it "is a noop" do
           subject
 
           expect(calculations).to be_empty
@@ -164,7 +163,7 @@ RSpec.describe Refreshers::UserScore do
         end
       end
 
-      context 'when there are users' do
+      context "when there are users" do
         let(:total_user_count) { 20 }
         let(:profile_user_count) { 10 }
         let(:blacklisted_user_count) { 0 }
@@ -267,14 +266,14 @@ RSpec.describe Refreshers::UserScore do
           end
         end
 
-        it 'calculates user scores' do
+        it "calculates user scores" do
           subject
 
           expect(calculations).to eq expected_calculations
           expect(calculations_over_time).to eq expected_calculations_over_time
         end
 
-        context 'when rows exist in the table' do
+        context "when rows exist in the table" do
           before do
             fixtures.insert(
               :user_calculations,
@@ -317,7 +316,7 @@ RSpec.describe Refreshers::UserScore do
             )
           end
 
-          it 'replaces only rows from the current scoring profile' do
+          it "replaces only rows from the current scoring profile" do
             subject
 
             expect(calculations).to eq expected_calculations +
@@ -348,12 +347,12 @@ RSpec.describe Refreshers::UserScore do
           end
         end
 
-        context 'when a user is blacklisted' do
+        context "when a user is blacklisted" do
           let(:blacklisted_user_count) { 1 }
 
           before { fixtures.user("user#{profile_user_count}").blacklist }
 
-          it 'is omitted from score calculations' do
+          it "is omitted from score calculations" do
             subject
 
             expect(effective_user_count).to eq (profile_user_count - 1)
@@ -362,17 +361,17 @@ RSpec.describe Refreshers::UserScore do
           end
         end
 
-        context 'when a group is blacklisted' do
+        context "when a group is blacklisted" do
           let(:blacklisted_user_count) { 2 }
 
           before do
             userA = fixtures.user("user#{profile_user_count}")
             userB = fixtures.user("user#{profile_user_count - 1}")
 
-            fixtures.group('acme').users(userA, userB).blacklist
+            fixtures.group("acme").users(userA, userB).blacklist
           end
 
-          it 'is omitted from score calculations' do
+          it "is omitted from score calculations" do
             subject
 
             expect(effective_user_count).to eq (profile_user_count - 2)
@@ -383,7 +382,7 @@ RSpec.describe Refreshers::UserScore do
       end
     end
 
-    context 'when calculate score trends' do
+    context "when calculate score trends" do
       let(:lookback) { 30 }
 
       let(:scores) do
@@ -456,24 +455,24 @@ RSpec.describe Refreshers::UserScore do
           .first
       end
 
-      it 'calculates the trend slope' do
+      it "calculates the trend slope" do
         expect(subject[:score_trend_slope_30d].round(2)).to eq 0.02
       end
 
-      it 'calculates the intercept' do
+      it "calculates the intercept" do
         expect(subject[:score_trend_intercept_30d].ceil).to eq(-370)
       end
     end
 
-    describe '->last_seen' do
+    describe "->last_seen" do
       subject do
         fixtures.select(:user_calculations, :last_seen).first[:last_seen]
       end
 
-      describe 'with the most recent event today' do
+      describe "with the most recent event today" do
         let!(:user) do
           fixtures
-            .user('1')
+            .user("1")
             .events_by_day(visited_site: [0])
             .profiles(score.id)
         end
@@ -483,10 +482,10 @@ RSpec.describe Refreshers::UserScore do
         it { should eq today }
       end
 
-      describe 'with the most recent event outside the lookback window' do
+      describe "with the most recent event outside the lookback window" do
         let!(:user) do
           fixtures
-            .user('1')
+            .user("1")
             .events_by_day(visited_site: [-((lookback * 2) + 1)])
             .profiles(score.id)
         end
@@ -498,15 +497,15 @@ RSpec.describe Refreshers::UserScore do
     end
   end
 
-  describe 'events_not_triggered' do
+  describe "events_not_triggered" do
     let!(:user) do
       fixtures
-        .user('1')
+        .user("1")
         .events_by_day(visited_site: [0])
         .group(group)
         .profiles(score.id)
     end
-    let(:group) { fixtures.group('test') }
+    let(:group) { fixtures.group("test") }
 
     before { refresher.refresh }
 
@@ -516,7 +515,7 @@ RSpec.describe Refreshers::UserScore do
 
     it do
       should eq [
-        { user_id: user.id, events_not_triggered: 'ran_report' }
+        { user_id: user.id, events_not_triggered: "ran_report" }
       ]
     end
   end

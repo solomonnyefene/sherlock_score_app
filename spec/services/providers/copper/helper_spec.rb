@@ -1,32 +1,32 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Providers::Copper::Helper do
   let(:user) do
     {
-      'id' => 123,
-      'email' => 'user@bar.com',
-      'traits' => {
-        'copper_entity_type' => 'person',
+      "id" => 123,
+      "email" => "user@bar.com",
+      "traits" => {
+        "copper_entity_type" => "person",
       }
     }
   end
 
   let(:user2) do
     {
-      'id' => 456,
-      'email' => 'user@bar.com',
-      'traits' => {
-        'copper_entity_type' => 'person',
+      "id" => 456,
+      "email" => "user@bar.com",
+      "traits" => {
+        "copper_entity_type" => "person",
       }
     }
   end
 
   let(:lead) do
     {
-      'id' => 789,
-      'email' => 'lead@bar.com',
-      'traits' => {
-        'copper_entity_type' => 'lead',
+      "id" => 789,
+      "email" => "lead@bar.com",
+      "traits" => {
+        "copper_entity_type" => "lead",
       }
     }
   end
@@ -35,7 +35,7 @@ RSpec.describe Providers::Copper::Helper do
 
   let(:params) do
     {
-      'users' => entities
+      "users" => entities
     }
   end
 
@@ -43,20 +43,20 @@ RSpec.describe Providers::Copper::Helper do
 
   before { helper.filter_entities_for_sync! }
 
-  describe '.filter_entities_for_sync!' do
-    it 'filters leads from persons' do
+  describe ".filter_entities_for_sync!" do
+    it "filters leads from persons" do
       expect(helper.leads).to   eq([lead])
       expect(helper.persons).to eq([user])
     end
 
-    it 'dedupes users by email' do
-      expect(params['users']).to    include(user, user2)
+    it "dedupes users by email" do
+      expect(params["users"]).to    include(user, user2)
       expect(helper.persons).to     include(user)
       expect(helper.persons).not_to include(user2)
     end
   end
 
-  describe '.previously_enqueued_this_period?' do
+  describe ".previously_enqueued_this_period?" do
     # memory store is per process and therefore no conflicts in parallel tests
     let(:memory_store) { ActiveSupport::Cache.lookup_store(:memory_store) }
     let(:cache) { Rails.cache }
@@ -66,16 +66,16 @@ RSpec.describe Providers::Copper::Helper do
       Rails.cache.clear
     end
 
-    it 'returns false if not seen within past 10 hours' do
-      expect(helper.previously_enqueued_this_period?(helper.leads, 'lead')).to eq(false)
+    it "returns false if not seen within past 10 hours" do
+      expect(helper.previously_enqueued_this_period?(helper.leads, "lead")).to eq(false)
     end
 
-    it 'returns true if seen within past 10 hours' do
-      expect(helper.previously_enqueued_this_period?(helper.persons, 'person')).to eq(false)
-      expect(helper.previously_enqueued_this_period?(helper.persons, 'person')).to eq(true)
+    it "returns true if seen within past 10 hours" do
+      expect(helper.previously_enqueued_this_period?(helper.persons, "person")).to eq(false)
+      expect(helper.previously_enqueued_this_period?(helper.persons, "person")).to eq(true)
 
       Timecop.travel 11.hours
-      expect(helper.previously_enqueued_this_period?(helper.persons, 'person')).to eq(false)
+      expect(helper.previously_enqueued_this_period?(helper.persons, "person")).to eq(false)
     end
   end
 end

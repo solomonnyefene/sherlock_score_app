@@ -12,7 +12,7 @@ module Intercom
           include: { profile_list: true }
         ).first
         break unless ids
-        profile_ids = ids['profile_ids']&.split(',')&.map(&:to_i) & active_score_ids
+        profile_ids = ids["profile_ids"]&.split(",")&.map(&:to_i) & active_score_ids
         break unless profile_ids
         @scores = product.scores.where(id: profile_ids)
         break unless @scores.any?
@@ -65,61 +65,61 @@ module Intercom
 
     private
 
-    def active_score_ids
-      product.scores.includes(:connections).where(connections: { active: true }).map(&:id)
-    end
+      def active_score_ids
+        product.scores.includes(:connections).where(connections: { active: true }).map(&:id)
+      end
 
-    def current_score_id
-      @current_score_id ||= score.id
-    end
-    helper_method :current_score_id
+      def current_score_id
+        @current_score_id ||= score.id
+      end
+      helper_method :current_score_id
 
-    def extended?
-      params[:component_id] == 'view-more'
-    end
-    helper_method :extended?
+      def extended?
+        params[:component_id] == "view-more"
+      end
+      helper_method :extended?
 
-    def group_segments
-      @group_segments ||= score.segments.where(id: @group[:segments]&.split(',')).pluck(:name)
-    end
-    helper_method :group_segments
+      def group_segments
+        @group_segments ||= score.segments.where(id: @group[:segments]&.split(",")).pluck(:name)
+      end
+      helper_method :group_segments
 
-    def group_tenure
-      @group_tenure ||= Time.at(@group[:first_seen] / 1000)
-    end
-    helper_method :group_tenure
+      def group_tenure
+        @group_tenure ||= Time.at(@group[:first_seen] / 1000)
+      end
+      helper_method :group_tenure
 
-    def product
-      @product ||= @current_user.products.first
-    end
+      def product
+        @product ||= @current_user.products.first
+      end
 
-    def score_options
-      @score_options ||= @scores&.map do |score|
-        {
-          id: score.id,
-          text: score.name
-        }
-      end || []
-    end
-    helper_method :score_options
+      def score_options
+        @score_options ||= @scores&.map do |score|
+          {
+            id: score.id,
+            text: score.name
+          }
+        end || []
+      end
+      helper_method :score_options
 
-    def score
-      @score ||= if params[:input_values]
-                   @product.scores.find_by(id: params[:input_values][:profile_id])
-                 else
-                   @scores.first
-                 end
-    end
-    helper_method :score
+      def score
+        @score ||= if params[:input_values]
+          @product.scores.find_by(id: params[:input_values][:profile_id])
+                   else
+                     @scores.first
+        end
+      end
+      helper_method :score
 
-    def segments
-      @segments ||= score.segments.where(id: @user[:segments]&.split(',')).pluck(:name)
-    end
-    helper_method :segments
+      def segments
+        @segments ||= score.segments.where(id: @user[:segments]&.split(",")).pluck(:name)
+      end
+      helper_method :segments
 
-    def tenure
-      @tenure ||= @user[:first_seen] && Time.at(@user[:first_seen] / 1000)
-    end
-    helper_method :tenure
+      def tenure
+        @tenure ||= @user[:first_seen] && Time.at(@user[:first_seen] / 1000)
+      end
+      helper_method :tenure
   end
 end

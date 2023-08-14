@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'intercom/start' do
-  let!(:group) { fixtures.group('acme').segment(score.id, segment.id) }
-  let!(:profile) { fixtures.profile(score.id).weights('visited site' => 1) }
-  let!(:score) { create(:score, name: 'Trial', product: product) }
+RSpec.describe "intercom/start" do
+  let!(:group) { fixtures.group("acme").segment(score.id, segment.id) }
+  let!(:profile) { fixtures.profile(score.id).weights("visited site" => 1) }
+  let!(:score) { create(:score, name: "Trial", product: product) }
   let!(:segment) { create :segment, product: product, score: score }
   let!(:segment_2) do
-    create :segment, name: 'Another Segment',
+    create :segment, name: "Another Segment",
                      product: product,
                      score: score
   end
@@ -17,8 +17,8 @@ RSpec.describe 'intercom/start' do
   end
   let!(:tracked_user) do
     fixtures
-      .user('test@example.com', 1)
-      .group('acme')
+      .user("test@example.com", 1)
+      .group("acme")
       .profiles(profile)
       .segment(score.id, segment.id)
       .segment(score.id, segment_2.id)
@@ -27,96 +27,96 @@ RSpec.describe 'intercom/start' do
   let!(:user) { create :user, :registered }
   let(:default_request_body) do
     {
-      workspace_id: '123',
+      workspace_id: "123",
       admin: { email: user.email },
-      customer: { user_id: 'test@example.com' }
+      customer: { user_id: "test@example.com" }
     }
   end
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:product) { user.products.first }
   let(:request_body) { default_request_body }
-  let(:url) { '/intercom/start' }
+  let(:url) { "/intercom/start" }
 
   before do
     tracked_user.events_by_day("visited site" => [-1, -7])
     post url, params: request_body, as: :json
   end
 
-  it 'returns a 200 status' do
+  it "returns a 200 status" do
     expect(response.status).to eq 200
   end
 
-  it 'returns a `canvas` key' do
+  it "returns a `canvas` key" do
     expect(json.keys).to include :canvas
   end
 
-  describe 'the first component' do
+  describe "the first component" do
     subject { json[:canvas][:content][:components][0] }
 
-    it 'displays the scoring profile as text' do
-      expect(subject[:type]).to eq 'text'
+    it "displays the scoring profile as text" do
+      expect(subject[:type]).to eq "text"
     end
 
-    it 'renders the profile name' do
+    it "renders the profile name" do
       expect(subject[:text]).to eq score.name
     end
 
-    describe 'when the user matches 2 profiles' do
+    describe "when the user matches 2 profiles" do
       let!(:another_connection) do
         create :connection,
                active: true,
                product: product,
                score: score_2
       end
-      let(:score_2) { create :score, name: 'Paid', product: product }
+      let(:score_2) { create :score, name: "Paid", product: product }
 
       before do
         tracked_user.profiles(score_2.id)
         post url, params: request_body, as: :json
       end
 
-      it 'is a dropdown' do
-        expect(subject[:type]).to eq('dropdown')
+      it "is a dropdown" do
+        expect(subject[:type]).to eq("dropdown")
       end
 
-      it 'adds both scores to the dropdown' do
+      it "adds both scores to the dropdown" do
         expect(subject[:options].map { |option| option[:text] })
           .to eq %w[Trial Paid]
       end
     end
   end
 
-  describe 'the `View in Sherlock` link' do
+  describe "the `View in Sherlock` link" do
     subject { json[:canvas][:content][:components][-2] }
 
-    it 'uses the correct user ID' do
+    it "uses the correct user ID" do
       expect(subject[:action][:url])
         .to eq "https://app.sherlockscore.com/scores/#{score.id}/users/#{tracked_user.id}"
     end
   end
 
-  describe 'adoption' do
+  describe "adoption" do
     subject { json[:canvas][:content][:components][1][:items][2] }
 
-    it { should match(a_hash_including(field: 'Adoption', value: '100%')) }
+    it { should match(a_hash_including(field: "Adoption", value: "100%")) }
   end
 
-  describe 'frequency' do
+  describe "frequency" do
     subject { json[:canvas][:content][:components][1][:items][3] }
 
     it { should match(a_hash_including(value: "1/7 days")) }
   end
 
-  describe 'tenure' do
+  describe "tenure" do
     subject { json[:canvas][:content][:components][1][:items][5] }
 
-    it { should match(a_hash_including(field: 'Tenure', value: 'about 1 month')) }
+    it { should match(a_hash_including(field: "Tenure", value: "about 1 month")) }
 
-    describe 'when it is nil' do
+    describe "when it is nil" do
       let!(:tracked_user) do
         fixtures
-          .user('test@example.com', 1)
-          .group('acme')
+          .user("test@example.com", 1)
+          .group("acme")
           .profiles(profile)
           .segment(score.id, segment.id)
           .segment(score.id, segment_2.id)
@@ -124,105 +124,105 @@ RSpec.describe 'intercom/start' do
 
       before { post url, params: request_body, as: :json }
 
-      it { should match(a_hash_including(field: 'Tenure', value: 'Unknown')) }
+      it { should match(a_hash_including(field: "Tenure", value: "Unknown")) }
     end
   end
 
-  describe 'segments' do
+  describe "segments" do
     subject { json[:canvas][:content][:components][1][:items][6] }
 
-    it { should match(a_hash_including(field: 'Segments', value: 'My Custom Segment, Another Segment')) }
+    it { should match(a_hash_including(field: "Segments", value: "My Custom Segment, Another Segment")) }
   end
 
-  describe 'the `Show account details` link' do
+  describe "the `Show account details` link" do
     subject { json[:canvas][:content][:components].last }
 
-    it 'is present' do
-      expect(subject[:label]).to eq 'Show account details'
+    it "is present" do
+      expect(subject[:label]).to eq "Show account details"
     end
   end
 
-  describe 'when requesting the extended view of the widget' do
-    let(:request_body) { default_request_body.merge(component_id: 'view-more') }
+  describe "when requesting the extended view of the widget" do
+    let(:request_body) { default_request_body.merge(component_id: "view-more") }
 
     subject { json[:canvas][:content][:components][6] }
 
-    it { should match(a_hash_including(type: 'data-table')) }
+    it { should match(a_hash_including(type: "data-table")) }
 
-    it 'displays total users' do
+    it "displays total users" do
       expect(subject[:items][1])
-        .to match(a_hash_including(field: 'Total Users', value: '1'))
+        .to match(a_hash_including(field: "Total Users", value: "1"))
     end
 
-    it 'displays active users' do
+    it "displays active users" do
       expect(subject[:items][2])
-        .to match(a_hash_including(field: 'Active Users', value: '0'))
+        .to match(a_hash_including(field: "Active Users", value: "0"))
     end
 
-    it 'displays the account score' do
+    it "displays the account score" do
       expect(subject[:items][3])
-        .to match(a_hash_including(field: 'Score', value: '0'))
+        .to match(a_hash_including(field: "Score", value: "0"))
     end
 
-    it 'displays the score change' do
+    it "displays the score change" do
       expect(subject[:items][4])
-        .to match(a_hash_including(field: 'Score Change', value: '0.0'))
+        .to match(a_hash_including(field: "Score Change", value: "0.0"))
     end
 
-    it 'displays the adoption' do
+    it "displays the adoption" do
       expect(subject[:items][5])
-        .to match(a_hash_including(field: 'Adoption', value: '100%'))
+        .to match(a_hash_including(field: "Adoption", value: "100%"))
     end
 
-    it 'displays the frequency' do
+    it "displays the frequency" do
       expect(subject[:items][6])
-        .to match(a_hash_including(field: 'Frequency', value: '1/7 days'))
+        .to match(a_hash_including(field: "Frequency", value: "1/7 days"))
     end
 
-    it 'displays the activation' do
+    it "displays the activation" do
       expect(subject[:items][7])
-        .to match(a_hash_including(field: 'Activation', value: '0%'))
+        .to match(a_hash_including(field: "Activation", value: "0%"))
     end
 
-    it 'displays the tenure' do
+    it "displays the tenure" do
       expect(subject[:items][8])
-        .to match(a_hash_including(field: 'Tenure', value: 'about 1 month'))
+        .to match(a_hash_including(field: "Tenure", value: "about 1 month"))
     end
 
-    it 'displays the account segments' do
+    it "displays the account segments" do
       expect(subject[:items][9])
         .to match(
-          a_hash_including(field: 'Segments', value: 'My Custom Segment')
+          a_hash_including(field: "Segments", value: "My Custom Segment")
         )
     end
   end
 
-  describe 'when the user does not exist' do
-    let(:request_body) { { admin: { email: 'nouser@example.com' } } }
+  describe "when the user does not exist" do
+    let(:request_body) { { admin: { email: "nouser@example.com" } } }
 
     before do
       post url, params: request_body, as: :json
     end
 
-    it 'returns a 200 status' do
+    it "returns a 200 status" do
       expect(response.status).to eq 200
     end
 
-    it 'displays a Not Found message' do
+    it "displays a Not Found message" do
       expect(json[:canvas][:content][:components][0][:text])
         .to eq "Can't find this user in Sherlock."
     end
 
-    it 'displays a link to the docs' do
+    it "displays a link to the docs" do
       expect(json[:canvas][:content][:components][1][:id])
         .to eq "help"
     end
   end
 
-  describe 'when the tracked user does not exist in the profile' do
+  describe "when the tracked user does not exist in the profile" do
     let(:request_body) do
       default_request_body.merge(
-        customer: { user_id: 'no-user@example.com' }
+        customer: { user_id: "no-user@example.com" }
       )
     end
 
@@ -230,34 +230,34 @@ RSpec.describe 'intercom/start' do
       post url, params: request_body, as: :json
     end
 
-    it 'returns a 200 status' do
+    it "returns a 200 status" do
       expect(response.status).to eq 200
     end
 
-    it 'displays a Not Found message' do
+    it "displays a Not Found message" do
       expect(json[:canvas][:content][:components][0][:text])
         .to eq "Can't find this user in Sherlock."
     end
   end
 
-  describe 'when there are no matching scores' do
+  describe "when there are no matching scores" do
     let(:product) { create :product }
 
     before do
       post url, params: request_body, as: :json
     end
 
-    it 'returns a 200 status' do
+    it "returns a 200 status" do
       expect(response.status).to eq 200
     end
 
-    it 'displays a Not Found message' do
+    it "displays a Not Found message" do
       expect(json[:canvas][:content][:components][0][:text])
         .to eq "Can't find this user in Sherlock."
     end
   end
 
-  describe 'when the user is nil in the request' do
+  describe "when the user is nil in the request" do
     let(:request_body) do
       default_request_body.merge(
         customer: { user_id: nil }
@@ -268,17 +268,17 @@ RSpec.describe 'intercom/start' do
       post url, params: request_body, as: :json
     end
 
-    it 'returns a 200 status' do
+    it "returns a 200 status" do
       expect(response.status).to eq 200
     end
 
-    it 'displays a Not Found message' do
+    it "displays a Not Found message" do
       expect(json[:canvas][:content][:components][0][:text])
         .to eq "Can't find this user in Sherlock."
     end
   end
 
-  describe 'when the product no longer exists' do
+  describe "when the product no longer exists" do
     let(:product) { create :product }
 
     before do
@@ -287,11 +287,11 @@ RSpec.describe 'intercom/start' do
       post url, params: request_body, as: :json
     end
 
-    it 'returns a 200 status' do
+    it "returns a 200 status" do
       expect(response.status).to eq 200
     end
 
-    it 'displays a Not Found message' do
+    it "displays a Not Found message" do
       expect(json[:canvas][:content][:components][0][:text])
         .to eq "Can't find this user in Sherlock."
     end

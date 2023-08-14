@@ -9,15 +9,15 @@ module Connections
   class IntercomUserUpdateWorker
     include Sidekiq::Worker
 
-    sidekiq_options queue: 'background'
+    sidekiq_options queue: "background"
 
     TOO_MANY_REQUESTS = 429
 
     attr_reader :connection_authorization_id
 
-    def perform(connection_authorization_id,connection_history_id,  user)
+    def perform(connection_authorization_id, connection_history_id,  user)
       auth = ConnectionAuthorization.find(connection_authorization_id)
-      api = Providers::Intercom.new(auth.credentials['access_token'])
+      api = Providers::Intercom.new(auth.credentials["access_token"])
       connection_history = ConnectionHistory.find_by_id(connection_history_id)
       response = api.update_user(user)
       log(
@@ -25,12 +25,12 @@ module Connections
           'msg="Intercom Update"',
           "status=#{response.status}",
           "time=#{Time.zone.now}"
-        ].join(' '),
+        ].join(" "),
         :info
       )
 
       if response.status == TOO_MANY_REQUESTS
-        reset_at = response.headers['x-ratelimit-reset'].to_i
+        reset_at = response.headers["x-ratelimit-reset"].to_i
         reset_in = (reset_at - Time.now.to_i).seconds.from_now
 
         log(
@@ -41,7 +41,7 @@ module Connections
             "remaining=#{response.headers['x-ratelimit-remaining']}",
             "reset=#{response.headers['x-ratelimit-reset']}",
             "body=#{response.body.to_json}"
-          ].join(' ')
+          ].join(" ")
         )
 
         IntercomUserUpdateWorker.perform_at(
@@ -57,7 +57,7 @@ module Connections
             'msg="Unable to update intercom user."',
             "status=#{response.status}",
             "body=#{response.body.to_json}"
-          ].join(' ')
+          ].join(" ")
         )
       elsif response.success?
         connection_history.upsert_successful_contacts
@@ -66,8 +66,8 @@ module Connections
 
     private
 
-    def log(message, level = :error)
-      logger.send(level, "#{self.class}: #{message}")
-    end
+      def log(message, level = :error)
+        logger.send(level, "#{self.class}: #{message}")
+      end
   end
 end

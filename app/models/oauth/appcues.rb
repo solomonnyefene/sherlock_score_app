@@ -1,6 +1,6 @@
 module Oauth
   class Appcues < Oauth::Base
-    APPCUES_INTEGRATION = 'appcues'.freeze
+    APPCUES_INTEGRATION = "appcues".freeze
 
     def request_token; end
 
@@ -9,14 +9,14 @@ module Oauth
     end
 
     def update_connection_authorization
-      auth = request.env['omniauth.auth']
+      auth = request.env["omniauth.auth"]
 
       connection_authorization.update(
         integration: APPCUES_INTEGRATION,
         product_id: @product.id,
         user_id: @user.id,
         credentials: {
-          access_token: auth.credentials['access_token'],
+          access_token: auth.credentials["access_token"],
           expires_at: false
         }
       )
@@ -24,12 +24,12 @@ module Oauth
 
     private
 
-    # Finds or creates a Connection row for this product.
-    def appcues_connection_authorization
-      ConnectionAuthorization.find_or_initialize_by(
-        product_id: @product.id,
-        integration: APPCUES_INTEGRATION
-      )
-    end
+      # Finds or creates a Connection row for this product.
+      def appcues_connection_authorization
+        ConnectionAuthorization.find_or_initialize_by(
+          product_id: @product.id,
+          integration: APPCUES_INTEGRATION
+        )
+      end
   end
 end

@@ -1,1 +1,1 @@
-render 'app/activations/activation', activation: @activation
+render "app/activations/activation", activation: @activation

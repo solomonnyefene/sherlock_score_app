@@ -1,5 +1,5 @@
 {
   date: Time.at(invoice.date).iso8601,
   amount: invoice.amount_due,
-  status: invoice.paid ? 'Paid' : 'Unpaid'
+  status: invoice.paid ? "Paid" : "Unpaid"
 }

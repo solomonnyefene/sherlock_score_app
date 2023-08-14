@@ -19,21 +19,21 @@ class PipedriveUninstallCallbackWorker
 
   private
 
-  attr_accessor :params
+    attr_accessor :params
 
-  def authenticate
-    if params[:authorization] != Base64.strict_encode64("#{ENV["PIPEDRIVE_CLIENT_ID"]}:#{ENV["PIPEDRIVE_CLIENT_SECRET"]}")
-      raise "unauthorized"
+    def authenticate
+      if params[:authorization] != Base64.strict_encode64("#{ENV["PIPEDRIVE_CLIENT_ID"]}:#{ENV["PIPEDRIVE_CLIENT_SECRET"]}")
+        raise "unauthorized"
+      end
     end
-  end
 
-  def authorization
-    if params[:company_id].present?
-      @authorization ||= ConnectionAuthorization.for_pipedrive_company_id(params[:company_id].to_i).first
+    def authorization
+      if params[:company_id].present?
+        @authorization ||= ConnectionAuthorization.for_pipedrive_company_id(params[:company_id].to_i).first
+      end
     end
-  end
 
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
-  end
+    def log(message, level = :info)
+      logger.send(level, "#{self.class.name}: #{message}")
+    end
 end

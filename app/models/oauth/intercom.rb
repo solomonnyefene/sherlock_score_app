@@ -1,6 +1,6 @@
 module Oauth
   class Intercom < Oauth::Base
-    INTERCOM_INTEGRATION = 'intercom'.freeze
+    INTERCOM_INTEGRATION = "intercom".freeze
 
     def request_token; end
 
@@ -9,29 +9,29 @@ module Oauth
     end
 
     def update_connection_authorization
-      auth = request.env['omniauth.auth']
+      auth = request.env["omniauth.auth"]
 
       connection_authorization.update(
         integration: INTERCOM_INTEGRATION,
         product_id: @product.id,
         user_id: @user.id,
-        metadata: auth['extra'],
+        metadata: auth["extra"],
         credentials: {
-          access_token: auth['credentials']['token'],
+          access_token: auth["credentials"]["token"],
           # NOTE Intercom credentials don't expire.
-          expires_at: auth['credentials']['expires_at']
+          expires_at: auth["credentials"]["expires_at"]
         }
       )
     end
 
     private
 
-    # Finds or creates a Connection row for this product.
-    def intercom_connection_authorization
-      ConnectionAuthorization.find_or_initialize_by(
-        product_id: @product.id,
-        integration: INTERCOM_INTEGRATION
-      )
-    end
+      # Finds or creates a Connection row for this product.
+      def intercom_connection_authorization
+        ConnectionAuthorization.find_or_initialize_by(
+          product_id: @product.id,
+          integration: INTERCOM_INTEGRATION
+        )
+      end
   end
 end

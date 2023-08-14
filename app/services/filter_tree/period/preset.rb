@@ -46,25 +46,25 @@ module FilterTree
 
       private
 
-      def interval
-        @interval ||= if last_x_days?
+        def interval
+          @interval ||= if last_x_days?
             last_n_days(last_x_days_value, timezone, include_today: true)
-        elsif upcoming_x_days?
-          upcoming_n_days(upcoming_x_days_value, timezone, include_today: true)
-          elsif score_lookback?
-            last_n_days(score.lookback, timezone, include_today: true)
-          else
-            date_range_for(preset_id, timezone)
+          elsif upcoming_x_days?
+            upcoming_n_days(upcoming_x_days_value, timezone, include_today: true)
+            elsif score_lookback?
+              last_n_days(score.lookback, timezone, include_today: true)
+            else
+              date_range_for(preset_id, timezone)
           end
-      end
+        end
 
-      def score
-        @score ||= Score.find_by(id: score_id)
-      end
+        def score
+          @score ||= Score.find_by(id: score_id)
+        end
 
-      def preset_id
-        preset == "ever" ? "any_time" : preset
-      end
+        def preset_id
+          preset == "ever" ? "any_time" : preset
+        end
     end
   end
 end

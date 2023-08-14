@@ -1,16 +1,16 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'Sherlock Users' do
+RSpec.describe "Sherlock Users" do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let!(:user) { create(:user, :registered) }
 
-  describe '#index' do
+  describe "#index" do
     before do
       sign_in(user)
-      get '/app/sherlock_users', as: :json
+      get "/app/sherlock_users", as: :json
     end
 
-    describe 'keys' do
+    describe "keys" do
       subject { json[:users][0].keys }
 
       it { should include :id }

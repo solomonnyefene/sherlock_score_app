@@ -23,7 +23,7 @@ class Account < ApplicationRecord
   scope :active, lambda {
     includes(:subscription)
       .where(subscriptions: { status: :trialing })
-      .where('subscriptions.trial_end > ?', Time.zone.now)
+      .where("subscriptions.trial_end > ?", Time.zone.now)
       .or(includes(:subscription).where(subscriptions: { status: :active }))
   }
 

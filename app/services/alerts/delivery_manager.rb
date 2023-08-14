@@ -30,60 +30,56 @@ module Alerts
       self.ids = ids
       self.formatter = formatter.new(alert)
       self.worker = worker
-  
     end
 
     # Public: Queue a delivery job per message
     #
     # Returns Integer
     def deliver
-      Logging::ApiLogger.log(channel: 'DeliveryManager', direction: 'up', payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response:"")
+      Logging::ApiLogger.log(channel: "DeliveryManager", direction: "up", payload: "Not PROVIDED", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil,  response: "")
 
       alert.action_histories.create(payload: messages, subject_ids: ids) if ids.any?
-        home_feed = HomeFeed.new(product_id: alert.product_id)
-        delivered_count = messages.each do |message|
-            if message[:subject_id].present?
-              connection.query(%[
+      home_feed = HomeFeed.new(product_id: alert.product_id)
+      delivered_count = messages.each do |message|
+          if message[:subject_id].present?
+            connection.query(%[
                 INSERT IGNORE INTO target_executions(created_at, updated_at, refreshed_at, alert_id, target_id, parent_subject_id, subject_id, scope, status)
                 VALUES (?,?,?,?,?,?,?,?,?)
               ], refreshed_at, refreshed_at, refreshed_at, alert.id, alert.target.id, message[:parent_subject_id].presence, message[:subject_id], alert.scope == "account" ? "group" : alert.scope, worker.execution_status)
-            end
-            
-            worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
-          end.length 
-          subjects.each do |subj|
-            home_feed.create({ subject_id: subj[:id], subject_name: subj[:display_name], value: alert.name, activation: subj[:activation_rate], engagement: subj[:score], scope: alert.scope == "account" ? "group" : alert.scope , channel_id: alert.id, channel_type: "alert", channel_name: alert.name, naration: "has triggered the action", type: "alert"}) if subj[:id].present? 
           end
-          alert.touch(:delivered_at)
-          delivered_count
-      
+
+          worker.new.perform(alert.id, message, refreshed_at, message[:subject_id] || message[:id])
+        end.length
+      subjects.each do |subj|
+        home_feed.create({ subject_id: subj[:id], subject_name: subj[:display_name], value: alert.name, activation: subj[:activation_rate], engagement: subj[:score], scope: alert.scope == "account" ? "group" : alert.scope , channel_id: alert.id, channel_type: "alert", channel_name: alert.name, naration: "has triggered the action", type: "alert" }) if subj[:id].present?
+      end
+      alert.touch(:delivered_at)
+      delivered_count
     end
 
     attr_accessor :alert, :connection, :formatter, :ids, :worker, :refreshed_at
     private
 
-    
+      def messages
+        @messages ||= formatter.format_messages(subjects).compact
+      end
 
-    def messages
-      @messages ||= formatter.format_messages(subjects).compact
-    end
+      def subjects
+        @subjects ||= Alerts::Query.new(
+          alert: alert,
+          connection: connection,
+          ids: ids
+        ).run
+      end
 
-    def subjects
-      @subjects ||= Alerts::Query.new(
-        alert: alert,
-        connection: connection,
-        ids: ids
-      ).run
-    end
-
-    def subjects_with_display_traits
-      subjects.map do |subject|
-        if alert.scope === 'account'
-          subject.merge(displayTraits: account_display_traits(subject))
-        else
-          subject.merge(displayTraits: user_display_traits(subject))
+      def subjects_with_display_traits
+        subjects.map do |subject|
+          if alert.scope === "account"
+            subject.merge(displayTraits: account_display_traits(subject))
+          else
+            subject.merge(displayTraits: user_display_traits(subject))
+          end
         end
       end
-    end
   end
 end

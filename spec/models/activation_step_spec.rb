@@ -10,7 +10,7 @@
 #  updated_at    :datetime         not null
 #  active_at     :datetime
 #
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe ActivationStep, type: :model do
   it { should belong_to :activation }

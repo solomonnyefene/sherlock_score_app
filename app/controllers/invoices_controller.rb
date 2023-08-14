@@ -10,14 +10,14 @@ class InvoicesController < KmAuthenticatedController
 
   private
 
-  def subscription
-    @subscription ||= @account.subscription
-  end
+    def subscription
+      @subscription ||= @account.subscription
+    end
 
-  def index_params
-    {
-      customer: subscription.stripe_customer_id,
-      limit: 100
-    }
-  end
+    def index_params
+      {
+        customer: subscription.stripe_customer_id,
+        limit: 100
+      }
+    end
 end

@@ -23,14 +23,14 @@ FactoryBot.define do
     product
     score
     created_by_user { create(:user) }
-    name { 'My Custom Segment' }
+    name { "My Custom Segment" }
     status_changed_at { Time.current }
     filter_definition do
       {
-        type: 'and',
+        type: "and",
         operands: [
           {
-            type: 'event',
+            type: "event",
             event: 1
           }
         ]

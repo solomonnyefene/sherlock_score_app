@@ -1,7 +1,7 @@
 # Public: When adding a Segment connection we can use the provided
 #         token to configure the destination via the API.
 class SegmentDestination
-  API_URL = 'https://platform.segmentapis.com/v1beta/'.freeze
+  API_URL = "https://platform.segmentapis.com/v1beta/".freeze
 
   def self.create_or_update(api_key:, install_name:, source_names:, token:)
     new(
@@ -55,68 +55,68 @@ class SegmentDestination
 
   private
 
-  attr_accessor :api_key, :install_name, :source_name, :token
+    attr_accessor :api_key, :install_name, :source_name, :token
 
-  delegate :patch, :post, to: :client
+    delegate :patch, :post, to: :client
 
-  def client
-    @client ||= Faraday.new(url: API_URL) do |connection|
-      connection.request  :authorization,  :Bearer, token
-      connection.request :json
-      connection.options.params_encoder = Faraday::FlatParamsEncoder
-      connection.use :instrumentation
-      connection.use Faraday::Response::ParseJson
+    def client
+      @client ||= Faraday.new(url: API_URL) do |connection|
+        connection.request :authorization,  :Bearer, token
+        connection.request :json
+        connection.options.params_encoder = Faraday::FlatParamsEncoder
+        connection.use :instrumentation
+        connection.use Faraday::Response::ParseJson
 
-      # Adapter needs to be set after all middleware
-      connection.adapter Faraday.default_adapter
+        # Adapter needs to be set after all middleware
+        connection.adapter Faraday.default_adapter
+      end
     end
-  end
 
-  def create
-    post(%(#{source_name}/destinations), {
-      destination: destination_config.merge({
-        name: %(#{source_name}/destinations/sherlock)
+    def create
+      post(%(#{source_name}/destinations), {
+        destination: destination_config.merge({
+          name: %(#{source_name}/destinations/sherlock)
+        })
       })
-    })
-  end
+    end
 
-  def destination_config
-    {
-      config: [
-        {
-          name: %(#{source_name}/destinations/sherlock/config/apiKey),
-          value: api_key
-        }
-      ],
-      connection_mode: 'CLOUD',
-      enabled: true
-    }
-  end
-
-  def refresh_token!
-    token_client = Faraday.new(url: API_URL)
-    token_client.basic_auth(ENV['SEGMENT_CLIENT_ID'], ENV['SEGMENT_CLIENT_SECRET'])
-    self.token = JSON.parse(token_client.get(%(#{install_name}/token)).body)['access_token']
-  end
-
-  # Private: Make a request to update a destination.
-  #
-  #          In the docs of the Segment API they specify that we pass a list
-  #          of fields to be updated using the `update_mask` attribute.
-  #
-  #          This is used in conjunction with the PATCH request to only
-  #          overwrite selected attributes.
-  #
-  # Returns Faraday::Response
-  def update
-    patch(%(#{source_name}/destinations/sherlock), {
-      destination: destination_config,
-      update_mask: {
-        paths: %w[
-          destination.config
-          destination.enabled
-        ]
+    def destination_config
+      {
+        config: [
+          {
+            name: %(#{source_name}/destinations/sherlock/config/apiKey),
+            value: api_key
+          }
+        ],
+        connection_mode: "CLOUD",
+        enabled: true
       }
-    })
-  end
+    end
+
+    def refresh_token!
+      token_client = Faraday.new(url: API_URL)
+      token_client.basic_auth(ENV["SEGMENT_CLIENT_ID"], ENV["SEGMENT_CLIENT_SECRET"])
+      self.token = JSON.parse(token_client.get(%(#{install_name}/token)).body)["access_token"]
+    end
+
+    # Private: Make a request to update a destination.
+    #
+    #          In the docs of the Segment API they specify that we pass a list
+    #          of fields to be updated using the `update_mask` attribute.
+    #
+    #          This is used in conjunction with the PATCH request to only
+    #          overwrite selected attributes.
+    #
+    # Returns Faraday::Response
+    def update
+      patch(%(#{source_name}/destinations/sherlock), {
+        destination: destination_config,
+        update_mask: {
+          paths: %w[
+            destination.config
+            destination.enabled
+          ]
+        }
+      })
+    end
 end

@@ -21,9 +21,9 @@ module App
 
     private
 
-    def days_ago
-      params[:lookback]&.to_i || 6
-    end
-    helper_method :days_ago
+      def days_ago
+        params[:lookback]&.to_i || 6
+      end
+      helper_method :days_ago
   end
 end

@@ -10,26 +10,23 @@ module Admin
     before_action :authenticate_admin!
     before_action :set_raven_context
 
-  
-
     private
 
-    def authenticate_admin!
-      redirect_to new_user_session_path unless current_user&.admin? || true_user&.admin?
-    end
+      def authenticate_admin!
+        redirect_to new_user_session_path unless current_user&.admin? || true_user&.admin?
+      end
 
-    def records_per_page
-      params[:per_page] || 20
-    end
+      def records_per_page
+        params[:per_page] || 20
+      end
 
-    def set_raven_context
-      
-      Sentry.set_user(
-        id: current_user.id,
-        email: current_user.email
-      ) if user_signed_in?
+      def set_raven_context
+        Sentry.set_user(
+          id: current_user.id,
+          email: current_user.email
+        ) if user_signed_in?
 
-      Sentry.set_extras(params: params.to_unsafe_h, url: request.url)
-    end
+        Sentry.set_extras(params: params.to_unsafe_h, url: request.url)
+      end
   end
 end

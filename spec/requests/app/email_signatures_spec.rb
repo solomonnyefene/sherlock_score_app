@@ -1,10 +1,10 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe '/app/email_signatures' do
+RSpec.describe "/app/email_signatures" do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
-  let(:url) { '/app/email_signatures' }
+  let(:url) { "/app/email_signatures" }
 
-  describe 'when un-authenticated' do
+  describe "when un-authenticated" do
     subject { response.status }
 
     before { get url }
@@ -12,21 +12,21 @@ RSpec.describe '/app/email_signatures' do
     it { should eq 401 }
   end
 
-  describe 'when authenticated' do
+  describe "when authenticated" do
     let!(:user) { create(:user, :registered) }
     let(:content) do
       {
         blocks: [
           {
-            'key' => 'bok04',
-            'text' => 'This is a bold.',
-            'type' => 'unstyled',
-            'depth' => 0,
-            'inlineStyleRanges' => [
-              { 'offset' => 10, 'length' => 4, 'style' => 'BOLD' }
+            "key" => "bok04",
+            "text" => "This is a bold.",
+            "type" => "unstyled",
+            "depth" => 0,
+            "inlineStyleRanges" => [
+              { "offset" => 10, "length" => 4, "style" => "BOLD" }
             ],
-            'entityRanges' => [],
-            'data' => {}
+            "entityRanges" => [],
+            "data" => {}
           },
         ],
         entityMap: {}
@@ -35,23 +35,23 @@ RSpec.describe '/app/email_signatures' do
 
     before { sign_in user }
 
-    describe 'GET app/email_signatures' do
+    describe "GET app/email_signatures" do
       subject { json }
 
-      describe 'with no users' do
+      describe "with no users" do
         before { get url }
 
-        it 'has a success status code' do
+        it "has a success status code" do
           expect(response.status).to eq 200
         end
 
         it { should eq({ signatures: [] }) }
       end
 
-      describe 'with 2 users and 1 existing signature' do
+      describe "with 2 users and 1 existing signature" do
         let!(:user_connection) do
           create(:connection_authorization,
-                 integration: 'google-oauth2',
+                 integration: "google-oauth2",
                  product: user.products.first,
                  user: user)
         end
@@ -62,7 +62,7 @@ RSpec.describe '/app/email_signatures' do
           create(:user).tap do |u|
             create(:accounts_user, account: user.accounts.first, user: u)
             create(:connection_authorization,
-                   integration: 'google-oauth2',
+                   integration: "google-oauth2",
                    product: user.products.first,
                    user: u)
           end
@@ -70,7 +70,7 @@ RSpec.describe '/app/email_signatures' do
 
         before { get url }
 
-        it 'includes an item for each connected user' do
+        it "includes an item for each connected user" do
           is_expected.to eq(signatures: [
             {
               content_html: "<div>This is a <span style=\"font-weight: bold;\">bold</span>.</div>",
@@ -95,7 +95,7 @@ RSpec.describe '/app/email_signatures' do
       end
     end
 
-    describe 'POST /app/users/:user_id/email_signatures' do
+    describe "POST /app/users/:user_id/email_signatures" do
       let(:email_signature_params) do
         { content: new_content }
       end
@@ -103,13 +103,13 @@ RSpec.describe '/app/email_signatures' do
         {
           blocks: [
             {
-              'key' => 'bok04',
-              'text' => 'This is new.',
-              'type' => 'unstyled',
-              'depth' => 0,
-              'inlineStyleRanges' => [],
-              'entityRanges' => [],
-              'data' => {}
+              "key" => "bok04",
+              "text" => "This is new.",
+              "type" => "unstyled",
+              "depth" => 0,
+              "inlineStyleRanges" => [],
+              "entityRanges" => [],
+              "data" => {}
             },
           ],
           entityMap: {}
@@ -121,16 +121,16 @@ RSpec.describe '/app/email_signatures' do
         post url, params: email_signature_params
       end
 
-      it 'creates an email signature' do
+      it "creates an email signature" do
         expect(User.last.email_signature).to be_present
       end
 
-      it 'sets the email signature' do
-        expect(json[:content_html]).to eq '<div>This is new.</div>'
+      it "sets the email signature" do
+        expect(json[:content_html]).to eq "<div>This is new.</div>"
       end
     end
 
-    describe 'PUT /app/email_signatures/:id' do
+    describe "PUT /app/email_signatures/:id" do
       let!(:signature) { create(:email_signature, content: content, user: user) }
       let(:email_signature_params) do
         { content: new_content }
@@ -139,13 +139,13 @@ RSpec.describe '/app/email_signatures' do
         {
           blocks: [
             {
-              'key' => 'bok04',
-              'text' => 'This is different.',
-              'type' => 'unstyled',
-              'depth' => 0,
-              'inlineStyleRanges' => [],
-              'entityRanges' => [],
-              'data' => {}
+              "key" => "bok04",
+              "text" => "This is different.",
+              "type" => "unstyled",
+              "depth" => 0,
+              "inlineStyleRanges" => [],
+              "entityRanges" => [],
+              "data" => {}
             },
           ],
           entityMap: {}
@@ -157,26 +157,26 @@ RSpec.describe '/app/email_signatures' do
         put url, params: email_signature_params
       end
 
-      it 'renders success' do
+      it "renders success" do
         expect(response.status).to eq 200
       end
 
-      it 'updates the email signature' do
-        expect(json[:content_html]).to eq '<div>This is different.</div>'
+      it "updates the email signature" do
+        expect(json[:content_html]).to eq "<div>This is different.</div>"
       end
     end
 
-    describe 'DELETE /app/email_signatures/:id' do
+    describe "DELETE /app/email_signatures/:id" do
       let!(:signature) { create(:email_signature, content: content, user: user) }
       let(:url) { "/app/email_signatures/#{signature.id}" }
 
       before { delete url }
 
-      it 'renders success' do
+      it "renders success" do
         expect(response.status).to eq 204
       end
 
-      it 'deletes the email signature' do
+      it "deletes the email signature" do
         expect(EmailSignature.count).to eq 0
       end
     end

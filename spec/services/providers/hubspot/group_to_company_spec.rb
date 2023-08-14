@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Providers::Hubspot::GroupToCompany do
   let(:group) do
@@ -10,18 +10,18 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
     }
   end
   let(:hubspot_id) { 123 }
-  let(:score_name) { 'All Users' }
+  let(:score_name) { "All Users" }
 
-  describe '.call' do
+  describe ".call" do
     subject do
       described_class.new(group: group, hubspot_id: hubspot_id, score_name: score_name).call
     end
 
-    it 'adds objectId to the response' do
+    it "adds objectId to the response" do
       expect(subject[:objectId]).to eq hubspot_id
     end
 
-    it 'adds the score to the response' do
+    it "adds the score to the response" do
       expect(subject[:properties])
         .to match(
           a_hash_including(
@@ -31,7 +31,7 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
         )
     end
 
-    it 'adds activation to the response' do
+    it "adds activation to the response" do
       expect(subject[:properties])
         .to match(
           a_hash_including(
@@ -41,7 +41,7 @@ RSpec.describe Providers::Hubspot::GroupToCompany do
         )
     end
 
-    it 'adds adoption to the response' do
+    it "adds adoption to the response" do
       expect(subject[:properties])
         .to match(
           a_hash_including(

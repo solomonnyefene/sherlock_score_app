@@ -1,5 +1,5 @@
 class TimezoneValidator < ActiveModel::EachValidator
-  MESSAGE = 'must be a valid timezone'.freeze
+  MESSAGE = "must be a valid timezone".freeze
 
   def validate_each(record, attribute, value)
     unless timezone?(value)
@@ -9,7 +9,7 @@ class TimezoneValidator < ActiveModel::EachValidator
 
   private
 
-  def timezone?(value)
-    value.present? && !ActiveSupport::TimeZone.new(value).nil?
-  end
+    def timezone?(value)
+      value.present? && !ActiveSupport::TimeZone.new(value).nil?
+    end
 end

@@ -24,9 +24,9 @@ module FilterTree
       return match_any if operands.length == 1
 
       case type
-      when 'and'
+      when "and"
         match_exactly(operands.length)
-      when 'xor'
+      when "xor"
         match_exactly(1)
       else
         match_any
@@ -35,8 +35,8 @@ module FilterTree
 
     private
 
-    def match_exactly(count)
-      %[
+      def match_exactly(count)
+        %[
         SELECT #{id_field}
         FROM (
           (
@@ -47,28 +47,28 @@ module FilterTree
         GROUP BY #{id_field}
         HAVING COUNT(*) = #{count}
       ]
-    end
+      end
 
-    def match_any
-      %[
+      def match_any
+        %[
         SELECT #{id_field}
         FROM (
           (#{operands.map(&:sql).join(' ) UNION ( ')})
         ) candidates
         #{where}
       ]
-    end
+      end
 
-    def id_field
-      user_segment? ? 'user_id' : 'group_id'
-    end
+      def id_field
+        user_segment? ? "user_id" : "group_id"
+      end
 
-    def where
-      clauses = []
-      if account_segment?
-        if profile_filter?
-          @args << profile_id
-          clauses << %[
+      def where
+        clauses = []
+        if account_segment?
+          if profile_filter?
+            @args << profile_id
+            clauses << %[
             group_id IN (
               SELECT group_id
               FROM user_groups
@@ -77,25 +77,25 @@ module FilterTree
                 AND user_id NOT IN (#{blacklisted_users})
             )
           ]
+          end
+          clauses << "group_id NOT IN (#{blacklisted_groups})"
+        else
+          if profile_filter?
+            @args << profile_id
+            clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ?)"
+          end
+          clauses << "user_id NOT IN (#{blacklisted_users})"
+          clauses << "user_id NOT IN (#{blacklisted_group_users})"
         end
-        clauses << "group_id NOT IN (#{blacklisted_groups})"
-      else
-        if profile_filter?
-          @args << profile_id
-          clauses << "user_id IN (SELECT user_id FROM profile_users WHERE profile_id = ?)"
+        "WHERE #{clauses.join(' AND ')}"
+      end
+
+      def children
+        unless operands.all?(&:valid?)
+          messages = operands.flat_map { |operand| operand.errors.full_messages }
+
+          messages.each { |message| errors.add(:base, message) }
         end
-        clauses << "user_id NOT IN (#{blacklisted_users})"
-        clauses << "user_id NOT IN (#{blacklisted_group_users})"
       end
-      "WHERE #{clauses.join(' AND ')}"
-    end
-
-    def children
-      unless operands.all?(&:valid?)
-        messages = operands.flat_map { |operand| operand.errors.full_messages }
-
-        messages.each { |message| errors.add(:base, message) }
-      end
-    end
   end
 end

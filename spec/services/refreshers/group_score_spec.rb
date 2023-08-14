@@ -1,8 +1,8 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Refreshers::GroupScore do
   let!(:score) { create(:score, product: product) }
-  let(:group) { fixtures.group('acme') }
+  let(:group) { fixtures.group("acme") }
   let(:instance) { described_class.new(score, connection) }
   let(:product) { create(:product) }
   let!(:profile) do
@@ -11,18 +11,18 @@ RSpec.describe Refreshers::GroupScore do
   let(:today) { Time.now.utc.to_i / 86_400 }
   let!(:gatekeeper) { allow(Gatekeeper).to receive(:enabled?).and_return(true) }
 
-  describe '#refresh' do
-    describe '->last_seen' do
+  describe "#refresh" do
+    describe "->last_seen" do
       subject do
         fixtures
           .select(:group_calculations, :last_seen)
           .first[:last_seen]
       end
 
-      describe 'with the most recent event today' do
+      describe "with the most recent event today" do
         let!(:user) do
           fixtures
-            .user('1')
+            .user("1")
             .events_by_day(visited_site: [0])
             .group(group)
             .profiles(profile)
@@ -33,10 +33,10 @@ RSpec.describe Refreshers::GroupScore do
         it { should eq today }
       end
 
-      describe 'with the most recent event outside the lookback window' do
+      describe "with the most recent event outside the lookback window" do
         let!(:user) do
           fixtures
-            .user('1')
+            .user("1")
             .events_by_day(visited_site: [-15])
             .group(group)
             .profiles(profile)
@@ -48,10 +48,10 @@ RSpec.describe Refreshers::GroupScore do
       end
     end
 
-    describe 'events_not_triggered' do
+    describe "events_not_triggered" do
       let!(:user) do
         fixtures
-          .user('1')
+          .user("1")
           .events_by_day(visited_site: [0])
           .group(group)
           .profiles(profile)
@@ -71,16 +71,16 @@ RSpec.describe Refreshers::GroupScore do
 
       it do
         should eq [
-          { group_id: group.id, events_not_triggered: 'signed_up,page_view' }
+          { group_id: group.id, events_not_triggered: "signed_up,page_view" }
         ]
       end
     end
 
-    describe 'event_usage_decreased' do
-      let!(:group) { fixtures.group('test') }
+    describe "event_usage_decreased" do
+      let!(:group) { fixtures.group("test") }
       let!(:user) do
         fixtures
-          .user('1')
+          .user("1")
           .events_by_day(visited_site: [0, -7, -8], page_view: [-7])
           .group(group)
           .profiles(profile)
@@ -92,14 +92,14 @@ RSpec.describe Refreshers::GroupScore do
         fixtures.select(:group_calculations, :group_id, :event_usage_decreased)
       end
 
-      it { should eq [{ group_id: group.id, event_usage_decreased: 'page_view,visited_site' }] }
+      it { should eq [{ group_id: group.id, event_usage_decreased: "page_view,visited_site" }] }
     end
 
-    describe 'event_usage_increased' do
-      let!(:group) { fixtures.group('test') }
+    describe "event_usage_increased" do
+      let!(:group) { fixtures.group("test") }
       let!(:user) do
         fixtures
-          .user('1')
+          .user("1")
           .events_by_day(visited_site: [0, -6, -8], page_view: [0, -1])
           .group(group)
           .profiles(profile)
@@ -111,10 +111,10 @@ RSpec.describe Refreshers::GroupScore do
         fixtures.select(:group_calculations, :group_id, :event_usage_increased)
       end
 
-      it { should eq [{ group_id: group.id, event_usage_increased: 'page_view,visited_site' }] }
+      it { should eq [{ group_id: group.id, event_usage_increased: "page_view,visited_site" }] }
     end
 
-    describe 'top_events_90_days' do
+    describe "top_events_90_days" do
       let!(:weights) do
         profile
           .weights(
@@ -130,7 +130,7 @@ RSpec.describe Refreshers::GroupScore do
           .profiles(profile)
           .events_by_day(page_view: [0, -1], signed_up: [0], old_event: [-91])
       end
-      let(:group) { fixtures.group('test') }
+      let(:group) { fixtures.group("test") }
 
       before { instance.refresh }
 
@@ -138,7 +138,7 @@ RSpec.describe Refreshers::GroupScore do
         fixtures.select(:group_calculations, :group_id, :top_events_90_days)
       end
 
-      it { should eq [{ group_id: group.id, top_events_90_days: 'signed_up,page_view' }] }
+      it { should eq [{ group_id: group.id, top_events_90_days: "signed_up,page_view" }] }
     end
   end
 end

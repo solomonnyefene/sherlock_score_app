@@ -3,14 +3,14 @@ module Slackbot
     class HelpController < Slackbot::Controllers::Base
       def topics
         render(
-          text: 'Hello! What would you like to look up?',
+          text: "Hello! What would you like to look up?",
           attachments: [
             button_list(
-              id: 'help_topic',
-              name: 'topic',
+              id: "help_topic",
+              name: "topic",
               options: [
-                { text: 'Users', value: 'users' },
-                { text: 'Accounts', value: 'accounts' }
+                { text: "Users", value: "users" },
+                { text: "Accounts", value: "accounts" }
               ]
             )
           ]
@@ -30,25 +30,25 @@ module Slackbot
 
       def users_topic
         render(
-          text: 'See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`.'
+          text: "See your top users by running `/sherlock top users`, or search for an individual user using part of their name or email by running `/sherlock user irene`."
         )
       end
 
       def accounts_topic
         render(
-          text: 'See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.',
+          text: "See your top accounts by running `/sherlock top accounts`, or search for an individual account using part of their account name by running `/sherlock account watson media ltd`.",
         )
       end
 
       private
 
-      def actions
-        @actions ||= params[:actions].to_a
-      end
+        def actions
+          @actions ||= params[:actions].to_a
+        end
 
-      def selected_topic
-        @selected_topic ||= actions.first.try(:[], :value)&.to_sym
-      end
+        def selected_topic
+          @selected_topic ||= actions.first.try(:[], :value)&.to_sym
+        end
     end
   end
 end

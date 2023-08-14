@@ -42,7 +42,7 @@ class Product < ApplicationRecord
   validates :timezone, presence: true, timezone: true
   after_save :add_custom_owner_traits
   before_validation :set_custom_owner_traits
-  delegate :subscription,  to: :account, allow_nil: true 
+  delegate :subscription,  to: :account, allow_nil: true
 
   scope :active, lambda {
     includes(account: :subscription)
@@ -51,7 +51,7 @@ class Product < ApplicationRecord
       .or(includes(account: :subscription)
         .where(subscriptions: { status: :active }))
   }
-  scope :inactive, lambda {where.not(id: Product.active)}
+  scope :inactive, lambda { where.not(id: Product.active) }
 
   scope :with_connection, lambda { |integration|
     includes(:connections, :connection_authorizations)
@@ -117,22 +117,20 @@ class Product < ApplicationRecord
   end
 
   def set_custom_owner_traits
-    if self.set_owner_manually_changed? == true  && self.set_owner_manually == true 
+    if self.set_owner_manually_changed? == true && self.set_owner_manually == true
       self[:prev_owner_email_trait] = self[:owner_email_trait]
-      self[:prev_owner_name_trait] =  self[:owner_email_trait]
-      self[:owner_email_trait] =  "owner_email_sherlock"
-      self[:owner_name_trait] =  'owner_sherlock'
-    elsif  self.set_owner_manually_changed? == true  && self.set_owner_manually == false 
+      self[:prev_owner_name_trait] = self[:owner_email_trait]
+      self[:owner_email_trait] = "owner_email_sherlock"
+      self[:owner_name_trait] =  "owner_sherlock"
+    elsif  self.set_owner_manually_changed? == true && self.set_owner_manually == false
       self[:prev_owner_email_trait] =  self[:owner_email_trait]
-      self[:prev_owner_name_trait] =  self[:owner_name_trait]
+      self[:prev_owner_name_trait] = self[:owner_name_trait]
     else
     end
   end
 
-  
-  
   def drop_reporting_database
-    return unless ['trial_expired', 'cancelled'].include? self.subscription.current_status.to_s
+    return unless ["trial_expired", "cancelled"].include? self.subscription.current_status.to_s
     database = self.reporting_database
     return if database.nil?
     ReportingDatabaseFactory.drop(database)
@@ -154,106 +152,102 @@ class Product < ApplicationRecord
           limit: 1,
           include: {
             id: true,
-            first_seen: true}
+            first_seen: true }
           )
-          first_user_id =  u.first["id"] if u.first.present?
-          return first_user_id
-        
+      first_user_id = u.first["id"] if u.first.present?
+      return first_user_id
+
     end
   end
   def update_first_signed_up_user
     self.query do |q|
-       q.groups.each do |g|
-          user_id = group_first_user(g["id"])
-          q.misc.set_first_user(group_id: g["id"], user_id: user_id) if user_id.present?
-          
-        end
+        q.groups.each do |g|
+           user_id = group_first_user(g["id"])
+           q.misc.set_first_user(group_id: g["id"], user_id: user_id) if user_id.present?
+
+         end
       end
   end
   private
 
-  def reporting_db_state
-    @reporting_db_state ||= query_connection do |connection|
-      # note: we avoid using the above query() helper since it injects display_trait
-      # which is determined below
-      query = ::Query::Factory.new(connection, timezone: timezone)
+    def reporting_db_state
+      @reporting_db_state ||= query_connection do |connection|
+        # note: we avoid using the above query() helper since it injects display_trait
+        # which is determined below
+        query = ::Query::Factory.new(connection, timezone: timezone)
 
-      has_group_traits = query.traits(scope: :group, limit: 1).any?
+        has_group_traits = query.traits(scope: :group, limit: 1).any?
 
-      id_trait = if !account_id_mapping.nil?
+        id_trait = if !account_id_mapping.nil?
           account_id_mapping
-        elsif has_group_traits
-          GROUP_SCOPE_TRAIT
-        else
-          NO_TRAIT
+          elsif has_group_traits
+            GROUP_SCOPE_TRAIT
+          else
+            NO_TRAIT
         end
 
-      display_trait = if has_group_traits
+        display_trait = if has_group_traits
           account_display_name_mapping || DISPLAY_TRAIT_FALLBACKS.find do |trait|
             query.traits(scope: :group, name: trait, limit: 1).any?
           end
-        else
-          account_display_name_mapping
+          else
+            account_display_name_mapping
         end
 
-      display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
+        display_trait_scope = if account_id_mapping == GROUP_SCOPE_TRAIT
           GROUP_SCOPE
-        elsif has_group_traits && query.traits(scope: :group, name: display_trait, limit: 1).any?
-          GROUP_SCOPE
-        else
-          USER_SCOPE
+          elsif has_group_traits && query.traits(scope: :group, name: display_trait, limit: 1).any?
+            GROUP_SCOPE
+          else
+            USER_SCOPE
         end
 
-      {
-        display_trait: display_trait || NO_TRAIT,
-        display_trait_scope: display_trait_scope,
-        has_data: has_group_traits || query.misc.has_data?,
-        id_trait: id_trait,
-      }
+        {
+          display_trait: display_trait || NO_TRAIT,
+          display_trait_scope: display_trait_scope,
+          has_data: has_group_traits || query.misc.has_data?,
+          id_trait: id_trait,
+        }
+      end
     end
-  end
 
-
-  def add_custom_owner_traits
-  begin
-    self.query do |query|
-      query.misc.add_custom_owner_traits
+    def add_custom_owner_traits
+      begin
+        self.query do |query|
+          query.misc.add_custom_owner_traits
+        end
+      rescue StandardError
+      end
     end
-  rescue StandardError
-  end
-  end
 
-
-  
-  
-  def clear_reporting_database
-    database = self.reporting_database
-    return if database.nil?
-    @connection = Mysql2::Client.new(
-      connect_timeout: 10000,
-      database: database,
-      flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
-      host: ENV["CLEARDB_HOST"],
-      password: ENV["CLEARDB_PASSWORD"],
-      port: ENV["CLEARDB_PORT"],
-      read_timeout: 100000,
-      reconnect: true,
-      username: ENV["CLEARDB_USERNAME"],
-      write_timeout: 100000,
-    )
-    sql = "SELECT Concat('TRUNCATE TABLE ',table_schema,'.',TABLE_NAME, ';') FROM INFORMATION_SCHEMA.TABLES where  table_schema  =  ('#{database}');"
-    result = @connection.query(sql)
-    result.each do |res, val|
-      str = res.values[0]
-      next if str["#{database}.config"]
-      result = @connection.query(str)
+    def clear_reporting_database
+      database = self.reporting_database
+      return if database.nil?
+      @connection = Mysql2::Client.new(
+        connect_timeout: 10000,
+        database: database,
+        flags: Mysql2::Client::FOUND_ROWS | Mysql2::Client::MULTI_STATEMENTS,
+        host: ENV["CLEARDB_HOST"],
+        password: ENV["CLEARDB_PASSWORD"],
+        port: ENV["CLEARDB_PORT"],
+        read_timeout: 100000,
+        reconnect: true,
+        username: ENV["CLEARDB_USERNAME"],
+        write_timeout: 100000,
+      )
+      sql = "SELECT Concat('TRUNCATE TABLE ',table_schema,'.',TABLE_NAME, ';') FROM INFORMATION_SCHEMA.TABLES where  table_schema  =  ('#{database}');"
+      result = @connection.query(sql)
+      result.each do |res, val|
+        str = res.values[0]
+        next if str["#{database}.config"]
+        result = @connection.query(str)
+      end
+      self.scores.delete_all
+      self.alerts.each do |al|
+        al.target.delete
+        al.action_histories.delete_all
+        al.delete
+      end
+      return true
     end
-    self.scores.delete_all
-    self.alerts.each do |al|
-      al.target.delete
-      al.action_histories.delete_all
-      al.delete
-    end
-    return true
-  end
 end

@@ -26,42 +26,42 @@ module Intercom
     def render
       {
         action: {
-          type: 'submit'
+          type: "submit"
         },
         id: id,
         options: options,
-        type: 'dropdown',
+        type: "dropdown",
         value: value
       }
     end
 
     private
 
-    attr_accessor :id
-    attr_reader :options, :value
+      attr_accessor :id
+      attr_reader :options, :value
 
-    def options=(param)
-      @options = param&.map do |option|
-        { id: option[:id].to_s, text: option[:text], type: 'option' }
+      def options=(param)
+        @options = param&.map do |option|
+          { id: option[:id].to_s, text: option[:text], type: "option" }
+        end
       end
-    end
 
-    def value=(param)
-      @value = if param
-                 param.to_s
-               else
-                 options && options.first[:id]
-               end
-    end
+      def value=(param)
+        @value = if param
+          param.to_s
+                 else
+                   options && options.first[:id]
+        end
+      end
 
-    def validate
-      raise 'ID is required' unless id
-      raise 'options are required' unless options
-      raise "options requires a minimum of #{MIN_OPTIONS} items" if options.size < MIN_OPTIONS
-      raise "options accepts a maximum of #{MAX_OPTIONS} items" if options.size > MAX_OPTIONS
-    end
+      def validate
+        raise "ID is required" unless id
+        raise "options are required" unless options
+        raise "options requires a minimum of #{MIN_OPTIONS} items" if options.size < MIN_OPTIONS
+        raise "options accepts a maximum of #{MAX_OPTIONS} items" if options.size > MAX_OPTIONS
+      end
 
-    MAX_OPTIONS = 10
-    MIN_OPTIONS = 2
+      MAX_OPTIONS = 10
+      MIN_OPTIONS = 2
   end
 end

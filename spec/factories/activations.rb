@@ -11,12 +11,12 @@
 FactoryBot.define do
   factory :activation do
     score
-    scope { 'user' }
+    scope { "user" }
     steps do
       [
         {
-          type: 'event',
-          event: 'visited site'
+          type: "event",
+          event: "visited site"
         }
       ]
     end

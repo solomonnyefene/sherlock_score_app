@@ -7,7 +7,7 @@ module FilterTree
     validates :comparison_string, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, unless: :ranged?
     validates :min, numericality: { greater_than_or_equal_to: 0 }, if: :ranged?
 
-    validates :compare_to, inclusion: { in: [1, 7, 30], message: 'must be one of 1, 7, 30' }, allow_nil: true
+    validates :compare_to, inclusion: { in: [1, 7, 30], message: "must be one of 1, 7, 30" }, allow_nil: true
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
@@ -56,21 +56,21 @@ module FilterTree
 
     private
 
-    def matching_subjects(scope, query)
-      @args = query.args
+      def matching_subjects(scope, query)
+        @args = query.args
 
-      %(
+        %(
         SELECT id AS #{scope}_id
         FROM (#{query.sql}) subjects
         WHERE IFNULL(#{score_change}, 0.0) #{negate ? '<=' : '>='} 0
           AND (ABS(IFNULL(#{score_change}, 0.0)) * 100) #{comparison_sql || '>= 0'}
       )
-    end
+      end
 
-    def score_change
-      return 'score_change' if compare_to.nil?
+      def score_change
+        return "score_change" if compare_to.nil?
 
-      "score_change_#{compare_to}d"
-    end
+        "score_change_#{compare_to}d"
+      end
   end
 end

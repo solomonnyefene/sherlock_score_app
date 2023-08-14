@@ -65,56 +65,56 @@ module Refreshers
 
     private
 
-    def delete_previous_subjects
-      @connection.query('DELETE FROM alert_previous_subjects WHERE alert_id = ?', @alert.id)
-    end
+      def delete_previous_subjects
+        @connection.query("DELETE FROM alert_previous_subjects WHERE alert_id = ?", @alert.id)
+      end
 
-    def refresh_current_subjects
-      @connection.query('DELETE FROM alert_current_subjects WHERE alert_id = ?', @alert.id)
+      def refresh_current_subjects
+        @connection.query("DELETE FROM alert_current_subjects WHERE alert_id = ?", @alert.id)
 
-      @connection.query(%[
+        @connection.query(%[
         INSERT IGNORE INTO alert_current_subjects (alert_id, subject_id) #{subjects_sql}
       ], *subjects_args)
-    end
+      end
 
-    def subjects_sql
-      raise RuntimeError if @alert.filters.empty?
-      semijoins = @alert.filters.map { |filter_tree| "id IN (#{filter_tree.sql})" }
-      %(
+      def subjects_sql
+        raise RuntimeError if @alert.filters.empty?
+        semijoins = @alert.filters.map { |filter_tree| "id IN (#{filter_tree.sql})" }
+        %(
         SELECT ?, id subject_id
         FROM `#{@alert.scope == 'user' ? 'user' : 'group'}s`
         WHERE #{semijoins.join(' AND ')}
       )
-    end
+      end
 
-    def subjects_args
-      [@alert.id] + @alert.filters.flat_map(&:args)
-    end
+      def subjects_args
+        [@alert.id] + @alert.filters.flat_map(&:args)
+      end
 
-    def archive_current_subjects
-      @connection.query(%[
+      def archive_current_subjects
+        @connection.query(%[
         INSERT IGNORE INTO alert_previous_subjects (alert_id, subject_id)
         SELECT alert_id, subject_id
         FROM alert_current_subjects
         WHERE alert_id = ?
       ], @alert.id)
-    end
+      end
 
-    def truncate_history
-      @connection.query('DELETE FROM alert_history WHERE alert_id = ?', @alert.id)
-    end
+      def truncate_history
+        @connection.query("DELETE FROM alert_history WHERE alert_id = ?", @alert.id)
+      end
 
-    def truncate_history_before(before)
-      @connection.query(%[
+      def truncate_history_before(before)
+        @connection.query(%[
         DELETE FROM alert_history
         WHERE alert_id = ?
           AND start_timestamp < ?
           AND end_timestamp < ?
       ], @alert.id, before.to_i, before.to_i)
-    end
+      end
 
-    def calculate_diffs(last_refresh, this_refresh)
-      @connection.query(%[
+      def calculate_diffs(last_refresh, this_refresh)
+        @connection.query(%[
         INSERT IGNORE INTO alert_history (alert_id, start_timestamp, end_timestamp, event, subject_id)
         SELECT alert_id, ?, ?, event, subject_id
         FROM (
@@ -133,6 +133,6 @@ module Refreshers
           )
         ) events
       ], last_refresh.to_i, this_refresh.to_i, @alert.id, @alert.id)
-    end
+      end
   end
 end

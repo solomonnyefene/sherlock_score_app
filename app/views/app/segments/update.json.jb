@@ -1,1 +1,1 @@
-render partial: 'app/segments/segment', locals: { segment: @segment }
+render partial: "app/segments/segment", locals: { segment: @segment }

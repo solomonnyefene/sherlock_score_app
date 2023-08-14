@@ -21,7 +21,7 @@ module Fixtures
 
         Array.wrap(occurrences).flat_map do |days_ago|
           unless days_ago.is_a?(Integer) && days_ago <= 0
-            raise 'invalid event occurrence: expected relative days (int <= 0)', ArgumentError
+            raise "invalid event occurrence: expected relative days (int <= 0)", ArgumentError
           end
 
           "(#{@id}, #{event_id}, #{today + days_ago}, 1)"
@@ -56,23 +56,23 @@ module Fixtures
     end
 
     def blacklist
-      @factory.insert(:user_blacklist, {user_id: id})
+      @factory.insert(:user_blacklist, { user_id: id })
       self
     end
 
     def profiles(*profiles)
-      rows = profiles.map { |profile| {user_id: @id, profile_id: @factory.profile(profile).id} }
+      rows = profiles.map { |profile| { user_id: @id, profile_id: @factory.profile(profile).id } }
       @factory.insert(:profile_users, *rows)
       self
     end
 
     def segment(profile, segment_id)
-      @factory.insert(:segment_current_users, {user_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id})
+      @factory.insert(:segment_current_users, { user_id: @id, segment_id: segment_id, profile_id: @factory.profile(profile).id })
       self
     end
 
     def group(group)
-      @factory.insert(:user_groups, {user_id: @id, group_id: @factory.group(group).id})
+      @factory.insert(:user_groups, { user_id: @id, group_id: @factory.group(group).id })
       self
     end
 
@@ -94,7 +94,7 @@ module Fixtures
       rows = calculations_by_day.map do |row|
         days_ago = row[:days_ago]
         unless days_ago.is_a?(Integer) && days_ago <= 0
-          raise 'invalid score over time: expected relative days_ago (int <= 0)', ArgumentError
+          raise "invalid score over time: expected relative days_ago (int <= 0)", ArgumentError
         end
 
         {
@@ -113,9 +113,9 @@ module Fixtures
 
     private
 
-    def today
-      # the number of days since epoch (1970-01-01) in the specified timezone
-      @today ||= Time.utc(*@factory.timezone.now.to_a).to_i / 86_400
-    end
+      def today
+        # the number of days since epoch (1970-01-01) in the specified timezone
+        @today ||= Time.utc(*@factory.timezone.now.to_a).to_i / 86_400
+      end
   end
 end

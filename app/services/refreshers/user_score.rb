@@ -27,46 +27,45 @@
 module Refreshers
   class UserScore < Refreshers::Score
     def refresh
-      
       cache_event_weights
       roll_off_historical_counts
       super
     end
 
     def scope
-      'user'
+      "user"
     end
 
     private
 
-    def cache_event_weights
-       @connection.query('DELETE FROM event_weights WHERE profile_id = ?', @score.id)
+      def cache_event_weights
+        @connection.query("DELETE FROM event_weights WHERE profile_id = ?", @score.id)
 
-      return unless @score.event_weights.present?
+        return unless @score.event_weights.present?
 
-      placeholders = Array.new(@score.event_weights.length) { '(?,?,?)' }.join(', ')
-      event_weights = @score.event_weights
-      event_names = event_weights.map{|en| en.dig(:filter, :event)}
-      weights_str ="("
-      w_length = event_names.length
-      event_names.each_with_index{|en, ind| weights_str += ActiveRecord::Base.connection.quote(en)
-      weights_str += ',' if ind != w_length-1
-    }
-      weights_str += ")"
-      weights = @connection.query("select name, id from events where name in #{weights_str}")
-      weight_hash = weights.to_h {|wh| [wh['name'], wh['id']]}
-      values = event_weights.map{|fl| [fl.dig(:filter, :event), fl.dig(:weight)]}.map do |name, weight|
-        weight_id = weight_hash[name]
-        raise "No reporting DB event named '#{name}'" unless weight_id
-        [weight_id, weight, @score.id]
+        placeholders = Array.new(@score.event_weights.length) { "(?,?,?)" }.join(", ")
+        event_weights = @score.event_weights
+        event_names = event_weights.map { |en| en.dig(:filter, :event) }
+        weights_str = "("
+        w_length = event_names.length
+        event_names.each_with_index { |en, ind| weights_str += ActiveRecord::Base.connection.quote(en)
+                                                weights_str += "," if ind != w_length - 1
+      }
+        weights_str += ")"
+        weights = @connection.query("select name, id from events where name in #{weights_str}")
+        weight_hash = weights.to_h { |wh| [wh["name"], wh["id"]] }
+        values = event_weights.map { |fl| [fl.dig(:filter, :event), fl.dig(:weight)] }.map do |name, weight|
+          weight_id = weight_hash[name]
+          raise "No reporting DB event named '#{name}'" unless weight_id
+          [weight_id, weight, @score.id]
+        end
+        values = values.flat_map { |v| v }
+        @connection.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
       end
-      values = values.flat_map{|v| v }
-      @connection.query("INSERT INTO event_weights(event_id, weight, profile_id) VALUES #{placeholders}", *values)
-    end
 
-    def roll_off_historical_counts
-      # FIXME: also roll off counts for user_event_counts_by_{week,month,year}?
-      @connection.query('DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?', today - MAX_LOOKBACK)
-    end
+      def roll_off_historical_counts
+        # FIXME: also roll off counts for user_event_counts_by_{week,month,year}?
+        @connection.query("DELETE FROM user_event_counts_by_day WHERE days_since_epoch < ?", today - MAX_LOOKBACK)
+      end
   end
 end

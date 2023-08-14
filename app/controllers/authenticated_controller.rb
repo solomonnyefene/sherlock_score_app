@@ -6,7 +6,7 @@ class AuthenticatedController < ApplicationController
     @current_product ||= current_user&.products&.first
     @current_product
   end
-  
+
   def current_account
     @current_account ||= current_product&.account
     @current_account

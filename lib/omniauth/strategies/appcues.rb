@@ -1,4 +1,4 @@
-require 'omniauth'
+require "omniauth"
 # An OmniAuth strategy build for AppCues.
 # AppCues doesn't use OAuth but we can still mimick
 # the general flow of request -> callback.
@@ -8,7 +8,7 @@ module OmniAuth
     class Appcues
       include OmniAuth::Strategy
 
-      option :name, 'appcues'
+      option :name, "appcues"
 
       attr_accessor :account_id
 
@@ -17,12 +17,12 @@ module OmniAuth
         # we built for sherlock. If we publish this
         # as a gem this should be passed in as a param.
         score_id =
-          session['omniauth.origin'].match(/scores\/\d+/).to_s.split("/").last
+          session["omniauth.origin"].match(/scores\/\d+/).to_s.split("/").last
         redirect "/scores/#{score_id}/destinations/appcues/connect"
       end
 
       def callback_phase
-        account_id = request.params['account_id']
+        account_id = request.params["account_id"]
 
         # Can't really do any sanity checks here besides
         # making sure the account_id isn't empty.
@@ -36,7 +36,7 @@ module OmniAuth
 
       def credentials
         {
-          'access_token' => account_id
+          "access_token" => account_id
         }
       end
     end

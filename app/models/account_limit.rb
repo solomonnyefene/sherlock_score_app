@@ -55,7 +55,6 @@ class AccountLimit < ApplicationRecord
   #
   # Return Boolean
   def limited?(limit)
-
     return !self[limit] if self.class.columns_hash[limit.to_s].type == :boolean
 
     limit_count = {
@@ -71,7 +70,7 @@ class AccountLimit < ApplicationRecord
 
   private
 
-  def product
-    account.products.first
-  end
+    def product
+      account.products.first
+    end
 end

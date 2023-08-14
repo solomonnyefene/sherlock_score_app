@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'scores/event_names' do
+RSpec.describe "scores/event_names" do
   let!(:profile) do
     fixtures.profile(score.id).weights(signed_up: 1)
   end
@@ -11,31 +11,31 @@ RSpec.describe 'scores/event_names' do
   let(:product) { user.products.first }
   let(:user) { create(:user, :registered) }
 
-  describe '/app/scores/{id}/events' do
+  describe "/app/scores/{id}/events" do
     let!(:tracked_user) do
       fixtures
-        .user('1')
+        .user("1")
         .profiles(profile)
         .events_by_day(signed_up: [-2])
     end
 
-    describe 'when signed in' do
+    describe "when signed in" do
       before do
         sign_in(user)
         get "/app/scores/#{score.id}/event_names"
       end
 
-      describe 'the returned JSON' do
+      describe "the returned JSON" do
         subject { json.first.keys }
 
         it { should include :key }
         it { should include :name }
       end
 
-      describe '->name' do
+      describe "->name" do
         subject { json }
 
-        it { should include(a_hash_including(name: 'Signed Up')) }
+        it { should include(a_hash_including(name: "Signed Up")) }
       end
     end
   end

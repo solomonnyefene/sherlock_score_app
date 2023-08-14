@@ -60,15 +60,14 @@ module App
           semijoin_args: semijoin_args,
           **sort_params
         )
-        
 
         respond_to do |format|
           format.json do
-            @data_types =  query.traits(
-              scope: 'user',
-              include: { id: true, name: true , data_type: true}
+            @data_types = query.traits(
+              scope: "user",
+              include: { id: true, name: true , data_type: true }
             ).map do |row|
-              row['scope'] = 'user'
+              row["scope"] = "user"
               row
             end
             @user_list =
@@ -76,10 +75,10 @@ module App
                 "#{@score.cache_key_with_version}/#{group_id}/#{cache_params_hash}/user_list",
                 expires_in: 2.minutes
               ) { user_list.all }
-                trait_keys = @user_list[0]&.keys&.select { |key| key.to_s.match(/^user_trait+/) }
+            trait_keys = @user_list[0]&.keys&.select { |key| key.to_s.match(/^user_trait+/) }
 
-              @user_list = @user_list.map {|al|
-                trait_keys.each {|tk| al[tk] = formatValue(tk, al[tk])} 
+            @user_list = @user_list.map { |al|
+              trait_keys.each { |tk| al[tk] = formatValue(tk, al[tk]) }
               al}
             @total =
               Rails.cache.fetch(
@@ -101,7 +100,7 @@ module App
                   include: {
                     total_users: true
                   }
-                ).pluck_first('total_users')
+                ).pluck_first("total_users")
               end
           end
 
@@ -124,8 +123,6 @@ module App
 
       @score.product.query do |query|
 
-
-       
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,
@@ -158,7 +155,7 @@ module App
           }
         ).first&.symbolize_keys
 
-        @activation_steps = @user.to_a.select { |k, _| k.to_s.starts_with?('activation_step_') }.sort.map { |_, v| v == 1 }
+        @activation_steps = @user.to_a.select { |k, _| k.to_s.starts_with?("activation_step_") }.sort.map { |_, v| v == 1 }
 
         if @user
           @user_group_name = query.groups(
@@ -166,14 +163,14 @@ module App
             profile_only: false,
             respect_blacklist: false,
             include: { name: true }
-          ).pluck_first('name')
+          ).pluck_first("name")
 
           @traits = query.traits(
             id: user_id,
             scope: :user,
             include: {
               name: true,
-              value: true, 
+              value: true,
               data_type: true
             }
           ).all
@@ -186,7 +183,7 @@ module App
             user_id: user_id
           ).first || {}
 
-          @traits.push({ name: 'frequency', value: @frequency_change["days_active"] })
+          @traits.push({ name: "frequency", value: @frequency_change["days_active"] })
 
           adoption = query.adoption_over_time(
             days_ago: lookback,
@@ -208,9 +205,9 @@ module App
       end
 
       if @user
-        @segments = @score.segments.where(id: @user[:segments].to_s.split(','))
+        @segments = @score.segments.where(id: @user[:segments].to_s.split(","))
       else
-        render_error(status: 404, messages: ['User not found.'])
+        render_error(status: 404, messages: ["User not found."])
       end
     end
 
@@ -220,16 +217,16 @@ module App
       current_product.query do |query|
         query.privacy.create_user_deletion(user_id)
       end
-      UserDeletionWorker.new.perform( current_product.id, user_id)
+      UserDeletionWorker.new.perform(current_product.id, user_id)
     end
 
     def set_owner
       @user_id = params[:id]
       @owner_id = params[:owner_id]
-      user = @score.product.users.find_by_id( @owner_id)
-      
+      user = @score.product.users.find_by_id(@owner_id)
+
       @score.product.query do |query|
-        query.misc.update_owner(scope: "user", id: @user_id , owner_name: user&.name )
+        query.misc.update_owner(scope: "user", id: @user_id , owner_name: user&.name)
         @user = query.users(
           adoption_lookback: @score.lookback,
           profile_id: @score.id,
@@ -294,27 +291,27 @@ module App
           end
 
         @default_summary = if @segment_id
-                             Rails.cache.fetch(
-                               "#{@score.cache_key_with_version}/#{cache_params_hash}/user_default_summary",
-                               expires_in: 8.hours
-                             ) do
-                               query.user_summary(
-                                 adoption_lookback: @score.lookback,
-                                 profile_id: @score.id,
-                                 profile_only: true,
-                                 include: {
-                                   active_users: true,
-                                   avg_activation_rate: true,
-                                   avg_adoption_rate: true,
-                                   avg_overall_adoption_rate: true,
-                                   avg_score: true,
-                                   total_users: true
-                                 }
-                               ).first&.symbolize_keys
-                             end
+          Rails.cache.fetch(
+            "#{@score.cache_key_with_version}/#{cache_params_hash}/user_default_summary",
+            expires_in: 8.hours
+          ) do
+            query.user_summary(
+              adoption_lookback: @score.lookback,
+              profile_id: @score.id,
+              profile_only: true,
+              include: {
+                active_users: true,
+                avg_activation_rate: true,
+                avg_adoption_rate: true,
+                avg_overall_adoption_rate: true,
+                avg_score: true,
+                total_users: true
+              }
+            ).first&.symbolize_keys
+          end
                            else
                              {}
-                           end
+        end
       end
     end
 
@@ -351,88 +348,87 @@ module App
 
     private
 
-    def connected_urls
-      traits_by_key = @traits.each_with_object({}) do |trait, hash|
-        hash[trait['name']&.to_sym] = trait['value']
+      def connected_urls
+        traits_by_key = @traits.each_with_object({}) do |trait, hash|
+          hash[trait["name"]&.to_sym] = trait["value"]
+        end
+        urls = {}
+        if traits_by_key.key?(:hubspot_profile_url)
+          urls[:hubspot] = traits_by_key[:hubspot_profile_url]
+        end
+        if traits_by_key.key?(:intercom_id) && traits_by_key.key?(:intercom_app_id)
+          urls[:intercom] = [
+            "https://app.intercom.io/a/apps/",
+            traits_by_key[:intercom_app_id],
+            "/users/",
+            traits_by_key[:intercom_id]
+          ].join
+        end
+        if traits_by_key.key?(:pipedrive_profile_url)
+          urls[:pipedrive] = traits_by_key[:pipedrive_profile_url]
+        end
+        if traits_by_key.key?(:copper_profile_url)
+          urls[:copper] = traits_by_key[:copper_profile_url]
+        end
+        urls
       end
-      urls = {}
-      if traits_by_key.key?(:hubspot_profile_url)
-        urls[:hubspot] = traits_by_key[:hubspot_profile_url]
+      helper_method :connected_urls
+
+      def lookback
+        params[:lookback]&.to_i || 30
       end
-      if traits_by_key.key?(:intercom_id) && traits_by_key.key?(:intercom_app_id)
-        urls[:intercom] = [
-          "https://app.intercom.io/a/apps/",
-          traits_by_key[:intercom_app_id],
-          "/users/",
-          traits_by_key[:intercom_id]
-        ].join
+      helper_method :lookback
+
+      def map_active_users_segment
+        @segment_id = params[:segment] == "-1" ? nil : params[:segment]
+        @active_users = params[:segment] == "-1" || params[:active] == "true"
       end
-      if traits_by_key.key?(:pipedrive_profile_url)
-        urls[:pipedrive] = traits_by_key[:pipedrive_profile_url]
+
+      def cache_params_hash
+        [
+          mask.hash,
+          params[:active],
+          params[:segment],
+          params[:segmentation_limit],
+          params[:segmentation_trait_id],
+          params[:segmentation_trait_value_id],
+          params[:activation_filter],
+          params[:semijoin],
+          params[:owner_name],
+          params[:traits].hash,
+          sort_params.hash
+        ].hash
       end
-      if traits_by_key.key?(:copper_profile_url)
-        urls[:copper] = traits_by_key[:copper_profile_url]
+
+      def mask
+        @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
       end
-      urls
-    end
-    helper_method :connected_urls
 
-    def lookback
-      params[:lookback]&.to_i || 30
-    end
-    helper_method :lookback
-
-    def map_active_users_segment
-      @segment_id = params[:segment] == '-1' ? nil : params[:segment]
-      @active_users = params[:segment] == '-1' || params[:active] == 'true'
-    end
-
-    def cache_params_hash
-      [
-        mask.hash,
-        params[:active],
-        params[:segment],
-        params[:segmentation_limit],
-        params[:segmentation_trait_id],
-        params[:segmentation_trait_value_id],
-        params[:activation_filter],
-        params[:semijoin],
-        params[:owner_name],
-        params[:traits].hash,
-        sort_params.hash
-      ].hash
-    end
-
-    def mask
-      @mask ||= Array.wrap(params[:column]).map { |col| [col.to_sym, true] }.to_h
-    end
-
-    def formatValue(trait, val)
-      data_type = valueDataType(trait)
-      if data_type == "percentage"
-        return (val.to_f * 100).round(1).to_s + '%'
-      else
-        return val
+      def formatValue(trait, val)
+        data_type = valueDataType(trait)
+        if data_type == "percentage"
+          return (val.to_f * 100).round(1).to_s + "%"
+        else
+          return val
+        end
       end
-    end
 
-    def valueDataType(trait)
-      id = trait.split("_")[-1]
-      data_type = @data_types.find{|dt|  dt["id"].to_s == id.to_s }
-      current_data_type = data_type != nil ? data_type["data_type"] : nil
-      
-    end
+      def valueDataType(trait)
+        id = trait.split("_")[-1]
+        data_type = @data_types.find { |dt|  dt["id"].to_s == id.to_s }
+        current_data_type = data_type != nil ? data_type["data_type"] : nil
+      end
 
-    def query_params
-      params
-        .permit(:by, :limit, :offset, :order)
-        .to_h
-        .symbolize_keys
-    end
+      def query_params
+        params
+          .permit(:by, :limit, :offset, :order)
+          .to_h
+          .symbolize_keys
+      end
 
-    def sort_params
-      @sort_params ||=
-        SortParam.new(format: request.format, params: query_params).to_h
-    end
+      def sort_params
+        @sort_params ||=
+          SortParam.new(format: request.format, params: query_params).to_h
+      end
   end
 end

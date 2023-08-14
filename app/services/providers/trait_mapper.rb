@@ -120,13 +120,13 @@ module Providers
 
       private
 
-      def percentage(value)
-        (value.to_f * 100).round(1)
-      end
+        def percentage(value)
+          (value.to_f * 100).round(1)
+        end
 
-      def value_from_record(key, record)
-        record.symbolize_keys[key]
-      end
+        def value_from_record(key, record)
+          record.symbolize_keys[key]
+        end
     end
   end
 end

@@ -8,7 +8,7 @@ class RefreshSelectCopperTraitsWorker
       auth =
         product.connection_authorizations
         .includes(:connections)
-        .where(connections: { active: true }, integration: 'copper')
+        .where(connections: { active: true }, integration: "copper")
         .last
       next unless auth&.credentials.present?
 

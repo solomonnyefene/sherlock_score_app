@@ -74,6 +74,9 @@ gem "sidekiq-failures"
 group :development do
   gem "letter_opener"
   gem "listen"
+  gem "rubocop-rails", require: false
+  gem "rubocop-performance"
+  gem "rubocop-rspec"
   gem "rubocop", require: false
   gem "spring"
   gem "spring-watcher-listen"

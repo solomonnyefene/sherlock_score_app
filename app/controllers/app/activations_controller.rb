@@ -33,18 +33,18 @@ module App
 
     private
 
-    def refresh_activation_segments
-      score.segments.with_activation_rate.each do |segment|
-        RefreshSegmentWorker.perform_async(segment.id)
+      def refresh_activation_segments
+        score.segments.with_activation_rate.each do |segment|
+          RefreshSegmentWorker.perform_async(segment.id)
+        end
       end
-    end
 
-    def score
-      @score || @activation&.score
-    end
+      def score
+        @score || @activation&.score
+      end
 
-    def create_params
-      activation_params.merge(score_id: @score.id)
-    end
+      def create_params
+        activation_params.merge(score_id: @score.id)
+      end
   end
 end

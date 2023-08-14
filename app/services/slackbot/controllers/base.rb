@@ -5,7 +5,7 @@ module Slackbot
       include Slackbot::Helpers::UserViewHelpers
       include Slackbot::Helpers::AccountViewHelpers
 
-      DEFAULT_ERROR = 'There was an error processing this request.'.freeze
+      DEFAULT_ERROR = "There was an error processing this request.".freeze
 
       attr_reader :request, :logger
 

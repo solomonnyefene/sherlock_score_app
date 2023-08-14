@@ -34,40 +34,40 @@ class RefreshWorker
 
   private
 
-  def execute_refreshes(score, use_replica = true, refresh, update_user_groups)
-    retries = 0
-    begin
-      refresh.update(status: Refresh::RUNNING)
-      score.transaction do
-        score.product.query_connection(use_replica: false) do |connection|
-          Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh if update_user_groups
-          connection.transaction do
-            Refreshers::ProfileUsers.new(score, connection).refresh
-            Refreshers::UserScore.new(score, connection).refresh
-            Refreshers::GroupScore.new(score, connection).refresh
-            score.segments.each do |segment|
-              segment.transaction do
-                Refreshers::Segment.new(segment, connection).refresh
+    def execute_refreshes(score, use_replica = true, refresh, update_user_groups)
+      retries = 0
+      begin
+        refresh.update(status: Refresh::RUNNING)
+        score.transaction do
+          score.product.query_connection(use_replica: false) do |connection|
+            Refreshers::UserGroups.new(score.product, connection, full_refresh: true).refresh if update_user_groups
+            connection.transaction do
+              Refreshers::ProfileUsers.new(score, connection).refresh
+              Refreshers::UserScore.new(score, connection).refresh
+              Refreshers::GroupScore.new(score, connection).refresh
+              score.segments.each do |segment|
+                segment.transaction do
+                  Refreshers::Segment.new(segment, connection).refresh
+                end
               end
             end
           end
         end
-      end
-      refresh.update(status: Refresh::COMPLETED)
-      logger.info("RefreshWorker complete score_ids=#{score.id}") # temp for debugging
-      Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker complete score_ids=#{score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
-      score.update_attribute(:last_refreshed_at, Time.now)
-    rescue Mysql2::Error => error
-      refresh.update(status: Refresh::FAILED)
-      if (retries += 1) < 10
-        Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
-        sleep retries
-        retry
-      else
-        logger.error("RefreshWorker Mysql2::Error score_ids=#{score.id}")
-        Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
-        raise
+        refresh.update(status: Refresh::COMPLETED)
+        logger.info("RefreshWorker complete score_ids=#{score.id}") # temp for debugging
+        Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker complete score_ids=#{score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
+        score.update_attribute(:last_refreshed_at, Time.now)
+      rescue Mysql2::Error => error
+        refresh.update(status: Refresh::FAILED)
+        if (retries += 1) < 10
+          Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
+          sleep retries
+          retry
+        else
+          logger.error("RefreshWorker Mysql2::Error score_ids=#{score.id}")
+          Logging::ApiLogger.log(channel: "RefreshWorker", direction: "up", payload: "RefreshWorker Mysql2::Error score_ids=#{score.id} #{error.to_s}", response_code: "Starting #{Time.now}", account_id: nil, score_id: nil, response: "")
+          raise
+        end
       end
     end
-  end
 end

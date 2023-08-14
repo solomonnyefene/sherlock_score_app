@@ -48,11 +48,11 @@ module App
 
     private
 
-    attr_reader :score
-    helper_method :score
+      attr_reader :score
+      helper_method :score
 
-    def gate_slow_queries
-      Gatekeeper.enabled?(:slow_queries, current_user)
-    end
+      def gate_slow_queries
+        Gatekeeper.enabled?(:slow_queries, current_user)
+      end
   end
 end

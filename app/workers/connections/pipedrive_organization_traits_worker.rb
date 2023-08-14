@@ -36,26 +36,26 @@ module Connections
     #
     # Returns nil
     def perform(params)
-      return unless params['name']
+      return unless params["name"]
 
-      self.metadata = params['metadata']
+      self.metadata = params["metadata"]
       self.client = Providers::Pipedrive::Client.new(
-        access_token: params['credentials']['access_token'],
-        expires_at: params['credentials']['expires_at'],
-        refresh_token: params['credentials']['refresh_token'],
-        company_domain: metadata['company_domain'],
+        access_token: params["credentials"]["access_token"],
+        expires_at: params["credentials"]["expires_at"],
+        refresh_token: params["credentials"]["refresh_token"],
+        company_domain: metadata["company_domain"],
       )
 
       # Fetch org by search
-      self.org = client.fetch_organization_by_name(params['name'])
+      self.org = client.fetch_organization_by_name(params["name"])
       return unless org
 
       # Fetch org directly, for more granular properties.
       self.org = client.fetch_organization(org_id)
       return unless org
 
-      tracker = Providers::Sherlock.new(params['api_key'])
-      tracker.update_group(params['group_tracking_id'], traits)
+      tracker = Providers::Sherlock.new(params["api_key"])
+      tracker.update_group(params["group_tracking_id"], traits)
 
     rescue ::Providers::Pipedrive::Errors::PipedriveError => e
       # dont requeue if the account is not open
@@ -69,35 +69,35 @@ module Connections
 
     private
 
-    attr_accessor :client, :metadata, :org
+      attr_accessor :client, :metadata, :org
 
-    def org_id
-      org.dig('id')
-    end
+      def org_id
+        org.dig("id")
+      end
 
-    def owner_traits
-      return {} if org.dig('owner_id').empty?
-      {
-        pipedrive_owner_email: org.dig('owner_id', 'email'),
-        pipedrive_owner_name: org.dig('owner_id', 'name'),
-      }
-    end
+      def owner_traits
+        return {} if org.dig("owner_id").empty?
+        {
+          pipedrive_owner_email: org.dig("owner_id", "email"),
+          pipedrive_owner_name: org.dig("owner_id", "name"),
+        }
+      end
 
-    def profile_url
-      return {} if org_id.nil?
-      {
-        pipedrive_profile_url: "https://#{metadata['company_domain']}.pipedrive.com/organization/#{org_id}"
-      }
-    end
+      def profile_url
+        return {} if org_id.nil?
+        {
+          pipedrive_profile_url: "https://#{metadata['company_domain']}.pipedrive.com/organization/#{org_id}"
+        }
+      end
 
-    def traits
-      { pipedrive_id: org_id }.merge(
-        owner_traits
-      ).merge(profile_url)
-    end
+      def traits
+        { pipedrive_id: org_id }.merge(
+          owner_traits
+        ).merge(profile_url)
+      end
 
-    def log(message)
-      logger.info("#{self.class}: #{message}")
-    end
+      def log(message)
+        logger.info("#{self.class}: #{message}")
+      end
   end
 end

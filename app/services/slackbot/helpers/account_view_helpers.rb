@@ -1,4 +1,4 @@
-require 'active_support'
+require "active_support"
 
 module Slackbot
   module Helpers
@@ -10,8 +10,8 @@ module Slackbot
           text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
           attachments: [
             {
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              color: '#E3E4E6',
+              fallback: "Upgrade your Slack client to use messages like these.",
+              color: "#E3E4E6",
               title: account_info[:name],
               text: [
                 account_trait_text(account_info),
@@ -19,7 +19,7 @@ module Slackbot
                 account_event_activity_text(activity_info)
               ].join("\n\n"),
               mrkdwn: true,
-              mrkdwn_in: ['text'],
+              mrkdwn_in: ["text"],
             }.compact
           ]
         }
@@ -33,7 +33,7 @@ module Slackbot
         lines << "Activation rate: #{percentage(info[:activation_rate])}"
 
         lines << "Adoption rate - ever: #{percentage(info[:adoption_rate_overall])}"
-        adoption_period = info[:lookback] == 1 ? 'day' : "#{info[:lookback]} days"
+        adoption_period = info[:lookback] == 1 ? "day" : "#{info[:lookback]} days"
         lines << "Adoption rate - last #{adoption_period}: #{percentage(info[:adoption_rate_recent])}"
 
         if info[:last_seen] == 0
@@ -60,7 +60,7 @@ module Slackbot
       end
 
       def account_user_list_text(user_list)
-        return '' unless user_list.present?
+        return "" unless user_list.present?
 
         user_list.reduce("#{bold('Top users')}\n") do |memo, user_info|
           info = user_info.symbolize_keys
@@ -72,12 +72,12 @@ module Slackbot
             ),
             bold(to_score(info[:score])),
             change(info[:score_change]),
-          ].join(' ') + "\n"
+          ].join(" ") + "\n"
         end
       end
 
       def account_event_activity_text(activity_info)
-        return '' unless activity_info.present?
+        return "" unless activity_info.present?
 
         header = "#{bold('Top activity')} #{italics("(last 7 days)")}\n"
 

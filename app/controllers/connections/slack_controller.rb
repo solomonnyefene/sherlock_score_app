@@ -11,7 +11,7 @@ module Connections
     end
 
     def load
-      score_id = payload['callback_id'].split(':').second
+      score_id = payload["callback_id"].split(":").second
 
       score = Score.find(score_id.to_i)
       segments = Segment.where(product_id: score.product_id).all
@@ -31,7 +31,7 @@ module Connections
     end
 
     def payload
-      Oj.load params['payload']
+      Oj.load params["payload"]
     end
   end
 end

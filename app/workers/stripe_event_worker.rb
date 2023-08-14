@@ -11,12 +11,12 @@ class StripeEventWorker
         "payload=#{payload.to_json}",
         "signature=#{signature.to_json}",
         "stripe_event_id=#{stripe_event_id.to_json}",
-      ].join(' '), :error)
+      ].join(" "), :error)
     end
 
     event = Stripe::Event.retrieve(stripe_event_id)
     stripe_subscription = Stripe::Subscription.retrieve(event.data.object.id)
-    cached_subscription = Subscription.find_by_id(stripe_subscription.id) 
+    cached_subscription = Subscription.find_by_id(stripe_subscription.id)
     return if cached_subscription.blank?
 
     cached_subscription.update(
@@ -31,26 +31,26 @@ class StripeEventWorker
       "payload=#{payload.to_json}",
       "signature=#{signature.to_json}",
       "stripe_event_id=#{stripe_event_id.to_json}",
-    ].join(' '), :error)
+    ].join(" "), :error)
     raise
   end
 
   private
 
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
-  end
+    def log(message, level = :info)
+      logger.send(level, "#{self.class.name}: #{message}")
+    end
 
-  def valid_event?(payload, signature)
-    Stripe::Webhook.construct_event(
-      payload, signature, ENV['STRIPE_WEBHOOK_SECRET']
-    )
-    true
-  rescue JSON::ParserError => e
-    log('msg="Invalid payload"', :error)
-    false
-  rescue Stripe::SignatureVerificationError => e
-    log('msg="Invalid signature"', :error)
-    false
-  end
+    def valid_event?(payload, signature)
+      Stripe::Webhook.construct_event(
+        payload, signature, ENV["STRIPE_WEBHOOK_SECRET"]
+      )
+      true
+    rescue JSON::ParserError => e
+      log('msg="Invalid payload"', :error)
+      false
+    rescue Stripe::SignatureVerificationError => e
+      log('msg="Invalid signature"', :error)
+      false
+    end
 end

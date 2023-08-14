@@ -20,15 +20,15 @@ module Admin
     # Override this if you have certain roles that require a subset
     # this will be used to set the records shown on the `index` action.
     #
-     def scoped_resource
+    def scoped_resource
       resources = resource_class.all
       filter = params[:filter]
-      if filter ==  nil
+      if filter == nil
         resources
       else
-        resources =  resources.where(status: filter)
+        resources = resources.where(status: filter)
       end
-    end
+   end
     # See https://administrate-prototype.herokuapp.com/customizing_controller_actions
     # for more information
   end

@@ -1,24 +1,24 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Providers::Hubspot::UserToContact do
-  let(:score_name) { 'All Users' }
+  let(:score_name) { "All Users" }
   let(:user) do
     {
       activation_rate: 0.2,
       adoption_rate_recent: 0.5,
-      email: 'test@example.com',
+      email: "test@example.com",
       score: 0.5,
     }
   end
 
-  describe '.call' do
+  describe ".call" do
     subject { described_class.new(score_name: score_name, user: user).call }
 
-    it 'adds the email to the response' do
+    it "adds the email to the response" do
       expect(subject[:email]).to eq user[:email]
     end
 
-    it 'adds the score to the response' do
+    it "adds the score to the response" do
       expect(subject[:properties])
         .to match(a_hash_including(
                     property: "sherlock_allusers_score",
@@ -26,7 +26,7 @@ RSpec.describe Providers::Hubspot::UserToContact do
                   ))
     end
 
-    it 'adds activation to the response' do
+    it "adds activation to the response" do
       expect(subject[:properties])
         .to match(
           a_hash_including(
@@ -36,7 +36,7 @@ RSpec.describe Providers::Hubspot::UserToContact do
         )
     end
 
-    it 'adds adoption to the response' do
+    it "adds adoption to the response" do
       expect(subject[:properties])
         .to match(
           a_hash_including(

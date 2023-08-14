@@ -11,40 +11,40 @@ module App
 
     private
 
-    attr_reader :product
+      attr_reader :product
 
-    def alert
-      workflow.alert
-    end
+      def alert
+        workflow.alert
+      end
 
-    def workflow
-      @workflow ||= Workflow.new(workflow_params.merge(product_id: params[:product_id]))
-    end
+      def workflow
+        @workflow ||= Workflow.new(workflow_params.merge(product_id: params[:product_id]))
+      end
 
-    def workflow_params
-      params.require(:workflow).permit(
-        alert: %i[
-          activation_id
-          filter_type
-          frequency
-          live
-          name
-          new_user_action
-          scope
-          score_id
-          segment_id
-        ].push(
-          activation_filter: {},
-          custom_filter: {},
-          display_traits: [],
-          score_filter: {}
-        ),
-        target: [
-          :connection_authorization_id,
-          :name,
-          detail: {}
-        ]
-      )
-    end
+      def workflow_params
+        params.require(:workflow).permit(
+          alert: %i[
+            activation_id
+            filter_type
+            frequency
+            live
+            name
+            new_user_action
+            scope
+            score_id
+            segment_id
+          ].push(
+            activation_filter: {},
+            custom_filter: {},
+            display_traits: [],
+            score_filter: {}
+          ),
+          target: [
+            :connection_authorization_id,
+            :name,
+            detail: {}
+          ]
+        )
+      end
   end
 end

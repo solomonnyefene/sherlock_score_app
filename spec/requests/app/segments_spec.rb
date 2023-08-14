@@ -1,11 +1,11 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe '/app/scores/:score_id/segments/' do
+RSpec.describe "/app/scores/:score_id/segments/" do
   let(:json) { Oj.load(response.body, symbol_keys: true) }
   let(:user) { create(:user, :registered) }
   let(:product) { user.products.first }
   let(:score) do
-    fixtures.event('visited site', id = 1)
+    fixtures.event("visited site", id = 1)
     create(:score, product: product)
   end
   let!(:segment) do
@@ -20,7 +20,7 @@ RSpec.describe '/app/scores/:score_id/segments/' do
   let(:update_params) do
     {
       params: {
-        name: 'updated',
+        name: "updated",
         filter_definition: segment.filter_definition
       }
     }
@@ -29,19 +29,19 @@ RSpec.describe '/app/scores/:score_id/segments/' do
   let(:create_params) do
     {
       params: {
-        name: 'created_segment',
+        name: "created_segment",
         filter_definition: segment.filter_definition
       }
     }
   end
 
-  context 'when signed in' do
+  context "when signed in" do
     before do
       sign_in(user)
     end
 
-    context 'index' do
-      it 'renders' do
+    context "index" do
+      it "renders" do
         get "/app/scores/#{score.id}/segments"
 
         expect(response.status).to eq(200)
@@ -52,8 +52,8 @@ RSpec.describe '/app/scores/:score_id/segments/' do
       end
     end
 
-    context 'create' do
-      it 'renders' do
+    context "create" do
+      it "renders" do
         post "/app/scores/#{score.id}/segments",  create_params
 
         expect(response.status).to eq(200)
@@ -61,17 +61,17 @@ RSpec.describe '/app/scores/:score_id/segments/' do
       end
     end
 
-    context 'update' do
-      it 'renders' do
+    context "update" do
+      it "renders" do
         put "/app/scores/#{score.id}/segments/#{segment.id}",  update_params
 
         expect(response.status).to eq(200)
-        expect(segment.reload.name).to eq('updated')
+        expect(segment.reload.name).to eq("updated")
       end
     end
 
-    context 'delete' do
-      it 'renders' do
+    context "delete" do
+      it "renders" do
         delete "/app/scores/#{score.id}/segments/#{segment.id}"
 
         expect(response.status).to eq(200)
@@ -80,9 +80,9 @@ RSpec.describe '/app/scores/:score_id/segments/' do
     end
   end
 
-  context 'when not signed in' do
-    context 'summary' do
-      it 'renders an error' do
+  context "when not signed in" do
+    context "summary" do
+      it "renders an error" do
         get "/app/scores/#{score.id}/segments"
 
         expect(response.status).to eq(401)

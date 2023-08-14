@@ -1,4 +1,4 @@
-require 'csv'
+require "csv"
 
 # The factory is the entry point to the query layer and provides
 # access to the various query classes.
@@ -103,9 +103,9 @@ module Query
 
     private
 
-    def wrap(klass, options)
-      query = klass.new(@defaults.merge(options))
-      Executor.new(@connection, query)
-    end
+      def wrap(klass, options)
+        query = klass.new(@defaults.merge(options))
+        Executor.new(@connection, query)
+      end
   end
 end

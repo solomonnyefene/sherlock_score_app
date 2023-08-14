@@ -1,32 +1,32 @@
-require 'digest/md5'
+require "digest/md5"
 
 module Slackbot
   module Helpers
     module TagHelpers
-      BLUE = '#3AA3E3'.freeze
-      GREEN = '#2EB886'.freeze
-      GREY = '#E3E4E6'.freeze
+      BLUE = "#3AA3E3".freeze
+      GREEN = "#2EB886".freeze
+      GREY = "#E3E4E6".freeze
 
       def no_results
-        { text: 'No results.' }
+        { text: "No results." }
       end
 
       def button(name:, text:, value:)
         {
-          type: 'button',
+          type: "button",
           name: name,
           text: text,
           value: value
         }
       end
 
-      def button_list(id:, name:, text: '', color: BLUE, options: [])
+      def button_list(id:, name:, text: "", color: BLUE, options: [])
         {
           text: text,
-          fallback: 'Upgrade your Slack client to use messages like these.',
+          fallback: "Upgrade your Slack client to use messages like these.",
           callback_id: id,
           color: color,
-          attachment_type: 'default',
+          attachment_type: "default",
           actions: options.map { |option| button(name: name, **option) }
         }
       end
@@ -52,7 +52,7 @@ module Slackbot
       end
 
       def change(value)
-        prefix = value.to_f > 0 ? '+' : ''
+        prefix = value.to_f > 0 ? "+" : ""
 
         "(#{prefix}#{to_score(value)})"
       end
@@ -66,23 +66,23 @@ module Slackbot
       end
 
       def column_headers(columns = [])
-        bold(columns.join(' | '))
+        bold(columns.join(" | "))
       end
 
-      def list_item(value: '', score: 0, score_change: 0)
-        [value, score_text(score: score, score_change: score_change)].join(' ')
+      def list_item(value: "", score: 0, score_change: 0)
+        [value, score_text(score: score, score_change: score_change)].join(" ")
       end
 
       def score_text(score: 0, score_change: 0)
         "#{bold(to_score(score))} #{change(score_change)}"
       end
 
-      def link_tag(text: '', url: '')
+      def link_tag(text: "", url: "")
         "<#{url}|#{text}>"
       end
 
       def gravatar_for(email)
-        if email.include?('@')
+        if email.include?("@")
           hash = Digest::MD5.hexdigest(email.to_s.downcase)
 
           "https://www.gravatar.com/avatar/#{hash}"

@@ -6,7 +6,7 @@ class RefreshAllPipedriveTraitsWorker
       auth =
         product.connection_authorizations
         .includes(:connections)
-        .where(connections: { active: true }, integration: 'pipedrive')
+        .where(connections: { active: true }, integration: "pipedrive")
         .last
       next unless auth.present?
 

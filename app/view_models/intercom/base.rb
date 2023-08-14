@@ -12,7 +12,7 @@ module Intercom
   #          All objects need to have a `#render` method.
   class Base
     def render
-      raise 'Not Implemented'
+      raise "Not Implemented"
     end
   end
 

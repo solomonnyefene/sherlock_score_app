@@ -45,77 +45,77 @@ module Providers
 
       private
 
-      attr_accessor :client, :score_name
+        attr_accessor :client, :score_name
 
-      INTERNAL_TYPES_PIPEDRIVE_TYPES = {
-        String => 'text',
-        Float => 'double'
-      }
+        INTERNAL_TYPES_PIPEDRIVE_TYPES = {
+          String => "text",
+          Float => "double"
+        }
 
-      def create_missing_person_fields
-        missing_person_fields.each do |missing_field|
-          new_field = client.create_person_field(
-            name: missing_field,
-            type: INTERNAL_TYPES_PIPEDRIVE_TYPES[required_fields[missing_field]]
-          )
-          @existing_person_fields.push(new_field)
+        def create_missing_person_fields
+          missing_person_fields.each do |missing_field|
+            new_field = client.create_person_field(
+              name: missing_field,
+              type: INTERNAL_TYPES_PIPEDRIVE_TYPES[required_fields[missing_field]]
+            )
+            @existing_person_fields.push(new_field)
+          end
         end
-      end
 
-      def create_missing_organization_fields
-        missing_organization_fields.each do |missing_field|
-          new_field = client.create_organization_field(
-            name: missing_field,
-            type: INTERNAL_TYPES_PIPEDRIVE_TYPES[required_fields[missing_field]]
-          )
-          @existing_organization_fields.push(new_field)
+        def create_missing_organization_fields
+          missing_organization_fields.each do |missing_field|
+            new_field = client.create_organization_field(
+              name: missing_field,
+              type: INTERNAL_TYPES_PIPEDRIVE_TYPES[required_fields[missing_field]]
+            )
+            @existing_organization_fields.push(new_field)
+          end
         end
-      end
 
-      def existing_person_field_names
-        existing_person_fields.map do |field|
-          field['name']
+        def existing_person_field_names
+          existing_person_fields.map do |field|
+            field["name"]
+          end
         end
-      end
 
-      def existing_person_fields
-        @existing_person_fields ||= client.fetch_all_person_fields
-      end
-
-      def existing_organization_fields_names
-        existing_organization_fields.map do |field|
-          field['name']
+        def existing_person_fields
+          @existing_person_fields ||= client.fetch_all_person_fields
         end
-      end
 
-      def existing_organization_fields
-        @existing_organization_fields ||= client.fetch_all_organization_fields
-      end
-
-      def missing_person_fields
-        required_fields.keys.reject do |field|
-          existing_person_field_names.include?(field)
+        def existing_organization_fields_names
+          existing_organization_fields.map do |field|
+            field["name"]
+          end
         end
-      end
 
-      def missing_organization_fields
-        required_fields.keys.reject do |field|
-          existing_organization_fields_names.include?(field)
+        def existing_organization_fields
+          @existing_organization_fields ||= client.fetch_all_organization_fields
         end
-      end
 
-      def required_person_fields_are_present?
-        missing_person_fields.empty?
-      end
+        def missing_person_fields
+          required_fields.keys.reject do |field|
+            existing_person_field_names.include?(field)
+          end
+        end
 
-      def required_organization_fields_are_present?
-        missing_organization_fields.empty?
-      end
+        def missing_organization_fields
+          required_fields.keys.reject do |field|
+            existing_organization_fields_names.include?(field)
+          end
+        end
 
-      def required_fields
-        @required_fields ||=
-          custom_attribute_types_for(score_name).transform_keys { |k| k.titleize  }
-      end
+        def required_person_fields_are_present?
+          missing_person_fields.empty?
+        end
+
+        def required_organization_fields_are_present?
+          missing_organization_fields.empty?
+        end
+
+        def required_fields
+          @required_fields ||=
+            custom_attribute_types_for(score_name).transform_keys { |k| k.titleize  }
+        end
     end
   end
 end

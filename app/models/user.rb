@@ -107,16 +107,16 @@ class User < ApplicationRecord
     self.accounts_users.where(account: account).first&.user_permissions || []
   end
 
-  def as_json(options={})
+  def as_json(options = {})
     super.merge(score_permissions: self.score_permissions)
   end
 
   def generate_score_permissions
     self.products.each do |product|
-          product.scores.each do |score|
-            next if self.score_permissions.where(score: score).present?
-            permission = self.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: score )
-          end
+      product.scores.each do |score|
+        next if self.score_permissions.where(score: score).present?
+        permission = self.score_permissions.create(no_access: false, view_profile: false, view_edit_profile: true, score: score)
+      end
 
     end
   end
@@ -131,18 +131,17 @@ class User < ApplicationRecord
 
   private
 
-  def increment_subscription
-    account = accounts.last
-    seat_subscription = account
-      .subscription
-      .subscription_items
-      .where("stripe_plan_id LIKE ?", "%seats%")
-      .last
-    return unless seat_subscription
-    Stripe::SubscriptionItem.update(
-      seat_subscription.stripe_id,
-      quantity: account.users.where(invitation_token: nil).count,
-    )
-  end
-
+    def increment_subscription
+      account = accounts.last
+      seat_subscription = account
+        .subscription
+        .subscription_items
+        .where("stripe_plan_id LIKE ?", "%seats%")
+        .last
+      return unless seat_subscription
+      Stripe::SubscriptionItem.update(
+        seat_subscription.stripe_id,
+        quantity: account.users.where(invitation_token: nil).count,
+      )
+    end
 end

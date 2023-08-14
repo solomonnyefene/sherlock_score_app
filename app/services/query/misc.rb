@@ -20,15 +20,14 @@ module Query
       @timezone = timezone
     end
 
-    def find_group_id_by_trait(scope: , trait: , value:  )
+    def find_group_id_by_trait(scope: , trait: , value:)
       trait_id_result = @connection.query("select id from  #{scope}_traits WHERE name = ? limit 1 ", trait)
-      trait_id =  trait_id_result.first['id']
+      trait_id = trait_id_result.first["id"]
       group_id_result = @connection.query("select #{scope}_id  FROM #{scope}_trait_values left join trait_values on trait_values.id = #{scope}_trait_values.last_value_id  where #{scope}_trait_values.trait_id = ?  and trait_values.value = ? limit 1", trait_id, value.to_s)
       group_id_data = group_id_result.first || {}
-      group_id =  group_id_data["#{scope}_id"]
+      group_id = group_id_data["#{scope}_id"]
       group_id
     end
-
 
     def delete_score(profile_id)
       @connection.transaction do
@@ -43,11 +42,11 @@ module Query
       # trait_value_id =  id_result.first["id"].to_i + 1
       account_owner_result = @connection.query("select id from  #{scope}_traits where name = 'owner_sherlock'  limit 1 ")&.first
       traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
-      trait_value_id =  traite_value_id_result.first["id"].to_i + 1
-      trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)",trait_value_id, owner_name) if account_owner_result.present?
+      trait_value_id = traite_value_id_result.first["id"].to_i + 1
+      trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)", trait_value_id, owner_name) if account_owner_result.present?
       account_owner_id = account_owner_result["id"] if account_owner_result.present?
       return false unless account_owner_id.present?
-     @connection.query("INSERT IGNORE INTO #{scope}_trait_values(#{scope}_id, trait_id, last_value_id)   VALUES (?, ?, ?) on duplicate key update last_value_id = ?   ", id, account_owner_id,trait_value_id, trait_value_id )
+      @connection.query("INSERT IGNORE INTO #{scope}_trait_values(#{scope}_id, trait_id, last_value_id)   VALUES (?, ?, ?) on duplicate key update last_value_id = ?   ", id, account_owner_id, trait_value_id, trait_value_id)
     end
 
     def has_data?
@@ -61,7 +60,7 @@ module Query
       )).any?
     end
 
-    def set_first_user(group_id:, user_id: )
+    def set_first_user(group_id:, user_id:)
       @connection.query("UPDATE groups set first_user_id = ? where id = ?", user_id, group_id)
     end
 
@@ -70,33 +69,32 @@ module Query
       return nil if user_id.blank?
       user_tracking_id = user_id.first["tracking_id"]
       return user_tracking_id
-
     end
 
-    def update_group_users_owner(group_id, owner_name_value, owner_email_value='')
-     owner_name_trait = 'owner_sherlock'
-     owner_email_trait = 'owner_sherlock_email'
-     user_id_query =  @connection.query("SELECT user_id from user_groups where group_id = ? ", group_id)
-     user_ids =  user_id_query.map {|item, value| item["user_id"]}.to_a.uniq
-     user_trait_name_result  = @connection.query("select id from  user_traits where name = ?  limit 1 ", owner_name_trait)
-     user_trait_id = user_trait_name_result.first['id']
-     traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
-     trait_value_id =  traite_value_id_result.first["id"].to_i + 1
-      insert_trait_result = @connection.query("INSERT INTO trait_values (id, value) VALUES (?,?)",trait_value_id, owner_name_value )
-     user_ids.each do |user_id|
-      timestamp = Time.now.to_i
-      begin
-      @connection.query("INSERT into user_trait_values (user_id,trait_id, last_value_id, timestamp) VALUES (?,?,?, ?) on duplicate key update last_value_id = ?",user_id, user_trait_id,trait_value_id , timestamp, trait_value_id)
-      rescue StandardError
+    def update_group_users_owner(group_id, owner_name_value, owner_email_value = "")
+      owner_name_trait = "owner_sherlock"
+      owner_email_trait = "owner_sherlock_email"
+      user_id_query = @connection.query("SELECT user_id from user_groups where group_id = ? ", group_id)
+      user_ids = user_id_query.map { |item, value| item["user_id"] }.to_a.uniq
+      user_trait_name_result = @connection.query("select id from  user_traits where name = ?  limit 1 ", owner_name_trait)
+      user_trait_id = user_trait_name_result.first["id"]
+      traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
+      trait_value_id = traite_value_id_result.first["id"].to_i + 1
+      insert_trait_result = @connection.query("INSERT INTO trait_values (id, value) VALUES (?,?)", trait_value_id, owner_name_value)
+      user_ids.each do |user_id|
+        timestamp = Time.now.to_i
+        begin
+          @connection.query("INSERT into user_trait_values (user_id,trait_id, last_value_id, timestamp) VALUES (?,?,?, ?) on duplicate key update last_value_id = ?", user_id, user_trait_id, trait_value_id , timestamp, trait_value_id)
+          rescue StandardError
+        end
       end
-     end
     end
 
     def add_custom_owner_traits
-      create_trait(scope: "group", name:'owner_sherlock')
-      create_trait(scope: "group", name:'owner_email_sherlock')
-      create_trait(scope: "user", name:'owner_sherlock')
-      create_trait(scope: "user", name:'owner_email_sherlock')
+      create_trait(scope: "group", name: "owner_sherlock")
+      create_trait(scope: "group", name: "owner_email_sherlock")
+      create_trait(scope: "user", name: "owner_sherlock")
+      create_trait(scope: "user", name: "owner_email_sherlock")
     end
     def blacklist_user(user_id)
       @connection.query("INSERT IGNORE INTO user_blacklist(user_id) VALUES (?)", user_id)
@@ -117,17 +115,17 @@ module Query
     def update_trait_value(scope:, trait_name:, value:, id:)
       trait_result = @connection.query("select id from  #{scope}_traits where name = '#{trait_name}'  limit 1 ")&.first
       if trait_result.blank?
-         @connection.query("insert into  #{scope}_traits(value) VALUES(?) ", trait_name)&.first
+        @connection.query("insert into  #{scope}_traits(value) VALUES(?) ", trait_name)&.first
         trait_result = @connection.query("select id from  #{scope}_traits where name = '#{trait_name}'  limit 1 ")&.first
       end
       traite_value_id_result = @connection.query("select id from  trait_values order by id desc limit 1 ")
-      trait_value_id =  traite_value_id_result.first["id"].to_i + 1
-      trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)",trait_value_id, value) if trait_result.present?
-      check_result = @connection.query("select * from group_trait_values where group_id = ? and trait_id = ?", id,trait_result["id"])
-      if check_result.first && check_result.first["trait_id"].present? 
-      trait_last_value_result = @connection.query("update #{scope}_trait_values set  last_value_id = ? ,  timestamp = ?  where  #{scope}_id = ? and  trait_id = ? ", trait_value_id, Time.now.to_i, id,trait_result["id"]) if trait_result.present?
+      trait_value_id = traite_value_id_result.first["id"].to_i + 1
+      trait_value_result = @connection.query("INSERT INTO trait_values(id, value)   VALUES (?, ?)", trait_value_id, value) if trait_result.present?
+      check_result = @connection.query("select * from group_trait_values where group_id = ? and trait_id = ?", id, trait_result["id"])
+      if check_result.first && check_result.first["trait_id"].present?
+        trait_last_value_result = @connection.query("update #{scope}_trait_values set  last_value_id = ? ,  timestamp = ?  where  #{scope}_id = ? and  trait_id = ? ", trait_value_id, Time.now.to_i, id, trait_result["id"]) if trait_result.present?
       else
-        trait_last_value_result = @connection.query("insert into #{scope}_trait_values( last_value_id, timestamp,  #{scope}_id, trait_id)   values(? ,?  ,? , ? )", trait_value_id, Time.now.to_i, id,trait_result["id"]) if trait_result.present?
+        trait_last_value_result = @connection.query("insert into #{scope}_trait_values( last_value_id, timestamp,  #{scope}_id, trait_id)   values(? ,?  ,? , ? )", trait_value_id, Time.now.to_i, id, trait_result["id"]) if trait_result.present?
       end
       # account_owner_id = account_owner_result["id"] if account_owner_result.present?
     end
@@ -160,12 +158,11 @@ module Query
       @connection.query(
         %[
           select channel_name, channel_type, scope, type FROM home_feeds where scope = ? group by channel_name, channel_type, scope , type order by scope
-          
-        ] ,scope   
+
+        ] , scope
         ).to_a
     end
     def delete_stale_home_feeds
-      
       @connection.query(
         %[
           DELETE FROM home_feeds
@@ -180,14 +177,14 @@ module Query
                 ) AS subquery
              );
         ], (Time.now - 2.weeks).to_i,
-        
+
       )
     end
     def create_home_feed_entry(data)
       data = data.with_indifferent_access
-      
-       @connection.query(
-        %[
+
+      @connection.query(
+       %[
           INSERT INTO home_feeds(
             timestamp,
             activation,
@@ -204,20 +201,20 @@ module Query
             meta
           ) value (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)
         ],
-        Time.now.to_i,
-        data[:activation].to_s,
-        data[:engagement].to_s,
-        data[:subject_id],
-        data[:subject_name],
-        data[:scope],
-        data[:value],
-        data[:naration],
-        data[:channel_id],
-        data[:channel_name],
-        data[:channel_type],
-        data[:type],
-        (data[:meta] || {}).to_json
-      )
+       Time.now.to_i,
+       data[:activation].to_s,
+       data[:engagement].to_s,
+       data[:subject_id],
+       data[:subject_name],
+       data[:scope],
+       data[:value],
+       data[:naration],
+       data[:channel_id],
+       data[:channel_name],
+       data[:channel_type],
+       data[:type],
+       (data[:meta] || {}).to_json
+     )
     end
 
     def score_over_time_for_account(profile_id, group_id)
@@ -295,11 +292,11 @@ module Query
       ], profile_id).to_a.map { |segment| [segment["id"], segment] }.to_h
     end
     def create_trait(scope:, name:, data_type: "string")
-      existing_trait_result  = @connection.query("select id from  #{scope}_traits where name = ?  limit 1 ", name)
+      existing_trait_result = @connection.query("select id from  #{scope}_traits where name = ?  limit 1 ", name)
       if existing_trait_result.first.blank?
-      traits_result = @connection.query("select id from  #{scope}_traits order by id desc limit 1 ")
-        trait_value_id =  traits_result.first["id"].to_i + 1
-      @connection.query("Insert into #{scope}_traits(id, name, data_type) value (?, ?, ?) ", trait_value_id, name, data_type)
+        traits_result = @connection.query("select id from  #{scope}_traits order by id desc limit 1 ")
+        trait_value_id = traits_result.first["id"].to_i + 1
+        @connection.query("Insert into #{scope}_traits(id, name, data_type) value (?, ?, ?) ", trait_value_id, name, data_type)
       end
     end
     def segment_user_info(profile_id)

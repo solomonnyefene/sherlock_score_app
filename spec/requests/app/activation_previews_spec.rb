@@ -1,7 +1,7 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe '/app/activations/:id/preview' do
-  let!(:activation) { create(:activation, score: score, scope: 'user') }
+RSpec.describe "/app/activations/:id/preview" do
+  let!(:activation) { create(:activation, score: score, scope: "user") }
   let!(:score) { create(:score, product: user.products.first) }
   let!(:user) { create(:user, :registered) }
   let(:activation_step) { create :activation_step, activation: activation }
@@ -10,26 +10,26 @@ RSpec.describe '/app/activations/:id/preview' do
 
   before { sign_in(user) }
 
-  describe 'POST' do
+  describe "POST" do
     let(:content) do
       {
-        'blocks' => [
+        "blocks" => [
           {
-            'key' => 'bok04',
-            'text' => 'This is a step.',
-            'type' => 'unstyled',
-            'depth' => 0,
-            'inlineStyleRanges' => [],
-            'entityRanges' => [],
-            'data' => {}
+            "key" => "bok04",
+            "text" => "This is a step.",
+            "type" => "unstyled",
+            "depth" => 0,
+            "inlineStyleRanges" => [],
+            "entityRanges" => [],
+            "data" => {}
           }
         ],
-        'entityMap' => {}
+        "entityMap" => {}
       }
     end
     let(:params) do
       {
-        scope: 'account',
+        scope: "account",
         activation_steps_attributes: [
           { active: true, description: content, id: activation_step.id }
         ]
@@ -38,21 +38,21 @@ RSpec.describe '/app/activations/:id/preview' do
 
     before { post url, params: params }
 
-    it 'returns successfully' do
+    it "returns successfully" do
       expect(response.status).to eq(200)
     end
 
-    it 'sets the active attribute' do
+    it "sets the active attribute" do
       expect(json[:activation][:steps]).to include(a_hash_including(active: true))
     end
 
-    it 'returns the rendered HTML for each step' do
+    it "returns the rendered HTML for each step" do
       expect(json[:activation][:steps]).to include(
-        a_hash_including(description_html: '<div>This is a step.</div>')
+        a_hash_including(description_html: "<div>This is a step.</div>")
       )
     end
 
-    it 'returns the preview as HTML' do
+    it "returns the preview as HTML" do
       expect(json[:html]).to eq %(<div>This is a step.</div>)
     end
   end

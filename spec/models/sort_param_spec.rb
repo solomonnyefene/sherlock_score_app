@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe SortParam do
   let(:attributes) do
@@ -17,7 +17,7 @@ RSpec.describe SortParam do
     }
   end
 
-  describe '#to_h' do
+  describe "#to_h" do
     let(:params) { default_params }
 
     subject { instance.to_h }
@@ -31,25 +31,25 @@ RSpec.describe SortParam do
       })
     end
 
-    describe 'without :by' do
+    describe "without :by" do
       let(:params) { default_params.except(:by) }
 
       it { should include(order_by: :score) }
     end
 
-    describe 'without :limit' do
+    describe "without :limit" do
       let(:params) { default_params.except(:limit) }
 
       it { should include(limit: 50) }
     end
 
-    describe 'without :offset' do
+    describe "without :offset" do
       let(:params) { default_params.except(:offset) }
 
       it { should include(offset: 0) }
     end
 
-    describe 'without :order' do
+    describe "without :order" do
       let(:params) { default_params.except(:order) }
 
       it { should include(desc: true) }

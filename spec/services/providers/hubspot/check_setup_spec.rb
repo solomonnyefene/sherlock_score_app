@@ -1,7 +1,7 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Providers::Hubspot::CheckSetup do
-  describe '.run' do
+  describe ".run" do
     let(:client) do
       double :client,
              find_all_company_property_groups: %w[sherlock],
@@ -20,7 +20,7 @@ RSpec.describe Providers::Hubspot::CheckSetup do
         sherlock_example_segments
       ]
     end
-    let(:score_name) { 'Example' }
+    let(:score_name) { "Example" }
 
     subject do
       described_class.run(
@@ -31,18 +31,18 @@ RSpec.describe Providers::Hubspot::CheckSetup do
 
     xit { should eq true }
 
-    describe 'with a missing property' do
+    describe "with a missing property" do
       before do
         allow(client)
           .to receive(:find_all_properties)
           .and_return(required_properties[1..-1])
       end
 
-      xit 'creates the missing property' do
+      xit "creates the missing property" do
         expect(client)
           .to receive(:create_property)
           .with(
-            display_name: 'Activation Rate (Example)',
+            display_name: "Activation Rate (Example)",
             name: "#{score_name.downcase}_activation",
             type: :number
           )
@@ -50,55 +50,55 @@ RSpec.describe Providers::Hubspot::CheckSetup do
       end
     end
 
-    describe 'with a missing property group' do
+    describe "with a missing property group" do
       before do
         allow(client).to receive(:find_all_property_groups).and_return([])
       end
 
-      xit 'creates the missing property group' do
+      xit "creates the missing property group" do
         expect(client).to receive(:create_property_group)
         subject
       end
     end
 
-    describe 'with a missing company property group' do
+    describe "with a missing company property group" do
       before do
         allow(client)
           .to receive(:find_all_company_property_groups).and_return([])
       end
 
-      xit 'creates the missing property group' do
+      xit "creates the missing property group" do
         expect(client).to receive(:create_company_property_group)
         subject
       end
     end
 
-    describe 'with a missing company property' do
+    describe "with a missing company property" do
       before do
         allow(client)
           .to receive(:find_all_company_properties)
           .and_return(required_properties[1..-1])
       end
 
-      xit 'creates the missing property' do
+      xit "creates the missing property" do
         expect(client)
           .to receive(:create_company_property)
           .with(
-            display_name: 'Activation Rate (Example)',
+            display_name: "Activation Rate (Example)",
             name: "#{score_name.downcase}_activation",
             type: :number
           )
         subject
       end
 
-      describe 'and a score_name containing invalid characters' do
-        let(:score_name) { 'Example+-' }
+      describe "and a score_name containing invalid characters" do
+        let(:score_name) { "Example+-" }
 
-        xit 'removes the invalid characters' do
+        xit "removes the invalid characters" do
           expect(client)
             .to receive(:create_company_property)
             .with(
-              display_name: 'Activation Rate (Example+-)',
+              display_name: "Activation Rate (Example+-)",
               name: "example_activation",
               type: :number
             )

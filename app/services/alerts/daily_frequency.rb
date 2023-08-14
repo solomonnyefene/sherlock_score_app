@@ -38,18 +38,18 @@ module Alerts
 
     private
 
-    attr_accessor :end_time_in_zone
+      attr_accessor :end_time_in_zone
 
-    def delivered_today?
-      in_timezone(@alert.delivered_at) >= end_time_in_zone.beginning_of_day
-    end
+      def delivered_today?
+        in_timezone(@alert.delivered_at) >= end_time_in_zone.beginning_of_day
+      end
 
-    def created_today?
-      in_timezone(@alert.created_at) >= end_time_in_zone.beginning_of_day
-    end
+      def created_today?
+        in_timezone(@alert.created_at) >= end_time_in_zone.beginning_of_day
+      end
 
-    def in_timezone(datetime)
-      @timezone.at(datetime.to_i)
-    end
+      def in_timezone(datetime)
+        @timezone.at(datetime.to_i)
+      end
   end
 end

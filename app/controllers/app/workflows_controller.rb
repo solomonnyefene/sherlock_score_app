@@ -35,54 +35,54 @@ module App
 
     private
 
-    attr_accessor :product
+      attr_accessor :product
 
-    def alert
-      @alert ||= begin
-          return product.alerts.find(params[:id]) if product
-          Alert.find(params[:id]).tap do |record|
-            authorize! :read, record
+      def alert
+        @alert ||= begin
+            return product.alerts.find(params[:id]) if product
+            Alert.find(params[:id]).tap do |record|
+              authorize! :read, record
+            end
           end
-        end
-    end
+      end
 
-    def workflow
-      @workflow ||= Workflow.from_alert(alert)
-    end
+      def workflow
+        @workflow ||= Workflow.from_alert(alert)
+      end
 
-    helper_method :workflow
+      helper_method :workflow
 
-    def workflows
-      @workflows ||= product.alerts.includes(:target).where.not(targets: { name: :email })
-    end
+      def workflows
+        @workflows ||= product.alerts.includes(:target).where.not(targets: { name: :email })
+      end
 
-    helper_method :workflows
+      helper_method :workflows
 
-    def workflow_params
-      params.require(:workflow).permit(
-        alert: %i[
-          activation_id
-          filter_type
-          frequency
-          live
-          name
-          new_user_action
-          scope
-          score_id
-          segment_id
-          intercom_tag_ids
-        ].push(
-          activation_filter: {},
-          custom_filter: {},
-          display_traits: [],
-          score_filter: {},
-        ),
-        target: [
-          :connection_authorization_id,
-          :name,
-          detail: {},
-        ],
-      )
-    end
+      def workflow_params
+        params.require(:workflow).permit(
+          alert: %i[
+            activation_id
+            filter_type
+            frequency
+            live
+            name
+            new_user_action
+            scope
+            score_id
+            segment_id
+            intercom_tag_ids
+          ].push(
+            activation_filter: {},
+            custom_filter: {},
+            display_traits: [],
+            score_filter: {},
+          ),
+          target: [
+            :connection_authorization_id,
+            :name,
+            detail: {},
+          ],
+        )
+      end
   end
 end

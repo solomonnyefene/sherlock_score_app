@@ -1,6 +1,5 @@
 
   {
-    alert: render('app/workflows/alert', alert: workflow.alert),
+    alert: render("app/workflows/alert", alert: workflow.alert),
     target: render(workflow.target)
   }
-

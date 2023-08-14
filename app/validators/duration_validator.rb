@@ -1,5 +1,5 @@
 class DurationValidator < ActiveModel::EachValidator
-  MESSAGE = 'must conform to ISO 8601 duration'.freeze
+  MESSAGE = "must conform to ISO 8601 duration".freeze
 
   def validate_each(record, attribute, value)
     unless duration?(value)
@@ -9,9 +9,9 @@ class DurationValidator < ActiveModel::EachValidator
 
   private
 
-  def duration?(date)
-    ISO8601::Duration.new(date.to_s).present?
-  rescue ISO8601::Errors::UnknownPattern
-    false
-  end
+    def duration?(date)
+      ISO8601::Duration.new(date.to_s).present?
+    rescue ISO8601::Errors::UnknownPattern
+      false
+    end
 end

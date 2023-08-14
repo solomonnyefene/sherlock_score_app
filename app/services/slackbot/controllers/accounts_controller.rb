@@ -19,7 +19,7 @@ module Slackbot
                 score_last_period: true,
                 score_change: true
               },
-              order_by: 'score',
+              order_by: "score",
               desc: true,
               limit: LIST_LIMIT
             ).all
@@ -58,7 +58,7 @@ module Slackbot
                 last_seen: true,
                 segments: true
               },
-              order_by: 'score',
+              order_by: "score",
               desc: true,
               limit: LIST_LIMIT
             ).all
@@ -80,7 +80,7 @@ module Slackbot
                   score_change: true,
                   email: true
                 },
-                order_by: 'score',
+                order_by: "score",
                 desc: true,
                 limit: 10
               ).all
@@ -94,7 +94,7 @@ module Slackbot
                   name: true,
                   count: true
                 },
-                order_by: 'count',
+                order_by: "count",
                 desc: true,
                 limit: LIST_LIMIT
               ).all
@@ -111,47 +111,47 @@ module Slackbot
 
       private
 
-      def message
-        @message ||= Slackbot::IncomingMessage::Base.from_message(request)
-      end
-
-      def user_query
-        @user_query ||= message.args[1..-1].join(' ')
-      end
-
-      def single_account(info, activity, user_list)
-        info[:segments] = score.segments.where(id: info[:segments].to_s.split(',')).pluck(:name).join(', ')
-        info[:lookback] = score.lookback
-
-        account_card(info, activity, user_list)
-      end
-
-      def multiple_accounts(accounts)
-        column_header = column_headers(%w[Account Score Change])
-        help_info = "#{italics('To see more about an individual account, simply use `/sherlock account account-name`.')}"
-        list_items = accounts.map do |account_info|
-          info = account_info.deep_symbolize_keys
-
-          list_item(
-            value: link_tag(url: account_link(score.id, info[:id]), text: info[:name]),
-            score: info[:score],
-            score_change: info[:score_change]
-          )
+        def message
+          @message ||= Slackbot::IncomingMessage::Base.from_message(request)
         end
 
-        {
-          text: "Alas! Our search has proven fruitful. I have discovered #{accounts.count} results:",
-          attachments: [
-            {
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              color: GREY,
-              text: [column_header, *list_items, help_info].join("\n"),
-              mrkdwn: true,
-              mrkdwn_in: ['text'],
-            }.compact
-          ]
-        }
-      end
+        def user_query
+          @user_query ||= message.args[1..-1].join(" ")
+        end
+
+        def single_account(info, activity, user_list)
+          info[:segments] = score.segments.where(id: info[:segments].to_s.split(",")).pluck(:name).join(", ")
+          info[:lookback] = score.lookback
+
+          account_card(info, activity, user_list)
+        end
+
+        def multiple_accounts(accounts)
+          column_header = column_headers(%w[Account Score Change])
+          help_info = "#{italics('To see more about an individual account, simply use `/sherlock account account-name`.')}"
+          list_items = accounts.map do |account_info|
+            info = account_info.deep_symbolize_keys
+
+            list_item(
+              value: link_tag(url: account_link(score.id, info[:id]), text: info[:name]),
+              score: info[:score],
+              score_change: info[:score_change]
+            )
+          end
+
+          {
+            text: "Alas! Our search has proven fruitful. I have discovered #{accounts.count} results:",
+            attachments: [
+              {
+                fallback: "Upgrade your Slack client to use messages like these.",
+                color: GREY,
+                text: [column_header, *list_items, help_info].join("\n"),
+                mrkdwn: true,
+                mrkdwn_in: ["text"],
+              }.compact
+            ]
+          }
+        end
     end
   end
 end

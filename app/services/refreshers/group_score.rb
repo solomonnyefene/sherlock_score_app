@@ -5,26 +5,26 @@
 module Refreshers
   class GroupScore < Refreshers::Score
     def refresh
-      Logging::ApiLogger.log(channel: 'Refreshers::GroupScore', direction: 'up', payload: "Refreshers::GroupScore complete score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
-      
+      Logging::ApiLogger.log(channel: "Refreshers::GroupScore", direction: "up", payload: "Refreshers::GroupScore complete score_ids=#{@score.id}", response_code: "Starting #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
+
       add_event_usage(:decreased) if slow_queries?
       add_event_usage(:increased) if slow_queries?
       add_top_events_90_days if slow_queries?
       super
-      Logging::ApiLogger.log(channel: 'Refreshers::GroupScore', direction: 'up', payload: "Refreshers::GroupScore complete score_ids=#{@score.id}", response_code: "Ending #{Time.now}", account_id: nil, score_id: @score.id,  response:"")
+      Logging::ApiLogger.log(channel: "Refreshers::GroupScore", direction: "up", payload: "Refreshers::GroupScore complete score_ids=#{@score.id}", response_code: "Ending #{Time.now}", account_id: nil, score_id: @score.id,  response: "")
     end
 
     def scope
-      'group'
+      "group"
     end
 
     private
 
-    attr_accessor :score
+      attr_accessor :score
 
-    def add_event_usage(direction)
-      args = [score.id]
-      @connection.query(%[
+      def add_event_usage(direction)
+        args = [score.id]
+        @connection.query(%[
         INSERT INTO group_calculations (
           profile_id,
           group_id,
@@ -39,22 +39,22 @@ module Refreshers
         ON DUPLICATE KEY UPDATE
           event_usage_#{direction} = VALUES(event_usage_#{direction})
       ], *args)
-    end
+      end
 
-    def event_usage(direction = :decreased, args = [])
-      query = Query::EventUsage.new(
-        direction: direction,
-        lookback: score.lookback,
-        profile_id: score.id
-      )
-      sql = query.sql
-      args.concat(query.args)
-      %[(#{sql}) AS event_usage_#{direction}]
-    end
+      def event_usage(direction = :decreased, args = [])
+        query = Query::EventUsage.new(
+          direction: direction,
+          lookback: score.lookback,
+          profile_id: score.id
+        )
+        sql = query.sql
+        args.concat(query.args)
+        %[(#{sql}) AS event_usage_#{direction}]
+      end
 
-    def add_top_events_90_days
-      args = [score.id]
-      @connection.query(%[
+      def add_top_events_90_days
+        args = [score.id]
+        @connection.query(%[
         INSERT INTO group_calculations (
           profile_id,
           group_id,
@@ -69,12 +69,12 @@ module Refreshers
         ON DUPLICATE KEY UPDATE
           top_events_90_days = VALUES(top_events_90_days)
       ], *args)
-    end
+      end
 
-    def top_events(profile_id, args)
-      query = Query::TopEventsNinetyDays.new(profile_id: profile_id)
-      args.concat(query.args)
-      query.sql
-    end
+      def top_events(profile_id, args)
+        query = Query::TopEventsNinetyDays.new(profile_id: profile_id)
+        args.concat(query.args)
+        query.sql
+      end
   end
 end

@@ -1,7 +1,7 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Product do
-  describe '.active' do
+  describe ".active" do
     let(:active_product) { create :product }
     let!(:active_subscription) do
       create :subscription, account: active_product.account
@@ -23,7 +23,7 @@ RSpec.describe Product do
 
     subject { Product.active }
 
-    it 'returns the active and trialing products' do
+    it "returns the active and trialing products" do
       expect(subject).to eq [active_product, trial_product]
     end
   end

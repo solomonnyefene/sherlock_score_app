@@ -17,10 +17,10 @@ module Connections
     #
     # Return nil
     def perform(params)
-      self.product = Product.find(params['product_id'])
+      self.product = Product.find(params["product_id"])
       users.each do |user|
         Connections::IntercomUserTraitsWorker.perform_async(
-          access_token: params['access_token'],
+          access_token: params["access_token"],
           api_key: product.api_key,
           email: user[:email],
           tracking_id: user[:tracking_id]
@@ -30,26 +30,26 @@ module Connections
 
     private
 
-    attr_accessor :product
+      attr_accessor :product
 
-    # Private: Fetch the scoring profiles associated with the current product
-    #          that have an active Intercom connection.
-    #
-    # Returns an Array of Integers
-    def score_ids
-      product.scores.includes(:connections).where(
-        connections: { active: true, integration: :intercom }
-      ).map(&:id)
-    end
+      # Private: Fetch the scoring profiles associated with the current product
+      #          that have an active Intercom connection.
+      #
+      # Returns an Array of Integers
+      def score_ids
+        product.scores.includes(:connections).where(
+          connections: { active: true, integration: :intercom }
+        ).map(&:id)
+      end
 
-    # Private: Fetch a de-duplicated list of users for all the active scores.
-    #
-    # Returns an Array of Hashes { email,  tracking_id }
-    def users
-      @users ||=
-        product.query do |query|
-          TrackedUserWithEmailQuery.new(query: query, score_ids: score_ids).all
-        end
-    end
+      # Private: Fetch a de-duplicated list of users for all the active scores.
+      #
+      # Returns an Array of Hashes { email,  tracking_id }
+      def users
+        @users ||=
+          product.query do |query|
+            TrackedUserWithEmailQuery.new(query: query, score_ids: score_ids).all
+          end
+      end
   end
 end

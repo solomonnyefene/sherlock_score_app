@@ -1,4 +1,4 @@
-require 'omniauth'
+require "omniauth"
 
 module OmniAuth
   module Strategies
@@ -9,16 +9,15 @@ module OmniAuth
       args [:client_id, :client_secret]
 
       option :client_options, {
-        site: 'https://api.hubapi.com',
-        authorize_url: 'https://app.hubspot.com/oauth/authorize',
-        token_url: 'oauth/v1/token',
+        site: "https://api.hubapi.com",
+        authorize_url: "https://app.hubspot.com/oauth/authorize",
+        token_url: "oauth/v1/token",
         auth_scheme: :request_body
       }
 
       option :authorize_params, {
         "Content-Type" => "application/x-www-form-urlencoded;charset=utf-8"
       }
-      
 
       # Public: Declares the callback URL that is passed to the OAuth2
       #         provider and also used to verify the response.
@@ -38,7 +37,6 @@ module OmniAuth
       # Returns String
 
       def client
-         
         ::OAuth2::Client.new(options.client_id, options.client_secret, deep_symbolize(options.client_options))
       end
       def callback_url
@@ -48,5 +46,4 @@ module OmniAuth
   end
 end
 
-
-OmniAuth.config.add_camelization 'hubspot', 'HubSpot'
+OmniAuth.config.add_camelization "hubspot", "HubSpot"

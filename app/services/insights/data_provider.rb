@@ -22,9 +22,9 @@ module Insights
               weight: true
             }
           ).each_with_object({}) do |row, acc|
-            acc[row['id']] = {
-              name: row['name'],
-              weight: row['weight'].to_i
+            acc[row["id"]] = {
+              name: row["name"],
+              weight: row["weight"].to_i
             }
           end
         end
@@ -32,7 +32,7 @@ module Insights
 
       def scored_events
         @scored_events ||= events
-                             .map { |id, e| {id: id, **e} }
+                             .map { |id, e| { id: id, **e } }
                              .select { |e| e[:weight].positive? }
                              .sort_by { |e| -e[:weight] }
       end
@@ -44,7 +44,7 @@ module Insights
 
     concerning :DataPrep do
       def parse_id_list(list)
-        list&.split(',').to_a.map(&:to_i)
+        list&.split(",").to_a.map(&:to_i)
       end
     end
 
@@ -56,14 +56,14 @@ module Insights
 
       protected
 
-      def debug_block(name, &_block)
-        pp yield
-        puts
-      end
+        def debug_block(name, &_block)
+          pp yield
+          puts
+        end
 
-      def debug_method(name)
-        debug_block("data_provider.#{name}", &method(name))
-      end
+        def debug_method(name)
+          debug_block("data_provider.#{name}", &method(name))
+        end
     end
   end
 end

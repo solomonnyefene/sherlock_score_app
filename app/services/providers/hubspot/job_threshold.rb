@@ -1,4 +1,4 @@
-require './lib/rate_limiter/throttler.rb'
+require "./lib/rate_limiter/throttler.rb"
 
 module Providers
   module Hubspot
@@ -9,7 +9,6 @@ module Providers
     #   a threshold limit for each job via Sidekiq::Throttled.
     #
     class JobThreshold < ::RateLimiter::Throttler
-
       DAILY_LIMIT_PER_10_SECONDS = 30
 
       # @param product_id Threshold limit scoped to a Product ID.
@@ -20,9 +19,9 @@ module Providers
 
       protected
 
-      def max_limit
-        DAILY_LIMIT_PER_10_SECONDS
-      end
+        def max_limit
+          DAILY_LIMIT_PER_10_SECONDS
+        end
     end
   end
 end

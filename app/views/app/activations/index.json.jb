@@ -1,1 +1,1 @@
-render partial: 'app/activations/activation', collection: @activations, as: :activation
+render partial: "app/activations/activation", collection: @activations, as: :activation

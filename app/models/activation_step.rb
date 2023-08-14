@@ -22,10 +22,10 @@ class ActivationStep < ApplicationRecord
 
   def active=(value)
     time = if value || value == 1
-             Time.zone.now
+      Time.zone.now
            else
              nil
-           end
+    end
     self[:active_at] = time
   end
 

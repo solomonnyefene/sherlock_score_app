@@ -1,5 +1,5 @@
-require 'devise/strategies/base'
-require_relative '../../json_web_token'
+require "devise/strategies/base"
+require_relative "../../json_web_token"
 
 module Devise
   module Strategies
@@ -36,22 +36,22 @@ module Devise
       #
       # Return Boolean
       def valid?
-        request.authorization&.starts_with?('Bearer')
+        request.authorization&.starts_with?("Bearer")
       end
 
       private
 
-      def id
-        payload['sub'].split('|').last.to_i
-      end
+        def id
+          payload["sub"].split("|").last.to_i
+        end
 
-      def payload
-        @payload ||= JsonWebToken.verify(token).first
-      end
+        def payload
+          @payload ||= JsonWebToken.verify(token).first
+        end
 
-      def token
-        request.authorization.match(/^Bearer (.*)/i)[1]
-      end
+        def token
+          request.authorization.match(/^Bearer (.*)/i)[1]
+        end
     end
   end
 end

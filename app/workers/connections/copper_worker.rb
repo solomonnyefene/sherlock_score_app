@@ -1,4 +1,4 @@
-require_relative '../../services/providers/hubspot/user_to_contact'
+require_relative "../../services/providers/hubspot/user_to_contact"
 
 module Connections
   # Public: Sync tracked user and group details to a matching Copper objects.
@@ -40,10 +40,10 @@ module Connections
       },
       threshold: {
         limit: ->(result) do
-          Providers::Copper::JobThreshold.new(result['product_id']).current_limit
+          Providers::Copper::JobThreshold.new(result["product_id"]).current_limit
         end,
         period:     1.minute,
-        key_suffix: ->(result) { result['product_id'] }
+        key_suffix: ->(result) { result["product_id"] }
       }
     })
 
@@ -62,249 +62,249 @@ module Connections
 
     private
 
-    attr_accessor :client, :result, :fields, :mapper, :api_token, :payload
+      attr_accessor :client, :result, :fields, :mapper, :api_token, :payload
 
-    def process_bulk_request
-      generate_bulk_update_attrs
-      send_bulk_update
+      def process_bulk_request
+        generate_bulk_update_attrs
+        send_bulk_update
 
-      log("CopperWorker product_id=#{result['product_id']} response=#{@response.to_s} failures=#{@failures.to_s}")
-    end
-
-    def process_requests
-      users.each do |user|
-        update_user(user)
+        log("CopperWorker product_id=#{result['product_id']} response=#{@response.to_s} failures=#{@failures.to_s}")
       end
 
-      groups.each do |group|
-        update_group(group)
+      def process_requests
+        users.each do |user|
+          update_user(user)
+        end
+
+        groups.each do |group|
+          update_group(group)
+        end
+
+        log("CopperWorker success product_id=#{result['product_id']} user_id=#{users.first&.dig('id')} group_id=#{groups.first&.dig('id')}")
       end
 
-      log("CopperWorker success product_id=#{result['product_id']} user_id=#{users.first&.dig('id')} group_id=#{groups.first&.dig('id')}")
-    end
-
-    def score_name
-      result['score_name']
-    end
-
-    def create_client
-      authorization =
-        ConnectionAuthorization.find(result['connection_authorization_id'])
-
-      self.client =
-        Providers::Copper::Client.new(
-          api_token: authorization.credentials['api_token'],
-          email: authorization.credentials['email']
-        )
-
-      self.api_token = authorization.credentials['api_token']
-    end
-
-    # Caching the response from Copper::CheckSetup (it calls the Copper API).
-    # Reducing the number of requests is helpful -- this job runs frequently
-    # and in high volume.
-    #
-    def check_setup
-      @fields = Rails.cache.fetch("copper/#{score_name}", skip_nil: true, expires_in: 12.hours) do
-        Providers::Copper::CheckSetup.run(
-          client: client, score_name: score_name
-        )
-      end
-    end
-
-    def generate_bulk_update_attrs
-      @payload = []
-      klass = Providers::Copper::Helper.to(entity_type)
-      entities.each do |entity|
-        next unless (id = copper_id(entity))
-
-        to = klass.new(
-          score_name: score_name,
-          fields:     fields,
-          entity:     entity,
-          copper_id:  id,
-        ).call
-
-        @payload << to
-      end
-    end
-
-    def send_bulk_update
-      connection_history_entity = entity_type == 'groups' ? 'accounts' : 'contacts'
-
-      client_method = Providers::Copper::Helper.client(entity_type)
-      api_resource  = Providers::Copper::Helper.endpoint(entity_type)
-      @response     = client.send(client_method.to_sym, {
-        "#{api_resource}": payload
-      })
-
-      if (@failures = @response.select { |r| r['success'] == false }).present?
-        log("CopperWorker Error entity=#{client_method} failures=#{@failures.try(:to_s)}")
+      def score_name
+        result["score_name"]
       end
 
-      increase_throttle_limit
-      connection_history.send("upsert_successful_#{connection_history_entity}".to_sym)
-    rescue ::Faraday::ClientError => e
-      decrease_throttle_limit
-      connection_history.send("upsert_failed_#{connection_history_entity}".to_sym)
-      log("CopperWorker ClientError company_id=#{company['id']} status_code=#{e&.response&.dig(:status)}")
-    end
+      def create_client
+        authorization =
+          ConnectionAuthorization.find(result["connection_authorization_id"])
 
-    def update_group(group)
-      id = copper_id(group)
-      return unless id
+        self.client =
+          Providers::Copper::Client.new(
+            api_token: authorization.credentials["api_token"],
+            email: authorization.credentials["email"]
+          )
 
-      company = Providers::Copper::GroupToCompany.new(
-        entity: group,
-        copper_id: id,
-        fields: fields,
-        score_name: score_name
-      ).call
-      connection_history.upsert_successful_contacts
-      increase_throttle_limit if client.update_company(id, company)
-    rescue ::Faraday::ResourceNotFound
-      connection_history.upsert_failed_contacts
-      log("failed to update group in copper: 404 NOT FOUND company_id=#{company['id']} copper_id=#{id}")
-    rescue ::Faraday::ClientError => e
-      connection_history.upsert_failed_contacts
-      log("failed to update group in copper: ClientError company_id=#{company['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
-      decrease_throttle_limit
-    end
-
-    def update_user(user)
-      id = copper_id(user)
-      return unless id
-      update_copper_entity(user)
-    end
-
-    def update_copper_entity(user)
-      is_lead = user.dig('traits', 'copper_entity_type') == 'lead'
-
-      if is_lead
-        update_lead(user)
-      else
-        update_person(user)
+        self.api_token = authorization.credentials["api_token"]
       end
-    end
 
-    def update_lead(user)
-      id = copper_id(user)
-      return unless id
-
-      lead = Providers::Copper::UserToLead.new(
-        score_name: score_name,
-        entity: user,
-        user_id: id,
-        fields: fields,
-      ).call
-      connection_history.upsert_successful_contacts
-      increase_throttle_limit if client.update_lead(id, lead)
-    rescue ::Faraday::ResourceNotFound
-      log("failed to update lead in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
-      connection_history.upsert_failed_contacts
-      unset_copper_user(user)
-    rescue ::Faraday::ClientError => e
-      log("failed to update lead in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
-      connection_history.upsert_failed_contacts
-      decrease_throttle_limit
-    end
-
-    def update_person(user)
-      id = copper_id(user)
-      return unless id
-
-      person = Providers::Copper::UserToPerson.new(
-        score_name: score_name,
-        entity: user,
-        user_id: id,
-        fields: fields,
-      ).call
-      connection_history.upsert_successful_contacts
-      increase_throttle_limit if client.update_person(id, person)
-    rescue ::Faraday::ResourceNotFound
-      log("failed to update person in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
-      unset_copper_user(user)
-      connection_history.upsert_failed_contacts
-    rescue ::Faraday::ClientError => e
-      log("failed to update person in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
-      connection_history.upsert_failed_contacts
-      decrease_throttle_limit
-    end
-
-    def decrease_throttle_limit
-      Providers::Copper::JobThreshold.new(result['product_id']).decrease_limit
-    end
-
-    def increase_throttle_limit
-      Providers::Copper::JobThreshold.new(result['product_id']).increase_limit
-    end
-
-    def unset_copper_user(user)
-      # Faraday::ResourceNotFound suggests the Lead no longer exists, possibly
-      # because it was converted to a Contact (Person). And so we remove the
-      # existing Copper traits which were mapped to the Lead. During next sync
-      # the system will search Copper for a matching Contact.
+      # Caching the response from Copper::CheckSetup (it calls the Copper API).
+      # Reducing the number of requests is helpful -- this job runs frequently
+      # and in high volume.
       #
-      tracker = Providers::Sherlock.new(api_token)
-      tracker.update_user(user['tracking_id'], unset_copper_traits)
-    end
+      def check_setup
+        @fields = Rails.cache.fetch("copper/#{score_name}", skip_nil: true, expires_in: 12.hours) do
+          Providers::Copper::CheckSetup.run(
+            client: client, score_name: score_name
+          )
+        end
+      end
 
-    def copper_id(subject)
-      id = subject.dig('traits', 'copper_id')
-      id.present? && is_number?(id) && id
-    end
+      def generate_bulk_update_attrs
+        @payload = []
+        klass = Providers::Copper::Helper.to(entity_type)
+        entities.each do |entity|
+          next unless (id = copper_id(entity))
 
-    def updates(subject, fields)
-      attrs = custom_attributes_for(score_name, subject)
-      attrs.each_with_object([]) do |(k, v), list|
-        field = fields.detect{ |f| f['name'] == k.titleize }
-        next unless field.present?
+          to = klass.new(
+            score_name: score_name,
+            fields:     fields,
+            entity:     entity,
+            copper_id:  id,
+          ).call
 
-        list.push({
-          custom_field_definition_id: field['id'],
-          value: v
+          @payload << to
+        end
+      end
+
+      def send_bulk_update
+        connection_history_entity = entity_type == "groups" ? "accounts" : "contacts"
+
+        client_method = Providers::Copper::Helper.client(entity_type)
+        api_resource  = Providers::Copper::Helper.endpoint(entity_type)
+        @response     = client.send(client_method.to_sym, {
+          "#{api_resource}": payload
         })
-      end.compact
-    end
 
-    def connection_history
-      ConnectionHistory.find_by_id(result["connection_history_id"])
-    end
+        if (@failures = @response.select { |r| r["success"] == false }).present?
+          log("CopperWorker Error entity=#{client_method} failures=#{@failures.try(:to_s)}")
+        end
 
-    def users
-      @users ||= result['users']
-    end
+        increase_throttle_limit
+        connection_history.send("upsert_successful_#{connection_history_entity}".to_sym)
+      rescue ::Faraday::ClientError => e
+        decrease_throttle_limit
+        connection_history.send("upsert_failed_#{connection_history_entity}".to_sym)
+        log("CopperWorker ClientError company_id=#{company['id']} status_code=#{e&.response&.dig(:status)}")
+      end
 
-    def groups
-      @groups ||= result['groups']
-    end
+      def update_group(group)
+        id = copper_id(group)
+        return unless id
 
-    def entities
-      @entities ||= result['entities']
-    end
+        company = Providers::Copper::GroupToCompany.new(
+          entity: group,
+          copper_id: id,
+          fields: fields,
+          score_name: score_name
+        ).call
+        connection_history.upsert_successful_contacts
+        increase_throttle_limit if client.update_company(id, company)
+      rescue ::Faraday::ResourceNotFound
+        connection_history.upsert_failed_contacts
+        log("failed to update group in copper: 404 NOT FOUND company_id=#{company['id']} copper_id=#{id}")
+      rescue ::Faraday::ClientError => e
+        connection_history.upsert_failed_contacts
+        log("failed to update group in copper: ClientError company_id=#{company['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
+        decrease_throttle_limit
+      end
 
-    def entity_type
-      @entity_type = result['entity_type']
-    end
+      def update_user(user)
+        id = copper_id(user)
+        return unless id
+        update_copper_entity(user)
+      end
 
-    def score_name
-      @score_name ||= result['score_name']
-    end
+      def update_copper_entity(user)
+        is_lead = user.dig("traits", "copper_entity_type") == "lead"
 
-    def log(message)
-      logger.info("#{self.class}: #{message}")
-    end
+        if is_lead
+          update_lead(user)
+        else
+          update_person(user)
+        end
+      end
 
-    def is_number?(str)
-      true if Float(str) rescue false
-    end
+      def update_lead(user)
+        id = copper_id(user)
+        return unless id
 
-    def unset_copper_traits
-      {
-        copper_id:          nil,
-        copper_entity_type: nil,
-        copper_profile_url: nil
-      }
-    end
+        lead = Providers::Copper::UserToLead.new(
+          score_name: score_name,
+          entity: user,
+          user_id: id,
+          fields: fields,
+        ).call
+        connection_history.upsert_successful_contacts
+        increase_throttle_limit if client.update_lead(id, lead)
+      rescue ::Faraday::ResourceNotFound
+        log("failed to update lead in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+        connection_history.upsert_failed_contacts
+        unset_copper_user(user)
+      rescue ::Faraday::ClientError => e
+        log("failed to update lead in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
+        connection_history.upsert_failed_contacts
+        decrease_throttle_limit
+      end
+
+      def update_person(user)
+        id = copper_id(user)
+        return unless id
+
+        person = Providers::Copper::UserToPerson.new(
+          score_name: score_name,
+          entity: user,
+          user_id: id,
+          fields: fields,
+        ).call
+        connection_history.upsert_successful_contacts
+        increase_throttle_limit if client.update_person(id, person)
+      rescue ::Faraday::ResourceNotFound
+        log("failed to update person in copper: 404 NOT FOUND user_id=#{user['id']} copper_id=#{id}")
+        unset_copper_user(user)
+        connection_history.upsert_failed_contacts
+      rescue ::Faraday::ClientError => e
+        log("failed to update person in copper: ClientError user_id=#{user['id']} copper_id=#{id} status_code=#{e&.response&.dig(:status)}")
+        connection_history.upsert_failed_contacts
+        decrease_throttle_limit
+      end
+
+      def decrease_throttle_limit
+        Providers::Copper::JobThreshold.new(result["product_id"]).decrease_limit
+      end
+
+      def increase_throttle_limit
+        Providers::Copper::JobThreshold.new(result["product_id"]).increase_limit
+      end
+
+      def unset_copper_user(user)
+        # Faraday::ResourceNotFound suggests the Lead no longer exists, possibly
+        # because it was converted to a Contact (Person). And so we remove the
+        # existing Copper traits which were mapped to the Lead. During next sync
+        # the system will search Copper for a matching Contact.
+        #
+        tracker = Providers::Sherlock.new(api_token)
+        tracker.update_user(user["tracking_id"], unset_copper_traits)
+      end
+
+      def copper_id(subject)
+        id = subject.dig("traits", "copper_id")
+        id.present? && is_number?(id) && id
+      end
+
+      def updates(subject, fields)
+        attrs = custom_attributes_for(score_name, subject)
+        attrs.each_with_object([]) do |(k, v), list|
+          field = fields.detect { |f| f["name"] == k.titleize }
+          next unless field.present?
+
+          list.push({
+            custom_field_definition_id: field["id"],
+            value: v
+          })
+        end.compact
+      end
+
+      def connection_history
+        ConnectionHistory.find_by_id(result["connection_history_id"])
+      end
+
+      def users
+        @users ||= result["users"]
+      end
+
+      def groups
+        @groups ||= result["groups"]
+      end
+
+      def entities
+        @entities ||= result["entities"]
+      end
+
+      def entity_type
+        @entity_type = result["entity_type"]
+      end
+
+      def score_name
+        @score_name ||= result["score_name"]
+      end
+
+      def log(message)
+        logger.info("#{self.class}: #{message}")
+      end
+
+      def is_number?(str)
+        true if Float(str) rescue false
+      end
+
+      def unset_copper_traits
+        {
+          copper_id:          nil,
+          copper_entity_type: nil,
+          copper_profile_url: nil
+        }
+      end
   end
 end

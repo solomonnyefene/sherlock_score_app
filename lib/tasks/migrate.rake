@@ -12,7 +12,7 @@ namespace :migrate do
   task write_key: :environment do
     ConnectionAuthorization.where(integration: :segment, metadata: nil).each do |connection|
       connection.metadata = {}
-      connection.metadata['write_key'] = connection.credentials['access_token']
+      connection.metadata["write_key"] = connection.credentials["access_token"]
       connection.save
     end
   end

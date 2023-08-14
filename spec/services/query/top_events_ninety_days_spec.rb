@@ -1,19 +1,19 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Query::TopEventsNinetyDays do
   let(:instance) { described_class.new(params) }
   let(:params) { { profile_id: profile.id } }
 
-  describe '.new' do
+  describe ".new" do
     subject { instance }
 
-    it 'raises an error without params' do
+    it "raises an error without params" do
       expect { described_class.new }.to raise_error(ArgumentError)
     end
   end
 
-  describe '#sql' do
-    let!(:group) { fixtures.group('test') }
+  describe "#sql" do
+    let!(:group) { fixtures.group("test") }
     let!(:user) do
       fixtures
         .user(1)
@@ -34,6 +34,6 @@ RSpec.describe Query::TopEventsNinetyDays do
 
     subject { Query::Executor.new(connection, instance).all }
 
-    it { should eq [{ 'top_events_90_days' => 'signed_up,page_view', 'group_id' => group.id }] }
+    it { should eq [{ "top_events_90_days" => "signed_up,page_view", "group_id" => group.id }] }
   end
 end

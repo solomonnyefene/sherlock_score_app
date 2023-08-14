@@ -15,7 +15,6 @@ module Targets
     #
     # Returns nil
     def perform(alert_id, message, refreshed_at, subject_id)
-
       curr_alert = Alert.find_by_id(alert_id)
       return if curr_alert.blank?
       self.alert = curr_alert
@@ -33,27 +32,25 @@ module Targets
 
     private
 
-    attr_accessor :alert, :message, :target, :refreshed_at, :subject_id
+      attr_accessor :alert, :message, :target, :refreshed_at, :subject_id
 
-    def send_message
-      result = Faraday.post(
-        url,
-        { data: message, name: alert.name, occurred_at: Time.zone.now }
-      )
-       if result.status == 200 || result.status == 201
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :succeeded)
-        return
-       else
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :failed)
-        raise WebhookError.new(message: result.body)
-       end
-        
-        
-    end
+      def send_message
+        result = Faraday.post(
+          url,
+          { data: message, name: alert.name, occurred_at: Time.zone.now }
+        )
+        if result.status == 200 || result.status == 201
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :succeeded)
+          return
+        else
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :webhook, status: :failed)
+          raise WebhookError.new(message: result.body)
+        end
+      end
 
-    def url
-      target.detail['url']
-    end
+      def url
+        target.detail["url"]
+      end
   end
 
   class WebhookError < StandardError; end

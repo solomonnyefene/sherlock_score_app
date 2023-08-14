@@ -1,7 +1,7 @@
 module Providers
   class Salesforce
-    REVOKE_TOKEN = '//login.salesforce.com/services/oauth2/revoke'.freeze
-    REFRESH_TOKEN = '//login.salesforce.com/services/oauth2/token'.freeze
+    REVOKE_TOKEN = "//login.salesforce.com/services/oauth2/revoke".freeze
+    REFRESH_TOKEN = "//login.salesforce.com/services/oauth2/token".freeze
 
     UPDATE_BATCH_LIMIT = 10
 
@@ -15,18 +15,18 @@ module Providers
     end
 
     def update_contact(id, attributes)
-      update_object('Contact', id, custom_attributes(attributes))
+      update_object("Contact", id, custom_attributes(attributes))
     end
 
     def update_account(id, attributes)
-      update_object('Account', id, custom_attributes(attributes))
+      update_object("Account", id, custom_attributes(attributes))
     end
 
     def has_custom_field_permissions
-      url = urls['tooling_rest'].sub('{version}', '42.0') + 'sobjects/CustomField'
+      url = urls["tooling_rest"].sub("{version}", "42.0") + "sobjects/CustomField"
       permissions = get(url)
 
-      permissions.body.dig('objectDescribe', 'createable')
+      permissions.body.dig("objectDescribe", "createable")
     end
 
     def create_fields(fields)
@@ -34,17 +34,17 @@ module Providers
       # which properly responds with a 401 when the access token is outdated. We then refresh prior
       # to making the request to create fields, which would have responded with a 500 if the access
       # token was invalid
-      contacts_by_email('integrations@sherlockscore.com')
+      contacts_by_email("integrations@sherlockscore.com")
 
       field_metadata = %w[Contact Account].flat_map do |object_type|
         fields.map do |name, type|
           type_metadata = if type == String
-                            '<type>TextArea</type>'
+            "<type>TextArea</type>"
                           elsif type == Float
-                            '<type>Number</type><precision>4</precision><scale>1</scale>'
+                            "<type>Number</type><precision>4</precision><scale>1</scale>"
                           else
                             raise "unsupported SF type: #{type}"
-                          end
+          end
 
           %(
             <metadata xsi:type="CustomField">
@@ -56,7 +56,7 @@ module Providers
         end
       end
 
-      url = urls['metadata'].sub('{version}', '42.0')
+      url = urls["metadata"].sub("{version}", "42.0")
 
       field_metadata.each_slice(UPDATE_BATCH_LIMIT).map do |batch|
         body = %(
@@ -75,8 +75,8 @@ module Providers
         )
 
         response = post(url, body, {
-          content_type: 'text/xml',
-          soap_action: 'createMetadata'
+          content_type: "text/xml",
+          soap_action: "createMetadata"
         })
 
         yield response if block_given?
@@ -86,7 +86,7 @@ module Providers
     end
 
     def update_profile_field_visibility(field_names)
-      url = urls['metadata'].sub('{version}', '42.0')
+      url = urls["metadata"].sub("{version}", "42.0")
       profiles.each_slice(UPDATE_BATCH_LIMIT).map do |batch|
         profile_metadata = batch.map do |profile|
           field_permissions = %w[Contact Account].flat_map do |object_type|
@@ -126,8 +126,8 @@ module Providers
         )
 
         response = post(url, body, {
-          content_type: 'text/xml',
-          soap_action: 'update'
+          content_type: "text/xml",
+          soap_action: "update"
         })
 
         yield response if block_given?
@@ -149,125 +149,125 @@ module Providers
 
     private
 
-    def profiles
-      response = query("SELECT Id, Name FROM Profile", version: '42.0')
+      def profiles
+        response = query("SELECT Id, Name FROM Profile", version: "42.0")
 
-      unless response.success?
-        log("Salesforce user for ##{connection_authorization_id} does not have the necessary permissions: #{response.body.to_json}", :error)
-        return []
+        unless response.success?
+          log("Salesforce user for ##{connection_authorization_id} does not have the necessary permissions: #{response.body.to_json}", :error)
+          return []
+        end
+
+        response.body["records"]
       end
 
-      response.body['records']
-    end
+      def update_object(type, id, attributes)
+        url = urls["rest"].sub("{version}", "42.0") + "sobjects/#{type}/#{id}"
 
-    def update_object(type, id, attributes)
-      url = urls['rest'].sub('{version}', '42.0') + "sobjects/#{type}/#{id}"
-
-      patch(url, attributes.to_json, authorized_json_headers)
-    end
-
-    def query(soql, version: '42.0')
-      url = urls['rest'].sub('{version}', version) + 'query'
-
-      response = get(url, { q: soql }, authorized_json_headers)
-
-      unless response.success?
-        log("query error for ##{connection_authorization_id}: #{response.body.to_json}", :error)
+        patch(url, attributes.to_json, authorized_json_headers)
       end
 
-      response
-    end
+      def query(soql, version: "42.0")
+        url = urls["rest"].sub("{version}", version) + "query"
+
+        response = get(url, { q: soql }, authorized_json_headers)
+
+        unless response.success?
+          log("query error for ##{connection_authorization_id}: #{response.body.to_json}", :error)
+        end
+
+        response
+      end
 
     private
 
-    def custom_attributes(attributes)
-      attributes.map { |k, v| ["#{k.downcase}__c", v] }.to_h
-    end
-
-    def connection_authorization
-      @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
-    end
-
-    def revoke_access_token
-      post(REVOKE_TOKEN, {
-        token: access_token
-      }, { content_type: 'application/x-www-form-urlencoded' })
-    end
-
-    def refresh_access_token
-      response = post(REFRESH_TOKEN, {
-        grant_type: 'refresh_token',
-        client_id: ENV['SALESFORCE_KEY'],
-        client_secret: ENV['SALESFORCE_SECRET'],
-        refresh_token: refresh_token
-      })
-
-      @access_token = response.body['access_token']
-
-      credentials = connection_authorization.credentials
-      connection_authorization.update(credentials: credentials.merge(access_token: @access_token))
-    end
-
-    def authorized_json_headers
-      { content_type: 'application/json', authorization: "OAuth #{access_token}" }
-    end
-
-    def log(message, level = :info)
-      Rails.logger.send(level, "SalesforceApi: #{message}")
-    end
-
-    def get(path, params = {}, headers = {})
-      request(:get, path, params, headers)
-    end
-
-    def post(path, params = {}, headers = {})
-      request(:post, path, params, headers)
-    end
-
-    def patch(path, params = {}, headers = {})
-      request(:patch, path, params, headers)
-    end
-
-    def request(method, path, params = {}, headers = {}, retries = 0)
-      response = connection.send(method) do |request|
-        request.path = path
-        request.headers['Content-Type'] = headers[:content_type]
-        request.headers['SOAPAction'] = headers[:soap_action]
-        request.headers['Authorization'] = headers[:authorization] unless headers[:authorization].nil?
-        request.headers['Accept'] = 'application/json'
-        request.headers.merge(headers)
-        request.body = params
-        request.params = params if method == :get
+      def custom_attributes(attributes)
+        attributes.map { |k, v| ["#{k.downcase}__c", v] }.to_h
       end
 
-      if response.status == 401
-        raise 'cannot refresh access token' unless retries < 3
-
-        # If a user just doesn't have permission we'll be stuck
-        # a loop forever...
-        log("Access token outdated, brah. Refreshing token and retrying request.")
-        refresh_access_token
-        headers = headers.merge(authorization: "OAuth #{access_token}")
-        request(method, path, params, headers, retries + 1)
-      else
-        response
+      def connection_authorization
+        @connection_authorization ||= ConnectionAuthorization.find(connection_authorization_id)
       end
-    rescue Faraday::ParsingError => e
-      log("#{method.to_s.upcase} #{path}: #{e}", :error)
-    end
 
-    def connection
-      @connection ||= Faraday.new(url: 'https:') do |conn|
-        conn.request :url_encoded
-        conn.request :json
-        conn.response :xml,  content_type: /\bxml$/
-        conn.response :json, content_type: /\bjson$/
-        conn.use FaradayMiddleware::Mashify
-        if ENV.key?('REQUEST_DEBUG')
-          conn.response :logger, ::Logger.new(STDOUT), bodies: true
+      def revoke_access_token
+        post(REVOKE_TOKEN, {
+          token: access_token
+        }, { content_type: "application/x-www-form-urlencoded" })
+      end
+
+      def refresh_access_token
+        response = post(REFRESH_TOKEN, {
+          grant_type: "refresh_token",
+          client_id: ENV["SALESFORCE_KEY"],
+          client_secret: ENV["SALESFORCE_SECRET"],
+          refresh_token: refresh_token
+        })
+
+        @access_token = response.body["access_token"]
+
+        credentials = connection_authorization.credentials
+        connection_authorization.update(credentials: credentials.merge(access_token: @access_token))
+      end
+
+      def authorized_json_headers
+        { content_type: "application/json", authorization: "OAuth #{access_token}" }
+      end
+
+      def log(message, level = :info)
+        Rails.logger.send(level, "SalesforceApi: #{message}")
+      end
+
+      def get(path, params = {}, headers = {})
+        request(:get, path, params, headers)
+      end
+
+      def post(path, params = {}, headers = {})
+        request(:post, path, params, headers)
+      end
+
+      def patch(path, params = {}, headers = {})
+        request(:patch, path, params, headers)
+      end
+
+      def request(method, path, params = {}, headers = {}, retries = 0)
+        response = connection.send(method) do |request|
+          request.path = path
+          request.headers["Content-Type"] = headers[:content_type]
+          request.headers["SOAPAction"] = headers[:soap_action]
+          request.headers["Authorization"] = headers[:authorization] unless headers[:authorization].nil?
+          request.headers["Accept"] = "application/json"
+          request.headers.merge(headers)
+          request.body = params
+          request.params = params if method == :get
         end
-        conn.adapter Faraday.default_adapter
+
+        if response.status == 401
+          raise "cannot refresh access token" unless retries < 3
+
+          # If a user just doesn't have permission we'll be stuck
+          # a loop forever...
+          log("Access token outdated, brah. Refreshing token and retrying request.")
+          refresh_access_token
+          headers = headers.merge(authorization: "OAuth #{access_token}")
+          request(method, path, params, headers, retries + 1)
+        else
+          response
+        end
+      rescue Faraday::ParsingError => e
+        log("#{method.to_s.upcase} #{path}: #{e}", :error)
       end
-    end
+
+      def connection
+        @connection ||= Faraday.new(url: "https:") do |conn|
+          conn.request :url_encoded
+          conn.request :json
+          conn.response :xml,  content_type: /\bxml$/
+          conn.response :json, content_type: /\bjson$/
+          conn.use FaradayMiddleware::Mashify
+          if ENV.key?("REQUEST_DEBUG")
+            conn.response :logger, ::Logger.new(STDOUT), bodies: true
+          end
+          conn.adapter Faraday.default_adapter
+        end
+      end
   end
 end

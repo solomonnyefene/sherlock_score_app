@@ -1,10 +1,10 @@
 {
   data: @events.map do |event|
     {
-      id: event['id'],
-      index: event['id'],
+      id: event["id"],
+      index: event["id"],
       product_id: @product.id,
-      name: event['name'],
+      name: event["name"],
       visible: true
     }
   end

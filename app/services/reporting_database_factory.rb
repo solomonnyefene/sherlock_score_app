@@ -18,8 +18,6 @@ module ReportingDatabaseFactory
         end
       end
     end
-
-    
   end
   def self.drop(database)
     begin
@@ -27,7 +25,7 @@ module ReportingDatabaseFactory
       connection.query("DROP DATABASE #{database}")
     end
   rescue Mysql2::Error => e
-    
+
   end
   end
 
@@ -41,10 +39,10 @@ module ReportingDatabaseFactory
   end
 
   def self.schema
-    File.open(path_to_schema, 'r', &:read)
+    File.open(path_to_schema, "r", &:read)
   end
 
   def self.path_to_schema
-    File.join(File.dirname(File.expand_path(__FILE__)), '..', '..', 'db', 'reporting-schema.sql')
+    File.join(File.dirname(File.expand_path(__FILE__)), "..", "..", "db", "reporting-schema.sql")
   end
 end

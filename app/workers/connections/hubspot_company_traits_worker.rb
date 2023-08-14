@@ -45,7 +45,7 @@ module Connections
         )
 
       return if groups.blank?
-      
+
       if self.params[:product_id] == 1065
         companies_hash = companies_by_org_id
 
@@ -53,7 +53,7 @@ module Connections
 
       else
         companies_hash = companies_by_name
-        
+
       end
 
       groups.each do |group|
@@ -68,15 +68,14 @@ module Connections
         # Rails.logger.send(:info, "THIS IS COMPANIES HASH #{companies_hash.inspect}")
 
         traits = if group["name"].blank?
-            { hubspot_match_message: "missing name" }
+          { hubspot_match_message: "missing name" }
           elsif company.blank?
             { hubspot_match_message: "company not matched by name or tracking_id" }
           else
             company_traits(company)
-          end
+        end
 
         traits[:hubspot_match_timestamp] = Time.now.to_i
-        
 
         # Rails.logger.info("Updating:group {#{traits}")
 
@@ -86,99 +85,97 @@ module Connections
     attr_accessor :api, :companies, :groups, :owners, :params, :tracker
     private
 
-   
+      def companies
+        @companies ||= api.find_all_companies
+        increase_throttle_limit
+        return @companies
+      rescue ::Faraday::ClientError
+        decrease_throttle_limit
+      end
 
-    def companies
-      @companies ||= api.find_all_companies
-      increase_throttle_limit
-      return @companies
-    rescue ::Faraday::ClientError
-      decrease_throttle_limit
-    end
+      def companies_by_name
+        @company_ids_by_name ||=
+          companies.each_with_object({}) do |company, hash|
 
-    def companies_by_name
-      @company_ids_by_name ||=
-        companies.each_with_object({}) do |company, hash|
-          
-          name = company&.dig("properties", "name", "value")
-          next unless name.present?
-          hash[name] = company
-        end
+            name = company&.dig("properties", "name", "value")
+            next unless name.present?
+            hash[name] = company
+          end
         return @company_ids_by_name
-    end
+      end
 
-    def companies_by_org_id
-      @company_ids_by_org_id ||=
-        companies.each_with_object({}) do |company, hash|
-          rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
-          Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect} with org_id #{rose_rocket_org_id}")
-          next unless rose_rocket_org_id.present?
-          hash[rose_rocket_org_id] = company
-        end
+      def companies_by_org_id
+        @company_ids_by_org_id ||=
+          companies.each_with_object({}) do |company, hash|
+            rose_rocket_org_id = company&.dig("properties", "rose_rocket_org_id", "value")
+            Rails.logger.send(:info, "THIS IS CURRENT COMPANY IN BY_ORG_ID #{company.inspect} with org_id #{rose_rocket_org_id}")
+            next unless rose_rocket_org_id.present?
+            hash[rose_rocket_org_id] = company
+          end
         Rails.logger.send(:info, "COMPANIES BY_ORG_ID #{@company_ids_by_org_id.inspect}")
         return @company_ids_by_org_id
-    end
+      end
 
-    def company_traits(company)
-      {
-        hubspot_id: company["companyId"],
-        hubspot_portal_id: company["portalId"],
-        hubspot_match_message: "Match Found"
-      }
-        .merge(owner_traits(company))
-        .merge(profile_url(company))
-        .merge(lifecycle(company))
-    end
+      def company_traits(company)
+        {
+          hubspot_id: company["companyId"],
+          hubspot_portal_id: company["portalId"],
+          hubspot_match_message: "Match Found"
+        }
+          .merge(owner_traits(company))
+          .merge(profile_url(company))
+          .merge(lifecycle(company))
+      end
 
-    def lifecycle(company)
-      lcs = company.dig("properties", "properties", "lifecyclestage", "value")
-      return {} unless lcs.present?
+      def lifecycle(company)
+        lcs = company.dig("properties", "properties", "lifecyclestage", "value")
+        return {} unless lcs.present?
 
-      {
-        hubspot_lifecycle_stage: lcs,
-      }
-    end
+        {
+          hubspot_lifecycle_stage: lcs,
+        }
+      end
 
-    def owner_traits(company)
-      id = company.dig("properties", "hubspot_owner_id", "value")
-      owner = owners_by_id[id]
-      return {} if owner.blank?
+      def owner_traits(company)
+        id = company.dig("properties", "hubspot_owner_id", "value")
+        owner = owners_by_id[id]
+        return {} if owner.blank?
 
-      {
-        hubspot_owner_email: owner["email"],
-        hubspot_owner_name: [owner["firstName"], owner["lastName"]].join(" "),
-      }
-    end
+        {
+          hubspot_owner_email: owner["email"],
+          hubspot_owner_name: [owner["firstName"], owner["lastName"]].join(" "),
+        }
+      end
 
-    def profile_url(company)
-      return {} unless company.key?("portalId") && company.key?("companyId")
+      def profile_url(company)
+        return {} unless company.key?("portalId") && company.key?("companyId")
 
-      {
-        hubspot_profile_url: "https://app.hubspot.com/contacts/#{company["portalId"]}/company/#{company["companyId"]}",
-      }
-    end
+        {
+          hubspot_profile_url: "https://app.hubspot.com/contacts/#{company["portalId"]}/company/#{company["companyId"]}",
+        }
+      end
 
-    def owners
-      @owners ||= api.find_all_owners
-      increase_throttle_limit
-      return @owners
-    rescue ::Faraday::ClientError
-      decrease_throttle_limit
-    end
+      def owners
+        @owners ||= api.find_all_owners
+        increase_throttle_limit
+        return @owners
+      rescue ::Faraday::ClientError
+        decrease_throttle_limit
+      end
 
-    def owners_by_id
-      @owners_by_id ||=
-        owners.each_with_object({}) do |owner, hash|
-          hash[owner["ownerId"]] = owner
-        end
-    end
+      def owners_by_id
+        @owners_by_id ||=
+          owners.each_with_object({}) do |owner, hash|
+            hash[owner["ownerId"]] = owner
+          end
+      end
 
-    def decrease_throttle_limit
-      Providers::Hubspot::JobThreshold.new(params["product_id"]).decrease_limit
-    end
+      def decrease_throttle_limit
+        Providers::Hubspot::JobThreshold.new(params["product_id"]).decrease_limit
+      end
 
-    def increase_throttle_limit
-      Providers::Hubspot::JobThreshold.new(params["product_id"]).increase_limit
-    end
+      def increase_throttle_limit
+        Providers::Hubspot::JobThreshold.new(params["product_id"]).increase_limit
+      end
   end
 end

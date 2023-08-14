@@ -13,29 +13,29 @@ module App
 
     private
 
-    def from
-      if alert.target.detail['sender_id'] == 'owner'
-        "#{alert.scope.titleize} Owner"
-      else
-        @email[:from]
+      def from
+        if alert.target.detail["sender_id"] == "owner"
+          "#{alert.scope.titleize} Owner"
+        else
+          @email[:from]
+        end
       end
-    end
-    helper_method :from
+      helper_method :from
 
-    def recipient_type
-      recipient_types[alert.target.detail['recipient_id']&.to_sym]
-    end
-    helper_method :recipient_type
+      def recipient_type
+        recipient_types[alert.target.detail["recipient_id"]&.to_sym]
+      end
+      helper_method :recipient_type
 
-    def recipient_types
-      {
-        activation_rate: 'User with the highest activation',
-        first_created: 'First user who signed up',
-        first_seen: 'Last user who signed up',
-        last_seen: 'Last active user',
-        score: 'User with the highest score',
-        custom: 'User who matches custom conditions',
-      }
-    end
+      def recipient_types
+        {
+          activation_rate: "User with the highest activation",
+          first_created: "First user who signed up",
+          first_seen: "Last user who signed up",
+          last_seen: "Last active user",
+          score: "User with the highest score",
+          custom: "User who matches custom conditions",
+        }
+      end
   end
 end

@@ -40,7 +40,7 @@ module FilterTree
       matching_groups = %(
           SELECT group_id
           FROM (#{query.sql}) trait_list
-          WHERE #{coerce("value")} #{comp_sql || "IS NOT NULL"} 
+          WHERE #{coerce("value")} #{comp_sql || "IS NOT NULL"}
       )
 
       if negate

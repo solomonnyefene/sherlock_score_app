@@ -40,7 +40,7 @@ module FilterTree
           type: type,
           preset: preset,
           date: date,
-          dateRangeId: 'custom',
+          dateRangeId: "custom",
           startDate: start_date.iso8601,
           endDate: end_date.iso8601
         }.compact.with_indifferent_access
@@ -60,67 +60,67 @@ module FilterTree
 
       private
 
-      def now
-        Time.use_zone(timezone) { Time.current }
-      end
-
-      def no_timestamp?(given_date)
-        given_date.to_s.match(DATE_WITHOUT_TIME).present?
-      end
-
-      def rolling?
-        date.to_s.starts_with?('-P')
-      end
-
-      def future_duration?
-        date.to_s.starts_with?('P')
-      end
-
-      def duration_not_in_future
-        if future_duration?
-          errors.add(:duration, 'must be in the past (e.g. "-P2D")')
+        def now
+          Time.use_zone(timezone) { Time.current }
         end
-      end
 
-      def requires_date?
-        REQUIRES_DATE.include?(type)
-      end
+        def no_timestamp?(given_date)
+          given_date.to_s.match(DATE_WITHOUT_TIME).present?
+        end
 
-      def preset?
-        type == 'preset' && !preset.to_s.match(LAST_X_DAYS) && !preset.to_s.match(UPCOMING_X_DAYS)
-      end
+        def rolling?
+          date.to_s.starts_with?("-P")
+        end
 
-      def ever?
-        preset? && preset == 'ever'
-      end
+        def future_duration?
+          date.to_s.starts_with?("P")
+        end
 
-      def score_lookback?
-        preset? && preset == 'score_lookback'
-      end
+        def duration_not_in_future
+          if future_duration?
+            errors.add(:duration, 'must be in the past (e.g. "-P2D")')
+          end
+        end
 
-      def last_x_days?
-        type == 'preset' && preset.to_s.match(LAST_X_DAYS)
-      end
+        def requires_date?
+          REQUIRES_DATE.include?(type)
+        end
 
-      def upcoming_x_days?
-        type == 'preset' && preset.to_s.match(UPCOMING_X_DAYS)
-      end
+        def preset?
+          type == "preset" && !preset.to_s.match(LAST_X_DAYS) && !preset.to_s.match(UPCOMING_X_DAYS)
+        end
 
-      def relative_date
-        now.advance(ISO8601::Duration.new(date).atoms)
-      end
+        def ever?
+          preset? && preset == "ever"
+        end
 
-      def duration?
-        ISO8601::Duration.new(date.to_s).present?
-      rescue ISO8601::Errors::UnknownPattern
-        false
-      end
+        def score_lookback?
+          preset? && preset == "score_lookback"
+        end
 
-      def iso8601?(timestamp)
-        DateTime.iso8601(timestamp).present?
-      rescue ArgumentError
-        false
-      end
+        def last_x_days?
+          type == "preset" && preset.to_s.match(LAST_X_DAYS)
+        end
+
+        def upcoming_x_days?
+          type == "preset" && preset.to_s.match(UPCOMING_X_DAYS)
+        end
+
+        def relative_date
+          now.advance(ISO8601::Duration.new(date).atoms)
+        end
+
+        def duration?
+          ISO8601::Duration.new(date.to_s).present?
+        rescue ISO8601::Errors::UnknownPattern
+          false
+        end
+
+        def iso8601?(timestamp)
+          DateTime.iso8601(timestamp).present?
+        rescue ArgumentError
+          false
+        end
     end
   end
 end

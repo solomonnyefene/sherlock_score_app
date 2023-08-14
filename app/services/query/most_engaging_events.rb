@@ -29,49 +29,49 @@ module Query
     #
     # Returns String
     def sql
-      [select, from, group_by].join(' ')
+      [select, from, group_by].join(" ")
     end
 
     attr_reader :args
 
     private
 
-    attr_accessor :lookback, :not_used, :profile_id, :scope
-    attr_writer :args
+      attr_accessor :lookback, :not_used, :profile_id, :scope
+      attr_writer :args
 
-    def select
-      %[SELECT
+      def select
+        %[SELECT
         GROUP_CONCAT(
           name ORDER BY scored_weight DESC, name ASC
         ) most_engaging_events_#{'not_' if not_used}used,
         #{scope}_id]
-    end
+      end
 
-    def from
-      %[FROM (#{not_used ? events_not_used : events_used}) names]
-    end
+      def from
+        %[FROM (#{not_used ? events_not_used : events_used}) names]
+      end
 
-    def group_by
-      %(GROUP BY #{scope}_id)
-    end
+      def group_by
+        %(GROUP BY #{scope}_id)
+      end
 
-    def current_period_start
-      today - (lookback - 1)
-    end
+      def current_period_start
+        today - (lookback - 1)
+      end
 
-    def current_period_end
-      today
-    end
+      def current_period_end
+        today
+      end
 
-    def today
-      @today ||= Time.zone.now.to_i / 86_400
-    end
+      def today
+        @today ||= Time.zone.now.to_i / 86_400
+      end
 
-    def events_used
-      args << current_period_start
-      args << current_period_end
-      args << profile_id
-      %[SELECT name, (SUM(count) * weight) AS scored_weight, #{scope}_id
+      def events_used
+        args << current_period_start
+        args << current_period_end
+        args << profile_id
+        %[SELECT name, (SUM(count) * weight) AS scored_weight, #{scope}_id
         FROM event_weights
           INNER JOIN events ON events.id = event_id
           INNER JOIN user_event_counts_by_day USING (event_id)
@@ -79,11 +79,11 @@ module Query
         WHERE days_since_epoch BETWEEN ? AND ?
           AND profile_id = ?
         GROUP BY #{scope}_id, name, weight]
-    end
+      end
 
-    def events_not_used
-      args << profile_id
-      %[SELECT name, #{scope}_id, weight scored_weight
+      def events_not_used
+        args << profile_id
+        %[SELECT name, #{scope}_id, weight scored_weight
         FROM event_weights
           INNER JOIN events ON events.id = event_id
           INNER JOIN profile_users USING (profile_id)
@@ -95,6 +95,6 @@ module Query
             WHERE #{scope}_id = user_groups.#{scope}_id
           )
         GROUP BY #{scope}_id, name, weight]
-    end
+      end
   end
 end

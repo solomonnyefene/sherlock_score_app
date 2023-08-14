@@ -15,26 +15,26 @@ module Query
     end
 
     def sql
-      [select, from, group_by].join(' ')
+      [select, from, group_by].join(" ")
     end
 
     attr_reader :args
 
     private
 
-    attr_accessor :profile_id
-    attr_writer :args
+      attr_accessor :profile_id
+      attr_writer :args
 
-    def select
-      %[SELECT
+      def select
+        %[SELECT
         GROUP_CONCAT(name ORDER BY scored_weight DESC, name ASC) recently_engaged_events,
         group_id]
-    end
+      end
 
-    def from
-      args << thirty_days_ago
-      args << profile_id
-      %[FROM (
+      def from
+        args << thirty_days_ago
+        args << profile_id
+        %[FROM (
         SELECT name, group_id, (SUM(count) * weight) scored_weight
         FROM user_event_counts_by_day
           INNER JOIN events ON event_id = events.id
@@ -47,14 +47,14 @@ module Query
         GROUP BY group_id, name, weight
         LIMIT 5
       ) engaged_events]
-    end
+      end
 
-    def group_by
-      %(GROUP BY group_id)
-    end
+      def group_by
+        %(GROUP BY group_id)
+      end
 
-    def thirty_days_ago
-      @thirty_days_ago ||= (Time.zone.now.to_i / 86_400) - 30
-    end
+      def thirty_days_ago
+        @thirty_days_ago ||= (Time.zone.now.to_i / 86_400) - 30
+      end
   end
 end

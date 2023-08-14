@@ -94,76 +94,76 @@ module FilterTree
 
     protected
 
-    def coerce(expr)
-      if POSSIBLY_NUMERIC_MODES.include?(comparison_mode) && input_values.all?(&method(:numeric?))
-        # this is a MySQL hack to convert a string to some numeric type. There's a `CAST(expr AS type)`
-        # available (https://dev.mysql.com/doc/refman/5.5/en/cast-functions.html#function_cast) but
-        # no FLOAT type, only SIGNED and DECIMAL. This particular expression appears to give better
-        # results when comparing FLOAT values
-        "((#{expr})+0)"
-      elsif in_datetime_type
-        "(UNIX_TIMESTAMP(DATE(#{(expr)})) * 1000)"
-      else
-        "LOWER(#{expr})"
+      def coerce(expr)
+        if POSSIBLY_NUMERIC_MODES.include?(comparison_mode) && input_values.all?(&method(:numeric?))
+          # this is a MySQL hack to convert a string to some numeric type. There's a `CAST(expr AS type)`
+          # available (https://dev.mysql.com/doc/refman/5.5/en/cast-functions.html#function_cast) but
+          # no FLOAT type, only SIGNED and DECIMAL. This particular expression appears to give better
+          # results when comparing FLOAT values
+          "((#{expr})+0)"
+        elsif in_datetime_type
+          "(UNIX_TIMESTAMP(DATE(#{(expr)})) * 1000)"
+        else
+          "LOWER(#{expr})"
+        end
       end
-    end
 
     private
 
-    def in_datetime_type
-      POSSILBLY_DATETIME_TYPES.include?(date_range_type)
-    end
-
-    def ranged?
-      comparison_mode == "in_range"
-    end
-
-    def comparison_string_required?
-      comparison_mode && !MODES_WITHOUT_COMPARISON_STRING.include?(comparison_mode) && !in_datetime_type
-    end
-
-    def comparison_sql
-      return unless comparison_mode || in_datetime_type
-      mode = in_datetime_type ? date_range_type.to_sym : comparison_mode.to_sym
-      if OPERATORS.key?(mode) && !in_datetime_type
-        args_val = in_datetime_type ? date_range_value : comparison_string
-
-        @args << args_val
-        "#{OPERATORS[mode]} #{placeholder}"
-      elsif LIKE_VALUES.key?(mode)
-        # FIXME: what if the comparison string contains a % character?
-        @args << comparison_string
-        "LIKE #{LIKE_VALUES[mode]}"
-      elsif comparison_mode == "empty"
-        # FIXME: should an empty (not-null) string "" match too?
-        "IS NULL"
-      elsif in_datetime_type
-        FilterTree::Period.from_type(**date_range_input).to_timestamp_sql
-      elsif comparison_mode == "in_range"
-        new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f / 100).round(5) : min
-        new_max = @ambit.to_s.end_with?("_percentage") ? (max.to_f / 100).round(5) : max
-        @args << new_min
-        @args << new_max
-        "BETWEEN #{placeholder} AND #{placeholder}"
+      def in_datetime_type
+        POSSILBLY_DATETIME_TYPES.include?(date_range_type)
       end
-    end
 
-    def placeholder
-      coerce("?")
-    end
-
-    def input_values
-      if ranged?
-        [min, max]
-      elsif comparison_string_required?
-        [comparison_string]
-      else
-        []
+      def ranged?
+        comparison_mode == "in_range"
       end
-    end
 
-    def numeric?(value)
-      value.to_s =~ /^\d+(\.\d+)?$/
-    end
+      def comparison_string_required?
+        comparison_mode && !MODES_WITHOUT_COMPARISON_STRING.include?(comparison_mode) && !in_datetime_type
+      end
+
+      def comparison_sql
+        return unless comparison_mode || in_datetime_type
+        mode = in_datetime_type ? date_range_type.to_sym : comparison_mode.to_sym
+        if OPERATORS.key?(mode) && !in_datetime_type
+          args_val = in_datetime_type ? date_range_value : comparison_string
+
+          @args << args_val
+          "#{OPERATORS[mode]} #{placeholder}"
+        elsif LIKE_VALUES.key?(mode)
+          # FIXME: what if the comparison string contains a % character?
+          @args << comparison_string
+          "LIKE #{LIKE_VALUES[mode]}"
+        elsif comparison_mode == "empty"
+          # FIXME: should an empty (not-null) string "" match too?
+          "IS NULL"
+        elsif in_datetime_type
+          FilterTree::Period.from_type(**date_range_input).to_timestamp_sql
+        elsif comparison_mode == "in_range"
+          new_min = @ambit.to_s.end_with?("_percentage") ? (min.to_f / 100).round(5) : min
+          new_max = @ambit.to_s.end_with?("_percentage") ? (max.to_f / 100).round(5) : max
+          @args << new_min
+          @args << new_max
+          "BETWEEN #{placeholder} AND #{placeholder}"
+        end
+      end
+
+      def placeholder
+        coerce("?")
+      end
+
+      def input_values
+        if ranged?
+          [min, max]
+        elsif comparison_string_required?
+          [comparison_string]
+        else
+          []
+        end
+      end
+
+      def numeric?(value)
+        value.to_s =~ /^\d+(\.\d+)?$/
+      end
   end
 end

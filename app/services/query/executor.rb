@@ -42,8 +42,8 @@ module Query
 
     private
 
-    def results
-      @connection.query(@query.sql, *@query.args)
-    end
+      def results
+        @connection.query(@query.sql, *@query.args)
+      end
   end
 end

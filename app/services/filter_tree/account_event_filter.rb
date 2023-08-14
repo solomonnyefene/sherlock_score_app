@@ -41,15 +41,15 @@ module FilterTree
 
     private
 
-    def account_sql
-      if !frequency_occurrence || (frequency_occurrence == "at_least" && frequency_value == 1)
-        !negate ? groups_that_did_event : groups_that_did_not_do_event
-      elsif frequency_occurrence == "equals" && frequency_value == 0
-        !negate ? groups_that_did_not_do_event : groups_that_did_event
-      elsif frequency_occurrence == "at_most" && frequency_value == 0
-        !negate ? groups_that_did_not_do_event : groups_that_did_event
-      else
-        "
+      def account_sql
+        if !frequency_occurrence || (frequency_occurrence == "at_least" && frequency_value == 1)
+          !negate ? groups_that_did_event : groups_that_did_not_do_event
+        elsif frequency_occurrence == "equals" && frequency_value == 0
+          !negate ? groups_that_did_not_do_event : groups_that_did_event
+        elsif frequency_occurrence == "at_most" && frequency_value == 0
+          !negate ? groups_that_did_not_do_event : groups_that_did_event
+        else
+          "
           SELECT id AS group_id
           FROM `groups`
           LEFT JOIN (
@@ -68,34 +68,34 @@ module FilterTree
             IFNULL(event_count, 0) #{frequency_sql}
           )
         "
+        end
       end
-    end
 
-    def user_sql
-      %[
-          SELECT user_id 
+      def user_sql
+        %[
+          SELECT user_id
           FROM user_groups
           WHERE group_id IN ( #{account_sql})
         ]
-    end
+      end
 
-    def users_that_did_event
-      @args << event
-      %[
+      def users_that_did_event
+        @args << event
+        %[
         SELECT DISTINCT user_id
         FROM #{event_counts_table}
         WHERE event_id = (SELECT id FROM events WHERE name = ?)
           #{date_range_sql}
       ]
-    end
+      end
 
-    def users_that_did_not_do_event
-      "SELECT id AS user_id FROM users WHERE id NOT IN (#{users_that_did_event})"
-    end
+      def users_that_did_not_do_event
+        "SELECT id AS user_id FROM users WHERE id NOT IN (#{users_that_did_event})"
+      end
 
-    def groups_that_did_event
-      @args << event
-      %[
+      def groups_that_did_event
+        @args << event
+        %[
         SELECT DISTINCT group_id
         FROM #{event_counts_table}
         INNER JOIN user_groups USING (user_id)
@@ -104,15 +104,15 @@ module FilterTree
           #{user_in_profile}
           #{date_range_sql}
       ]
-    end
+      end
 
-    def groups_that_did_not_do_event
-      "SELECT id AS group_id FROM `groups` WHERE id NOT IN (#{groups_that_did_event})"
-    end
+      def groups_that_did_not_do_event
+        "SELECT id AS group_id FROM `groups` WHERE id NOT IN (#{groups_that_did_event})"
+      end
 
-    def event_counts_by_user
-      @args << event
-      %[
+      def event_counts_by_user
+        @args << event
+        %[
         SELECT
           user_id,
           SUM(count) AS event_count
@@ -121,46 +121,46 @@ module FilterTree
           #{date_range_sql}
         GROUP BY user_id
       ]
-    end
+      end
 
-    def user_in_profile
-      if profile_filter?
-        @args << profile_id
+      def user_in_profile
+        if profile_filter?
+          @args << profile_id
 
-        return %[
+          return %[
           AND user_id IN (
             SELECT user_id
             FROM profile_users
             WHERE profile_id = ?
           )
         ]
+        end
       end
-    end
 
-    def frequency_sql
-      if frequency_occurrence && !(operator = OPERATORS[frequency_occurrence.to_sym]).nil?
-        @args << frequency_value
-        "#{operator} ?"
-      else
-        ">= 1"
+      def frequency_sql
+        if frequency_occurrence && !(operator = OPERATORS[frequency_occurrence.to_sym]).nil?
+          @args << frequency_value
+          "#{operator} ?"
+        else
+          ">= 1"
+        end
       end
-    end
 
-    def event_counts_table
-      if ever?
-        "user_event_counts_all_time"
-      else
-        "user_event_counts_by_day"
+      def event_counts_table
+        if ever?
+          "user_event_counts_all_time"
+        else
+          "user_event_counts_by_day"
+        end
       end
-    end
 
-    def date_range_sql
-      return if ever?
-      "AND (#{today} - days_since_epoch) #{date_range.to_sql}"
-    end
+      def date_range_sql
+        return if ever?
+        "AND (#{today} - days_since_epoch) #{date_range.to_sql}"
+      end
 
-    def ever?
-      !date_range_input.present? || date_range_input[:preset] == "ever"
-    end
+      def ever?
+        !date_range_input.present? || date_range_input[:preset] == "ever"
+      end
   end
 end

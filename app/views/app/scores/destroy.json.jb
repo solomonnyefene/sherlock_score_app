@@ -1,1 +1,1 @@
-render partial: 'app/scores/score', locals: { score: @score }
+render partial: "app/scores/score", locals: { score: @score }

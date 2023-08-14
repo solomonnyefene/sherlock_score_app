@@ -8,7 +8,7 @@ module App
       authorize! :read, @score
 
       @score.product.query do |query|
-        @users = Rails.cache.fetch([cache_key, '/search/users'].join) do
+        @users = Rails.cache.fetch([cache_key, "/search/users"].join) do
           query.users(
             **search_params,
             respect_blacklist: false,
@@ -23,7 +23,7 @@ module App
           ).all
         end
 
-        @accounts = Rails.cache.fetch([cache_key, '/search/accounts'].join) do
+        @accounts = Rails.cache.fetch([cache_key, "/search/accounts"].join) do
           query.groups(
             **search_params,
             respect_blacklist: false,
@@ -37,10 +37,10 @@ module App
           ).all
         end
 
-        @events = Rails.cache.fetch([cache_key, '/search/events'].join) do
+        @events = Rails.cache.fetch([cache_key, "/search/events"].join) do
           query.events(
             **search_params,
-            order_by: 'user_count',
+            order_by: "user_count",
             lookback: @score.lookback,
             respect_blacklist: true,
             include: {
@@ -56,22 +56,22 @@ module App
 
     private
 
-    def cache_key
-      [
-        @score.cache_key_with_version,
-        search_params.hash
-      ].hash
-    end
+      def cache_key
+        [
+          @score.cache_key_with_version,
+          search_params.hash
+        ].hash
+      end
 
-    def search_params
-      {
-        profile_only: false,
-        profile_id: @score.id,
-        matches: params.require(:id),
-        order_by: 'score',
-        desc: true,
-        limit: DEFAULT_LIMIT
-      }
-    end
+      def search_params
+        {
+          profile_only: false,
+          profile_id: @score.id,
+          matches: params.require(:id),
+          order_by: "score",
+          desc: true,
+          limit: DEFAULT_LIMIT
+        }
+      end
   end
 end

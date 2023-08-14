@@ -1,4 +1,4 @@
-require 'active_support'
+require "active_support"
 
 module Slackbot
   module Helpers
@@ -11,8 +11,8 @@ module Slackbot
           text: "Ultimately the truth will reveal itself. I believe this is the result for which you search:",
           attachments: [
             {
-              fallback: 'Upgrade your Slack client to use messages like these.',
-              color: '#E3E4E6',
+              fallback: "Upgrade your Slack client to use messages like these.",
+              color: "#E3E4E6",
               thumb_url: gravatar_for(username),
               title: username,
               text: [
@@ -20,14 +20,14 @@ module Slackbot
                 event_activity_text(activity_info)
               ].join("\n\n"),
               mrkdwn: true,
-              mrkdwn_in: ['text'],
+              mrkdwn_in: ["text"],
             }.compact
           ]
         }
       end
 
       def event_activity_text(info)
-        return '' unless info.present?
+        return "" unless info.present?
 
         lookback = score&.lookback || 7
         lookback_days = italics("(last #{lookback} days)")
@@ -39,7 +39,7 @@ module Slackbot
       end
 
       def user_trait_text(info)
-        return '' unless info.present?
+        return "" unless info.present?
 
         Time.use_zone(product.timezone) do
           messages = []
@@ -49,7 +49,7 @@ module Slackbot
           messages << "Activation rate: #{percentage(info[:activation_rate])}"
 
           messages << "Adoption rate - ever: #{percentage(info[:adoption_rate_overall])}"
-          adoption_period = info[:lookback] == 1 ? 'day' : "#{info[:lookback]} days"
+          adoption_period = info[:lookback] == 1 ? "day" : "#{info[:lookback]} days"
           messages << "Adoption rate - last #{adoption_period}: #{percentage(info[:adoption_rate_recent])}"
 
           if info[:last_seen] == 0

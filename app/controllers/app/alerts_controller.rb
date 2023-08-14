@@ -29,7 +29,7 @@ module App
           detail: {
             channel_id: @alert.slack_channel_id
           },
-          name: 'slack'
+          name: "slack"
         )
 
         RefreshAlertWorker.perform_async(@alert.id)
@@ -69,44 +69,44 @@ module App
 
     private
 
-    def create_params
-      update_params.merge(product_id: @product.id)
-    end
-
-    def update_params
-      whitelisted_params = params.permit(
-        :activation_id,
-        :channel,
-        :connection_authorization_id,
-        :filter_type,
-        :frequency,
-        :live,
-        :name,
-        :new_user_action,
-        :scope,
-        :score_id,
-        :segment_id,
-        :slack_channel_id,
-        :intercom_tag_ids,
-        display_traits: []
-      )
-
-      FILTER_FIELDS.each do |field|
-        if params.key?(field)
-          if params[field].nil?
-            whitelisted_params.merge!({ field => nil })
-          else
-            # bypass key whitelisting, as filters are nested recursively
-            whitelisted_params.merge!({ field => params.require(field).permit! })
-          end
-        end
+      def create_params
+        update_params.merge(product_id: @product.id)
       end
 
-      whitelisted_params.merge(
-        # this effectively resets the alert, indicating to the alerts worker that the next run is
-        # the first (with this particular configuration)
-        refreshed_at: nil
-      )
-    end
+      def update_params
+        whitelisted_params = params.permit(
+          :activation_id,
+          :channel,
+          :connection_authorization_id,
+          :filter_type,
+          :frequency,
+          :live,
+          :name,
+          :new_user_action,
+          :scope,
+          :score_id,
+          :segment_id,
+          :slack_channel_id,
+          :intercom_tag_ids,
+          display_traits: []
+        )
+
+        FILTER_FIELDS.each do |field|
+          if params.key?(field)
+            if params[field].nil?
+              whitelisted_params.merge!({ field => nil })
+            else
+              # bypass key whitelisting, as filters are nested recursively
+              whitelisted_params.merge!({ field => params.require(field).permit! })
+            end
+          end
+        end
+
+        whitelisted_params.merge(
+          # this effectively resets the alert, indicating to the alerts worker that the next run is
+          # the first (with this particular configuration)
+          refreshed_at: nil
+        )
+      end
   end
 end

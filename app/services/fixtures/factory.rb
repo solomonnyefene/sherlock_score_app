@@ -32,7 +32,7 @@ module Fixtures
     end
 
     def trait(scope, trait, id = nil)
-      scope.to_s == 'group' ? group_trait(trait, id) : user_trait(trait, id)
+      scope.to_s == "group" ? group_trait(trait, id) : user_trait(trait, id)
     end
 
     def user_trait(user_trait, id = nil)
@@ -60,7 +60,7 @@ module Fixtures
 
       raise "ID #{id} is taken for #{value}" if result.nil?
 
-      result['id']
+      result["id"]
     end
 
     def traits(scope, owner_id, traits)
@@ -107,14 +107,14 @@ module Fixtures
 
     private
 
-    def entity(klass, entity, id)
-      return entity if entity.is_a?(klass)
+      def entity(klass, entity, id)
+        return entity if entity.is_a?(klass)
 
-      klass.new(self, entity.to_s, id)
-    end
+        klass.new(self, entity.to_s, id)
+      end
 
-    def repeat(str, count)
-      Array.new(count, str).join(', ')
-    end
+      def repeat(str, count)
+        Array.new(count, str).join(", ")
+      end
   end
 end

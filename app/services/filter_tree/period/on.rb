@@ -24,9 +24,9 @@ module FilterTree
 
       private
 
-      def timestamp_omitted
-        errors.add(:date, 'may not include time') if date.to_s.include?('T')
-      end
+        def timestamp_omitted
+          errors.add(:date, "may not include time") if date.to_s.include?("T")
+        end
     end
   end
 end

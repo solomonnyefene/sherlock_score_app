@@ -4,14 +4,14 @@ class EmailsController < AuthenticatedController
   def index
     @all_insights = current_product.query do |query|
       query.events(
-        matches: 'sherlock_email_sent:',
+        matches: "sherlock_email_sent:",
         include: {
           count: true,
           name: true
         }
       ).all
     end.each_with_object({}) do |event, hash|
-      hash[event['name']] = event['count']
+      hash[event["name"]] = event["count"]
     end
   end
 
@@ -44,47 +44,47 @@ class EmailsController < AuthenticatedController
 
   private
 
-  def current_user_gmail_connection?
-    current_product.connection_authorizations.exists?(
-      integration: 'google-oauth2', user_id: current_user.id
-    )
-  end
-  helper_method :current_user_gmail_connection?
+    def current_user_gmail_connection?
+      current_product.connection_authorizations.exists?(
+        integration: "google-oauth2", user_id: current_user.id
+      )
+    end
+    helper_method :current_user_gmail_connection?
 
-  def emails
-    @emails =
-      current_product.alerts.includes(:target).where(targets: { name: :email })
-        .order('alerts.created_at DESC')
-  end
-  helper_method :emails
+    def emails
+      @emails =
+        current_product.alerts.includes(:target).where(targets: { name: :email })
+          .order("alerts.created_at DESC")
+    end
+    helper_method :emails
 
-  def gmail_connection
-    current_product.connection_authorizations.where(
-      integration: 'google-oauth2'
-    ).first
-  end
-  helper_method :gmail_connection
-
-  def insights
-    current_product.query do |query|
-      query.events(
-        matches: "sherlock_email_sent:#{@alert.id}",
-        include: { id: true, count: true }
+    def gmail_connection
+      current_product.connection_authorizations.where(
+        integration: "google-oauth2"
       ).first
     end
-  end
-  helper_method :insights
+    helper_method :gmail_connection
 
-  def recipients
-    current_product.query do |query|
-      query.users(
-        email_id: @alert.id,
-        profile_id: @alert.score.id,
-        order_by: "FIELD(email_insights.status, 'succeeded', 'failed', 'scheduled', 'action_required', 'deleted')",
-        desc: false,
-        include: { id: true, email: true, display_name: true, email_insights: true }
-      ).all
+    def insights
+      current_product.query do |query|
+        query.events(
+          matches: "sherlock_email_sent:#{@alert.id}",
+          include: { id: true, count: true }
+        ).first
+      end
     end
-  end
-  helper_method :recipients
+    helper_method :insights
+
+    def recipients
+      current_product.query do |query|
+        query.users(
+          email_id: @alert.id,
+          profile_id: @alert.score.id,
+          order_by: "FIELD(email_insights.status, 'succeeded', 'failed', 'scheduled', 'action_required', 'deleted')",
+          desc: false,
+          include: { id: true, email: true, display_name: true, email_insights: true }
+        ).all
+      end
+    end
+    helper_method :recipients
 end

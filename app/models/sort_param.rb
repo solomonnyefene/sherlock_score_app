@@ -36,18 +36,18 @@ class SortParam
 
   private
 
-  attr_accessor :format, :params
+    attr_accessor :format, :params
 
-  def csv?
-    format.to_sym == :csv
-  end
+    def csv?
+      format.to_sym == :csv
+    end
 
-  def desc?
-    return true unless params[:order].present?
-    params[:order]&.downcase&.to_sym == :desc
-  end
+    def desc?
+      return true unless params[:order].present?
+      params[:order]&.downcase&.to_sym == :desc
+    end
 
-  def order_by
-    params[:by]&.to_sym || :score
-  end
+    def order_by
+      params[:by]&.to_sym || :score
+    end
 end

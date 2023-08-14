@@ -13,15 +13,15 @@ class ActivationFactory
 
   private
 
-  def activations(score_id)
-    score = if @product_or_score.is_a?(Product)
-              @product_or_score.scores.where(id: score_id).first
-            else
-              @product_or_score
-            end
+    def activations(score_id)
+      score = if @product_or_score.is_a?(Product)
+        @product_or_score.scores.where(id: score_id).first
+              else
+                @product_or_score
+      end
 
-    return unless score
+      return unless score
 
-    score.activations.where(score_id: score_id)
-  end
+      score.activations.where(score_id: score_id)
+    end
 end

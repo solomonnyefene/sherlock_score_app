@@ -7,15 +7,15 @@ module Oauth
     end
 
     def update_connection_authorization
-      auth = request.env['omniauth.auth']
+      auth = request.env["omniauth.auth"]
 
       connection_authorization.update(
-        integration: 'copper',
+        integration: "copper",
         product_id: @product.id,
         user_id: @user.id,
         credentials: {
-          api_token: auth.credentials['api_token'],
-          email: auth.credentials['email'],
+          api_token: auth.credentials["api_token"],
+          email: auth.credentials["email"],
           expires_at: false
         }
       )
@@ -23,12 +23,12 @@ module Oauth
 
     private
 
-    # Finds or creates a Connection row for this product.
-    def copper_connection_authorization
-      ConnectionAuthorization.find_or_initialize_by(
-        product_id: @product.id,
-        integration: 'copper'
-      )
-    end
+      # Finds or creates a Connection row for this product.
+      def copper_connection_authorization
+        ConnectionAuthorization.find_or_initialize_by(
+          product_id: @product.id,
+          integration: "copper"
+        )
+      end
   end
 end

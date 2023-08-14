@@ -12,22 +12,22 @@
   average_user_score: @average_user_score.to_f,
   results: @events.map do |event|
     {
-      id: event['id'].to_i,
-      adoption_rate: event['user_adoption_rate'].to_i,
-      adoption_rate_growth: event['user_adoption_rate_growth'].to_i,
-      avg_group_score: event['avg_group_score'].to_f,
-      avg_times_per_group: event['avg_times_per_group'].to_f,
-      avg_times_per_user: event['avg_times_per_user'].to_f,
-      avg_user_score: event['avg_user_score'].to_f,
-      group_adoption_rate: event['group_adoption_rate'].to_i,
-      group_adoption_rate_growth: event['group_adoption_rate_growth'].to_i,
-      name: event['name'],
-      percentage_of_total_score: event['percentage_of_total_score'].to_f,
-      total_events: event['count'].to_i,
-      total_groups: event['group_count'].to_i,
-      total_score: event['score'].to_i,
-      total_users: event['user_count'].to_i,
-      weight: event['weight'].to_i
+      id: event["id"].to_i,
+      adoption_rate: event["user_adoption_rate"].to_i,
+      adoption_rate_growth: event["user_adoption_rate_growth"].to_i,
+      avg_group_score: event["avg_group_score"].to_f,
+      avg_times_per_group: event["avg_times_per_group"].to_f,
+      avg_times_per_user: event["avg_times_per_user"].to_f,
+      avg_user_score: event["avg_user_score"].to_f,
+      group_adoption_rate: event["group_adoption_rate"].to_i,
+      group_adoption_rate_growth: event["group_adoption_rate_growth"].to_i,
+      name: event["name"],
+      percentage_of_total_score: event["percentage_of_total_score"].to_f,
+      total_events: event["count"].to_i,
+      total_groups: event["group_count"].to_i,
+      total_score: event["score"].to_i,
+      total_users: event["user_count"].to_i,
+      weight: event["weight"].to_i
     }
   end
 }

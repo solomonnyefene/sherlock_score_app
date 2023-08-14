@@ -4,19 +4,19 @@ module Intercom
   #         We use the spacer as a way of separating other components
   #         and making them easier to read.
   class Spacer < Base
-    def initialize(size = 's')
+    def initialize(size = "s")
       @size = size
     end
 
     def render
       {
         size: size,
-        type: 'spacer'
+        type: "spacer"
       }
     end
 
     private
 
-    attr_accessor :size
+      attr_accessor :size
   end
 end

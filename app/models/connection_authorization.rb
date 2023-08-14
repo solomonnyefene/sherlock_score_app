@@ -23,12 +23,11 @@ class ConnectionAuthorization < ApplicationRecord
   validates :user, presence: true
   validate :google_auth_unique, on: :create
 
-  scope :salesforce, -> { where(integration: 'salesforce') }
-  scope :slack, -> { where(integration: 'slack') }
-  scope :pipedrive, -> { where(integration: 'pipedrive') }
+  scope :salesforce, -> { where(integration: "salesforce") }
+  scope :slack, -> { where(integration: "slack") }
+  scope :pipedrive, -> { where(integration: "pipedrive") }
 
   after_create :setup_initial_connection
-
 
   delegate :account, to: :product
 
@@ -52,17 +51,17 @@ class ConnectionAuthorization < ApplicationRecord
   end
 
   def self.for_pipedrive_company_id(id)
-    where('integration = ? AND metadata->"$.company_id" = ?', 'pipedrive', id)
+    where('integration = ? AND metadata->"$.company_id" = ?', "pipedrive", id)
   end
 
   def salesforce_api
-    raise 'wrong integration' unless integration == 'salesforce'
+    raise "wrong integration" unless integration == "salesforce"
 
     @salesforce_api ||= Providers::Salesforce.new(
       connection_authorization_id: id,
-      access_token: credentials['access_token'],
-      refresh_token: credentials['refresh_token'],
-      urls: metadata['urls']
+      access_token: credentials["access_token"],
+      refresh_token: credentials["refresh_token"],
+      urls: metadata["urls"]
     )
   end
 
@@ -76,12 +75,12 @@ class ConnectionAuthorization < ApplicationRecord
   def scopes
     case integration
     when "hubspot"
-      hubspot_api.get_credential_info['scopes']
+      hubspot_api.get_credential_info["scopes"]
     else
       []
     end
   end
-  
+
   def setup_initial_connection # JLK - This was a quick fix for preventing breaking segment integrations
     if self.integration == "segment" && self.connections.blank?
       score = self.product.scores.first
@@ -89,10 +88,9 @@ class ConnectionAuthorization < ApplicationRecord
     end
   end
   private
-  
 
-  def google_auth_unique
-    errors.add(:integration, 'already exists') if integration == 'google-oauth2' &&
-      self.class.exists?(integration: 'google-oauth2', product_id: product_id, user_id: user_id)
-  end
+    def google_auth_unique
+      errors.add(:integration, "already exists") if integration == "google-oauth2" &&
+        self.class.exists?(integration: "google-oauth2", product_id: product_id, user_id: user_id)
+    end
 end

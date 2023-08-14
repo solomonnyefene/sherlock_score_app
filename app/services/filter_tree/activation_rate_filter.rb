@@ -30,18 +30,18 @@ module FilterTree
 
     private
 
-    def query_params
-      {
-        profile_id: profile_id,
-        respect_blacklist: false,
-        implicit_sort: false,
-        activation_factory: ActivationFactory.new(score),
-        include: { id: true, activation_rate: true },
-      }
-    end
+      def query_params
+        {
+          profile_id: profile_id,
+          respect_blacklist: false,
+          implicit_sort: false,
+          activation_factory: ActivationFactory.new(score),
+          include: { id: true, activation_rate: true },
+        }
+      end
 
-    def score
-      Score.find_by(id: profile_id)
-    end
+      def score
+        Score.find_by(id: profile_id)
+      end
   end
 end

@@ -25,7 +25,7 @@ module Rescueable
   end
 
   def unauthorized
-    render_error(status: 401, messages: ['Unauthorized'])
+    render_error(status: 401, messages: ["Unauthorized"])
   end
 
   def forbidden(exception)
@@ -34,7 +34,7 @@ module Rescueable
 
   def not_found(exception)
     message = exception.message
-    message_without_database_information = message.split(' ').first(3).join(' ')
+    message_without_database_information = message.split(" ").first(3).join(" ")
 
     render_error(status: 404, messages: [message_without_database_information])
   end
@@ -48,6 +48,6 @@ module Rescueable
   end
 
   def not_unique
-    render_error(status: 400, messages: ['The record is not unique'])
+    render_error(status: 400, messages: ["The record is not unique"])
   end
 end

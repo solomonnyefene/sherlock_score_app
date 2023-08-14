@@ -123,10 +123,10 @@ module Query
 
     private
 
-    def try_rollback
-      @connection.query("ROLLBACK")
-    rescue Mysql2::Error => e
-      Rails.logger.debug("Failed ROLLBACK: #{e.message}")
-    end
+      def try_rollback
+        @connection.query("ROLLBACK")
+      rescue Mysql2::Error => e
+        Rails.logger.debug("Failed ROLLBACK: #{e.message}")
+      end
   end
 end

@@ -43,12 +43,12 @@ module RateLimiter
 
     protected
 
-    def min_limit
-      MIN_LIMIT
-    end
+      def min_limit
+        MIN_LIMIT
+      end
 
-    def max_limit
-      DEFAULT_LIMIT
-    end
+      def max_limit
+        DEFAULT_LIMIT
+      end
   end
 end

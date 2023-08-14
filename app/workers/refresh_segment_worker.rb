@@ -1,7 +1,7 @@
 class RefreshSegmentWorker
   include Sidekiq::Worker
 
-  sidekiq_options queue: 'interactive', lock: :until_executed,  lock_ttl: 2.hours
+  sidekiq_options queue: "interactive", lock: :until_executed,  lock_ttl: 2.hours
 
   def perform(id)
     segment = Segment.find_by(id: id)

@@ -7,8 +7,8 @@ module App
 
     private
 
-    def subscription_params
-      { status: 'trialing', trial_end: 17.days.from_now }
-    end
+      def subscription_params
+        { status: "trialing", trial_end: 17.days.from_now }
+      end
   end
 end

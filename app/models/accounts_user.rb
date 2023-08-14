@@ -11,7 +11,6 @@
 #
 class AccountsUser < ApplicationRecord
   enum role: [:owner, :member, :manager]
-  
 
   belongs_to :account
   belongs_to :user

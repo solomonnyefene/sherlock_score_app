@@ -1,1 +1,1 @@
-render partial: 'app/scores/score', collection: @scores, as: :score
+render partial: "app/scores/score", collection: @scores, as: :score

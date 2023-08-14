@@ -1,5 +1,5 @@
 namespace :insights do
-  desc 'Generate user insights'
+  desc "Generate user insights"
   task :user, [:score_id, :user_id] => [:environment] do |task, args|
     score = Score.find(args.score_id)
 

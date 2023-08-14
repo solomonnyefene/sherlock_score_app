@@ -2,7 +2,7 @@ module Providers
   module Pipedrive
     module Errors
       def error_class_by_status_code(status_code)
-        group = (status_code/100).floor
+        group = (status_code / 100).floor
         case group
         when 4
           return PipedriveRetryableError if status_code == 429

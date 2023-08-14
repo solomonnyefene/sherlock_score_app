@@ -17,15 +17,15 @@ class PipedriveDisconnectWorker
 
   private
 
-  attr_accessor :refresh_token
+    attr_accessor :refresh_token
 
-  def client
-    @client ||= Providers::Pipedrive::Client.new(
-      refresh_token: refresh_token
-    )
-  end
+    def client
+      @client ||= Providers::Pipedrive::Client.new(
+        refresh_token: refresh_token
+      )
+    end
 
-  def log(message, level = :info)
-    logger.send(level, "#{self.class.name}: #{message}")
-  end
+    def log(message, level = :info)
+      logger.send(level, "#{self.class.name}: #{message}")
+    end
 end

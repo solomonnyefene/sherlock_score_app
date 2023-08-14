@@ -2,12 +2,12 @@ class MarketingController < ApplicationController
   def home
     if user_signed_in?
       score = current_user.default_score&.score || current_user.products&.first&.scores&.first
-      destination = score ? "/scores/#{score.id}/dashboard" : '/scores/new'
+      destination = score ? "/scores/#{score.id}/dashboard" : "/scores/new"
 
       redirect_to destination
     else
       if Gatekeeper.enabled?(:auth0)
-        redirect_post('/destinations/auth/auth0', options: { authenticity_token: :auto })
+        redirect_post("/destinations/auth/auth0", options: { authenticity_token: :auto })
       else
         redirect_to new_user_session_url
       end
@@ -32,16 +32,16 @@ class MarketingController < ApplicationController
     @account = @product.account
     @account.update(integrated_segment: true)
     track_events
-    redirect_to '/dashboard'
+    redirect_to "/dashboard"
   end
 
   private
 
-  def users
-    @account.users
-  end
+    def users
+      @account.users
+    end
 
-  def track_events
-    InternalSegmentTracker.connected_to_segment(users.map(&:email))
-  end
+    def track_events
+      InternalSegmentTracker.connected_to_segment(users.map(&:email))
+    end
 end

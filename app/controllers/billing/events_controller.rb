@@ -10,16 +10,16 @@ module Billing
 
     private
 
-    def stripe_event_id
-      @stripe_event_id ||= params[:id]
-    end
+      def stripe_event_id
+        @stripe_event_id ||= params[:id]
+      end
 
-    def payload
-      @payload ||= request.body.read
-    end
+      def payload
+        @payload ||= request.body.read
+      end
 
-    def signature
-      @signature ||= request.env['HTTP_STRIPE_SIGNATURE']
-    end
+      def signature
+        @signature ||= request.env["HTTP_STRIPE_SIGNATURE"]
+      end
   end
 end

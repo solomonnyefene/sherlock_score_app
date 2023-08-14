@@ -49,58 +49,58 @@ module Targets
 
     private
 
-    attr_accessor :alert, :message, :subject_id
-    delegate :target, to: :alert
+      attr_accessor :alert, :message, :subject_id
+      delegate :target, to: :alert
 
-    def api
-      @api ||= Providers::Slack.new(api_credentials)
-    end
+      def api
+        @api ||= Providers::Slack.new(api_credentials)
+      end
 
-    def api_credentials
-      target.connection_authorization&.credentials
-    end
+      def api_credentials
+        target.connection_authorization&.credentials
+      end
 
-    def channel
-      target.detail['channel_id'] || alert.slack_channel_id
-    end
+      def channel
+        target.detail["channel_id"] || alert.slack_channel_id
+      end
 
-    def send_message
-      result = api.send_message(payload)
-      if result&.body&.ok
-        track
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :succeeded)
-      else
-        Rails.logger.error("Slack error: #{result&.body&.error}")
-        Rails.logger.error("Message was: #{message}")
-        Rails.logger.error("Payload sent was: #{payload}")
-        EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :failed)
-        if result&.body&.error == "not_in_channel"
-          join_channel
+      def send_message
+        result = api.send_message(payload)
+        if result&.body&.ok
+          track
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :succeeded)
+        else
+          Rails.logger.error("Slack error: #{result&.body&.error}")
+          Rails.logger.error("Message was: #{message}")
+          Rails.logger.error("Payload sent was: #{payload}")
+          EntityInsights::InsightLogger.log(alert_id: alert.id, subject_id: subject_id, scope: alert.scope, triggered_at: Time.now, connection: :slack, status: :failed)
+          if result&.body&.error == "not_in_channel"
+            join_channel
+          end
         end
       end
-    end
 
-    def join_channel
-      Rails.logger.info("Joining Channel")
-      result = api.join_channel(channel)
-      Rails.logger.info("THIS IS JOIN INFO #{result.inspect}")
-      if result&.body&.ok
-        send_message
+      def join_channel
+        Rails.logger.info("Joining Channel")
+        result = api.join_channel(channel)
+        Rails.logger.info("THIS IS JOIN INFO #{result.inspect}")
+        if result&.body&.ok
+          send_message
+        end
       end
-    end
 
-    def payload
-      @payload ||= {
-        attachments: message[:attachments]&.to_json,
-        channel: channel,
-        text: message[:text]
-      }.compact
-    end
+      def payload
+        @payload ||= {
+          attachments: message[:attachments]&.to_json,
+          channel: channel,
+          text: message[:text]
+        }.compact
+      end
 
-    def track
-      InternalSegmentTracker.alert_triggered(
-        user_ids: alert.product&.account&.users&.pluck('email').to_a
-      )
-    end
+      def track
+        InternalSegmentTracker.alert_triggered(
+          user_ids: alert.product&.account&.users&.pluck("email").to_a
+        )
+      end
   end
 end

@@ -11,7 +11,7 @@ module Alerts
     def initialize(alert, connection, end_time, start_time = nil)
       @alert = alert
       @connection = connection
-      self.end_time = (end_time || Time.zone.now) 
+      self.end_time = (end_time || Time.zone.now)
       self.start_time = start_time || alert.delivered_at || 0
     end
 
@@ -29,7 +29,7 @@ module Alerts
           AND end_timestamp <= ?
         ORDER BY 1
       ), @alert.id, start_time.to_i, end_time.to_i)
-      results.map { |row| row['subject_id'] }
+      results.map { |row| row["subject_id"] }
     end
 
     def status
@@ -38,6 +38,6 @@ module Alerts
 
     protected
 
-    attr_accessor :end_time, :start_time
+      attr_accessor :end_time, :start_time
   end
 end

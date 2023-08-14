@@ -9,7 +9,7 @@
 # the tables are truncated if (and only if) they're used
 #
 module QueryMacros
-  TEST_DATABASE = ENV['MOCK_PRODUCT_DATABASE']
+  TEST_DATABASE = ENV["MOCK_PRODUCT_DATABASE"]
 
   TRUNCATE_STATEMENT = %w[
     alert_history
@@ -36,7 +36,7 @@ module QueryMacros
     user_trait_values
     user_traits
     users
-  ].map { |t| "TRUNCATE TABLE `#{t}`" }.join('; ').freeze
+  ].map { |t| "TRUNCATE TABLE `#{t}`" }.join("; ").freeze
 
   def self.setup
     @connection = nil
@@ -48,11 +48,11 @@ module QueryMacros
     @connection ||= begin
       connection = TestConnection.new(
         database: nil,
-        host: ENV['CLEARDB_HOST'],
-        replica_host: ENV['CLEARDB_HOST'],
-        pass: ENV['CLEARDB_PASSWORD'],
-        port: ENV['CLEARDB_PORT'],
-        user: ENV['CLEARDB_USERNAME']
+        host: ENV["CLEARDB_HOST"],
+        replica_host: ENV["CLEARDB_HOST"],
+        pass: ENV["CLEARDB_PASSWORD"],
+        port: ENV["CLEARDB_PORT"],
+        user: ENV["CLEARDB_USERNAME"]
       )
 
       ::Query::Debugger.disable do
@@ -88,23 +88,23 @@ module QueryMacros
   end
 
   def fixtures
-    @fixtures ||= Fixtures::Factory.new(connection, 'UTC')
+    @fixtures ||= Fixtures::Factory.new(connection, "UTC")
   end
 
   def factory
-    @factory ||= ::Query::Factory.new(connection, timezone: 'UTC')
+    @factory ||= ::Query::Factory.new(connection, timezone: "UTC")
   end
 
   private
 
-  # The connection's constructor is private to avoid leaks – application
-  # code is forced to use the .open(&block) helper which closes the connection
-  # automatically. We bypass the restriction here using a subclass to allow
-  # instantiation of the class for the duration of the test suite. The connection
-  # is closed in an after() hook
-  class TestConnection < ::Query::Connection
-    public_class_method :new
-  end
+    # The connection's constructor is private to avoid leaks – application
+    # code is forced to use the .open(&block) helper which closes the connection
+    # automatically. We bypass the restriction here using a subclass to allow
+    # instantiation of the class for the duration of the test suite. The connection
+    # is closed in an after() hook
+    class TestConnection < ::Query::Connection
+      public_class_method :new
+    end
 end
 
 RSpec.configure do |config|

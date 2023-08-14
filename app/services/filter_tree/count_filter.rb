@@ -8,7 +8,7 @@ module FilterTree
 
     def initialize(**attrs)
       convert_kwargs_to_camel_case!(attrs)
-      attrs[:comparisonString] = attrs[:ambit].end_with?("_percentage") ? (attrs[:comparisonString].to_f/100) : attrs[:comparisonString]
+      attrs[:comparisonString] = attrs[:ambit].end_with?("_percentage") ? (attrs[:comparisonString].to_f / 100) : attrs[:comparisonString]
       super(attrs)
 
       @score_id = attrs[:scoreId]
@@ -24,32 +24,32 @@ module FilterTree
 
     private
 
-    def build_query
-      includes =  {id: true}
-      field = :active_users
-       if ambit == 'total'
-       field = :profile_users
-       elsif ambit == 'active_user_percentage'
-        field = :active_user_percentage
-        includes =  {id: true, profile_users: true}
-       else 
-       end
-      query = ::Query::Groups.new(
-        profile_id: score_id,
-        respect_group_blacklist: false,
-        respect_user_blacklist: true,
-        timezone: timezone,
-        implicit_sort: false,
-        include: includes.merge(field => true)
-      )
+      def build_query
+        includes = { id: true }
+        field = :active_users
+        if ambit == "total"
+          field = :profile_users
+        elsif ambit == "active_user_percentage"
+          field = :active_user_percentage
+          includes = { id: true, profile_users: true }
+        else
+        end
+        query = ::Query::Groups.new(
+          profile_id: score_id,
+          respect_group_blacklist: false,
+          respect_user_blacklist: true,
+          timezone: timezone,
+          implicit_sort: false,
+          include: includes.merge(field => true)
+        )
 
-      @args = query.args
+        @args = query.args
 
-      %(
+        %(
         SELECT id AS group_id
         FROM (#{query.sql}) group_list
         WHERE #{field} #{comparison_sql || '>= 0'}
       )
-    end
+      end
   end
 end

@@ -18,7 +18,7 @@ module Slackbot
       end
 
       def args
-        text.to_s.gsub(/\s+/, ' ').split(' ')
+        text.to_s.gsub(/\s+/, " ").split(" ")
       end
     end
   end

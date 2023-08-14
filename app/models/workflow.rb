@@ -76,26 +76,26 @@ class Workflow
 
   private
 
-  attr_accessor :params
+    attr_accessor :params
 
-  def formatter_class
-    return unless target&.name
+    def formatter_class
+      return unless target&.name
 
-    {
-      hubspot: Alerts::HubspotTaskFormatter,
-      slack: Alerts::SlackFormatter,
-      webhook: Alerts::WebhookFormatter,
-      intercom: Alerts::IntercomFormatter,
-    }[target.name.to_sym]
-  end
+      {
+        hubspot: Alerts::HubspotTaskFormatter,
+        slack: Alerts::SlackFormatter,
+        webhook: Alerts::WebhookFormatter,
+        intercom: Alerts::IntercomFormatter,
+      }[target.name.to_sym]
+    end
 
-  def initialize_alert_and_target
-    self.alert = Alert.new(params[:alert])
-    alert.product = product
-    self.target = alert.build_target(params[:target])
-  end
+    def initialize_alert_and_target
+      self.alert = Alert.new(params[:alert])
+      alert.product = product
+      self.target = alert.build_target(params[:target])
+    end
 
-  def product
-    @product ||= Product.find_by(id: params[:product_id])
-  end
+    def product
+      @product ||= Product.find_by(id: params[:product_id])
+    end
 end

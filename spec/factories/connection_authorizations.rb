@@ -16,6 +16,6 @@ FactoryBot.define do
     product
     user
     credentials { {} }
-    integration { 'slack' }
+    integration { "slack" }
   end
 end

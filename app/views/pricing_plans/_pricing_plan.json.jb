@@ -5,12 +5,12 @@ plan_limits = pricing.plan.plan_limits.map do |limit|
   })
 end
 
-cost = if pricing.interval == 'year' && pricing.amount
+cost = if pricing.interval == "year" && pricing.amount
   pricing.amount / 12
 else
   pricing.amount
 end
-cost = cost > 0 ? number_to_currency(cost, precision: 0) : 'Contact Us'
+cost = cost > 0 ? number_to_currency(cost, precision: 0) : "Contact Us"
 
 {
   id: pricing.id,

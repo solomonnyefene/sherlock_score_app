@@ -32,7 +32,7 @@ module Refreshers
     def refresh
       # delete_implicit_groups if @full_refresh
       refresh_implicit_groups
-      delete_user_groups if @delete_user_groups 
+      delete_user_groups if @delete_user_groups
       refresh_user_groups
     end
 
@@ -45,20 +45,20 @@ module Refreshers
 
     private
 
-    def delete_implicit_groups
-      @connection.query("DELETE FROM `groups` WHERE id >= ?", MIN_IMPLICIT_GROUP_ID)
-    end
-
-    def refresh_implicit_groups
-      query_prefix = "INSERT IGNORE INTO `groups` (id, tracking_id) VALUES "
-      implicit_groups_with_ids.each_slice(INSERT_BATCH_SIZE) do |batch|
-        insert = query_prefix + Array.new(batch.length) { "(?,?)" }.join(",")
-        @connection.query(insert, *batch.flatten)
+      def delete_implicit_groups
+        @connection.query("DELETE FROM `groups` WHERE id >= ?", MIN_IMPLICIT_GROUP_ID)
       end
-    end
 
-    def implicit_groups
-      @connection.query(%[
+      def refresh_implicit_groups
+        query_prefix = "INSERT IGNORE INTO `groups` (id, tracking_id) VALUES "
+        implicit_groups_with_ids.each_slice(INSERT_BATCH_SIZE) do |batch|
+          insert = query_prefix + Array.new(batch.length) { "(?,?)" }.join(",")
+          @connection.query(insert, *batch.flatten)
+        end
+      end
+
+      def implicit_groups
+        @connection.query(%[
         SELECT DISTINCT trait_values.value
         FROM user_trait_values
         INNER JOIN trait_values ON trait_values.id = user_trait_values.last_value_id
@@ -66,31 +66,31 @@ module Refreshers
         WHERE user_trait_values.trait_id = (SELECT id FROM user_traits WHERE name = ?)
           AND (groups.id IS NULL OR groups.id >= ?)
       ], @product.id_trait, MIN_IMPLICIT_GROUP_ID)
-    end
+      end
 
-    def implicit_groups_with_ids
-      next_id = starting_id
-      tracking_id_results = @connection.query(%[select tracking_id from groups]).to_a.map { |r| r["tracking_id"] }
-      @current_implicit_groups.map do |row|
-        next if tracking_id_results.include? row["value"]
-        id = next_id
-        next_id += 1
-        [id, row["value"]]
-      end.compact
-    end
+      def implicit_groups_with_ids
+        next_id = starting_id
+        tracking_id_results = @connection.query(%[select tracking_id from groups]).to_a.map { |r| r["tracking_id"] }
+        @current_implicit_groups.map do |row|
+          next if tracking_id_results.include? row["value"]
+          id = next_id
+          next_id += 1
+          [id, row["value"]]
+        end.compact
+      end
 
-    def starting_id
-      @connection.query(%[
+      def starting_id
+        @connection.query(%[
         SELECT COALESCE(MAX(id) + 1, ?) start_at FROM `groups` WHERE id >= ?
       ], MIN_IMPLICIT_GROUP_ID, MIN_IMPLICIT_GROUP_ID).first["start_at"]
-    end
+      end
 
-    def delete_user_groups
-      @connection.query("DELETE FROM user_groups")
-    end
+      def delete_user_groups
+        @connection.query("DELETE FROM user_groups")
+      end
 
-    def refresh_user_groups
-      @connection.query(%[
+      def refresh_user_groups
+        @connection.query(%[
         INSERT IGNORE INTO user_groups (user_id, group_id)
         SELECT user_id, groups.id AS group_id
         FROM user_trait_values
@@ -102,6 +102,6 @@ module Refreshers
           WHERE name = ?
         )
       ], @product.id_trait)
-    end
+      end
   end
 end
