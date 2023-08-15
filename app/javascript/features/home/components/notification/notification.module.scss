@@ -7,12 +7,21 @@
     background: #FFFFFF;
     padding: 30px 10px 30px 35px;
     border-radius: 6px;
-    margin-left:10px;
+    margin-left:15px;
     margin-bottom: 5px;
-    .emoji{
+    .emojidiv{
         position: absolute;
-        right: 1059px;
-        margin-top: 10px;
+        height: 27px;
+        width: 28px;
+        right: 1055px;
+        font-size: 10px;
+        margin-top: 5px;
+        border-radius: 50%;
+        border: 1px solid silver;
+        padding: 5px;
+        text-align: center;
+        padding-top: 8px;
+
     }
     .avatar, .description{
         display: inline-block;

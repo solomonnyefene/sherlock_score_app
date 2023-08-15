@@ -83,12 +83,12 @@ const getColor = (naration) => {
 return (
       <div className={styles.notification}>
 
-         <span className={styles.emoji}>
-           {emoji(data.naration)}
+         <span className={styles.emojidiv}>
+           <span style={{height:'10px'}}>{emoji(data.naration)}</span>
           </span>
 
          <div className={styles.avatar}>
-            <Avatar email={data.subject} />
+            <Avatar email={data.subject_name} />
          </div>
          <div className={styles.description}>
  

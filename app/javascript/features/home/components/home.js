@@ -115,7 +115,6 @@ const Home = ({ name, scoreId, product}) => {
       </div>
     );
   };
-
   const _data = Object.values(formattedFeeds(data));
   return (
     <>
