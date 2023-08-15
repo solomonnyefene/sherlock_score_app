@@ -7,8 +7,8 @@ const Filter = ({label, onClick, isActive}) => {
     return(
         <div 
          onClick={onClick}
-         className={`${styles.filter} ${isActive&& styles.active} `}>
-          {label}
+         className={`${styles.filter} ${isActive && styles.active} `}>
+          🔥 {label}
         </div>
     )
 }

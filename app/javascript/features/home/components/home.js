@@ -30,11 +30,25 @@ const Home = ({ name, scoreId, product}) => {
   const [hasMore, setHasMore] = useState(true);
   const [scope, setScope] = useState(ACCOUNT);
   const [isLoading, setIsLoading] = useState(false);
+  const [filters, setFilters] = useState([]);
   const [filter, setFilter] = useState('everything');
 
   useEffect(() => {
-    if (isEmpty(data)) { fetchData();}
+    if (isEmpty(data)) { 
+      fetchData();
+      fetFilters();
+    }
   }, []);
+
+  const fetFilters = async () => {
+    try{
+      const response = await api.get(`/app/products/${product.id}/home_feed/filters?&scope=${scope}`);
+      setFilters(response)
+    }
+    catch(error){
+      console.log(error);
+    }
+  }
 
   const fetchData = async () => {
     try {
@@ -93,6 +107,8 @@ const Home = ({ name, scoreId, product}) => {
     if(days > 1 ){return moment(timestamp * 1000).format('dddd, MMM DD')};
   }
 
+  console.log('FILTERS', filters)
+
   const renderHeader = () => {
     return (
       <div
@@ -104,14 +120,16 @@ const Home = ({ name, scoreId, product}) => {
         }}
       >
         <Subheading>What's happening</Subheading>
-        <GroupButton
-          onClick={(scope) => handleScopeChange(scope)}
-          value={scope}
-          buttons={[
-            { title: 'Accounts', value: ACCOUNT },
-            { title: 'Users', value: USER },
-          ]}
+        <div css={{position:'relative', right:105}}>
+         <GroupButton
+            onClick={(scope) => handleScopeChange(scope)}
+            value={scope}
+            buttons={[
+              { title: 'Accounts', value: ACCOUNT },
+              { title: 'Users', value: USER },
+            ]}
         />
+        </div>
       </div>
     );
   };
@@ -153,7 +171,7 @@ const Home = ({ name, scoreId, product}) => {
                             }
                             <div css={{margTop:'30px'}}>
                               {feeds.map((feed) => {
-                                return  <NotificationCard data={feed} key={feed.timestamp} />
+                                return  <NotificationCard data={feed} key={feed.timestamp} scoreId={scoreId}/>
                                 })
                               }
                             </div>
@@ -169,7 +187,9 @@ const Home = ({ name, scoreId, product}) => {
                   <Filters
                     scope={scope}
                     active={filter}
+                    filters={filters}
                     setFilter={(value) => handleFilter(value)}
+                    handleScopeChange={handleScopeChange}
                   />
                 </div>
               </div>
@@ -183,11 +203,11 @@ const Home = ({ name, scoreId, product}) => {
 export default React.memo(Home);
 const notificationsStyle = {
   height: 'inherit',
-  width: '1086px',
+  width: '940px',
   overflow: 'hidden',
 };
 const filtersStyle = {
-  width: '200px',
+  width: '300px',
 };
 
 const loadingStyle = {

@@ -2,6 +2,7 @@ import React from 'react';
 import styles from './notification.module.scss';
 import Avatar from 'components/avatar';
 import moment from 'moment';
+import { Link } from 'react-router-dom';
 import { percentage, round } from 'util/format';
 import Donut from 'components/donut';
 import SlackIcon from 'features/actions/assets/slack';
@@ -74,31 +75,40 @@ const getColor = (naration) => {
  return '#5A8FDB';
 }
 
- const NotificationCard = ({data}) => {
+ const NotificationCard = ({data, scoreId}) => {
   const Point = (value) => {
     if(value === 0){return 'point'};
     if(value > 0){return 'points'};
   }
   
+  console.log('WINDOW', window)
 return (
       <div className={styles.notification}>
 
          <span className={styles.emojidiv}>
-           <span style={{height:'10px'}}>{emoji(data.naration)}</span>
+           {emoji(data.naration)}
           </span>
 
          <div className={styles.avatar}>
             <Avatar email={data.subject_name} />
          </div>
          <div className={styles.description}>
- 
             <div className={styles.moment}>
               {moment(data.timestamp * 1000).format('MMM DD')} at &nbsp;
               {moment(data.timestamp * 1000).format('hh:mm A')}
             </div>
            
             <div>
-              <span className={styles.name}>{data.subject_name || 'Unknown'}</span>
+              <span className={styles.name}>
+                {
+                   data.scope === 'group'? 
+                   <Link to={`/scores/${scoreId}/accounts/${data.subject_id}`}>
+                    {data.subject_name || 'Unknown'}
+                   </Link>
+                  :
+                   data.subject_name || 'Unknown'
+                }
+              </span>
               <span>{data.naration}&nbsp;</span>
               {
                 data.naration.includes("increased by") || data.naration.includes("decreased by")?

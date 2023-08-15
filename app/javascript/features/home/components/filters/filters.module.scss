@@ -1,15 +1,13 @@
 .container{
     margin:auto;
     top: 0px;
-    width: 220px;
-    height: 300px;
+    width: inherit;
     border-radius: 4px;
     .filter{
-        width: 220px;
-        padding: 10px;
-        margin: 10px;
+        padding: 10px 0px;
         cursor: pointer;
         color: #4F5568;
+        margin: 5px 0px;
     }
     .active{
         border: 1px solid #ACACAC;
