@@ -8,7 +8,7 @@ class SidekiqLiveness
     end
 
     def host
-      "localhost"
+      "0.0.0.0"
     end
 
     def port
