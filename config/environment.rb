@@ -3,4 +3,4 @@ require_relative 'application'
 
 # Initialize the Rails application.
 Rails.application.initialize!
-fork { SidekiqLiveness.run! }
+fork { SidekiqLiveness.run! } if ENV["SIDEKIQ_ENDPOINT"] == 'TRUE'

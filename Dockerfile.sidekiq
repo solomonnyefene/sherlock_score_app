@@ -23,6 +23,7 @@ ENV SECRET_KEY_BASE='23423423'
 RUN RAILS_ENV=production bundle exec rake assets:precompile
 ENV RAILS_ASSETS_PRECOMPILE=
 ENV SECRET_KEY_BASE=
+ENV SIDEKIQ_ENDPOINT="TRUE"
 EXPOSE 3000
 
 # We need to pass --build-arg environment=staging or --build-arg environment=production parameter to our docker build command
