@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from 'react';
+import React, { useState, Suspense, useEffect} from 'react';
 import api from 'api';
 import moment from 'moment';
 import Divider from './divider';
@@ -31,16 +31,17 @@ const Home = ({ name, scoreId, product}) => {
   const [scope, setScope] = useState(ACCOUNT);
   const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState([]);
-  const [filter, setFilter] = useState('everything');
+  const [channel_name, setChannelName] = useState('');
+  const [channel_type, setChannelType] = useState('');
 
   useEffect(() => {
     if (isEmpty(data)) { 
       fetchData();
-      fetFilters();
+      fetchFilters();
     }
   }, []);
 
-  const fetFilters = async () => {
+  const fetchFilters = async () => {
     try{
       const response = await api.get(`/app/products/${product.id}/home_feed/filters?&scope=${scope}`);
       setFilters(response)
@@ -54,12 +55,13 @@ const Home = ({ name, scoreId, product}) => {
     try {
       setIsLoading(true);
       const response = await api.get(
-        `/app/products/${product.id}/home_feed?&scope=${scope}&filter=${filter}&page=${page}&size=${PAGE_SIZE}`
+        `/app/products/${product.id}/home_feed?&scope=${scope}&channel_name=${channel_name}&page=${page}&size=${PAGE_SIZE}&channel_type=${channel_type}`,
       );
       if (response.length > 0) {
         setData([...response, ...data]);
         setPage(page + 1);
         setIsLoading(false);
+        setHasMore(true)
       } else {
         setHasMore(false);
         setIsLoading(false);
@@ -70,16 +72,18 @@ const Home = ({ name, scoreId, product}) => {
     }
   };
 
-  const handleScopeChange = async (_scope) => {
-    setScope(_scope);
+  const handleScopeChange = async (value) => {
     setData([]);
-    setIsLoading(true);
+    setScope(value);
     fetchData();
+    setIsLoading(true);
   };
 
-  const handleFilter = (value) => {
-    setFilter(value);
+  const handleFilter = ({channel_name, channel_type}) => {
+    setChannelName(channel_name);
     setData([]);
+    setChannelName(channel_name);
+    setChannelType(channel_type);
     fetchData();
   };
 
@@ -120,9 +124,9 @@ const Home = ({ name, scoreId, product}) => {
         }}
       >
         <Subheading>What's happening</Subheading>
-        <div css={{position:'relative', right:105}}>
+        <div css={{position:'relative', right:107}}>
          <GroupButton
-            onClick={(scope) => handleScopeChange(scope)}
+            onClick={(value) => handleScopeChange(value)}
             value={scope}
             buttons={[
               { title: 'Accounts', value: ACCOUNT },
@@ -154,7 +158,7 @@ const Home = ({ name, scoreId, product}) => {
                 <InfiniteScroll
                   dataLength={data.length}
                   next={() => fetchData()}
-                  hasMore={true}
+                  hasMore={hasMore}
                   loader={isLoading && <p style={loadingStyle}>Loading...</p>}
                   endMessage={<p style={loadingStyle}>No more data to show</p>}>
                   <>
@@ -164,9 +168,9 @@ const Home = ({ name, scoreId, product}) => {
                           <div css={{marginBottom:'30px'}}>
                            <Divider label={getLabel(feeds[0].timestamp)} />
                             {!isEmpty(newFeed)  && getLabel(feeds[0].timestamp) === 'Today' &&
-                            <NewFeedsCount 
-                                count={newFeed.length} 
-                                onClick={pushNewFeed}
+                             <NewFeedsCount 
+                               count={newFeed.length} 
+                               onClick={pushNewFeed}
                               />
                             }
                             <div css={{margTop:'30px'}}>
@@ -184,13 +188,15 @@ const Home = ({ name, scoreId, product}) => {
               </div>
               <div style={filtersStyle}>
                 <div className={styles.filtersContainer}>
-                  <Filters
-                    scope={scope}
-                    active={filter}
-                    filters={filters}
-                    setFilter={(value) => handleFilter(value)}
-                    handleScopeChange={handleScopeChange}
-                  />
+                  <Suspense fallback="Loading filters...">
+                    <Filters
+                      scope={scope}
+                      active={channel_name}
+                      filters={filters}
+                      setFilter={(value) => handleFilter(value)}
+                      handleScopeChange={handleScopeChange}
+                    />
+                  </Suspense>
                 </div>
               </div>
             </div>

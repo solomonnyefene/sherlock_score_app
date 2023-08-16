@@ -101,7 +101,7 @@ return (
             <div>
               <span className={styles.name}>
                 {
-                   data.scope === 'group'? 
+                   data.scope === 'group'?
                    <Link to={`/scores/${scoreId}/accounts/${data.subject_id}`}>
                     {data.subject_name || 'Unknown'}
                    </Link>
