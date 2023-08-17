@@ -8,6 +8,9 @@ class ScoreProfileRefreshFailureAlertWorker
         no_delays = false
         score.notify_of_delay
       end
+      # product.connections.active.each do |conn|
+      #   conn.calculate_failure_deviation
+      # end
     end
     Score.notify_no_delays if no_delays
   end

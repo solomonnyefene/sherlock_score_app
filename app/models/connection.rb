@@ -31,4 +31,28 @@ class Connection < ApplicationRecord
                           }
   scope :active, -> { where(active: true) }
   scope :connectable, -> { where(integration: VALID_INTEGRATIONS) }
+
+  def calculate_failure_deviation
+    histories = self.connection_histories.where("created_at > ? ",  2.hours.ago)
+    succ_contacts = histories.count("successful_contacts").to_f
+    unsucc_contacts = histories.count("failed_contacts").to_f
+    succ_accounts = histories.count("successful_contacts").to_f
+    unsucc_accounts = histories.count("failed_contacts").to_f
+    total_contacts = (succ_contacts + unsucc_contacts)
+    total_accounts = (succ_accounts + unsucc_accounts)
+    contacts_failure_rate = unsucc_contacts / (total_contacts == 0 ? 1 :  total_contacts)
+    accounts_failure_rate = unsucc_accounts / (total_accounts == 0 ? 1 :  total_accounts)
+
+    notify_of_deviation("contacts", contacts_failure_rate) if contacts_failure_rate > 0.8
+    notify_of_deviation("accounts", accounts_failure_rate) if accounts_failure_rate > 0.8
+    notify_of_deviation("contacts", 100) if total_contacts == 0
+    notify_of_deviation("accounts", 100) if total_accounts == 0
+  end
+  def admin_url
+    return "#{ENV["APP_ROOT"]}/admin/connections/#{self.id}"
+  end
+  def notify_of_deviation(scope, failure_rate)
+    message = { text: "High Failure Rate on #{scope}\nConnection: #{self.integration.capitalize} Integration \nID: #{self.id} - #{self.admin_url}\nProduct: #{self.product.product_name} - #{self.product.admin_url}\nFailure Rate: #{failure_rate}%" }.to_json
+    Faraday.post(ENV["SHERLOCK_NOTIFICATIONS_URL"], message)
+  end
 end
