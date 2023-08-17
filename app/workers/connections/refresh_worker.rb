@@ -301,7 +301,6 @@ module Connections
               include: {
                 activation_rate: true,
                 active_user_percentage: true,
-                # most_engaged_user_name: true,
                 active_users: true,
                 adoption_rate_overall: true,
                 adoption_rate_recent: true,
@@ -345,7 +344,6 @@ module Connections
             score.segments.pluck(:id, :name).each_with_object({}) do |(id, name), memo|
               memo[id] = name
             end
-
           subjects.map do |subject|
             names =
               subject["segments"].to_s.split(",").map do |id|
@@ -361,7 +359,21 @@ module Connections
             group.merge("user_tracking_ids" => ids)
           end
         end
+        def enrich_groups_with_most_active_user(groups)
+          groups.map do |group|
+            result = @query.groups(
+              profile_id: score.id,
+              profile_only: true,
+              group_id: group["id"],
+              include: {
+               id: true,
+                most_engaged_user_name: true,
+              }
+            ).first
+            group.merge("most_engaged_user_name" => result["most_engaged_user_name"])
 
+          end
+        end
         def enrich_groups_with_frequency(groups)
           groups.map do |group|
             # frequency_change = @query.frequency_change(
@@ -384,6 +396,7 @@ module Connections
 
         def enriched_groups
           groups = parse_user_tracking_ids(all_groups)
+          groups = enrich_groups_with_most_active_user(groups)
           groups = enrich_with_segment_names(groups)
           enrich_groups_with_frequency(groups)
         end
