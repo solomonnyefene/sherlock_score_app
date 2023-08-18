@@ -32,11 +32,17 @@ const Home = ({ name, scoreId, product}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState([]);
   const [channel_name, setChannelName] = useState(null);
+<<<<<<< HEAD
+
+  useEffect(() => {
+      fetchData(scope, channel_name);
+=======
   const [channel_type, setChannelType] = useState(null);
 
 
   useEffect(() => {
       fetchData();
+>>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
       fetchFilters();
   }, []);
 
@@ -51,13 +57,22 @@ const Home = ({ name, scoreId, product}) => {
   }
 
 
+<<<<<<< HEAD
+
+  const fetchData = async (scope, channel_name, channel_type) => {
+=======
   const fetchData = async (channel_name, channel_type) => {
+>>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
     try {
       setIsLoading(true);
       const response = await api.get(
         `/app/products/${product.id}/home_feed?&scope=${scope}&channel_name=${channel_name}&page=${page}&size=${PAGE_SIZE}&channel_type=${channel_type}`,
       );
+<<<<<<< HEAD
+      if (response.length > 0) {  
+=======
       if (response.length > 0) {   
+>>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
         setData([ ...data, ...response]);
         setPage(page + 1);
         setIsLoading(false);
@@ -78,7 +93,7 @@ const Home = ({ name, scoreId, product}) => {
     setData([]);
     setScope(scope);
     setPage(1)
-    fetchData();
+    fetchData(scope, null, null);
     setIsLoading(true);
   };
 
@@ -86,7 +101,7 @@ const Home = ({ name, scoreId, product}) => {
     setChannelName(channel_name);
     setData([]);
     setPage(1);
-    fetchData(channel_name, channel_type);
+    fetchData(scope, channel_name, channel_type);
   };
 
   const getHeaderActions = () => {
@@ -120,7 +135,11 @@ const Home = ({ name, scoreId, product}) => {
    
   }
 
+<<<<<<< HEAD
+  const renderHeader = (scope) => {
+=======
   const renderHeader = () => {
+>>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
     return (
       <div
         css={{
@@ -154,7 +173,7 @@ const Home = ({ name, scoreId, product}) => {
         title={<PageTitle value={`${name} profile`} />}
       />
       <div className={styles.container}>
-        {renderHeader()}
+        {renderHeader(scope)}
           <div>
             <ActionCable
               channel="HomeFeedChannel"
@@ -182,7 +201,7 @@ const Home = ({ name, scoreId, product}) => {
                             }
                             <div css={{margTop:'30px'}}>
                               {feeds.map((feed) => {
-                                return  <NotificationCard data={feed} key={feed.timestamp} scoreId={scoreId}/>
+                                return  <NotificationCard data={feed} scope={scope} key={feed.timestamp} scoreId={scoreId}/>
                                 })
                               }
                             </div>

@@ -75,7 +75,7 @@ const getColor = (naration) => {
  return '#5A8FDB';
 }
 
- const NotificationCard = ({data, scoreId}) => {
+ const NotificationCard = ({scope, data, scoreId}) => {
   const Point = (value) => {
     if(value === 0){return 'point'};
     if(value > 0){return 'points'};
@@ -98,16 +98,17 @@ return (
             </div>
            
             <div>
-              <span className={styles.name}>
-                {
-                   data.scope === 'group'?
+              
+               <span className={styles.name} >
+                {scope === 'group'?               
                    <Link to={`/scores/${scoreId}/accounts/${data.subject_id}`}>
                     {data.subject_name || 'Unknown'}
-                   </Link>
-                  :
-                   data.subject_name || 'Unknown'
+                   </Link>   
+                   :
+                   data.subject_name || 'Unknown'         
                 }
               </span>
+              
               <span>{data.naration}&nbsp;</span>
               {
                 data.naration.includes("increased by") || data.naration.includes("decreased by")?
