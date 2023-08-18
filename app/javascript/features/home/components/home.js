@@ -2,7 +2,7 @@ import React, { useState, Suspense, useEffect} from 'react';
 import api from 'api';
 import moment from 'moment';
 import Divider from './divider';
-import { isEmpty, keysIn, valuesIn} from 'lodash';
+import {isEmpty, isObject} from 'lodash';
 import Filters from './filters/index';
 import styles from './home.module.scss';
 import Notice from 'components/core/notice';
@@ -31,14 +31,13 @@ const Home = ({ name, scoreId, product}) => {
   const [scope, setScope] = useState(ACCOUNT);
   const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState([]);
-  const [channel_name, setChannelName] = useState('');
-  const [channel_type, setChannelType] = useState('');
+  const [channel_name, setChannelName] = useState(null);
+  const [channel_type, setChannelType] = useState(null);
+
 
   useEffect(() => {
-    if (isEmpty(data)) { 
       fetchData();
       fetchFilters();
-    }
   }, []);
 
   const fetchFilters = async () => {
@@ -51,30 +50,34 @@ const Home = ({ name, scoreId, product}) => {
     }
   }
 
-  const fetchData = async () => {
+
+  const fetchData = async (channel_name, channel_type) => {
     try {
       setIsLoading(true);
       const response = await api.get(
         `/app/products/${product.id}/home_feed?&scope=${scope}&channel_name=${channel_name}&page=${page}&size=${PAGE_SIZE}&channel_type=${channel_type}`,
       );
-      if (response.length > 0) {
-        setData([...response, ...data]);
+      if (response.length > 0) {   
+        setData([ ...data, ...response]);
         setPage(page + 1);
         setIsLoading(false);
         setHasMore(true)
-      } else {
+      }
+      else {
         setHasMore(false);
         setIsLoading(false);
       }
-    } catch (error) {
+    }
+     catch (error) {
       setIsLoading(false);
       setError(error);
     }
   };
 
-  const handleScopeChange = async (value) => {
+  const handleScopeChange = async (scope) => {
     setData([]);
-    setScope(value);
+    setScope(scope);
+    setPage(1)
     fetchData();
     setIsLoading(true);
   };
@@ -82,9 +85,8 @@ const Home = ({ name, scoreId, product}) => {
   const handleFilter = ({channel_name, channel_type}) => {
     setChannelName(channel_name);
     setData([]);
-    setChannelName(channel_name);
-    setChannelType(channel_type);
-    fetchData();
+    setPage(1);
+    fetchData(channel_name, channel_type);
   };
 
   const getHeaderActions = () => {
@@ -105,13 +107,18 @@ const Home = ({ name, scoreId, product}) => {
   }
 
   const getLabel = (timestamp) => {
-    const days = moment().diff(moment(timestamp).format('MMM DD YYYY'), 'days');
-    if(days === 0){return 'Today'};
-    if(days === 1){return 'Yesterday'};
-    if(days > 1 ){return moment(timestamp * 1000).format('dddd, MMM DD')};
+    if(timestamp){
+      const start = moment().format("YYYY-MM-DD");
+      const end = moment(timestamp * 1000).format('YYYY-MM-DD')
+      const days = moment(start).diff(moment(end), 'days')   
+      if(days === 0){return 'Today'};
+      if(days === 1){return 'Yesterday'};
+      if(days > 1 ){return moment(timestamp * 1000).format('dddd, MMM DD')};
+    }else{
+      return 'Invalid date'
+    }
+   
   }
-
-  console.log('FILTERS', filters)
 
   const renderHeader = () => {
     return (
@@ -191,9 +198,9 @@ const Home = ({ name, scoreId, product}) => {
                   <Suspense fallback="Loading filters...">
                     <Filters
                       scope={scope}
-                      active={channel_name}
+                      active={channel_name && channel_name}
                       filters={filters}
-                      setFilter={(value) => handleFilter(value)}
+                      onFilter={(values) => handleFilter(values)}
                       handleScopeChange={handleScopeChange}
                     />
                   </Suspense>

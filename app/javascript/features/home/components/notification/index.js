@@ -81,7 +81,6 @@ const getColor = (naration) => {
     if(value > 0){return 'points'};
   }
   
-  console.log('WINDOW', window)
 return (
       <div className={styles.notification}>
 
@@ -124,7 +123,7 @@ return (
                 <span  style={{color: getColor(data.naration)}}>
                   {data.channel_name}
                 </span>
-              }
+              } 
                
             </div>
 

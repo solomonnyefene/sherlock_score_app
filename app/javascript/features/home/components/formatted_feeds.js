@@ -9,13 +9,14 @@ const formattedFeeds = (data) => {
         dategroups = {...dategroups, [date]: [{...feed}]}
       }else{
         if(keysIn(dategroups).includes(date)){
-            return dategroups = {
+            dategroups = {
             ...dategroups,
             [date]: [...dategroups[date], feed]
           }
-        }else{ return dategroups = { ...dategroups, [date]: [feed] }}
+        }else{ dategroups = { ...dategroups, [date]: [feed] }}
       }
      })
+
      return dategroups;
   }
   export default formattedFeeds;
