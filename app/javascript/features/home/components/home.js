@@ -2,7 +2,7 @@ import React, { useState, Suspense, useEffect} from 'react';
 import api from 'api';
 import moment from 'moment';
 import Divider from './divider';
-import {isEmpty, isObject} from 'lodash';
+import {isEmpty} from 'lodash';
 import Filters from './filters/index';
 import styles from './home.module.scss';
 import Notice from 'components/core/notice';
@@ -16,6 +16,7 @@ import NotificationCard from './notification/index';
 import { ActionCable } from 'react-actioncable-provider';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import GlobalSearch from 'features/global_search/containers/index';
+import EmptyFeeds from './empty_feeds';
 import { ConfigureProfileButton } from 'components/configure_profile_button';
 
 const USER = 'user';
@@ -32,17 +33,9 @@ const Home = ({ name, scoreId, product}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState([]);
   const [channel_name, setChannelName] = useState(null);
-<<<<<<< HEAD
 
   useEffect(() => {
       fetchData(scope, channel_name);
-=======
-  const [channel_type, setChannelType] = useState(null);
-
-
-  useEffect(() => {
-      fetchData();
->>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
       fetchFilters();
   }, []);
 
@@ -56,29 +49,20 @@ const Home = ({ name, scoreId, product}) => {
     }
   }
 
-
-<<<<<<< HEAD
-
   const fetchData = async (scope, channel_name, channel_type) => {
-=======
-  const fetchData = async (channel_name, channel_type) => {
->>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
     try {
       setIsLoading(true);
       const response = await api.get(
         `/app/products/${product.id}/home_feed?&scope=${scope}&channel_name=${channel_name}&page=${page}&size=${PAGE_SIZE}&channel_type=${channel_type}`,
       );
-<<<<<<< HEAD
       if (response.length > 0) {  
-=======
-      if (response.length > 0) {   
->>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
         setData([ ...data, ...response]);
         setPage(page + 1);
         setIsLoading(false);
         setHasMore(true)
       }
       else {
+        isEmpty(data) && setHasFeed(fase)
         setHasMore(false);
         setIsLoading(false);
       }
@@ -135,11 +119,7 @@ const Home = ({ name, scoreId, product}) => {
    
   }
 
-<<<<<<< HEAD
   const renderHeader = (scope) => {
-=======
-  const renderHeader = () => {
->>>>>>> 7b34c7a64b988b217dd3a41093ba17fd47cd4754
     return (
       <div
         css={{
@@ -173,7 +153,11 @@ const Home = ({ name, scoreId, product}) => {
         title={<PageTitle value={`${name} profile`} />}
       />
       <div className={styles.container}>
-        {renderHeader(scope)}
+        {
+          !isLoading &&  isEmpty(data)?  <EmptyFeeds />
+          :
+          <>
+           {renderHeader(scope)}
           <div>
             <ActionCable
               channel="HomeFeedChannel"
@@ -186,7 +170,9 @@ const Home = ({ name, scoreId, product}) => {
                   next={() => fetchData()}
                   hasMore={hasMore}
                   loader={isLoading && <p style={loadingStyle}>Loading...</p>}
-                  endMessage={<p style={loadingStyle}>No more data to show</p>}>
+                  endMessage={<p style={loadingStyle}>
+                    No more data to show 
+                   </p>}>
                   <>
                    
                     { _data.map((feeds) => {
@@ -214,19 +200,23 @@ const Home = ({ name, scoreId, product}) => {
               </div>
               <div style={filtersStyle}>
                 <div className={styles.filtersContainer}>
-                  <Suspense fallback="Loading filters...">
+                  <Suspense fallback="Loading filters...">               
                     <Filters
                       scope={scope}
                       active={channel_name && channel_name}
                       filters={filters}
                       onFilter={(values) => handleFilter(values)}
                       handleScopeChange={handleScopeChange}
-                    />
+                   />
                   </Suspense>
                 </div>
               </div>
             </div>
           </div>
+          </>
+
+        }
+        
       </div>
     </>
   );

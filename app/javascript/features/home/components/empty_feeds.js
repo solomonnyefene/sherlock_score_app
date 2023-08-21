@@ -1,9 +1,12 @@
 const EmptyFeeds = () => {
     return (
         <div css={{
-            width: 
+            width: '100%',
+            textAlign:'center',
+            margin: 'auto',
+            padding:'50px',
         }}>
-           Yet to style this component
+           We dot find any posts for this product yet. 
         </div>
     )
 }
